@@ -1,0 +1,2180 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+---
+
+<AdminLayout title="KPI Bonus" activePage="kpi-bonus">
+  <div class="kpi-page-shell">
+    <div class="kpi-page-header">
+      <div>
+        <div class="page-title">Performance Bonus</div>
+        <div class="page-subtitle">
+          Complete tasks, hit targets and unlock your monthly bonus.
+        </div>
+      </div>
+      <div class="kpi-page-actions">
+        <label class="kpi-action-control kpi-action-control-month">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span id="monthRangeText">Loading month</span>
+          <input type="month" id="monthPicker" class="kpi-hidden-month-input" />
+        </label>
+
+        <label id="staffPickerWrap" class="kpi-action-control" style="display:none;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="8.5" cy="7" r="4"></circle>
+            <path d="M20 8v6"></path>
+            <path d="M23 11h-6"></path>
+          </svg>
+          <select id="staffPicker" class="kpi-inline-select"></select>
+        </label>
+
+        <button class="kpi-help-btn" id="openHowItWorksBtn" type="button">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 1 1 5.82 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <span>How it works</span>
+        </button>
+      </div>
+    </div>
+
+    <div
+      id="kpiBanner"
+      class="card kpi-banner-card"
+      style="display:none;"
+    >
+      <div class="card-body" id="kpiBannerText"></div>
+    </div>
+
+    <div class="kpi-dashboard-grid">
+      <section class="card kpi-progress-card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Monthly Bonus Progress</div>
+            <div class="card-subtitle" id="monthLabel">Loading</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="kpi-progress-layout">
+            <div class="kpi-ring-wrap">
+              <div class="kpi-ring" id="progressRing">
+                <div class="kpi-ring-core">
+                  <div class="kpi-ring-percent" id="progressPercent">0%</div>
+                  <div class="kpi-ring-amount" id="progressMoney">
+                    <span class="kpi-ring-amount-value">0</span>
+                    <span class="kpi-ring-amount-currency">VND</span>
+                  </div>
+                  <div class="kpi-ring-sub" id="progressPoolHint">of 0 VND</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="kpi-progress-summary">
+              <div class="kpi-summary-block">
+                <span>Base Salary</span>
+                <strong id="baseSalaryValue">0 VND</strong>
+              </div>
+              <div class="kpi-summary-block">
+                <span>Bonus Pool</span>
+                <strong id="bonusPoolValue">0 VND</strong>
+              </div>
+              <div class="kpi-summary-block">
+                <span>KPI Bonus Unlocked</span>
+                <strong id="bonusUnlockedValue">0 VND</strong>
+              </div>
+              <div class="kpi-summary-block kpi-summary-block-success">
+                <span>Total Earning</span>
+                <strong id="projectedTotalValue">0 VND</strong>
+              </div>
+              <div class="kpi-progress-meta">
+                <span>Progress update</span>
+                <strong id="progressUpdatedAt">Selected month</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-progress-encouragement" id="progressEncouragement">
+            Keep going! You’re building this month’s bonus.
+          </div>
+        </div>
+      </section>
+
+      <section class="card kpi-breakdown-card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Bonus Breakdown</div>
+            <div class="card-subtitle">
+              See how each KPI category contributes to the total bonus.
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="categoryList" class="kpi-breakdown-list"></div>
+          <div class="kpi-breakdown-total">
+            <span>Total</span>
+            <div>
+              <strong id="breakdownTotalPercent">0%</strong>
+              <span id="breakdownTotalAmount">0 VND</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card kpi-projection-card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Bonus Projection</div>
+            <div class="card-subtitle">
+              Current position, pace, and maximum bonus available.
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="kpi-projection-grid">
+            <div class="kpi-projection-row">
+              <span>Current Progress</span>
+              <div>
+                <strong id="projectionCurrentPercent">0%</strong>
+                <small id="projectionCurrentAmount">0 VND</small>
+              </div>
+            </div>
+            <div class="kpi-projection-row">
+              <span>Projected by Month End</span>
+              <div>
+                <strong id="projectionForecastPercent">0%</strong>
+                <small id="projectionForecastAmount">0 VND</small>
+              </div>
+            </div>
+            <div class="kpi-projection-row">
+              <span>Maximum Bonus</span>
+              <div>
+                <strong id="projectionMaxPercent">100%</strong>
+                <small id="projectionMaxAmount">0 VND</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-mini-chart">
+            <svg viewBox="0 0 320 120" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="kpiChartStroke" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#f26a1b"></stop>
+                  <stop offset="100%" stop-color="#f4a24c"></stop>
+                </linearGradient>
+                <linearGradient id="kpiChartFill" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="rgba(242,106,27,0.28)"></stop>
+                  <stop offset="100%" stop-color="rgba(242,106,27,0)"></stop>
+                </linearGradient>
+              </defs>
+              <path id="projectionArea" class="kpi-mini-area"></path>
+              <path id="projectionLine" class="kpi-mini-line"></path>
+              <line id="projectionGuideLine" class="kpi-mini-guide" x1="0" y1="8" x2="0" y2="112"></line>
+              <circle id="projectionGuideDot" class="kpi-mini-dot" cx="0" cy="0" r="4.5"></circle>
+            </svg>
+            <div class="kpi-mini-axis">
+              <span id="projectionAxisStart">Start</span>
+              <span id="projectionAxisMid">Mid-month</span>
+              <span id="projectionAxisEnd">Month end</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="kpi-detail-grid">
+      <section class="card kpi-tasks-card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Daily Tasks</div>
+            <div class="card-subtitle">Resets daily at midnight.</div>
+          </div>
+          <div class="kpi-task-header-tools">
+            <label class="kpi-day-control">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              <input type="date" id="dayPicker" class="kpi-inline-date" />
+            </label>
+            <span class="kpi-completion-pill" id="taskCompletionPill">0 / 0 completed</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="kpi-task-meta">
+            <span id="taskMeta">Selected day</span>
+            <strong id="taskRewardHint">Daily task reward pending</strong>
+          </div>
+          <div id="taskList" class="kpi-task-list"></div>
+          <div class="kpi-task-footer">
+            <div class="kpi-task-footer-summary">
+              <span>Daily task bonus</span>
+              <strong id="dailyTaskBonusValue">0%</strong>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <button class="btn btn-primary" type="button" id="saveTasksBtn">Save Tasks</button>
+              <span id="saveTasksMsg" class="kpi-inline-msg success" style="display:none;">Saved</span>
+              <span id="saveTasksErr" class="kpi-inline-msg error" style="display:none;"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card kpi-goals-card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Monthly Goals</div>
+            <div class="card-subtitle">Track your monthly milestones by category.</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="goalTabs" class="kpi-goal-tabs"></div>
+          <div id="goalSummary" class="kpi-goal-summary"></div>
+          <div id="goalRows" class="kpi-goal-rows"></div>
+          <div class="kpi-goal-footer" id="goalFooterText">
+            Keep moving through each tier to unlock more of the monthly bonus.
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="kpi-support-grid">
+      <div class="kpi-support-column">
+      <section class="card kpi-profile-card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Receptionist Snapshot</div>
+            <div class="card-subtitle">Current profile, attendance pool, and month status.</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="staffCard"></div>
+          <div class="kpi-profile-stats">
+            <div class="kpi-profile-stat">
+              <span>Team attendance</span>
+              <strong id="attendanceCountValue">0</strong>
+            </div>
+            <div class="kpi-profile-stat">
+              <span>Attendance commission</span>
+              <strong id="attendanceCommissionValue">0 VND</strong>
+            </div>
+            <div class="kpi-profile-stat">
+              <span>Commission pool</span>
+              <strong id="attendancePoolValue">0 VND</strong>
+            </div>
+            <div class="kpi-profile-stat">
+              <span>Month status</span>
+              <strong id="monthStatusValue">Active</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card kpi-admin-card" id="adminMonthCard" style="display:none;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Month Controls</div>
+            <div class="card-subtitle">Admin-only settings for this month’s KPI cycle.</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <label class="kpi-toggle-row">
+            <input type="checkbox" id="monthEnabledToggle" />
+            <span>Enable KPI bonus for this month</span>
+          </label>
+          <div class="form-group" style="margin-top:16px;">
+            <label class="form-label">Google reviews this month</label>
+            <input type="number" min="0" step="1" id="googleReviewCountInput" class="form-control" />
+          </div>
+          <div class="form-group" style="margin-top:16px;">
+            <label class="form-label">Month note</label>
+            <textarea id="monthNoteInput" class="form-control" rows="3" placeholder="Optional note"></textarea>
+          </div>
+          <div class="kpi-admin-footer">
+            <button class="btn btn-primary" type="button" id="saveMonthConfigBtn">Save Month Controls</button>
+            <span id="saveMonthConfigMsg" class="kpi-inline-msg success" style="display:none;">Saved</span>
+            <span id="saveMonthConfigErr" class="kpi-inline-msg error" style="display:none;"></span>
+          </div>
+        </div>
+      </section>
+      </div>
+
+      <div class="kpi-support-column">
+      <section class="card kpi-achievements-card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Recent Achievements</div>
+            <div class="card-subtitle">
+              Unlocked tiers and completed milestones this month.
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="achievementList" class="kpi-achievement-list"></div>
+        </div>
+      </section>
+
+      <section class="card kpi-badges-card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Badges Earned</div>
+            <div class="card-subtitle">
+              Visual markers for active bonus categories and milestones.
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="badgeList" class="kpi-badge-list"></div>
+        </div>
+      </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="howItWorksModal" class="kpi-modal-backdrop" style="display:none;">
+    <div class="kpi-modal">
+      <div class="kpi-modal-header">
+        <div>
+          <div class="card-title">How KPI Bonus Works</div>
+          <div class="card-subtitle">
+            Complete daily tasks, unlock monthly tiers, and build toward the total bonus pool.
+          </div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeHowItWorksBtn">Close</button>
+      </div>
+      <div class="kpi-modal-body">
+        <div class="kpi-help-steps">
+          <div class="kpi-help-step">
+            <div class="kpi-help-step-number">1</div>
+            <div>
+              <strong>Complete daily tasks</strong>
+              <p>Finish the full checklist to earn the day’s task reward.</p>
+            </div>
+          </div>
+          <div class="kpi-help-step">
+            <div class="kpi-help-step-number">2</div>
+            <div>
+              <strong>Hit monthly targets</strong>
+              <p>Revenue tiers, reviews, and package sales unlock more of the pool.</p>
+            </div>
+          </div>
+          <div class="kpi-help-step">
+            <div class="kpi-help-step-number">3</div>
+            <div>
+              <strong>Get paid based on progress</strong>
+              <p>The unlocked percentage determines how much of the configured KPI pool is earned.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</AdminLayout>
+
+<style is:global>
+  /* ── Shell ───────────────────────────────────────────────────────────────── */
+  .kpi-page-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .kpi-page-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .kpi-page-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-left: auto;
+  }
+
+  .kpi-action-control,
+  .kpi-help-btn {
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text-secondary);
+    box-shadow: var(--shadow-card);
+    font-size: 13px;
+  }
+
+  .kpi-action-control {
+    position: relative;
+    min-width: 200px;
+  }
+
+  .kpi-action-control svg,
+  .kpi-help-btn svg,
+  .kpi-day-control svg {
+    flex: 0 0 auto;
+    color: var(--color-text-muted);
+    width: 14px; height: 14px;
+  }
+
+  .kpi-action-control-month { cursor: pointer; }
+
+  .kpi-hidden-month-input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .kpi-inline-select,
+  .kpi-inline-date {
+    width: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--color-text-primary);
+    font: inherit;
+    font-size: 13px;
+  }
+
+  .kpi-inline-select { min-width: 160px; padding-right: 8px; }
+  /* The control is transparent to blend into the pill, but the native option
+     popup then inherits no background/colour and rendered white-on-white.
+     Give the options explicit theme colours so the list is readable in both
+     light and dark mode. */
+  .kpi-inline-select option {
+    background: var(--color-surface);
+    color: var(--color-text-primary);
+  }
+
+  .kpi-help-btn {
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* ── Banner ───────────────────────────────────────────────────────────────── */
+  .kpi-banner-card {
+    border: 1px solid rgba(201,145,72,0.35);
+    background: linear-gradient(180deg, rgba(201,145,72,0.14), rgba(201,145,72,0.05));
+  }
+
+  /* ── Main layout: 3-column grid ───────────────────────────────────────────── */
+  .kpi-dashboard-grid {
+    display: grid;
+    grid-template-columns: minmax(0,1.05fr) minmax(0,1.15fr) minmax(260px,0.7fr);
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  .kpi-detail-grid {
+    display: grid;
+    grid-template-columns: minmax(0,0.72fr) minmax(0,1.28fr);
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  .kpi-support-grid {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  /* Equal-height rows: let each card fill its grid cell so cards in the same
+     row line up top and bottom instead of leaving ragged, scattered gaps. */
+  .kpi-dashboard-grid > *,
+  .kpi-detail-grid > *,
+  .kpi-support-grid > * {
+    height: 100%;
+  }
+  .kpi-dashboard-grid > .card,
+  .kpi-detail-grid > .card,
+  .kpi-support-grid > .card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .kpi-support-column {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+  }
+
+  /* ── Card body padding override for KPI cards ─────────────────────────────── */
+  .kpi-progress-card .card-body,
+  .kpi-breakdown-card .card-body,
+  .kpi-projection-card .card-body,
+  .kpi-achievements-card .card-body,
+  .kpi-badges-card .card-body,
+  .kpi-tasks-card .card-body,
+  .kpi-goals-card .card-body,
+  .kpi-profile-card .card-body,
+  .kpi-admin-card .card-body {
+    padding: 14px 16px 16px;
+  }
+
+  .kpi-progress-card .card-header,
+  .kpi-breakdown-card .card-header,
+  .kpi-projection-card .card-header,
+  .kpi-achievements-card .card-header,
+  .kpi-badges-card .card-header,
+  .kpi-tasks-card .card-header,
+  .kpi-goals-card .card-header,
+  .kpi-profile-card .card-header,
+  .kpi-admin-card .card-header {
+    padding: 12px 16px 10px;
+  }
+
+  /* ── Progress ring ────────────────────────────────────────────────────────── */
+  .kpi-progress-layout {
+    display: grid;
+    grid-template-columns: 160px minmax(0,1fr);
+    gap: 14px;
+    align-items: center;
+  }
+
+  .kpi-ring-wrap {
+    display: flex;
+    justify-content: center;
+  }
+
+  .kpi-ring {
+    --ring-percent: 0;
+    width: 160px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    position: relative;
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(7,10,15,0.96) 0 58%, transparent 59%),
+      conic-gradient(from -90deg, #f26a1b calc(var(--ring-percent) * 1%), rgba(255,255,255,0.08) 0);
+    box-shadow: inset 0 0 0 10px rgba(255,255,255,0.03), 0 12px 32px rgba(0,0,0,0.24);
+  }
+
+  .kpi-ring::before {
+    content: "";
+    position: absolute;
+    inset: 12px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 30%, rgba(255,255,255,0.03), transparent 62%),
+      linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .kpi-ring-core {
+    position: relative;
+    z-index: 1;
+    width: calc(100% - 52px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8px;
+    background: radial-gradient(circle at 50% 25%, rgba(255,255,255,0.03), rgba(5,7,11,0.96) 70%);
+  }
+
+  .kpi-ring-percent {
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--color-text-primary);
+  }
+
+  .kpi-ring-amount {
+    margin-top: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    color: #ff8d2f;
+    max-width: 100%;
+  }
+
+  .kpi-ring-amount-value {
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+
+  .kpi-ring-amount-currency {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .kpi-ring-sub {
+    margin-top: 4px;
+    font-size: 10px;
+    color: var(--color-text-secondary);
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  /* ── Progress summary ─────────────────────────────────────────────────────── */
+  .kpi-progress-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .kpi-summary-block {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+
+  .kpi-summary-block span,
+  .kpi-progress-meta span {
+    color: var(--color-text-muted);
+    font-size: 11px;
+  }
+
+  .kpi-summary-block strong {
+    font-size: 16px;
+    line-height: 1.2;
+    color: var(--color-text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  .kpi-summary-block-success strong { color: #46d26d; }
+
+  .kpi-progress-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 2px;
+  }
+
+  .kpi-progress-meta strong {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    font-weight: 600;
+  }
+
+  .kpi-progress-encouragement {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.025);
+    border: 1px solid var(--color-border-subtle);
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  /* ── Breakdown ────────────────────────────────────────────────────────────── */
+  .kpi-breakdown-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .kpi-breakdown-item {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .kpi-breakdown-item-main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .kpi-breakdown-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .kpi-breakdown-icon svg { width: 16px; height: 16px; }
+
+  .kpi-breakdown-copy { min-width: 0; }
+
+  .kpi-breakdown-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+  }
+
+  .kpi-breakdown-desc,
+  .kpi-breakdown-progress-text,
+  .kpi-achievement-subtitle,
+  .kpi-goal-subtext,
+  .kpi-goal-meta,
+  .kpi-task-label small {
+    color: var(--color-text-muted);
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  .kpi-breakdown-progress { margin-top: 5px; }
+
+  .kpi-progress-bar {
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.07);
+    overflow: hidden;
+  }
+
+  .kpi-progress-bar > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--bar-color, #f26a1b);
+    width: var(--bar-width, 0%);
+  }
+
+  .kpi-breakdown-side {
+    text-align: right;
+    min-width: 80px;
+  }
+
+  .kpi-breakdown-side strong {
+    display: block;
+    font-size: 18px;
+    line-height: 1;
+    color: var(--side-color, #ff8d2f);
+  }
+
+  .kpi-breakdown-side span {
+    display: block;
+    margin-top: 4px;
+    color: var(--color-text-secondary);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .kpi-breakdown-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--color-border-subtle);
+  }
+
+  .kpi-breakdown-total span {
+    color: var(--color-text-secondary);
+    font-size: 13px;
+  }
+
+  .kpi-breakdown-total strong {
+    font-size: 22px;
+    color: #ffb347;
+    line-height: 1;
+  }
+
+  .kpi-breakdown-total div { text-align: right; }
+
+  .kpi-breakdown-total div span {
+    display: block;
+    margin-top: 2px;
+    color: #ff8d2f;
+    font-weight: 700;
+    font-size: 12px;
+  }
+
+  /* ── Projection ───────────────────────────────────────────────────────────── */
+  .kpi-projection-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .kpi-projection-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 9px 12px;
+    border-radius: 9px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--color-border-subtle);
+  }
+
+  .kpi-projection-row span {
+    color: var(--color-text-muted);
+    font-size: 12px;
+  }
+
+  .kpi-projection-row div { text-align: right; }
+
+  .kpi-projection-row strong {
+    display: block;
+    font-size: 15px;
+    line-height: 1;
+    color: var(--color-text-primary);
+  }
+
+  .kpi-projection-row small {
+    display: block;
+    margin-top: 3px;
+    color: #ff8d2f;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .kpi-mini-chart { margin-top: 10px; }
+
+  .kpi-mini-chart svg {
+    width: 100%;
+    height: 90px;
+    display: block;
+  }
+
+  .kpi-mini-line {
+    fill: none;
+    stroke: url(#kpiChartStroke);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .kpi-mini-area { fill: url(#kpiChartFill); }
+
+  .kpi-mini-guide {
+    stroke: rgba(255,255,255,0.22);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+  }
+
+  .kpi-mini-dot {
+    fill: #f26a1b;
+    stroke: rgba(255,255,255,0.9);
+    stroke-width: 2;
+  }
+
+  .kpi-mini-axis {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 4px;
+    color: var(--color-text-muted);
+    font-size: 10px;
+  }
+
+  /* ── Achievements ─────────────────────────────────────────────────────────── */
+  .kpi-achievement-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .kpi-achievement-item {
+    display: grid;
+    grid-template-columns: 38px minmax(0,1fr) auto;
+    gap: 10px;
+    align-items: center;
+    padding: 9px 10px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--color-border-subtle);
+  }
+
+  .kpi-achievement-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .kpi-achievement-icon svg { width: 16px; height: 16px; }
+
+  .kpi-achievement-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    line-height: 1.2;
+  }
+
+  .kpi-achievement-reward {
+    font-size: 15px;
+    font-weight: 800;
+    color: #49d46f;
+    white-space: nowrap;
+  }
+
+  /* ── Badges ───────────────────────────────────────────────────────────────── */
+  .kpi-badge-list {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 8px;
+  }
+
+  .kpi-badge-item {
+    aspect-ratio: 1;
+    min-height: 64px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.06);
+    background: rgba(255,255,255,0.02);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+
+  .kpi-badge-glyph {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    border: 1px solid currentColor;
+  }
+
+  .kpi-badge-glyph svg { width: 13px; height: 13px; }
+
+  .kpi-badge-item span {
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--color-text-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  /* ── Tasks ────────────────────────────────────────────────────────────────── */
+  .kpi-task-header-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .kpi-day-control {
+    min-height: 34px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--color-border);
+    background: rgba(255,255,255,0.02);
+    min-width: 160px;
+    font-size: 13px;
+  }
+
+  .kpi-completion-pill {
+    min-height: 30px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: rgba(72,199,116,0.12);
+    border: 1px solid rgba(72,199,116,0.25);
+    color: #6dd88c;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .kpi-task-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .kpi-task-meta span { color: var(--color-text-muted); font-size: 12px; }
+  .kpi-task-meta strong { font-size: 12px; color: #ff9f43; }
+
+  .kpi-task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .kpi-task-item {
+    display: grid;
+    grid-template-columns: 16px minmax(0,1fr) auto;
+    gap: 10px;
+    align-items: center;
+    padding: 9px 12px;
+    border-radius: 9px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--color-border-subtle);
+  }
+
+  .kpi-task-item input { width: 14px; height: 14px; }
+
+  .kpi-task-label { min-width: 0; }
+
+  .kpi-task-label strong {
+    display: block;
+    font-size: 13px;
+    color: var(--color-text-primary);
+  }
+
+  .kpi-task-status-chip {
+    min-height: 24px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+
+  .kpi-task-status-chip.done {
+    color: #66d887;
+    background: rgba(72,199,116,0.12);
+    border-color: rgba(72,199,116,0.22);
+  }
+
+  .kpi-task-status-chip.pending {
+    color: var(--color-text-muted);
+    background: rgba(255,255,255,0.04);
+    border-color: rgba(255,255,255,0.08);
+  }
+
+  .kpi-task-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-border-subtle);
+  }
+
+  .kpi-task-footer-summary span {
+    display: block;
+    font-size: 11px;
+    color: var(--color-text-muted);
+  }
+
+  .kpi-task-footer-summary strong {
+    display: block;
+    margin-top: 2px;
+    font-size: 20px;
+    color: #ff9f43;
+  }
+
+  /* ── Goals ────────────────────────────────────────────────────────────────── */
+  .kpi-goal-tabs {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .kpi-goal-tab {
+    min-height: 32px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--color-text-secondary);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+  }
+
+  .kpi-goal-tab.active {
+    color: #ff8d2f;
+    border-bottom-color: #ff8d2f;
+  }
+
+  .kpi-goal-summary {
+    margin-bottom: 10px;
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .kpi-goal-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .kpi-goal-row {
+    display: grid;
+    grid-template-columns: 34px minmax(0,1fr) auto;
+    gap: 10px;
+    align-items: center;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--color-border-subtle);
+  }
+
+  .kpi-goal-marker {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.18);
+    display: grid;
+    place-items: center;
+    color: rgba(255,255,255,0.35);
+    flex: 0 0 auto;
+  }
+
+  .kpi-goal-row.unlocked .kpi-goal-marker {
+    border-color: var(--goal-color, #4fd36d);
+    color: var(--goal-color, #4fd36d);
+    box-shadow: 0 0 0 3px rgba(79,211,109,0.09);
+  }
+
+  .kpi-goal-row.active .kpi-goal-marker {
+    border-color: #ff8d2f;
+    color: #ff8d2f;
+  }
+
+  .kpi-goal-title-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .kpi-goal-title-line strong {
+    font-size: 14px;
+    color: var(--color-text-primary);
+  }
+
+  .kpi-goal-reward-pill {
+    min-height: 24px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--goal-color, #ff8d2f);
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .kpi-goal-progress { margin-top: 6px; }
+
+  .kpi-goal-side {
+    min-width: 76px;
+    text-align: right;
+  }
+
+  .kpi-goal-side strong {
+    display: block;
+    font-size: 13px;
+    color: var(--goal-color, #ff8d2f);
+  }
+
+  .kpi-goal-side span {
+    display: block;
+    margin-top: 3px;
+    color: var(--color-text-muted);
+    font-size: 11px;
+  }
+
+  .kpi-goal-footer {
+    margin-top: 12px;
+    padding: 8px 14px;
+    border-radius: 9px;
+    background: rgba(255,141,47,0.08);
+    border: 1px solid rgba(255,141,47,0.18);
+    color: #ff9f43;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  /* ── Profile ──────────────────────────────────────────────────────────────── */
+  .staff-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .staff-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--color-border-subtle);
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .staff-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+  .kpi-profile-stats {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .kpi-profile-stat {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--color-border-subtle);
+  }
+
+  .kpi-profile-stat span {
+    display: block;
+    font-size: 11px;
+    color: var(--color-text-muted);
+  }
+
+  .kpi-profile-stat strong {
+    display: block;
+    margin-top: 4px;
+    font-size: 16px;
+    line-height: 1.2;
+    color: var(--color-text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  /* ── Admin ────────────────────────────────────────────────────────────────── */
+  .kpi-toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+
+  .kpi-admin-footer {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+
+  .kpi-inline-msg { font-size: 12px; font-weight: 700; }
+  .kpi-inline-msg.success { color: var(--color-success); }
+  .kpi-inline-msg.error   { color: var(--color-danger); }
+
+  /* ── Modal ────────────────────────────────────────────────────────────────── */
+  .kpi-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(2,5,9,0.72);
+    backdrop-filter: blur(10px);
+  }
+
+  .kpi-modal {
+    width: min(100%, 640px);
+    border-radius: 14px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    box-shadow: 0 24px 56px rgba(0,0,0,0.38);
+    overflow: hidden;
+  }
+
+  .kpi-modal-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 16px 18px 12px;
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+
+  .kpi-modal-body { padding: 14px 18px 18px; }
+
+  .kpi-help-steps { display: flex; flex-direction: column; gap: 12px; }
+
+  .kpi-help-step {
+    display: grid;
+    grid-template-columns: 28px minmax(0,1fr);
+    gap: 10px;
+    align-items: start;
+  }
+
+  .kpi-help-step-number {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: rgba(255,141,47,0.12);
+    color: #ff8d2f;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .kpi-help-step p {
+    margin: 4px 0 0;
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  /* ── Responsive ───────────────────────────────────────────────────────────── */
+  @media (max-width: 1300px) {
+    .kpi-dashboard-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .kpi-projection-card { grid-column: 1 / -1; }
+    .kpi-projection-grid { flex-direction: row; }
+    .kpi-projection-row { flex: 1; flex-direction: column; }
+    .kpi-projection-row div { text-align: left; }
+  }
+
+  @media (max-width: 1080px) {
+    .kpi-detail-grid,
+    .kpi-support-grid,
+    .kpi-progress-layout {
+      grid-template-columns: 1fr;
+    }
+    .kpi-projection-grid { flex-direction: column; }
+  }
+
+  @media (max-width: 880px) {
+    .kpi-dashboard-grid,
+    .kpi-detail-grid,
+    .kpi-support-grid,
+    .kpi-support-column {
+      grid-template-columns: 1fr;
+    }
+    .kpi-page-actions { width: 100%; }
+    .kpi-action-control, .kpi-help-btn { flex: 1; }
+    .kpi-breakdown-item, .kpi-achievement-item, .kpi-goal-row { grid-template-columns: 1fr; }
+    .kpi-breakdown-side, .kpi-goal-side { text-align: left; }
+  }
+
+  @media (max-width: 600px) {
+    .kpi-badge-list, .kpi-profile-stats { grid-template-columns: 1fr 1fr; }
+    .kpi-task-header-tools { width: 100%; justify-content: flex-start; }
+    .kpi-task-footer { align-items: flex-start; }
+    .kpi-ring { width: 140px; }
+    .kpi-progress-layout { grid-template-columns: 140px minmax(0,1fr); }
+  }
+</style>
+
+<script>
+  const API = import.meta.env.PUBLIC_API_URL;
+  const token = localStorage.getItem("token");
+  if (!token) window.location.href = "/login";
+
+  let isAdmin = false;
+  let currentDashboard = null;
+  let currentGoalKey = "";
+
+  const monthPicker = document.getElementById("monthPicker");
+  const dayPicker = document.getElementById("dayPicker");
+  const staffPicker = document.getElementById("staffPicker");
+
+  const CATEGORY_META = {
+    "Daily Tasks": {
+      key: "daily-tasks",
+      color: "#ff8d2f",
+      tint: "rgba(255,141,47,0.14)",
+      icon: "calendar",
+    },
+    "Revenue Targets": {
+      key: "revenue-targets",
+      color: "#4fd36d",
+      tint: "rgba(79,211,109,0.14)",
+      icon: "trend",
+    },
+    "Google Reviews": {
+      key: "google-reviews",
+      color: "#f3bf35",
+      tint: "rgba(243,191,53,0.14)",
+      icon: "star",
+    },
+    "Package Sales": {
+      key: "package-sales",
+      color: "#9b6cff",
+      tint: "rgba(155,108,255,0.14)",
+      icon: "briefcase",
+    },
+    "Attendance & Punctuality": {
+      key: "attendance-punctuality",
+      color: "#59a8ff",
+      tint: "rgba(89,168,255,0.14)",
+      icon: "clock",
+    },
+  };
+
+  function money(value) {
+    return `${Math.round(Number(value || 0)).toLocaleString()} VND`;
+  }
+
+  function moneyParts(value) {
+    return {
+      amount: Math.round(Number(value || 0)).toLocaleString(),
+      currency: "VND",
+    };
+  }
+
+  function setMonthDefaults() {
+    const now = new Date();
+    const monthValue = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    const dayValue = `${monthValue}-${String(now.getDate()).padStart(2, "0")}`;
+    monthPicker.value = monthValue;
+    dayPicker.value = dayValue;
+  }
+
+  function selectedYearMonth() {
+    const [year, month] = (monthPicker.value || "").split("-").map(Number);
+    return { year, month };
+  }
+
+  function parseJwtPayload(rawToken) {
+    try {
+      const segment = rawToken?.split(".")?.[1];
+      if (!segment) return {};
+      const normalized = segment
+        .replaceAll("-", "+")
+        .replaceAll("_", "/")
+        .padEnd(Math.ceil(segment.length / 4) * 4, "=");
+      return JSON.parse(atob(normalized));
+    } catch {
+      return {};
+    }
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#39;");
+  }
+
+  function slugifyLabel(value) {
+    return String(value || "")
+      .toLowerCase()
+      .replaceAll("&", "and")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+  }
+
+  function getCategoryMeta(category) {
+    const label = category?.label || "";
+    return CATEGORY_META[label] || {
+      key: slugifyLabel(label) || "category",
+      color: "#ff8d2f",
+      tint: "rgba(255,141,47,0.14)",
+      icon: "spark",
+    };
+  }
+
+  function formatMonthRange(year, month) {
+    if (!year || !month) return "Select month";
+    const start = new Date(year, month - 1, 1);
+    const end = new Date(year, month, 0);
+    const monthName = start.toLocaleDateString(undefined, { month: "short" });
+    return `${monthName} 1 - ${monthName} ${end.getDate()}, ${year}`;
+  }
+
+  function formatSelectedDate(dateKey) {
+    if (!dateKey) return "Selected day";
+    const parsed = new Date(`${dateKey}T00:00:00`);
+    if (Number.isNaN(parsed.getTime())) return dateKey;
+    return parsed.toLocaleDateString(undefined, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  }
+
+  function getDaysInSelectedMonth() {
+    const { year, month } = selectedYearMonth();
+    if (!year || !month) return 30;
+    return new Date(year, month, 0).getDate();
+  }
+
+  function getElapsedDayCount() {
+    const [year, month, day] = (dayPicker.value || "").split("-").map(Number);
+    if (!year || !month || !day) return 1;
+    return Math.max(1, day);
+  }
+
+  function buildProjection(currentPercent) {
+    const current = Math.max(0, Math.min(100, Number(currentPercent || 0)));
+    const elapsed = getElapsedDayCount();
+    const totalDays = getDaysInSelectedMonth();
+    const forecast = elapsed > 0
+      ? Math.max(current, Math.min(100, Math.round((current / elapsed) * totalDays)))
+      : current;
+    return { current, forecast };
+  }
+
+  function rewardColorClass(percent) {
+    if (percent >= 75) return "Amazing progress — you’re closing in on the full pool.";
+    if (percent >= 50) return "Strong momentum this month. Keep the tiers moving.";
+    if (percent >= 25) return "Great start. Daily consistency will move this faster.";
+    if (percent > 0) return "You’ve unlocked the first part of the bonus. Keep stacking wins.";
+    return "Start with daily tasks and the first goal tier to build momentum.";
+  }
+
+  function iconSvg(icon) {
+    const map = {
+      calendar: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>`,
+      trend: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 7-8"></path><path d="M14 7h6v6"></path></svg>`,
+      star: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.1 8.3 22 9.3 17 14.2 18.2 21 12 17.7 5.8 21 7 14.2 2 9.3 8.9 8.3 12 2"></polygon></svg>`,
+      briefcase: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path><path d="M2 12h20"></path></svg>`,
+      clock: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`,
+      spark: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.7L20 10.5l-4.8 3.6L17 20l-5-3.2L7 20l1.8-5.9L4 10.5l6.1-1.8L12 3z"></path></svg>`,
+      trophy: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8"></path><path d="M12 17v4"></path><path d="M7 4h10v6a5 5 0 0 1-10 0V4z"></path><path d="M17 6h3a2 2 0 0 1-2 2h-1"></path><path d="M7 6H4a2 2 0 0 0 2 2h1"></path></svg>`,
+    };
+    return map[icon] || map.spark;
+  }
+
+  function parseRewardPercent(label) {
+    const match = String(label || "").match(/([+-]?\d+(?:\.\d+)?)\s*%/);
+    return match ? Number(match[1]) : 0;
+  }
+
+  function buildAchievements(categories) {
+    const items = [];
+    categories.forEach((category) => {
+      const meta = getCategoryMeta(category);
+      (category.tiers || []).forEach((tier) => {
+        if (!tier.isUnlocked) return;
+        items.push({
+          title: `${category.label} ${tier.label}`.trim(),
+          subtitle: tier.goalLabel || "Unlocked this month",
+          reward: tier.rewardLabel || `+${Math.round(category.unlockedPercent || 0)}%`,
+          color: meta.color,
+          tint: meta.tint,
+          icon: meta.icon,
+        });
+      });
+    });
+
+    if (!items.length) {
+      const partial = categories.find((category) => Number(category.unlockedPercent || 0) > 0);
+      if (partial) {
+        const meta = getCategoryMeta(partial);
+        items.push({
+          title: partial.label,
+          subtitle: partial.progressLabel || "Progress started",
+          reward: `+${Math.round(partial.unlockedPercent || 0)}%`,
+          color: meta.color,
+          tint: meta.tint,
+          icon: meta.icon,
+        });
+      }
+    }
+
+    return items.slice(0, 4);
+  }
+
+  function buildBadges(categories) {
+    return categories
+      .filter((category) => Number(category.unlockedPercent || 0) > 0 || (category.tiers || []).some((tier) => tier.isUnlocked))
+      .slice(0, 4)
+      .map((category) => {
+        const meta = getCategoryMeta(category);
+        return {
+          label: category.label,
+          color: meta.color,
+          icon: meta.icon,
+        };
+      });
+  }
+
+  function deriveGoalTabs(categories) {
+    return categories.filter((category) => (category.tiers || []).length > 0);
+  }
+
+  function deriveGoalRowState(category, tier, index) {
+    if (tier.isUnlocked) return "unlocked";
+    const unlockedCount = (category.tiers || []).filter((entry) => entry.isUnlocked).length;
+    if (index === unlockedCount) return "active";
+    return "locked";
+  }
+
+  function deriveGoalProgressWidth(category, tier, index) {
+    // Prefer the real per-tier progress fraction from the API.
+    if (tier.progressPercent != null) {
+      return Math.max(0, Math.min(100, Math.round(Number(tier.progressPercent))));
+    }
+    if (tier.isUnlocked) return 100;
+    const unlockedCount = (category.tiers || []).filter((entry) => entry.isUnlocked).length;
+    if (index < unlockedCount) return 100;
+    if (index === unlockedCount && Number(category.unlockedPercent || 0) > 0) {
+      return Math.max(18, Math.min(72, Math.round(Number(category.unlockedPercent || 0))));
+    }
+    return 0;
+  }
+
+  async function loadRole() {
+    const payload = parseJwtPayload(token);
+    const role = (
+      payload["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"] ||
+      payload.role ||
+      ""
+    ).toLowerCase();
+    isAdmin = role === "admin";
+    document.getElementById("adminMonthCard").style.display = isAdmin ? "" : "none";
+    document.getElementById("staffPickerWrap").style.display = isAdmin ? "" : "none";
+  }
+
+  async function loadDashboard() {
+    const { year, month } = selectedYearMonth();
+    if (!year || !month) return;
+
+    const params = new URLSearchParams({
+      year: String(year),
+      month: String(month),
+      date: dayPicker.value,
+    });
+    if (isAdmin && staffPicker.value) params.set("staffId", staffPicker.value);
+
+    const res = await fetch(`${API}/api/receptionist-kpi/dashboard?${params.toString()}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || `Failed to load KPI data (${res.status})`);
+
+    currentDashboard = data;
+    renderDashboard(data);
+  }
+
+  function renderDashboard(data) {
+    const { year, month } = selectedYearMonth();
+    const totalPercent = Math.round(Number(data.totalUnlockedPercent || 0));
+    const projection = buildProjection(totalPercent);
+    const totalBonusPool = Number(data.bonusPoolAmount || 0);
+    const projectedBonusAmount = Math.round(totalBonusPool * (projection.forecast / 100));
+    const completedTasks = (data.dailyTasks || []).filter((task) => task.isCompleted).length;
+    const allTasksCount = (data.dailyTasks || []).length;
+    const taskCategory = (data.categories || []).find((category) => String(category.label).toLowerCase() === "daily tasks");
+    const goalTabs = deriveGoalTabs(data.categories || []);
+
+    document.getElementById("monthLabel").textContent = data.monthLabel || "Month";
+    document.getElementById("monthRangeText").textContent = formatMonthRange(year, month);
+    document.getElementById("progressPercent").textContent = `${totalPercent}%`;
+    const ringMoney = moneyParts(data.totalUnlockedAmount);
+    document.getElementById("progressMoney").innerHTML = `
+      <span class="kpi-ring-amount-value">${ringMoney.amount}</span>
+      <span class="kpi-ring-amount-currency">${ringMoney.currency}</span>
+    `;
+    document.getElementById("progressPoolHint").textContent = `of ${money(totalBonusPool)}`;
+    document.getElementById("baseSalaryValue").textContent = money(data.baseSalaryAmount);
+    document.getElementById("bonusPoolValue").textContent = money(totalBonusPool);
+    document.getElementById("bonusUnlockedValue").textContent = money(data.totalUnlockedAmount);
+    document.getElementById("attendanceCommissionValue").textContent = money(data.attendanceCommissionAmount);
+    document.getElementById("projectedTotalValue").textContent = money(data.totalProjectedPay);
+    document.getElementById("attendanceCountValue").textContent = Number(data.teamAttendanceCount || 0).toLocaleString();
+    document.getElementById("attendancePoolValue").textContent = money(data.teamAttendanceCommissionPool);
+    document.getElementById("monthStatusValue").textContent = data.kpiEnabled ? "Active" : "Disabled";
+    document.getElementById("taskMeta").textContent = formatSelectedDate(data.selectedDateKey);
+    document.getElementById("taskCompletionPill").textContent = `${completedTasks} / ${allTasksCount} completed`;
+    document.getElementById("dailyTaskBonusValue").textContent = `+${Math.round(Number(taskCategory?.unlockedPercent || 0))}%`;
+    document.getElementById("taskRewardHint").textContent = taskCategory
+      ? `${money(taskCategory.unlockedAmount)} unlocked from daily tasks`
+      : "Daily task reward pending";
+    document.getElementById("progressUpdatedAt").textContent = formatSelectedDate(data.selectedDateKey);
+    document.getElementById("progressEncouragement").textContent = rewardColorClass(totalPercent);
+
+    document.getElementById("breakdownTotalPercent").textContent = `${totalPercent}%`;
+    document.getElementById("breakdownTotalAmount").textContent = money(data.totalUnlockedAmount);
+
+    document.getElementById("projectionCurrentPercent").textContent = `${projection.current}%`;
+    document.getElementById("projectionCurrentAmount").textContent = money(data.totalUnlockedAmount);
+    document.getElementById("projectionForecastPercent").textContent = `${projection.forecast}%`;
+    document.getElementById("projectionForecastAmount").textContent = money(projectedBonusAmount);
+    document.getElementById("projectionMaxPercent").textContent = "100%";
+    document.getElementById("projectionMaxAmount").textContent = money(totalBonusPool);
+    document.getElementById("projectionAxisStart").textContent = `${new Date(year, month - 1, 1).toLocaleDateString(undefined, { month: "short", day: "numeric" })}`;
+    document.getElementById("projectionAxisMid").textContent = `${new Date(year, month - 1, Math.ceil(getDaysInSelectedMonth() / 2)).toLocaleDateString(undefined, { month: "short", day: "numeric" })}`;
+    document.getElementById("projectionAxisEnd").textContent = `${new Date(year, month - 1, getDaysInSelectedMonth()).toLocaleDateString(undefined, { month: "short", day: "numeric" })}`;
+
+    renderRing(totalPercent);
+    renderProjectionChart(projection.current, projection.forecast);
+    renderStaffCard(data.staff);
+    renderCategories(data.categories || []);
+    renderTasks(data.dailyTasks || []);
+    renderGoalTabsAndRows(goalTabs);
+    renderAchievements(data.categories || []);
+    renderBadges(data.categories || []);
+    renderAdminFields(data);
+    renderBanner(data);
+
+    if (isAdmin) {
+      renderStaffOptions(data.receptionists || [], data.staff?.id || "");
+    }
+  }
+
+  function renderBanner(data) {
+    const banner = document.getElementById("kpiBanner");
+    const text = document.getElementById("kpiBannerText");
+    if (!data.kpiEnabled) {
+      banner.style.display = "";
+      text.textContent = "KPI bonus is disabled for this month. Attendance commission still continues as normal.";
+      return;
+    }
+    banner.style.display = "none";
+    text.textContent = "";
+  }
+
+  function renderRing(percent) {
+    const safePercent = Math.max(0, Math.min(100, Number(percent || 0)));
+    document.getElementById("progressRing").style.setProperty("--ring-percent", safePercent);
+  }
+
+  function renderProjectionChart(currentPercent, forecastPercent) {
+    const current = Math.max(0, Math.min(100, Number(currentPercent || 0)));
+    const forecast = Math.max(current, Math.min(100, Number(forecastPercent || 0)));
+    const values = [
+      Math.max(4, current * 0.22),
+      Math.max(8, current * 0.4),
+      Math.max(12, current * 0.46),
+      Math.max(16, current * 0.58),
+      Math.max(22, current * 0.68),
+      Math.max(28, current * 0.8),
+      current,
+      Math.max(current, (current + forecast) / 2),
+      forecast,
+    ].map((value) => Math.max(0, Math.min(100, value)));
+
+    const width = 320;
+    const height = 120;
+    const step = width / (values.length - 1);
+    const points = values.map((value, index) => {
+      const x = index * step;
+      const y = 110 - (value / 100) * 94;
+      return [x, y];
+    });
+
+    const linePath = points.map(([x, y], index) => `${index === 0 ? "M" : "L"} ${x.toFixed(2)} ${y.toFixed(2)}`).join(" ");
+    const areaPath = `${linePath} L ${width} 112 L 0 112 Z`;
+    const guidePoint = points[points.length - 2];
+    const dotPoint = points[points.length - 1];
+
+    document.getElementById("projectionLine").setAttribute("d", linePath);
+    document.getElementById("projectionArea").setAttribute("d", areaPath);
+    document.getElementById("projectionGuideLine").setAttribute("x1", guidePoint[0].toFixed(2));
+    document.getElementById("projectionGuideLine").setAttribute("x2", guidePoint[0].toFixed(2));
+    document.getElementById("projectionGuideDot").setAttribute("cx", dotPoint[0].toFixed(2));
+    document.getElementById("projectionGuideDot").setAttribute("cy", dotPoint[1].toFixed(2));
+  }
+
+  function renderStaffCard(staff) {
+    const initials = (staff?.name || "?")
+      .split(" ")
+      .map((piece) => piece[0] || "")
+      .join("")
+      .slice(0, 2)
+      .toUpperCase();
+
+    document.getElementById("staffCard").innerHTML = `
+      <div class="staff-card">
+        <div class="staff-avatar">
+          ${staff?.photoUrl ? `<img src="${staff.photoUrl}" alt="${escapeHtml(staff.name)}">` : initials}
+        </div>
+        <div style="min-width:0;">
+          <div style="font-size:24px;font-weight:700;line-height:1.1;color:var(--color-text-primary);">${escapeHtml(staff?.name || "Receptionist")}</div>
+          <div style="font-size:14px;color:var(--color-text-muted);margin-top:6px;">${escapeHtml(staff?.email || "Receptionist profile")}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderStaffOptions(receptionists, selectedId) {
+    const existing = Array.from(staffPicker.options).map((option) => option.value);
+    const nextValues = receptionists.map((person) => person.id);
+    if (
+      existing.length === nextValues.length &&
+      existing.every((value, index) => value === nextValues[index])
+    ) {
+      staffPicker.value = selectedId;
+      return;
+    }
+
+    staffPicker.innerHTML = receptionists
+      .map((person) => `<option value="${person.id}">${escapeHtml(person.name)}</option>`)
+      .join("");
+    staffPicker.value = selectedId;
+  }
+
+  function renderCategories(categories) {
+    document.getElementById("categoryList").innerHTML = categories.map((category) => {
+      const meta = getCategoryMeta(category);
+      // Fill the bar by progress toward the NEXT tier (falls back to bonus % for
+      // categories without tier progress), so real activity shows even at 0 tiers.
+      const rawProgress = category.progressToNextPercent != null
+        ? Number(category.progressToNextPercent)
+        : Number(category.unlockedPercent || 0);
+      const width = Math.max(0, Math.min(100, Math.round(rawProgress)));
+      const nextHint = category.nextTierLabel || "";
+      const adminDetail = isAdmin ? category.adminDetail : "";
+      return `
+        <div class="kpi-breakdown-item">
+          <div class="kpi-breakdown-item-main">
+            <div class="kpi-breakdown-icon" style="background:${meta.tint};color:${meta.color};">
+              ${iconSvg(meta.icon)}
+            </div>
+            <div class="kpi-breakdown-copy">
+              <div class="kpi-breakdown-title">${escapeHtml(category.label)}</div>
+              <div class="kpi-breakdown-desc">${escapeHtml(category.description || "")}</div>
+              <div class="kpi-breakdown-progress">
+                <div class="kpi-progress-bar" style="--bar-width:${width}%;--bar-color:${meta.color};">
+                  <span></span>
+                </div>
+                <div class="kpi-breakdown-progress-text" style="margin-top:8px;">${escapeHtml(nextHint || category.progressLabel || "")}</div>
+                ${adminDetail ? `<div class="kpi-breakdown-progress-text">${escapeHtml(adminDetail)}</div>` : ""}
+              </div>
+            </div>
+          </div>
+          <div class="kpi-breakdown-side" style="--side-color:${meta.color};">
+            <strong>${Math.round(Number(category.unlockedPercent || 0))}%</strong>
+            <span>${money(category.unlockedAmount)}</span>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderTasks(tasks) {
+    const host = document.getElementById("taskList");
+    host.innerHTML = tasks.map((task) => `
+      <label class="kpi-task-item">
+        <input type="checkbox" data-task-id="${task.id}" ${task.isCompleted ? "checked" : ""}>
+        <div class="kpi-task-label">
+          <strong>${escapeHtml(task.name)}${task.isCustom ? ' <span style="font-size:10px;padding:1px 7px;border-radius:999px;background:var(--color-brand-soft,rgba(234,106,36,.15));color:var(--color-brand-accent);margin-left:6px;vertical-align:middle;">One-off</span>' : ''}</strong>
+          <small>${task.isCompleted ? "Completed for this day" : "Pending for this day"}</small>
+        </div>
+        ${task.isCustom ? `<button type="button" data-del-custom="${task.id}" title="Remove this one-off task" style="background:none;border:none;color:var(--color-danger);cursor:pointer;font-size:15px;line-height:1;padding:0 6px;">✕</button>` : ''}
+        <span class="kpi-task-status-chip ${task.isCompleted ? "done" : "pending"}">${task.isCompleted ? "Done" : "Pending"}</span>
+      </label>
+    `).join("") + `
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <input type="text" id="customTaskName" placeholder="Add a one-off task for this day…" style="flex:1;padding:8px 11px;border:1px solid var(--color-border-subtle,#333);border-radius:8px;background:transparent;color:inherit;font-size:13px;" />
+        <button type="button" id="addCustomTaskBtn" class="btn btn-secondary btn-sm">+ Add</button>
+      </div>`;
+    host.querySelectorAll("[data-del-custom]").forEach((b) =>
+      b.addEventListener("click", (e) => { e.preventDefault(); deleteCustomTask(b.dataset.delCustom); }));
+    const addBtn = document.getElementById("addCustomTaskBtn");
+    if (addBtn) addBtn.addEventListener("click", addCustomTask);
+    const inp = document.getElementById("customTaskName");
+    if (inp) inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addCustomTask(); } });
+  }
+
+  async function addCustomTask() {
+    const inp = document.getElementById("customTaskName");
+    const name = (inp?.value || "").trim();
+    if (!name) return;
+    try {
+      const r = await fetch(`${API}/api/receptionist-kpi/custom-tasks`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ dateKey: dayPicker.value, name }),
+      });
+      if (!r.ok) throw new Error();
+      await loadDashboard();
+    } catch (e) {
+      window.showToast?.("Could not add task", "error");
+    }
+  }
+
+  async function deleteCustomTask(id) {
+    try {
+      await fetch(`${API}/api/receptionist-kpi/custom-tasks/${id}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      await loadDashboard();
+    } catch (e) {}
+  }
+
+  function renderGoalTabsAndRows(goalTabs) {
+    const tabsRoot = document.getElementById("goalTabs");
+    const summaryRoot = document.getElementById("goalSummary");
+    const rowsRoot = document.getElementById("goalRows");
+    const footerRoot = document.getElementById("goalFooterText");
+
+    if (!goalTabs.length) {
+      tabsRoot.innerHTML = "";
+      summaryRoot.textContent = "No monthly tier goals are configured for this receptionist profile yet.";
+      rowsRoot.innerHTML = "";
+      footerRoot.textContent = "Add KPI tiers in Settings to start tracking monthly milestones here.";
+      return;
+    }
+
+    if (!goalTabs.some((category) => getCategoryMeta(category).key === currentGoalKey)) {
+      currentGoalKey = getCategoryMeta(goalTabs[0]).key;
+    }
+
+    tabsRoot.innerHTML = goalTabs.map((category) => {
+      const meta = getCategoryMeta(category);
+      const isActive = meta.key === currentGoalKey;
+      return `<button type="button" class="kpi-goal-tab ${isActive ? "active" : ""}" data-goal-key="${meta.key}">${escapeHtml(category.label)}</button>`;
+    }).join("");
+
+    tabsRoot.querySelectorAll("[data-goal-key]").forEach((button) => {
+      button.addEventListener("click", () => {
+        currentGoalKey = button.dataset.goalKey;
+        renderGoalTabsAndRows(goalTabs);
+      });
+    });
+
+    const activeCategory = goalTabs.find((category) => getCategoryMeta(category).key === currentGoalKey) || goalTabs[0];
+    const meta = getCategoryMeta(activeCategory);
+    const unlockedCount = (activeCategory.tiers || []).filter((tier) => tier.isUnlocked).length;
+
+    summaryRoot.innerHTML = `
+      <strong style="display:block;font-size:16px;color:var(--color-text-primary);">${escapeHtml(activeCategory.label)}</strong>
+      <span style="display:block;margin-top:6px;">${escapeHtml(activeCategory.progressLabel || activeCategory.description || "")}</span>
+    `;
+
+    rowsRoot.innerHTML = (activeCategory.tiers || []).map((tier, index) => {
+      const state = deriveGoalRowState(activeCategory, tier, index);
+      const width = deriveGoalProgressWidth(activeCategory, tier, index);
+      const goalColor = tier.isUnlocked ? meta.color : state === "active" ? "#ff8d2f" : "rgba(255,255,255,0.4)";
+      const subtext = tier.isUnlocked
+        ? tier.progressLabel || "Unlocked"
+        : tier.progressLabel || tier.goalLabel || "Not yet reached";
+      return `
+        <div class="kpi-goal-row ${state}" style="--goal-color:${goalColor};">
+          <div class="kpi-goal-marker">
+            ${state === "unlocked"
+              ? `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>`
+              : state === "active"
+                ? `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"></circle></svg>`
+                : `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"></circle></svg>`}
+          </div>
+          <div>
+            <div class="kpi-goal-title-line">
+              <strong>${escapeHtml(tier.label)}</strong>
+              <span class="kpi-goal-reward-pill">${escapeHtml(tier.rewardLabel || `+${parseRewardPercent(tier.rewardLabel)}%`)}</span>
+            </div>
+            <div class="kpi-goal-subtext">${escapeHtml(subtext)}</div>
+            <div class="kpi-goal-progress">
+              <div class="kpi-progress-bar" style="--bar-width:${width}%;--bar-color:${state === "unlocked" ? meta.color : "#ff8d2f"};">
+                <span></span>
+              </div>
+            </div>
+          </div>
+          <div class="kpi-goal-side" style="--goal-color:${state === "unlocked" ? meta.color : "#ff8d2f"};">
+            <strong>${state === "unlocked" ? "Unlocked" : state === "active" ? "In progress" : "Pending"}</strong>
+            <span>${escapeHtml((tier.goalLabel && tier.goalLabel !== tier.label) ? tier.goalLabel : "")}</span>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    footerRoot.textContent = unlockedCount === (activeCategory.tiers || []).length
+      ? "This category is fully unlocked for the month."
+      : "Keep moving through each tier to unlock more of the monthly bonus.";
+  }
+
+  function renderAchievements(categories) {
+    const items = buildAchievements(categories);
+    const root = document.getElementById("achievementList");
+    if (!items.length) {
+      root.innerHTML = `<div class="kpi-achievement-item"><div class="kpi-achievement-icon" style="background:rgba(255,255,255,0.03);color:var(--color-text-muted);">${iconSvg("trophy")}</div><div><div class="kpi-achievement-title">No achievements unlocked yet</div><div class="kpi-achievement-subtitle">Complete tasks and push through the first goal tiers to start filling this area.</div></div><div class="kpi-achievement-reward" style="color:var(--color-text-muted);">—</div></div>`;
+      return;
+    }
+
+    root.innerHTML = items.map((item) => `
+      <div class="kpi-achievement-item">
+        <div class="kpi-achievement-icon" style="background:${item.tint};color:${item.color};">${iconSvg(item.icon)}</div>
+        <div>
+          <div class="kpi-achievement-title">${escapeHtml(item.title)}</div>
+          <div class="kpi-achievement-subtitle">${escapeHtml(item.subtitle)}</div>
+        </div>
+        <div class="kpi-achievement-reward">${escapeHtml(item.reward)}</div>
+      </div>
+    `).join("");
+  }
+
+  function renderBadges(categories) {
+    const items = buildBadges(categories);
+    const root = document.getElementById("badgeList");
+    if (!items.length) {
+      root.innerHTML = `<div class="kpi-badge-item" style="grid-column:1 / -1;"><div class="kpi-badge-glyph" style="color:var(--color-text-muted);">${iconSvg("trophy")}</div><span>No badges earned yet</span></div>`;
+      return;
+    }
+
+    root.innerHTML = items.map((item) => `
+      <div class="kpi-badge-item" style="color:${item.color};">
+        <div class="kpi-badge-glyph">${iconSvg(item.icon)}</div>
+        <span>${escapeHtml(item.label)}</span>
+      </div>
+    `).join("");
+  }
+
+  function renderAdminFields(data) {
+    if (!isAdmin) return;
+    document.getElementById("monthEnabledToggle").checked = !!data.monthConfig?.kpiEnabled;
+    document.getElementById("googleReviewCountInput").value = data.monthConfig?.googleReviewCount ?? 0;
+    document.getElementById("monthNoteInput").value = data.monthConfig?.note ?? "";
+  }
+
+  async function saveTasks() {
+    if (!currentDashboard) return;
+    const button = document.getElementById("saveTasksBtn");
+    const ok = document.getElementById("saveTasksMsg");
+    const err = document.getElementById("saveTasksErr");
+    button.disabled = true;
+    ok.style.display = "none";
+    err.style.display = "none";
+
+    try {
+      const completedTaskIds = Array.from(document.querySelectorAll("[data-task-id]:checked")).map((checkbox) => checkbox.dataset.taskId);
+      const payload = {
+        dateKey: dayPicker.value,
+        completedTaskIds,
+      };
+      if (isAdmin) payload.staffId = staffPicker.value || currentDashboard.staff.id;
+
+      const res = await fetch(`${API}/api/receptionist-kpi/daily-tasks`, {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || "Failed to save tasks.");
+      ok.style.display = "";
+      setTimeout(() => { ok.style.display = "none"; }, 2000);
+      await loadDashboard();
+    } catch (error) {
+      err.textContent = error.message || "Failed to save tasks.";
+      err.style.display = "";
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function saveMonthConfig() {
+    const button = document.getElementById("saveMonthConfigBtn");
+    const ok = document.getElementById("saveMonthConfigMsg");
+    const err = document.getElementById("saveMonthConfigErr");
+    button.disabled = true;
+    ok.style.display = "none";
+    err.style.display = "none";
+
+    try {
+      const { year, month } = selectedYearMonth();
+      const res = await fetch(`${API}/api/receptionist-kpi/month-config`, {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          year,
+          month,
+          kpiEnabled: document.getElementById("monthEnabledToggle").checked,
+          googleReviewCount: parseInt(document.getElementById("googleReviewCountInput").value, 10) || 0,
+          note: document.getElementById("monthNoteInput").value.trim(),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || "Failed to save month controls.");
+      ok.style.display = "";
+      setTimeout(() => { ok.style.display = "none"; }, 2000);
+      await loadDashboard();
+    } catch (error) {
+      err.textContent = error.message || "Failed to save month controls.";
+      err.style.display = "";
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  function syncDayToMonth() {
+    const { year, month } = selectedYearMonth();
+    if (!year || !month) return;
+    const [dayYear, dayMonth] = (dayPicker.value || "").split("-").map(Number);
+    if (dayYear === year && dayMonth === month) return;
+    dayPicker.value = `${year}-${String(month).padStart(2, "0")}-01`;
+  }
+
+  function wireHelpModal() {
+    const modal = document.getElementById("howItWorksModal");
+    document.getElementById("openHowItWorksBtn").addEventListener("click", () => {
+      modal.style.display = "grid";
+    });
+    document.getElementById("closeHowItWorksBtn").addEventListener("click", () => {
+      modal.style.display = "none";
+    });
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) modal.style.display = "none";
+    });
+  }
+
+  monthPicker.addEventListener("change", async () => {
+    syncDayToMonth();
+    await loadDashboard();
+  });
+
+  dayPicker.addEventListener("change", loadDashboard);
+  staffPicker.addEventListener("change", loadDashboard);
+  document.getElementById("saveTasksBtn").addEventListener("click", saveTasks);
+  document.getElementById("saveMonthConfigBtn").addEventListener("click", saveMonthConfig);
+
+  setMonthDefaults();
+  syncDayToMonth();
+  wireHelpModal();
+
+  (async function init() {
+    try {
+      await loadRole();
+      await loadDashboard();
+    } catch (error) {
+      const banner = document.getElementById("kpiBanner");
+      const text = document.getElementById("kpiBannerText");
+      banner.style.display = "";
+      text.textContent = error.message || "Failed to load KPI bonus page.";
+    }
+  })();
+</script>

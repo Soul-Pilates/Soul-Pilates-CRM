@@ -1,0 +1,236 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+<AdminLayout title="Stock Receipts" activePage="products">
+
+  <div style="margin-bottom:20px;">
+    <a href="/admin/products" class="btn btn-ghost btn-sm" style="display:inline-flex;align-items:center;gap:6px;color:var(--color-text-muted);">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      Back to products
+    </a>
+  </div>
+
+  <div class="page-header">
+    <div>
+      <div class="page-title">Stock Receipts</div>
+      <div class="page-subtitle">Log incoming merchandise shipments and replenish per-variant stock</div>
+    </div>
+    <button class="btn btn-primary" id="toggleFormBtn">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Log a receipt
+    </button>
+  </div>
+
+  <!-- New receipt form (collapsible) -->
+  <div id="receiptForm" style="display:none;margin-bottom:24px;">
+    <div class="card">
+      <div class="card-body">
+        <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--color-text-muted);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--color-border-subtle);">New stock receipt</div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;">
+          <div class="form-group">
+            <label class="form-label">Vendor</label>
+            <input type="text" class="form-control" id="rVendor" placeholder="Sock Co.">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Reference / PO</label>
+            <input type="text" class="form-control" id="rRef" placeholder="PO-001">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Receipt date</label>
+            <input type="date" class="form-control" id="rDate">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Notes</label>
+          <textarea class="form-control" id="rNotes" rows="2" placeholder="Optional"></textarea>
+        </div>
+
+        <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--color-text-muted);margin:20px 0 12px;">Quantities received</div>
+        <div id="skuTable">
+          <div class="text-muted text-sm" style="padding:14px;text-align:center;">Loading variants…</div>
+        </div>
+
+        <div id="receiptError" style="display:none;background:var(--color-danger-soft);border:1px solid var(--color-danger);border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;color:var(--color-danger);margin-top:16px;"></div>
+
+        <div class="flex items-center gap-3" style="justify-content:flex-end;margin-top:16px;">
+          <button class="btn btn-secondary" id="cancelReceiptBtn">Cancel</button>
+          <button class="btn btn-primary" id="saveReceiptBtn">Save receipt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Past receipts -->
+  <div class="card">
+    <div class="card-body no-pad">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead><tr><th>Date</th><th>Vendor</th><th>Reference</th><th>Lines</th><th>Total units</th></tr></thead>
+          <tbody id="receiptsTable">
+            <tr><td colspan="5" class="text-muted text-sm" style="text-align:center;padding:40px;">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</AdminLayout>
+
+<script>
+  const API = import.meta.env.PUBLIC_API_URL;
+  const token = localStorage.getItem('token');
+
+  // Cache the SKU + product roster so the receipt form can group SKUs under
+  // their product names. Loaded once on mount and reused for the form open.
+  let allSkus = [];
+  let productsById = {};
+
+  function showToast(msg, kind = 'info') {
+    if (window.showToast) window.showToast(msg, kind);
+  }
+
+  async function loadRoster() {
+    const [pRes, sRes] = await Promise.all([
+      fetch(`${API}/api/product`, { headers: { 'Authorization': 'Bearer ' + token } }),
+      fetch(`${API}/api/merchandise/skus`, { headers: { 'Authorization': 'Bearer ' + token } }),
+    ]);
+    const products = await pRes.json();
+    allSkus = sRes.ok ? await sRes.json() : [];
+    productsById = Object.fromEntries(products.map(p => [p.id, p]));
+  }
+
+  async function loadReceipts() {
+    const tbody = document.getElementById('receiptsTable');
+    try {
+      const res = await fetch(`${API}/api/stock-receipts`, { headers: { 'Authorization': 'Bearer ' + token } });
+      if (!res.ok) throw new Error(`Load failed (${res.status})`);
+      const data = await res.json();
+      if (!data.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--color-text-muted);">No stock receipts logged yet</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = data.map(r => {
+        const lines = (r.lines ?? []).length;
+        const units = (r.lines ?? []).reduce((acc, l) => acc + (l.quantityIn ?? 0), 0);
+        const d = r.receiptDate ? new Date(r.receiptDate) : null;
+        return `
+          <tr>
+            <td>${d ? d.toLocaleDateString() : '—'}</td>
+            <td>${r.vendorName ?? '—'}</td>
+            <td>${r.referenceNumber ?? '—'}</td>
+            <td>${lines}</td>
+            <td class="font-semibold">${units.toLocaleString()}</td>
+          </tr>`;
+      }).join('');
+    } catch (e) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--color-danger);">${e.message}</td></tr>`;
+    }
+  }
+
+  function renderSkuTable() {
+    const host = document.getElementById('skuTable');
+    if (!allSkus.length) {
+      host.innerHTML = `<div class="text-muted text-sm" style="padding:14px;text-align:center;">No merchandise variants exist. Add a merchandise product first.</div>`;
+      return;
+    }
+
+    // Group by product name so the receptionist sees "Yoga Socks › Black / M ›
+    // (qty input)" rather than a flat unsorted list.
+    const byProduct = {};
+    for (const s of allSkus) {
+      (byProduct[s.productId] ??= []).push(s);
+    }
+    const html = Object.entries(byProduct).map(([pid, skus]) => {
+      const pname = productsById[pid]?.name ?? '(unknown product)';
+      const rows = skus.map(s => {
+        const label = [s.variantColor, s.variantSize].filter(Boolean).join(' / ') || s.sku || 'Variant';
+        return `
+          <tr>
+            <td style="padding:8px 12px;">${label}</td>
+            <td style="padding:8px 12px;color:var(--color-text-muted);font-size:12px;">${s.sku ?? ''}</td>
+            <td style="padding:8px 12px;color:var(--color-text-muted);font-size:12px;">On hand: ${s.stockQuantity ?? 0}</td>
+            <td style="padding:8px 12px;width:140px;">
+              <input type="number" min="0" class="form-control qty-in" data-sku-id="${s.id}" placeholder="0" style="margin:0;">
+            </td>
+          </tr>`;
+      }).join('');
+      return `
+        <div style="margin-bottom:18px;">
+          <div style="font-size:13px;font-weight:600;margin-bottom:6px;">${pname}</div>
+          <table style="width:100%;border-collapse:collapse;background:var(--color-surface-raised);border-radius:var(--radius-sm);overflow:hidden;">
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`;
+    }).join('');
+
+    host.innerHTML = html;
+  }
+
+  document.getElementById('toggleFormBtn').addEventListener('click', async () => {
+    const form = document.getElementById('receiptForm');
+    if (form.style.display === 'none') {
+      // Lazy-load the roster the first time the form is opened.
+      if (!allSkus.length) await loadRoster();
+      renderSkuTable();
+      document.getElementById('rDate').valueAsDate = new Date();
+      form.style.display = 'block';
+    } else {
+      form.style.display = 'none';
+    }
+  });
+
+  document.getElementById('cancelReceiptBtn').addEventListener('click', () => {
+    document.getElementById('receiptForm').style.display = 'none';
+  });
+
+  document.getElementById('saveReceiptBtn').addEventListener('click', async () => {
+    const errEl = document.getElementById('receiptError');
+    errEl.style.display = 'none';
+
+    // Collect non-zero quantity lines. A receipt with zero lines is rejected
+    // by the backend (`StockReceiptService.CreateAsync`); we mirror that here.
+    const lines = [];
+    document.querySelectorAll('.qty-in').forEach(input => {
+      const q = parseInt(input.value);
+      if (q > 0) lines.push({ merchandiseSkuId: input.dataset.skuId, quantityIn: q });
+    });
+    if (lines.length === 0) {
+      errEl.textContent = 'Enter a quantity for at least one variant.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    const body = {
+      vendorName: document.getElementById('rVendor').value || null,
+      referenceNumber: document.getElementById('rRef').value || null,
+      receiptDate: document.getElementById('rDate').value ? new Date(document.getElementById('rDate').value).toISOString() : new Date().toISOString(),
+      notes: document.getElementById('rNotes').value || null,
+      lines,
+    };
+
+    try {
+      const res = await fetch(`${API}/api/stock-receipts`, {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error ?? `Save failed (${res.status})`);
+      }
+      showToast('Stock receipt saved.', 'success');
+      document.getElementById('receiptForm').style.display = 'none';
+      // Reload both — the SKU list now has new on-hand counts, the receipt
+      // list has the new row at the top.
+      await loadRoster();
+      await loadReceipts();
+    } catch (e) {
+      errEl.textContent = e.message;
+      errEl.style.display = 'block';
+    }
+  });
+
+  loadReceipts();
+</script>

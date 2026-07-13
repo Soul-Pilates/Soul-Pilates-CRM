@@ -1,0 +1,1114 @@
+---
+/**
+ * ClassDetailPanel.astro — shared session detail component
+ *
+ * Usage (calendar – inline right panel):
+ *   <ClassDetailPanel mode="panel" />
+ *
+ * Usage (classes – slide-over drawer):
+ *   <ClassDetailPanel mode="drawer" />
+ *
+ * After the component is mounted, call ClassDetailPanel.init({...}) from the
+ * page script to wire up page-specific callbacks before opening any session.
+ */
+interface Props {
+  mode?: 'panel' | 'drawer';
+}
+const { mode = 'panel' } = Astro.props;
+---
+
+{/* ── Overlay (drawer mode only) ─────────────────────────────── */}
+{mode === 'drawer' && <div class="cdp-overlay" id="cdpOverlay"></div>}
+
+{/* ── Main shell ──────────────────────────────────────────────── */}
+<div class={`cdp-shell ${mode === 'panel' ? 'cdp-panel' : 'cdp-drawer'}`} id="cdpPanel">
+  <div class="cdp-inner" id="cdpContent">
+    <div style="padding:48px 20px;text-align:center;color:var(--color-text-muted);font-size:13px;">
+      Select a class to view details
+    </div>
+  </div>
+</div>
+
+{/* ── Edit Session Modal ──────────────────────────────────────── */}
+<div class="modal-overlay" id="cdpEditModal">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-header">
+      <span class="modal-title">Edit Session</span>
+      <button class="modal-close" onclick="ClassDetailPanel.closeEditModal()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Class Name</label>
+        <input type="text" class="form-control" id="cdpEsClassName" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Instructor</label>
+        <select class="form-control" id="cdpEsInstructorId"><option value="">Select instructor...</option></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Start Time</label>
+        <input type="datetime-local" class="form-control" id="cdpEsStartTime" />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="form-group">
+          <label class="form-label">Duration (min)</label>
+          <input type="number" class="form-control" id="cdpEsDuration" value="60" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Capacity</label>
+          <input type="number" class="form-control" id="cdpEsCapacity" value="10" />
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="form-group">
+          <label class="form-label">Difficulty</label>
+          <select class="form-control" id="cdpEsDifficulty">
+            <option value="ALL_LEVELS">All Levels</option>
+            <option value="BEGINNER">Beginner</option>
+            <option value="INTERMEDIATE">Intermediate</option>
+            <option value="ADVANCED">Advanced</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Focus Area</label>
+          <input type="text" class="form-control" id="cdpEsFocusArea" placeholder="e.g. FULL_BODY" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Override Note</label>
+        <textarea class="form-control" id="cdpEsNote" rows="2" placeholder="Reason for changes..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <select class="form-control" id="cdpEsStatus">
+          <option value="">— keep current —</option>
+          <option value="SCHEDULED">Scheduled</option>
+          <option value="COMPLETED">Completed</option>
+          <option value="NO_SHOW">No Show</option>
+          <option value="CANCELLED">Cancelled</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;">
+          <input type="checkbox" id="cdpEsIsPublic" />
+          Visible on public booking page
+        </label>
+        <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">
+          Uncheck to make this session private — hidden from the public booking page but still visible and bookable internally.
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="ClassDetailPanel.closeEditModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="ClassDetailPanel.saveEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+{/* ── Collect Payment Modal ────────────────────────────────────── */}
+<div class="modal-overlay" id="cdpCollectModal">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-header">
+      <span class="modal-title">Collect Payment</span>
+      <button class="modal-close" onclick="ClassDetailPanel.closeCollectModal()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Amount (₫)</label>
+        <input type="number" class="form-control" id="cdpCpAmount" min="0" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Payment Method</label>
+        <select class="form-control" id="cdpCpMethod">
+          <option value="CASH">Cash</option>
+          <option value="BANK_TRANSFER">Bank Transfer</option>
+          <option value="MOMO">MoMo</option>
+          <option value="CARD">Card</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes (optional)</label>
+        <input type="text" class="form-control" id="cdpCpNotes" placeholder="Reason or notes..." />
+      </div>
+      <input type="hidden" id="cdpCpAttendanceId" />
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="ClassDetailPanel.closeCollectModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="ClassDetailPanel.submitCollectPayment()">💰 Collect</button>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  /* ═══ CDP Shell — panel mode (inline right-side, calendar) ═══ */
+  .cdp-panel {
+    width: 0; min-width: 0; overflow: hidden;
+    border-left: 1px solid var(--color-border);
+    background: var(--color-surface);
+    transition: width 0.3s cubic-bezier(0.16,1,0.3,1), min-width 0.3s cubic-bezier(0.16,1,0.3,1);
+    flex-shrink: 0;
+  }
+  .cdp-panel.open { width: 360px; min-width: 360px; }
+  .cdp-panel .cdp-inner { width: 360px; height: 100%; overflow-y: auto; }
+
+  /* ═══ CDP Shell — drawer mode (slide-over, classes) ═══ */
+  .cdp-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(2px);
+    z-index: 999;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .cdp-overlay.open { opacity: 1; pointer-events: auto; }
+
+  .cdp-drawer {
+    position: fixed;
+    top: 0; right: 0; bottom: 0;
+    width: 580px; max-width: 100vw;
+    background: var(--color-surface);
+    border-left: 1px solid var(--color-border-subtle);
+    box-shadow: -8px 0 32px rgba(0,0,0,0.2);
+    z-index: 1000;
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    overflow-y: auto;
+  }
+  .cdp-drawer.open { transform: translateX(0); }
+
+  /* ═══ Responsive ═══ */
+  @media (max-width: 1100px) {
+    .cdp-panel.open { width: 320px; min-width: 320px; }
+    .cdp-panel .cdp-inner { width: 320px; }
+  }
+  @media (max-width: 768px) {
+    .cdp-panel.open { position: fixed; top: 0; right: 0; bottom: 0; width: 100vw !important; min-width: 100vw !important; z-index: 999; }
+    .cdp-panel .cdp-inner { width: 100vw !important; }
+    .cdp-drawer { width: 100vw; }
+  }
+
+  /* ═══ Detail Panel Content ═══ */
+  .dp-header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    padding: 20px 20px 14px;
+    border-bottom: 1px solid var(--color-border-subtle);
+    position: sticky; top: 0;
+    background: var(--color-surface); z-index: 2;
+  }
+  .dp-close {
+    width: 30px; height: 30px; border: none;
+    background: var(--color-surface-raised);
+    border-radius: var(--radius-sm); cursor: pointer;
+    color: var(--color-text-muted);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 14px;
+    transition: all 0.12s;
+  }
+  .dp-close:hover { background: var(--color-border-subtle); color: var(--color-text-primary); }
+
+  .dp-meta-list {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--color-border-subtle);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .dp-meta-row {
+    display: flex; align-items: center; gap: 8px; font-size: 13px;
+    color: var(--color-text-primary);
+  }
+  .dp-meta-row .dp-icon { opacity: 0.55; font-size: 14px; flex-shrink: 0; width: 18px; text-align: center; }
+  .dp-meta-row .dp-sub { font-size: 11px; color: var(--color-text-muted); }
+  .dp-spots-remaining {
+    font-size: 11px; font-weight: 600;
+    color: var(--color-brand-accent);
+    margin-left: 8px;
+  }
+  .dp-spots-remaining.full { color: var(--color-danger); }
+
+  .dp-actions {
+    display: flex; gap: 8px; padding: 12px 20px;
+    border-bottom: 1px solid var(--color-border-subtle);
+    flex-wrap: wrap;
+  }
+
+  /* Tabs */
+  .dp-tabs {
+    display: flex; border-bottom: 1px solid var(--color-border-subtle);
+    padding: 0 20px;
+  }
+  .dp-tab {
+    padding: 10px 14px; font-size: 12px; font-weight: 600;
+    color: var(--color-text-muted); border: none; background: none;
+    cursor: pointer; border-bottom: 2px solid transparent;
+    font-family: 'Inter', sans-serif; transition: all 0.12s;
+  }
+  .dp-tab:hover { color: var(--color-text-primary); }
+  .dp-tab.active { color: var(--color-brand-accent); border-bottom-color: var(--color-brand-accent); }
+  .dp-tab-panel { display: none; }
+  .dp-tab-panel.active { display: block; }
+
+  /* Attendee rows */
+  .dp-att-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--color-border-subtle);
+    transition: background 0.12s;
+  }
+  .dp-att-row:hover { background: var(--color-surface-raised); }
+  .dp-att-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: #fff; flex-shrink: 0;
+  }
+  .dp-att-info { flex: 1; min-width: 0; }
+  .dp-att-name { font-size: 13px; font-weight: 600; }
+  .dp-att-sub { font-size: 10.5px; color: var(--color-text-muted); }
+  .dp-att-chip {
+    font-size: 10px; font-weight: 600;
+    padding: 2px 8px; border-radius: 999px;
+    white-space: nowrap;
+  }
+  .dp-att-chip.arrived { background: rgba(74,222,128,0.15); color: #4ade80; }
+  .dp-att-chip.reserved, .dp-att-chip.booked { background: var(--color-surface-raised); color: var(--color-text-muted); border: 1px solid var(--color-border-subtle); }
+  .dp-att-chip.no_show { background: rgba(239,68,68,0.15); color: #ef4444; }
+  .dp-att-chip.late_cancel { background: rgba(250,204,21,0.15); color: #facc15; }
+
+  /* ── Status select dropdown (replaces pill buttons) ── */
+  .dp-status-select {
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1.5px solid var(--color-border);
+    font-size: 11px;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    font-weight: 600;
+    background: var(--color-surface);
+    color: var(--color-text-primary);
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+    outline: none;
+    min-width: 118px;
+    -webkit-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 7px center;
+    padding-right: 24px;
+  }
+  .dp-status-select[data-status="ARRIVED"] {
+    background-color: rgba(74,222,128,0.12);
+    color: #4ade80;
+    border-color: rgba(74,222,128,0.5);
+  }
+  .dp-status-select[data-status="NO_SHOW"] {
+    background-color: rgba(239,68,68,0.12);
+    color: #ef4444;
+    border-color: rgba(239,68,68,0.5);
+  }
+  .dp-status-select[data-status="LATE_CANCEL"] {
+    background-color: rgba(250,204,21,0.12);
+    color: #facc15;
+    border-color: rgba(250,204,21,0.5);
+  }
+  .dp-status-select[data-status="BOOKED"],
+  .dp-status-select[data-status="RESERVED"] {
+    background-color: var(--color-surface-raised);
+    color: var(--color-text-muted);
+    border-color: var(--color-border);
+  }
+  .dp-status-select option {
+    background: var(--color-surface-raised);
+    color: var(--color-text-primary);
+    font-weight: 600;
+  }
+
+  /* Notes card */
+  .dp-notes-card {
+    margin: 12px 20px; padding: 12px;
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+  }
+  .dp-notes-title {
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.05em; color: var(--color-text-muted);
+    margin-bottom: 6px; display: flex; align-items: center; gap: 6px;
+  }
+  .dp-notes-body { font-size: 12.5px; line-height: 1.6; color: var(--color-text-secondary); }
+
+  /* Financials card */
+  .dp-fin-card {
+    margin: 0 20px 20px; padding: 14px;
+    background: linear-gradient(135deg, rgba(var(--brand-accent-rgb, 212,150,60), 0.06), rgba(168,85,247,0.04));
+    border: 1px solid rgba(var(--brand-accent-rgb, 212,150,60), 0.2);
+    border-radius: var(--radius-md);
+  }
+  .dp-fin-title {
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.05em; color: var(--color-text-muted);
+    margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .dp-fin-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; padding: 3px 0; color: var(--color-text-secondary);
+  }
+  .dp-fin-row .dp-fin-val { font-weight: 600; color: var(--color-text-primary); }
+  .dp-fin-row.total {
+    border-top: 1px solid var(--color-border-subtle);
+    margin-top: 6px; padding-top: 8px;
+    font-weight: 700; font-size: 13px;
+  }
+  .dp-fin-row.total .dp-fin-val { color: var(--color-brand-accent); }
+
+  /* Add student bar */
+  .dp-add-student {
+    padding: 10px 20px; border-bottom: 1px solid var(--color-border-subtle);
+    display: flex; gap: 6px;
+  }
+  .dp-add-student input {
+    flex: 1; padding: 7px 10px; border: 1px solid var(--color-border);
+    border-radius: 6px; font-size: 12px; font-family: 'Inter', sans-serif;
+    background: var(--color-surface); color: var(--color-text-primary); outline: none;
+  }
+  .dp-add-student input:focus { border-color: var(--color-brand-accent); }
+  #cdpAddResults { max-height: 140px; overflow-y: auto; }
+  .asr-item {
+    padding: 8px 20px; font-size: 12.5px; cursor: pointer;
+    display: flex; justify-content: space-between;
+    transition: background 0.1s;
+  }
+  .asr-item:hover { background: var(--color-surface-raised); }
+
+  /* Attendance history link (a <button> styled as a full-width link row) */
+  .dp-history-link {
+    display: block; width: 100%; padding: 10px 20px; text-align: center;
+    font-size: 12px; color: var(--color-brand-accent);
+    font-weight: 600; text-decoration: none;
+    border: none; border-bottom: 1px solid var(--color-border-subtle);
+    background: none; cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: background 0.1s;
+  }
+  .dp-history-link:hover { background: var(--color-surface-raised); }
+</style>
+
+<script>
+  const _CDP_API = import.meta.env.PUBLIC_API_URL;
+
+  window.ClassDetailPanel = {
+    /* ── Config (set via init) ── */
+    _mode: 'panel',
+    _getToken: () => localStorage.getItem('token') || '',
+    _getStaffList: () => /** @type {any[]} */ ([]),
+    _getRole: () => '',
+    _onClose: /** @type {(() => void)|null} */ (null),
+    _afterAttendanceUpdate: /** @type {((sid: string) => Promise<void>)|null} */ (null),
+    _afterSessionEdit: /** @type {((sid: string) => Promise<void>)|null} */ (null),
+    _afterSessionCancel: /** @type {(() => Promise<void>)|null} */ (null),
+    _afterBlockToggle: /** @type {((sid: string) => Promise<void>)|null} */ (null),
+
+    /* ── State ── */
+    _sessionId: /** @type {string|null} */ (null),
+    _sessionDetail: /** @type {any} */ (null),
+    _searchTimeout: /** @type {number|null} */ (null),
+
+    /* ── init ───────────────────────────────────────────────────
+     * Call this once per page load before opening any session.
+     * config: {
+     *   mode?: 'panel'|'drawer',
+     *   getToken?: () => string,
+     *   getStaffList?: () => any[],
+     *   getRole?: () => string,
+     *   onClose?: () => void,
+     *   afterAttendanceUpdate?: (sid: string) => Promise<void>,
+     *   afterSessionEdit?: (sid: string) => Promise<void>,
+     *   afterSessionCancel?: () => Promise<void>,
+     *   afterBlockToggle?: (sid: string) => Promise<void>,
+     * }
+     */
+    init(config) {
+      if (config.mode)                  this._mode = config.mode;
+      if (config.getToken)              this._getToken = config.getToken;
+      if (config.getStaffList)          this._getStaffList = config.getStaffList;
+      if (config.getRole)               this._getRole = config.getRole;
+      if (config.onClose)               this._onClose = config.onClose;
+      if (config.afterAttendanceUpdate) this._afterAttendanceUpdate = config.afterAttendanceUpdate;
+      if (config.afterSessionEdit)      this._afterSessionEdit = config.afterSessionEdit;
+      if (config.afterSessionCancel)    this._afterSessionCancel = config.afterSessionCancel;
+      if (config.afterBlockToggle)      this._afterBlockToggle = config.afterBlockToggle;
+
+      /* Overlay click (drawer only) */
+      const overlay = document.getElementById('cdpOverlay');
+      if (overlay) overlay.addEventListener('click', () => this.close());
+
+      /* Escape key */
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          if (document.getElementById('cdpEditModal')?.classList.contains('open')) this.closeEditModal();
+          else if (document.getElementById('cdpCollectModal')?.classList.contains('open')) this.closeCollectModal();
+          else if (document.getElementById('cdpPanel')?.classList.contains('open')) this.close();
+        }
+      });
+
+      /* Modal backdrop clicks */
+      const editModal = document.getElementById('cdpEditModal');
+      if (editModal) editModal.addEventListener('click', e => { if (e.target === editModal) this.closeEditModal(); });
+      const collectModal = document.getElementById('cdpCollectModal');
+      if (collectModal) collectModal.addEventListener('click', e => { if (e.target === collectModal) this.closeCollectModal(); });
+    },
+
+    /* ── open ────────────────────────────────────────────────── */
+    open(sessionId) {
+      this._sessionId = sessionId;
+      const panel = document.getElementById('cdpPanel');
+      const overlay = document.getElementById('cdpOverlay');
+      if (panel) panel.classList.add('open');
+      if (overlay) overlay.classList.add('open');
+      if (this._mode === 'drawer') document.body.style.overflow = 'hidden';
+      this._loadContent(sessionId);
+    },
+
+    /* ── close ───────────────────────────────────────────────── */
+    close() {
+      const panel = document.getElementById('cdpPanel');
+      const overlay = document.getElementById('cdpOverlay');
+      if (panel) panel.classList.remove('open');
+      if (overlay) overlay.classList.remove('open');
+      if (this._mode === 'drawer') document.body.style.overflow = '';
+      this._sessionId = null;
+      this._sessionDetail = null;
+      if (this._onClose) this._onClose();
+    },
+
+    /* ── refresh ─────────────────────────────────────────────── */
+    refresh() {
+      if (this._sessionId) this._loadContent(this._sessionId);
+    },
+
+    /* ── viewAttendanceHistory ───────────────────────────────────
+     * "View attendance history" control. When the panel is already the
+     * drawer on the Classes page (drawer mode), the session detail — which
+     * IS the attendance history — is already open, so just keep it open and
+     * refresh in place instead of reloading the page (which used to close the
+     * drawer). From the calendar (panel mode) we deep-link to the Classes
+     * page so the full history view opens there.
+     */
+    viewAttendanceHistory() {
+      if (!this._sessionId) return;
+      if (this._mode === 'drawer') {
+        this.refresh();
+      } else {
+        window.location.href = `/admin/classes?sessionId=${encodeURIComponent(this._sessionId)}`;
+      }
+    },
+
+    /* ── _loadContent ────────────────────────────────────────── */
+    async _loadContent(sessionId) {
+      const el = document.getElementById('cdpContent');
+      if (!el) return;
+      el.innerHTML = '<div style="padding:48px 20px;text-align:center;color:var(--color-text-muted);">Loading…</div>';
+      try {
+        const r = await fetch(`${_CDP_API}/api/scheduling/class/${sessionId}`, {
+          headers: { Authorization: 'Bearer ' + this._getToken() },
+        });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const c = await r.json();
+        this._sessionDetail = c;
+        this._render(c);
+      } catch (err) {
+        if (el) el.innerHTML = '<div style="padding:48px 20px;text-align:center;color:var(--color-text-muted);">Failed to load class details.</div>';
+      }
+    },
+
+    /* ── helpers ─────────────────────────────────────────────── */
+    _esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    },
+    _fmtMoney(n) { return `₫${Math.round(Number(n) || 0).toLocaleString()}`; },
+    _fmtTime(d) { return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); },
+    _isoLocal(d) { return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); },
+
+    /* ── _render ─────────────────────────────────────────────── */
+    _render(c) {
+      const el = document.getElementById('cdpContent');
+      if (!el) return;
+      const esc = this._esc.bind(this);
+      const st = new Date(c.startTime), et = new Date(c.endTime);
+      const dateStr = st.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+      const timeStr = `${this._fmtTime(st)} – ${this._fmtTime(et)}`;
+      const duration = Math.round((et - st) / 60000);
+      const spotsLeft = Math.max(0, (c.capacity || 0) - (c.currentBookings || 0));
+      const statusCls = c.status === 'COMPLETED' ? 'badge-success'
+        : c.status === 'CANCELLED' ? 'badge-danger'
+        : c.status === 'NO_SHOW' ? 'badge-warning' : 'badge-default';
+
+      el.innerHTML = `
+        <div class="dp-header">
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:17px;font-weight:700;line-height:1.3;">${esc(c.className || 'Class')}</div>
+            <div style="margin-top:6px;display:flex;gap:5px;flex-wrap:wrap;">
+              <span class="badge ${statusCls}" style="font-size:10px;">${esc(c.status === 'SCHEDULED' ? 'Upcoming' : c.status)}</span>
+              <span class="badge badge-default" style="font-size:10px;">${esc(c.format || 'GROUP')}</span>
+              ${c.isOverride ? `<span class="badge badge-warning" style="font-size:10px;">OVERRIDE</span>` : ''}
+              ${c.isPublic === false ? `<span class="badge badge-danger" style="font-size:10px;">🔒 PRIVATE</span>` : ''}
+            </div>
+          </div>
+          <button class="dp-close" onclick="ClassDetailPanel.close()">✕</button>
+        </div>
+
+        <div class="dp-meta-list">
+          <div class="dp-meta-row"><span class="dp-icon">📅</span> ${esc(dateStr)}</div>
+          <div class="dp-meta-row"><span class="dp-icon">🕐</span> ${esc(timeStr)} <span class="dp-sub">(${duration} min)</span></div>
+          ${c.room ? `<div class="dp-meta-row"><span class="dp-icon">📍</span> ${esc(c.room)}</div>` : ''}
+          <div class="dp-meta-row"><span class="dp-icon">👤</span> ${c.instructorId
+            ? `<a href="/admin/staff-form?id=${c.instructorId}" style="color:var(--color-brand-accent);font-weight:600;">${esc(c.instructorName || '—')}</a>`
+            : esc(c.instructorName || '—')}
+          </div>
+          <div class="dp-meta-row">
+            <span class="dp-icon">👥</span>
+            <span style="font-weight:600;">${c.currentBookings || 0} / ${c.capacity || '?'} booked</span>
+            <span class="dp-spots-remaining ${spotsLeft === 0 ? 'full' : ''}">${spotsLeft > 0 ? spotsLeft + ' spots remaining' : 'Full'}</span>
+          </div>
+          ${c.difficultyLevel ? `<div class="dp-meta-row"><span class="dp-icon">⚡</span> ${esc(c.difficultyLevel.replace(/_/g,' '))}${c.focusArea ? ` · ${esc(c.focusArea)}` : ''}</div>` : ''}
+        </div>
+
+        <div class="dp-actions">
+          <button class="btn btn-primary btn-sm" onclick="ClassDetailPanel.openEditModal()">✏️ Edit Session</button>
+          <button class="btn btn-secondary btn-sm" onclick="ClassDetailPanel.checkInAll()">✅ Check In All</button>
+          ${c.classBlueprintId ? `<a href="/admin/class-blueprint-form?id=${c.classBlueprintId}" class="btn btn-ghost btn-sm" style="font-size:11px;">📋 Blueprint</a>` : ''}
+          ${this._canBlock(c)
+            ? (c.status === 'BLOCKED'
+              ? `<button class="btn btn-secondary btn-sm" style="font-size:11px;" onclick="ClassDetailPanel.toggleBlockStatus()">🔓 Unblock this class</button>`
+              : `<button class="btn btn-ghost btn-sm" style="font-size:11px;color:var(--color-danger);border-color:var(--color-danger);" onclick="ClassDetailPanel.toggleBlockStatus()">🔒 Block this class</button>`)
+            : ''}
+        </div>
+
+        <div class="dp-tabs">
+          <button class="dp-tab active" data-tab="attendees" onclick="ClassDetailPanel.switchTab('attendees')">
+            Attendees <span id="cdpAttCount" style="opacity:0.6;">(${c.currentBookings || 0})</span>
+          </button>
+          <button class="dp-tab" data-tab="waitlist" onclick="ClassDetailPanel.switchTab('waitlist')">Waitlist</button>
+          <button class="dp-tab" data-tab="details" onclick="ClassDetailPanel.switchTab('details')">Details</button>
+        </div>
+
+        <div class="dp-tab-panel active" id="cdpTpAttendees">
+          <div class="dp-add-student">
+            <input type="text" id="cdpAddSearch" placeholder="Search client to add…"
+              oninput="ClassDetailPanel.searchStudentDebounced(this.value)" />
+          </div>
+          <div id="cdpAddResults"></div>
+          <div id="cdpRoster">
+            <div style="text-align:center;padding:24px;color:var(--color-text-muted);font-size:12px;">Loading…</div>
+          </div>
+          <button type="button" class="dp-history-link" onclick="ClassDetailPanel.viewAttendanceHistory()">View attendance history →</button>
+        </div>
+
+        <div class="dp-tab-panel" id="cdpTpWaitlist">
+          <div id="cdpWaitlist" style="padding:20px;text-align:center;color:var(--color-text-muted);font-size:12px;">Loading…</div>
+        </div>
+
+        <div class="dp-tab-panel" id="cdpTpDetails">
+          <div class="dp-notes-card">
+            <div class="dp-notes-title">Notes</div>
+            <div class="dp-notes-body">${esc(c.notes || 'No notes added.')}</div>
+          </div>
+          ${this._renderFinancials(c)}
+          <div style="padding:12px 20px 24px;display:flex;gap:8px;flex-wrap:wrap;">
+            ${c.status !== 'CANCELLED'
+              ? `<button class="btn btn-ghost btn-sm" style="color:var(--color-danger);font-size:12px;" onclick="ClassDetailPanel.cancelSession()">🗑️ Cancel Class</button>`
+              : ''}
+            <a href="/admin/bookings?search=${encodeURIComponent(c.id)}" class="btn btn-ghost btn-sm" style="font-size:12px;">📋 View Bookings</a>
+          </div>
+        </div>
+      `;
+
+      this._refreshRoster(c.id);
+      this._refreshWaitlist(c.id);
+    },
+
+    /* ── _renderFinancials ───────────────────────────────────── */
+    _renderFinancials(c) {
+      if (!c.commissionSnapshot) {
+        return `<div class="dp-fin-card"><div style="font-size:12px;color:var(--color-text-muted);">Financial data not available</div></div>`;
+      }
+      const esc = this._esc.bind(this);
+      const snap = c.commissionSnapshot;
+      const isPrivate = c.format === 'PRIVATE';
+      const estimateNote = snap.isEstimate
+        ? `<div style="font-size:10px;color:var(--color-text-muted);margin-top:6px;">⚠️ Estimate — see Washout for final amounts</div>`
+        : `<div style="font-size:10px;color:var(--color-success);margin-top:6px;">✅ Class completed — commission finalised</div>`;
+
+      // PERCENTAGE_TIERED model — show revenue × tier% = commission
+      if (snap.commissionModel === 'PERCENTAGE_TIERED') {
+        const pctDisplay = snap.commissionRate > 1
+          ? `${snap.commissionRate}%`
+          : `${(snap.commissionRate * 100).toFixed(0)}%`;
+        return `<div class="dp-fin-card">
+          <div class="dp-fin-title">
+            Class Financials
+            <a href="/admin/washout" style="font-size:10px;font-weight:400;color:var(--color-brand-accent);text-decoration:none;">Washout →</a>
+          </div>
+          <div class="dp-fin-row"><span>Model</span><span class="dp-fin-val">${esc(snap.commissionModel)}</span></div>
+          <div class="dp-fin-row"><span>Arrived attendees</span><span class="dp-fin-val">${snap.attendeeCount} pax</span></div>
+          <div class="dp-fin-row"><span>Class revenue</span><span class="dp-fin-val">${this._fmtMoney(snap.classRevenue)}</span></div>
+          <div class="dp-fin-row"><span>Month class # (for tier)</span><span class="dp-fin-val">${snap.monthClassCount}</span></div>
+          <div class="dp-fin-row"><span>Commission tier</span><span class="dp-fin-val">${pctDisplay}</span></div>
+          <div class="dp-fin-row total"><span>Commission earned</span><span class="dp-fin-val">${this._fmtMoney(snap.commissionEarned)}</span></div>
+          ${estimateNote}
+        </div>`;
+      }
+
+      // SPM-115 — FIXED_HEADCOUNT model: the entire payout comes from the
+      // per-student head-count ladder (flat rate / per-head are always 0 here),
+      // so show the resolved head-count total directly instead of two 0 rows.
+      if (snap.commissionModel === 'FIXED_HEADCOUNT') {
+        return `<div class="dp-fin-card">
+          <div class="dp-fin-title">
+            Class Financials
+            <a href="/admin/washout" style="font-size:10px;font-weight:400;color:var(--color-brand-accent);text-decoration:none;">Washout →</a>
+          </div>
+          <div class="dp-fin-row"><span>Model</span><span class="dp-fin-val">${esc(snap.commissionModel)}</span></div>
+          <div class="dp-fin-row"><span>Attendees</span><span class="dp-fin-val">${snap.attendeeCount} pax</span></div>
+          <div class="dp-fin-row total"><span>Head-count payout</span><span class="dp-fin-val">${this._fmtMoney(snap.totalEstimated)}</span></div>
+          ${estimateNote}
+        </div>`;
+      }
+
+      return `<div class="dp-fin-card">
+        <div class="dp-fin-title">
+          Class Financials
+          <a href="/admin/washout" style="font-size:10px;font-weight:400;color:var(--color-brand-accent);text-decoration:none;">Washout →</a>
+        </div>
+        ${isPrivate
+          ? `<div class="dp-fin-row"><span>Model</span><span class="dp-fin-val">${esc(snap.commissionModel)}</span></div>
+             <div class="dp-fin-row"><span>Private commission</span><span style="color:var(--color-text-muted);font-size:11px;">Calculated in Washout</span></div>`
+          : `<div class="dp-fin-row"><span>Model</span><span class="dp-fin-val">${esc(snap.commissionModel)}</span></div>
+             <div class="dp-fin-row"><span>Flat rate</span><span class="dp-fin-val">${this._fmtMoney(snap.flatRateEarned)}</span></div>
+             <div class="dp-fin-row"><span>Per-head (${snap.attendeeCount} pax)</span><span class="dp-fin-val">${this._fmtMoney(snap.perHeadEarned)}</span></div>
+             <div class="dp-fin-row total"><span>Total estimated</span><span class="dp-fin-val">${this._fmtMoney(snap.totalEstimated)}</span></div>`
+        }
+        ${estimateNote}
+      </div>`;
+    },
+
+    /* ── _refreshRoster ──────────────────────────────────────── */
+    async _refreshRoster(sessionId) {
+      const esc = this._esc.bind(this);
+      const roster = document.getElementById('cdpRoster');
+      if (!roster) return;
+
+      let attendees = [];
+      try {
+        const r = await fetch(`${_CDP_API}/api/scheduling/class/${sessionId}`, {
+          headers: { Authorization: 'Bearer ' + this._getToken() },
+        });
+        if (r.ok) {
+          const detail = await r.json();
+          this._sessionDetail = detail;
+          attendees = detail.attendees || [];
+        }
+      } catch {}
+
+      const countEl = document.getElementById('cdpAttCount');
+      if (countEl) countEl.textContent = `(${attendees.length})`;
+
+      if (!attendees.length) {
+        roster.innerHTML = '<div style="text-align:center;padding:32px 20px;color:var(--color-text-muted);font-size:12px;">No bookings yet.</div>';
+        return;
+      }
+
+      const avatarColors = ['#2BB7A3','#8B5CF6','#F4923C','#3B82F6','#EC4899','#F59E0B','#10B981','#6366F1'];
+
+      roster.innerHTML = attendees.map((a, idx) => {
+        const initials = (a.clientName || 'U').split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+        const ac = avatarColors[idx % avatarColors.length];
+        const statusNorm = (a.status === 'CHECKED_IN') ? 'ARRIVED' : (a.status || 'BOOKED');
+
+        const payBadge = a.isFreeClass
+          ? `<span style="font-size:10px;color:var(--color-success);font-weight:600;">FREE</span>`
+          : a.paymentStatus === 'package'
+            ? `<span style="font-size:10px;color:var(--color-brand-accent);font-weight:600;">📦 PKG</span>`
+            : a.paymentStatus === 'paid'
+              ? `<span style="font-size:10px;color:var(--color-success);font-weight:600;">✅ Paid</span>`
+              : a.paymentStatus === 'partial'
+                ? `<span style="font-size:10px;color:var(--color-warning);font-weight:600;">⚠️ Partial</span>`
+                : `<span style="font-size:10px;color:var(--color-warning);font-weight:600;">Unpaid</span>`;
+
+        const invLink = a.linkedInvoiceNumber
+          ? ` <a href="/admin/invoices?search=${encodeURIComponent(a.linkedInvoiceNumber)}" style="font-size:10px;color:var(--color-brand-accent);" onclick="event.stopPropagation();">📄 ${esc(a.linkedInvoiceNumber)}</a>`
+          : '';
+        const bkgLink = `<a href="/admin/bookings?search=${encodeURIComponent(a.bookingReference || a.attendanceId)}" style="font-size:10px;color:var(--color-brand-accent);" onclick="event.stopPropagation();">📋 ${esc(a.bookingReference || a.attendanceId.substring(0, 8))}</a>`;
+        const commNote = !a.countsTowardsCommission
+          ? `<span title="Excluded from commission" style="font-size:10px;color:var(--color-text-muted);">⛔ No comm.</span>`
+          : '';
+
+        /* Status select */
+        const statusSelect = `<select class="dp-status-select" data-status="${statusNorm}"
+          onchange="ClassDetailPanel._onStatusChange(this,'${a.attendanceId}')">
+          <option value="ARRIVED"      ${statusNorm === 'ARRIVED'      ? 'selected' : ''}>✅ Arrived</option>
+          <option value="NO_SHOW"      ${statusNorm === 'NO_SHOW'      ? 'selected' : ''}>❌ No Show</option>
+          <option value="LATE_CANCEL"  ${statusNorm === 'LATE_CANCEL'  ? 'selected' : ''}>⚠️ Late Cancel</option>
+          <option value="BOOKED"       ${statusNorm === 'BOOKED' || statusNorm === 'RESERVED' ? 'selected' : ''}>📅 Booked</option>
+        </select>`;
+
+        const collectBtn = (a.paymentStatus === 'unpaid' || a.paymentStatus === 'partial') && !a.isFreeClass
+          ? (a.linkedInvoiceId
+            ? `<button class="btn btn-ghost btn-sm" onclick="ClassDetailPanel.showCollectInvoicePayment('${this._esc(a.linkedInvoiceId)}','${this._esc(a.linkedInvoiceNumber || '')}',${a.amountDueAtStudio || 0},'${this._esc(a.clientId)}','${this._esc(a.clientName || 'Client')}')"
+                style="color:var(--color-brand-accent);border-color:var(--color-brand-accent);font-size:10px;padding:3px 8px;">💰 Collect at POS</button>`
+            : `<button class="btn btn-ghost btn-sm" onclick="ClassDetailPanel.showCollectPayment('${a.attendanceId}',${a.amountDueAtStudio || 0},'${this._esc(a.clientId)}','${this._esc(a.clientName || 'Client')}')"
+                style="color:var(--color-brand-accent);border-color:var(--color-brand-accent);font-size:10px;padding:3px 8px;">💰 Collect at POS</button>`)
+          : '';
+
+        return `<div class="dp-att-row" style="flex-wrap:wrap;">
+          <a href="/admin/client-profile?id=${a.clientId}" style="text-decoration:none;">
+            <div class="dp-att-avatar" style="background:${ac};">${esc(initials)}</div>
+          </a>
+          <div class="dp-att-info">
+            <div class="dp-att-name">
+              <a href="/admin/client-profile?id=${a.clientId}" style="color:inherit;font-weight:600;" onclick="event.stopPropagation();">${esc(a.clientName || 'Unknown')}</a>
+              ${a.isNew ? `<span title="First-ever visit to the studio" style="display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;background:rgba(74,222,128,0.18);color:var(--color-success,#4ade80);border:1px solid rgba(74,222,128,0.35);border-radius:999px;padding:1px 6px;margin-left:4px;letter-spacing:0.04em;">NEW</span>` : `<span style="font-size:9px;font-weight:600;color:var(--color-text-muted);margin-left:4px;">Recurring</span>`}
+              ${(a.quantity ?? 1) > 1 ? `<span title="${a.quantity} seats" style="display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;background:rgba(var(--brand-accent-rgb,212,150,60),0.18);color:var(--color-brand-accent);border:1px solid rgba(var(--brand-accent-rgb,212,150,60),0.35);border-radius:999px;padding:1px 6px;margin-left:4px;">×${a.quantity}</span>` : ''}
+              ${commNote}
+            </div>
+            <div class="dp-att-sub">
+              ${esc(a.clientPhone || a.clientEmail || '')}${(a.clientPhone || a.clientEmail) ? ' · ' : ''}${new Date(a.bookedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+            </div>
+            <div style="display:flex;gap:6px;margin-top:3px;align-items:center;flex-wrap:wrap;">
+              ${bkgLink}${invLink}
+            </div>
+            <div style="margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              ${statusSelect}
+              ${collectBtn}
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin-left:auto;">
+            ${payBadge}
+          </div>
+        </div>`;
+
+      }).join('');
+    },
+
+    /* ── _refreshWaitlist ────────────────────────────────────── */
+    async _refreshWaitlist(sessionId) {
+      const esc = this._esc.bind(this);
+      const el = document.getElementById('cdpWaitlist');
+      if (!el) return;
+      try {
+        const entries = await fetch(`${_CDP_API}/api/booking/session/${sessionId}/waitlist`,
+          { headers: { Authorization: 'Bearer ' + this._getToken() } }).then(r => r.json());
+        if (!entries.length) {
+          el.innerHTML = '<div style="text-align:center;padding:32px 20px;color:var(--color-text-muted);font-size:12px;">No one on the waitlist.</div>';
+          return;
+        }
+        const avatarColors = ['#2BB7A3','#8B5CF6','#F4923C','#3B82F6','#EC4899','#F59E0B','#10B981','#6366F1'];
+        el.innerHTML = entries.map((w, idx) => {
+          const initials = (w.clientName || 'U').split(' ').map(x => x[0]).join('').substring(0, 2).toUpperCase();
+          const ac = avatarColors[idx % avatarColors.length];
+          return `<div class="dp-att-row">
+            <a href="/admin/client-profile?id=${w.clientId}" style="text-decoration:none;">
+              <div class="dp-att-avatar" style="background:${ac};">${esc(initials)}</div>
+            </a>
+            <div class="dp-att-info">
+              <div class="dp-att-name"><a href="/admin/client-profile?id=${w.clientId}" style="color:inherit;text-decoration:none;">${esc(w.clientName || 'Unknown')}</a></div>
+              <div class="dp-att-sub">${esc(w.clientPhone || w.clientEmail || '')}</div>
+            </div>
+            <span class="dp-att-chip booked" style="font-size:9px;">#${w.position}</span>
+          </div>`;
+        }).join('');
+        const wTab = document.querySelector('.dp-tab[data-tab="waitlist"]');
+        if (wTab) wTab.innerHTML = `Waitlist <span style="opacity:0.6;">(${entries.length})</span>`;
+      } catch {
+        el.innerHTML = '<div style="text-align:center;padding:32px 20px;color:var(--color-text-muted);font-size:12px;">Failed to load waitlist.</div>';
+      }
+    },
+
+    /* ── switchTab ───────────────────────────────────────────── */
+    switchTab(name) {
+      document.querySelectorAll('.dp-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+      document.querySelectorAll('.dp-tab-panel').forEach(p => p.classList.remove('active'));
+      const map = { attendees: 'cdpTpAttendees', waitlist: 'cdpTpWaitlist', details: 'cdpTpDetails' };
+      document.getElementById(map[name])?.classList.add('active');
+    },
+
+    /* ── _onStatusChange ─────────────────────────────────────── */
+    _onStatusChange(selectEl, attendanceId) {
+      const newStatus = selectEl.value;
+      selectEl.dataset.status = newStatus; // triggers CSS colour update immediately
+      this._setAttendance(attendanceId, newStatus);
+    },
+
+    async _setAttendance(attendanceId, status) {
+      try {
+        const r = await fetch(`${_CDP_API}/api/scheduling/booking/${attendanceId}/status`, {
+          method: 'PATCH',
+          headers: { Authorization: 'Bearer ' + this._getToken(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status }),
+        });
+        if (!r.ok) throw new Error('Failed');
+        window.showToast?.(`Status → ${status.replace(/_/g, ' ')}`, 'success');
+        if (this._afterAttendanceUpdate && this._sessionId) await this._afterAttendanceUpdate(this._sessionId);
+        if (this._sessionId) await this._refreshRoster(this._sessionId);
+      } catch {
+        window.showToast?.('Failed to update status', 'error');
+      }
+    },
+
+    /* ── checkInAll ──────────────────────────────────────────── */
+    async checkInAll() {
+      if (!this._sessionDetail) return;
+      const pending = (this._sessionDetail.attendees || []).filter(a => a.status === 'BOOKED' || a.status === 'RESERVED');
+      if (!pending.length) { window.showToast?.('No pending bookings to check in', 'info'); return; }
+      await Promise.all(pending.map(a =>
+        fetch(`${_CDP_API}/api/scheduling/booking/${a.attendanceId}/status`, {
+          method: 'PATCH',
+          headers: { Authorization: 'Bearer ' + this._getToken(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'ARRIVED' }),
+        })
+      ));
+      window.showToast?.(`${pending.length} checked in`, 'success');
+      if (this._afterAttendanceUpdate && this._sessionId) await this._afterAttendanceUpdate(this._sessionId);
+      if (this._sessionId) await this._refreshRoster(this._sessionId);
+    },
+
+    /* ── SPM-70 — Block / Unblock this class ─────────────────────
+     * The button is shown only for ADMIN/MANAGER/OWNER and only for a
+     * REAL session (origin !== 'BLOCK'). Mirrors the calendar right-click
+     * shortcut's call to PATCH /block-status.
+     */
+    _canBlock(c) {
+      // SPM-117 — intentionally NOT gated on attendee count: an admin may block a
+      // class even when it has bookings (those bookings are left as-is). The
+      // confirm dialog in toggleBlockStatus warns about any booked attendees.
+      const role = (this._getRole() || '').toUpperCase();
+      const isAdmin = role === 'ADMIN' || role === 'MANAGER' || role === 'OWNER';
+      return isAdmin && c && c.origin !== 'BLOCK';
+    },
+
+    // Pull a human-readable message out of an RFC-7807 problem+json body
+    // (the API's BusinessRuleException → { detail, code }), falling back to text.
+    async _readApiError(res) {
+      try {
+        const body = await res.clone().json();
+        return body.detail || body.message || body.title || `HTTP ${res.status}`;
+      } catch {
+        try { return (await res.text()) || `HTTP ${res.status}`; }
+        catch { return `HTTP ${res.status}`; }
+      }
+    },
+
+    async toggleBlockStatus() {
+      const c = this._sessionDetail;
+      if (!c) { window.showToast?.('No session selected', 'error'); return; }
+      const block = c.status !== 'BLOCKED'; // SCHEDULED → block, BLOCKED → unblock
+      // SPM-117 — blocking is now allowed even with attendees. Existing bookings
+      // are LEFT AS-IS (no cancel/refund/reschedule), so we just warn the admin
+      // that those N attendees will remain booked before proceeding.
+      if (block) {
+        const attendeeCount = (c.attendees || []).length || c.currentBookings || 0;
+        const msg = attendeeCount > 0
+          ? `"${c.className || 'this class'}" has ${attendeeCount} booked attendee${attendeeCount === 1 ? '' : 's'}. Blocking will hide it from the public booking page but these ${attendeeCount === 1 ? 'attendee' : 'attendees'} will remain booked — continue?`
+          : `Hide "${c.className || 'this class'}" from the public booking page and stop taking reservations?`;
+        if (!confirm(msg)) return;
+      }
+      try {
+        const r = await fetch(`${_CDP_API}/api/scheduling/session/${c.id}/block-status`, {
+          method: 'PATCH',
+          headers: { Authorization: 'Bearer ' + this._getToken(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ blocked: block }),
+        });
+        if (!r.ok) throw new Error(await this._readApiError(r));
+        window.showToast?.(block ? 'Class blocked' : 'Class unblocked', 'success');
+        if (this._afterBlockToggle && this._sessionId) await this._afterBlockToggle(this._sessionId);
+        this.refresh();
+      } catch (err) {
+        // Surfaces the API's clear rejection (e.g. has booked attendees → 409).
+        window.showToast?.(err.message || 'Failed to update class block status', 'error');
+      }
+    },
+
+    /* ── cancelSession ───────────────────────────────────────── */
+    async cancelSession() {
+      if (!this._sessionDetail) return;
+      if (!confirm(`Cancel class "${this._sessionDetail.className}"? This cannot be undone.`)) return;
+      try {
+        const r = await fetch(`${_CDP_API}/api/scheduling/session/${this._sessionDetail.id}`, {
+          method: 'DELETE',
+          headers: { Authorization: 'Bearer ' + this._getToken() },
+        });
+        if (!r.ok) throw new Error('Failed');
+        window.showToast?.('Class cancelled', 'success');
+        this.close();
+        if (this._afterSessionCancel) await this._afterSessionCancel();
+      } catch {
+        window.showToast?.('Failed to cancel class', 'error');
+      }
+    },
+
+    /* ── Add student search ──────────────────────────────────── */
+    searchStudentDebounced(q) {
+      if (this._searchTimeout) clearTimeout(this._searchTimeout);
+      this._searchTimeout = window.setTimeout(() => this._searchStudent(q), 300);
+    },
+
+    async _searchStudent(q) {
+      const el = document.getElementById('cdpAddResults');
+      if (!el) return;
+      if (!q || q.length < 2) { el.innerHTML = ''; return; }
+      const esc = this._esc.bind(this);
+      try {
+        const clients = await fetch(`${_CDP_API}/api/client?search=${encodeURIComponent(q)}`,
+          { headers: { Authorization: 'Bearer ' + this._getToken() } }).then(r => r.json());
+        el.innerHTML = clients.slice(0, 5).map(c =>
+          `<div class="asr-item" onclick="ClassDetailPanel._addStudent('${c.id}','${(c.name || '').replace(/'/g, "\\'")}')">
+            <span>${esc(c.name)} <span style="color:var(--color-text-muted);font-size:11px;">${esc(c.phone || '')}</span></span>
+            <span style="color:var(--color-brand-accent);font-size:11px;">+ Add</span>
+          </div>`
+        ).join('');
+      } catch { el.innerHTML = ''; }
+    },
+
+    async _addStudent(clientId, clientName) {
+      if (!this._sessionId) return;
+      try {
+        const r = await fetch(`${_CDP_API}/api/scheduling/session/${this._sessionId}/add-student`, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + this._getToken(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ clientId, clientName: clientName.trim() }),
+        });
+        // SPM-126 — surface the API's real rejection (e.g. duplicate booking,
+        // class full) instead of silently treating a non-2xx as success.
+        if (!r.ok) throw new Error(await this._readApiError(r));
+        const searchEl = document.getElementById('cdpAddSearch');
+        const resultsEl = document.getElementById('cdpAddResults');
+        if (searchEl) searchEl.value = '';
+        if (resultsEl) resultsEl.innerHTML = '';
+        window.showToast?.(`${clientName.trim() || 'Student'} added`, 'success');
+        // SPM-126 — refresh the roster/panel IN PLACE (no full-page reload) so
+        // the drawer/panel stays open after adding a student.
+        if (this._afterAttendanceUpdate && this._sessionId) await this._afterAttendanceUpdate(this._sessionId);
+        this.refresh();
+      } catch (err) {
+        window.showToast?.(err.message || 'Failed to add student', 'error');
+      }
+    },
+
+    /* ── Edit Session Modal ──────────────────────────────────── */
+    openEditModal() {
+      if (!this._sessionDetail) { window.showToast?.('No session selected', 'error'); return; }
+      const c = this._sessionDetail;
+      const modal = document.getElementById('cdpEditModal');
+      if (!modal) return;
+      (document.getElementById('cdpEsClassName')).value = c.className || '';
+      (document.getElementById('cdpEsStartTime')).value = this._isoLocal(new Date(c.startTime));
+      const dur = Math.round((new Date(c.endTime) - new Date(c.startTime)) / 60000);
+      (document.getElementById('cdpEsDuration')).value = String(dur || 60);
+      (document.getElementById('cdpEsCapacity')).value = String(c.capacity || 10);
+      (document.getElementById('cdpEsDifficulty')).value = c.difficultyLevel || 'ALL_LEVELS';
+      (document.getElementById('cdpEsFocusArea')).value = c.focusArea || '';
+      (document.getElementById('cdpEsNote')).value = '';
+      const sel = document.getElementById('cdpEsInstructorId');
+      const staffList = this._getStaffList();
+      sel.innerHTML = '<option value="">Select instructor...</option>' +
+        staffList.filter(s => s.isActive !== false).map(s =>
+          `<option value="${s.id}" ${s.id === c.instructorId ? 'selected' : ''}>${this._esc(s.name)}${s.role ? ` (${s.role})` : ''}</option>`
+        ).join('');
+      const statusSel = document.getElementById('cdpEsStatus');
+      if (statusSel) statusSel.value = c.status || '';
+      const pubChk = document.getElementById('cdpEsIsPublic');
+      // Default to public (checked) when the field is missing on legacy sessions.
+      if (pubChk) pubChk.checked = c.isPublic !== false;
+      modal.classList.add('open');
+    },
+
+    closeEditModal() {
+      document.getElementById('cdpEditModal')?.classList.remove('open');
+    },
+
+    async saveEdit() {
+      if (!this._sessionDetail) return;
+      const sid = this._sessionDetail.id;
+      const start = new Date((document.getElementById('cdpEsStartTime')).value);
+      const end = new Date(start);
+      end.setMinutes(end.getMinutes() + parseInt((document.getElementById('cdpEsDuration')).value));
+      const instSel = document.getElementById('cdpEsInstructorId');
+      const instName = instSel.options[instSel.selectedIndex]?.text?.split(' (')[0] || '';
+      const body = {
+        className: (document.getElementById('cdpEsClassName')).value.trim(),
+        instructorId: instSel.value || null, // SPM-122 — send null, not '', for "no instructor"
+        instructorName: instName,
+        startTime: start.toISOString(),
+        endTime: end.toISOString(),
+        capacity: parseInt((document.getElementById('cdpEsCapacity')).value),
+        difficultyLevel: (document.getElementById('cdpEsDifficulty')).value,
+        focusArea: (document.getElementById('cdpEsFocusArea')).value.trim(),
+        note: (document.getElementById('cdpEsNote')).value.trim() || null,
+        status: (document.getElementById('cdpEsStatus'))?.value || null,
+        isPublic: (document.getElementById('cdpEsIsPublic'))?.checked ?? true,
+      };
+      try {
+        const r = await fetch(`${_CDP_API}/api/scheduling/session/${sid}/override`, {
+          method: 'PATCH',
+          headers: { Authorization: 'Bearer ' + this._getToken(), 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        if (!r.ok) { const err = await r.text(); throw new Error(err); }
+        window.showToast?.('Session updated', 'success');
+        this.closeEditModal();
+        if (this._afterSessionEdit) await this._afterSessionEdit(sid);
+        else this.refresh();
+      } catch (err) {
+        window.showToast?.(`Failed to update session: ${err.message}`, 'error');
+      }
+    },
+
+    /* ── Collect Payment — redirect to POS ───────────────────── */
+    showCollectPayment(attendanceId, amountDue, clientId, clientName) {
+      // Build POS redirect URL with pre-populated query params
+      const session = this._sessionDetail;
+      const sessionId = session?.id || '';
+      const className = encodeURIComponent(session?.className || 'Class Session');
+      const instructorName = encodeURIComponent(session?.instructorName || '');
+      const st = session?.startTime ? new Date(session.startTime) : null;
+      const sessionLabel = st
+        ? encodeURIComponent(st.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) +
+          ' ' + st.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }))
+        : '';
+
+      const url = `/admin/pos?collectClass=1` +
+        `&clientId=${encodeURIComponent(clientId || '')}` +
+        `&clientName=${encodeURIComponent(clientName || 'Client')}` +
+        `&sessionId=${encodeURIComponent(sessionId)}` +
+        `&attendanceId=${encodeURIComponent(attendanceId)}` +
+        `&amount=${amountDue || 0}` +
+        `&className=${className}` +
+        `&sessionLabel=${sessionLabel}` +
+        `&instructorName=${instructorName}`;
+
+      window.location.href = url;
+    },
+
+    /* ── Collect Invoice Balance — redirect to POS (invoice flow) ── */
+    showCollectInvoicePayment(invoiceId, invoiceNumber, balanceDue, clientId, clientName) {
+      const url = `/admin/pos?collectInvoice=1` +
+        `&invoiceId=${encodeURIComponent(invoiceId)}` +
+        `&clientId=${encodeURIComponent(clientId || '')}` +
+        `&clientName=${encodeURIComponent(clientName || 'Client')}` +
+        `&balanceDue=${balanceDue || 0}` +
+        `&invoiceNumber=${encodeURIComponent(invoiceNumber || 'Invoice')}`;
+
+      window.location.href = url;
+    },
+
+    closeCollectModal() {
+      document.getElementById('cdpCollectModal')?.classList.remove('open');
+    },
+
+    async submitCollectPayment() {
+      // Legacy no-op — payment collection now routed through POS
+      window.showToast?.('Please use the POS to collect payments.', 'warning');
+    },
+  };
+</script>

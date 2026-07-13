@@ -1,0 +1,473 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import ClassDetailPanel from '../../components/admin/ClassDetailPanel.astro';
+---
+<AdminLayout title="Classes" activePage="classes">
+
+  <div class="page-header">
+    <div>
+      <div class="page-title">Classes</div>
+      <div class="page-subtitle">All scheduled &amp; historical class sessions</div>
+    </div>
+    <div class="page-toolbar">
+      <a href="/admin/calendar" class="btn btn-secondary btn-sm">📅 Calendar View</a>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="card" style="margin-bottom:var(--space-lg);">
+    <div class="card-body" style="padding:var(--space-md) var(--space-lg);">
+      <div class="cls-filters">
+        <input type="search" class="form-control" id="fSearch" placeholder="Search class, instructor…" style="min-width:180px;flex:1;" />
+        <select class="form-control" id="fStatus" style="width:auto;">
+          <option value="">All statuses</option>
+          <option value="SCHEDULED">Scheduled</option>
+          <option value="COMPLETED">Completed</option>
+          <option value="NO_SHOW">No Show</option>
+          <option value="CANCELLED">Cancelled</option>
+        </select>
+        <select class="form-control" id="fFormat" style="width:auto;">
+          <option value="">All formats</option>
+          <option value="GROUP">Group</option>
+          <option value="PRIVATE">Private</option>
+          <option value="DUO">Duo</option>
+        </select>
+        <select class="form-control" id="fInstructor" style="width:auto;">
+          <option value="">All instructors</option>
+        </select>
+        <input type="date" class="form-control" id="fDateFrom" style="width:auto;" title="From date" />
+        <input type="date" class="form-control" id="fDateTo" style="width:auto;" title="To date" />
+        <label class="cls-check-label" title="Only show classes with at least one booking">
+          <input type="checkbox" id="fHasAttendees" /> Has Attendees
+        </label>
+        <button class="btn btn-secondary btn-sm" id="fResetBtn">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats strip -->
+  <div class="cls-stats" id="statsStrip" style="margin-bottom:var(--space-lg);display:none;">
+    <div class="cls-stat-card">
+      <div class="cls-stat-value" id="statTotal">—</div>
+      <div class="cls-stat-label">Total Classes</div>
+    </div>
+    <div class="cls-stat-card">
+      <div class="cls-stat-value" id="statScheduled">—</div>
+      <div class="cls-stat-label">Scheduled</div>
+    </div>
+    <div class="cls-stat-card">
+      <div class="cls-stat-value" id="statCompleted">—</div>
+      <div class="cls-stat-label">Completed</div>
+    </div>
+    <div class="cls-stat-card">
+      <div class="cls-stat-value" id="statNoShow">—</div>
+      <div class="cls-stat-label">No Show</div>
+    </div>
+    <div class="cls-stat-card">
+      <div class="cls-stat-value" id="statFill">—</div>
+      <div class="cls-stat-label">Avg Fill Rate</div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="card">
+    <div class="card-body no-pad">
+      <div class="table-responsive">
+        <table class="data-table" id="classTable">
+          <thead>
+            <tr>
+              <th class="sortable" data-sort="startTime">Date &amp; Time</th>
+              <th class="sortable" data-sort="className">Class</th>
+              <th>Format</th>
+              <th class="sortable" data-sort="instructorName">Instructor</th>
+              <th class="sortable" data-sort="capacity" style="text-align:center;">Capacity</th>
+              <th class="sortable" data-sort="currentBookings" style="text-align:center;">Bookings</th>
+              <th>Fill</th>
+              <th class="sortable" data-sort="status">Status</th>
+              <th>Origin</th>
+              <th>Drop-in ₫</th>
+            </tr>
+          </thead>
+          <tbody id="classTableBody">
+            <tr><td colspan="10" style="text-align:center;padding:48px;color:var(--color-text-muted);">Loading classes…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card-footer" style="display:flex;justify-content:space-between;align-items:center;padding:var(--space-md) var(--space-lg);">
+      <div class="text-sm text-muted" id="clsPagInfo">—</div>
+      <div class="pagination" id="clsPagination"></div>
+    </div>
+  </div>
+
+  <!-- Shared Detail Drawer (drawer mode) -->
+  <ClassDetailPanel mode="drawer" />
+
+</AdminLayout>
+
+<style is:global>
+  .cls-filters {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  /* ── Stats strip ── */
+  .cls-stats {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 640px) {
+    .cls-stats { grid-template-columns: repeat(2, 1fr); }
+  }
+  .cls-stat-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    text-align: center;
+  }
+  .cls-stat-value {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--color-brand-accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .cls-stat-label {
+    font-size: 11px;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-top: 4px;
+  }
+
+  /* Has-attendees checkbox */
+  .cls-check-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+  .cls-check-label input[type="checkbox"] {
+    width: 15px; height: 15px; cursor: pointer; accent-color: var(--color-brand-accent);
+  }
+
+  /* ── Sortable headers ── */
+  .sortable { cursor: pointer; user-select: none; }
+  .sortable:hover { color: var(--color-brand-accent); }
+  .sortable::after { content: ' ↕'; font-size: 10px; opacity: 0.4; }
+  .sortable.asc::after { content: ' ↑'; opacity: 1; }
+  .sortable.desc::after { content: ' ↓'; opacity: 1; }
+
+  /* ── Fill rate indicator ── */
+  .fill-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .fill-bar-track {
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--color-border-subtle);
+    overflow: hidden;
+    min-width: 40px;
+  }
+  .fill-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+  .fill-bar-fill.full  { background: var(--color-danger); }
+  .fill-bar-fill.high  { background: var(--color-warning); }
+  .fill-bar-fill.mid   { background: var(--color-brand-accent); }
+  .fill-bar-fill.low   { background: var(--color-success); }
+  .fill-pct { font-size: 11px; color: var(--color-text-muted); min-width: 28px; text-align: right; }
+
+  /* ── Pagination ── */
+  .pagination { display: flex; gap: 4px; align-items: center; }
+  .pagination button {
+    border: 1px solid var(--color-border); background: var(--color-surface);
+    color: var(--color-text-primary); padding: 4px 10px; font-size: 12px;
+    border-radius: var(--radius-sm); cursor: pointer;
+  }
+  .pagination button.active {
+    background: var(--color-brand-accent); color: #fff; border-color: var(--color-brand-accent);
+  }
+  .pagination button:disabled { opacity: 0.4; cursor: default; }
+</style>
+
+<script>
+  if (!localStorage.getItem('token')) window.location.href = '/admin/login';
+
+  const token = localStorage.getItem('token');
+  const API = import.meta.env.PUBLIC_API_URL;
+  const fmt = (n) => `${Math.round(Number(n) || 0).toLocaleString('en-US')} ₫`;
+  const esc = (s) => String(s || '').replace(/[<>&"']/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
+
+  const state = {
+    page: 1, limit: 25, sort: 'startTime', order: 'desc',
+    status: '', format: '', instructorId: '', search: '', dateFrom: '', dateTo: '',
+    hasAttendees: false,
+  };
+
+  let _staffList = [];
+
+  // ── Load instructors for the filter dropdown ──────────────────
+  async function loadInstructors() {
+    try {
+      const res = await fetch(`${API}/api/staff`, { headers: { Authorization: 'Bearer ' + token } });
+      if (!res.ok) return;
+      _staffList = await res.json();
+      const sel = document.getElementById('fInstructor');
+      _staffList.filter(i => i.isActive !== false).forEach(i => {
+        const opt = document.createElement('option');
+        opt.value = i.id; opt.textContent = i.name;
+        sel.appendChild(opt);
+      });
+    } catch {}
+  }
+  loadInstructors();
+
+  // ── Filters ──────────────────────────────────────────────────
+  const fSearch     = document.getElementById('fSearch');
+  const fStatus     = document.getElementById('fStatus');
+  const fFormat     = document.getElementById('fFormat');
+  const fInstructor = document.getElementById('fInstructor');
+  const fDateFrom   = document.getElementById('fDateFrom');
+  const fDateTo     = document.getElementById('fDateTo');
+  const fHasAttendees = document.getElementById('fHasAttendees');
+
+  let searchDebounce;
+  fSearch.addEventListener('input', () => {
+    clearTimeout(searchDebounce);
+    searchDebounce = setTimeout(() => { state.search = fSearch.value; state.page = 1; loadClasses(); }, 400);
+  });
+  fStatus.addEventListener('change', ()     => { state.status = fStatus.value; state.page = 1; loadClasses(); });
+  fFormat.addEventListener('change', ()     => { state.format = fFormat.value; state.page = 1; loadClasses(); });
+  fInstructor.addEventListener('change', () => { state.instructorId = fInstructor.value; state.page = 1; loadClasses(); });
+  fDateFrom.addEventListener('change', ()   => { state.dateFrom = fDateFrom.value; state.page = 1; loadClasses(); });
+  fDateTo.addEventListener('change', ()     => { state.dateTo = fDateTo.value; state.page = 1; loadClasses(); });
+  fHasAttendees.addEventListener('change', () => { state.hasAttendees = fHasAttendees.checked; state.page = 1; loadClasses(); });
+  document.getElementById('fResetBtn').addEventListener('click', () => {
+    fSearch.value = ''; fStatus.value = ''; fFormat.value = ''; fInstructor.value = '';
+    fDateFrom.value = ''; fDateTo.value = ''; fHasAttendees.checked = false;
+    Object.assign(state, { search: '', status: '', format: '', instructorId: '', dateFrom: '', dateTo: '', page: 1, hasAttendees: false });
+    loadClasses();
+  });
+
+  // ── Sort headers ──────────────────────────────────────────────
+  function syncSortHeaders() {
+    document.querySelectorAll('.sortable').forEach(th => {
+      th.classList.remove('asc', 'desc');
+      if (th.dataset.sort === state.sort) th.classList.add(state.order);
+    });
+  }
+
+  document.querySelectorAll('.sortable').forEach(th => {
+    th.addEventListener('click', () => {
+      const key = th.dataset.sort;
+      if (state.sort === key) state.order = state.order === 'asc' ? 'desc' : 'asc';
+      else { state.sort = key; state.order = 'desc'; }
+      loadClasses();
+    });
+  });
+
+  // ── Build query string ────────────────────────────────────────
+  function buildQueryParams() {
+    const p = new URLSearchParams();
+    p.set('page', state.page); p.set('limit', state.limit);
+    p.set('sort', state.sort); p.set('order', state.order);
+    if (state.status)       p.set('status', state.status);
+    if (state.format)       p.set('format', state.format);
+    if (state.instructorId) p.set('instructorId', state.instructorId);
+    if (state.search)       p.set('search', state.search);
+    if (state.dateFrom)     p.set('dateFrom', state.dateFrom);
+    if (state.dateTo)       p.set('dateTo', state.dateTo);
+    if (state.hasAttendees) p.set('hasAttendees', 'true');
+    return p.toString();
+  }
+
+  // ── Status badge helpers ──────────────────────────────────────
+  function statusBadge(s) {
+    const cls = s === 'COMPLETED' ? 'badge-success'
+      : s === 'CANCELLED' ? 'badge-danger'
+      : s === 'NO_SHOW' ? 'badge-warning'
+      : s === 'SCHEDULED' ? 'badge-default' : 'badge-warning';
+    const label = s === 'NO_SHOW' ? 'NO SHOW' : s;
+    return `<span class="badge ${cls}">${esc(label)}</span>`;
+  }
+
+  function originBadge(o) {
+    const map = { MATERIALISED:'🔁', MANUAL:'✋', OVERRIDE:'⚠️', FREELANCE:'🎸' };
+    return `<span style="font-size:11px;color:var(--color-text-muted);" title="${esc(o)}">${map[o] || '•'} ${esc(o)}</span>`;
+  }
+
+  function fillBar(bookings, capacity) {
+    const pct = capacity > 0 ? Math.min(100, Math.round((bookings / capacity) * 100)) : 0;
+    const cls = pct >= 100 ? 'full' : pct >= 75 ? 'high' : pct >= 40 ? 'mid' : 'low';
+    return `<div class="fill-bar">
+      <div class="fill-bar-track"><div class="fill-bar-fill ${cls}" style="width:${pct}%"></div></div>
+      <span class="fill-pct">${pct}%</span>
+    </div>`;
+  }
+
+  // ── Stats strip ───────────────────────────────────────────────
+  function updateStats(data) {
+    const strip = document.getElementById('statsStrip');
+    strip.style.display = 'grid';
+    document.getElementById('statTotal').textContent = data.totalCount.toLocaleString();
+    const items = data.items || [];
+    const scheduled = items.filter(c => c.status === 'SCHEDULED').length;
+    const completed = items.filter(c => c.status === 'COMPLETED').length;
+    const noShow    = items.filter(c => c.status === 'NO_SHOW').length;
+    document.getElementById('statScheduled').textContent = scheduled;
+    document.getElementById('statCompleted').textContent = completed;
+    document.getElementById('statNoShow').textContent    = noShow;
+    const totalCap = items.reduce((a, c) => a + (c.capacity || 0), 0);
+    const totalBkg = items.reduce((a, c) => a + (c.currentBookings || 0), 0);
+    const fillPct = totalCap > 0 ? Math.round((totalBkg / totalCap) * 100) : 0;
+    document.getElementById('statFill').textContent = fillPct + '%';
+  }
+
+  // ── Load Classes ──────────────────────────────────────────────
+  async function loadClasses() {
+    const tbody = document.getElementById('classTableBody');
+    tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:48px;color:var(--color-text-muted);">Loading…</td></tr>`;
+
+    try {
+      const res = await fetch(`${API}/api/scheduling/classes?${buildQueryParams()}`, {
+        headers: { Authorization: 'Bearer ' + token },
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+
+      updateStats(data);
+
+      if (!data.items || data.items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:48px;color:var(--color-text-muted);">No classes found</td></tr>`;
+        renderPagination(data);
+        return;
+      }
+
+      tbody.innerHTML = data.items.map(c => {
+        const dt = new Date(c.startTime);
+        const dateStr = dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+        const timeStr = dt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+        const formatCls = c.format === 'PRIVATE' ? 'badge-warning' : c.format === 'DUO' ? 'badge-default' : '';
+        const dropIn = c.dropInPrice ? fmt(c.dropInPrice) : '—';
+        return `<tr class="cls-row" data-id="${c.id}" style="cursor:pointer;">
+          <td class="text-sm">
+            <div style="font-weight:600;">${esc(dateStr)}</div>
+            <div style="font-size:11px;color:var(--color-text-muted);">${esc(timeStr)}</div>
+          </td>
+          <td>
+            <div style="font-weight:600;font-size:13px;">${esc(c.className)}</div>
+            <div style="font-size:11px;color:var(--color-text-muted);">${esc(c.difficultyLevel)} · ${esc(c.focusArea)}</div>
+          </td>
+          <td><span class="badge ${formatCls}">${esc(c.format)}</span></td>
+          <td class="text-sm">${esc(c.instructorName || '—')}</td>
+          <td class="text-sm text-center">${c.capacity}</td>
+          <td class="text-sm text-center">${c.currentBookings}</td>
+          <td style="min-width:80px;">${fillBar(c.currentBookings, c.capacity)}</td>
+          <td>${statusBadge(c.status)}</td>
+          <td>${originBadge(c.origin)}${c.isOverride ? ' <span class="badge badge-warning" style="font-size:9px;">OVR</span>' : ''}</td>
+          <td class="text-sm" style="font-variant-numeric:tabular-nums;">${dropIn}</td>
+        </tr>`;
+      }).join('');
+
+      document.querySelectorAll('.cls-row').forEach(row => {
+        row.addEventListener('click', () => ClassDetailPanel.open(row.dataset.id));
+      });
+
+      syncSortHeaders();
+      renderPagination(data);
+    } catch (err) {
+      console.error(err);
+      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:48px;color:var(--color-text-muted);">Failed to load classes</td></tr>`;
+    }
+  }
+
+  // ── Pagination ────────────────────────────────────────────────
+  function renderPagination(data) {
+    const info = document.getElementById('clsPagInfo');
+    const pag  = document.getElementById('clsPagination');
+    const start = (data.page - 1) * data.pageSize + 1;
+    const end   = Math.min(data.page * data.pageSize, data.totalCount);
+    info.textContent = data.totalCount > 0 ? `${start}–${end} of ${data.totalCount}` : 'No results';
+    if (data.totalPages <= 1) { pag.innerHTML = ''; return; }
+    let html = `<button ${data.page <= 1 ? 'disabled' : ''} onclick="goPage(${data.page - 1})">‹</button>`;
+    const pages = [];
+    for (let i = 1; i <= data.totalPages; i++) {
+      if (i === 1 || i === data.totalPages || (i >= data.page - 2 && i <= data.page + 2)) pages.push(i);
+      else if (pages[pages.length - 1] !== '...') pages.push('...');
+    }
+    pages.forEach(p => {
+      if (p === '...') html += `<span style="padding:0 4px;color:var(--color-text-muted);">…</span>`;
+      else html += `<button class="${p === data.page ? 'active' : ''}" onclick="goPage(${p})">${p}</button>`;
+    });
+    html += `<button ${data.page >= data.totalPages ? 'disabled' : ''} onclick="goPage(${data.page + 1})">›</button>`;
+    pag.innerHTML = html;
+  }
+  window.goPage = function(p) { state.page = p; loadClasses(); };
+
+  // ── URL deep links ────────────────────────────────────────────
+  // NOTE: the `sessionId` deep-link (opening the detail drawer) is handled
+  // AFTER ClassDetailPanel.init() below — opening before init runs leaves the
+  // panel un-wired (wrong mode, no overlay/Escape handlers) so it appears to
+  // "do nothing". The filter-only params below are safe to apply pre-init.
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('instructorId')) {
+    state.instructorId = urlParams.get('instructorId');
+    fInstructor.value = state.instructorId;
+  }
+  if (urlParams.get('status')) {
+    state.status = urlParams.get('status');
+    fStatus.value = state.status;
+  }
+
+  // ── Default date range ────────────────────────────────────────
+  const now = new Date();
+  const defaultFrom = new Date(now);
+  defaultFrom.setDate(defaultFrom.getDate() - 30);
+  fDateFrom.value = defaultFrom.toISOString().slice(0, 10);
+  state.dateFrom = fDateFrom.value;
+  const defaultTo = new Date(now);
+  defaultTo.setDate(defaultTo.getDate() + 90);
+  fDateTo.value = defaultTo.toISOString().slice(0, 10);
+  state.dateTo = fDateTo.value;
+
+  if (urlParams.get('dateFrom')) { state.dateFrom = urlParams.get('dateFrom'); fDateFrom.value = state.dateFrom; }
+  if (urlParams.get('dateTo'))   { state.dateTo   = urlParams.get('dateTo');   fDateTo.value   = state.dateTo; }
+  if (urlParams.get('search'))   { state.search   = urlParams.get('search');   fSearch.value   = state.search; }
+
+  // ── Init ClassDetailPanel ─────────────────────────────────────
+  ClassDetailPanel.init({
+    mode: 'drawer',
+    getToken: () => localStorage.getItem('token') || '',
+    getStaffList: () => _staffList,
+    afterSessionEdit: async (sid) => {
+      await loadClasses();
+      ClassDetailPanel.open(sid);
+    },
+    afterSessionCancel: async () => {
+      await loadClasses();
+    },
+    afterAttendanceUpdate: async () => {
+      /* roster refresh is handled internally by ClassDetailPanel */
+    },
+  });
+
+  // ── sessionId deep-link — open the drawer AFTER init has wired the panel ──
+  if (urlParams.get('sessionId')) {
+    ClassDetailPanel.open(urlParams.get('sessionId'));
+  }
+
+  loadClasses();
+</script>

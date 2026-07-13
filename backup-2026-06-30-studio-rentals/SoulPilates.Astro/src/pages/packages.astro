@@ -1,0 +1,569 @@
+---
+import CustomerLayout from "../layouts/CustomerLayout.astro";
+---
+
+<CustomerLayout
+  title="Buy Packages"
+  activePage="store"
+  description="Save on every class with Soul Pilates Da Nang's class packages. Group, private, and unlimited options."
+>
+  <div class="sp-content sp-store-page">
+    <!-- ── Hero ── -->
+    <header class="sp-store-hero">
+      <div class="sp-store-hero-inner">
+        <span class="sp-store-eyebrow" data-i18n="store.eyebrow">OUR PACKAGES</span>
+        <h1 class="sp-store-title" data-i18n="store.heroTitle">
+          Practice more. Pay less per class.
+        </h1>
+        <p class="sp-store-sub" data-i18n="store.heroSub">
+          Bundles that move with you — group, private, and unlimited.
+          Reserve any class with one credit, anytime.
+        </p>
+      </div>
+    </header>
+
+    <!-- ── Format Filter Tabs ── -->
+    <nav class="sp-store-tabs" id="formatTabs" role="tablist" aria-label="Package format filter">
+      <button class="sp-store-tab active" role="tab" data-format="ALL" aria-selected="true" data-i18n="store.tabAll">All</button>
+      <button class="sp-store-tab" role="tab" data-format="GROUP" aria-selected="false" data-i18n="store.tabGroup">Group</button>
+      <button class="sp-store-tab" role="tab" data-format="PRIVATE" aria-selected="false" data-i18n="store.tabPrivate">Private</button>
+      <button class="sp-store-tab" role="tab" data-format="MIXED" aria-selected="false" data-i18n="store.tabMixed">Mixed</button>
+    </nav>
+
+    <!-- ── Package Grid ── -->
+    <section id="packagesGrid" class="sp-store-grid" aria-live="polite">
+      <div class="sp-skeleton" style="height:280px;"></div>
+      <div class="sp-skeleton" style="height:280px;"></div>
+      <div class="sp-skeleton" style="height:280px;"></div>
+    </section>
+
+    <!-- ── FAQ-lite trust strip ── -->
+    <section class="sp-store-trust">
+      <div class="sp-store-trust-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        <div>
+          <div class="sp-store-trust-title" data-i18n="store.trust1Title">Secure checkout</div>
+          <div class="sp-store-trust-sub" data-i18n="store.trust1Sub">Encrypted Stripe payments</div>
+        </div>
+      </div>
+      <div class="sp-store-trust-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+        <div>
+          <div class="sp-store-trust-title" data-i18n="store.trust2Title">Instant activation</div>
+          <div class="sp-store-trust-sub" data-i18n="store.trust2Sub">Credits land in your account immediately</div>
+        </div>
+      </div>
+      <div class="sp-store-trust-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 7L9 18l-5-5"/>
+        </svg>
+        <div>
+          <div class="sp-store-trust-title" data-i18n="store.trust3Title">No hidden fees</div>
+          <div class="sp-store-trust-sub" data-i18n="store.trust3Sub">Price you see is price you pay</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <style is:global>
+    .sp-store-page {
+      max-width: 1100px;
+      padding-bottom: 80px;
+    }
+
+    /* ── Hero ── */
+    .sp-store-hero {
+      position: relative;
+      margin: -24px -24px 32px;
+      padding: 64px 24px 56px;
+      background:
+        radial-gradient(circle at 80% 20%, rgba(212, 165, 116, 0.16), transparent 55%),
+        linear-gradient(135deg, #2c1f17 0%, #1a120c 100%);
+      color: var(--sp-white);
+      border-radius: 0 0 var(--sp-radius-xl) var(--sp-radius-xl);
+      overflow: hidden;
+    }
+    .sp-store-hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        repeating-linear-gradient(
+          45deg,
+          transparent 0,
+          transparent 12px,
+          rgba(212, 165, 116, 0.04) 12px,
+          rgba(212, 165, 116, 0.04) 13px
+        );
+      pointer-events: none;
+    }
+    .sp-store-hero-inner {
+      position: relative;
+      max-width: 720px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .sp-store-eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: var(--sp-brand-light, #d4a574);
+      margin-bottom: 16px;
+    }
+    .sp-store-title {
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: clamp(36px, 5vw, 56px);
+      font-weight: 600;
+      line-height: 1.05;
+      margin: 0 0 16px;
+      color: var(--sp-white);
+    }
+    .sp-store-sub {
+      font-size: 16px;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.78);
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    /* ── Tabs ── */
+    .sp-store-tabs {
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      background: var(--sp-surface-raised);
+      border-radius: var(--sp-radius-full);
+      margin: 0 auto 32px;
+      width: fit-content;
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .sp-store-tabs::-webkit-scrollbar { display: none; }
+    .sp-store-tab {
+      background: transparent;
+      border: 0;
+      padding: 10px 22px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--sp-text-secondary);
+      border-radius: var(--sp-radius-full);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      letter-spacing: 0.3px;
+    }
+    .sp-store-tab:hover { color: var(--sp-text-primary); }
+    .sp-store-tab.active {
+      background: var(--sp-dark, #2c1f17);
+      color: var(--sp-white);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    /* ── Grid ── */
+    .sp-store-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    /* ── Package card ── */
+    .sp-pkg-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--sp-white);
+      border: 1px solid var(--sp-border);
+      border-radius: var(--sp-radius-xl);
+      padding: 28px 24px 24px;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow: hidden;
+      animation: sp-fade-in 0.4s ease;
+    }
+    .sp-pkg-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--sp-brand, #9b6a4f);
+      box-shadow: 0 12px 32px rgba(155, 106, 79, 0.12);
+    }
+    .sp-pkg-card.featured {
+      border-color: var(--sp-brand, #9b6a4f);
+      background:
+        linear-gradient(180deg, rgba(212, 165, 116, 0.06), transparent 30%),
+        var(--sp-white);
+    }
+    .sp-pkg-card.featured::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--sp-brand-light, #d4a574), var(--sp-brand, #9b6a4f));
+    }
+    .sp-pkg-card-featured-badge {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 4px 10px;
+      background: var(--sp-brand, #9b6a4f);
+      color: var(--sp-white);
+      border-radius: var(--sp-radius-full);
+      text-transform: uppercase;
+    }
+
+    .sp-pkg-card-format {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      background: var(--sp-surface-raised);
+      color: var(--sp-text-secondary);
+      border-radius: var(--sp-radius-full);
+      margin-bottom: 16px;
+    }
+    .sp-pkg-card-name {
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 26px;
+      font-weight: 600;
+      color: var(--sp-text-primary);
+      margin: 0 0 6px;
+      line-height: 1.15;
+    }
+    .sp-pkg-card-desc {
+      font-size: 13px;
+      color: var(--sp-text-muted);
+      line-height: 1.5;
+      margin-bottom: 20px;
+      min-height: 38px; /* keeps cards aligned even with empty descs */
+    }
+    .sp-pkg-card-price {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin: 0 0 4px;
+    }
+    .sp-pkg-card-price-amount {
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--sp-text-primary);
+      line-height: 1;
+      letter-spacing: -1px;
+    }
+    .sp-pkg-card-price-currency {
+      font-size: 14px;
+      color: var(--sp-text-muted);
+      font-weight: 500;
+    }
+    .sp-pkg-card-per-class {
+      font-size: 12px;
+      color: var(--sp-text-muted);
+      margin-bottom: 20px;
+    }
+
+    .sp-pkg-card-features {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sp-pkg-card-features li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--sp-text-secondary);
+      line-height: 1.45;
+    }
+    .sp-pkg-card-features svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      color: var(--sp-brand, #9b6a4f);
+      margin-top: 2px;
+    }
+
+    .sp-pkg-card-cta {
+      margin-top: auto;
+      width: 100%;
+      padding: 12px;
+      background: var(--sp-dark, #2c1f17);
+      color: var(--sp-white);
+      border: 0;
+      border-radius: var(--sp-radius-md);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .sp-pkg-card-cta:hover {
+      background: var(--sp-brand, #9b6a4f);
+      transform: translateY(-1px);
+    }
+    .sp-pkg-card.featured .sp-pkg-card-cta {
+      background: var(--sp-brand, #9b6a4f);
+    }
+    .sp-pkg-card.featured .sp-pkg-card-cta:hover {
+      background: var(--sp-dark, #2c1f17);
+    }
+
+    /* ── Trust strip ── */
+    .sp-store-trust {
+      margin-top: 56px;
+      padding: 32px 24px;
+      background: var(--sp-surface-raised);
+      border-radius: var(--sp-radius-xl);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 24px;
+    }
+    .sp-store-trust-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .sp-store-trust-item svg {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      color: var(--sp-brand, #9b6a4f);
+    }
+    .sp-store-trust-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--sp-text-primary);
+      margin-bottom: 2px;
+    }
+    .sp-store-trust-sub {
+      font-size: 12px;
+      color: var(--sp-text-muted);
+    }
+
+    /* ── Empty state ── */
+    .sp-store-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 60px 24px;
+      color: var(--sp-text-muted);
+    }
+
+    @media (max-width: 768px) {
+      .sp-store-page {
+        padding-bottom: calc(var(--sp-bottomnav-height) + 32px);
+      }
+      .sp-store-hero { padding: 48px 20px 40px; }
+      .sp-store-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+
+  <script>
+    import { t, getLocale, translatePage } from "../i18n/index.js";
+    const API = import.meta.env.PUBLIC_API_URL;
+
+    let allPackages = [];
+    let activeFilter = "ALL";
+
+    translatePage();
+    loadPackages();
+
+    async function loadPackages() {
+      try {
+        const r = await fetch(`${API}/api/products/packages`);
+        if (!r.ok) throw new Error("Bad response");
+        allPackages = await r.json();
+        render();
+        // GA4: user views available packages
+        if (typeof window.spTrackEvent === 'function') {
+          window.spTrackEvent('view_item_list', {
+            item_list_id: 'packages_store',
+            item_list_name: 'Package Store',
+            items: allPackages.slice(0, 10).map(p => ({
+              item_id: p.id,
+              item_name: p.name,
+              item_category: p.formatRestriction || 'MIXED',
+              price: p.basePrice,
+            })),
+          });
+        }
+      } catch (e) {
+        document.getElementById("packagesGrid").innerHTML = `
+          <div class="sp-store-empty">
+            <strong>${t("common.somethingWentWrong")}</strong><br>
+            ${t("common.couldNotLoadPackages")}
+          </div>`;
+      }
+    }
+
+    // ── Tab wiring ──
+    document.querySelectorAll(".sp-store-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".sp-store-tab").forEach((t) => {
+          t.classList.remove("active");
+          t.setAttribute("aria-selected", "false");
+        });
+        tab.classList.add("active");
+        tab.setAttribute("aria-selected", "true");
+        activeFilter = tab.dataset.format;
+        render();
+        // GA4: filter packages by format
+        if (typeof window.spTrackEvent === 'function') {
+          window.spTrackEvent('package_filter', { format: activeFilter, page: 'packages' });
+        }
+      });
+    });
+
+    function render() {
+      const grid = document.getElementById("packagesGrid");
+      let list = allPackages;
+
+      if (activeFilter !== "ALL") {
+        // MIXED / NONE / null format are surfaced under the "Mixed" tab so
+        // people who want flexibility see them clearly. GROUP / PRIVATE
+        // tabs are exact-match.
+        if (activeFilter === "MIXED") {
+          list = list.filter((p) => {
+            const f = (p.formatRestriction || "").toUpperCase();
+            return f === "MIXED" || f === "NONE" || f === "";
+          });
+        } else {
+          list = list.filter(
+            (p) => (p.formatRestriction || "").toUpperCase() === activeFilter,
+          );
+        }
+      }
+
+      if (list.length === 0) {
+        grid.innerHTML = `
+          <div class="sp-store-empty">
+            <strong>${t("store.emptyTitle")}</strong><br>
+            ${t("store.emptyBody")}
+          </div>`;
+        return;
+      }
+
+      // Featured first (visual ordering), then by price ascending.
+      const sorted = [...list].sort((a, b) => {
+        const af = a.isFeatured ? 0 : 1;
+        const bf = b.isFeatured ? 0 : 1;
+        if (af !== bf) return af - bf;
+        return (a.basePrice || 0) - (b.basePrice || 0);
+      });
+
+      grid.innerHTML = sorted.map(card).join("");
+      grid.querySelectorAll("[data-pkg-id]").forEach((btn) => {
+        btn.addEventListener("click", () => goToCheckout(btn.dataset.pkgId));
+      });
+    }
+
+    function card(p) {
+      const featured = p.isFeatured;
+      const credits = p.credits || 0;
+      const perClass = p.pricePerClass || 0;
+      const validity = p.validityDays || 0;
+      // SPM-121: only surface validity when there's an actual expiry window;
+      // a null/0 validity means "no expiry" which reads as "not valid", so
+      // we omit the line entirely rather than show a misleading label.
+      const validityItem =
+        validity > 0
+          ? `<li>${check()} ${esc(t("store.featValidity", { days: validity }))}</li>`
+          : "";
+      const format = (p.formatRestriction || "MIXED").toUpperCase();
+
+      const formatLabelMap = {
+        GROUP: t("store.fmtGroup"),
+        PRIVATE: t("store.fmtPrivate"),
+        MIXED: t("store.fmtMixed"),
+        NONE: t("store.fmtMixed"),
+      };
+      const formatLabel = formatLabelMap[format] || format;
+
+      return `
+        <article class="sp-pkg-card${featured ? " featured" : ""}">
+          ${featured ? `<span class="sp-pkg-card-featured-badge">${t("store.featured")}</span>` : ""}
+          <span class="sp-pkg-card-format">${esc(formatLabel)}</span>
+          <h2 class="sp-pkg-card-name">${esc(p.name || "")}</h2>
+          <p class="sp-pkg-card-desc">${esc(p.description || "")}</p>
+
+          <div class="sp-pkg-card-price">
+            <span class="sp-pkg-card-price-amount">${fmtPrice(p.basePrice)}</span>
+            <span class="sp-pkg-card-price-currency">VND</span>
+          </div>
+          <div class="sp-pkg-card-per-class">
+            ${t("store.perClass", { amount: fmtPrice(perClass) })}
+          </div>
+
+          <ul class="sp-pkg-card-features">
+            <li>${check()} ${t("store.featClasses", { count: credits })}</li>
+            ${validityItem}
+            <li>${check()} ${t("store.featBooking")}</li>
+            <li>${check()} ${t("store.featCancel")}</li>
+          </ul>
+
+          <button class="sp-pkg-card-cta" data-pkg-id="${esc(p.id)}">
+            ${t("store.buyNow")}
+          </button>
+        </article>`;
+    }
+
+    function check() {
+      return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`;
+    }
+
+    function fmtPrice(amount) {
+      return Math.round(amount || 0).toLocaleString(
+        getLocale() === "vi" ? "vi-VN" : "en-US",
+      );
+    }
+
+    function goToCheckout(productId) {
+      // Auth gate — package purchase requires a Customer account. We don't
+      // do this on the browse page itself so unauthenticated visitors can
+      // still see prices; the gate fires only at the "Buy" CTA.
+      const token = localStorage.getItem("customer_token");
+      if (!token) {
+        window.location.href =
+          "/login?redirect=" +
+          encodeURIComponent("/packages/checkout?product=" + productId);
+        return;
+      }
+      // GA4: user clicked buy on a package
+      if (typeof window.spTrackEvent === 'function') {
+        const pkg = allPackages.find(p => p.id === productId);
+        window.spTrackEvent('select_item', {
+          item_list_id: 'packages_store',
+          items: [{
+            item_id: productId,
+            item_name: pkg?.name || '',
+            item_category: pkg?.formatRestriction || 'MIXED',
+            price: pkg?.basePrice || 0,
+          }],
+        });
+      }
+      window.location.href = "/packages/checkout?product=" + productId;
+    }
+
+    function esc(s) {
+      return String(s || "").replace(
+        /[&<>"']/g,
+        (c) =>
+          ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+      );
+    }
+
+    window.addEventListener("sp-locale-change", () => {
+      translatePage();
+      render();
+    });
+  </script>
+</CustomerLayout>

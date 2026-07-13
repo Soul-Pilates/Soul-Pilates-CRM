@@ -1,0 +1,137 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+<AdminLayout title="Products" activePage="products">
+
+  <div class="page-header">
+    <div>
+      <div class="page-title">Products & Packages</div>
+      <div class="page-subtitle">Manage packages and merchandise</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <a href="/admin/stock-receipts" class="btn btn-secondary">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-6 9 6v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="3 9 12 15 21 9"/></svg>
+        Stock receipts
+      </a>
+      <button class="btn btn-primary" onclick="window.location.href='/admin/product-form'">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New product
+      </button>
+    </div>
+  </div>
+
+  <!-- Filter Tabs -->
+  <div style="display:flex;gap:4px;margin-bottom:16px;flex-wrap:wrap;" id="typeTabs">
+    <button class="btn btn-secondary btn-sm active-tab" onclick="filterType('')" data-type="">All</button>
+    <button class="btn btn-ghost btn-sm" onclick="filterType('PACKAGE')" data-type="PACKAGE">Packages</button>
+    <button class="btn btn-ghost btn-sm" onclick="filterType('MERCHANDISE')" data-type="MERCHANDISE">Merchandise</button>
+  </div>
+
+  <div class="card">
+    <div class="card-body no-pad">
+      <div class="table-responsive">
+      <table class="data-table">
+        <thead><tr><th>Name</th><th>Category</th><th>Price</th><th class="hidden-mobile">Credits</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="productTable"><tr><td colspan="6" class="text-muted text-sm" style="text-align:center;padding:40px;">Loading…</td></tr></tbody>
+      </table>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-top:1px solid var(--color-border-subtle);">
+      <span class="text-sm text-muted" id="productCount">—</span>
+      <div class="pagination" id="productPagination"></div>
+    </div>
+  </div>
+
+</AdminLayout>
+
+<script>
+  const API = import.meta.env.PUBLIC_API_URL;
+  const token = localStorage.getItem('token');
+  const PAGE_SIZE = 12;
+  let allProducts = [], filtered = [], currentPage = 1, activeType = '';
+  // P3-S14: per-product low-stock counts derived from /api/merchandise/skus.
+  // A SKU is "low" when stockQuantity <= reorderThreshold (and threshold > 0).
+  let lowStockByProduct = {};
+
+  function filterType(type) {
+    activeType = type;
+    document.querySelectorAll('#typeTabs button').forEach(b => { 
+      b.className = b.dataset.type === type ? 'btn btn-secondary btn-sm active-tab' : 'btn btn-ghost btn-sm'; 
+    });
+    // P3-S13: bind to entity-shaped `type` field (was `productType` —
+    // always undefined on every product since the API serializes the
+    // Product entity's `Type` property as camelCase `type`).
+    filtered = type ? allProducts.filter(p => p.type === type) : [...allProducts];
+    renderPage(1);
+  }
+
+  async function loadProducts() {
+    try {
+      const [pRes, sRes] = await Promise.all([
+        fetch(`${API}/api/product`, { headers: { 'Authorization': 'Bearer ' + token } }),
+        fetch(`${API}/api/merchandise/skus`, { headers: { 'Authorization': 'Bearer ' + token } }),
+      ]);
+      allProducts = await pRes.json();
+      if (sRes.ok) {
+        const skus = await sRes.json();
+        lowStockByProduct = {};
+        for (const s of skus) {
+          const t = s.reorderThreshold ?? 0;
+          if (t > 0 && (s.stockQuantity ?? 0) <= t) {
+            lowStockByProduct[s.productId] = (lowStockByProduct[s.productId] ?? 0) + 1;
+          }
+        }
+      }
+      filterType(activeType);
+    } catch { /* swallow — the list still renders without pills */ }
+  }
+
+  function renderPage(page) {
+    currentPage = page;
+    const start = (page - 1) * PAGE_SIZE;
+    const slice = filtered.slice(start, start + PAGE_SIZE);
+    document.getElementById('productCount').textContent = `${filtered.length} products`;
+    const tbody = document.getElementById('productTable');
+    if (!slice.length) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--color-text-muted);">No products found</td></tr>`;
+    } else {
+      const typeLabel = {
+        PACKAGE: 'Package',
+        MERCHANDISE: 'Merch',
+      };
+      tbody.innerHTML = slice.map(p => {
+        const lowCount = lowStockByProduct[p.id] ?? 0;
+        const pill = lowCount > 0
+          ? `<span class="badge" style="background:var(--color-warning-soft, #fef3c7);color:var(--color-warning, #b45309);font-size:11px;margin-left:8px;font-weight:600;" title="${lowCount} variant(s) at or below reorder threshold">⚠ Restock ${lowCount}</span>`
+          : '';
+        // Encode the id during template rendering so the resulting onclick
+        // attribute is a fully-resolved URL. The previous version had no
+        // interpolation and emitted a literal "p.id" reference, which fails
+        // at click time with ReferenceError because the `p` parameter is
+        // scoped to this .map() callback and is not a global.
+        const editHref = `/admin/product-form?id=${encodeURIComponent(p.id)}`;
+        return `
+        <tr>
+          <td><span class="font-medium">${p.name}</span>${pill}</td>
+          <td><span class="badge badge-default">${typeLabel[p.type] || p.type || '—'}</span></td>
+          <td class="font-semibold">${(p.basePrice ?? 0).toLocaleString()} ₫</td>
+          <td class="text-muted text-sm">${p.credits ?? '—'}</td>
+          <td><span class="badge badge-success">Active</span></td>
+          <td>
+            <button class="btn btn-ghost btn-sm btn-icon" onclick="window.location.href='${editHref}'">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+    const pages = Math.ceil(filtered.length / PAGE_SIZE);
+    document.getElementById('productPagination').innerHTML = pages > 1
+      ? Array.from({length: pages}, (_,i) => `<button class="page-btn ${i+1===currentPage?'active':''}" onclick="renderPage(${i+1})">${i+1}</button>`).join('') : '';
+  }
+
+  loadProducts();
+
+  window.filterType = filterType;
+  window.renderPage = renderPage;
+</script>

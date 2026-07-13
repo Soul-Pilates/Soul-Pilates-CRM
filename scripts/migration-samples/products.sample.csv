@@ -1,0 +1,15 @@
+product_name,sheet_type,default_unit_price,tax_rate,format_restriction,credits,validity_days,variants,stock_quantity,sku,freelance_tiers
+Drop-in Group Class,Class,300000,0,Group,,,,,,
+Drop-in Private Class,Private,800000,0,,,,,,,
+10 Group Class Pack,Package,2700000,0,Group,10,90,,,,
+20 Group Class Pack,Package,5000000,0,Group,20,120,,,,
+ONE TECH STOP,Package,,,Group,,,,,,
+Studio Rental Hour,Rental,500000,0,None,,,,,,
+Soul Pilates Tee,Merchandise,250000,10,None,,,Black;White;Olive,30,SP-TEE-001,
+Soul Pilates Tote Bag,Merchandise,180000,10,None,,,Beige;Black,15,SP-TOTE-001,
+Freelance Hourly Rate,Freelance,400000,0,,,,,,,1:250000;2:225000;3:200000;6:190000;9:175000
+Freelance1 Hourly Rate,Freelance1,500000,0,,,,,,,1:300000;3:250000;6:220000
+Freelance 30-slot Package,FreelancePackage,7500000,0,,30,365,,,,
+,Class,300000,0,Group,,,,,,
+Drop-in Group Class,Class,300000,0,Group,,,,,,
+Mystery Type Product,Hologram,1000000,0,,,,,,,

@@ -1,0 +1,70 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+<AdminLayout title="B2B Partners" activePage="partners">
+
+  <div class="page-header" style="margin-bottom:24px;">
+    <div>
+      <div class="page-title">B2B Partners</div>
+      <div class="page-subtitle">Manage corporate and local business affiliates</div>
+    </div>
+    <a href="/admin/partner-form" class="btn btn-primary">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add Partner
+    </a>
+  </div>
+
+  <div class="card">
+    <div class="card-body no-pad">
+      <div class="table-responsive">
+       <table class="data-table">
+        <thead>
+          <tr>
+            <th>Business Name</th>
+            <th>Referral Code</th>
+            <th class="hidden-mobile">Contact</th>
+            <th>Status</th>
+            <th>Vouchers</th>
+          </tr>
+        </thead>
+        <tbody id="partnerTableBody">
+          <tr><td colspan="5" style="text-align:center;padding:32px;color:var(--color-text-muted);">Loading...</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+
+</AdminLayout>
+
+<script>
+  const API = import.meta.env.PUBLIC_API_URL;
+  const token = localStorage.getItem('token');
+
+  async function loadPartners() {
+    try {
+      const res = await fetch(`${API}/api/partner`, { headers: { 'Authorization': 'Bearer ' + token } });
+      const partners = await res.json();
+      const tbody = document.getElementById('partnerTableBody');
+      
+      if(partners.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--color-text-muted);">No partners found. <a href="/admin/partner-form" style="color:var(--color-brand);text-decoration:none;">Add one</a>.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = partners.map(p => `
+        <tr style="cursor:pointer;">
+          <td onclick="location.href='/admin/partner-form?id=${p.id}'"><span style="font-weight:600;">${p.businessName}</span></td>
+          <td onclick="location.href='/admin/partner-form?id=${p.id}'">${p.referralCode ? `<span style="font-family:monospace;background:var(--color-surface-raised);padding:2px 6px;border-radius:4px;font-size:12px;">${p.referralCode}</span>` : '<span style="color:var(--color-text-muted);font-size:12px;">—</span>'}</td>
+          <td onclick="location.href='/admin/partner-form?id=${p.id}'" class="hidden-mobile" style="color:var(--color-text-muted);">${p.contactPerson || '—'}</td>
+          <td onclick="location.href='/admin/partner-form?id=${p.id}'"><span class="badge ${p.status === 'ACTIVE' ? 'badge-success' : 'badge-danger'}">${p.status}</span></td>
+          <td><a href="/admin/voucher-batches?partnerId=${p.id}" class="btn btn-ghost btn-sm" style="font-size:12px;" onclick="event.stopPropagation();">View batches →</a></td>
+        </tr>
+      `).join('');
+    } catch (e) {
+      document.getElementById('partnerTableBody').innerHTML = `<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--color-danger);">Error loading partners.</td></tr>`;
+    }
+  }
+
+  loadPartners();
+</script>

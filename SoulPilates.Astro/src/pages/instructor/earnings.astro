@@ -1,0 +1,676 @@
+---
+/*
+ * P3-S10 — Instructor's current-month earnings.
+ *
+ * Loads /api/instructor/earnings on mount. Three stacked blocks:
+ *   1. Running total (big VND number + period label).
+ *   2. Breakdown stat strip (base · group · private, with counts).
+ *   3. Tier progress meter (hidden when TierProgress is null —
+ *      flat-commission instructors don't see a meter).
+ *
+ * Q3-S10-3 default (A): live recalc — no PayrollRun is created. The
+ * numbers shown here reflect *right now*, not whatever admin payroll
+ * snapshotted last.
+ */
+import InstructorLayout from "../../layouts/InstructorLayout.astro";
+---
+
+<InstructorLayout title="My earnings" activePage="earnings">
+  <div class="earnings-page">
+    <header class="page-header">
+      <h1 class="page-title">My earnings</h1>
+      <p class="page-subtitle" id="periodLabel">Loading current month…</p>
+      <div style="margin-top:10px;">
+        <label for="monthSelect" style="font-size:12px;color:var(--color-text-muted);display:block;margin-bottom:4px;">Viewing month</label>
+        <select id="monthSelect" class="form-control" style="max-width:220px;"></select>
+      </div>
+    </header>
+
+    <div id="loadingState" class="earnings-loading" aria-busy="true">
+      <div class="skeleton skeleton-hero"></div>
+      <div class="skeleton skeleton-strip"></div>
+      <div class="skeleton skeleton-meter"></div>
+    </div>
+
+    <!-- Admin browsing banner (admin/superadmin with no instructor profile — expected) -->
+    <div id="adminBrowseBanner" class="unlinked-banner" hidden
+         style="border-color:rgba(99,179,237,0.3);background:linear-gradient(135deg,rgba(99,179,237,0.06),rgba(99,179,237,0.01));">
+      <h2 style="color:#63b3ed;">Administrator view</h2>
+      <p style="color:var(--color-text-muted);">
+        You're signed in as an administrator. Use the <strong>View as</strong>
+        dropdown in the top bar to select an instructor and view their earnings.
+      </p>
+      <a href="/admin" class="btn btn-secondary" style="margin-top:1rem;display:inline-flex;align-items:center;gap:6px;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        Back to admin dashboard
+      </a>
+    </div>
+
+    <div id="unlinkedBanner" class="unlinked-banner" hidden>
+      <h2>Profile setup pending</h2>
+      <p>
+        Your login isn't linked to a staff profile yet. Please contact your
+        studio manager.
+      </p>
+    </div>
+
+    <div id="errorBanner" class="error-banner" hidden>
+      <p id="errorBannerText">Couldn't load your earnings.</p>
+    </div>
+
+    <div id="content" hidden>
+      <!-- ── Block 1: running total ── -->
+      <section class="hero-card">
+        <div class="hero-label">Running total this month</div>
+        <div class="hero-amount" id="heroAmount">—</div>
+        <div class="hero-hint">Live — updates as classes are completed.</div>
+      </section>
+
+      <!-- ── Block 1b: classes per day (selected month) ── -->
+      <section class="classdays-card">
+        <div class="classdays-head">
+          <div class="classdays-title">Classes taught · <span id="classDaysMonthLabel">—</span></div>
+          <div class="classdays-total"><b id="classDaysTotal">—</b> classes</div>
+        </div>
+        <div class="classdays-dow"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+        <div id="classDaysGrid" class="classdays-grid"></div>
+      </section>
+      <style is:global>
+        .classdays-card { background: var(--color-surface, #1a1410); border: 1px solid var(--color-border-subtle, rgba(255,255,255,.08)); border-radius: 14px; padding: 14px 16px; margin: 12px 0; }
+        .classdays-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+        .classdays-title { font-weight: 700; font-size: 14px; color: var(--color-text-primary, #eee); }
+        .classdays-total { font-size: 13px; color: var(--color-text-muted); white-space: nowrap; }
+        .classdays-total b { color: var(--color-brand-accent, #c8a45d); font-size: 17px; }
+        .classdays-dow { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 5px; }
+        .classdays-dow span { text-align: center; font-size: 10px; letter-spacing: .3px; color: var(--color-text-muted); font-weight: 600; }
+        .classdays-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+        .cd-cell { aspect-ratio: 1 / 1; border-radius: 8px; position: relative; display: flex; align-items: center; justify-content: center; border: 1px solid var(--color-border-subtle, rgba(255,255,255,.07)); }
+        .cd-empty { border: none; background: transparent; }
+        .cd-day { position: absolute; top: 3px; left: 5px; font-size: 10px; color: var(--color-text-muted); }
+        .cd-count { font-size: 15px; font-weight: 800; color: #fff; }
+        .cd-l0 { background: transparent; }
+        .cd-l0 .cd-day { color: var(--color-text-muted); }
+        .cd-l1 { background: rgba(200,164,93,.26); } .cd-l1 .cd-count { color: var(--color-text-primary, #eee); }
+        .cd-l2 { background: rgba(200,164,93,.48); } .cd-l2 .cd-count { color: #1a1410; }
+        .cd-l3 { background: rgba(200,164,93,.72); } .cd-l3 .cd-count { color: #1a1410; }
+        .cd-l4 { background: var(--color-brand-accent, #c8a45d); } .cd-l4 .cd-count { color: #1a1410; }
+        .cd-today { outline: 2px solid var(--color-brand-accent, #c8a45d); outline-offset: 1px; }
+      </style>
+
+      <!-- ── Block 2: breakdown ── -->
+      <section class="breakdown-strip">
+        <div class="stat">
+          <div class="stat-label">Base salary</div>
+          <div class="stat-value" id="statBase">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Group classes</div>
+          <div class="stat-value" id="statGroup">—</div>
+          <div class="stat-sub" id="statGroupCount">— classes</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Private classes</div>
+          <div class="stat-value" id="statPrivate">—</div>
+          <div class="stat-sub" id="statPrivateCount">— classes</div>
+        </div>
+      </section>
+
+      <!-- ── Block 3b: headcount breakdown (fixed-headcount instructors) ── -->
+      <section id="headcountSection" class="headcount-card" hidden>
+        <div class="headcount-header">
+          <div class="headcount-label">Headcount payout breakdown</div>
+          <div class="headcount-mode" id="headcountMode">—</div>
+        </div>
+        <div class="headcount-stats">
+          <div class="headcount-stat">
+            <div class="headcount-stat-value" id="headcountStudents">—</div>
+            <div class="headcount-stat-label">Students counted</div>
+          </div>
+          <div class="headcount-stat">
+            <div class="headcount-stat-value" id="headcountClasses">—</div>
+            <div class="headcount-stat-label">Group classes</div>
+          </div>
+          <div class="headcount-stat">
+            <div class="headcount-stat-value" id="headcountPayout">—</div>
+            <div class="headcount-stat-label">Headcount payout</div>
+          </div>
+          <div class="headcount-stat">
+            <div class="headcount-stat-value" id="headcountPerStudent">—</div>
+            <div class="headcount-stat-label" id="headcountPerStudentLabel">Avg per student</div>
+          </div>
+        </div>
+        <div class="headcount-hint">
+          Each booked seat counts as a student; empty-arrival attendees are excluded.
+        </div>
+      </section>
+
+      <!-- ── Block 3: tier progress meter ── -->
+      <section id="tierSection" class="tier-card" hidden>
+        <div class="tier-header">
+          <div>
+            <div class="tier-label">Commission tier progress</div>
+            <div class="tier-rate" id="tierCurrentRate">—</div>
+          </div>
+          <div class="tier-next" id="tierNextHint">—</div>
+        </div>
+        <div class="tier-bar-wrap" aria-hidden="true">
+          <div class="tier-bar-fill" id="tierBarFill"></div>
+        </div>
+        <div class="tier-counts">
+          <span id="tierClassesNow">—</span>
+          <span id="tierClassesGoal">—</span>
+        </div>
+      </section>
+    </div>
+  </div>
+</InstructorLayout>
+
+<script>
+  const API = import.meta.env.PUBLIC_API_URL || "";
+
+  // Per-day class calendar for the selected month.
+  async function loadClassDays(selYear, selMonth) {
+    const token = localStorage.getItem("token");
+    if (!token) return;
+    const viewAsId = window.getViewAsStaffId?.() || null;
+    const params = new URLSearchParams();
+    if (selYear && selMonth) { params.set("year", selYear); params.set("month", selMonth); }
+    if (viewAsId) params.set("viewAs", viewAsId);
+    const qs = params.toString() ? "?" + params.toString() : "";
+    try {
+      const r = await fetch(API + "/api/instructor/class-days" + qs, {
+        headers: { Authorization: "Bearer " + token },
+      });
+      if (!r.ok) return;
+      renderClassDays(await r.json());
+    } catch (e) { /* leave grid empty */ }
+  }
+
+  function renderClassDays(d) {
+    const y = d.year, m = d.month; // m: 1-12
+    const counts = d.counts || {};
+    const label = document.getElementById("classDaysMonthLabel");
+    const totalEl = document.getElementById("classDaysTotal");
+    const grid = document.getElementById("classDaysGrid");
+    if (label) label.textContent = new Date(y, m - 1, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+    if (totalEl) totalEl.textContent = d.total ?? 0;
+    if (!grid) return;
+
+    const daysInMonth = new Date(y, m, 0).getDate();
+    const firstDow = (new Date(y, m - 1, 1).getDay() + 6) % 7; // Mon = 0
+    const values = Object.values(counts).map(Number);
+    const maxCount = Math.max(1, ...(values.length ? values : [1]));
+    const now = new Date(Date.now() + 7 * 3600 * 1000); // studio-local now
+    const todayStr = now.toISOString().slice(0, 10);
+    const pad = (n) => String(n).padStart(2, "0");
+
+    let html = "";
+    for (let i = 0; i < firstDow; i++) html += '<div class="cd-cell cd-empty"></div>';
+    for (let day = 1; day <= daysInMonth; day++) {
+      const c = Number(counts[String(day)] || 0);
+      const level = c === 0 ? 0 : Math.min(4, Math.ceil((c / maxCount) * 4));
+      const isToday = todayStr === `${y}-${pad(m)}-${pad(day)}`;
+      html += `<div class="cd-cell cd-l${level}${isToday ? " cd-today" : ""}" title="${c} class${c === 1 ? "" : "es"}">
+        <span class="cd-day">${day}</span>${c > 0 ? `<span class="cd-count">${c}</span>` : ""}</div>`;
+    }
+    grid.innerHTML = html;
+  }
+
+  async function loadEarnings(selYear, selMonth) {
+    loadClassDays(selYear, selMonth);
+    const loading = document.getElementById("loadingState");
+    const unlinked = document.getElementById("unlinkedBanner");
+    const errBan = document.getElementById("errorBanner");
+    const errText = document.getElementById("errorBannerText");
+    const content = document.getElementById("content");
+
+    const token = localStorage.getItem("token");
+    if (!token) return;
+
+    // Reset UI between month switches.
+    loading.hidden = false;
+    content.hidden = true;
+    errBan.hidden = true;
+    unlinked.hidden = true;
+
+    const fmtVnd = (n) =>
+      new Intl.NumberFormat("vi-VN", {
+        style: "currency",
+        currency: "VND",
+        maximumFractionDigits: 0,
+      }).format(n || 0);
+    const fmtPct = (r) => `${Math.round((r || 0) * 100)}%`;
+
+    // Admin impersonation: append viewAs if active
+    const viewAsId = window.getViewAsStaffId?.() || null;
+    const params = new URLSearchParams();
+    if (viewAsId) params.set("viewAs", viewAsId);
+    if (selYear && selMonth) { params.set("year", selYear); params.set("month", selMonth); }
+    const qs = params.toString() ? "?" + params.toString() : "";
+
+    try {
+      const res = await fetch(API + "/api/instructor/earnings" + qs, {
+        headers: { Authorization: "Bearer " + token },
+      });
+      loading.hidden = true;
+
+      if (res.status === 404) {
+        // Only show admin banner when no viewAs is active
+        if (!viewAsId) {
+          try {
+            const payload = JSON.parse(atob(token.split('.')[1]));
+            const role = (payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] || payload.role || '').toLowerCase();
+            if (role === 'admin' || role === 'superadmin') {
+              document.getElementById('adminBrowseBanner').hidden = false;
+              return;
+            }
+          } catch (_) {}
+        }
+        unlinked.hidden = false;
+        return;
+      }
+      if (res.status === 401) {
+        localStorage.removeItem("token");
+        window.location.href = "/admin/login";
+        return;
+      }
+      if (res.status === 403) {
+        window.location.href = "/admin";
+        return;
+      }
+      if (!res.ok) {
+        errBan.hidden = false;
+        return;
+      }
+
+      const data = await res.json();
+
+      // Period label.
+      const periodStart = new Date(data.periodStart);
+      const periodLabel = periodStart.toLocaleDateString("en-US", {
+        month: "long",
+        year: "numeric",
+      });
+      document.getElementById("periodLabel").textContent =
+        `Earnings for ${periodLabel}. Live recalculated on every load.`;
+      // Adjust the hero caption: "Running total" only makes sense for the
+      // in-progress current month; past months are finalised totals.
+      const nowRef = new Date();
+      const isCurrent = periodStart.getUTCFullYear() === nowRef.getFullYear()
+        && periodStart.getUTCMonth() === nowRef.getMonth();
+      const heroLabelEl = document.querySelector(".hero-label");
+      if (heroLabelEl) heroLabelEl.textContent = isCurrent ? "Running total this month" : `Total for ${periodLabel}`;
+
+      // Hero.
+      document.getElementById("heroAmount").textContent = fmtVnd(data.totalPay);
+
+      // Breakdown.
+      document.getElementById("statBase").textContent = fmtVnd(
+        data.baseSalaryAmount,
+      );
+      document.getElementById("statGroup").textContent = fmtVnd(
+        data.groupClassEarnings,
+      );
+      document.getElementById("statGroupCount").textContent =
+        `${data.totalGroupClasses} class${data.totalGroupClasses === 1 ? "" : "es"}`;
+      document.getElementById("statPrivate").textContent = fmtVnd(
+        data.privateClassEarnings,
+      );
+      document.getElementById("statPrivateCount").textContent =
+        `${data.totalPrivateClasses} class${data.totalPrivateClasses === 1 ? "" : "es"}`;
+
+      // Tier meter — hide entirely when the instructor is flat-commission.
+      if (data.tierProgress) {
+        const t = data.tierProgress;
+        document.getElementById("tierCurrentRate").textContent =
+          `Earning ${fmtPct(t.currentRate)} per private class`;
+        const goal = (t.classesToNextTier ?? 0) + t.classesAtCurrentTier;
+        document.getElementById("tierClassesNow").textContent =
+          `${t.classesAtCurrentTier} classes this month`;
+        document.getElementById("tierClassesGoal").textContent =
+          t.classesToNextTier
+            ? `${goal} classes to reach ${fmtPct(t.nextTierRate)}`
+            : `Top tier reached`;
+        // Fill width: progress toward the next tier boundary, or full when at top.
+        const pct = t.classesToNextTier
+          ? Math.min(100, Math.max(4, (t.classesAtCurrentTier / goal) * 100))
+          : 100;
+        document.getElementById("tierBarFill").style.width = pct + "%";
+        document.getElementById("tierNextHint").textContent =
+          t.classesToNextTier
+            ? `${t.classesToNextTier} more to ${fmtPct(t.nextTierRate)}`
+            : "You\u2019re at the top tier 🎉";
+        document.getElementById("tierSection").hidden = false;
+      }
+
+      // Headcount breakdown — shown only for fixed-headcount instructors
+      // (the tier meter above is null for them). Surfaces how many students
+      // were counted and how the ladder paid out.
+      if (data.headcountBreakdown) {
+        const h = data.headcountBreakdown;
+        document.getElementById("headcountStudents").textContent =
+          `${h.totalStudentsCounted}`;
+        document.getElementById("headcountClasses").textContent =
+          `${h.totalGroupClasses}`;
+        document.getElementById("headcountPayout").textContent =
+          fmtVnd(h.headcountPayout);
+        document.getElementById("headcountPerStudent").textContent =
+          fmtVnd(h.averagePerStudent);
+        // Label the per-student figure and the ladder mode honestly.
+        document.getElementById("headcountPerStudentLabel").textContent =
+          h.hasLadder ? "Avg per student" : "Rate per student";
+        document.getElementById("headcountMode").textContent = h.hasLadder
+          ? (h.useMarginalTiers ? "Marginal tier ladder" : "Flat tier ladder")
+          : "Flat rate per student";
+        document.getElementById("headcountSection").hidden = false;
+      }
+      content.hidden = false;
+    } catch (e) {
+      loading.hidden = true;
+      errText.textContent =
+        "Network error. Please check your connection and try again.";
+      errBan.hidden = false;
+    }
+  }
+
+  // ── Month selector ──────────────────────────────────────────────
+  // Default view is the current month; instructors can look back at any of the
+  // trailing 18 months to review past salary/commission.
+  (function initMonthPicker() {
+    const sel = document.getElementById("monthSelect");
+    if (!sel) return;
+    const now = new Date();
+    const opts = [];
+    for (let i = 0; i < 18; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const y = d.getFullYear();
+      const m = d.getMonth() + 1; // 1-based
+      const label = d.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+      opts.push(`<option value="${y}-${m}">${label}${i === 0 ? " (current)" : ""}</option>`);
+    }
+    sel.innerHTML = opts.join("");
+    sel.value = `${now.getFullYear()}-${now.getMonth() + 1}`; // default current month
+    sel.addEventListener("change", function () {
+      const [y, m] = sel.value.split("-").map(Number);
+      loadEarnings(y, m);
+    });
+    // Initial load = current month (no explicit params → server uses "now").
+    loadEarnings();
+  })();
+</script>
+
+<style is:global>
+  .earnings-page {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: var(--space-6, 2rem) var(--space-4, 1rem);
+    /* This page was authored dark-only: every label/surface/border falls back
+       to white rgba values because --text-muted / --surface-1 / --border-subtle
+       were never defined in this app (the theme uses --color-* tokens). On the
+       light theme that rendered white-on-white. Map the local names to the real
+       theme tokens so both modes read correctly. */
+    --text-muted: var(--color-text-muted);
+    --surface-1: var(--color-surface-raised);
+    --border-subtle: var(--color-border);
+  }
+  .page-header {
+    margin-bottom: 1.75rem;
+  }
+  .page-title {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 2rem;
+    font-weight: 600;
+    margin: 0 0 0.5rem;
+  }
+  .page-subtitle {
+    margin: 0;
+    color: var(--text-muted, rgba(255, 255, 255, 0.65));
+    font-size: 0.95rem;
+  }
+
+  /* ── Hero ── */
+  .hero-card {
+    background: linear-gradient(
+      135deg,
+      rgba(200, 164, 93, 0.12),
+      rgba(200, 164, 93, 0.02)
+    );
+    border: 1px solid rgba(200, 164, 93, 0.25);
+    border-radius: 18px;
+    padding: 2rem;
+    text-align: center;
+    margin-bottom: 1.25rem;
+  }
+  .hero-label {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-muted, rgba(255, 255, 255, 0.65));
+    margin-bottom: 0.5rem;
+  }
+  .hero-amount {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 3rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #e0be73, #c8a45d);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin: 0;
+    letter-spacing: -0.03em;
+  }
+  .hero-hint {
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    font-style: italic;
+    color: var(--text-muted, rgba(255, 255, 255, 0.55));
+  }
+
+  /* ── Breakdown strip ── */
+  .breakdown-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+  .stat {
+    background: var(--surface-1, rgba(255, 255, 255, 0.04));
+    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+  }
+  .stat-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted, rgba(255, 255, 255, 0.55));
+    margin-bottom: 0.4rem;
+  }
+  .stat-value {
+    font-size: 1.4rem;
+    font-weight: 600;
+  }
+  .stat-sub {
+    margin-top: 0.25rem;
+    font-size: 0.82rem;
+    color: var(--text-muted, rgba(255, 255, 255, 0.5));
+  }
+
+  /* ── Tier meter ── */
+  .tier-card {
+    background: var(--surface-1, rgba(255, 255, 255, 0.04));
+    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+    border-radius: 14px;
+    padding: 1.5rem;
+  }
+  .tier-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  .tier-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted, rgba(255, 255, 255, 0.55));
+    margin-bottom: 0.4rem;
+  }
+  .tier-rate {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+  .tier-next {
+    font-size: 0.85rem;
+    background: rgba(200, 164, 93, 0.15);
+    color: #c8a45d;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .tier-bar-wrap {
+    height: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 0.6rem;
+  }
+  .tier-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #c8a45d, #e0be73);
+    transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .tier-counts {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--text-muted, rgba(255, 255, 255, 0.55));
+  }
+
+  /* ── Headcount breakdown ── */
+  .headcount-card {
+    background: var(--surface-1, rgba(255, 255, 255, 0.04));
+    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+    border-radius: 14px;
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .headcount-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  .headcount-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted, rgba(255, 255, 255, 0.55));
+  }
+  .headcount-mode {
+    font-size: 0.8rem;
+    background: rgba(200, 164, 93, 0.15);
+    color: #c8a45d;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .headcount-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 1rem;
+  }
+  .headcount-stat {
+    text-align: center;
+  }
+  .headcount-stat-value {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+  .headcount-stat-label {
+    margin-top: 0.25rem;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted, rgba(255, 255, 255, 0.5));
+  }
+  .headcount-hint {
+    margin-top: 1rem;
+    font-size: 0.82rem;
+    font-style: italic;
+    color: var(--text-muted, rgba(255, 255, 255, 0.5));
+  }
+
+  /* ── States ── */
+  .earnings-loading {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .earnings-loading[hidden] {
+    display: none !important;
+  }
+  .skeleton {
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.04) 25%,
+      rgba(255, 255, 255, 0.12) 50%,
+      rgba(255, 255, 255, 0.04) 75%
+    );
+    background-size: 200% 100%;
+    animation: skeleton-pulse 1.4s ease infinite;
+    border-radius: 14px;
+  }
+  .skeleton-hero {
+    height: 152px;
+  }
+  .skeleton-strip {
+    height: 96px;
+  }
+  .skeleton-meter {
+    height: 120px;
+  }
+  @keyframes skeleton-pulse {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+
+  .unlinked-banner {
+    background: rgba(200, 164, 93, 0.08);
+    border: 1px solid rgba(200, 164, 93, 0.25);
+    border-radius: 16px;
+    padding: 2rem;
+    text-align: center;
+  }
+  .unlinked-banner h2 {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 1.5rem;
+    margin: 0 0 0.5rem;
+  }
+  .unlinked-banner p {
+    margin: 0;
+    color: var(--text-muted, rgba(255, 255, 255, 0.7));
+  }
+
+  .error-banner {
+    background: rgba(204, 80, 80, 0.08);
+    border: 1px solid rgba(204, 80, 80, 0.3);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    color: #cc5050;
+  }
+  .error-banner p {
+    margin: 0;
+  }
+</style>

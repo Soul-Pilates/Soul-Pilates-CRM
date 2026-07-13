@@ -1,0 +1,358 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+---
+<AdminLayout title="Audit Log" activePage="audit-log">
+
+  <style is:global>
+    .al-shell { display: flex; flex-direction: column; gap: 16px; }
+
+    .al-toolbar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      padding: 12px 14px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 12px;
+    }
+    .al-toolbar label {
+      font-size: 11px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: .6px; color: var(--color-text-muted);
+      margin-right: 4px;
+    }
+    .al-toolbar input,
+    .al-toolbar select {
+      background: var(--color-surface-raised);
+      color: var(--color-text-primary);
+      border: 1px solid var(--color-border);
+      padding: 6px 10px; border-radius: 8px; font-size: 13px;
+      min-width: 140px;
+    }
+    .al-toolbar input:focus,
+    .al-toolbar select:focus {
+      outline: none; border-color: var(--color-brand-accent);
+    }
+
+    .al-chip-row {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      padding: 4px 0 2px;
+    }
+    .al-chip {
+      cursor: pointer;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--color-surface-raised);
+      border: 1px solid var(--color-border);
+      color: var(--color-text-secondary);
+      font-size: 12px;
+      transition: background 120ms, color 120ms, border-color 120ms;
+    }
+    .al-chip:hover { color: var(--color-text-primary); }
+    .al-chip.active {
+      background: var(--color-brand-accent);
+      border-color: var(--color-brand-accent);
+      color: #fff;
+    }
+
+    .al-feed { display: flex; flex-direction: column; gap: 10px; }
+    .al-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex; flex-direction: column; gap: 8px;
+      transition: border-color 120ms, transform 120ms;
+    }
+    .al-card:hover { border-color: var(--color-brand-accent); }
+
+    .al-row-1 {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .al-actor {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-weight: 600; color: var(--color-text-primary);
+    }
+    .al-avatar {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--color-brand-accent) 0%, var(--color-brand-accent-strong, var(--color-brand-accent)) 100%);
+      color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700;
+    }
+    .al-action {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--color-surface-raised);
+      color: var(--color-text-secondary);
+      border: 1px solid var(--color-border);
+    }
+    .al-action.create  { color: var(--color-success); border-color: var(--color-success); }
+    .al-action.update  { color: var(--color-brand-accent); border-color: var(--color-brand-accent); }
+    .al-action.delete  { color: var(--color-danger);  border-color: var(--color-danger); }
+    .al-action.payment { color: var(--color-warning); border-color: var(--color-warning); }
+    .al-action.status  { color: var(--color-brand-accent); border-color: var(--color-brand-accent); }
+
+    .al-entity {
+      color: var(--color-text-primary);
+      font-size: 13px;
+    }
+    .al-entity strong { color: var(--color-text-primary); }
+    .al-when {
+      font-size: 11.5px; color: var(--color-text-muted);
+      margin-left: auto;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .al-toggle {
+      align-self: flex-start;
+      background: transparent; border: 0;
+      color: var(--color-brand-accent);
+      font-size: 12px; cursor: pointer; padding: 0;
+    }
+    .al-toggle:hover { text-decoration: underline; }
+
+    .al-diff {
+      display: none;
+      background: var(--color-surface-raised);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: var(--color-text-secondary);
+      line-height: 1.55;
+      overflow-x: auto;
+    }
+    .al-card.expanded .al-diff { display: block; }
+    .al-diff-row {
+      display: grid;
+      grid-template-columns: 160px 1fr 1fr;
+      gap: 10px;
+      padding: 2px 0;
+    }
+    .al-diff-row .k { color: var(--color-text-muted); }
+    .al-diff-row .b { color: var(--color-danger); text-decoration: line-through; }
+    .al-diff-row .a { color: var(--color-success); }
+
+    .al-empty,
+    .al-loading {
+      text-align: center; padding: 40px;
+      color: var(--color-text-muted);
+      background: var(--color-surface);
+      border: 1px dashed var(--color-border);
+      border-radius: 12px;
+    }
+
+    .al-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 4px 2px;
+      color: var(--color-text-muted);
+      font-size: 12px;
+    }
+    .al-footer button {
+      padding: 6px 14px;
+    }
+  </style>
+
+  <div class="al-shell">
+    <div class="al-toolbar">
+      <label for="alFilterEntity">Entity</label>
+      <select id="alFilterEntity">
+        <option value="">All</option>
+        <option value="Invoice">Invoice</option>
+        <option value="PaymentRecord">Payment</option>
+        <option value="Expense">Expense</option>
+        <option value="CapitalInvestment">Capital</option>
+        <option value="OwnerDistribution">Distribution</option>
+        <option value="OwnerLoan">Owner loan</option>
+        <option value="Bonus">Bonus</option>
+        <option value="StaffPayable">Staff payable</option>
+        <option value="MonthlyWashout">Washout</option>
+        <option value="Client">Client</option>
+      </select>
+
+      <label for="alFilterAction">Action</label>
+      <input id="alFilterAction" placeholder="e.g. CREATE" />
+
+      <label for="alFilterEntityId">Entity ID</label>
+      <input id="alFilterEntityId" placeholder="ObjectId" />
+
+      <label for="alFilterFrom">From</label>
+      <input id="alFilterFrom" type="date" />
+      <label for="alFilterTo">To</label>
+      <input id="alFilterTo" type="date" />
+
+      <button class="btn btn-secondary" onclick="resetFilters()">Reset</button>
+      <button class="btn btn-primary" onclick="reload()">Apply</button>
+    </div>
+
+    <div id="alFeed" class="al-feed">
+      <div class="al-loading">Loading audit trail…</div>
+    </div>
+
+    <div id="alFooter" class="al-footer" style="display:none;">
+      <span id="alFooterStatus"></span>
+      <button class="btn btn-secondary" onclick="loadMore()">Load more</button>
+    </div>
+  </div>
+
+</AdminLayout>
+
+<script>
+  const API = import.meta.env.PUBLIC_API_URL;
+  const token = localStorage.getItem('token');
+
+  let page = 1;
+  const pageSize = 50;
+  let total = 0;
+  let loadedEvents = [];
+
+  function authHeaders(extra) {
+    return { ...(extra || {}), 'Authorization': 'Bearer ' + token };
+  }
+
+  function escapeHtml(s) {
+    return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  function formatTimestamp(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    return d.toLocaleString();
+  }
+
+  function initials(name) {
+    if (!name) return 'S';
+    return name.trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase();
+  }
+
+  function actionClass(action) {
+    if (!action) return '';
+    const a = action.toUpperCase();
+    if (a === 'CREATE' || a === 'BONUS_AWARDED') return 'create';
+    if (a === 'DELETE') return 'delete';
+    if (a.startsWith('PAYMENT') || a === 'BONUS_PAID' || a === 'DISTRIBUTION_PAID' || a === 'PAYABLE_PAID') return 'payment';
+    if (a === 'STATUS_CHANGE' || a === 'WASHOUT_LOCKED' || a === 'WASHOUT_UNLOCKED') return 'status';
+    if (a.startsWith('UPDATE') || a === 'PII_UPDATE') return 'update';
+    return '';
+  }
+
+  function renderDiff(before, after) {
+    // Merge keys across both sides so deletions and additions both surface.
+    const keys = new Set([...Object.keys(before || {}), ...Object.keys(after || {})]);
+    if (keys.size === 0) return '';
+    let rows = '';
+    for (const k of keys) {
+      const b = before?.[k];
+      const a = after?.[k];
+      // Skip keys that didn't actually change (defensive — service should already trim).
+      const sameValue = JSON.stringify(b) === JSON.stringify(a);
+      if (sameValue && b !== undefined && a !== undefined) continue;
+      rows += `
+        <div class="al-diff-row">
+          <span class="k">${escapeHtml(k)}</span>
+          <span class="b">${b === undefined ? '—' : escapeHtml(JSON.stringify(b))}</span>
+          <span class="a">${a === undefined ? '—' : escapeHtml(JSON.stringify(a))}</span>
+        </div>`;
+    }
+    return rows || '<div style="color:var(--color-text-muted);">No structural diff (snapshot only).</div>';
+  }
+
+  function renderCards() {
+    const root = document.getElementById('alFeed');
+    if (loadedEvents.length === 0) {
+      root.innerHTML = '<div class="al-empty">No audit events match these filters.</div>';
+      return;
+    }
+    root.innerHTML = loadedEvents.map((ev, idx) => {
+      const cls = actionClass(ev.action);
+      const entityLine = ev.entityLabel
+        ? `<strong>${escapeHtml(ev.entityLabel)}</strong> <span style="color:var(--color-text-muted);">· ${escapeHtml(ev.entityType)}</span>`
+        : `<strong>${escapeHtml(ev.entityType)}</strong> <span style="color:var(--color-text-muted);">· ${escapeHtml((ev.entityId || '').slice(-8))}</span>`;
+      const hasDiff = (ev.before && Object.keys(ev.before).length) || (ev.after && Object.keys(ev.after).length);
+      const diffHtml = hasDiff ? renderDiff(ev.before, ev.after) : '';
+      return `
+        <div class="al-card" data-idx="${idx}">
+          <div class="al-row-1">
+            <span class="al-actor">
+              <span class="al-avatar">${escapeHtml(initials(ev.actorName))}</span>
+              ${escapeHtml(ev.actorName || 'System')}
+            </span>
+            <span class="al-action ${cls}">${escapeHtml(ev.action)}</span>
+            <span class="al-entity">${entityLine}</span>
+            <span class="al-when" title="${escapeHtml(ev.correlationId || '')}">${formatTimestamp(ev.timestamp)}</span>
+          </div>
+          ${hasDiff ? `
+            <button type="button" class="al-toggle" onclick="toggleCard(${idx})">Show details</button>
+            <div class="al-diff">${diffHtml}</div>
+          ` : ''}
+        </div>`;
+    }).join('');
+  }
+
+  // Exposed on window so onclick handlers in innerHTML can reach it.
+  window.toggleCard = function (idx) {
+    const card = document.querySelector(`.al-card[data-idx="${idx}"]`);
+    if (!card) return;
+    const expanded = card.classList.toggle('expanded');
+    const btn = card.querySelector('.al-toggle');
+    if (btn) btn.textContent = expanded ? 'Hide details' : 'Show details';
+  };
+
+  function buildQuery() {
+    const params = new URLSearchParams();
+    const entity = (document.getElementById('alFilterEntity')).value;
+    const action = (document.getElementById('alFilterAction')).value.trim();
+    const entityId = (document.getElementById('alFilterEntityId')).value.trim();
+    const from = (document.getElementById('alFilterFrom')).value;
+    const to = (document.getElementById('alFilterTo')).value;
+    if (entity) params.set('entityType', entity);
+    if (action) params.set('action', action.toUpperCase());
+    if (entityId) params.set('entityId', entityId);
+    if (from) params.set('from', new Date(from + 'T00:00:00Z').toISOString());
+    if (to) params.set('to', new Date(to + 'T23:59:59Z').toISOString());
+    params.set('page', String(page));
+    params.set('pageSize', String(pageSize));
+    return params.toString();
+  }
+
+  async function fetchPage(append) {
+    try {
+      const r = await fetch(`${API}/api/admin/audit-log?${buildQuery()}`, { headers: authHeaders() });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const result = await r.json();
+      total = result.total ?? 0;
+      const items = result.items || [];
+      loadedEvents = append ? [...loadedEvents, ...items] : items;
+      renderCards();
+
+      const footer = document.getElementById('alFooter');
+      const status = document.getElementById('alFooterStatus');
+      if (status) status.textContent = `Showing ${loadedEvents.length} of ${total}`;
+      if (footer) footer.style.display = loadedEvents.length < total ? 'flex' : 'none';
+    } catch (e) {
+      document.getElementById('alFeed').innerHTML =
+        `<div class="al-empty" style="color:var(--color-danger);">Failed to load: ${escapeHtml(e.message)}</div>`;
+    }
+  }
+
+  window.reload = function () {
+    page = 1;
+    fetchPage(false);
+  };
+
+  window.loadMore = function () {
+    page += 1;
+    fetchPage(true);
+  };
+
+  window.resetFilters = function () {
+    ['alFilterEntity','alFilterAction','alFilterEntityId','alFilterFrom','alFilterTo'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (el.tagName === 'SELECT') { el.selectedIndex = 0; } else { el.value = ''; }
+    });
+    reload();
+  };
+
+  reload();
+</script>

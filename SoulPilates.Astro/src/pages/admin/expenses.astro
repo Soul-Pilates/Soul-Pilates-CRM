@@ -1,0 +1,1647 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+---
+
+<AdminLayout title="Expenses & P&L" activePage="expenses">
+  <!-- ── Page Header with global month picker ── -->
+  <div class="page-header">
+    <div>
+      <div class="page-title">Expenses & Profit & Loss</div>
+      <div class="page-subtitle">
+        Log expenses, audit monthly P&L, and track allocations
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <input
+        type="month"
+        id="globalMonthPicker"
+        class="form-control"
+        style="width:auto;"
+        title="Select month to view"
+      />
+      <button class="btn btn-primary" id="addExpenseBtn" onclick="openModal()">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Log expense
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Fund Pool Accounts (always visible) ── -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;" id="poolCards">
+    <!-- Marketing Pool -->
+    <div class="card" style="border-left:3px solid var(--color-brand-accent);">
+      <div class="card-body" style="padding:16px 20px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:20px;">📢</span>
+            <div>
+              <div style="font-size:14px;font-weight:700;color:var(--color-text-primary);">Marketing Pool</div>
+              <div style="font-size:11px;color:var(--color-text-muted);">Reserve for marketing expenses</div>
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="openLedgerModal('MARKETING')" style="font-size:11px;padding:4px 10px;">View Ledger →</button>
+        </div>
+        <div id="mktPoolBalance" style="font-family:'Inter', -apple-system, sans-serif;font-size:28px;font-weight:700;color:var(--color-brand-accent);margin-bottom:8px;">—</div>
+        <div style="display:flex;gap:16px;font-size:12px;color:var(--color-text-muted);">
+          <div>Allocated: <strong id="mktPoolAllocated" style="color:var(--color-success);">—</strong></div>
+          <div>Spent: <strong id="mktPoolSpent" style="color:var(--color-danger);">—</strong></div>
+        </div>
+        <div id="mktPoolWarning" style="display:none;margin-top:8px;font-size:11px;color:var(--color-danger);font-weight:600;">⚠ Pool is overdrawn — expenses exceed allocations</div>
+      </div>
+    </div>
+    <!-- Savings Pool -->
+    <div class="card" style="border-left:3px solid var(--color-success);">
+      <div class="card-body" style="padding:16px 20px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:20px;">🏦</span>
+            <div>
+              <div style="font-size:14px;font-weight:700;color:var(--color-text-primary);">Savings Reserve</div>
+              <div style="font-size:11px;color:var(--color-text-muted);">Long-term savings pool</div>
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="openLedgerModal('SAVINGS')" style="font-size:11px;padding:4px 10px;">View Ledger →</button>
+        </div>
+        <div id="savPoolBalance" style="font-family:'Inter', -apple-system, sans-serif;font-size:28px;font-weight:700;color:var(--color-success);margin-bottom:8px;">—</div>
+        <div style="display:flex;gap:16px;font-size:12px;color:var(--color-text-muted);">
+          <div>Allocated: <strong id="savPoolAllocated" style="color:var(--color-success);">—</strong></div>
+          <div>Spent: <strong id="savPoolSpent" style="color:var(--color-danger);">—</strong></div>
+        </div>
+        <div id="savPoolWarning" style="display:none;margin-top:8px;font-size:11px;color:var(--color-danger);font-weight:600;">⚠ Pool is overdrawn — expenses exceed allocations</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Sub-Tab Bar ── -->
+  <div class="ep-tab-bar" id="epTabBar">
+    <button class="ep-tab active" data-ep-tab="expenses">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      Expense Log
+    </button>
+    <button class="ep-tab" data-ep-tab="pnl">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+      P&L Grid
+    </button>
+    <button class="ep-tab" data-ep-tab="washout">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-7"/></svg>
+      Washout
+    </button>
+    <button class="ep-tab" data-ep-tab="bonuses">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 L14.5 8 L21 9 L16 13.5 L17.5 20 L12 17 L6.5 20 L8 13.5 L3 9 L9.5 8 Z"/></svg>
+      Bonuses & Reimb.
+    </button>
+    <button class="ep-tab" data-ep-tab="salaries">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M12 1v4M12 5c-1.5 0-3 .5-3 2s1.5 2 3 2 3 .5 3 2-1.5 2-3 2"/></svg>
+      Salaries
+    </button>
+  </div>
+
+  <!-- ═══════════ TAB: Expense Log ═══════════ -->
+  <div class="ep-tab-panel active" id="epPanelExpenses">
+    <div class="card">
+      <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div>
+          <div class="card-title">Expense Log</div>
+          <div class="card-subtitle" id="expenseMonthLabel">Current month</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <label for="paidFilter" style="font-size:12px;color:var(--color-text-muted);">Show</label>
+          <select id="paidFilter" class="form-control" style="width:140px;">
+            <option value="ALL" selected>All</option>
+            <option value="PAID">Paid</option>
+            <option value="NOT_PAID">Not paid</option>
+          </select>
+        </div>
+      </div>
+      <div class="card-body no-pad">
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Type</th>
+                <th class="hidden-mobile">Category</th>
+                <th>Description</th>
+                <th class="hidden-mobile">Fund</th>
+                <th class="hidden-mobile">Paid by</th>
+                <th>Paid?</th>
+                <th>Amount</th>
+              </tr>
+            </thead>
+            <tbody id="expenseTable">
+              <tr>
+                <td colspan="8" style="text-align:center;padding:40px;color:var(--color-text-muted);">Loading…</td>
+              </tr>
+            </tbody>
+            <tfoot id="expenseFoot" style="display:none;">
+              <tr>
+                <td colspan="6" style="text-align:right;font-weight:600;color:var(--color-text-secondary);padding:12px 16px;">Total Outstanding (filtered)</td>
+                <td colspan="2" id="outstandingTotal" style="font-weight:700;color:var(--color-warning);padding:12px 16px;"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ TAB: P&L Grid ═══════════ -->
+  <div class="ep-tab-panel" id="epPanelPnl">
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div>
+          <div class="card-title" id="pnlTitle">P&L Grid</div>
+          <div class="card-subtitle" id="pnlSubtitle">All amounts in VND</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <select id="windowSize" class="form-control" style="width:auto;" title="Window size">
+            <option value="6">6 months</option>
+            <option value="12" selected>12 months</option>
+            <option value="24">24 months</option>
+          </select>
+          <button class="btn btn-secondary" id="exportCsvBtn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export CSV
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty state -->
+    <div class="card" id="pnlEmpty" style="display:none;text-align:center;padding:48px 24px;">
+      <div style="font-family:'Inter', -apple-system, sans-serif;font-size:24px;margin-bottom:8px;">No data yet</div>
+      <div style="color:var(--color-text-muted);">
+        No washouts have been computed for the selected window. Compute washouts on the <a href="/admin/washout">Washout</a> page first.
+      </div>
+    </div>
+
+    <div class="card" id="pnlCard" style="display:none;">
+      <div class="card-body" style="overflow-x:auto;padding:0;">
+        <table class="data-table pnl-table" id="pnlTable">
+          <thead id="pnlHead"></thead>
+          <tbody id="pnlBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ TAB: Washout Calculator ═══════════ -->
+  <div class="ep-tab-panel" id="epPanelWashout">
+    <div class="card">
+      <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div>
+          <div class="card-title">Monthly Washout Calculator</div>
+          <div class="card-subtitle">Generate or view P&L snapshot for selected month</div>
+        </div>
+        <button class="btn btn-primary" onclick="generateWashout()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          Calculate / Refresh
+        </button>
+      </div>
+      <div class="card-body">
+        <div id="washoutResult" style="display:none;">
+          <!-- KPI strip -->
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;" id="washoutKpis"></div>
+          <!-- Allocation breakdown -->
+          <div class="card" style="background:var(--color-surface-raised);border:1px solid var(--color-border-subtle);">
+            <div class="card-header">
+              <div class="card-title" style="font-size:13px;">Profit Allocation</div>
+            </div>
+            <div style="padding:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;" id="washoutAlloc"></div>
+          </div>
+        </div>
+        <div id="washoutEmpty" style="text-align:center;padding:32px;color:var(--color-text-muted);">
+          <div style="font-size:16px;margin-bottom:8px;">Click <strong>Calculate / Refresh</strong> to compute the washout for the selected month.</div>
+          <div style="font-size:12px;">This will aggregate revenue, payroll, and expenses into a monthly P&L snapshot.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ TAB: Bonuses & Reimbursements ═══════════ -->
+  <div class="ep-tab-panel" id="epPanelBonuses">
+    <!-- Outstanding Reimbursements -->
+    <div class="card" id="reimbCard" style="margin-bottom:16px;display:none;">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Outstanding reimbursements</div>
+          <div class="card-subtitle">Staff out-of-pocket expenses awaiting settlement into a monthly distribution.</div>
+        </div>
+      </div>
+      <div class="card-body" id="reimbBody">
+        <div style="color:var(--color-text-muted);text-align:center;padding:20px;">Loading…</div>
+      </div>
+    </div>
+
+    <!-- Bonuses -->
+    <div class="card" id="bonusCard">
+      <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div>
+          <div class="card-title">Bonuses — <span id="bonusMonthLabel">current month</span></div>
+          <div class="card-subtitle">One-off ad-hoc payouts (extra clients, filming, performance).</div>
+        </div>
+        <button class="btn btn-secondary" onclick="openBonusModal()">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Record bonus
+        </button>
+      </div>
+      <div class="card-body" id="bonusBody">
+        <div style="color:var(--color-text-muted);text-align:center;padding:20px;">Loading…</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ TAB: Salaries ═══════════ -->
+  <div class="ep-tab-panel" id="epPanelSalaries">
+    <div class="card">
+      <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div>
+          <div class="card-title">Staff Salaries</div>
+          <div class="card-subtitle">Set each employee's salary for the selected month. Saved amounts flow straight into the P&amp;L and washout.</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <input type="month" id="salaryMonth" class="form-control" style="width:170px;" />
+          <span id="salaryTotalPill" style="font-weight:800;font-size:15px;white-space:nowrap;">—</span>
+        </div>
+      </div>
+      <div class="card-body no-pad">
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr><th>Employee</th><th class="hidden-mobile">Role</th><th style="text-align:right;">Salary (₫ / month)</th></tr>
+            </thead>
+            <tbody id="salaryTable">
+              <tr><td colspan="3" style="text-align:center;color:var(--color-text-muted);padding:20px;">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card-footer" style="display:flex;justify-content:flex-end;gap:10px;padding:14px 16px;">
+        <span id="salarySaveMsg" style="display:none;color:var(--color-success);font-weight:650;align-self:center;"></span>
+        <button class="btn btn-primary" id="saveSalariesBtn">Save salaries</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Pool Ledger Modal ═══ -->
+  <div class="modal-overlay" id="ledgerModal">
+    <div class="modal" style="max-width:700px;">
+      <div class="modal-header">
+        <span class="modal-title" id="ledgerModalTitle">Pool Ledger</span>
+        <button class="modal-close" onclick="closeLedgerModal()" aria-label="Close">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" style="max-height:60vh;overflow-y:auto;" id="ledgerModalBody">
+        <div style="text-align:center;padding:40px;color:var(--color-text-muted);">Loading…</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Log Expense Modal ═══ -->
+  <div class="modal-overlay" id="expenseModal">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">Log expense</span>
+        <button class="modal-close" onclick="closeModal()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <!-- OpEx vs CapEx toggle -->
+        <div class="form-group">
+          <label class="form-label">Expense type <span style="color:var(--color-danger);">*</span></label>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+            <button id="toggleOpex" class="type-toggle active" onclick="setExpenseType('OPEX')">
+              <div style="font-weight:600;font-size:13px;">OpEx</div>
+              <div style="font-size:11px;opacity:.7;">Operating</div>
+            </button>
+            <button id="toggleCapex" class="type-toggle" onclick="setExpenseType('CAPEX')">
+              <div style="font-weight:600;font-size:13px;">CapEx</div>
+              <div style="font-size:11px;opacity:.7;">Capital</div>
+            </button>
+            <button id="toggleCogs" class="type-toggle" onclick="setExpenseType('COGS')">
+              <div style="font-weight:600;font-size:13px;">COGS</div>
+              <div style="font-size:11px;opacity:.7;">Cost of Goods</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Fund Source toggle -->
+        <div class="form-group">
+          <label class="form-label">Fund source</label>
+          <div style="font-size:11px;color:var(--color-text-muted);margin:-4px 0 8px;line-height:1.5;">
+            <strong style="color:var(--color-text-secondary);">Operations</strong> — counted in this month's P&amp;L.
+            <strong style="color:var(--color-brand-accent);">Marketing</strong> / <strong style="color:var(--color-success);">Savings</strong> — drawn from the cumulative reserve pool, NOT counted as this month's expense.
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+            <button id="fundOps" class="type-toggle active" onclick="setFundSource('OPERATIONS')">
+              <div style="font-weight:600;font-size:13px;">Operations</div>
+              <div style="font-size:11px;opacity:.7;">Monthly P&amp;L</div>
+            </button>
+            <button id="fundMkt" class="type-toggle" onclick="setFundSource('MARKETING')">
+              <div style="font-weight:600;font-size:13px;">📢 Marketing</div>
+              <div style="font-size:11px;opacity:.7;">Reserve pool</div>
+            </button>
+            <button id="fundSav" class="type-toggle" onclick="setFundSource('SAVINGS')">
+              <div style="font-weight:600;font-size:13px;">🏦 Savings</div>
+              <div style="font-size:11px;opacity:.7;">Reserve pool</div>
+            </button>
+          </div>
+          <div id="fundPoolBalanceHint" style="display:none;margin-top:8px;padding:8px 12px;border-radius:var(--radius-sm);font-size:12px;border:1px solid var(--color-border-subtle);background:var(--color-surface-raised);">
+            Pool balance: <strong id="fundPoolBalanceValue">—</strong>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <select class="form-control" id="exCat">
+            <option value="" disabled selected>Loading…</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <input type="text" class="form-control" id="exDesc" placeholder="e.g. Monthly rent – Da Nang studio" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Amount (VND)</label>
+          <input type="number" class="form-control" id="exAmt" placeholder="0" />
+        </div>
+
+        <div class="form-group" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label class="form-label">Frequency</label>
+            <select class="form-control" id="exFreq">
+              <option value="ONE_TIME" selected>One-time</option>
+              <option value="MONTHLY">Monthly</option>
+              <option value="YEARLY">Yearly</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Payment method</label>
+            <select class="form-control" id="exMethod">
+              <option value="CASH" selected>Cash</option>
+              <option value="CARD">Card</option>
+              <option value="BANK_TRANSFER">Bank transfer</option>
+              <option value="OTHER">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label class="form-label">Paid status</label>
+            <select class="form-control" id="exPaidStatus">
+              <option value="PAID" selected>Paid</option>
+              <option value="NOT_PAID">Not paid</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Outstanding (VND)</label>
+            <input type="number" class="form-control" id="exOutstanding" placeholder="0" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Vendor (optional)</label>
+          <input type="text" class="form-control" id="exVendor" placeholder="e.g. EVN — Da Nang Power Co." />
+        </div>
+
+        <!-- Paid by toggle -->
+        <div class="form-group">
+          <label class="form-label">Payment source</label>
+          <div style="font-size:11px;color:var(--color-text-muted);margin:-4px 0 8px;line-height:1.5;">
+            <strong style="color:var(--color-text-secondary);">Company</strong> &mdash; paid from the studio account.
+            <strong style="color:var(--color-text-secondary);">Staff</strong> &mdash; a team member paid out of pocket and the studio owes them a reimbursement.
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button id="payCompany" class="type-toggle active" onclick="setPayBy('COMPANY')">
+              <div style="font-weight:600;font-size:13px;">Company</div>
+              <div style="font-size:11px;opacity:.7;">Paid from studio account</div>
+            </button>
+            <button id="payStaff" class="type-toggle" onclick="setPayBy('STAFF')">
+              <div style="font-weight:600;font-size:13px;">Staff</div>
+              <div style="font-size:11px;opacity:.7;">Needs reimbursement</div>
+            </button>
+          </div>
+          <div id="staffNameWrap" style="display:none;margin-top:10px;">
+            <select class="form-control" id="exStaffName">
+              <option value="" disabled selected>Select a staff member…</option>
+            </select>
+            <div id="staffEmptyHint" style="display:none;font-size:11px;color:var(--color-text-muted);margin-top:6px;">
+              No active staff on file. Add a staff member from <a href="/admin/staff" style="color:var(--color-brand-accent);">Staff & Payroll</a> first.
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveExpense()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Settle Reimbursements Modal ═══ -->
+  <div class="modal-overlay" id="settleModal">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-header">
+        <span class="modal-title">Settle reimbursements — <span id="settleStaffName">—</span></span>
+        <button class="modal-close" onclick="closeSettleModal()" aria-label="Close">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Settle into year</label>
+            <input type="number" class="form-control" id="settleYear" min="2020" max="2100" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Month</label>
+            <select class="form-control" id="settleMonth">
+              <option value="1">Jan</option><option value="2">Feb</option><option value="3">Mar</option>
+              <option value="4">Apr</option><option value="5">May</option><option value="6">Jun</option>
+              <option value="7">Jul</option><option value="8">Aug</option><option value="9">Sep</option>
+              <option value="10">Oct</option><option value="11">Nov</option><option value="12">Dec</option>
+            </select>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Outstanding expenses</div>
+        <div id="settleList" style="max-height:300px;overflow-y:auto;border:1px solid var(--color-border);border-radius:6px;">
+          <div style="text-align:center;padding:30px;color:var(--color-text-muted);">Loading…</div>
+        </div>
+        <div id="settleTotal" style="display:flex;justify-content:flex-end;margin-top:12px;font-weight:600;font-family:'Inter', -apple-system, sans-serif;font-size:18px;">0 ₫ selected</div>
+        <div id="settleError" style="display:none;color:var(--color-danger);font-size:12px;margin-top:8px;"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
+          <button class="btn btn-secondary" onclick="closeSettleModal()">Cancel</button>
+          <button class="btn btn-primary" id="settleSubmitBtn">Settle selected</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Record Bonus Modal ═══ -->
+  <div class="modal-overlay" id="bonusModal">
+    <div class="modal" style="max-width:520px;">
+      <div class="modal-header">
+        <span class="modal-title">Record bonus</span>
+        <button class="modal-close" onclick="closeBonusModal()" aria-label="Close">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Recipient <span style="color:var(--color-danger);">*</span></label>
+          <input type="text" class="form-control" id="bonusRecipient" list="bonusRecipientOptions" placeholder="e.g. Nhi" autocomplete="off" />
+          <datalist id="bonusRecipientOptions"></datalist>
+        </div>
+        <div class="form-group" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label class="form-label">Year</label>
+            <input type="number" class="form-control" id="bonusYear" min="2020" max="2100" />
+          </div>
+          <div>
+            <label class="form-label">Month</label>
+            <select class="form-control" id="bonusMonth">
+              <option value="1">Jan</option><option value="2">Feb</option><option value="3">Mar</option>
+              <option value="4">Apr</option><option value="5">May</option><option value="6">Jun</option>
+              <option value="7">Jul</option><option value="8">Aug</option><option value="9">Sep</option>
+              <option value="10">Oct</option><option value="11">Nov</option><option value="12">Dec</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Amount (VND) <span style="color:var(--color-danger);">*</span></label>
+          <input type="number" class="form-control" id="bonusAmount" placeholder="0" min="1" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Reason</label>
+          <input type="text" class="form-control" id="bonusReason" placeholder="e.g. Filming May 2026" />
+        </div>
+        <div id="bonusError" style="display:none;color:var(--color-danger);font-size:12px;margin-bottom:8px;"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button class="btn btn-secondary" onclick="closeBonusModal()">Cancel</button>
+          <button class="btn btn-primary" id="bonusSubmitBtn">Record</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</AdminLayout>
+
+<style is:global>
+  /* ── Sub-tab bar ───────────────────────────────────────────────── */
+  .ep-tab-bar {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    margin-bottom: 20px;
+  }
+  .ep-tab {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: 'Inter', -apple-system, sans-serif;
+    color: var(--color-text-muted);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+  .ep-tab svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+  .ep-tab:hover {
+    color: var(--color-text-primary);
+    background: rgba(180, 140, 80, 0.06);
+  }
+  .ep-tab.active {
+    color: var(--color-text-primary);
+    background: var(--color-surface);
+    border-color: var(--color-border);
+    box-shadow: var(--shadow-xs);
+    font-weight: 600;
+  }
+  .ep-tab-panel {
+    display: none;
+    animation: epFadeIn 0.25s ease;
+  }
+  .ep-tab-panel.active {
+    display: block;
+  }
+  @keyframes epFadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 768px) {
+    .ep-tab-bar {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .ep-tab {
+      font-size: 11px;
+      padding: 8px 10px;
+    }
+    .ep-tab svg { display: none; }
+  }
+
+  /* ── Toggle buttons ─────────────────────────────────────────── */
+  .type-toggle {
+    width: 100%;
+    padding: 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    cursor: pointer;
+    text-align: left;
+    font-family: "Inter", sans-serif;
+    color: var(--color-text-secondary);
+    transition: all 0.15s;
+  }
+  .type-toggle.active {
+    border-color: var(--color-brand-accent);
+    background: var(--color-brand-accent-soft);
+    color: var(--color-brand-accent);
+  }
+
+  /* ── P&L grid ─────────────────────────────────────────────────── */
+  .pnl-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+    min-width: 1100px;
+  }
+  .pnl-table th,
+  .pnl-table td {
+    padding: 8px 10px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .pnl-table thead th {
+    position: sticky;
+    top: 0;
+    background: var(--color-surface-raised);
+    border-bottom: 2px solid var(--color-border);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-align: right;
+  }
+  .pnl-table thead th:first-child {
+    text-align: left;
+  }
+  .pnl-table th.col-total,
+  .pnl-table td.col-total {
+    border-left: 1.5px solid var(--color-border);
+    background: var(--color-surface-raised);
+    font-weight: 600;
+  }
+  .pnl-table td.label-cell,
+  .pnl-table th.label-cell {
+    position: sticky;
+    left: 0;
+    background: var(--color-surface);
+    z-index: 1;
+    text-align: left;
+    border-right: 1.5px solid var(--color-border-subtle);
+  }
+  .pnl-table td.num,
+  .pnl-table th.num {
+    text-align: right;
+  }
+  .pnl-row-revenue td.label-cell { font-weight: 600; }
+  .pnl-row-revenue_by_category td,
+  .pnl-row-revenue_by_method td {
+    color: var(--color-text-muted);
+    font-size: 12px;
+  }
+  .pnl-row-revenue_by_category td.label-cell,
+  .pnl-row-revenue_by_method td.label-cell {
+    padding-left: 22px;
+  }
+  .pnl-row-costs td.label-cell { font-weight: 500; }
+  .pnl-row-costs td.num { color: rgb(229, 115, 115); }
+  .pnl-row-net td {
+    background: linear-gradient(90deg, rgba(180,140,80,0.10), rgba(180,140,80,0.02));
+    font-weight: 700;
+    border-top: 2px solid rgba(180,140,80,0.5);
+    border-bottom: 1px solid rgba(180,140,80,0.4);
+  }
+  .pnl-row-allocation td.label-cell { padding-left: 22px; color: var(--color-text-muted); }
+  .pnl-row-allocation.is-subtotal td {
+    font-weight: 600;
+    border-top: 1px dashed var(--color-border-subtle);
+  }
+  .pnl-row-owner td.label-cell { font-weight: 500; }
+  .pnl-row-owner td:first-child::before {
+    content: "★ ";
+    color: rgb(180, 140, 80);
+  }
+  .num-zero { color: var(--color-text-muted); }
+  .num-negative { color: rgb(229, 115, 115); }
+  .pnl-row-divider td {
+    border-top: 1px solid var(--color-border-subtle);
+    padding-top: 12px;
+  }
+</style>
+
+<script>
+  const API = import.meta.env.PUBLIC_API_URL;
+  const token = localStorage.getItem("token");
+  if (!token) window.location.href = '/login';
+
+  // ══════════════════════════════════════════════════════════════════
+  //  GLOBAL STATE
+  // ══════════════════════════════════════════════════════════════════
+  const now = new Date();
+  let selectedYear = now.getFullYear();
+  let selectedMonth = now.getMonth() + 1;
+  let expenseType = "OPEX", payBy = "COMPANY", fundSource = "OPERATIONS";
+  let poolBalances = null;
+  let allExpenses = [];
+  let gridCache = null;
+  let currentMonths = 12;
+  let activeTab = 'expenses';
+
+  // ── Global month picker ────────────────────────────────────────
+  const globalPicker = document.getElementById('globalMonthPicker');
+  globalPicker.value = `${selectedYear}-${String(selectedMonth).padStart(2, '0')}`;
+  globalPicker.addEventListener('change', () => {
+    const [y, m] = globalPicker.value.split('-').map(Number);
+    selectedYear = y;
+    selectedMonth = m;
+    onMonthChange();
+  });
+
+  function onMonthChange() {
+    const label = new Date(selectedYear, selectedMonth - 1).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+    document.getElementById("expenseMonthLabel").textContent = label;
+    document.getElementById("bonusMonthLabel").textContent = label;
+    // Reload active tab's data
+    loadExpenses();
+    loadBonuses();
+    loadReimbursementsSummary();
+    // Reset washout result display
+    document.getElementById("washoutResult").style.display = "none";
+    document.getElementById("washoutEmpty").style.display = "";
+    // Invalidate P&L grid cache and reload if on that tab
+    gridCache = null;
+    if (activeTab === 'pnl') loadPnlGrid();
+  }
+
+  // ── Sub-tab switching ──────────────────────────────────────────
+  document.querySelectorAll('.ep-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.ep-tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.ep-tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      activeTab = btn.dataset.epTab;
+      const panel = document.getElementById('epPanel' + activeTab.charAt(0).toUpperCase() + activeTab.slice(1));
+      if (panel) panel.classList.add('active');
+
+      // Lazy-load data on tab activation
+      if (activeTab === 'pnl' && !gridCache) loadPnlGrid();
+      if (activeTab === 'salaries') loadSalaries();
+    });
+  });
+
+  // ══════════════════════════════════════════════════════════════════
+  //  SALARIES (per employee, per month)
+  // ══════════════════════════════════════════════════════════════════
+  const salaryMonthEl = document.getElementById('salaryMonth');
+  salaryMonthEl.value = `${selectedYear}-${String(selectedMonth).padStart(2, '0')}`;
+  salaryMonthEl.addEventListener('change', loadSalaries);
+
+  function salaryYm() {
+    const [y, m] = salaryMonthEl.value.split('-').map(Number);
+    return { y, m };
+  }
+  function recalcSalaryTotal() {
+    let total = 0;
+    document.querySelectorAll('.salary-input').forEach(i => { total += Number(i.value) || 0; });
+    document.getElementById('salaryTotalPill').textContent = 'Total: ' + Math.round(total).toLocaleString('en-US') + ' ₫';
+  }
+  async function loadSalaries() {
+    const { y, m } = salaryYm();
+    const tbody = document.getElementById('salaryTable');
+    tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--color-text-muted);padding:20px;">Loading…</td></tr>';
+    try {
+      const res = await fetch(`${API}/api/accounting/monthly-salaries?year=${y}&month=${m}`, { headers: { Authorization: 'Bearer ' + token } });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const rows = await res.json();
+      if (!rows.length) { tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--color-text-muted);padding:20px;">No active staff.</td></tr>'; return; }
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td style="font-weight:650;">${escapeHtml(r.staffName)}</td>
+          <td class="hidden-mobile" style="color:var(--color-text-muted);text-transform:capitalize;">${escapeHtml((r.role||'').toLowerCase())}</td>
+          <td style="text-align:right;">
+            <input type="number" class="form-control salary-input" data-staff-id="${escapeHtml(r.staffId)}"
+              value="${r.amount || ''}" placeholder="0" style="width:170px;text-align:right;display:inline-block;" />
+          </td>
+        </tr>`).join('');
+      document.querySelectorAll('.salary-input').forEach(i => i.addEventListener('input', recalcSalaryTotal));
+      recalcSalaryTotal();
+    } catch (e) {
+      tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--color-danger);padding:20px;">Failed to load salaries.</td></tr>';
+    }
+  }
+  async function saveSalaries() {
+    const { y, m } = salaryYm();
+    const btn = document.getElementById('saveSalariesBtn');
+    const msg = document.getElementById('salarySaveMsg');
+    btn.disabled = true; btn.textContent = 'Saving…'; msg.style.display = 'none';
+    try {
+      const inputs = Array.from(document.querySelectorAll('.salary-input'));
+      for (const i of inputs) {
+        await fetch(`${API}/api/accounting/monthly-salaries`, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ staffId: i.dataset.staffId, year: y, month: m, amount: Number(i.value) || 0 }),
+        });
+      }
+      msg.textContent = 'Saved ✓'; msg.style.color = 'var(--color-success)'; msg.style.display = 'inline';
+      setTimeout(() => { msg.style.display = 'none'; }, 2500);
+    } catch (e) {
+      msg.textContent = 'Save failed'; msg.style.color = 'var(--color-danger)'; msg.style.display = 'inline';
+    } finally {
+      btn.disabled = false; btn.textContent = 'Save salaries';
+    }
+  }
+  document.getElementById('saveSalariesBtn').addEventListener('click', saveSalaries);
+
+  // ══════════════════════════════════════════════════════════════════
+  //  HELPERS
+  // ══════════════════════════════════════════════════════════════════
+  function escapeHtml(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  }
+  function fmt(n) {
+    const v = Number(n) || 0;
+    if (v === 0) return '—';
+    return Math.round(v).toLocaleString('en-US');
+  }
+  function classForValue(v) {
+    if (Number(v) === 0) return 'num-zero';
+    if (Number(v) < 0) return 'num-negative';
+    return '';
+  }
+
+  // ══════════════════════════════════════════════════════════════════
+  //  EXPENSE LOG
+  // ══════════════════════════════════════════════════════════════════
+  function openModal() { document.getElementById("expenseModal").classList.add("open"); }
+  function closeModal() { document.getElementById("expenseModal").classList.remove("open"); }
+  document.getElementById("expenseModal").addEventListener("click", (e) => {
+    if (e.target === document.getElementById("expenseModal")) closeModal();
+  });
+
+  function setExpenseType(t) {
+    expenseType = t;
+    document.getElementById("toggleOpex").className = t === "OPEX" ? "type-toggle active" : "type-toggle";
+    document.getElementById("toggleCapex").className = t === "CAPEX" ? "type-toggle active" : "type-toggle";
+    document.getElementById("toggleCogs").className = t === "COGS" ? "type-toggle active" : "type-toggle";
+  }
+
+  function setPayBy(p) {
+    payBy = p;
+    document.getElementById("payCompany").className = p === "COMPANY" ? "type-toggle active" : "type-toggle";
+    document.getElementById("payStaff").className = p === "STAFF" ? "type-toggle active" : "type-toggle";
+    document.getElementById("staffNameWrap").style.display = p === "STAFF" ? "block" : "none";
+    if (p === "STAFF") {
+      const paidSel = document.getElementById("exPaidStatus");
+      const outEl = document.getElementById("exOutstanding");
+      if (paidSel.value !== "PAID") {
+        paidSel.value = "PAID";
+        outEl.value = 0;
+      }
+    }
+  }
+
+  function loadCategories() {
+    fetch(`${API}/api/settings`, { headers: { Authorization: "Bearer " + token } })
+      .then(r => r.json())
+      .then(s => {
+        const cats = Array.isArray(s.expenseCategories) && s.expenseCategories.length ? s.expenseCategories : ["Other"];
+        const sel = document.getElementById("exCat");
+        sel.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      })
+      .catch(() => {
+        document.getElementById("exCat").innerHTML = `<option value="Other">Other</option>`;
+      });
+  }
+
+  function loadStaffOptions() {
+    fetch(`${API}/api/staff`, { headers: { Authorization: "Bearer " + token } })
+      .then(r => r.ok ? r.json() : [])
+      .then(rows => {
+        const sel = document.getElementById("exStaffName");
+        const hint = document.getElementById("staffEmptyHint");
+        const list = Array.isArray(rows) ? rows : [];
+        if (!list.length) {
+          sel.innerHTML = `<option value="" disabled selected>No staff available</option>`;
+          hint.style.display = "block";
+          return;
+        }
+        list.sort((a, b) => String(a.name ?? "").localeCompare(String(b.name ?? "")));
+        sel.innerHTML =
+          `<option value="" disabled selected>Select a staff member…</option>` +
+          list.map(s => {
+            const name = escapeHtml(s.name ?? "");
+            return `<option value="${name}">${name}${s.role ? ` — ${escapeHtml(s.role)}` : ""}</option>`;
+          }).join("");
+        hint.style.display = "none";
+      })
+      .catch(() => {
+        document.getElementById("exStaffName").innerHTML = `<option value="" disabled selected>Unable to load staff</option>`;
+        document.getElementById("staffEmptyHint").style.display = "block";
+      });
+  }
+
+  function loadExpenses() {
+    fetch(`${API}/api/accounting/expense?month=${selectedMonth}&year=${selectedYear}`, {
+      headers: { Authorization: "Bearer " + token },
+    })
+      .then((r) => r.json())
+      .then((data) => {
+        allExpenses = Array.isArray(data) ? data : [];
+        renderExpenseTable();
+        loadReimbursementsSummary();
+      })
+      .catch(() => {});
+  }
+
+  function loadReimbursementsSummary() {
+    fetch(`${API}/api/accounting/reimbursements/summary`, {
+      headers: { Authorization: "Bearer " + token },
+    })
+      .then((r) => r.json())
+      .then((rows) => {
+        const card = document.getElementById("reimbCard");
+        const body = document.getElementById("reimbBody");
+        if (!Array.isArray(rows) || rows.length === 0) {
+          card.style.display = "none";
+          return;
+        }
+        card.style.display = "";
+        body.innerHTML = `
+          <div style="display:grid;gap:8px;">
+            ${rows.map(r => `
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--color-surface-raised);border:1px solid var(--color-border-subtle);border-radius:8px;">
+                <div>
+                  <div style="font-weight:600;">${escapeHtml(r.staffName)}</div>
+                  <div style="font-size:11px;color:var(--color-text-muted);">${r.expenseCount} expense${r.expenseCount === 1 ? "" : "s"} pending</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <div style="font-family:'Inter', -apple-system, sans-serif;font-size:18px;font-weight:600;">${Number(r.totalAmount).toLocaleString()} ₫</div>
+                  <button class="btn btn-secondary btn-sm" data-settle-staff="${escapeHtml(r.staffName)}">Settle…</button>
+                </div>
+              </div>`).join("")}
+          </div>`;
+        body.querySelectorAll("[data-settle-staff]").forEach(b =>
+          b.addEventListener("click", () => openSettleModal(b.getAttribute("data-settle-staff"))));
+      })
+      .catch(() => {});
+  }
+
+  function renderExpenseTable() {
+    const filter = document.getElementById("paidFilter").value;
+    const tbody = document.getElementById("expenseTable");
+    const tfoot = document.getElementById("expenseFoot");
+    const totalEl = document.getElementById("outstandingTotal");
+
+    const filtered = allExpenses
+      .filter(e => filter === "ALL" ? true : (e.paidStatus ?? "PAID") === filter)
+      .sort((a, b) => new Date(b.dateIncurred) - new Date(a.dateIncurred));
+
+    if (!filtered.length) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--color-text-muted);">No expenses for this month</td></tr>`;
+      tfoot.style.display = "none";
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(e => {
+      const paidStatus = e.paidStatus ?? "PAID";
+      const paidBadge = paidStatus === "PAID"
+        ? `<span class="badge badge-success" style="font-size:10px;">Paid</span>`
+        : `<span class="badge badge-warning" style="font-size:10px;">Not paid</span>`;
+      const outstanding = Number(e.outstandingAmount ?? 0);
+      const outstandingHint = outstanding > 0
+        ? `<div style="font-size:10px;color:var(--color-warning);margin-top:2px;">${outstanding.toLocaleString()} ₫ outstanding</div>`
+        : "";
+
+      const paidCell = paidStatus === "PAID"
+        ? `${paidBadge}${e.reimbursementSettled ? `<div style="font-size:10px;color:var(--color-success);margin-top:2px;">Reimbursed in ${e.settledForYear}-${String(e.settledForMonth).padStart(2,"0")}</div>` : ""}`
+        : `${paidBadge}${outstandingHint}<button class="btn btn-secondary btn-sm" style="margin-top:6px;font-size:10px;padding:3px 8px;" data-mark-paid="${e.id}" title="Mark this expense as paid to the vendor">Mark paid</button>`;
+
+      const fs = e.fundSource || "OPERATIONS";
+      const fundBadge = fs === "MARKETING"
+        ? `<span class="badge" style="font-size:10px;background:rgba(124,58,237,.12);color:var(--color-brand-accent);border:1px solid rgba(124,58,237,.25);">📢 MKT</span>`
+        : fs === "SAVINGS"
+          ? `<span class="badge" style="font-size:10px;background:rgba(16,185,129,.12);color:var(--color-success);border:1px solid rgba(16,185,129,.25);">🏦 SAV</span>`
+          : `<span class="badge badge-default" style="font-size:10px;">OPS</span>`;
+
+      return `
+        <tr>
+          <td class="text-muted text-sm">${new Date(e.dateIncurred).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</td>
+          <td><span class="badge ${e.expenseType === "CAPEX" ? "badge-warning" : e.expenseType === "COGS" ? "badge-danger" : "badge-default"}" style="font-size:10px;">${e.expenseType ?? "OPEX"}</span></td>
+          <td><span class="badge badge-default">${escapeHtml(e.category ?? "")}</span></td>
+          <td>
+            ${escapeHtml(e.description ?? "")}
+            ${e.vendorName ? `<div style="font-size:10px;color:var(--color-text-muted);margin-top:2px;">${escapeHtml(e.vendorName)}</div>` : ""}
+          </td>
+          <td class="hidden-mobile">${fundBadge}</td>
+          <td style="font-size:12px;">${e.paidBy === "STAFF" ? `⚠ ${escapeHtml(e.staffName ?? "Staff")} (reimburse)` : "Company"}</td>
+          <td>${paidCell}</td>
+          <td class="font-semibold" style="color:var(--color-danger);">−${e.amount?.toLocaleString()} ₫</td>
+        </tr>`;
+    }).join("");
+
+    tbody.querySelectorAll("[data-mark-paid]").forEach(b =>
+      b.addEventListener("click", () => markExpensePaid(b.getAttribute("data-mark-paid"))));
+
+    const totalOutstanding = filtered.reduce((sum, e) => sum + Number(e.outstandingAmount ?? 0), 0);
+    totalEl.textContent = `${totalOutstanding.toLocaleString()} ₫`;
+    tfoot.style.display = totalOutstanding > 0 ? "" : "none";
+  }
+
+  document.getElementById("paidFilter").addEventListener("change", renderExpenseTable);
+
+  document.getElementById("exPaidStatus").addEventListener("change", (ev) => {
+    const v = ev.target.value;
+    const amt = parseFloat(document.getElementById("exAmt").value) || 0;
+    const out = document.getElementById("exOutstanding");
+    if (v === "NOT_PAID" && (parseFloat(out.value) || 0) === 0) {
+      out.value = amt;
+    } else if (v === "PAID") {
+      out.value = 0;
+    }
+  });
+
+  function resetModal() {
+    document.getElementById("exDesc").value = "";
+    document.getElementById("exAmt").value = "";
+    document.getElementById("exFreq").value = "ONE_TIME";
+    document.getElementById("exMethod").value = "CASH";
+    document.getElementById("exPaidStatus").value = "PAID";
+    document.getElementById("exOutstanding").value = 0;
+    document.getElementById("exVendor").value = "";
+    const staffSel = document.getElementById("exStaffName");
+    if (staffSel) staffSel.selectedIndex = 0;
+    setFundSource("OPERATIONS");
+  }
+
+  async function saveExpense() {
+    const category = document.getElementById("exCat").value;
+    const amount = parseFloat(document.getElementById("exAmt").value);
+    const paidStatus = document.getElementById("exPaidStatus").value;
+    const outstanding = parseFloat(document.getElementById("exOutstanding").value) || 0;
+    const staffName = payBy === "STAFF"
+      ? (document.getElementById("exStaffName").value || "").trim()
+      : null;
+
+    if (!category) {
+      window.showToast
+        ? window.showToast("Please select a category.", "warning")
+        : alert("Please select a category.");
+      return;
+    }
+    if (!amount || amount <= 0) {
+      window.showToast
+        ? window.showToast("Please enter a valid amount.", "warning")
+        : alert("Please enter a valid amount.");
+      return;
+    }
+    if (payBy === "STAFF" && !staffName) {
+      window.showToast
+        ? window.showToast("Please select a staff member.", "warning")
+        : alert("Please select a staff member.");
+      return;
+    }
+
+    try {
+      const res = await fetch(`${API}/api/accounting/expense`, {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + token,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          category,
+          description: document.getElementById("exDesc").value,
+          amount,
+          expenseType,
+          paidBy: payBy,
+          staffName,
+          enteredByUserId: "admin",
+          fundSource,
+          frequency: document.getElementById("exFreq").value,
+          paymentMethod: document.getElementById("exMethod").value,
+          paidStatus,
+          outstandingAmount: paidStatus === "PAID" ? 0 : outstanding,
+          vendorName: document.getElementById("exVendor").value || null,
+        }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        const msg = body.message || `Save failed (${res.status})`;
+        window.showToast ? window.showToast(msg, "error") : alert(msg);
+        return;
+      }
+      closeModal();
+      resetModal();
+      loadExpenses();
+      loadPoolBalances();
+      window.showToast && window.showToast("Expense saved.", "success");
+    } catch (err) {
+      const msg = "Could not reach server — check your connection.";
+      window.showToast ? window.showToast(msg, "error") : alert(msg);
+    }
+  }
+
+  async function markExpensePaid(id) {
+    if (!id) return;
+    const res = await fetch(`${API}/api/accounting/expense/${id}/mark-paid`, {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token },
+    });
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({ message: "Could not mark paid" }));
+      window.showToast
+        ? window.showToast(body.message || "Could not mark paid", "error")
+        : alert(body.message || "Could not mark paid");
+      return;
+    }
+    window.showToast && window.showToast("Marked as paid.", "success");
+    loadExpenses();
+  }
+
+  // ══════════════════════════════════════════════════════════════════
+  //  P&L GRID
+  // ══════════════════════════════════════════════════════════════════
+  const windowSel = document.getElementById('windowSize');
+  windowSel.addEventListener('change', () => {
+    currentMonths = Number(windowSel.value) || 12;
+    loadPnlGrid();
+  });
+
+  document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
+
+  async function loadPnlGrid() {
+    const url = `${API}/api/accounting/pnl-grid?endYear=${selectedYear}&endMonth=${selectedMonth}&months=${currentMonths}`;
+    const r = await fetch(url, { headers: { Authorization: 'Bearer ' + token } });
+    if (!r.ok) {
+      const err = await r.json().catch(() => ({ message: 'Failed to load P&L grid' }));
+      window.showToast?.(err.message || 'Failed to load P&L grid', 'error');
+      return;
+    }
+    gridCache = await r.json();
+    renderPnlGrid();
+  }
+
+  function renderPnlGrid() {
+    const empty = document.getElementById('pnlEmpty');
+    const card = document.getElementById('pnlCard');
+    if (!gridCache || !gridCache.rows || gridCache.rows.length === 0) {
+      empty.style.display = 'block';
+      card.style.display = 'none';
+      return;
+    }
+    empty.style.display = 'none';
+    card.style.display = '';
+
+    document.getElementById('pnlTitle').textContent =
+      `${gridCache.columns[0].label} → ${gridCache.columns[gridCache.columns.length - 1].label}`;
+    document.getElementById('pnlSubtitle').textContent =
+      `${gridCache.months} months · all amounts in VND`;
+
+    const head = document.getElementById('pnlHead');
+    head.innerHTML = `
+      <tr>
+        <th class="label-cell">Line item</th>
+        ${gridCache.columns.map(c => `<th class="num">${escapeHtml(c.label)}</th>`).join('')}
+        <th class="num col-total">Total</th>
+      </tr>
+    `;
+
+    const body = document.getElementById('pnlBody');
+    let prevGroup = null;
+    body.innerHTML = gridCache.rows.map(r => {
+      const groupClass = `pnl-row-${(r.group || '').toLowerCase()}`;
+      const subtotalClass = r.isSubtotal ? 'is-subtotal' : '';
+      const dividerClass = (prevGroup && prevGroup !== r.group) ? 'pnl-row-divider' : '';
+      prevGroup = r.group;
+      return `
+        <tr class="${groupClass} ${subtotalClass} ${dividerClass}">
+          <td class="label-cell">${escapeHtml(r.label)}</td>
+          ${r.values.map(v => `<td class="num ${classForValue(v)}">${fmt(v)}</td>`).join('')}
+          <td class="num col-total ${classForValue(r.total)}"><strong>${fmt(r.total)}</strong></td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function exportCsv() {
+    if (!gridCache || !gridCache.rows) return;
+    const csvCell = (raw) => {
+      const s = String(raw ?? '');
+      if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    };
+    const lines = [];
+    lines.push(['Line item', ...gridCache.columns.map(c => c.label), 'Total'].map(csvCell).join(','));
+    gridCache.rows.forEach(r => {
+      lines.push([
+        r.label,
+        ...r.values.map(v => Math.round(Number(v) || 0)),
+        Math.round(Number(r.total) || 0),
+      ].map(csvCell).join(','));
+    });
+    const csv = lines.join('\r\n');
+    const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const start = `${gridCache.columns[0].year}-${String(gridCache.columns[0].month).padStart(2, '0')}`;
+    const end = `${gridCache.columns[gridCache.columns.length - 1].year}-${String(gridCache.columns[gridCache.columns.length - 1].month).padStart(2, '0')}`;
+    a.href = url;
+    a.download = `pnl-${start}_to_${end}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    window.showToast?.('CSV exported', 'success');
+  }
+
+  // ══════════════════════════════════════════════════════════════════
+  //  WASHOUT CALCULATOR
+  // ══════════════════════════════════════════════════════════════════
+  function generateWashout() {
+    fetch(`${API}/api/accounting/washout?month=${selectedMonth}&year=${selectedYear}`, {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token },
+    })
+      .then((r) => r.json())
+      .then((w) => {
+        const net = w.netIncome ?? 0;
+        const isPos = net >= 0;
+        document.getElementById("washoutResult").style.display = "block";
+        document.getElementById("washoutEmpty").style.display = "none";
+
+        document.getElementById("washoutKpis").innerHTML = `
+          <div class="kpi-card"><div class="kpi-label">Total Revenue</div><div class="kpi-value" style="font-size:18px;">${(w.totalSalesRevenue ?? 0).toLocaleString()} ₫</div></div>
+          <div class="kpi-card"><div class="kpi-label">Payroll (commissions)</div><div class="kpi-value" style="font-size:18px;color:var(--color-danger);">−${(w.totalPayroll ?? 0).toLocaleString()} ₫</div></div>
+          <div class="kpi-card"><div class="kpi-label">Salaries</div><div class="kpi-value" style="font-size:18px;color:var(--color-danger);">−${(w.totalSalaries ?? 0).toLocaleString()} ₫</div></div>
+          <div class="kpi-card"><div class="kpi-label">Fixed Expenses</div><div class="kpi-value" style="font-size:18px;color:var(--color-danger);">−${(w.totalFixedExpenses ?? 0).toLocaleString()} ₫</div></div>
+          <div class="kpi-card" style="border-color:${isPos ? "var(--color-success)" : "var(--color-danger)"}"><div class="kpi-label">Net Profit</div><div class="kpi-value" style="font-size:18px;color:${isPos ? "var(--color-success)" : "var(--color-danger)"};">${net.toLocaleString()} ₫</div></div>
+        `;
+
+        const mktPct = w.marketingPercentageApplied ?? 5;
+        const savPct = w.savingsPercentageApplied ?? 10;
+        const ownPct = w.ownersPercentageApplied ?? 85;
+        const marketing = w.marketingAllocation ?? 0;
+        const savings = w.savingsAllocation ?? 0;
+        const ownerSplit = w.ownersPool ?? 0;
+
+        const mktCumBal = poolBalances ? poolBalances.marketing.balance : null;
+        const savCumBal = poolBalances ? poolBalances.savings.balance : null;
+        const mktPoolHint = mktCumBal !== null ? `<div style="font-size:10px;color:var(--color-text-muted);margin-top:4px;">Pool balance: ${mktCumBal.toLocaleString()} ₫</div>` : "";
+        const savPoolHint = savCumBal !== null ? `<div style="font-size:10px;color:var(--color-text-muted);margin-top:4px;">Pool balance: ${savCumBal.toLocaleString()} ₫</div>` : "";
+
+        document.getElementById("washoutAlloc").innerHTML = `
+          <div class="kpi-card" style="border-color:rgba(124,58,237,.3);">
+            <div class="kpi-label" style="font-size:10px;">📢 Marketing Fund (${mktPct}%)</div>
+            <div class="kpi-value" style="font-size:17px;color:var(--color-brand-accent);">${marketing.toLocaleString()} ₫</div>
+            ${mktPoolHint}
+          </div>
+          <div class="kpi-card" style="border-color:rgba(16,185,129,.3);">
+            <div class="kpi-label" style="font-size:10px;">🏦 Savings Reserve (${savPct}%)</div>
+            <div class="kpi-value" style="font-size:17px;color:var(--color-success);">${savings.toLocaleString()} ₫</div>
+            ${savPoolHint}
+          </div>
+          <div class="kpi-card" style="border-color:rgba(245,158,11,.3);">
+            <div class="kpi-label" style="font-size:10px;">👑 Owner Split (${ownPct}%)</div>
+            <div class="kpi-value" style="font-size:17px;color:var(--color-warning);">${ownerSplit.toLocaleString()} ₫</div>
+          </div>
+        `;
+        loadPoolBalances();
+      })
+      .catch(() => {});
+  }
+
+  // ══════════════════════════════════════════════════════════════════
+  //  FUND POOLS
+  // ══════════════════════════════════════════════════════════════════
+  function setFundSource(fs) {
+    fundSource = fs;
+    document.getElementById("fundOps").className = fs === "OPERATIONS" ? "type-toggle active" : "type-toggle";
+    document.getElementById("fundMkt").className = fs === "MARKETING" ? "type-toggle active" : "type-toggle";
+    document.getElementById("fundSav").className = fs === "SAVINGS" ? "type-toggle active" : "type-toggle";
+
+    const hint = document.getElementById("fundPoolBalanceHint");
+    const valEl = document.getElementById("fundPoolBalanceValue");
+    if (fs === "OPERATIONS" || !poolBalances) {
+      hint.style.display = "none";
+    } else {
+      hint.style.display = "block";
+      const pool = fs === "MARKETING" ? poolBalances.marketing : poolBalances.savings;
+      const bal = pool.balance;
+      valEl.textContent = `${bal.toLocaleString()} ₫`;
+      valEl.style.color = bal < 0 ? "var(--color-danger)" : "var(--color-success)";
+      if (bal < 0) {
+        hint.style.borderColor = "var(--color-danger)";
+        hint.style.background = "rgba(239,68,68,.06)";
+      } else {
+        hint.style.borderColor = "var(--color-border-subtle)";
+        hint.style.background = "var(--color-surface-raised)";
+      }
+    }
+  }
+
+  function loadPoolBalances() {
+    fetch(`${API}/api/accounting/fund-pools`, {
+      headers: { Authorization: "Bearer " + token },
+    })
+      .then((r) => r.json())
+      .then((data) => {
+        poolBalances = data;
+        document.getElementById("mktPoolBalance").textContent = `${data.marketing.balance.toLocaleString()} ₫`;
+        document.getElementById("mktPoolAllocated").textContent = `${data.marketing.totalAllocated.toLocaleString()} ₫`;
+        document.getElementById("mktPoolSpent").textContent = `${data.marketing.totalSpent.toLocaleString()} ₫`;
+        document.getElementById("mktPoolWarning").style.display = data.marketing.isOverdrawn ? "block" : "none";
+        document.getElementById("mktPoolBalance").style.color = data.marketing.isOverdrawn ? "var(--color-danger)" : "var(--color-brand-accent)";
+
+        document.getElementById("savPoolBalance").textContent = `${data.savings.balance.toLocaleString()} ₫`;
+        document.getElementById("savPoolAllocated").textContent = `${data.savings.totalAllocated.toLocaleString()} ₫`;
+        document.getElementById("savPoolSpent").textContent = `${data.savings.totalSpent.toLocaleString()} ₫`;
+        document.getElementById("savPoolWarning").style.display = data.savings.isOverdrawn ? "block" : "none";
+        document.getElementById("savPoolBalance").style.color = data.savings.isOverdrawn ? "var(--color-danger)" : "var(--color-success)";
+      })
+      .catch(() => {});
+  }
+
+  // ── Ledger modal ───────────────────────────────────────────────
+  function openLedgerModal(poolType) {
+    const label = poolType === "MARKETING" ? "📢 Marketing Pool Ledger" : "🏦 Savings Reserve Ledger";
+    document.getElementById("ledgerModalTitle").textContent = label;
+    document.getElementById("ledgerModalBody").innerHTML = `<div style="text-align:center;padding:40px;color:var(--color-text-muted);">Loading…</div>`;
+    document.getElementById("ledgerModal").classList.add("open");
+
+    fetch(`${API}/api/accounting/fund-pools/${poolType}/ledger`, {
+      headers: { Authorization: "Bearer " + token },
+    })
+      .then((r) => r.json())
+      .then((ledger) => {
+        const body = document.getElementById("ledgerModalBody");
+        if (!ledger.entries || !ledger.entries.length) {
+          body.innerHTML = `<div style="text-align:center;padding:40px;color:var(--color-text-muted);">No entries yet. Compute a washout to generate the first allocation.</div>`;
+          return;
+        }
+        body.innerHTML = `
+          <div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
+            <div style="font-size:13px;color:var(--color-text-muted);">Total entries: ${ledger.entries.length}</div>
+            <div style="font-family:'Inter', -apple-system, sans-serif;font-size:20px;font-weight:700;color:${ledger.runningBalance >= 0 ? 'var(--color-success)' : 'var(--color-danger)'};">Balance: ${ledger.runningBalance.toLocaleString()} ₫</div>
+          </div>
+          <table style="width:100%;font-size:12px;border-collapse:collapse;">
+            <thead>
+              <tr style="text-align:left;color:var(--color-text-muted);font-size:11px;border-bottom:2px solid var(--color-border);">
+                <th style="padding:6px 4px;">Date</th>
+                <th style="padding:6px 4px;">Type</th>
+                <th style="padding:6px 4px;">Description</th>
+                <th style="padding:6px 4px;text-align:right;">Amount</th>
+                <th style="padding:6px 4px;text-align:right;">Balance</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${ledger.entries.map(entry => {
+                const isCredit = entry.type === "ALLOCATION";
+                const amtColor = isCredit ? "var(--color-success)" : "var(--color-danger)";
+                const sign = isCredit ? "+" : "−";
+                const balColor = entry.runningBalanceAfter >= 0 ? "var(--color-success)" : "var(--color-danger)";
+                return `
+                  <tr style="border-bottom:1px solid var(--color-border-subtle);">
+                    <td style="padding:8px 4px;color:var(--color-text-muted);">${new Date(entry.date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "2-digit" })}</td>
+                    <td style="padding:8px 4px;">${isCredit
+                      ? '<span style="font-size:10px;background:rgba(16,185,129,.12);color:var(--color-success);padding:2px 6px;border-radius:4px;font-weight:600;">ALLOCATION</span>'
+                      : '<span style="font-size:10px;background:rgba(239,68,68,.08);color:var(--color-danger);padding:2px 6px;border-radius:4px;font-weight:600;">EXPENSE</span>'}</td>
+                    <td style="padding:8px 4px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(entry.description ?? "—")}${entry.category ? ` <span style="color:var(--color-text-muted);">[${escapeHtml(entry.category)}]</span>` : ""}</td>
+                    <td style="padding:8px 4px;text-align:right;font-weight:600;color:${amtColor};">${sign}${entry.amount.toLocaleString()} ₫</td>
+                    <td style="padding:8px 4px;text-align:right;font-weight:600;color:${balColor};">${entry.runningBalanceAfter.toLocaleString()} ₫</td>
+                  </tr>`;
+              }).join("")}
+            </tbody>
+          </table>`;
+      })
+      .catch(() => {
+        document.getElementById("ledgerModalBody").innerHTML = `<div style="text-align:center;padding:40px;color:var(--color-danger);">Failed to load ledger.</div>`;
+      });
+  }
+
+  function closeLedgerModal() { document.getElementById("ledgerModal").classList.remove("open"); }
+  document.getElementById("ledgerModal").addEventListener("click", (e) => {
+    if (e.target === document.getElementById("ledgerModal")) closeLedgerModal();
+  });
+
+  // ══════════════════════════════════════════════════════════════════
+  //  SETTLE MODAL
+  // ══════════════════════════════════════════════════════════════════
+  let settleScopeStaff = null;
+  let settleExpenses = [];
+
+  function openSettleModal(staffName) {
+    settleScopeStaff = staffName;
+    settleExpenses = [];
+    document.getElementById("settleStaffName").textContent = staffName;
+    document.getElementById("settleYear").value = String(selectedYear);
+    document.getElementById("settleMonth").value = String(selectedMonth);
+    document.getElementById("settleError").style.display = "none";
+    document.getElementById("settleModal").classList.add("open");
+    fetch(`${API}/api/accounting/reimbursements?staffName=${encodeURIComponent(staffName)}`, {
+      headers: { Authorization: "Bearer " + token },
+    })
+      .then((r) => r.json())
+      .then((rows) => {
+        settleExpenses = Array.isArray(rows) ? rows : [];
+        renderSettleList();
+      })
+      .catch(() => {});
+  }
+
+  function renderSettleList() {
+    const list = document.getElementById("settleList");
+    if (!settleExpenses.length) {
+      list.innerHTML = `<div style="text-align:center;padding:30px;color:var(--color-text-muted);">No outstanding expenses.</div>`;
+      return;
+    }
+    list.innerHTML = settleExpenses.map(e => `
+      <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--color-border-subtle);cursor:pointer;">
+        <input type="checkbox" data-settle-id="${e.id}" data-amount="${e.amount}" checked />
+        <div style="flex:1;">
+          <div style="font-size:13px;">${escapeHtml(e.description ?? "")}</div>
+          <div style="font-size:11px;color:var(--color-text-muted);">${new Date(e.dateIncurred).toLocaleDateString()} · ${escapeHtml(e.category ?? "")}</div>
+        </div>
+        <div style="font-weight:600;">${Number(e.amount).toLocaleString()} ₫</div>
+      </label>`).join("");
+    list.querySelectorAll("input[data-settle-id]").forEach(cb =>
+      cb.addEventListener("change", recalcSettleTotal));
+    recalcSettleTotal();
+  }
+
+  function recalcSettleTotal() {
+    const total = Array.from(document.querySelectorAll("#settleList input[data-settle-id]:checked"))
+      .reduce((s, cb) => s + (parseFloat(cb.getAttribute("data-amount")) || 0), 0);
+    document.getElementById("settleTotal").textContent = `${total.toLocaleString()} ₫ selected`;
+  }
+
+  document.getElementById("settleSubmitBtn").addEventListener("click", async () => {
+    const errEl = document.getElementById("settleError");
+    errEl.style.display = "none";
+    const ids = Array.from(document.querySelectorAll("#settleList input[data-settle-id]:checked"))
+      .map(cb => cb.getAttribute("data-settle-id"));
+    if (!ids.length) {
+      errEl.textContent = "Select at least one expense to settle.";
+      errEl.style.display = "block";
+      return;
+    }
+    const payload = {
+      staffName: settleScopeStaff,
+      expenseIds: ids,
+      year: parseInt(document.getElementById("settleYear").value, 10),
+      month: parseInt(document.getElementById("settleMonth").value, 10),
+    };
+    const r = await fetch(`${API}/api/accounting/reimbursements/settle`, {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!r.ok) {
+      const body = await r.json().catch(() => ({ message: "Settle failed" }));
+      errEl.textContent = body.message || "Settle failed";
+      errEl.style.display = "block";
+      return;
+    }
+    closeSettleModal();
+    window.showToast && window.showToast(`Settled into ${payload.year}-${String(payload.month).padStart(2,"0")} — run the washout to apply.`);
+    loadExpenses();
+  });
+
+  // ══════════════════════════════════════════════════════════════════
+  //  BONUSES
+  // ══════════════════════════════════════════════════════════════════
+  function loadBonuses() {
+    const monthLabel = new Date(selectedYear, selectedMonth - 1).toLocaleString("en-US", { month: "long", year: "numeric" });
+    document.getElementById("bonusMonthLabel").textContent = monthLabel;
+    fetch(`${API}/api/accounting/bonuses/${selectedYear}/${selectedMonth}`, {
+      headers: { Authorization: "Bearer " + token },
+    })
+      .then((r) => r.json())
+      .then((rows) => renderBonusList(Array.isArray(rows) ? rows : []))
+      .catch(() => {});
+  }
+
+  function renderBonusList(rows) {
+    const body = document.getElementById("bonusBody");
+    if (!rows.length) {
+      body.innerHTML = `<div style="color:var(--color-text-muted);text-align:center;padding:20px;">No bonuses recorded for this month.</div>`;
+      return;
+    }
+    const total = rows.reduce((s, r) => s + Number(r.amount || 0), 0);
+    body.innerHTML = `
+      <div style="display:grid;gap:8px;">
+        ${rows.map(r => {
+          const paid = r.paidStatus === "PAID";
+          const badge = paid
+            ? `<span class="badge badge-success" style="font-size:10px;">Paid</span>`
+            : `<span class="badge badge-warning" style="font-size:10px;">Pending</span>`;
+          return `
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--color-surface-raised);border:1px solid var(--color-border-subtle);border-radius:8px;gap:12px;">
+              <div style="flex:1;min-width:0;">
+                <div style="font-weight:600;">${escapeHtml(r.recipientStaffName)}</div>
+                <div style="font-size:11px;color:var(--color-text-muted);">${escapeHtml(r.reason ?? "—")}</div>
+              </div>
+              <div style="font-family:'Inter', -apple-system, sans-serif;font-size:18px;font-weight:600;">${Number(r.amount).toLocaleString()} ₫</div>
+              <div>${badge}</div>
+              <div style="display:flex;gap:6px;">
+                ${paid ? "" : `<button class="btn btn-secondary btn-sm" data-mark-paid="${r.id}">Mark paid</button>`}
+                <button class="btn btn-secondary btn-sm" data-delete-bonus="${r.id}" title="Delete (typo correction)" style="color:var(--color-danger);">×</button>
+              </div>
+            </div>`;
+        }).join("")}
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:12px;font-weight:600;font-family:'Inter', -apple-system, sans-serif;font-size:18px;">
+        Month total: ${total.toLocaleString()} ₫
+      </div>`;
+    body.querySelectorAll("[data-mark-paid]").forEach(b =>
+      b.addEventListener("click", () => markBonusPaid(b.getAttribute("data-mark-paid"))));
+    body.querySelectorAll("[data-delete-bonus]").forEach(b =>
+      b.addEventListener("click", () => deleteBonus(b.getAttribute("data-delete-bonus"))));
+  }
+
+  async function markBonusPaid(id) {
+    const r = await fetch(`${API}/api/accounting/bonuses/${id}/mark-paid`, {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token },
+    });
+    if (r.ok) loadBonuses();
+  }
+
+  async function deleteBonus(id) {
+    if (!confirm("Delete this bonus? The next washout recompute will clear the credit.")) return;
+    const r = await fetch(`${API}/api/accounting/bonuses/${id}`, {
+      method: "DELETE",
+      headers: { Authorization: "Bearer " + token },
+    });
+    if (r.ok) loadBonuses();
+  }
+
+  function openBonusModal() {
+    document.getElementById("bonusYear").value = String(selectedYear);
+    document.getElementById("bonusMonth").value = String(selectedMonth);
+    document.getElementById("bonusRecipient").value = "";
+    document.getElementById("bonusAmount").value = "";
+    document.getElementById("bonusReason").value = "";
+    document.getElementById("bonusError").style.display = "none";
+    populateBonusRecipientList();
+    document.getElementById("bonusModal").classList.add("open");
+  }
+
+  async function populateBonusRecipientList() {
+    const list = document.getElementById("bonusRecipientOptions");
+    const set = new Set();
+    try {
+      const [ownersR, expensesR] = await Promise.all([
+        fetch(`${API}/api/owners`, { headers: { Authorization: "Bearer " + token } }),
+        fetch(`${API}/api/accounting/reimbursements/summary`, { headers: { Authorization: "Bearer " + token } }),
+      ]);
+      if (ownersR.ok) (await ownersR.json()).forEach(o => o.isActiveOwner && o.name && set.add(o.name));
+      if (expensesR.ok) (await expensesR.json()).forEach(s => s.staffName && set.add(s.staffName));
+    } catch {}
+    allExpenses.forEach(e => e.paidBy === "STAFF" && e.staffName && set.add(e.staffName.trim()));
+    list.innerHTML = Array.from(set).sort().map(n => `<option value="${n.replace(/"/g, "&quot;")}">`).join("");
+  }
+
+  document.getElementById("bonusSubmitBtn").addEventListener("click", async () => {
+    const errEl = document.getElementById("bonusError");
+    errEl.style.display = "none";
+    const payload = {
+      recipientStaffName: document.getElementById("bonusRecipient").value.trim(),
+      year: parseInt(document.getElementById("bonusYear").value, 10),
+      month: parseInt(document.getElementById("bonusMonth").value, 10),
+      amount: parseFloat(document.getElementById("bonusAmount").value) || 0,
+      reason: document.getElementById("bonusReason").value.trim() || null,
+    };
+    if (!payload.recipientStaffName || payload.amount <= 0) {
+      errEl.textContent = "Recipient and a positive amount are required.";
+      errEl.style.display = "block";
+      return;
+    }
+    const r = await fetch(`${API}/api/accounting/bonuses`, {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!r.ok) {
+      const body = await r.json().catch(() => ({ message: "Could not record bonus" }));
+      errEl.textContent = body.message || "Could not record bonus";
+      errEl.style.display = "block";
+      return;
+    }
+    closeBonusModal();
+    loadBonuses();
+  });
+
+  // ══════════════════════════════════════════════════════════════════
+  //  MODAL CLOSE HELPERS
+  // ══════════════════════════════════════════════════════════════════
+  function closeSettleModal() { document.getElementById("settleModal").classList.remove("open"); }
+  function closeBonusModal() { document.getElementById("bonusModal").classList.remove("open"); }
+  document.getElementById("settleModal").addEventListener("click", (e) => {
+    if (e.target === document.getElementById("settleModal")) closeSettleModal();
+  });
+  document.getElementById("bonusModal").addEventListener("click", (e) => {
+    if (e.target === document.getElementById("bonusModal")) closeBonusModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    closeModal();
+    closeSettleModal();
+    closeBonusModal();
+    closeLedgerModal();
+  });
+
+  // ══════════════════════════════════════════════════════════════════
+  //  BOOT
+  // ══════════════════════════════════════════════════════════════════
+  onMonthChange();
+  loadCategories();
+  loadStaffOptions();
+  loadPoolBalances();
+
+  // ── Global exports (for onclick handlers in HTML) ──
+  window.openModal = openModal;
+  window.closeModal = closeModal;
+  window.setExpenseType = setExpenseType;
+  window.setPayBy = setPayBy;
+  window.setFundSource = setFundSource;
+  window.saveExpense = saveExpense;
+  window.generateWashout = generateWashout;
+  window.openSettleModal = openSettleModal;
+  window.openBonusModal = openBonusModal;
+  window.closeSettleModal = closeSettleModal;
+  window.closeBonusModal = closeBonusModal;
+  window.markExpensePaid = markExpensePaid;
+  window.openLedgerModal = openLedgerModal;
+  window.closeLedgerModal = closeLedgerModal;
+</script>

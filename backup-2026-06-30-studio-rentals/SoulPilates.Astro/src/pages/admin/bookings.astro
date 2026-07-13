@@ -1,0 +1,653 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+<AdminLayout title="Bookings" activePage="bookings">
+
+  <div class="page-header">
+    <div>
+      <div class="page-title">Bookings</div>
+      <div class="page-subtitle">All class bookings &amp; attendance records</div>
+    </div>
+    <div class="page-toolbar">
+      <button class="btn btn-secondary btn-sm" id="exportCsvBtn" title="Export CSV">📥 Export CSV</button>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="card" style="margin-bottom:var(--space-lg);">
+    <div class="card-body" style="padding:var(--space-md) var(--space-lg);">
+      <div class="bkg-filters">
+        <input type="search" class="form-control" id="fSearch" placeholder="Search client, booking ref…" style="min-width:180px;flex:1;" />
+        <select class="form-control" id="fStatus" style="width:auto;">
+          <option value="">All statuses</option>
+          <option value="BOOKED">Booked</option>
+          <option value="RESERVED">Reserved</option>
+          <option value="ARRIVED">Arrived</option>
+          <option value="CHECKED_IN">Checked In</option>
+          <option value="NO_SHOW">No Show</option>
+          <option value="LATE_CANCEL">Late Cancel</option>
+          <option value="CANCELLED">Cancelled</option>
+        </select>
+        <select class="form-control" id="fPayment" style="width:auto;">
+          <option value="">All payments</option>
+          <option value="paid">Paid</option>
+          <option value="partial">Partial</option>
+          <option value="unpaid">Unpaid</option>
+          <option value="free">Free</option>
+        </select>
+        <select class="form-control" id="fFormat" style="width:auto;">
+          <option value="">All formats</option>
+          <option value="GROUP">Group</option>
+          <option value="PRIVATE">Private</option>
+          <option value="DUO">Duo</option>
+        </select>
+        <input type="date" class="form-control" id="fDateFrom" style="width:auto;" title="From date" />
+        <input type="date" class="form-control" id="fDateTo" style="width:auto;" title="To date" />
+        <button class="btn btn-secondary btn-sm" id="fResetBtn">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="card">
+    <div class="card-body no-pad">
+      <div class="table-responsive">
+        <table class="data-table" id="bookingTable">
+          <thead>
+            <tr>
+              <th>Ref</th>
+              <th class="sortable" data-sort="clientName">Client</th>
+              <th>Class</th>
+              <th>Instructor</th>
+              <th class="sortable" data-sort="bookedAt">Booked</th>
+              <th>Session</th>
+              <th class="sortable" data-sort="status">Status</th>
+              <th>Payment</th>
+              <th>Src</th>
+              <th>Link</th>
+            </tr>
+          </thead>
+          <tbody id="bookingTableBody">
+            <tr><td colspan="10" style="text-align:center;padding:48px;color:var(--color-text-muted);">Loading bookings…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card-footer" style="display:flex;justify-content:space-between;align-items:center;padding:var(--space-md) var(--space-lg);">
+      <div class="text-sm text-muted" id="bkgPagInfo">—</div>
+      <div class="pagination" id="bkgPagination"></div>
+    </div>
+  </div>
+
+  <!-- Detail Drawer -->
+  <div class="detail-overlay" id="detailOverlay"></div>
+  <aside class="detail-drawer" id="detailDrawer">
+    <div class="detail-drawer-inner" id="detailContent">
+      <div style="padding:24px;color:var(--color-text-muted);text-align:center;">Select a booking to view details</div>
+    </div>
+  </aside>
+
+  <!-- SPM-79 — Reschedule target-session picker modal -->
+  <div class="resched-overlay" id="reschedOverlay">
+    <div class="resched-modal" id="reschedModal">
+      <div class="resched-header">
+        <div style="font-size:16px;font-weight:700;">Reschedule booking</div>
+        <button class="detail-close" onclick="closeReschedModal()">✕</button>
+      </div>
+      <div class="resched-sub" id="reschedSub"></div>
+      <div class="resched-range" style="display:flex;gap:8px;align-items:center;margin:12px 0 0;">
+        <label class="text-sm text-muted" style="font-size:11px;">From</label>
+        <input type="date" class="form-control" id="reschedFrom" style="width:auto;" title="From date" />
+        <label class="text-sm text-muted" style="font-size:11px;">To</label>
+        <input type="date" class="form-control" id="reschedTo" style="width:auto;" title="To date" />
+      </div>
+      <input type="search" class="form-control" id="reschedSearch" placeholder="Search target class by name or instructor…" style="margin:8px 0 12px;" />
+      <div class="resched-list" id="reschedList">
+        <div style="text-align:center;padding:24px;color:var(--color-text-muted);font-size:12px;">Loading available sessions…</div>
+      </div>
+    </div>
+  </div>
+
+</AdminLayout>
+
+<style is:global>
+  .bkg-filters {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .sortable { cursor: pointer; user-select: none; }
+  .sortable:hover { color: var(--color-brand-accent); }
+  .sortable::after { content: ' ↕'; font-size: 10px; opacity: 0.4; }
+  .sortable.asc::after { content: ' ↑'; opacity: 1; }
+  .sortable.desc::after { content: ' ↓'; opacity: 1; }
+
+  .detail-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(2px);
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .detail-overlay.open { opacity: 1; pointer-events: auto; }
+  .detail-drawer {
+    position: fixed;
+    top: 0; right: 0; bottom: 0;
+    width: 520px; max-width: 100vw;
+    background: var(--color-surface);
+    border-left: 1px solid var(--color-border-subtle);
+    box-shadow: -8px 0 32px rgba(0,0,0,0.15);
+    z-index: 1000;
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    overflow-y: auto;
+  }
+  .detail-drawer.open { transform: translateX(0); }
+  .detail-drawer-inner { padding: 20px; }
+  .detail-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 16px; border-bottom: 1px solid var(--color-border-subtle);
+    margin-bottom: 16px;
+  }
+  .detail-close {
+    width: 32px; height: 32px; border: none; background: var(--color-surface-raised);
+    border-radius: var(--radius-sm); cursor: pointer; color: var(--color-text-muted);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .detail-close:hover { background: var(--color-border-subtle); color: var(--color-text-primary); }
+  .detail-section { margin-bottom: 16px; }
+  .detail-section-title {
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.04em; color: var(--color-text-muted); margin-bottom: 8px;
+  }
+  .detail-summary {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    padding: 12px; background: var(--color-surface-raised);
+    border-radius: var(--radius-sm); border: 1px solid var(--color-border-subtle);
+  }
+  .detail-summary-item { font-size: 12px; }
+  .detail-summary-label { color: var(--color-text-muted); font-size: 11px; }
+  .detail-summary-value { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .pagination {
+    display: flex; gap: 4px; align-items: center;
+  }
+  .pagination button {
+    border: 1px solid var(--color-border); background: var(--color-surface);
+    color: var(--color-text-primary); padding: 4px 10px; font-size: 12px;
+    border-radius: var(--radius-sm); cursor: pointer;
+  }
+  .pagination button.active {
+    background: var(--color-brand-accent); color: #fff; border-color: var(--color-brand-accent);
+  }
+  .pagination button:disabled { opacity: 0.4; cursor: default; }
+
+  @media (max-width: 640px) {
+    .detail-drawer { width: 100vw; }
+  }
+
+  /* SPM-79 — Reschedule modal */
+  .resched-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 1100;
+    display: none;
+    align-items: center; justify-content: center;
+    padding: 16px;
+  }
+  .resched-overlay.open { display: flex; }
+  .resched-modal {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    box-shadow: 0 16px 48px rgba(0,0,0,0.25);
+    width: 520px; max-width: 100%;
+    max-height: 85vh; display: flex; flex-direction: column;
+    padding: 20px;
+  }
+  .resched-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 4px;
+  }
+  .resched-sub { font-size: 12px; color: var(--color-text-muted); }
+  .resched-list { overflow-y: auto; flex: 1; }
+  .resched-item {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 8px; padding: 10px 12px; border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-sm); margin-bottom: 6px; cursor: pointer;
+    background: var(--color-surface-raised);
+  }
+  .resched-item:hover { border-color: var(--color-brand-accent); }
+  .resched-item-main { font-size: 13px; font-weight: 600; }
+  .resched-item-sub { font-size: 11px; color: var(--color-text-muted); }
+</style>
+
+<script>
+  if (!localStorage.getItem('token')) window.location.href = '/admin/login';
+
+  const token = localStorage.getItem('token');
+  const API = import.meta.env.PUBLIC_API_URL;
+  const fmt = (n) => `${Math.round(Number(n) || 0).toLocaleString('en-US')} ₫`;
+  const esc = (s) => String(s || '').replace(/[<>&"']/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":"&#39;"}[c]));
+
+  const state = {
+    page: 1, limit: 25, sort: 'bookedAt', order: 'desc',
+    status: '', paymentStatus: '', format: '', search: '', dateFrom: '', dateTo: '',
+  };
+
+  // ── Filters ────────────────────────────────────────────────────
+  const fSearch = document.getElementById('fSearch');
+  const fStatus = document.getElementById('fStatus');
+  const fPayment = document.getElementById('fPayment');
+  const fFormat = document.getElementById('fFormat');
+  const fDateFrom = document.getElementById('fDateFrom');
+  const fDateTo = document.getElementById('fDateTo');
+
+  let searchDebounce;
+  fSearch.addEventListener('input', () => {
+    clearTimeout(searchDebounce);
+    searchDebounce = setTimeout(() => { state.search = fSearch.value; state.page = 1; loadBookings(); }, 400);
+  });
+  fStatus.addEventListener('change', () => { state.status = fStatus.value; state.page = 1; loadBookings(); });
+  fPayment.addEventListener('change', () => { state.paymentStatus = fPayment.value; state.page = 1; loadBookings(); });
+  fFormat.addEventListener('change', () => { state.format = fFormat.value; state.page = 1; loadBookings(); });
+  fDateFrom.addEventListener('change', () => { state.dateFrom = fDateFrom.value; state.page = 1; loadBookings(); });
+  fDateTo.addEventListener('change', () => { state.dateTo = fDateTo.value; state.page = 1; loadBookings(); });
+  document.getElementById('fResetBtn').addEventListener('click', () => {
+    fSearch.value = ''; fStatus.value = ''; fPayment.value = ''; fFormat.value = '';
+    fDateFrom.value = ''; fDateTo.value = '';
+    Object.assign(state, { search: '', status: '', paymentStatus: '', format: '', dateFrom: '', dateTo: '', page: 1 });
+    loadBookings();
+  });
+
+  // ── Sort headers ───────────────────────────────────────────────
+  document.querySelectorAll('.sortable').forEach(th => {
+    th.addEventListener('click', () => {
+      const key = th.dataset.sort;
+      if (state.sort === key) state.order = state.order === 'asc' ? 'desc' : 'asc';
+      else { state.sort = key; state.order = 'desc'; }
+      document.querySelectorAll('.sortable').forEach(t => t.classList.remove('asc', 'desc'));
+      th.classList.add(state.order);
+      loadBookings();
+    });
+  });
+
+  // ── CSV Export ──────────────────────────────────────────────────
+  document.getElementById('exportCsvBtn').addEventListener('click', async () => {
+    try {
+      const params = buildQueryParams();
+      const res = await fetch(`${API}/api/scheduling/bookings/export/csv?${params}`, {
+        headers: { Authorization: 'Bearer ' + token },
+      });
+      if (!res.ok) throw new Error('Export failed');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `bookings-${new Date().toISOString().slice(0,10)}.csv`;
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    } catch (e) { window.showToast?.('CSV export failed', 'error'); }
+  });
+
+  // ── Load ────────────────────────────────────────────────────────
+  function buildQueryParams() {
+    const p = new URLSearchParams();
+    p.set('page', state.page); p.set('limit', state.limit);
+    p.set('sort', state.sort); p.set('order', state.order);
+    if (state.status) p.set('status', state.status);
+    if (state.paymentStatus) p.set('paymentStatus', state.paymentStatus);
+    if (state.format) p.set('format', state.format);
+    if (state.search) p.set('search', state.search);
+    if (state.clientId) p.set('clientId', state.clientId);
+    if (state.dateFrom) p.set('dateFrom', state.dateFrom);
+    if (state.dateTo) p.set('dateTo', state.dateTo);
+    return p.toString();
+  }
+
+  function paymentBadge(b) {
+    if (b.isFreeClass) return `<span style="font-size:11px;color:var(--color-success);font-weight:600;">✅ FREE</span>`;
+    const ps = b.paymentStatus;
+    if (ps === 'paid') return `<span style="font-size:11px;color:var(--color-success);font-weight:600;">✅ Paid</span>`;
+    if (ps === 'partial') return `<span style="font-size:11px;color:var(--color-warning);font-weight:600;">⚠️ ${fmt(b.amountDueAtStudio)} due</span>`;
+    if (b.paymentMethod === 'PACKAGE_CREDIT') return `<span style="font-size:11px;color:var(--color-brand-accent);font-weight:600;">💳 Package</span>`;
+    return `<span style="font-size:11px;color:var(--color-warning);font-weight:600;">⚠️ Unpaid</span>`;
+  }
+
+  function sourceBadge(src) {
+    if (src === 'ONLINE') return '🌐';
+    if (src === 'WALK_IN') return '🚶';
+    if (src === 'ADMIN') return '👤';
+    return '—';
+  }
+
+  async function loadBookings() {
+    const tbody = document.getElementById('bookingTableBody');
+    tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:48px;color:var(--color-text-muted);">Loading…</td></tr>`;
+
+    try {
+      const res = await fetch(`${API}/api/scheduling/bookings?${buildQueryParams()}`, {
+        headers: { Authorization: 'Bearer ' + token },
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+
+      if (!data.items || data.items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:48px;color:var(--color-text-muted);">No bookings found</td></tr>`;
+        renderPagination(data);
+        return;
+      }
+
+      tbody.innerHTML = data.items.map(b => {
+        const bookedAt = new Date(b.bookedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        const sessDate = b.sessionStartTime ? new Date(b.sessionStartTime).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+        const statusCls = b.status === 'ARRIVED' || b.status === 'CHECKED_IN' ? 'badge-success' : b.status === 'NO_SHOW' || b.status === 'LATE_CANCEL' ? 'badge-danger' : b.status === 'CANCELLED' ? 'badge-danger' : 'badge-default';
+        const invLink = b.linkedInvoiceNumber
+          ? `<a href="/admin/invoices?search=${encodeURIComponent(b.linkedInvoiceNumber)}" title="View invoice ${b.linkedInvoiceNumber}" style="color:var(--color-brand-accent);font-size:11px;" onclick="event.stopPropagation();">📄 ${esc(b.linkedInvoiceNumber)}</a>`
+          : '';
+        return `<tr class="bkg-row" data-id="${b.attendanceId}" style="cursor:pointer;">
+          <td class="text-sm font-medium" style="font-family:monospace;font-size:11px;">${esc(b.bookingReference || b.attendanceId?.substring(0, 8))}</td>
+          <td><a href="/admin/client-profile?id=${b.clientId}" style="color:var(--color-brand-accent);font-weight:500;font-size:13px;" onclick="event.stopPropagation();">${esc(b.clientName)}</a></td>
+          <td class="text-sm">${esc(b.className || '—')}</td>
+          <td class="text-muted text-sm">${esc(b.instructorName || '—')}</td>
+          <td class="text-muted text-sm">${bookedAt}</td>
+          <td class="text-sm">${sessDate}</td>
+          <td><span class="badge ${statusCls}">${b.status}</span></td>
+          <td>${paymentBadge(b)}</td>
+          <td style="text-align:center;font-size:14px;" title="${b.bookingSource}">${sourceBadge(b.bookingSource)}</td>
+          <td>${invLink}</td>
+        </tr>`;
+      }).join('');
+
+      document.querySelectorAll('.bkg-row').forEach(row => {
+        row.addEventListener('click', () => openBookingDetail(row.dataset.id, data.items.find(b => b.attendanceId === row.dataset.id)));
+      });
+
+      renderPagination(data);
+    } catch (err) {
+      console.error(err);
+      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:48px;color:var(--color-text-muted);">Failed to load bookings</td></tr>`;
+    }
+  }
+
+  function renderPagination(data) {
+    const info = document.getElementById('bkgPagInfo');
+    const pag = document.getElementById('bkgPagination');
+    const start = (data.page - 1) * data.pageSize + 1;
+    const end = Math.min(data.page * data.pageSize, data.totalCount);
+    info.textContent = data.totalCount > 0 ? `${start}–${end} of ${data.totalCount}` : 'No results';
+
+    if (data.totalPages <= 1) { pag.innerHTML = ''; return; }
+    let html = `<button ${data.page <= 1 ? 'disabled' : ''} onclick="goPage(${data.page - 1})">‹</button>`;
+    const pages = [];
+    for (let i = 1; i <= data.totalPages; i++) {
+      if (i === 1 || i === data.totalPages || (i >= data.page - 2 && i <= data.page + 2)) pages.push(i);
+      else if (pages[pages.length - 1] !== '...') pages.push('...');
+    }
+    pages.forEach(p => {
+      if (p === '...') html += `<span style="padding:0 4px;color:var(--color-text-muted);">…</span>`;
+      else html += `<button class="${p === data.page ? 'active' : ''}" onclick="goPage(${p})">${p}</button>`;
+    });
+    html += `<button ${data.page >= data.totalPages ? 'disabled' : ''} onclick="goPage(${data.page + 1})">›</button>`;
+    pag.innerHTML = html;
+  }
+
+  window.goPage = function(p) { state.page = p; loadBookings(); };
+
+  // ── Detail Drawer ───────────────────────────────────────────────
+  const detailOverlay = document.getElementById('detailOverlay');
+  const detailDrawer = document.getElementById('detailDrawer');
+  const detailContent = document.getElementById('detailContent');
+
+  function closeDetail() {
+    detailDrawer.classList.remove('open');
+    detailOverlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  detailOverlay.addEventListener('click', closeDetail);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetail(); });
+  window.closeDetail = closeDetail;
+
+  function openBookingDetail(id, b) {
+    if (!b) return;
+    detailDrawer.classList.add('open');
+    detailOverlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+
+    const sessDate = b.sessionStartTime ? new Date(b.sessionStartTime).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+    const statusCls = b.status === 'ARRIVED' || b.status === 'CHECKED_IN' ? 'badge-success' : b.status === 'NO_SHOW' || b.status === 'LATE_CANCEL' ? 'badge-danger' : 'badge-default';
+
+    const needsPayment = !b.isFreeClass && b.paymentStatus !== 'paid' && b.paymentMethod !== 'PACKAGE_CREDIT';
+    const prefillAmt = b.amountDueAtStudio > 0 ? b.amountDueAtStudio : '';
+
+    detailContent.innerHTML = `
+      <div class="detail-header">
+        <div>
+          <div style="font-size:18px;font-weight:700;">${esc(b.bookingReference || 'Booking')}</div>
+          <div class="text-muted text-sm">${esc(b.clientName)}</div>
+        </div>
+        <button class="detail-close" onclick="closeDetail()">✕</button>
+      </div>
+
+      <div class="detail-summary" style="margin-bottom:16px;">
+        <div class="detail-summary-item">
+          <div class="detail-summary-label">Client</div>
+          <div class="detail-summary-value"><a href="/admin/client-profile?id=${b.clientId}" style="color:var(--color-brand-accent);">${esc(b.clientName)}</a></div>
+        </div>
+        <div class="detail-summary-item">
+          <div class="detail-summary-label">Status</div>
+          <div class="detail-summary-value"><span class="badge ${statusCls}">${b.status}</span></div>
+        </div>
+        <div class="detail-summary-item">
+          <div class="detail-summary-label">Class</div>
+          <div class="detail-summary-value">${esc(b.className || '—')} ${b.format ? `<span class="badge badge-default" style="font-size:9px;">${b.format}</span>` : ''}</div>
+        </div>
+        <div class="detail-summary-item">
+          <div class="detail-summary-label">Instructor</div>
+          <div class="detail-summary-value">${esc(b.instructorName || '—')}</div>
+        </div>
+        <div class="detail-summary-item">
+          <div class="detail-summary-label">Session Date</div>
+          <div class="detail-summary-value">${sessDate}</div>
+        </div>
+        <div class="detail-summary-item">
+          <div class="detail-summary-label">Booked At</div>
+          <div class="detail-summary-value">${new Date(b.bookedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</div>
+        </div>
+        <div class="detail-summary-item">
+          <div class="detail-summary-label">Source</div>
+          <div class="detail-summary-value">${sourceBadge(b.bookingSource)} ${b.bookingSource}</div>
+        </div>
+        <div class="detail-summary-item">
+          <div class="detail-summary-label">Phone</div>
+          <div class="detail-summary-value">${esc(b.clientPhone || '—')}</div>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title">Payment</div>
+        <div class="detail-summary">
+          <div class="detail-summary-item">
+            <div class="detail-summary-label">Method</div>
+            <div class="detail-summary-value">${esc(b.paymentMethod || '—')}</div>
+          </div>
+          <div class="detail-summary-item">
+            <div class="detail-summary-label">Status</div>
+            <div class="detail-summary-value">${paymentBadge(b)}</div>
+          </div>
+          <div class="detail-summary-item">
+            <div class="detail-summary-label">Amount Paid</div>
+            <div class="detail-summary-value">${fmt(b.amountPaid)}</div>
+          </div>
+          <div class="detail-summary-item">
+            <div class="detail-summary-label">Amount Due</div>
+            <div class="detail-summary-value" style="${b.amountDueAtStudio > 0 ? 'color:var(--color-warning);' : ''}">${b.amountDueAtStudio > 0 ? fmt(b.amountDueAtStudio) : '✅ Settled'}</div>
+          </div>
+        </div>
+      </div>
+
+      ${b.linkedInvoiceNumber ? `
+      <div class="detail-section">
+        <div class="detail-section-title">Linked Invoice</div>
+        <a href="/admin/invoices?search=${encodeURIComponent(b.linkedInvoiceNumber)}" class="btn btn-secondary btn-sm">📄 ${esc(b.linkedInvoiceNumber)} →</a>
+      </div>` : ''}
+
+      ${b.calendarSessionId ? `
+      <div class="detail-section">
+        <div class="detail-section-title">Session</div>
+        <a href="/admin/calendar" class="btn btn-secondary btn-sm">📅 View in Calendar →</a>
+        ${b.status === 'BOOKED' ? `<button class="btn btn-secondary btn-sm" style="margin-left:8px;" onclick="openReschedModal('${esc(b.attendanceId)}','${esc(b.calendarSessionId)}','${esc(b.format || '')}','${String(b.className || '').replace(/'/g, "\\'")}')">🔁 Reschedule</button>` : ''}
+      </div>` : ''}
+
+      ${needsPayment ? `
+      <div class="detail-section">
+        <div class="detail-section-title">Collect Payment</div>
+        <div style="padding:12px;background:var(--color-surface-raised);border-radius:var(--radius-sm);border:1px solid var(--color-border-subtle);text-align:center;">
+          <div style="font-size:12px;color:var(--color-text-muted);margin-bottom:10px;">
+            Outstanding balance: <strong style="color:var(--color-warning);">${fmt(b.amountDueAtStudio)}</strong>
+          </div>
+          ${b.linkedInvoiceId
+            ? `<a href="/admin/pos?collectInvoice=1&invoiceId=${esc(b.linkedInvoiceId)}&clientId=${esc(b.clientId)}&clientName=${encodeURIComponent(b.clientName)}&balanceDue=${b.amountDueAtStudio}&invoiceNumber=${encodeURIComponent(b.linkedInvoiceNumber || '')}" class="btn btn-primary btn-sm" style="text-decoration:none;">💳 Collect at POS →</a>`
+            : `<a href="/admin/pos?collectClass=1&clientId=${esc(b.clientId)}&clientName=${encodeURIComponent(b.clientName)}&sessionId=${esc(b.calendarSessionId || '')}&attendanceId=${esc(b.attendanceId)}&amount=${b.amountDueAtStudio}&className=${encodeURIComponent(b.className || 'Class')}" class="btn btn-primary btn-sm" style="text-decoration:none;">💳 Collect at POS →</a>`
+          }
+        </div>
+      </div>` : ''}
+    `;
+  }
+
+  // Manual inline payment collection removed — all booking payments
+  // are routed through the POS workspace for unified receipt handling.
+
+  // ── SPM-79: Reschedule target-session picker ────────────────────
+  const reschedOverlay = document.getElementById('reschedOverlay');
+  const reschedList = document.getElementById('reschedList');
+  const reschedSearch = document.getElementById('reschedSearch');
+  const reschedSub = document.getElementById('reschedSub');
+  const reschedFrom = document.getElementById('reschedFrom');
+  const reschedTo = document.getElementById('reschedTo');
+  const reschedState = { attendanceId: '', currentSessionId: '', format: '', candidates: [], filter: '', from: '', to: '' };
+
+  // Format a Date as a yyyy-MM-dd string for <input type="date"> values.
+  const toDateInput = (d) => {
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  };
+
+  function closeReschedModal() {
+    reschedOverlay.classList.remove('open');
+    reschedState.attendanceId = '';
+    reschedState.candidates = [];
+  }
+  window.closeReschedModal = closeReschedModal;
+  reschedOverlay.addEventListener('click', e => { if (e.target === reschedOverlay) closeReschedModal(); });
+
+  window.openReschedModal = async function(attendanceId, currentSessionId, format, className) {
+    reschedState.attendanceId = attendanceId;
+    reschedState.currentSessionId = currentSessionId;
+    reschedState.format = format;
+    reschedState.filter = '';
+    reschedSearch.value = '';
+    // Default the picker window to today → +30 days.
+    const now = new Date();
+    const end = new Date(now.getTime());
+    end.setDate(end.getDate() + 30);
+    reschedState.from = toDateInput(now);
+    reschedState.to = toDateInput(end);
+    reschedFrom.value = reschedState.from;
+    reschedTo.value = reschedState.to;
+    reschedSub.textContent = `Moving "${className || 'booking'}" — pick a future ${format || ''} session with an open spot.`;
+    reschedOverlay.classList.add('open');
+    await loadReschedCandidates();
+  };
+
+  // Fetch sessions for the selected From→To range and rebuild the candidate list.
+  async function loadReschedCandidates() {
+    const from = reschedState.from;
+    const to = reschedState.to;
+    if (from && to && from > to) {
+      reschedList.innerHTML = `<div style="text-align:center;padding:24px;color:var(--color-text-muted);font-size:12px;">"From" date must be on or before "To" date.</div>`;
+      return;
+    }
+    reschedList.innerHTML = `<div style="text-align:center;padding:24px;color:var(--color-text-muted);font-size:12px;">Loading available sessions…</div>`;
+
+    try {
+      const now = new Date();
+      // Start of the chosen "from" day, but never earlier than now (only future sessions).
+      const startBound = from ? new Date(from + 'T00:00:00') : now;
+      const rangeStart = startBound > now ? startBound : now;
+      // End of the chosen "to" day, inclusive.
+      const rangeEnd = to ? new Date(to + 'T23:59:59.999') : new Date(now.getTime() + 30 * 86400000);
+      const res = await fetch(`${API}/api/scheduling?start=${encodeURIComponent(rangeStart.toISOString())}&end=${encodeURIComponent(rangeEnd.toISOString())}`, {
+        headers: { Authorization: 'Bearer ' + token },
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const sessions = await res.json();
+      reschedState.candidates = (sessions || []).filter(s => {
+        const start = new Date(s.startTime);
+        return s.id !== reschedState.currentSessionId &&
+          (s.status === 'SCHEDULED' || !s.status) &&
+          (!reschedState.format || s.format === reschedState.format) &&
+          start > now &&
+          start >= rangeStart && start <= rangeEnd &&
+          (Number(s.currentBookings) || 0) < (Number(s.capacity) || 0);
+      }).sort((a, b) => new Date(a.startTime) - new Date(b.startTime));
+      renderReschedList();
+    } catch (err) {
+      reschedList.innerHTML = `<div style="text-align:center;padding:24px;color:var(--color-text-muted);font-size:12px;">Failed to load sessions.</div>`;
+    }
+  }
+
+  function renderReschedList() {
+    const q = reschedState.filter.trim().toLowerCase();
+    const rows = reschedState.candidates.filter(s =>
+      !q || (s.className || '').toLowerCase().includes(q) || (s.instructorName || '').toLowerCase().includes(q)
+    );
+    if (!rows.length) {
+      reschedList.innerHTML = `<div style="text-align:center;padding:24px;color:var(--color-text-muted);font-size:12px;">No matching future sessions with open spots.</div>`;
+      return;
+    }
+    reschedList.innerHTML = rows.slice(0, 50).map(s => {
+      const when = new Date(s.startTime).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      const spots = Math.max(0, (Number(s.capacity) || 0) - (Number(s.currentBookings) || 0));
+      return `<div class="resched-item" onclick="confirmReschedule('${esc(s.id)}')">
+        <div>
+          <div class="resched-item-main">${esc(s.className || 'Class')} <span class="badge badge-default" style="font-size:9px;">${esc(s.format || '')}</span></div>
+          <div class="resched-item-sub">${esc(when)} · ${esc(s.instructorName || '—')}</div>
+        </div>
+        <div class="resched-item-sub" style="white-space:nowrap;">${spots} spot${spots === 1 ? '' : 's'} left</div>
+      </div>`;
+    }).join('');
+  }
+
+  reschedSearch.addEventListener('input', () => { reschedState.filter = reschedSearch.value; renderReschedList(); });
+  reschedFrom.addEventListener('change', () => { reschedState.from = reschedFrom.value; loadReschedCandidates(); });
+  reschedTo.addEventListener('change', () => { reschedState.to = reschedTo.value; loadReschedCandidates(); });
+
+  window.confirmReschedule = async function(newSessionId) {
+    if (!reschedState.attendanceId) return;
+    try {
+      const res = await fetch(`${API}/api/scheduling/booking/${reschedState.attendanceId}/reschedule`, {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ newSessionId }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || `HTTP ${res.status}`);
+      window.showToast?.(data.message || 'Booking rescheduled', 'success');
+      closeReschedModal();
+      closeDetail();
+      loadBookings();
+    } catch (err) {
+      window.showToast?.(err.message || 'Failed to reschedule booking', 'error');
+    }
+  };
+
+  // ── Init ────────────────────────────────────────────────────────
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('search')) { state.search = urlParams.get('search'); fSearch.value = state.search; }
+  if (urlParams.get('clientId')) { state.clientId = urlParams.get('clientId'); }
+  if (urlParams.get('status')) { state.status = urlParams.get('status'); fStatus.value = state.status; }
+
+  loadBookings();
+</script>

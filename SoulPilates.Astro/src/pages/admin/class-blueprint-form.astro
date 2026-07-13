@@ -1,0 +1,1900 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import ImageUploadField from "../../components/admin/ImageUploadField.astro";
+---
+
+<AdminLayout title="Class Blueprint" activePage="class-blueprints">
+  <div style="margin-bottom:20px;">
+    <a
+      href="/admin/class-blueprints"
+      class="btn btn-ghost btn-sm"
+      style="display:inline-flex;align-items:center;gap:6px;color:var(--color-text-muted);"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg
+      >
+      Back to blueprints
+    </a>
+  </div>
+
+  <div>
+    <div
+      style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:24px;"
+    >
+      <div>
+        <div class="page-title" id="formTitle">New class blueprint</div>
+        <div class="page-subtitle">
+          Configure the class, pricing and recurring schedule
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Tab Bar ── -->
+    <div class="bp-tab-bar">
+      <button
+        class="bp-tab active"
+        data-tab="general"
+        onclick="switchTab('general')"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          ><rect x="3" y="3" width="7" height="7"></rect><rect
+            x="14"
+            y="3"
+            width="7"
+            height="7"></rect><rect x="14" y="14" width="7" height="7"
+          ></rect><rect x="3" y="14" width="7" height="7"></rect></svg
+        >
+        General
+      </button>
+      <button class="bp-tab" data-tab="pricing" onclick="switchTab('pricing')">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          ><line x1="12" y1="1" x2="12" y2="23"></line><path
+            d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg
+        >
+        Pricing
+      </button>
+      <button
+        class="bp-tab"
+        data-tab="schedule"
+        onclick="switchTab('schedule')"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          ><rect x="3" y="4" width="18" height="18" rx="2"></rect><line
+            x1="16"
+            y1="2"
+            x2="16"
+            y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line
+            x1="3"
+            y1="10"
+            x2="21"
+            y2="10"></line></svg
+        >
+        Schedule
+      </button>
+    </div>
+
+    <!-- ══════════ TAB: GENERAL ══════════ -->
+    <div id="tab-general" class="bp-tab-panel">
+      <!-- Class basics -->
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-body">
+          <div class="bp-section-title">Class basics</div>
+
+          <div class="form-group">
+            <label class="form-label"
+              >Class name <span style="color:var(--color-danger);">*</span
+              ></label
+            >
+            <input
+              type="text"
+              class="form-control"
+              id="bName"
+              placeholder="e.g. Reformer Foundations"
+            />
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div class="form-group">
+              <label class="form-label">Format</label>
+              <select class="form-control" id="bFormat">
+                <option value="GROUP">Group</option>
+                <option value="MAT">Mat Group Classes</option>
+                <option value="PRIVATE">Private</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Difficulty</label>
+              <select class="form-control" id="bDiff">
+                <option value="ALL_LEVELS">All levels</option>
+                <option value="BEGINNER">Beginner</option>
+                <option value="INTERMEDIATE">Intermediate</option>
+                <option value="ADVANCED">Advanced</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;">
+            <div class="form-group">
+              <label class="form-label">Focus area</label>
+              <input
+                type="text"
+                class="form-control"
+                id="bFocus"
+                placeholder="FULL_BODY"
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Duration (min)</label>
+              <input
+                type="number"
+                class="form-control"
+                id="bDuration"
+                value="60"
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Default capacity</label>
+              <input
+                type="number"
+                class="form-control"
+                id="bCapacity"
+                value="10"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label"
+              >Equipment <span
+                style="font-weight:400;color:var(--color-text-muted);"
+                >(add one or more)</span
+              ></label
+            >
+            <!-- SPM-71 — multi-select-to-pills. Picking an item adds a pill; pills are removable with the × button. -->
+            <select class="form-control" id="bEquipment">
+              <option value="">— Loading equipment… —</option>
+            </select>
+            <div id="bEquipmentCustomWrap" style="margin-top:6px;display:none;">
+              <div style="display:flex;gap:6px;">
+                <input
+                  type="text"
+                  class="form-control"
+                  id="bEquipmentCustom"
+                  placeholder="Enter custom equipment name…"
+                />
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-sm"
+                  id="bEquipmentCustomAdd">Add</button
+                >
+              </div>
+              <div
+                style="font-size:11px;color:var(--color-text-muted);margin-top:4px;"
+              >
+                Used when legacy blueprints have a free-text equipment value.
+              </div>
+            </div>
+            <div
+              id="bEquipmentPills"
+              style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;"
+            >
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Marketing copy -->
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-body">
+          <div class="bp-section-title">Marketing copy</div>
+          <div class="form-group">
+            <label class="form-label">Description</label>
+            <textarea
+              class="form-control"
+              id="bDesc"
+              rows="3"
+              placeholder="One paragraph the customer reads on the booking page…"
+            ></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label"
+              >Benefits <span
+                style="font-weight:400;color:var(--color-text-muted);"
+                >(comma-separated)</span
+              ></label
+            >
+            <input
+              type="text"
+              class="form-control"
+              id="bBenefits"
+              placeholder="Posture, Mobility, Core strength"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label"
+              >Good for <span
+                style="font-weight:400;color:var(--color-text-muted);"
+                >(comma-separated)</span
+              ></label
+            >
+            <input
+              type="text"
+              class="form-control"
+              id="bGoodFor"
+              placeholder="Beginners, Lower back relief"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label"
+              >Tags <span style="font-weight:400;color:var(--color-text-muted);"
+                >(comma-separated)</span
+              ></label
+            >
+            <input
+              type="text"
+              class="form-control"
+              id="bTags"
+              placeholder="Posture, Neck Relief"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Muscle Focus -->
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-body">
+          <div class="bp-section-title">Muscle focus</div>
+          <div
+            style="font-size:12px;color:var(--color-text-muted);margin-bottom:16px;"
+          >
+            Click muscles on the body to select which areas this class targets.
+            Click again to deselect.
+          </div>
+          <div
+            id="musclePickerWrap"
+            style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;justify-content:center;"
+          >
+            <div
+              style="display:flex;flex-direction:column;align-items:center;gap:6px;"
+            >
+              <span
+                style="font-size:11px;font-weight:600;letter-spacing:.5px;color:var(--color-text-muted);text-transform:uppercase;"
+                >Front</span
+              >
+              <div id="mmPickerFront" style="width:200px;height:340px;"></div>
+            </div>
+            <div
+              style="display:flex;flex-direction:column;align-items:center;gap:6px;"
+            >
+              <span
+                style="font-size:11px;font-weight:600;letter-spacing:.5px;color:var(--color-text-muted);text-transform:uppercase;"
+                >Back</span
+              >
+              <div id="mmPickerBack" style="width:200px;height:340px;"></div>
+            </div>
+          </div>
+          <div style="margin-top:16px;">
+            <div
+              style="font-size:12px;font-weight:600;color:var(--color-text-muted);margin-bottom:8px;"
+            >
+              Selected muscles:
+            </div>
+            <div
+              id="muscleChips"
+              style="display:flex;flex-wrap:wrap;gap:6px;min-height:32px;"
+            >
+              <span
+                id="muscleChipsEmpty"
+                style="font-size:12px;color:var(--color-text-muted);font-style:italic;"
+                >None selected — click muscles on the body above</span
+              >
+            </div>
+          </div>
+          <input type="hidden" id="bMuscles" />
+        </div>
+      </div>
+
+      <!-- Imagery -->
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-body">
+          <div class="bp-section-title">Imagery</div>
+          <ImageUploadField
+            id="hero"
+            label="Hero image (booking detail)"
+            uploadEndpoint=""
+            deleteEndpoint=""
+            initialUrl=""
+            disabled={true}
+            disabledMessage="Save the blueprint first, then upload the hero image."
+            hint="Recommended 1600 x 900. JPEG / PNG / WebP up to 10 MB. Re-encoded to WebP."
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ TAB: PRICING ══════════ -->
+    <div id="tab-pricing" class="bp-tab-panel" style="display:none;">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-body">
+          <div class="bp-section-title">Drop-in pricing</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div class="form-group">
+              <label class="form-label">Drop-in price (VND)</label>
+              <input
+                type="number"
+                class="form-control"
+                id="bDropInPrice"
+                value="0"
+                min="0"
+                step="1000"
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tax rate (%)</label>
+              <input
+                type="number"
+                class="form-control"
+                id="bTaxRate"
+                value="0"
+                min="0"
+                max="100"
+                step="0.1"
+              />
+            </div>
+          </div>
+          <div
+            style="font-size:11px;color:var(--color-text-muted);margin-top:4px;"
+          >
+            The walk-in / drop-in price snapshotted onto each session when
+            materialised. POS reads from here. Set to 0 for free classes.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ TAB: SCHEDULE ══════════ -->
+    <div id="tab-schedule" class="bp-tab-panel" style="display:none;">
+      <!-- Meta -->
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-body">
+          <div class="bp-section-title">Settings</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div class="form-group">
+              <label class="form-label">Default instructor</label>
+              <select class="form-control" id="bDefaultInstructor">
+                <option value="">— None —</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Status</label>
+              <select class="form-control" id="bIsActive">
+                <option value="true">Active</option>
+                <option value="false">Inactive</option>
+              </select>
+            </div>
+          </div>
+          <div
+            style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:4px;"
+          >
+            <div class="form-group">
+              <label class="form-label">Valid from</label>
+              <input type="date" class="form-control" id="bValidFrom" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Valid to</label>
+              <input type="date" class="form-control" id="bValidTo" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">&nbsp;</label>
+              <label
+                style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;margin-top:8px;"
+              >
+                <input type="checkbox" id="bIsFreelance" />
+                Studio rental class
+              </label>
+            </div>
+          </div>
+          <div style="margin-top:4px;">
+            <label
+              style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;"
+            >
+              <input type="checkbox" id="bDefaultIsPublic" checked />
+              Public by default
+            </label>
+            <div
+              style="font-size:12px;color:var(--color-text-muted);margin-top:4px;"
+            >
+              When unchecked, new sessions from this class are hidden from the
+              public booking page by default. Individual sessions can still be
+              flipped public from the calendar.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recurring Slots -->
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-body">
+          <div
+            style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap;"
+          >
+            <div class="bp-section-title" style="margin-bottom:0;">
+              Recurring slots
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <select
+                class="form-control"
+                id="addDaySelect"
+                style="width:140px;font-size:13px;height:32px;padding:4px 8px;"
+              ></select>
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                id="addDayBtn">+ Add day</button
+              >
+            </div>
+          </div>
+          <div
+            style="font-size:12px;color:var(--color-text-muted);margin-bottom:12px;"
+          >
+            Pick a day once, then add as many times as you like under it. Each
+            time becomes a recurring session.
+          </div>
+          <div id="slotsBody"></div>
+          <div
+            id="slotsEmpty"
+            style="color:var(--color-text-muted);font-size:12px;padding:8px 0;"
+          >
+            No recurring slots. Add a day above to start materialising sessions.
+          </div>
+        </div>
+      </div>
+
+      <!-- Exception Dates -->
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-body">
+          <div class="bp-section-title">Exception dates</div>
+          <div
+            style="font-size:12px;color:var(--color-text-muted);margin-bottom:10px;"
+          >
+            Specific dates to skip during materialisation (e.g., public
+            holidays, instructor leave).
+          </div>
+          <div
+            id="exceptionChips"
+            style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;"
+          >
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input
+              type="date"
+              class="form-control"
+              id="newExceptionDate"
+              style="width:180px;"
+            />
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm"
+              id="addExceptionBtn"
+              style="height:38px;">+ Add</button
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Error + Save ── -->
+    <div
+      id="formError"
+      style="display:none;background:var(--color-danger-soft);border:1px solid var(--color-danger);border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;color:var(--color-danger);margin-bottom:16px;"
+    >
+    </div>
+
+    <div class="flex items-center gap-3" style="justify-content:flex-end;">
+      <a href="/admin/class-blueprints" class="btn btn-secondary">Cancel</a>
+      <button class="btn btn-primary" id="saveBtn" onclick="save()">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg
+        >
+        <span id="saveLabel">Save blueprint</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Save Dialog: Blueprint Sync Options ── -->
+  <div
+    id="syncModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="syncModalTitle"
+    style="display:none;position:fixed;inset:0;z-index:9000;align-items:center;justify-content:center;"
+  >
+    <div
+      id="syncModalBackdrop"
+      style="position:absolute;inset:0;background:rgba(0,0,0,0.55);backdrop-filter:blur(2px);"
+    >
+    </div>
+    <div class="sync-dialog-box">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="var(--color-primary)"
+          stroke-width="2"
+          ><circle cx="12" cy="12" r="10"></circle><line
+            x1="12"
+            y1="8"
+            x2="12"
+            y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg
+        >
+        <span
+          id="syncModalTitle"
+          style="font-size:15px;font-weight:700;color:var(--color-text);"
+          >Schedule &amp; Pricing Changed</span
+        >
+      </div>
+      <p
+        style="font-size:13px;color:var(--color-text-muted);margin-bottom:20px;line-height:1.55;"
+      >
+        You've modified the weekly schedule or pricing. Choose how existing
+        future sessions should be handled.
+      </p>
+
+      <label class="sync-option-row">
+        <input
+          type="checkbox"
+          id="syncOptUpdate"
+          checked
+          style="margin-top:2px;flex-shrink:0;"
+        />
+        <span>
+          <span
+            style="font-size:13px;font-weight:600;display:block;color:var(--color-text);"
+            >Update existing materialised schedule &amp; pricing</span
+          >
+          <span style="font-size:12px;color:var(--color-text-muted);"
+            >Existing scheduled sessions will be updated in-place with the new
+            slot times, capacity, instructor and pricing.</span
+          >
+        </span>
+      </label>
+
+      <div
+        id="syncNoUpdateWarning"
+        style="display:none;background:var(--color-warning-soft,#fff8e1);border:1px solid var(--color-warning,#e6a817);border-radius:var(--radius-sm,6px);padding:10px 12px;font-size:12px;color:var(--color-warning-dark,#7a5800);margin-bottom:14px;line-height:1.5;"
+      >
+        ⚠️ Existing sessions will <strong>not</strong> be updated. New sessions will
+        be created alongside the old ones at the new times.
+      </div>
+
+      <div
+        id="syncSuboptions"
+        style="margin-left:24px;display:flex;flex-direction:column;gap:14px;margin-top:4px;"
+      >
+        <label class="sync-option-row">
+          <input
+            type="checkbox"
+            id="syncOptOverrides"
+            style="margin-top:2px;flex-shrink:0;"
+          />
+          <span>
+            <span
+              style="font-size:13px;font-weight:600;display:block;color:var(--color-text);"
+              >Also update manually overridden sessions</span
+            >
+            <span style="font-size:12px;color:var(--color-text-muted);"
+              >Sessions that were individually edited on the calendar will also
+              be updated. Unchecked = keep them as-is.</span
+            >
+          </span>
+        </label>
+
+        <div>
+          <label
+            style="font-size:13px;font-weight:600;display:block;color:var(--color-text);margin-bottom:6px;"
+            >Apply changes from</label
+          >
+          <input
+            type="datetime-local"
+            id="syncOptFrom"
+            class="form-control"
+            style="max-width:240px;"
+          />
+          <div
+            style="font-size:11px;color:var(--color-text-muted);margin-top:4px;"
+          >
+            Sessions starting before this date &amp; time will not be changed.
+            Past sessions are always preserved.
+          </div>
+        </div>
+      </div>
+
+      <div
+        style="display:flex;justify-content:flex-end;gap:10px;margin-top:24px;"
+      >
+        <button type="button" class="btn btn-secondary" id="syncCancelBtn"
+          >Cancel</button
+        >
+        <button type="button" class="btn btn-primary" id="syncConfirmBtn">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg
+          >
+          Save blueprint
+        </button>
+      </div>
+    </div>
+  </div>
+</AdminLayout>
+
+<style is:global>
+  /* ── Muscle picker canvas container ── */
+  #musclePickerWrap canvas {
+    border-radius: 8px;
+  }
+
+  /* ── Selected muscle chips ── */
+  .muscle-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #fff;
+    cursor: pointer;
+    transition:
+      opacity 0.15s,
+      transform 0.1s;
+    user-select: none;
+  }
+  .muscle-chip:hover {
+    opacity: 0.8;
+    transform: scale(0.97);
+  }
+  .muscle-chip .chip-x {
+    font-size: 14px;
+    line-height: 1;
+    opacity: 0.7;
+  }
+
+  /* ── Tab bar ── */
+  .bp-tab-bar {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 16px;
+    border-bottom: 2px solid var(--color-border-subtle);
+    padding-bottom: 0;
+  }
+  .bp-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    border: none;
+    background: none;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    border-radius: var(--radius-sm, 6px) var(--radius-sm, 6px) 0 0;
+    transition:
+      color 0.15s,
+      border-color 0.15s,
+      background 0.15s;
+  }
+  .bp-tab:hover {
+    color: var(--color-text);
+    background: var(--color-surface-raised, rgba(255, 255, 255, 0.04));
+  }
+  .bp-tab.active {
+    color: var(--color-primary);
+    border-bottom-color: var(--color-primary);
+  }
+  .bp-tab-panel {
+    animation: tabFadeIn 0.15s ease;
+  }
+  @keyframes tabFadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* ── Section title ── */
+  .bp-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--color-text-muted);
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+
+  /* ── Recurring slots: grouped-by-day UI ── */
+  .day-group {
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-sm, 6px);
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    background: var(--color-surface-raised, rgba(255, 255, 255, 0.02));
+  }
+  .day-group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .day-group-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-text);
+  }
+  .day-time-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .day-time-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .day-time-row .form-control {
+    font-size: 13px;
+  }
+  .day-time-row .slot-cap-label {
+    font-size: 11px;
+    color: var(--color-text-muted);
+  }
+  .day-add-time-btn {
+    align-self: flex-start;
+    border: 1px dashed var(--color-border-subtle);
+    background: none;
+    color: var(--color-text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: var(--radius-sm, 6px);
+    cursor: pointer;
+    transition:
+      color 0.15s,
+      border-color 0.15s;
+  }
+  .day-add-time-btn:hover {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+  }
+  .icon-btn {
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: var(--color-text-muted);
+    padding: 4px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .icon-btn:hover {
+    color: var(--color-danger);
+  }
+  .dup-time-warn {
+    font-size: 11px;
+    color: var(--color-danger);
+    margin-top: 4px;
+  }
+
+  /* ── Sync modal ── */
+  .sync-dialog-box {
+    position: relative;
+    z-index: 1;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-lg, 12px);
+    padding: 28px;
+    max-width: 520px;
+    width: calc(100% - 40px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    animation: syncModalIn 0.15s ease;
+  }
+  @keyframes syncModalIn {
+    from {
+      opacity: 0;
+      transform: scale(0.96) translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+  .sync-option-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+    margin-bottom: 14px;
+  }
+</style>
+
+<script>
+  import {
+    MuscleMapWidget,
+    getMuscleName,
+  } from "../../lib/MuscleMapJS/src/index";
+
+  const API = import.meta.env.PUBLIC_API_URL;
+  const token = localStorage.getItem("token");
+  const params = new URLSearchParams(location.search);
+  let editId = params.get("id");
+
+  // ── Tab switching ──
+  const TAB_IDS = ["general", "pricing", "schedule"];
+  function switchTab(name: string) {
+    TAB_IDS.forEach((t) => {
+      const panel = document.getElementById(`tab-${t}`)!;
+      const btn = document.querySelector(
+        `.bp-tab[data-tab="${t}"]`,
+      ) as HTMLElement;
+      const active = t === name;
+      panel.style.display = active ? "" : "none";
+      btn.classList.toggle("active", active);
+    });
+  }
+  (window as any).switchTab = switchTab;
+
+  // ── Snapshot of original blueprint data (for change detection) ──
+  let originalSnapshot: {
+    slots: string;
+    dropInPrice: number;
+    taxRate: number;
+  } | null = null;
+
+  function snapshotOriginal() {
+    originalSnapshot = {
+      slots: JSON.stringify(weeklySlots),
+      dropInPrice:
+        parseFloat(
+          (document.getElementById("bDropInPrice") as HTMLInputElement).value,
+        ) || 0,
+      taxRate:
+        parseFloat(
+          (document.getElementById("bTaxRate") as HTMLInputElement).value,
+        ) || 0,
+    };
+  }
+
+  function hasScheduleOrPricingChanged(): boolean {
+    if (!originalSnapshot) return false; // new blueprint — no dialog needed
+    const currentSlots = JSON.stringify(weeklySlots);
+    const currentPrice =
+      parseFloat(
+        (document.getElementById("bDropInPrice") as HTMLInputElement).value,
+      ) || 0;
+    const currentTax =
+      parseFloat(
+        (document.getElementById("bTaxRate") as HTMLInputElement).value,
+      ) || 0;
+    return (
+      currentSlots !== originalSnapshot.slots ||
+      currentPrice !== originalSnapshot.dropInPrice ||
+      currentTax !== originalSnapshot.taxRate
+    );
+  }
+
+  // ── V2: Weekly slots state ──
+  const DAY_NAMES = [
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+  ];
+  let weeklySlots: Array<{
+    dayOfWeek: number;
+    timeOfDay: string;
+    capacityOverride: number | null;
+  }> = [];
+  let exceptionDates: string[] = [];
+  let instructorsList: Array<{ id: string; name: string }> = [];
+  let equipmentList: Array<{ id: string; name: string; isActive: boolean }> =
+    [];
+  // SPM-71 — multiple equipment per blueprint. Each entry carries the catalogue
+  // id (null for free-text/legacy values) plus the display name. The legacy
+  // singular equipmentId/equipmentType are derived from the FIRST entry on save.
+  let selectedEquipment: Array<{ id: string | null; name: string }> = [];
+
+  function renderEquipmentPills() {
+    const wrap = document.getElementById("bEquipmentPills");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+    selectedEquipment.forEach((eq, idx) => {
+      const pill = document.createElement("span");
+      pill.className = "chip";
+      pill.style.cssText =
+        "display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:#bd7240;border:1px solid var(--color-border,#d1d5db);border-radius:14px;font-size:13px;color:var(--color-text-primary,#1f2937);";
+      const label = document.createElement("span");
+      label.textContent = eq.name;
+      const x = document.createElement("button");
+      x.type = "button";
+      x.textContent = "×";
+      x.setAttribute("aria-label", "Remove " + eq.name);
+      x.style.cssText =
+        "border:none;background:none;cursor:pointer;font-size:16px;line-height:1;color:#8A0000;padding:0;";
+      x.addEventListener("click", () => {
+        selectedEquipment.splice(idx, 1);
+        renderEquipmentPills();
+      });
+      pill.appendChild(label);
+      pill.appendChild(x);
+      wrap.appendChild(pill);
+    });
+  }
+
+  function addEquipment(entry: { id: string | null; name: string }) {
+    const name = (entry.name || "").trim();
+    if (!name) return;
+    // De-dupe by id when present, otherwise by case-insensitive name.
+    const exists = selectedEquipment.some((e) =>
+      entry.id
+        ? e.id === entry.id
+        : e.name.toLowerCase() === name.toLowerCase(),
+    );
+    if (exists) return;
+    selectedEquipment.push({ id: entry.id, name });
+    renderEquipmentPills();
+  }
+
+  // ── Muscle color palette (orange → red spectrum, each muscle unique) ──
+  const MUSCLE_COLORS: Record<string, string> = {
+    abs: "#FF6B35",
+    "upper-abs": "#FF8C42",
+    "lower-abs": "#FF5E1A",
+    obliques: "#FF9A3C",
+    serratus: "#FFB347",
+    chest: "#E63946",
+    "upper-chest": "#D62839",
+    "lower-chest": "#EF476F",
+    deltoids: "#FF5722",
+    "front-deltoid": "#FF7043",
+    "rear-deltoid": "#E64A19",
+    biceps: "#F4511E",
+    triceps: "#FF8A65",
+    forearm: "#FFAB91",
+    trapezius: "#C0392B",
+    "upper-trapezius": "#E74C3C",
+    "lower-trapezius": "#A93226",
+    "upper-back": "#D84315",
+    "lower-back": "#BF360C",
+    rhomboids: "#C62828",
+    "rotator-cuff": "#B71C1C",
+    quadriceps: "#FF6F00",
+    "inner-quad": "#FF8F00",
+    "outer-quad": "#E65100",
+    hamstring: "#DD4000",
+    gluteal: "#DD2C00",
+    calves: "#FF9800",
+    tibialis: "#FFA726",
+    "hip-flexors": "#F57C00",
+    adductors: "#FB8C00",
+    neck: "#E65100",
+    knees: "#FF8F00",
+    feet: "#FFAB40",
+    ankles: "#FFD740",
+    hands: "#FFC107",
+    head: "#D84315",
+  };
+
+  // ── State ──
+  let selectedMuscles: Set<string> = new Set();
+  let frontMap: InstanceType<typeof MuscleMapWidget> | null = null;
+  let backMap: InstanceType<typeof MuscleMapWidget> | null = null;
+
+  // ── Init muscle maps ──
+  function initMuscleMaps() {
+    const frontEl = document.getElementById("mmPickerFront") as HTMLElement;
+    const backEl = document.getElementById("mmPickerBack") as HTMLElement;
+    if (!frontEl || !backEl) return;
+
+    const commonOpts = {
+      gender: "female" as const,
+      interactive: true,
+      multiSelect: true,
+      style: "minimal" as const,
+      showSubGroups: false,
+    };
+
+    frontMap = new MuscleMapWidget(frontEl, { ...commonOpts, side: "front" });
+    backMap = new MuscleMapWidget(backEl, { ...commonOpts, side: "back" });
+
+    frontMap.enableTooltip((m) => getMuscleName(m));
+    backMap.enableTooltip((m) => getMuscleName(m));
+
+    // Handle click on front
+    frontMap.on("muscleClick", (muscle) => {
+      toggleMuscle(muscle);
+    });
+    // Handle click on back
+    backMap.on("muscleClick", (muscle) => {
+      toggleMuscle(muscle);
+    });
+  }
+
+  // ── Toggle a muscle selection ──
+  function toggleMuscle(muscle: string) {
+    // Clear the SDK's internal selection state — the SDK's handlePointerUp
+    // adds clicked muscles to its own selectedMuscles set and paints them
+    // with selectionColor (green). We manage selection purely through
+    // highlight()/removeHighlight() with our orange/red palette instead.
+    frontMap?.clearSelection();
+    backMap?.clearSelection();
+
+    if (selectedMuscles.has(muscle)) {
+      selectedMuscles.delete(muscle);
+      frontMap?.removeHighlight(muscle as any);
+      backMap?.removeHighlight(muscle as any);
+    } else {
+      selectedMuscles.add(muscle);
+      const color = MUSCLE_COLORS[muscle] ?? "#FF6B35";
+      frontMap?.highlight(muscle as any, color, 0.85);
+      backMap?.highlight(muscle as any, color, 0.85);
+    }
+
+    // Re-apply ALL active highlights so clearSelection's draw() doesn't
+    // flash the wrong state for previously selected muscles
+    selectedMuscles.forEach((m) => {
+      const c = MUSCLE_COLORS[m] ?? "#FF6B35";
+      frontMap?.highlight(m as any, c, 0.85);
+      backMap?.highlight(m as any, c, 0.85);
+    });
+
+    syncHiddenField();
+    renderChips();
+  }
+
+  // ── Load existing muscle selections ──
+  function loadMuscles(muscles: string[]) {
+    selectedMuscles = new Set(muscles);
+    muscles.forEach((muscle) => {
+      const color = MUSCLE_COLORS[muscle] ?? "#FF6B35";
+      frontMap?.highlight(muscle as any, color, 0.85);
+      backMap?.highlight(muscle as any, color, 0.85);
+    });
+    syncHiddenField();
+    renderChips();
+  }
+
+  // ── Sync hidden input field (comma-separated IDs for form submit) ──
+  function syncHiddenField() {
+    const el = document.getElementById("bMuscles") as HTMLInputElement;
+    if (el) el.value = [...selectedMuscles].join(",");
+  }
+
+  // ── Render muscle chips row ──
+  function renderChips() {
+    const wrap = document.getElementById("muscleChips")!;
+    wrap.innerHTML = "";
+
+    if (selectedMuscles.size === 0) {
+      wrap.innerHTML =
+        '<span style="font-size:12px;color:var(--color-text-muted);font-style:italic;">None selected — click muscles on the body above</span>';
+      return;
+    }
+
+    selectedMuscles.forEach((muscle) => {
+      const color = MUSCLE_COLORS[muscle] ?? "#FF6B35";
+      const label = getMuscleName(muscle as any);
+      const chip = document.createElement("span");
+      chip.className = "muscle-chip";
+      chip.style.background = color;
+      chip.title = `Click to remove ${label}`;
+      chip.innerHTML = `${label}<span class="chip-x" aria-label="remove">×</span>`;
+      chip.addEventListener("click", () => toggleMuscle(muscle));
+      wrap.appendChild(chip);
+    });
+  }
+
+  // ── Utilities ──
+  function csv(s: string) {
+    return (s || "")
+      .split(",")
+      .map((x) => x.trim())
+      .filter(Boolean);
+  }
+  function setError(msg: string) {
+    const el = document.getElementById("formError")!;
+    el.textContent = msg || "";
+    el.style.display = msg ? "block" : "none";
+  }
+
+  // ── Sync modal controls ──
+  function openSyncModal() {
+    // Pre-populate the "from" datetime-local with current local datetime
+    const now = new Date();
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const localStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    const fromInput = document.getElementById(
+      "syncOptFrom",
+    ) as HTMLInputElement;
+    if (!fromInput.value) fromInput.value = localStr;
+
+    const modal = document.getElementById("syncModal")!;
+    modal.style.display = "flex";
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeSyncModal() {
+    document.getElementById("syncModal")!.style.display = "none";
+    document.body.style.overflow = "";
+    const btn = document.getElementById("saveBtn") as HTMLButtonElement;
+    btn.disabled = false;
+  }
+
+  async function save() {
+    const name = (
+      document.getElementById("bName") as HTMLInputElement
+    ).value.trim();
+    if (!name) {
+      setError("Class name is required.");
+      return;
+    }
+    setError("");
+
+    const btn = document.getElementById("saveBtn") as HTMLButtonElement;
+    btn.disabled = true;
+
+    // For new blueprints skip the dialog entirely
+    if (!editId) {
+      await performSave({
+        updateExisting: false,
+        includeOverrides: false,
+        fromUtc: null,
+      });
+      return;
+    }
+
+    // For existing blueprints, show dialog only when schedule/pricing changed
+    if (hasScheduleOrPricingChanged()) {
+      openSyncModal();
+      return; // dialog's confirm button will call performSave()
+    }
+
+    // No relevant changes — save quietly without dialog
+    await performSave({
+      updateExisting: false,
+      includeOverrides: false,
+      fromUtc: null,
+    });
+  }
+
+  function configureUploadFields() {
+    const hero = document.getElementById("iuf-hero");
+    if (!editId) {
+      hero?.setAttribute("data-disabled", "1");
+      return;
+    }
+    hero?.setAttribute("data-disabled", "0");
+    hero?.setAttribute("data-upload", `/api/media/class-image/${editId}`);
+    hero?.setAttribute("data-delete", `/api/media/class-image/${editId}`);
+    document.getElementById("iuf-hero-disabled")!.style.display = "none";
+  }
+
+  async function performSave(syncOpts: {
+    updateExisting: boolean;
+    includeOverrides: boolean;
+    fromUtc: string | null;
+  }) {
+    const btn = document.getElementById("saveBtn") as HTMLButtonElement;
+    btn.disabled = true;
+
+    // Resolve instructor name from dropdown
+    const instrSelect = document.getElementById(
+      "bDefaultInstructor",
+    ) as HTMLSelectElement;
+    const selectedInstr = instrSelect.value;
+    const instrName = selectedInstr
+      ? instrSelect.options[instrSelect.selectedIndex]?.text || ""
+      : null;
+
+    // SPM-71 — send the full equipment list (ids + names) plus the legacy
+    // singular derived from the FIRST selected entry for backward compat.
+    const equipmentIds: string[] = selectedEquipment.map((e) => e.id ?? "");
+    const equipmentTypes: string[] = selectedEquipment.map((e) => e.name);
+    const selectedEquipId = selectedEquipment.length
+      ? (selectedEquipment[0].id ?? null)
+      : null;
+    const selectedEquipName = selectedEquipment.length
+      ? selectedEquipment[0].name
+      : null;
+
+    const blueprint = {
+      className: (
+        document.getElementById("bName") as HTMLInputElement
+      ).value.trim(),
+      format: (document.getElementById("bFormat") as HTMLSelectElement).value,
+      difficultyLevel: (document.getElementById("bDiff") as HTMLSelectElement)
+        .value,
+      focusArea:
+        (document.getElementById("bFocus") as HTMLInputElement).value ||
+        "FULL_BODY",
+      durationMinutes:
+        parseInt(
+          (document.getElementById("bDuration") as HTMLInputElement).value,
+        ) || 60,
+      defaultCapacity:
+        parseInt(
+          (document.getElementById("bCapacity") as HTMLInputElement).value,
+        ) || 10,
+      equipmentId: selectedEquipId,
+      equipmentType: selectedEquipName,
+      equipmentIds: equipmentIds,
+      equipmentTypes: equipmentTypes,
+      description:
+        (document.getElementById("bDesc") as HTMLTextAreaElement).value || null,
+      benefits: csv(
+        (document.getElementById("bBenefits") as HTMLInputElement).value,
+      ),
+      goodFor: csv(
+        (document.getElementById("bGoodFor") as HTMLInputElement).value,
+      ),
+      muscleAreas: [...selectedMuscles],
+      tags: csv((document.getElementById("bTags") as HTMLInputElement).value),
+      dropInPrice:
+        parseFloat(
+          (document.getElementById("bDropInPrice") as HTMLInputElement).value,
+        ) || 0,
+      taxRate:
+        parseFloat(
+          (document.getElementById("bTaxRate") as HTMLInputElement).value,
+        ) || 0,
+      defaultInstructorId: selectedInstr || null,
+      defaultInstructorName: instrName,
+      isActive:
+        (document.getElementById("bIsActive") as HTMLSelectElement).value ===
+        "true",
+      isFreelance: (document.getElementById("bIsFreelance") as HTMLInputElement)
+        .checked,
+      defaultIsPublic: (
+        document.getElementById("bDefaultIsPublic") as HTMLInputElement
+      ).checked,
+      validFrom:
+        (document.getElementById("bValidFrom") as HTMLInputElement).value ||
+        null,
+      validTo:
+        (document.getElementById("bValidTo") as HTMLInputElement).value || null,
+      weeklySlots: weeklySlots,
+      exceptionDates: exceptionDates,
+    };
+
+    try {
+      const url = editId
+        ? `${API}/api/classblueprint/${editId}`
+        : `${API}/api/classblueprint`;
+      const method = editId ? "PUT" : "POST";
+
+      // PUT uses the wrapper DTO (blueprint + sync options); POST sends blueprint directly
+      const requestBody = editId
+        ? JSON.stringify({
+            blueprint,
+            sync: {
+              updateExisting: syncOpts.updateExisting,
+              includeOverrides: syncOpts.includeOverrides,
+              fromUtc: syncOpts.fromUtc
+                ? new Date(syncOpts.fromUtc).toISOString()
+                : null,
+            },
+          })
+        : JSON.stringify(blueprint);
+
+      const res = await fetch(url, {
+        method,
+        headers: {
+          Authorization: "Bearer " + token,
+          "Content-Type": "application/json",
+        },
+        body: requestBody,
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+
+      if (!editId) {
+        const created = await res.json().catch(() => ({}));
+        editId = created.id;
+        if (editId) {
+          history.replaceState(
+            null,
+            "",
+            `/admin/class-blueprint-form?id=${encodeURIComponent(editId)}`,
+          );
+          document.getElementById("formTitle")!.textContent =
+            "Edit class blueprint";
+          document.getElementById("saveLabel")!.textContent = "Save changes";
+          configureUploadFields();
+          snapshotOriginal(); // update snapshot after successful save
+        } else {
+          window.location.href = "/admin/class-blueprints";
+          return;
+        }
+      } else {
+        window.location.href = "/admin/class-blueprints";
+        return;
+      }
+    } catch (e: any) {
+      setError("Save failed: " + e.message);
+    } finally {
+      closeSyncModal();
+      btn.disabled = false;
+    }
+  }
+
+  function applyImagePreview(fieldId: string, url: string | null) {
+    if (!url) return;
+    const preview = document.getElementById(`iuf-${fieldId}-preview`)!;
+    const zone = document.getElementById(`iuf-${fieldId}-zone`)!;
+    const img = document.getElementById(
+      `iuf-${fieldId}-img`,
+    ) as HTMLImageElement;
+    img.src = url;
+    preview.style.display = "flex";
+    zone.style.display = "none";
+  }
+
+  async function loadIfEditing() {
+    if (!editId) return;
+    document.getElementById("formTitle")!.textContent = "Edit class blueprint";
+    document.getElementById("saveLabel")!.textContent = "Save changes";
+    try {
+      const res = await fetch(`${API}/api/classblueprint/${editId}`, {
+        headers: { Authorization: "Bearer " + token },
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const b = await res.json();
+      (document.getElementById("bName") as HTMLInputElement).value =
+        b.className ?? "";
+      (document.getElementById("bFormat") as HTMLSelectElement).value =
+        b.format ?? "GROUP";
+      (document.getElementById("bDiff") as HTMLSelectElement).value =
+        b.difficultyLevel ?? "ALL_LEVELS";
+      (document.getElementById("bFocus") as HTMLInputElement).value =
+        b.focusArea ?? "FULL_BODY";
+      (document.getElementById("bDuration") as HTMLInputElement).value =
+        b.durationMinutes ?? 60;
+      (document.getElementById("bCapacity") as HTMLInputElement).value =
+        b.defaultCapacity ?? 10;
+      // SPM-71 — rebuild the multi-equipment pills. New blueprints carry the
+      // equipmentIds / equipmentTypes lists; old documents only have the singular
+      // equipmentId / equipmentType — treat that as a single-element list.
+      selectedEquipment = [];
+      const eqIds: string[] = Array.isArray(b.equipmentIds)
+        ? b.equipmentIds
+        : [];
+      const eqTypes: string[] = Array.isArray(b.equipmentTypes)
+        ? b.equipmentTypes
+        : [];
+      if (eqIds.length || eqTypes.length) {
+        const count = Math.max(eqIds.length, eqTypes.length);
+        for (let i = 0; i < count; i++) {
+          const id = eqIds[i] ?? null;
+          // Prefer the stored name; else resolve from the catalogue by id.
+          const name =
+            eqTypes[i] ??
+            (id ? equipmentList.find((e) => e.id === id)?.name : undefined);
+          if (name) addEquipment({ id, name });
+        }
+      } else if (b.equipmentId || b.equipmentType) {
+        // Legacy singular fallback
+        if (b.equipmentId) {
+          const match = equipmentList.find((e) => e.id === b.equipmentId);
+          addEquipment({
+            id: b.equipmentId,
+            name: match?.name ?? b.equipmentType ?? "",
+          });
+        } else if (b.equipmentType) {
+          const match = equipmentList.find(
+            (e) =>
+              e.name.toLowerCase() === (b.equipmentType ?? "").toLowerCase(),
+          );
+          addEquipment({
+            id: match?.id ?? null,
+            name: match?.name ?? b.equipmentType,
+          });
+        }
+      }
+      renderEquipmentPills();
+      (document.getElementById("bDesc") as HTMLTextAreaElement).value =
+        b.description ?? "";
+      (document.getElementById("bBenefits") as HTMLInputElement).value = (
+        b.benefits ?? []
+      ).join(", ");
+      (document.getElementById("bGoodFor") as HTMLInputElement).value = (
+        b.goodFor ?? []
+      ).join(", ");
+      (document.getElementById("bTags") as HTMLInputElement).value = (
+        b.tags ?? []
+      ).join(", ");
+
+      // V2 fields
+      (document.getElementById("bDropInPrice") as HTMLInputElement).value =
+        b.dropInPrice ?? 0;
+      (document.getElementById("bTaxRate") as HTMLInputElement).value =
+        b.taxRate ?? 0;
+      (document.getElementById("bIsActive") as HTMLSelectElement).value =
+        String(b.isActive ?? true);
+      (document.getElementById("bIsFreelance") as HTMLInputElement).checked =
+        b.isFreelance ?? false;
+      // SPM-91 — default to public (checked) when the field is missing on legacy blueprints.
+      (
+        document.getElementById("bDefaultIsPublic") as HTMLInputElement
+      ).checked = b.defaultIsPublic !== false;
+      (document.getElementById("bValidFrom") as HTMLInputElement).value =
+        b.validFrom ?? "";
+      (document.getElementById("bValidTo") as HTMLInputElement).value =
+        b.validTo ?? "";
+
+      // Default instructor
+      if (b.defaultInstructorId) {
+        (
+          document.getElementById("bDefaultInstructor") as HTMLSelectElement
+        ).value = b.defaultInstructorId;
+      }
+
+      // Weekly slots
+      weeklySlots = (b.weeklySlots ?? []).map((s: any) => ({
+        dayOfWeek: s.dayOfWeek,
+        timeOfDay: s.timeOfDay ?? "09:00",
+        capacityOverride: s.capacityOverride ?? null,
+      }));
+      renderSlots();
+
+      // Exception dates
+      exceptionDates = b.exceptionDates ?? [];
+      renderExceptionChips();
+
+      // Load muscle selections into the interactive picker
+      if (b.muscleAreas?.length) {
+        loadMuscles(b.muscleAreas);
+      }
+
+      configureUploadFields();
+      applyImagePreview("hero", b.imageUrl);
+
+      // Snapshot the original state so we can detect changes when saving
+      snapshotOriginal();
+    } catch (e: any) {
+      setError("Failed to load blueprint: " + e.message);
+    }
+  }
+
+  // ── V2: Slots UI (grouped by day) ──
+  //
+  // weeklySlots stays the single canonical FLAT array — shape & field order
+  // ({dayOfWeek, timeOfDay, capacityOverride}) are unchanged so the save()
+  // payload / PUT-POST contract and the JSON-based change detection in
+  // snapshotOriginal()/hasScheduleOrPricingChanged() keep working.
+  //
+  // The UI renders a group per day (in the array's first-seen day order) with
+  // one row per time under it. All edits mutate weeklySlots in place; we never
+  // re-sort, so a load → render → no-edit round trip is the identity and never
+  // produces a false "changed" flag.
+
+  // Build an ordered view: [{ dayOfWeek, idxs:[indices into weeklySlots] }]
+  // preserving the first-seen order of days and the existing order of slots.
+  function groupSlotsByDay(): Array<{ dayOfWeek: number; idxs: number[] }> {
+    const groups: Array<{ dayOfWeek: number; idxs: number[] }> = [];
+    const byDay = new Map<number, { dayOfWeek: number; idxs: number[] }>();
+    weeklySlots.forEach((s, i) => {
+      let g = byDay.get(s.dayOfWeek);
+      if (!g) {
+        g = { dayOfWeek: s.dayOfWeek, idxs: [] };
+        byDay.set(s.dayOfWeek, g);
+        groups.push(g);
+      }
+      g.idxs.push(i);
+    });
+    return groups;
+  }
+
+  function dayHasTime(
+    dayOfWeek: number,
+    timeOfDay: string,
+    ignoreIdx: number,
+  ): boolean {
+    return weeklySlots.some(
+      (s, i) =>
+        i !== ignoreIdx &&
+        s.dayOfWeek === dayOfWeek &&
+        s.timeOfDay === timeOfDay,
+    );
+  }
+
+  function renderSlots() {
+    const body = document.getElementById("slotsBody")!;
+    const emptyMsg = document.getElementById("slotsEmpty")!;
+
+    // Keep the "Add day" dropdown showing only days not yet used.
+    renderAddDayOptions();
+
+    if (!weeklySlots.length) {
+      body.innerHTML = "";
+      emptyMsg.style.display = "";
+      return;
+    }
+    emptyMsg.style.display = "none";
+
+    const groups = groupSlotsByDay();
+    body.innerHTML = groups
+      .map(
+        (g) => `
+      <div class="day-group" data-day="${g.dayOfWeek}">
+        <div class="day-group-head">
+          <span class="day-group-title">${DAY_NAMES[g.dayOfWeek]}</span>
+          <button type="button" class="icon-btn remove-day-btn" data-day="${g.dayOfWeek}" title="Remove ${DAY_NAMES[g.dayOfWeek]} and all its times">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          </button>
+        </div>
+        <div class="day-time-rows">
+          ${g.idxs
+            .map((i) => {
+              const s = weeklySlots[i];
+              return `
+            <div class="day-time-row">
+              <input type="time" class="form-control" data-slot-time="${i}" value="${s.timeOfDay}" style="width:110px;" />
+              <span class="slot-cap-label">cap</span>
+              <input type="number" class="form-control" data-slot-cap="${i}" value="${s.capacityOverride ?? ""}" placeholder="Default" min="1" style="width:90px;" />
+              <button type="button" class="icon-btn remove-slot-btn" data-idx="${i}" title="Remove this time">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>`;
+            })
+            .join("")}
+        </div>
+        <button type="button" class="day-add-time-btn" data-day="${g.dayOfWeek}" style="margin-top:8px;">+ Add time</button>
+      </div>
+    `,
+      )
+      .join("");
+
+    // Wire time inputs (with duplicate-time guard within the same day).
+    body.querySelectorAll("[data-slot-time]").forEach((el: any) => {
+      el.addEventListener("change", () => {
+        const idx = parseInt(el.dataset.slotTime);
+        const slot = weeklySlots[idx];
+        const newTime = el.value;
+        if (newTime && dayHasTime(slot.dayOfWeek, newTime, idx)) {
+          // Revert: that time already exists on this day.
+          el.value = slot.timeOfDay;
+          flashDuplicateWarning(el);
+          return;
+        }
+        slot.timeOfDay = newTime;
+      });
+    });
+
+    // Wire capacity-override inputs.
+    body.querySelectorAll("[data-slot-cap]").forEach((el: any) => {
+      el.addEventListener("change", () => {
+        const v = parseInt(el.value);
+        weeklySlots[parseInt(el.dataset.slotCap)].capacityOverride = isNaN(v)
+          ? null
+          : v;
+      });
+    });
+
+    // Remove a single time.
+    body.querySelectorAll(".remove-slot-btn").forEach((el: any) => {
+      el.addEventListener("click", () => {
+        weeklySlots.splice(parseInt(el.dataset.idx), 1);
+        renderSlots();
+      });
+    });
+
+    // Remove an entire day (all its times).
+    body.querySelectorAll(".remove-day-btn").forEach((el: any) => {
+      el.addEventListener("click", () => {
+        const day = parseInt(el.dataset.day);
+        weeklySlots = weeklySlots.filter((s) => s.dayOfWeek !== day);
+        renderSlots();
+      });
+    });
+
+    // Add another time under an existing day.
+    body.querySelectorAll(".day-add-time-btn").forEach((el: any) => {
+      el.addEventListener("click", () => {
+        addTimeToDay(parseInt(el.dataset.day));
+      });
+    });
+  }
+
+  // Add a slot for a given day, picking a default time that isn't already used.
+  function addTimeToDay(dayOfWeek: number) {
+    const candidates = [
+      "09:00",
+      "10:00",
+      "11:00",
+      "12:00",
+      "17:00",
+      "17:30",
+      "18:00",
+      "19:00",
+    ];
+    let time = candidates.find((t) => !dayHasTime(dayOfWeek, t, -1));
+    if (!time) {
+      // Fall back to the next free minute after the latest existing time.
+      const used = new Set(
+        weeklySlots
+          .filter((s) => s.dayOfWeek === dayOfWeek)
+          .map((s) => s.timeOfDay),
+      );
+      let h = 6,
+        m = 0;
+      while (
+        used.has(`${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`)
+      ) {
+        m += 15;
+        if (m >= 60) {
+          m = 0;
+          h++;
+        }
+        if (h >= 24) break;
+      }
+      time = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+    }
+    weeklySlots.push({ dayOfWeek, timeOfDay: time, capacityOverride: null });
+    renderSlots();
+  }
+
+  // Briefly highlight an input to signal a rejected duplicate time.
+  function flashDuplicateWarning(el: HTMLElement) {
+    const prev = el.style.borderColor;
+    el.style.borderColor = "var(--color-danger)";
+    setTimeout(() => {
+      el.style.borderColor = prev;
+    }, 1200);
+  }
+
+  // Populate the "Add day" dropdown with days that aren't grouped yet.
+  function renderAddDayOptions() {
+    const select = document.getElementById(
+      "addDaySelect",
+    ) as HTMLSelectElement | null;
+    if (!select) return;
+    const used = new Set(weeklySlots.map((s) => s.dayOfWeek));
+    const available = DAY_NAMES.map((name, d) => ({ name, d })).filter(
+      (o) => !used.has(o.d),
+    );
+    const btn = document.getElementById(
+      "addDayBtn",
+    ) as HTMLButtonElement | null;
+    if (!available.length) {
+      select.innerHTML = '<option value="">All days added</option>';
+      select.disabled = true;
+      if (btn) btn.disabled = true;
+      return;
+    }
+    select.disabled = false;
+    if (btn) btn.disabled = false;
+    select.innerHTML = available
+      .map((o) => `<option value="${o.d}">${o.name}</option>`)
+      .join("");
+  }
+
+  document.getElementById("addDayBtn")!.addEventListener("click", () => {
+    const select = document.getElementById("addDaySelect") as HTMLSelectElement;
+    const day = parseInt(select.value);
+    if (isNaN(day)) return;
+    addTimeToDay(day);
+  });
+
+  // ── V2: Exception Dates UI ──
+  function renderExceptionChips() {
+    const wrap = document.getElementById("exceptionChips")!;
+    if (!exceptionDates.length) {
+      wrap.innerHTML =
+        '<span style="font-size:12px;color:var(--color-text-muted);font-style:italic;">No exception dates</span>';
+      return;
+    }
+    wrap.innerHTML = exceptionDates
+      .map(
+        (d, i) => `
+      <span class="exception-chip" data-idx="${i}" style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:500;background:var(--color-surface-raised);border:1px solid var(--color-border-subtle);cursor:pointer;" title="Click to remove">
+        ${d}
+        <span style="font-size:14px;opacity:0.6;">×</span>
+      </span>
+    `,
+      )
+      .join("");
+    wrap.querySelectorAll(".exception-chip").forEach((el: any) => {
+      el.addEventListener("click", () => {
+        exceptionDates.splice(parseInt(el.dataset.idx), 1);
+        renderExceptionChips();
+      });
+    });
+  }
+
+  document.getElementById("addExceptionBtn")!.addEventListener("click", () => {
+    const inp = document.getElementById("newExceptionDate") as HTMLInputElement;
+    const v = inp.value;
+    if (!v || exceptionDates.includes(v)) return;
+    exceptionDates.push(v);
+    inp.value = "";
+    renderExceptionChips();
+  });
+
+  // ── Equipment Dropdown ──
+  async function loadEquipmentDropdown() {
+    try {
+      const res = await fetch(`${API}/api/equipment`, {
+        headers: { Authorization: "Bearer " + token },
+      });
+      if (!res.ok) return;
+      equipmentList = await res.json();
+      const select = document.getElementById("bEquipment") as HTMLSelectElement;
+      select.innerHTML = '<option value="">— Add equipment… —</option>';
+      equipmentList.forEach((e) => {
+        const opt = document.createElement("option");
+        opt.value = e.id;
+        opt.textContent = e.name + (!e.isActive ? " (inactive)" : "");
+        select.appendChild(opt);
+      });
+      // Add a custom / legacy entry at the bottom
+      const customOpt = document.createElement("option");
+      customOpt.value = "__custom__";
+      customOpt.textContent = "— Custom / legacy value —";
+      select.appendChild(customOpt);
+      // SPM-71 — picking an item adds a pill; show the custom text field for "__custom__".
+      const customWrap = document.getElementById("bEquipmentCustomWrap")!;
+      select.addEventListener("change", () => {
+        if (select.value === "__custom__") {
+          customWrap.style.display = "";
+          return;
+        }
+        customWrap.style.display = "none";
+        if (select.value) {
+          const eq = equipmentList.find((e) => e.id === select.value);
+          if (eq) addEquipment({ id: eq.id, name: eq.name });
+        }
+        select.value = ""; // reset so the same item can be re-picked after removal
+      });
+      // Free-text / legacy add button
+      const customInput = document.getElementById(
+        "bEquipmentCustom",
+      ) as HTMLInputElement;
+      const customAdd = document.getElementById("bEquipmentCustomAdd");
+      customAdd?.addEventListener("click", () => {
+        const val = customInput.value.trim();
+        if (!val) return;
+        // If the typed value matches a catalogue item by name, attach its id.
+        const match = equipmentList.find(
+          (e) => e.name.toLowerCase() === val.toLowerCase(),
+        );
+        addEquipment({ id: match?.id ?? null, name: match?.name ?? val });
+        customInput.value = "";
+      });
+    } catch {
+      /* non-blocking */
+    }
+  }
+
+  // ── V2: Load Instructors Dropdown ──
+  async function loadInstructors() {
+    try {
+      const res = await fetch(`${API}/api/staff`, {
+        headers: { Authorization: "Bearer " + token },
+      });
+      if (!res.ok) return;
+      const staff = await res.json();
+      const select = document.getElementById(
+        "bDefaultInstructor",
+      ) as HTMLSelectElement;
+      instructorsList = staff
+        .filter((s: any) => s.isActive && s.role === "INSTRUCTOR")
+        .map((s: any) => ({ id: s.id, name: s.name }));
+      instructorsList.forEach((s) => {
+        const opt = document.createElement("option");
+        opt.value = s.id;
+        opt.textContent = s.name;
+        select.appendChild(opt);
+      });
+    } catch {
+      /* non-blocking */
+    }
+  }
+
+  // ── Boot ──
+  initMuscleMaps();
+  renderSlots();
+  renderExceptionChips();
+  loadEquipmentDropdown()
+    .then(() => loadInstructors())
+    .then(() => loadIfEditing());
+  configureUploadFields();
+  (window as any).save = save;
+
+  // ── Modal button wiring ──
+  document
+    .getElementById("syncCancelBtn")!
+    .addEventListener("click", closeSyncModal);
+  document
+    .getElementById("syncModalBackdrop")!
+    .addEventListener("click", closeSyncModal);
+
+  // Toggle suboptions visibility + warning banner when "Update existing" is unchecked
+  document.getElementById("syncOptUpdate")!.addEventListener("change", (e) => {
+    const checked = (e.target as HTMLInputElement).checked;
+    const subopts = document.getElementById("syncSuboptions")!;
+    const warning = document.getElementById("syncNoUpdateWarning")!;
+    subopts.style.opacity = checked ? "1" : "0.4";
+    subopts.style.pointerEvents = checked ? "" : "none";
+    warning.style.display = checked ? "none" : "block";
+  });
+
+  document
+    .getElementById("syncConfirmBtn")!
+    .addEventListener("click", async () => {
+      const updateExisting = (
+        document.getElementById("syncOptUpdate") as HTMLInputElement
+      ).checked;
+      const includeOverrides = (
+        document.getElementById("syncOptOverrides") as HTMLInputElement
+      ).checked;
+      const fromValue = (
+        document.getElementById("syncOptFrom") as HTMLInputElement
+      ).value;
+      await performSave({
+        updateExisting,
+        includeOverrides,
+        fromUtc: fromValue || null,
+      });
+    });
+</script>

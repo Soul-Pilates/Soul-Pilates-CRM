@@ -1,0 +1,3094 @@
+---
+import CustomerLayout from "../layouts/CustomerLayout.astro";
+---
+
+<CustomerLayout
+  title="Book a Class"
+  activePage="booking"
+  description="Browse and book Pilates classes at Soul Pilates Da Nang. Reformer, Wunda Chair, and Ladder Barrel sessions for all levels."
+>
+  <div class="sp-content">
+    <!-- ── Page Header ── -->
+    <div class="sp-booking-header">
+      <h1 class="sp-heading-page" data-i18n="booking.pageTitle">
+        Book a Class
+      </h1>
+    </div>
+
+    <!-- ── Format Toggle + Credits ── -->
+    <div class="sp-format-row">
+      <div class="sp-format-toggle" id="formatToggle">
+        <button class="sp-format-btn active" data-format="GROUP" id="formatBtnGroup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M2 21a7 7 0 0 1 14 0"></path>
+            <circle cx="19" cy="7" r="3"></circle>
+            <path d="M22 21a5 5 0 0 0-5-5"></path>
+          </svg>
+          <span data-i18n="booking.groupClasses">Group Classes</span>
+        </button>
+        <button class="sp-format-btn" data-format="PRIVATE" id="formatBtnPrivate">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="7" r="4"></circle>
+            <path d="M5.5 21a6.5 6.5 0 0 1 13 0"></path>
+          </svg>
+          <span data-i18n="booking.privateClasses">Private Sessions</span>
+        </button>
+      </div>
+
+      <!-- Credits card -->
+      <div class="sp-credits-card" id="creditsBadge" style="display:none;">
+        <div class="sp-credits-card-header">
+          <!-- ticket icon -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 9a1 1 0 0 1 1-1h18a1 1 0 0 1 1 1v2a2 2 0 0 0 0 4v2a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-2a2 2 0 0 0 0-4V9z"/>
+            <line x1="9" y1="8" x2="9" y2="16" stroke-dasharray="2 2"/>
+          </svg>
+          <span>YOUR CREDITS</span>
+        </div>
+        <div class="sp-credits-items">
+          <div id="creditsGroupBlock" class="sp-credits-item" style="display:none;">
+            <div class="sp-credits-item-icon">
+              <img src="/icons/groupsmall.png" alt="Group" style="width:22px;height:22px;object-fit:contain;" />
+            </div>
+            <div class="sp-credits-item-body">
+              <span class="sp-credits-item-count" id="creditsGroupCount">0</span>
+              <span class="sp-credits-item-label" id="creditsGroupLabel">Group Classes</span>
+            </div>
+          </div>
+          <div id="creditsMatBlock" class="sp-credits-item" style="display:none;">
+            <div class="sp-credits-item-icon">
+              <img src="/icons/matsmall.png" alt="Mat" style="width:22px;height:22px;object-fit:contain;" />
+            </div>
+            <div class="sp-credits-item-body">
+              <span class="sp-credits-item-count" id="creditsMatCount">0</span>
+              <span class="sp-credits-item-label" id="creditsMatLabel">Mat Class</span>
+            </div>
+          </div>
+          <div id="creditsPrivateBlock" class="sp-credits-item" style="display:none;">
+            <div class="sp-credits-item-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="7" r="4"/>
+                <path d="M5.5 21a6.5 6.5 0 0 1 13 0"/>
+              </svg>
+            </div>
+            <div class="sp-credits-item-body">
+              <span class="sp-credits-item-count" id="creditsPrivateCount">0</span>
+              <span class="sp-credits-item-label" id="creditsPrivateLabel">Private</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Date Scroller ── -->
+    <div class="sp-date-scroller-section">
+      <div class="sp-date-scroller-wrap">
+        <div class="sp-date-scroller" id="dateScroller">
+          <div class="sp-date-scroller-track" id="dateScrollerTrack">
+            <!-- Date chips rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Filter Bar ── -->
+    <div class="sp-filter-bar" id="filterBar">
+      <!-- Difficulty group -->
+      <div class="sp-filter-group" id="levelGroup">
+        <button
+          class="sp-filter-pill active"
+          data-filter="all"
+          data-i18n="booking.allClasses">All Levels</button
+        >
+        <button
+          class="sp-filter-pill"
+          data-filter="BEGINNER"
+          data-i18n="booking.beginner">Beginner</button
+        >
+        <button
+          class="sp-filter-pill"
+          data-filter="INTERMEDIATE"
+          data-i18n="booking.intermediate">Intermediate</button
+        >
+        <button
+          class="sp-filter-pill"
+          data-filter="ADVANCED"
+          data-i18n="booking.advanced">Advanced</button
+        >
+      </div>
+
+      <!-- Separator -->
+      <div class="sp-filter-group-sep"></div>
+
+      <!-- Equipment group — pills injected dynamically from /api/equipment/public -->
+      <div class="sp-filter-group" id="equipmentGroup">
+        <!-- Skeleton placeholders while loading -->
+        <span class="sp-filter-pill-skeleton"></span>
+        <span class="sp-filter-pill-skeleton"></span>
+        <span class="sp-filter-pill-skeleton"></span>
+      </div>
+
+      <!-- Dynamic instructor group (built after sessions load) -->
+      <div
+        class="sp-filter-group sp-instructor-group"
+        id="instructorGroup"
+        style="display:none;"
+      >
+        <div class="sp-filter-group-sep"></div>
+        <button class="sp-filter-pill active" data-instructor="all"
+          >All Instructors</button
+        >
+      </div>
+    </div>
+
+    <div id="scheduleView" class="sp-schedule-view">
+
+    <!-- ── Skeleton (outside classList so innerHTML won't destroy it) ── -->
+    <div id="classSkeleton">
+      <div class="sp-skeleton sp-skeleton-row" style="margin-bottom:8px;"></div>
+      <div class="sp-skeleton sp-skeleton-row" style="margin-bottom:8px;"></div>
+      <div class="sp-skeleton sp-skeleton-row"></div>
+    </div>
+
+    <!-- ── Class List ── -->
+    <div id="classList"></div>
+
+    <!-- ── Empty State ── -->
+    <div
+      id="emptyState"
+      class="sp-empty-state"
+      style="display:none;"
+      role="status"
+    >
+      <div class="sp-empty-state-icon">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+        >
+          <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+      </div>
+      <h3 class="sp-empty-state-title" data-i18n="booking.noClasses">
+        No classes scheduled
+      </h3>
+      <p class="sp-empty-state-text" data-i18n="booking.noClassesDescription">
+        Try selecting a different date or adjusting your filters.
+      </p>
+    </div>
+
+    <!-- ── Error State ── -->
+    <div
+      id="errorState"
+      class="sp-empty-state"
+      style="display:none;"
+      role="alert"
+    >
+      <div
+        class="sp-empty-state-icon"
+        style="background:var(--sp-danger-soft);color:var(--sp-danger);"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+        >
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+      </div>
+      <h3 class="sp-empty-state-title" data-i18n="common.somethingWentWrong">
+        Something went wrong
+      </h3>
+      <p class="sp-empty-state-text" data-i18n="common.couldNotLoadSchedule">
+        We couldn't load the schedule. Please check your connection and try
+        again.
+      </p>
+      <button
+        class="sp-btn sp-btn-primary"
+        id="retryScheduleBtn"
+        data-i18n="common.tryAgain">Try Again</button
+      >
+    </div><!-- /#errorState -->
+    </div><!-- /#scheduleView -->
+  </div><!-- /.sp-booking-container -->
+
+  <!-- ══════════════════════════════════════════════════════════════
+       CLASS DETAILS OFFCANVAS / FULL-SCREEN
+       ══════════════════════════════════════════════════════════════ -->
+  <div
+    class="sp-offcanvas-overlay"
+    id="detailsOverlay"
+    onclick="if(event.target===this)closeDetails()"
+  >
+    <aside class="sp-offcanvas" role="dialog" aria-labelledby="detailsTitle">
+      <!-- Hero -->
+      <div class="sp-offcanvas-hero" id="detailsHero">
+        <button
+          class="sp-offcanvas-hero-btn back sp-hidden-desktop"
+          onclick="closeDetails()"
+          aria-label="Back"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg
+          >
+        </button>
+        <button
+          class="sp-offcanvas-hero-btn close sp-hidden-mobile"
+          onclick="closeDetails()"
+          aria-label="Close"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            ><line x1="18" y1="6" x2="6" y2="18"></line><line
+              x1="6"
+              y1="6"
+              x2="18"
+              y2="18"></line></svg
+          >
+        </button>
+        <img id="detailsImage" alt="" style="display:none;" />
+        <div
+          id="detailsImagePlaceholder"
+          style="width:100%;height:100%;background:linear-gradient(135deg, #C97B4B, #B06835);display:flex;align-items:center;justify-content:center;"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="white"
+            stroke-width="1"
+            style="width:64px;height:64px;opacity:0.4;"
+            ><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"
+            ></path></svg
+          >
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="sp-offcanvas-body" id="detailsBody">
+        <div
+          class="sp-skeleton"
+          style="height:24px;width:60%;margin-bottom:12px;"
+        >
+        </div>
+        <div
+          class="sp-skeleton"
+          style="height:18px;width:40%;margin-bottom:24px;"
+        >
+        </div>
+        <div
+          class="sp-skeleton"
+          style="height:14px;width:100%;margin-bottom:8px;"
+        >
+        </div>
+        <div
+          class="sp-skeleton"
+          style="height:14px;width:90%;margin-bottom:8px;"
+        >
+        </div>
+        <div class="sp-skeleton" style="height:14px;width:80%;"></div>
+      </div>
+
+      <!-- Footer -->
+      <div class="sp-offcanvas-footer oc-footer">
+        <!-- Date / time meta row (populated by renderDetails) -->
+        <div class="oc-footer-meta" id="oc-footer-meta"></div>
+        <!-- SPM-98 — "Make it a Duo Class" opt-in. Only shown for PRIVATE
+             sessions by renderDetails(); books the SAME session for 2 seats. -->
+        <label class="oc-duo-toggle" id="duoToggle" style="display:none;">
+          <input type="checkbox" id="duoCheckbox" />
+          <span class="oc-duo-text">
+            <span class="oc-duo-title" data-i18n="booking.duoToggleLabel">Make it a Duo Class</span>
+            <span class="oc-duo-help" data-i18n="booking.duoToggleHelp">Bring a partner — book the same session for two. You cover both spots.</span>
+          </span>
+        </label>
+        <!-- CTA buttons -->
+        <button
+          class="sp-btn sp-btn-primary sp-btn-full sp-btn-lg"
+          id="bookBtn"
+          onclick="bookClass()"
+        >
+          <span data-i18n="booking.bookThisClass">Book This Class</span>
+        </button>
+        <button
+          class="sp-btn sp-btn-secondary sp-btn-full sp-btn-lg"
+          id="waitlistBtn"
+          onclick="joinWaitlist()"
+          style="display:none;"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            style="width:18px;height:18px;"
+            ><circle cx="12" cy="12" r="10"></circle><polyline
+              points="12 6 12 12 16 14"></polyline></svg
+          >
+          <span data-i18n="booking.joinWaitlist">Join Waitlist</span>
+        </button>
+        <!-- Cancel policy — populated & shown by renderDetails() -->
+        <div class="oc-cancel-note" id="oc-cancel-note" style="display:none;">
+          <span class="oc-cancel-label">Cancel policy:</span>
+          <div class="oc-cancel-rows" id="oc-cancel-rows"></div>
+          <span class="oc-cancel-sep">·</span>
+          <a href="/booking-policy" class="oc-cancel-readmore">Read policy →</a>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    import { t, getLocale, translatePage } from "../i18n/index.js";
+    import {
+      MuscleMapWidget,
+      getMuscleName,
+    } from "../lib/MuscleMapJS/src/index";
+
+    const API = import.meta.env.PUBLIC_API_URL;
+
+    // ── State ──
+    let selectedDate = startOfDay(new Date()); // currently selected date chip
+    let rangeStart = selectedDate;             // derived — for loadSchedule compat
+    let rangeEnd   = selectedDate;             // derived — single-day selection
+    let dateChipCount = 90;                    // 3 months of chips by default
+    const DATE_CHIP_MAX = 365;                 // max ~12 months
+    let activeLevel = "all"; // 'all' | 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED'
+    let activeEquipment = null; // null | 'REFORMER' | 'WUNDA_CHAIR' | 'LADDER_BARREL'
+    let activeInstructor = "all"; // 'all' | instructor name
+    let allSessions = [];
+    let currentSessionId = null;
+    // True when we auto-skipped past today (no more classes today) so renderClasses
+    // shows a short note. Cleared as soon as the user picks a day or switches format.
+    let _autoSkipNote = false;
+    // Lookup: normalized equipment NAME -> equipment ImageUrl.
+    // Built from the already-loaded /api/equipment/public data so class cards
+    // can show the matching equipment image instead of the blueprint hero image.
+    let equipmentImageByName = {};
+    // SPM-77: setInterval handles for the auto-playing equipment galleries on
+    // class cards. Cleared on every renderClasses() so re-rendering the schedule
+    // never leaks timers.
+    let _cardGalleryTimers = [];
+    // ── Schedule transition state ──
+    let _scheduleAbortCtrl = null;   // AbortController for in-flight fetch
+    let _scheduleTransTimer = null;  // pending fade-in timer handle
+
+    // ── Format state (GROUP / PRIVATE) ──
+    // Read initial format from URL ?format=PRIVATE (used by instructor profile links)
+    let activeFormat = (() => {
+      const params = new URLSearchParams(window.location.search);
+      const fmt = (params.get('format') || '').toUpperCase();
+      return fmt === 'PRIVATE' ? 'PRIVATE' : 'GROUP';
+    })();
+
+    // ── Init ──
+    translatePage();
+    initFormatToggle();
+    loadCredits();
+    initDateScroller();
+    setupFilters();
+    loadEquipmentFilters();
+    // loadSchedule is called by initDateScroller → selectDateChip
+    document
+      .getElementById("retryScheduleBtn")
+      ?.addEventListener("click", loadSchedule);
+
+    // ── Format Toggle ──
+    function initFormatToggle() {
+      // Highlight the correct button on load
+      document.querySelectorAll('.sp-format-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.format === activeFormat);
+        btn.addEventListener('click', () => {
+          if (btn.dataset.format === activeFormat) return;
+          document.querySelectorAll('.sp-format-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeFormat = btn.dataset.format;
+          // Update URL without reload for bookmarkability
+          const url = new URL(window.location);
+          if (activeFormat === 'GROUP') {
+            url.searchParams.delete('format');
+          } else {
+            url.searchParams.set('format', activeFormat);
+          }
+          window.history.replaceState({}, '', url);
+          // Reset sub-filters
+          activeInstructor = 'all';
+          _autoSkipNote = false; // format change → dismiss the auto-skip note
+          // Reload data
+          loadCredits();
+          loadSchedule();
+        });
+      });
+    }
+
+    // ── Cancel Policy & Waitlist Flag (fetched once, used in offcanvas footer) ──
+    let cancelPolicy = {
+      cancelWindowHoursGroup: 12,
+      cancelWindowHoursPrivate: 24,
+      // P4-S02-Admin: default true so UI shows waitlist before settings load
+      enableWaitlistSystem: true,
+      // Guest checkout: default true (permissive) until API tells us otherwise
+      allowGuestCheckout: true,
+    };
+    fetch(`${API}/api/customer/cancel-policy`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((p) => {
+        if (p) cancelPolicy = { ...cancelPolicy, ...p };
+      })
+      .catch(() => {});
+
+    // ── Date Utilities ──
+    function startOfDay(date) {
+      const d = new Date(date);
+      d.setHours(0, 0, 0, 0);
+      return d;
+    }
+
+    function addDays(date, days) {
+      const d = new Date(date);
+      d.setDate(d.getDate() + days);
+      return d;
+    }
+
+    function isSameDay(a, b) {
+      return (
+        a.getFullYear() === b.getFullYear() &&
+        a.getMonth() === b.getMonth() &&
+        a.getDate() === b.getDate()
+      );
+    }
+
+    function toInputDate(date) {
+      // "YYYY-MM-DD"
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function friendlyDate(date) {
+      const loc = getLocale() === "vi" ? "vi-VN" : "en-US";
+      const today = startOfDay(new Date());
+      if (isSameDay(date, today)) return "Today";
+      if (isSameDay(date, addDays(today, 1))) return "Tomorrow";
+      return date.toLocaleDateString(loc, {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+      });
+    }
+
+    // ── Date Scroller ──
+    function initDateScroller() {
+      renderDateChips();
+      selectFirstAvailableDay();
+    }
+
+    // On load, default to the next day that still has upcoming classes. If today
+    // still has classes left, we stay on today. The "Today" chip is always kept.
+    async function selectFirstAvailableDay() {
+      const today = startOfDay(new Date());
+      let target = today;
+      try {
+        const found = await findFirstAvailableDay(today, 14);
+        if (found) target = found;
+      } catch { /* fall back to today */ }
+      _autoSkipNote = !isSameDay(target, today);
+      selectDateChip(target);
+    }
+
+    // Fetch [startDay, startDay+maxDays) and return the earliest day (startOfDay)
+    // that still has a class which hasn't ended yet — or null if none.
+    async function findFirstAvailableDay(startDay, maxDays) {
+      const endExclusive = addDays(startDay, maxDays);
+      const res = await fetch(
+        `${API}/api/booking/schedule?start=${startDay.toISOString()}&end=${endExclusive.toISOString()}&format=${activeFormat}`,
+      );
+      if (!res.ok) return null;
+      const sessions = await res.json();
+      const now = new Date();
+      let earliest = null;
+      for (const s of sessions) {
+        const start = new Date(s.startTime);
+        const end = s.endTime ? new Date(s.endTime) : new Date(start.getTime() + 90 * 60 * 1000);
+        if (end < now) continue; // already finished
+        const day = startOfDay(start);
+        if (!earliest || day < earliest) earliest = day;
+      }
+      return earliest;
+    }
+
+    function renderDateChips() {
+      const track = document.getElementById('dateScrollerTrack');
+      const today = startOfDay(new Date());
+      const loc = getLocale() === 'vi' ? 'vi-VN' : 'en-US';
+      let html = '';
+
+      for (let i = 0; i < dateChipCount; i++) {
+        const d = addDays(today, i);
+        const isToday = i === 0;
+        const isSelected = isSameDay(d, selectedDate);
+        const weekday = isToday
+          ? (getLocale() === 'vi' ? 'HÔM NAY' : 'TODAY')
+          : d.toLocaleDateString(loc, { weekday: 'short' }).toUpperCase();
+        const dayNum = d.getDate();
+        const month = d.toLocaleDateString(loc, { month: 'short' });
+        const dateKey = toInputDate(d);
+
+        html += `
+          <button class="sp-date-chip${isSelected ? ' selected' : ''}${isToday ? ' today' : ''}"
+                  data-date="${dateKey}" type="button"
+                  aria-label="${d.toLocaleDateString(loc, { weekday: 'long', month: 'long', day: 'numeric' })}">
+            <span class="sp-date-chip-weekday">${escapeHtml(weekday)}</span>
+            <span class="sp-date-chip-day">${dayNum}</span>
+            <span class="sp-date-chip-month">${escapeHtml(month)}</span>
+            ${isToday ? '<span class="sp-date-chip-dot"></span>' : ''}
+          </button>`;
+      }
+
+      // "Load more" chip (if not at max)
+      if (dateChipCount < DATE_CHIP_MAX) {
+        html += `
+          <button class="sp-date-chip sp-date-chip-more" type="button" id="loadMoreDatesBtn"
+                  aria-label="Load more dates">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px;height:20px;">
+              <polyline points="9 6 15 12 9 18"></polyline>
+            </svg>
+            <span class="sp-date-chip-more-label">${getLocale() === 'vi' ? 'Thêm' : 'More'}</span>
+          </button>`;
+      }
+
+      track.innerHTML = html;
+
+      // Bind chip clicks via delegation
+      track.addEventListener('click', handleChipClick);
+    }
+
+    function handleChipClick(e) {
+      const chip = e.target.closest('.sp-date-chip');
+      if (!chip) return;
+
+      // Handle "Load More" chip
+      if (chip.id === 'loadMoreDatesBtn' || chip.classList.contains('sp-date-chip-more')) {
+        loadMoreDates();
+        return;
+      }
+
+      const dateKey = chip.dataset.date;
+      if (!dateKey) return;
+      const parts = dateKey.split('-');
+      const d = new Date(+parts[0], +parts[1] - 1, +parts[2]);
+      d.setHours(0, 0, 0, 0);
+      _autoSkipNote = false; // user picked a day → dismiss the auto-skip note
+      selectDateChip(d);
+    }
+
+    function selectDateChip(date) {
+      selectedDate = startOfDay(date);
+      rangeStart = selectedDate;
+      rangeEnd = selectedDate;
+
+      // Funnel: user actively picked a day.
+      if (window.spTrackFunnel) window.spTrackFunnel('DateSelected');
+
+      // Update visual selection
+      const track = document.getElementById('dateScrollerTrack');
+      const dateKey = toInputDate(selectedDate);
+      track.querySelectorAll('.sp-date-chip').forEach((chip) => {
+        chip.classList.toggle('selected', chip.dataset.date === dateKey);
+      });
+
+      // Scroll selected chip into view
+      scrollToSelectedChip();
+
+      // Reload classes for this day
+      loadSchedule();
+    }
+
+    function scrollToSelectedChip() {
+      const scroller = document.getElementById('dateScroller');
+      const selected = scroller.querySelector('.sp-date-chip.selected');
+      if (!selected) return;
+      const scrollerRect = scroller.getBoundingClientRect();
+      const chipRect = selected.getBoundingClientRect();
+      const offset = chipRect.left - scrollerRect.left - (scrollerRect.width / 2) + (chipRect.width / 2);
+      scroller.scrollBy({ left: offset, behavior: 'smooth' });
+    }
+
+    function loadMoreDates() {
+      const oldCount = dateChipCount;
+      dateChipCount = Math.min(dateChipCount + 90, DATE_CHIP_MAX);
+      if (dateChipCount === oldCount) return;
+
+      // Remove old event listener before re-render
+      const track = document.getElementById('dateScrollerTrack');
+      track.removeEventListener('click', handleChipClick);
+
+      renderDateChips();
+
+      // Scroll the scroller to show the first newly added chip
+      const scroller = document.getElementById('dateScroller');
+      const newChip = track.querySelector(`.sp-date-chip[data-date="${toInputDate(addDays(startOfDay(new Date()), oldCount))}"]`);
+      if (newChip) {
+        setTimeout(() => {
+          newChip.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
+        }, 50);
+      }
+    }
+
+    // ── Equipment normalisation (handles "Reformer", "REFORMER", "wunda chair", etc.) ──
+    function normalizeEquipType(val) {
+      if (!val) return null;
+      return val
+        .trim()
+        .toUpperCase()
+        .replace(/[\s-]+/g, "_");
+    }
+
+    // ── SPM-71: equipment list for a session/detail object ──────────────────
+    // New API responses carry equipmentTypes (a list). Old documents only have
+    // the singular equipmentType — treat a missing/empty list as [singular].
+    function sessionEquipmentList(obj) {
+      const list = Array.isArray(obj?.equipmentTypes)
+        ? obj.equipmentTypes.filter((n) => n && String(n).trim())
+        : [];
+      if (list.length) return list;
+      return obj?.equipmentType ? [obj.equipmentType] : [];
+    }
+
+    // ── Filters ──
+    function setupFilters() {
+      // Level
+      document.querySelectorAll("[data-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document
+            .querySelectorAll("[data-filter]")
+            .forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeLevel = btn.dataset.filter;
+          renderClasses();
+        });
+      });
+
+      // Equipment — pills are built dynamically by loadEquipmentFilters().
+      // The event delegation is set up there instead of here, because the
+      // DOM elements don't exist until the API call resolves.
+    }
+
+    // ── Load equipment filter pills from API ──────────────────────────────
+    async function loadEquipmentFilters() {
+      const group = document.getElementById('equipmentGroup');
+      try {
+        const res = await fetch(`${API}/api/equipment/public`);
+        if (!res.ok) throw new Error('Bad response');
+        const items = await res.json();
+
+        // Build NAME -> ImageUrl lookup so class cards can render the equipment
+        // image as their thumbnail. Key is normalized for flexible matching
+        // against the session's free-text equipmentType.
+        equipmentImageByName = {};
+        items.forEach((eq) => {
+          if (eq && eq.name && eq.imageUrl) {
+            const key = normalizeEquipType(eq.name);
+            if (key) equipmentImageByName[key] = eq.imageUrl;
+          }
+        });
+
+        // Clear skeletons
+        group.innerHTML = '';
+
+        if (!items.length) {
+          // No equipment configured yet — hide the separator and group
+          group.style.display = 'none';
+          return;
+        }
+
+        items.forEach((eq) => {
+          const btn = document.createElement('button');
+          btn.className = 'sp-filter-pill';
+          btn.dataset.equipment = eq.name;  // Use name as the filter key
+          btn.textContent = eq.name;
+          btn.addEventListener('click', () => {
+            const wasActive = btn.classList.contains('active');
+            group.querySelectorAll('[data-equipment]').forEach((b) => b.classList.remove('active'));
+            if (!wasActive) {
+              btn.classList.add('active');
+              activeEquipment = eq.name;
+            } else {
+              activeEquipment = null;
+            }
+            renderClasses();
+          });
+          group.appendChild(btn);
+        });
+      } catch {
+        // Silently clear skeletons on failure — booking still works without filter
+        group.innerHTML = '';
+        group.style.display = 'none';
+      }
+    }
+
+    function buildInstructorFilter(sessions) {
+      const names = [
+        ...new Set(sessions.map((s) => s.instructorName).filter(Boolean)),
+      ].sort();
+      const group = document.getElementById("instructorGroup");
+
+      if (names.length <= 1) {
+        group.style.display = "none";
+        return;
+      }
+      group.style.display = "flex";
+
+      // Remove previous dynamic pills (keep static "All Instructors")
+      group
+        .querySelectorAll("[data-instructor]:not([data-instructor='all'])")
+        .forEach((el) => el.remove());
+
+      // Reset All-Instructors button
+      const allBtn = group.querySelector("[data-instructor='all']");
+      const freshAll = allBtn.cloneNode(true);
+      allBtn.replaceWith(freshAll);
+      freshAll.classList.add("active");
+      freshAll.addEventListener("click", () => {
+        group
+          .querySelectorAll("[data-instructor]")
+          .forEach((b) => b.classList.remove("active"));
+        freshAll.classList.add("active");
+        activeInstructor = "all";
+        renderClasses();
+      });
+
+      names.forEach((name) => {
+        const btn = document.createElement("button");
+        btn.className = "sp-filter-pill";
+        btn.dataset.instructor = name;
+        btn.textContent = name;
+        btn.addEventListener("click", () => {
+          const wasActive = btn.classList.contains("active");
+          group
+            .querySelectorAll("[data-instructor]")
+            .forEach((b) => b.classList.remove("active"));
+          if (!wasActive) {
+            btn.classList.add("active");
+            activeInstructor = name;
+          } else {
+            freshAll.classList.add("active");
+            activeInstructor = "all";
+          }
+          renderClasses();
+        });
+        group.appendChild(btn);
+      });
+    }
+
+    // ── Schedule fade helpers ──
+    function fadeOutSchedule() {
+      const view = document.getElementById('scheduleView');
+      if (view) {
+        view.classList.add('sp-schedule-fade-out');
+        view.classList.remove('sp-schedule-fade-in');
+      }
+    }
+    function fadeInSchedule() {
+      const view = document.getElementById('scheduleView');
+      if (view) {
+        view.classList.remove('sp-schedule-fade-out');
+        view.classList.add('sp-schedule-fade-in');
+      }
+    }
+
+    // ── API ──
+    async function loadSchedule() {
+      // Funnel: schedule is being shown (first render = entered the funnel).
+      if (window.spTrackFunnel) window.spTrackFunnel('ScheduleViewed');
+
+      // Cancel any in-flight request and pending transition
+      if (_scheduleAbortCtrl) _scheduleAbortCtrl.abort();
+      if (_scheduleTransTimer) clearTimeout(_scheduleTransTimer);
+
+      // Immediately fade out the current view
+      fadeOutSchedule();
+
+      // Short delay before showing skeleton + firing request (80ms feels snappy but not janky)
+      _scheduleAbortCtrl = new AbortController();
+      const signal = _scheduleAbortCtrl.signal;
+
+      await new Promise(res => { _scheduleTransTimer = setTimeout(res, 80); });
+      if (signal.aborted) return;
+
+      document.getElementById("classSkeleton").style.display = "block";
+      document.getElementById("emptyState").style.display = "none";
+      document.getElementById("errorState").style.display = "none";
+      document.getElementById("classList").innerHTML = "";
+      fadeInSchedule();
+
+      // Include the full end day → end+1 midnight exclusive
+      const endExclusive = addDays(rangeEnd, 1);
+
+      try {
+        const res = await fetch(
+          `${API}/api/booking/schedule?start=${rangeStart.toISOString()}&end=${endExclusive.toISOString()}&format=${activeFormat}`,
+          { signal },
+        );
+        if (signal.aborted) return;
+        if (!res.ok) throw new Error("Bad response: " + res.status);
+        allSessions = await res.json();
+        buildInstructorFilter(allSessions);
+        renderClasses();
+        // GA4 funnel: user is browsing the class schedule
+        if (typeof window.spTrackEvent === 'function') {
+          window.spTrackEvent('view_item_list', {
+            item_list_id: 'class_schedule',
+            item_list_name: 'Class Schedule',
+            items: allSessions.slice(0, 10).map(s => ({
+              item_id: s.id,
+              item_name: s.className,
+              item_category: s.format,
+            })),
+          });
+        }
+      } catch (e) {
+        if (e.name === 'AbortError') return; // cancelled — silently ignore
+        console.error("Failed to load schedule", e);
+        allSessions = [];
+        document.getElementById("classSkeleton").style.display = "none";
+        document.getElementById("classList").innerHTML = "";
+        document.getElementById("emptyState").style.display = "none";
+        document.getElementById("errorState").style.display = "flex";
+      }
+    }
+
+    async function loadCredits() {
+      const token = localStorage.getItem("customer_token");
+      const badge = document.getElementById("creditsBadge");
+      if (!token) { badge.style.display = "none"; return; }
+      try {
+        const res = await fetch(`${API}/api/customer/my-packages`, {
+          headers: { Authorization: "Bearer " + token },
+        });
+        if (!res.ok) { badge.style.display = "none"; return; }
+        const packages = await res.json();
+        const active = (packages || []).filter((p) => p.creditsRemaining > 0);
+
+        const groupTotal = active.filter(p => p.format === 'GROUP' || p.format === 'MIXED')
+          .reduce((s, p) => s + p.creditsRemaining, 0);
+        const matTotal = active.filter(p => p.format === 'MAT')
+          .reduce((s, p) => s + p.creditsRemaining, 0);
+        const privateTotal = active.filter(p => p.format === 'PRIVATE')
+          .reduce((s, p) => s + p.creditsRemaining, 0);
+
+        const showGroup = activeFormat === 'GROUP' && groupTotal > 0;
+        const showMat   = activeFormat === 'GROUP' && matTotal > 0;
+        const showPriv  = activeFormat === 'PRIVATE' && privateTotal > 0;
+
+        const groupEl   = document.getElementById("creditsGroupBlock");
+        const matEl     = document.getElementById("creditsMatBlock");
+        const privateEl = document.getElementById("creditsPrivateBlock");
+
+        groupEl.style.display = showGroup ? "flex" : "none";
+        document.getElementById("creditsGroupCount").textContent = groupTotal;
+        document.getElementById("creditsGroupLabel").textContent = groupTotal === 1 ? "Group Class" : "Group Classes";
+
+        matEl.style.display = showMat ? "flex" : "none";
+        document.getElementById("creditsMatCount").textContent = matTotal;
+        document.getElementById("creditsMatLabel").textContent = matTotal === 1 ? "Mat Class" : "Mat Classes";
+
+        privateEl.style.display = showPriv ? "flex" : "none";
+        document.getElementById("creditsPrivateCount").textContent = privateTotal;
+        document.getElementById("creditsPrivateLabel").textContent = privateTotal === 1 ? "Private" : "Private";
+
+        // Fix divider borders: only the 2nd+ visible item gets a left border
+        const visibleItems = [groupEl, matEl, privateEl].filter(el => el.style.display !== "none");
+        visibleItems.forEach((el, i) => {
+          el.style.borderLeft = i === 0 ? "none" : "1px solid var(--sp-border)";
+          el.style.paddingLeft = i === 0 ? "0" : "16px";
+        });
+
+        badge.style.display = (showGroup || showMat || showPriv) ? "block" : "none";
+      } catch (e) {
+        /* silent */
+      }
+    }
+
+    // ── Render ──
+    function renderClasses() {
+      const list = document.getElementById("classList");
+      document.getElementById("classSkeleton").style.display = "none";
+
+      // SPM-77: stop any auto-play timers from the previous render before the
+      // old card DOM is replaced, so setInterval handles never leak.
+      _cardGalleryTimers.forEach((id) => clearInterval(id));
+      _cardGalleryTimers = [];
+
+      const now = new Date();
+      const isToday = isSameDay(selectedDate, now);
+
+      const filtered = allSessions.filter((s) => {
+        // Hide classes that have already finished; use endTime when available,
+        // otherwise fall back to startTime + 90 min so in-progress classes stay visible.
+        const sessionEnd = s.endTime
+          ? new Date(s.endTime)
+          : new Date(new Date(s.startTime).getTime() + 90 * 60 * 1000);
+        if (isToday && sessionEnd < now) return false;
+
+        if (activeLevel !== "all" && s.difficultyLevel !== activeLevel)
+          return false;
+        if (activeEquipment) {
+          // SPM-71 — a class matches if ANY of its equipment matches the pill.
+          // Flexible match: compare by name (case-insensitive). Old sessions only
+          // have the singular equipmentType, which sessionEquipmentList() treats
+          // as a single-element list.
+          const filterEquip = activeEquipment.toLowerCase();
+          const matches = sessionEquipmentList(s).some(
+            (name) => (name || '').toLowerCase() === filterEquip,
+          );
+          if (!matches) return false;
+        }
+        if (activeInstructor !== "all" && s.instructorName !== activeInstructor)
+          return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = "";
+        document.getElementById("emptyState").style.display = "block";
+        return;
+      }
+      document.getElementById("emptyState").style.display = "none";
+
+      // Group by calendar day
+      const grouped = {};
+      filtered.forEach((s) => {
+        const d = new Date(s.startTime);
+        const key = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+        if (!grouped[key]) grouped[key] = { date: d, sessions: [] };
+        grouped[key].sessions.push(s);
+      });
+
+      const loc = getLocale() === "vi" ? "vi-VN" : "en-US";
+      const today = startOfDay(new Date());
+
+      let html = "";
+      Object.values(grouped)
+        .sort((a, b) => a.date - b.date)
+        .forEach((group) => {
+          const isToday = isSameDay(group.date, today);
+          const isTomorrow = isSameDay(group.date, addDays(today, 1));
+          const longLabel = group.date.toLocaleDateString(loc, {
+            weekday: "long",
+            month: "long",
+            day: "numeric",
+          });
+          const prefix = isToday ? "Today · " : isTomorrow ? "Tomorrow · " : "";
+          html += `<div class="sp-day-header">${prefix}${longLabel}</div>`;
+          group.sessions
+            .sort((a, b) => new Date(a.startTime) - new Date(b.startTime))
+            .forEach((s) => {
+              html += renderClassCard(s);
+            });
+        });
+
+      // Auto-skip note: shown only when we jumped past today because today had
+      // no more upcoming classes. Sweet, short, and dismissed on any navigation.
+      const skipNoteHtml = _autoSkipNote
+        ? `<div class="sp-skip-note" role="status">🌿 ${
+            getLocale() === "vi"
+              ? "Hôm nay đã hết lớp — đây là ngày gần nhất còn lớp."
+              : "No more classes today — here's the next available day."
+          }</div>`
+        : "";
+
+      list.innerHTML = skipNoteHtml + html;
+
+      // Bind clicks — card opens offcanvas; View Details button also opens it
+      list.querySelectorAll(".sp-class-card").forEach((card) => {
+        card.addEventListener("click", (e) => {
+          if (!e.target.closest(".sp-view-details-btn")) {
+            openDetails(card.dataset.sessionId);
+          }
+        });
+      });
+      list.querySelectorAll(".sp-view-details-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openDetails(btn.dataset.sessionId);
+        });
+      });
+
+      // SPM-77: start auto-playing thumbnail galleries for cards that have more
+      // than one equipment image. Timers are tracked in _cardGalleryTimers and
+      // cleared at the top of the next renderClasses() to avoid leaks.
+      list.querySelectorAll(".sp-card-thumb.sp-thumb-gallery").forEach((thumb) => {
+        startThumbGallery(thumb);
+      });
+    }
+
+    // SPM-77: cross-fade through a card thumbnail's equipment images every 2.5s.
+    function startThumbGallery(thumb) {
+      const imgs = thumb.querySelectorAll(".sp-class-image");
+      if (imgs.length < 2) return;
+      let idx = 0;
+      const id = setInterval(() => {
+        const next = (idx + 1) % imgs.length;
+        imgs[idx].classList.remove("is-active");
+        imgs[next].classList.add("is-active");
+        idx = next;
+      }, 2500);
+      _cardGalleryTimers.push(id);
+    }
+
+    function renderClassCard(s) {
+      const start = new Date(s.startTime);
+      const end = new Date(s.endTime);
+      const duration = Math.round((end - start) / 60000);
+
+      // Split time into hour and AM/PM (always en-US for visual consistency)
+      const timeStr = start.toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true,
+      });
+      const lastSpace = timeStr.lastIndexOf(" ");
+      const hourPart =
+        lastSpace > 0 ? timeStr.substring(0, lastSpace) : timeStr;
+      const ampmPart = lastSpace > 0 ? timeStr.substring(lastSpace + 1) : "";
+
+      // Level CSS + label
+      const lvl = s.difficultyLevel || "ALL_LEVELS";
+      const levelCssMap = {
+        BEGINNER: "beginner",
+        INTERMEDIATE: "intermediate",
+        ADVANCED: "advanced",
+        ALL_LEVELS: "all-levels",
+      };
+      const levelCss = levelCssMap[lvl] || "all-levels";
+      const levelLabelMap = {
+        BEGINNER: t("booking.beginner"),
+        INTERMEDIATE: t("booking.intermediate"),
+        ADVANCED: t("booking.advanced"),
+        ALL_LEVELS: t("booking.allLevels") || "All Levels",
+      };
+      const levelLabel = levelLabelMap[lvl] || lvl;
+
+      // Spots
+      const total = s.capacity || 10;
+      const booked = s.currentBookings || 0;
+      const spotsLeft = Math.max(0, s.spotsLeft ?? total - booked);
+      const ratio = booked / total;
+      const isFull = spotsLeft <= 0;
+
+      // Availability dots (cap at 10)
+      const dotCount = Math.min(total, 10);
+      const bookedDots = Math.round(ratio * dotCount);
+      let dotClass = "booked";
+      if (ratio >= 0.9) dotClass = "booked danger";
+      else if (ratio >= 0.7) dotClass = "booked warning";
+      let dots = "";
+      for (let i = 0; i < dotCount; i++) {
+        dots += `<span class="sp-dot ${i < bookedDots ? dotClass : ""}"></span>`;
+      }
+
+      // Private sessions are 1-on-1 (always "1 spot left") — show that in green
+      // rather than the group-class orange warning. Group colors are unchanged.
+      const isPrivate = String(s.format || "").toUpperCase() === "PRIVATE";
+      const spotsColorClass = isFull
+        ? "sp-spots-danger"
+        : isPrivate
+          ? "sp-spots-success"
+          : spotsLeft <= 2
+            ? "sp-spots-warning"
+            : "";
+      const spotsText = isFull
+        ? t("booking.full") || "Full"
+        : `${spotsLeft} spot${spotsLeft === 1 ? "" : "s"} left`;
+
+      // Tags
+      const tagsHtml = (s.tags || [])
+        .filter((tag) => tag && !/^SP_/i.test(tag)) // hide internal SP_* markers
+        .slice(0, 3)
+        .map((tag) => `<span class="sp-tag">${escapeHtml(tag)}</span>`)
+        .join("");
+
+      // SPM-71 — Equipment label: join all equipment used by the class.
+      const equipNames = sessionEquipmentList(s);
+      const equipLabel = equipNames.length
+        ? equipNames.map((n) => equipmentDisplayName(n)).join(", ")
+        : "";
+
+      const equipIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="9" width="20" height="6" rx="2"/><line x1="7" y1="9" x2="7" y2="15"/></svg>`;
+      const personIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg>`;
+
+      // Thumbnail — SPM-77: collect EVERY equipment image the class has. With
+      // multiple images the thumb becomes an auto-playing cross-fade gallery
+      // (started in renderClasses); with one image it's a single static thumb;
+      // with none we fall back to the blueprint hero image, then the
+      // no-thumbnail state.
+      const equipImageUrls = [];
+      for (const name of equipNames) {
+        const key = normalizeEquipType(name);
+        const url = key ? equipmentImageByName[key] : null;
+        if (url && !equipImageUrls.includes(url)) equipImageUrls.push(url);
+      }
+
+      let thumbHtml = null;
+      if (equipImageUrls.length > 1) {
+        // Auto-playing gallery — first image active, the rest cross-fade in.
+        const slides = equipImageUrls
+          .map(
+            (url, i) =>
+              `<img class="sp-class-image${i === 0 ? " is-active" : ""}" src="${escapeHtml(url)}" alt="${escapeHtml(s.className)}" loading="lazy"/>`,
+          )
+          .join("");
+        thumbHtml = `<div class="sp-card-thumb sp-thumb-gallery">${slides}</div>`;
+      } else {
+        const thumbUrl = equipImageUrls[0] || s.imageUrl;
+        if (thumbUrl) {
+          thumbHtml = `<div class="sp-card-thumb"><img class="sp-class-image" src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(s.className)}" loading="lazy"/></div>`;
+        }
+      }
+
+      return `
+      <div class="sp-class-card level-${levelCss}" data-session-id="${escapeHtml(s.id)}">
+
+        <!-- col 1: time -->
+        <div class="sp-card-time">
+          <div class="sp-card-time-main">${escapeHtml(hourPart)}</div>
+          <div class="sp-card-time-ampm">${escapeHtml(ampmPart)}</div>
+          <div class="sp-card-time-dur">${duration} min</div>
+        </div>
+
+        <!-- col 2: visual divider -->
+        <div class="sp-card-divider"></div>
+
+        <!-- col 3: info (grows) -->
+        <div class="sp-card-info">
+          <div class="sp-card-name-row">
+            <span class="sp-card-name">${escapeHtml(s.className)}</span>
+            <span class="sp-badge-level ${levelCss}">${levelLabel}</span>
+          </div>
+          <div class="sp-card-meta">
+            ${equipLabel ? `<span class="sp-card-meta-item">${equipIcon}${escapeHtml(equipLabel)}</span>` : ""}
+            <span class="sp-card-meta-item">${personIcon}${escapeHtml(s.instructorName || "")}</span>
+          </div>
+          ${tagsHtml ? `<div class="sp-class-tags" style="margin-top:8px;">${tagsHtml}</div>` : ""}
+        </div>
+
+        <!-- col 4: thumbnail (only if class has an image) -->
+        ${thumbHtml || ""}
+
+        <!-- col 5: availability + CTA -->
+        <div class="sp-card-action">
+          <div class="sp-card-spots-text ${spotsColorClass}">${spotsText}</div>
+          <div class="sp-dots">${dots}</div>
+          <button class="sp-btn sp-btn-primary sp-btn-sm sp-view-details-btn" data-session-id="${escapeHtml(s.id)}">
+            View Details
+          </button>
+        </div>
+
+      </div>`;
+    }
+
+    function equipmentDisplayName(type) {
+      // Normalize first to handle any casing stored in DB
+      const norm = normalizeEquipType(type);
+      const map = {
+        REFORMER: t("booking.reformer") || "Reformer",
+        WUNDA_CHAIR: t("booking.wundaChair") || "Wunda Chair",
+        LADDER_BARREL: t("booking.ladderBarrel") || "Ladder Barrel",
+      };
+      return map[norm] || type;
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(
+        /[&<>"']/g,
+        (c) =>
+          ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;",
+          })[c],
+      );
+    }
+
+    // ══ Class Details Offcanvas ══
+
+    async function openDetails(sessionId) {
+      currentSessionId = sessionId;
+      // Funnel: user opened a specific class to consider booking it.
+      if (window.spTrackFunnel) window.spTrackFunnel('SessionSelected');
+      const overlay = document.getElementById("detailsOverlay");
+      overlay.classList.add("open");
+      document.body.style.overflow = "hidden";
+
+      const body = document.getElementById("detailsBody");
+      body.innerHTML = `
+        <div class="sp-skeleton" style="height:24px;width:60%;margin-bottom:12px;"></div>
+        <div class="sp-skeleton" style="height:18px;width:40%;margin-bottom:24px;"></div>
+        <div class="sp-skeleton" style="height:14px;width:100%;margin-bottom:8px;"></div>
+        <div class="sp-skeleton" style="height:14px;width:90%;margin-bottom:8px;"></div>
+      `;
+
+      try {
+        const res = await fetch(`${API}/api/booking/class/${sessionId}`);
+        if (!res.ok) throw new Error("Not found");
+        const data = await res.json();
+        renderDetails(data);
+        // GA4 funnel: user selected a specific class for details
+        if (typeof window.spTrackEvent === 'function') {
+          window.spTrackEvent('select_item', {
+            item_list_id: 'class_schedule',
+            items: [{
+              item_id: sessionId,
+              item_name: data.session?.className || '',
+              item_category: data.session?.format || '',
+            }],
+          });
+        }
+        // Meta Pixel + CAPI / TikTok Pixel + Events API: ViewContent
+        // (customer viewing a class to book).
+        {
+          const _vc = {
+            value: data.session?.dropInPrice || data.session?.price || 0,
+            currency: 'VND',
+            content_name: data.session?.className || '',
+            content_category: data.session?.format || '',
+            content_ids: [sessionId],
+          };
+          if (typeof window.spMetaTrack === 'function') window.spMetaTrack('ViewContent', _vc);
+          if (typeof window.spTiktokTrack === 'function') window.spTiktokTrack('ViewContent', _vc);
+        }
+      } catch (e) {
+        body.innerHTML = `<div class="sp-error-msg visible">${t("common.error")}</div>`;
+      }
+    }
+
+    function renderDetails(data) {
+      const { session, blueprint, instructor } = data;
+
+      // ── SVG icons (must be defined before any template strings that use them) ──
+      const equipSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="9" width="20" height="6" rx="2"/><line x1="7" y1="9" x2="7" y2="15"/></svg>`;
+      const personSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg>`;
+      const clockSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`;
+      const calSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`;
+      const checkSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`;
+      const closeSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+
+      // ── Hero image ──
+      const heroImg = document.getElementById("detailsImage");
+      const heroPlaceholder = document.getElementById(
+        "detailsImagePlaceholder",
+      );
+      const heroEl = document.getElementById("detailsHero");
+      if (session.imageUrl) {
+        heroImg.src = session.imageUrl;
+        heroImg.alt = session.className;
+        heroImg.style.display = "block";
+        heroImg.style.width = "100%";
+        heroImg.style.height = "100%";
+        heroImg.style.objectFit = "cover";
+        heroPlaceholder.style.display = "none";
+        heroEl.style.display = "";
+      } else {
+        // No image — collapse hero entirely
+        heroEl.style.display = "none";
+        heroImg.style.display = "none";
+        heroPlaceholder.style.display = "none";
+      }
+
+      const start = new Date(session.startTime);
+      const end = new Date(session.endTime);
+      const loc = getLocale() === "vi" ? "vi-VN" : "en-US";
+      const time = start.toLocaleTimeString(loc, {
+        hour: "numeric",
+        minute: "2-digit",
+      });
+      const dateLabel = start.toLocaleDateString(loc, {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+      });
+      const duration =
+        session.durationMinutes || Math.round((end - start) / 60000);
+
+      const lvl = session.difficultyLevel || "ALL_LEVELS";
+      const levelCssMap = {
+        BEGINNER: "beginner",
+        INTERMEDIATE: "intermediate",
+        ADVANCED: "advanced",
+        ALL_LEVELS: "all-levels",
+      };
+      const levelCss = levelCssMap[lvl] || "all-levels";
+      const levelLabelMap = {
+        BEGINNER: t("booking.beginner"),
+        INTERMEDIATE: t("booking.intermediate"),
+        ADVANCED: t("booking.advanced"),
+        ALL_LEVELS: t("booking.allLevels") || "All Levels",
+      };
+      const levelLabel = levelLabelMap[lvl] || lvl;
+
+      const spotsLeft = Math.max(
+        0,
+        session.spotsLeft ?? session.capacity - session.currentBookings,
+      );
+      const isFull = spotsLeft <= 0;
+
+      const bookBtn = document.getElementById("bookBtn");
+      const waitlistBtn = document.getElementById("waitlistBtn");
+      const waitlistEnabled = cancelPolicy.enableWaitlistSystem !== false;
+      if (isFull) {
+        bookBtn.style.display = "none";
+        // Only show the Join Waitlist button if the waitlist feature is enabled.
+        waitlistBtn.style.display = waitlistEnabled ? "flex" : "none";
+      } else {
+        bookBtn.style.display = "flex";
+        waitlistBtn.style.display = "none";
+      }
+
+      const total = session.capacity || 10;
+      const ratio = (total - spotsLeft) / total;
+      const dotCount = Math.min(total, 10);
+      const bookedDots = Math.round(ratio * dotCount);
+      let dotClass = "booked";
+      if (ratio >= 0.9) dotClass = "booked danger";
+      else if (ratio >= 0.7) dotClass = "booked warning";
+      let dotsHtml = "";
+      for (let i = 0; i < dotCount; i++) {
+        dotsHtml += `<span class="sp-dot ${i < bookedDots ? dotClass : ""}"></span>`;
+      }
+      const isPrivateDetail = String(session.format || "").toUpperCase() === "PRIVATE";
+      const spotsColorClass = isFull
+        ? "sp-spots-danger"
+        : isPrivateDetail
+          ? "sp-spots-success"
+          : spotsLeft <= 2
+            ? "sp-spots-warning"
+            : "";
+      const spotsText = isFull
+        ? t("booking.full") || "Full"
+        : `${spotsLeft} spot${spotsLeft === 1 ? "" : "s"} left`;
+
+      // SPM-71 — full equipment list for the detail view (old docs → [singular]).
+      const equipNames = sessionEquipmentList(session);
+      const equipLabel = equipNames.length
+        ? equipNames.map((n) => equipmentDisplayName(n)).join(", ")
+        : "";
+
+      const noImageClose = !session.imageUrl
+        ? `<button class="oc-inline-close" onclick="closeDetails()" aria-label="Close">${closeSvg}</button>`
+        : "";
+
+      let html = `
+        ${noImageClose}
+        <div class="oc-title-block">
+          <span class="sp-badge-level ${levelCss}" style="margin-bottom:10px;display:inline-flex;">${levelLabel}</span>
+          <h2 class="oc-title" id="detailsTitle">${escapeHtml(session.className)}</h2>
+          <div class="oc-meta-row">
+            ${equipLabel ? `<span class="oc-meta-item">${equipSvg}<span>${escapeHtml(equipLabel)}</span></span>` : ""}
+            ${session.instructorName ? `<span class="oc-meta-item">${personSvg}<span>${escapeHtml(session.instructorName)}</span></span>` : ""}
+            ${duration ? `<span class="oc-meta-item">${clockSvg}<span>${duration} min</span></span>` : ""}
+          </div>
+        </div>
+        <div class="oc-spots-row">
+          <span class="oc-spots-text ${spotsColorClass}">${spotsText}</span>
+          <div class="sp-dots">${dotsHtml}</div>
+        </div>
+        ${
+          isFull
+            ? cancelPolicy.enableWaitlistSystem !== false
+              ? `
+        <div class="oc-waitlist-banner">
+          <div class="oc-waitlist-icon">${clockSvg}</div>
+          <div>
+            <div class="oc-waitlist-title">${t("booking.waitlistTitle") || "Class is full"}</div>
+            <div class="oc-waitlist-text">${t("booking.waitlistDescription") || "Join the waitlist and we'll email you the moment a spot opens."}</div>
+          </div>
+        </div>`
+              : `
+        <div class="oc-waitlist-banner" style="background:var(--sp-surface-raised,#f6f8fa);">
+          <div class="oc-waitlist-icon">${clockSvg}</div>
+          <div>
+            <div class="oc-waitlist-title">${t("booking.full") || "Class is full"}</div>
+            <div class="oc-waitlist-text" style="color:var(--sp-text-muted);">${t("booking.fullNoWaitlist") || "This class is currently full. Please check back later or book another session."}</div>
+          </div>
+        </div>`
+            : ""
+        }
+        <div class="oc-divider"></div>`;
+
+      if (blueprint?.description) {
+        html += `
+          <div class="oc-section-label">${t("classDetails.aboutThisClass") || "About this class"}</div>
+          <p class="oc-description">${escapeHtml(blueprint.description)}</p>
+          <div class="oc-divider"></div>`;
+      }
+
+      // Benefits + Good For — two-column grid
+      const hasBenefits = blueprint?.benefits?.length > 0;
+      const hasGoodFor = blueprint?.goodFor?.length > 0;
+      if (hasBenefits || hasGoodFor) {
+        html += `<div class="oc-two-col">`;
+        if (hasBenefits) {
+          html += `<div class="oc-col"><div class="oc-section-label">${t("classDetails.benefits") || "Benefits"}</div><ul class="oc-benefits-list">`;
+          blueprint.benefits.forEach((b) => {
+            html += `<li class="oc-benefit-item"><span class="oc-check">${checkSvg}</span><span>${escapeHtml(b)}</span></li>`;
+          });
+          html += `</ul></div>`;
+        }
+        if (hasGoodFor) {
+          html += `<div class="oc-col"><div class="oc-section-label">${t("classDetails.goodFor") || "Good For"}</div><div class="oc-tags">`;
+          blueprint.goodFor.forEach((g) => {
+            html += `<span class="sp-tag">${escapeHtml(g)}</span>`;
+          });
+          html += `</div></div>`;
+        }
+        html += `</div><div class="oc-divider"></div>`;
+      }
+
+      // Muscle Focus + Equipment Used — two-column grid
+      const hasMuscles = blueprint?.muscleAreas?.length > 0;
+      // SPM-71 — render every piece of equipment the class uses (old docs → [singular]).
+      const hasEquip = equipNames.length > 0;
+      if (hasMuscles || hasEquip) {
+        html += `<div class="oc-two-col oc-two-col--bottom">`;
+        if (hasMuscles) {
+          html += `<div class="oc-col">
+            <div class="oc-section-label">${t("classDetails.muscleFocus") || "Muscle Focus"}</div>
+            <div id="muscleAnatomyMount"></div>
+          </div>`;
+        }
+        if (hasEquip) {
+          // SPM-77 — collect each equipment's image (deduped) so the detail view
+          // shows the real equipment photos, not just the icon. One image renders
+          // as a single thumbnail; several render as a small gallery.
+          const equipImageUrls = [];
+          equipNames.forEach((name) => {
+            const key = normalizeEquipType(name);
+            const url = key ? equipmentImageByName[key] : null;
+            if (url && !equipImageUrls.includes(url)) equipImageUrls.push(url);
+          });
+          const equipGallery = equipImageUrls.length
+            ? `<div class="oc-equip-gallery${equipImageUrls.length > 1 ? " oc-equip-gallery--multi" : ""}">
+                ${equipImageUrls
+                  .map(
+                    (url) =>
+                      `<img class="oc-equip-image" src="${escapeHtml(url)}" alt="${escapeHtml(equipLabel)}" loading="lazy"/>`,
+                  )
+                  .join("")}
+              </div>`
+            : "";
+          const equipBlocks = equipNames
+            .map((name, i) => `
+            <div class="oc-equip-block">
+              <span class="oc-equip-icon">${equipSvg}</span>
+              <div>
+                <div class="oc-equip-name">${escapeHtml(equipmentDisplayName(name))}</div>
+                ${i === 0 && blueprint?.tags?.length ? (() => { const _dt = blueprint.tags.filter((t) => t && !/^SP_/i.test(t)).slice(0, 4); return _dt.length ? `<div class="oc-equip-sub">${_dt.map(escapeHtml).join(", ")}</div>` : ""; })() : ""}
+              </div>
+            </div>`)
+            .join("");
+          html += `<div class="oc-col">
+            <div class="oc-section-label">${t("classDetails.equipmentUsed") || "Equipment Used"}</div>
+            ${equipGallery}
+            ${equipBlocks}
+          </div>`;
+        }
+        html += `</div><div class="oc-divider"></div>`;
+      }
+
+      // Remove stray equipLabel declaration from old code if present
+
+      // Instructor
+      if (instructor) {
+        const initials = (instructor.name || "?")
+          .split(" ")
+          .map((n) => n[0])
+          .join("")
+          .substring(0, 2)
+          .toUpperCase();
+        html += `
+          <div class="oc-section-label">${t("classDetails.instructor") || "Instructor"}</div>
+          <div class="sp-instructor-card">
+            ${
+              instructor.photoUrl
+                ? `<img class="sp-instructor-avatar" src="${escapeHtml(instructor.photoUrl)}" alt="${escapeHtml(instructor.name)}" loading="lazy" decoding="async"/>`
+                : `<div class="sp-instructor-avatar-placeholder">${initials}</div>`
+            }
+            <div class="sp-instructor-info">
+              <div class="sp-instructor-name">${escapeHtml(instructor.name)}</div>
+              ${instructor.bio ? `<div class="sp-instructor-bio">${escapeHtml(instructor.bio)}</div>` : ""}
+            </div>
+          </div>
+          <div style="height:24px;"></div>`;
+      }
+
+      document.getElementById("detailsBody").innerHTML = html;
+
+      if (blueprint?.muscleAreas?.length) {
+        const mount = document.getElementById("muscleAnatomyMount");
+        if (mount) renderMuscleMap(blueprint.muscleAreas, mount);
+      }
+
+      // ── Update sticky footer meta row ──
+      const footerMeta = document.getElementById("oc-footer-meta");
+      if (footerMeta) {
+        footerMeta.innerHTML = `
+          <span class="oc-footer-meta-item">${calSvg}<span>${dateLabel}</span></span>
+          <span class="oc-footer-meta-item">${clockSvg}<span>${time} (${duration} min)</span></span>`;
+      }
+
+      // ── SPM-98 — "Make it a Duo Class" opt-in (PRIVATE only) ──
+      // Books the SAME session for 2 seats; the single booker covers both.
+      // Hidden for GROUP (the checkout quantity stepper handles those) and when
+      // the session can't seat a second person (e.g. someone else already booked).
+      const duoToggle = document.getElementById("duoToggle");
+      const duoCheckbox = document.getElementById("duoCheckbox");
+      if (duoToggle && duoCheckbox) {
+        const isPrivate = session.format === "PRIVATE";
+        // A PRIVATE session is 1-on-1 (capacity 1, no current bookings). The duo
+        // upgrades it to 2 seats, so only offer it while the slot is still empty.
+        const canDuo = isPrivate && !isFull && spotsLeft >= 1;
+        duoCheckbox.checked = false; // reset each time the panel opens
+        duoToggle.style.display = canDuo ? "flex" : "none";
+      }
+
+      // ── Cancel policy note (hours from live API) ──
+      const cancelNote = document.getElementById("oc-cancel-note");
+      const cancelRows = document.getElementById("oc-cancel-rows");
+      if (cancelNote && cancelRows) {
+        const p = cancelPolicy;
+        const checkSvgSm = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:12px;height:12px;flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg>`;
+        const rows = [
+          { hours: p.cancelWindowHoursCreditGroup,  label: "Credit" },
+          { hours: p.cancelWindowHoursOnlineGroup,  label: "Online" },
+          { hours: p.cancelWindowHoursStudioGroup,  label: "At studio" },
+        ].filter((r) => r.hours != null && r.hours > 0);
+
+        if (rows.length === 0 || isFull) {
+          cancelNote.style.display = "none";
+        } else {
+          cancelRows.innerHTML = rows
+            .map((r) => `<span class="oc-cancel-row">${checkSvgSm}<span>${r.hours}h &mdash; ${r.label}</span></span>`)
+            .join("");
+          cancelNote.style.display = "flex";
+        }
+      }
+    }
+
+    // ── MuscleMapJS read-only viewer ──────────────────────────────
+    const MUSCLE_COLORS = {
+      abs: "#FF6B35",
+      "upper-abs": "#FF8C42",
+      "lower-abs": "#FF5E1A",
+      obliques: "#FF9A3C",
+      serratus: "#FFB347",
+      chest: "#E63946",
+      "upper-chest": "#D62839",
+      "lower-chest": "#EF476F",
+      deltoids: "#FF5722",
+      "front-deltoid": "#FF7043",
+      "rear-deltoid": "#E64A19",
+      biceps: "#F4511E",
+      triceps: "#FF8A65",
+      forearm: "#FFAB91",
+      trapezius: "#C0392B",
+      "upper-trapezius": "#E74C3C",
+      "lower-trapezius": "#A93226",
+      "upper-back": "#D84315",
+      "lower-back": "#BF360C",
+      rhomboids: "#C62828",
+      "rotator-cuff": "#B71C1C",
+      quadriceps: "#FF6F00",
+      "inner-quad": "#FF8F00",
+      "outer-quad": "#E65100",
+      hamstring: "#DD4000",
+      gluteal: "#DD2C00",
+      calves: "#FF9800",
+      tibialis: "#FFA726",
+      "hip-flexors": "#F57C00",
+      adductors: "#FB8C00",
+      neck: "#E65100",
+      knees: "#FF8F00",
+      feet: "#FFAB40",
+      ankles: "#FFD740",
+      hands: "#FFC107",
+      head: "#D84315",
+    };
+
+    let _viewerFront = null;
+    let _viewerBack = null;
+    let _viewerMountEl = null;
+
+    function renderMuscleMap(areas, mountEl) {
+      if (_viewerMountEl !== mountEl) {
+        _viewerFront?.destroy();
+        _viewerBack?.destroy();
+        _viewerFront = null;
+        _viewerBack = null;
+        _viewerMountEl = mountEl;
+      }
+      mountEl.innerHTML =
+        '<div class="sp-muscle-map-wrap">' +
+        '<div class="sp-muscle-map-col"><span class="sp-muscle-map-label">Front</span><div id="mmViewFront" style="width:100px;height:218px;"></div></div>' +
+        '<div class="sp-muscle-map-col"><span class="sp-muscle-map-label">Back</span><div id="mmViewBack"  style="width:100px;height:218px;"></div></div>' +
+        "</div>";
+
+      const frontEl = document.getElementById("mmViewFront");
+      const backEl = document.getElementById("mmViewBack");
+      const opts = {
+        gender: "female",
+        interactive: false,
+        style: "minimal",
+        showSubGroups: false,
+      };
+      _viewerFront = new MuscleMapWidget(frontEl, { ...opts, side: "front" });
+      _viewerBack = new MuscleMapWidget(backEl, { ...opts, side: "back" });
+      _viewerFront.enableTooltip((m) => getMuscleName(m));
+      _viewerBack.enableTooltip((m) => getMuscleName(m));
+      areas.forEach((muscle) => {
+        const color = MUSCLE_COLORS[muscle] ?? "#FF6B35";
+        _viewerFront.highlight(muscle, color, 0.85);
+        _viewerBack.highlight(muscle, color, 0.85);
+      });
+    }
+
+    // ── Global handlers ──
+    window.closeDetails = function () {
+      document.getElementById("detailsOverlay").classList.remove("open");
+      document.body.style.overflow = "";
+      currentSessionId = null;
+    };
+
+    window.bookClass = function () {
+      if (!currentSessionId) return;
+
+      // ── Guest-checkout gate ──
+      // If the admin has disabled guest booking, intercept unauthenticated users
+      // HERE, before navigating to checkout, with a friendly in-offcanvas prompt.
+      const token = localStorage.getItem("customer_token");
+      if (!token && cancelPolicy.allowGuestCheckout === false) {
+        showBookingLoginPrompt(currentSessionId);
+        return;
+      }
+
+      // SPM-98 — carry the "Make it a Duo Class" opt-in (PRIVATE only) through to
+      // checkout so it can book the same session for 2 seats / 2× the price.
+      const duoEl = document.getElementById("duoCheckbox");
+      const isDuo =
+        !!duoEl && duoEl.checked && duoEl.closest("#duoToggle")?.style.display !== "none";
+
+      const session = allSessions.find((s) => s.id === currentSessionId);
+      if (session) {
+        sessionStorage.setItem(
+          "sp_booking_intent",
+          JSON.stringify({
+            sessionId: currentSessionId,
+            format: session.format,
+            className: session.className,
+            instructorName: session.instructorName,
+            startTime: session.startTime,
+            endTime: session.endTime,
+            // Duo only applies to PRIVATE sessions; quantity 2 mirrors the DUO format.
+            duo: session.format === "PRIVATE" && isDuo,
+            quantity: session.format === "PRIVATE" && isDuo ? 2 : 1,
+          }),
+        );
+      }
+      // First-party funnel: user is leaving for the checkout page.
+      if (window.spTrackFunnel) window.spTrackFunnel('CheckoutStarted');
+      // GA4 funnel: user initiating checkout
+      if (typeof window.spTrackEvent === 'function') {
+        window.spTrackEvent('begin_checkout', {
+          items: [{
+            item_id: currentSessionId,
+            item_name: session?.className || '',
+            item_category: session?.format || '',
+          }],
+        });
+      }
+      window.location.href = `/checkout?session=${currentSessionId}`;
+    };
+
+    /**
+     * Show a login-required prompt inside the currently-open offcanvas footer
+     * instead of silently navigating to checkout and getting a bare redirect.
+     * The prompt replaces the Book button and provides Log In + Register CTAs,
+     * with the correct ?redirect= param so the customer returns to checkout
+     * after authenticating.
+     */
+    function showBookingLoginPrompt(sessionId) {
+      const footer = document.querySelector(".sp-offcanvas-footer");
+      if (!footer) return; // Fallback: just go to login
+
+      const redirectUrl = `/checkout?session=${encodeURIComponent(sessionId)}`;
+      const loginUrl    = `/login?redirect=${encodeURIComponent(redirectUrl)}`;
+      const registerUrl = `/register?redirect=${encodeURIComponent(redirectUrl)}`;
+
+      // Replace footer content with the login gate. The back button lets
+      // the customer restore the normal footer (browse mode) without closing.
+      footer.innerHTML = `
+        <div class="sp-booking-login-gate">
+          <div class="sp-blg-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </div>
+          <div class="sp-blg-body">
+            <p class="sp-blg-title">Login required to book</p>
+            <p class="sp-blg-sub">Create a free account or log in to reserve your spot. Takes&nbsp;30&nbsp;seconds.</p>
+          </div>
+          <div class="sp-blg-actions">
+            <a href="${loginUrl}" class="sp-btn sp-btn-primary sp-btn-full sp-btn-lg">
+              Log In to Book
+            </a>
+            <a href="${registerUrl}" class="sp-btn sp-btn-secondary sp-btn-full">
+              Create Free Account
+            </a>
+          </div>
+          <button class="sp-blg-back" onclick="restoreBookFooter()">
+            ← Back
+          </button>
+        </div>`;
+    }
+
+    /** Restore the original Book / Waitlist buttons after the login prompt. */
+    window.restoreBookFooter = function () {
+      const footer = document.querySelector(".sp-offcanvas-footer");
+      if (!footer) return;
+      footer.innerHTML = `
+        <div class="oc-footer-meta" id="oc-footer-meta"></div>
+        <button class="sp-btn sp-btn-primary sp-btn-full sp-btn-lg" id="bookBtn" onclick="bookClass()">
+          <span data-i18n="booking.bookThisClass">Book This Class</span>
+        </button>
+        <button class="sp-btn sp-btn-secondary sp-btn-full sp-btn-lg" id="waitlistBtn"
+          onclick="joinWaitlist()" style="display:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            style="width:18px;height:18px;">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+          <span data-i18n="booking.joinWaitlist">Join Waitlist</span>
+        </button>
+        <div class="oc-cancel-note" id="oc-cancel-note" style="display:none;">
+          <span class="oc-cancel-label">Cancel policy:</span>
+          <div class="oc-cancel-rows" id="oc-cancel-rows"></div>
+          <span class="oc-cancel-sep">·</span>
+          <a href="/booking-policy" class="oc-cancel-readmore">Read policy →</a>
+        </div>`;
+      // Re-open the same session to repopulate the footer state.
+      if (currentSessionId) openDetails(currentSessionId);
+    };
+
+
+    window.joinWaitlist = async function () {
+      if (!currentSessionId) return;
+      const token = localStorage.getItem("customer_token");
+      if (!token) {
+        const session = allSessions.find((s) => s.id === currentSessionId);
+        if (session) {
+          sessionStorage.setItem(
+            "sp_waitlist_intent",
+            JSON.stringify({
+              sessionId: currentSessionId,
+              className: session.className,
+            }),
+          );
+        }
+        window.location.href = "/login?next=/booking";
+        return;
+      }
+      const btn = document.getElementById("waitlistBtn");
+      btn.disabled = true;
+      const originalLabel = btn.innerHTML;
+      btn.innerHTML = `<span class="sp-spinner" style="width:18px;height:18px;"></span> <span>${t("common.loading") || "Please wait…"}</span>`;
+      try {
+        const res = await fetch(`${API}/api/booking/waitlist/join`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + token,
+          },
+          body: JSON.stringify({ sessionId: currentSessionId }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok)
+          throw new Error(
+            data?.detail ||
+              data?.message ||
+              t("booking.waitlistError") ||
+              "Could not join the waitlist.",
+          );
+        const position = data?.position ?? 1;
+        const msg =
+          t("booking.waitlistJoined", { position }) ||
+          `You're #${position} on the waitlist. We'll email you if a spot opens up.`;
+        btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;"><polyline points="20 6 9 17 4 12"/></svg> <span>#${position} on waitlist</span>`;
+        btn.classList.remove("sp-btn-secondary");
+        btn.classList.add("sp-btn-success");
+        window.alert(msg);
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerHTML = originalLabel;
+        window.alert(
+          err?.message ||
+            t("booking.waitlistError") ||
+            "Could not join the waitlist.",
+        );
+      }
+    };
+
+    // Re-render on locale change
+    window.addEventListener("sp-locale-change", () => {
+      translatePage();
+      renderClasses();
+    });
+
+    // Re-render on resize
+    let resizeTimer;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(renderClasses, 200);
+    });
+  </script>
+
+  <style is:global>
+    /* ── Booking Header ── */
+    .sp-booking-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* ── Format row: toggle left, credits right ── */
+    .sp-format-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: var(--sp-space-xl);
+    }
+
+    /* ── Credits card ── */
+    .sp-credits-card {
+      background: #fff;
+      border: 1.5px solid #EDE8E3;
+      border-radius: 16px;
+      padding: 14px 20px 16px;
+      min-width: 240px;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.04);
+    }
+    .sp-credits-card-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 14px;
+      color: #C97B4B;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .sp-credits-card-header svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      color: #C97B4B;
+    }
+    .sp-credits-items {
+      display: flex;
+      gap: 0;
+    }
+    .sp-credits-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+    }
+    /* dividers set dynamically in loadCredits() */
+    .sp-credits-item-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(201, 123, 75, 0.10);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .sp-credits-item-icon svg {
+      width: 20px;
+      height: 20px;
+      color: #C97B4B;
+      stroke: #C97B4B;
+    }
+    .sp-credits-item-body {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+    .sp-credits-item-count {
+      font-size: 24px;
+      font-weight: 800;
+      color: #1B1F24;
+      letter-spacing: -0.5px;
+    }
+    .sp-credits-item-label {
+      font-size: 11px;
+      color: #8A9099;
+      font-weight: 500;
+      white-space: nowrap;
+      margin-top: 1px;
+    }
+
+    @media (max-width: 600px) {
+      .sp-format-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .sp-credits-card {
+        min-width: 0;
+        width: 100%;
+      }
+      .sp-credits-items {
+        justify-content: space-between;
+      }
+    }
+
+    /* ── Format Toggle (Group / Private) ── */
+    .sp-format-toggle {
+      display: flex;
+      gap: 0;
+      background: var(--sp-surface-raised);
+      border-radius: var(--sp-radius-lg);
+      padding: 4px;
+      border: 1.5px solid var(--sp-border);
+      width: fit-content;
+    }
+
+    .sp-format-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 24px;
+      border: none;
+      border-radius: calc(var(--sp-radius-lg) - 3px);
+      background: transparent;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: 'Inter', -apple-system, sans-serif;
+      color: var(--sp-text-muted);
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      white-space: nowrap;
+      position: relative;
+    }
+
+    .sp-format-btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      transition: color 0.25s ease;
+    }
+
+    .sp-format-btn:hover:not(.active) {
+      color: var(--sp-text-secondary);
+      background: rgba(0, 0, 0, 0.03);
+    }
+
+    .sp-format-btn.active {
+      background: var(--sp-white);
+      color: var(--sp-brand-dark, #8b4f2f);
+      box-shadow:
+        0 1px 3px rgba(0, 0, 0, 0.08),
+        0 0 0 1px rgba(0, 0, 0, 0.04);
+    }
+
+    .sp-format-btn.active svg {
+      color: var(--sp-brand);
+    }
+
+    @media (max-width: 480px) {
+      .sp-format-toggle {
+        width: 100%;
+      }
+      .sp-format-btn {
+        flex: 1;
+        justify-content: center;
+        padding: 10px 12px;
+        font-size: 13px;
+      }
+    }
+
+    /* ── Date Scroller Section ── */
+    .sp-date-scroller-section {
+      margin-bottom: var(--sp-space-xl);
+    }
+
+    /* ── Horizontal Scroller ── */
+    .sp-date-scroller-wrap {
+      position: relative;
+    }
+
+    .sp-date-scroller {
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity;
+      /* Expand left/right so first/last chip shadow isn't clipped */
+      margin-left: -8px;
+      margin-right: -8px;
+      padding-left: 8px;
+      padding-right: 8px;
+      padding-bottom: 4px;
+      /* Firefox: thin + brand-colored */
+      scrollbar-width: thin;
+      scrollbar-color: var(--sp-brand, #C97B4B) transparent;
+    }
+
+    /* Webkit (Chrome, Safari, Edge): custom thin scrollbar */
+    .sp-date-scroller::-webkit-scrollbar {
+      height: 4px;
+    }
+    .sp-date-scroller::-webkit-scrollbar-track {
+      background: transparent;
+      margin: 0 8px;
+    }
+    .sp-date-scroller::-webkit-scrollbar-thumb {
+      background: var(--sp-brand, #C97B4B);
+      border-radius: 99px;
+    }
+    .sp-date-scroller::-webkit-scrollbar-thumb:hover {
+      background: var(--sp-brand-dark, #a86638);
+    }
+
+    .sp-date-scroller-track {
+      display: flex;
+      gap: 8px;
+      width: max-content;
+      padding: 8px 2px 10px;      /* top: hover-lift room; bottom: dot + shadow room */
+    }
+
+    /* ── Date Chip ── */
+    .sp-date-chip {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      width: 72px;
+      height: 84px;
+      padding: 8px 4px;
+      border: 1.5px solid var(--sp-border, #E6E8EB);
+      border-radius: 12px;
+      background: var(--sp-white, #fff);
+      cursor: pointer;
+      scroll-snap-align: start;
+      transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.15s ease;
+      position: relative;
+      font-family: 'Inter', -apple-system, sans-serif;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .sp-date-chip:hover:not(.selected):not(.sp-date-chip-more) {
+      border-color: var(--sp-brand, #C97B4B);
+      background: rgba(201, 123, 75, 0.05);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(201, 123, 75, 0.10);
+    }
+
+    .sp-date-chip:active:not(.selected) {
+      transform: scale(0.96);
+    }
+
+    .sp-date-chip:focus-visible {
+      outline: 2px solid var(--sp-brand, #C97B4B);
+      outline-offset: 2px;
+    }
+
+    /* ── Chip: Selected state ── */
+    .sp-date-chip.selected {
+      background: var(--sp-brand, #C97B4B);
+      border-color: var(--sp-brand, #C97B4B);
+      box-shadow:
+        0 4px 16px rgba(201, 123, 75, 0.30),
+        0 1px 4px rgba(201, 123, 75, 0.15);
+      transform: translateY(-1px);
+    }
+
+    .sp-date-chip.selected .sp-date-chip-weekday,
+    .sp-date-chip.selected .sp-date-chip-day,
+    .sp-date-chip.selected .sp-date-chip-month {
+      color: #fff;
+    }
+
+    .sp-date-chip.selected .sp-date-chip-dot {
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    /* ── Chip: Text elements ── */
+    .sp-date-chip-weekday {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--sp-text-muted, #8A9099);
+      line-height: 1;
+    }
+
+    .sp-date-chip-day {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--sp-text-primary, #1B1F24);
+      line-height: 1.1;
+      letter-spacing: -0.5px;
+    }
+
+    .sp-date-chip-month {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--sp-text-muted, #8A9099);
+      line-height: 1;
+    }
+
+    /* ── Chip: Today dot indicator ── */
+    .sp-date-chip-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--sp-brand, #C97B4B);
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    /* ── "Load More" chip ── */
+    .sp-date-chip-more {
+      border-style: dashed;
+      border-color: var(--sp-border, #E6E8EB);
+      background: var(--sp-surface-raised, #f8f9fa);
+      color: var(--sp-text-muted, #8A9099);
+      gap: 4px;
+    }
+
+    .sp-date-chip-more:hover {
+      border-color: var(--sp-brand, #C97B4B);
+      color: var(--sp-brand, #C97B4B);
+      background: rgba(201, 123, 75, 0.05);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(201, 123, 75, 0.10);
+    }
+
+    .sp-date-chip-more svg {
+      color: inherit;
+    }
+
+    .sp-date-chip-more-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── Schedule View: Fade Transition ── */
+    .sp-schedule-view {
+      transition:
+        opacity 0.18s ease,
+        transform 0.18s ease;
+      will-change: opacity, transform;
+    }
+    .sp-schedule-view.sp-schedule-fade-out {
+      opacity: 0;
+      transform: translateY(4px);
+      pointer-events: none;
+    }
+    .sp-schedule-view.sp-schedule-fade-in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── Filter Bar (grouped) ── */
+    .sp-filter-bar {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-space-xs);
+      margin-bottom: var(--sp-space-2xl);
+      flex-wrap: wrap;
+    }
+
+    .sp-filter-group {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-space-xs);
+      flex-wrap: wrap;
+    }
+
+    .sp-filter-group-sep {
+      width: 1px;
+      height: 22px;
+      background: var(--sp-border);
+      flex-shrink: 0;
+      margin: 0 var(--sp-space-xs);
+      align-self: center;
+    }
+
+    .sp-instructor-group {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-space-xs);
+      flex-wrap: wrap;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       NEW 5-COLUMN CARD LAYOUT
+       [time] | [divider] | [info - grows] | [thumb] | [action]
+       ═══════════════════════════════════════════════════════════ */
+
+    /* Override any inherited .sp-class-card flex that came from customer.css */
+    .sp-skip-note {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--sp-brand-soft);
+      color: var(--sp-brand-dark);
+      border: 1px solid var(--sp-brand-glow);
+      border-radius: var(--sp-radius-md);
+      padding: 10px 14px;
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+
+    .sp-class-card {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: stretch !important;
+      gap: 0 !important;
+      padding: 16px 20px !important;
+      position: relative;
+    }
+
+    /* col 1 ── Time */
+    .sp-card-time {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 68px;
+      text-align: center;
+      gap: 1px;
+    }
+
+    .sp-card-time-main {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--sp-text-primary);
+      letter-spacing: -0.5px;
+      line-height: 1.1;
+    }
+
+    .sp-card-time-ampm {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--sp-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .sp-card-time-dur {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--sp-text-muted);
+      margin-top: 4px;
+      white-space: nowrap;
+    }
+
+    /* col 2 ── Vertical divider */
+    .sp-card-divider {
+      flex-shrink: 0;
+      width: 1px;
+      background: var(--sp-border);
+      margin: 4px 16px;
+      /* does NOT touch card top/bottom edges — margin handles that */
+      align-self: stretch;
+    }
+
+    /* col 3 ── Class info (grows) */
+    .sp-card-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .sp-card-name-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sp-card-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--sp-text-primary);
+      line-height: 1.2;
+    }
+
+    .sp-card-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sp-card-meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--sp-text-muted);
+    }
+
+    .sp-card-meta-item svg {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+      stroke: currentColor;
+    }
+
+    /* col 4 ── Thumbnail */
+    .sp-card-thumb {
+      flex-shrink: 0;
+      width: 100px;
+      height: 72px;
+      margin: 0 0 0 16px;
+      border-radius: var(--sp-radius-md);
+      overflow: hidden;
+      align-self: center;
+    }
+
+    .sp-card-thumb .sp-class-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      border-radius: var(--sp-radius-md);
+    }
+
+    /* SPM-77 — auto-playing equipment image gallery (cross-fade) */
+    .sp-card-thumb.sp-thumb-gallery {
+      position: relative;
+    }
+
+    .sp-card-thumb.sp-thumb-gallery .sp-class-image {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    .sp-card-thumb.sp-thumb-gallery .sp-class-image.is-active {
+      opacity: 1;
+    }
+
+    .sp-card-thumb .sp-class-image-placeholder {
+      width: 100%;
+      height: 100%;
+      border-radius: var(--sp-radius-md);
+      background: linear-gradient(
+        135deg,
+        var(--sp-surface-raised),
+        var(--sp-border)
+      );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sp-card-thumb .sp-class-image-placeholder svg {
+      width: 24px;
+      height: 24px;
+      opacity: 0.25;
+    }
+
+    /* col 5 ── Availability + CTA */
+    .sp-card-action {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-width: 130px;
+      padding-left: 16px;
+      text-align: center;
+    }
+
+    .sp-card-spots-text {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--sp-text-secondary);
+      white-space: nowrap;
+    }
+
+    .sp-spots-warning {
+      color: var(--sp-warning) !important;
+      font-weight: 600;
+    }
+    .sp-spots-danger {
+      color: var(--sp-danger) !important;
+      font-weight: 600;
+    }
+    .sp-spots-success {
+      color: var(--sp-success) !important;
+      font-weight: 600;
+    }
+
+    .sp-view-details-btn {
+      white-space: nowrap;
+    }
+
+    /* ── Skeleton row ── */
+    .sp-skeleton-row {
+      height: 92px;
+      border-radius: var(--sp-radius-lg);
+    }
+
+    /* ── MuscleMapJS viewer layout ── */
+    .sp-muscle-map-wrap {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .sp-muscle-map-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .sp-muscle-map-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--sp-text-muted);
+    }
+
+    /* ── Waitlist banner ── */
+    .sp-waitlist-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      margin-bottom: 24px;
+      background: linear-gradient(
+        135deg,
+        rgba(201, 123, 75, 0.1),
+        rgba(176, 104, 53, 0.06)
+      );
+      border: 1px solid rgba(201, 123, 75, 0.25);
+      border-radius: 12px;
+    }
+    .sp-waitlist-banner-icon {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--sp-brand);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sp-waitlist-banner-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+    .sp-waitlist-banner-title {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--sp-text);
+      margin-bottom: 4px;
+    }
+    .sp-waitlist-banner-text {
+      font-size: 13px;
+      color: var(--sp-text-muted);
+      line-height: 1.5;
+    }
+
+    /* ── Mobile: stack to 2 rows ── */
+    @media (max-width: 768px) {
+      .sp-date-chip {
+        width: 66px;
+        height: 78px;
+      }
+      .sp-date-chip-day {
+        font-size: 20px;
+      }
+
+      .sp-filter-bar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: var(--sp-space-xs);
+      }
+      .sp-filter-bar::-webkit-scrollbar {
+        display: none;
+      }
+      .sp-filter-group {
+        flex-wrap: nowrap;
+      }
+      .sp-filter-group-sep {
+        display: none;
+      }
+
+      /* Card: top row = [time | divider | info + thumb], bottom row = [action] */
+      .sp-class-card {
+        flex-wrap: wrap !important;
+        padding: 14px 16px !important;
+      }
+
+      .sp-card-info {
+        /* allow thumb to sit in top row after info */
+        flex: 1;
+      }
+
+      .sp-card-thumb {
+        width: 72px;
+        height: 56px;
+        margin-left: 10px;
+      }
+
+      .sp-card-action {
+        width: 100%;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding-left: 0;
+        padding-top: 10px;
+        border-top: 1px solid var(--sp-border);
+        margin-top: 10px;
+        min-width: unset;
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .sp-card-time {
+        width: 56px;
+      }
+      .sp-card-time-main {
+        font-size: 17px;
+      }
+      .sp-card-name {
+        font-size: 14px;
+      }
+      .sp-card-thumb {
+        width: 60px;
+        height: 48px;
+      }
+      .sp-date-chip {
+        width: 60px;
+        height: 72px;
+      }
+      .sp-date-chip-day {
+        font-size: 18px;
+      }
+      .sp-date-chip-weekday {
+        font-size: 8px;
+      }
+      .sp-date-scroller-title {
+        font-size: 15px;
+      }
+    }
+
+    /* ══════════════════════════════════════════════════════════
+       OFFCANVAS DETAIL PANEL  (oc-*)
+       ══════════════════════════════════════════════════════════ */
+
+    /* Inline close button when no hero image */
+    .oc-inline-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--sp-surface-raised);
+      border: 1px solid var(--sp-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--sp-text-muted);
+      transition:
+        background var(--sp-transition-fast),
+        color var(--sp-transition-fast);
+    }
+    .oc-inline-close:hover {
+      background: var(--sp-border);
+      color: var(--sp-text-primary);
+    }
+    .oc-inline-close svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Title block */
+    .oc-title-block {
+      margin-bottom: 12px;
+    }
+
+    .oc-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--sp-text-primary);
+      line-height: 1.2;
+      letter-spacing: -0.3px;
+      margin-bottom: 10px;
+    }
+
+    /* Meta row: equipment · instructor · duration */
+    .oc-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .oc-meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      color: var(--sp-text-muted);
+    }
+
+    .oc-meta-item svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      stroke: currentColor;
+    }
+
+    /* Spots row */
+    .oc-spots-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 14px 0 0;
+    }
+
+    .oc-spots-text {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--sp-text-secondary);
+    }
+
+    /* Divider */
+    .oc-divider {
+      height: 1px;
+      background: var(--sp-border);
+      margin: 20px 0;
+    }
+
+    /* Section labels */
+    .oc-section-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--sp-text-muted);
+      margin-bottom: 10px;
+    }
+
+    /* Description */
+    .oc-description {
+      font-size: 14px;
+      color: var(--sp-text-secondary);
+      line-height: 1.65;
+      white-space: pre-wrap;
+    }
+
+    /* Two-column grid */
+    .oc-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .oc-col {
+      min-width: 0;
+    }
+
+    /* Benefits list */
+    .oc-benefits-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .oc-benefit-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--sp-text-secondary);
+      line-height: 1.5;
+    }
+
+    .oc-check {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--sp-success-soft);
+      color: var(--sp-success);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .oc-check svg {
+      width: 9px;
+      height: 9px;
+    }
+
+    /* Good For tags */
+    .oc-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Equipment block */
+    .oc-equip-block {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .oc-equip-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--sp-radius-sm);
+      background: var(--sp-surface-raised);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--sp-text-muted);
+    }
+
+    .oc-equip-icon svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .oc-equip-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--sp-text-primary);
+      line-height: 1.3;
+    }
+
+    .oc-equip-sub {
+      font-size: 12px;
+      color: var(--sp-text-muted);
+      margin-top: 2px;
+      line-height: 1.5;
+    }
+
+    /* SPM-77 — equipment image(s) in the offcanvas Equipment Used block */
+    .oc-equip-gallery {
+      margin-bottom: 12px;
+    }
+
+    .oc-equip-gallery--multi {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .oc-equip-image {
+      width: 100%;
+      height: 96px;
+      object-fit: cover;
+      display: block;
+      border-radius: var(--sp-radius-md);
+    }
+
+    .oc-equip-gallery:not(.oc-equip-gallery--multi) .oc-equip-image {
+      height: 140px;
+    }
+
+    /* Waitlist banner */
+    .oc-waitlist-banner {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 12px 14px;
+      background: rgba(201, 123, 75, 0.08);
+      border: 1px solid rgba(201, 123, 75, 0.22);
+      border-radius: 10px;
+      margin-top: 14px;
+    }
+
+    .oc-waitlist-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--sp-brand);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .oc-waitlist-icon svg {
+      width: 16px;
+      height: 16px;
+    }
+    .oc-waitlist-title {
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--sp-text-primary);
+      margin-bottom: 3px;
+    }
+    .oc-waitlist-text {
+      font-size: 12px;
+      color: var(--sp-text-muted);
+      line-height: 1.5;
+    }
+
+    /* Footer */
+    .oc-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 16px 24px;
+    }
+
+    .oc-footer-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--sp-border);
+    }
+
+    .oc-footer-meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--sp-text-secondary);
+    }
+
+    .oc-footer-meta-item svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    /* SPM-98 — "Make it a Duo Class" opt-in toggle */
+    .oc-duo-toggle {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1px solid var(--sp-border);
+      border-radius: var(--sp-radius-md, 12px);
+      background: var(--sp-surface-raised, #f6f8fa);
+      cursor: pointer;
+    }
+
+    .oc-duo-toggle input {
+      margin-top: 2px;
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      accent-color: var(--sp-brand, #b8865b);
+      cursor: pointer;
+    }
+
+    .oc-duo-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .oc-duo-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--sp-text-primary, #1a1a1a);
+    }
+
+    .oc-duo-help {
+      font-size: 12px;
+      color: var(--sp-text-muted);
+      line-height: 1.4;
+    }
+
+    /* Cancel policy note */
+    .oc-cancel-note {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .oc-cancel-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--sp-text-muted);
+      white-space: nowrap;
+    }
+
+    .oc-cancel-rows {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      align-items: center;
+    }
+
+    .oc-cancel-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--sp-success);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .oc-cancel-sep {
+      color: var(--sp-border-strong);
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    .oc-cancel-readmore {
+      font-size: 12px;
+      color: var(--sp-brand);
+      text-decoration: none;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: opacity var(--sp-transition-fast);
+    }
+    .oc-cancel-readmore:hover { opacity: 0.75; }
+
+    @media (max-width: 640px) {
+      .oc-two-col {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      .oc-title {
+        font-size: 19px;
+      }
+    }
+
+    /* ── In-offcanvas Booking Login Gate ─────────────────────────────── */
+    .sp-booking-login-gate {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      padding: 4px 0 0;
+      text-align: center;
+    }
+    .sp-blg-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(201,123,75,0.12) 0%, rgba(201,123,75,0.06) 100%);
+      border: 1.5px solid rgba(201,123,75,0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--sp-brand, #C97B4B);
+      flex-shrink: 0;
+    }
+    .sp-blg-icon svg {
+      width: 24px;
+      height: 24px;
+    }
+    .sp-blg-body {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sp-blg-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--sp-text-primary);
+      margin: 0;
+      letter-spacing: -0.2px;
+    }
+    .sp-blg-sub {
+      font-size: 13px;
+      color: var(--sp-text-muted);
+      margin: 0;
+      line-height: 1.5;
+    }
+    .sp-blg-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+    .sp-blg-back {
+      background: none;
+      border: none;
+      color: var(--sp-text-muted);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: var(--sp-radius-sm);
+      transition: color var(--sp-transition-fast);
+      font-family: inherit;
+    }
+    .sp-blg-back:hover { color: var(--sp-text-primary); }
+  </style>
+</CustomerLayout>

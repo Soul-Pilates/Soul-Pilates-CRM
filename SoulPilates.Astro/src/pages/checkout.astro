@@ -1,0 +1,2878 @@
+---
+import CustomerLayout from "../layouts/CustomerLayout.astro";
+---
+
+<CustomerLayout
+  title="Checkout"
+  noindex
+  activePage="booking"
+  description="Complete your Soul Pilates booking and choose your payment method."
+>
+  <!-- Stripe.js loaded only when needed -->
+  <script is:inline src="https://js.stripe.com/v3/"></script>
+
+  <div class="sp-content sp-checkout-page">
+    <!-- ── Top: Back ── -->
+    <div class="sp-checkout-topbar">
+      <button class="sp-btn-ghost sp-btn-sm" onclick="checkoutBack()">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg
+        >
+        <span data-i18n="common.back">Back</span>
+      </button>
+      <h1 class="sp-heading-section sp-mb-0" data-i18n="checkout.pageTitle">
+        Checkout
+      </h1>
+      <div style="width:60px;"></div>
+    </div>
+
+    <!-- ════════════════════════════════════
+       VIEW 1: Method Selection
+       ════════════════════════════════════ -->
+    <section id="viewMethod" class="sp-checkout-section">
+      <!-- Booking Summary -->
+      <div class="sp-summary-card">
+        <div
+          class="sp-section-title sp-mb-md"
+          data-i18n="checkout.bookingSummary"
+        >
+          Booking Summary
+        </div>
+        <div class="sp-summary-row">
+          <div class="sp-summary-label">Class</div>
+          <div class="sp-summary-value" id="sumClass">—</div>
+        </div>
+        <div class="sp-summary-row">
+          <div class="sp-summary-label">Instructor</div>
+          <div class="sp-summary-value" id="sumInstructor">—</div>
+        </div>
+        <div class="sp-summary-row">
+          <div class="sp-summary-label">Date & Time</div>
+          <div class="sp-summary-value" id="sumDateTime">—</div>
+        </div>
+        <div class="sp-summary-row" id="sumEquipmentRow" style="display:none;">
+          <div class="sp-summary-label">Equipment</div>
+          <div class="sp-summary-value" id="sumEquipment">—</div>
+        </div>
+        <!-- SPM-98 — Duo Class indicator. Shown only when the PRIVATE booking
+             was opted into a duo (2 seats, single booker covers both). -->
+        <div class="sp-summary-row" id="sumDuoRow" style="display:none;">
+          <div class="sp-summary-label" data-i18n="checkout.duoSummaryLabel">
+            Booking type
+          </div>
+          <div
+            class="sp-summary-value"
+            id="sumDuo"
+            data-i18n="checkout.duoSummaryValue"
+          >
+            Duo Class · 2 people
+          </div>
+        </div>
+
+        <!-- Quantity stepper — only rendered for GROUP sessions, capped
+             at the number of seats remaining in the session. -->
+        <div class="sp-qty-block" id="qtyBlock" style="display:none;">
+          <div class="sp-qty-label">
+            <span data-i18n="checkout.quantityLabel">How many seats?</span>
+            <span class="sp-qty-help" data-i18n="checkout.quantityHelp">
+              Book multiple seats for friends or family.
+            </span>
+          </div>
+          <div class="sp-qty-row">
+          <div class="sp-qty-stepper" role="group" aria-label="Number of seats">
+            <button
+              type="button"
+              class="sp-qty-btn"
+              id="qtyMinus"
+              aria-label="Decrease"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+              >
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+            </button>
+            <span class="sp-qty-value" id="qtyValue" aria-live="polite">1</span>
+            <button
+              type="button"
+              class="sp-qty-btn"
+              id="qtyPlus"
+              aria-label="Increase"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+              >
+                <line x1="12" y1="5" x2="12" y2="19"></line><line
+                  x1="5"
+                  y1="12"
+                  x2="19"
+                  y2="12"></line>
+              </svg>
+            </button>
+          </div>
+          <div class="sp-qty-people" id="qtyPeople" aria-hidden="true"></div>
+          </div><!-- /.sp-qty-row -->
+          <div class="sp-qty-cap" id="qtyCap" style="display:none;"></div>
+        </div>
+
+        <!-- SPM-98 — Duo price note. Revealed by renderSummary() for a PRIVATE
+             duo so the customer knows the amounts below cover 2 people. -->
+        <div
+          class="sp-qty-cap"
+          id="duoPriceNote"
+          style="display:none;"
+          data-i18n="checkout.duoPriceNote"
+        >
+          Price covers 2 people (2 credits or 2× the drop-in).
+        </div>
+      </div>
+
+      <h2
+        class="sp-heading-section sp-text-center sp-mt-2xl"
+        data-i18n="checkout.howToPay"
+      >
+        How would you like to pay?
+      </h2>
+
+      <!-- Policy disclaimer — dynamically populated from cancel-policy API -->
+      <div class="sp-policy-banner" id="policyBanner" style="display:none;">
+        <div class="sp-policy-banner-icon">📋</div>
+        <div class="sp-policy-banner-content">
+          <span id="policyBannerText">
+            By proceeding, you agree to our cancellation policy.
+          </span>
+          <a href="/booking-policy" class="sp-policy-banner-link"
+            >View full policy →</a
+          >
+        </div>
+      </div>
+
+      <!-- Upsell card — admin-configurable, rendered when /quote returns
+           upsells[] for the currently-quoted methods. Hidden by default;
+           JS reveals + populates it. Positioned ABOVE the payment options
+           so a wavering customer sees the better-value path before they
+           commit to a single-class purchase. -->
+      <aside
+        id="upsellCard"
+        class="sp-upsell-card"
+        style="display:none;"
+        aria-live="polite"
+      >
+      </aside>
+
+      <!-- Payment Methods -->
+      <div class="sp-payment-options" id="paymentOptions">
+        <!-- Filled in by JS based on availability -->
+        <div class="sp-skeleton" style="height:100px;"></div>
+        <div class="sp-skeleton" style="height:100px;"></div>
+        <div class="sp-skeleton" style="height:100px;"></div>
+      </div>
+
+      <!--
+        Guest / unauthenticated contact details.
+        Hidden by default. Revealed by JS when the customer has no
+        logged-in client-context AND tries to continue. Lives ABOVE the
+        Continue button so the form is the most prominent unresolved
+        field on the page. Matches the summary-card chrome so the page
+        visually reads as one continuous flow.
+      -->
+      <section
+        id="guestContactSection"
+        class="sp-guest-contact-card sp-mt-lg"
+        style="display:none;"
+        aria-live="polite"
+      >
+        <div class="sp-guest-contact-header">
+          <div class="sp-guest-contact-icon" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </div>
+          <div>
+            <div
+              class="sp-section-title sp-mb-xs"
+              data-i18n="checkout.contactDetails"
+            >
+              Your contact details
+            </div>
+            <div
+              class="sp-text-caption"
+              data-i18n="checkout.contactDetailsHelp"
+            >
+              We'll use these to confirm your booking. Already have an account?
+              <a href="#" id="linkToLogin" class="sp-link-subtle"
+                >Log in instead</a
+              >.
+            </div>
+          </div>
+        </div>
+
+        <div class="sp-form-group sp-mt-md">
+          <label
+            class="sp-form-label"
+            for="guestName"
+            data-i18n="common.fullName">Full name</label
+          >
+          <input
+            type="text"
+            class="sp-form-input"
+            id="guestName"
+            autocomplete="name"
+            placeholder="Your name"
+          />
+        </div>
+
+        <div class="sp-form-group sp-mt-md">
+          <label class="sp-form-label" for="guestPhone">
+            <span data-i18n="common.phone">Phone</span>
+            <span
+              class="sp-text-caption"
+              style="margin-left:6px;font-weight:400;"
+              data-i18n="common.phoneHint">(WhatsApp or Zalo preferred)</span
+            >
+          </label>
+          <div class="sp-phone-input">
+            <!-- Searchable country-code picker (custom, so it can show names + a
+                 search box — a native <select> can't). The chosen dial code lives
+                 in the hidden input #guestPhoneCc so all existing read code keeps
+                 working unchanged. -->
+            <input type="hidden" id="guestPhoneCc" value="+84" />
+            <div class="sp-cc-picker">
+              <button
+                type="button"
+                class="sp-form-input sp-phone-cc sp-cc-btn"
+                id="guestCcBtn"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+                aria-label="Country code"
+              >
+                <span class="sp-cc-btn-flag" id="guestCcBtnFlag">🇻🇳</span>
+                <span class="sp-cc-btn-dial" id="guestCcBtnDial">+84</span>
+                <svg class="sp-cc-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="sp-cc-panel" id="guestCcPanel" style="display:none;">
+                <div class="sp-cc-search-wrap">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px;opacity:.5;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <input
+                    type="text"
+                    id="guestCcSearch"
+                    class="sp-cc-search"
+                    placeholder="Search country…"
+                    autocomplete="off"
+                    autocorrect="off"
+                    spellcheck="false"
+                    data-i18n-placeholder="checkout.searchCountry"
+                  />
+                </div>
+                <ul class="sp-cc-list" id="guestCcList" role="listbox"></ul>
+              </div>
+            </div>
+            <input
+              type="tel"
+              class="sp-form-input sp-phone-number"
+              id="guestPhone"
+              autocomplete="tel-national"
+              inputmode="numeric"
+              placeholder="Phone number"
+            />
+          </div>
+        </div>
+
+        <div class="sp-form-group sp-mt-md">
+          <label class="sp-form-label" for="guestEmail">
+            <span data-i18n="common.email">Email</span>
+            <span
+              class="sp-text-caption"
+              style="margin-left:6px;font-weight:400;"
+              data-i18n="common.emailHint">(for your booking confirmation)</span
+            >
+          </label>
+          <input
+            type="email"
+            class="sp-form-input"
+            id="guestEmail"
+            autocomplete="email"
+            required
+            placeholder="you@example.com"
+          />
+        </div>
+
+        <div class="sp-error-msg" id="guestError"></div>
+      </section>
+
+      <button
+        class="sp-btn sp-btn-primary sp-btn-lg sp-btn-full sp-mt-lg"
+        id="continueBtn"
+        disabled
+      >
+        <span data-i18n="checkout.continueToPayment">Continue to Payment</span>
+      </button>
+    </section>
+
+    <!-- ════════════════════════════════════
+       VIEW 2: Stripe Card Entry
+       ════════════════════════════════════ -->
+    <section id="viewCard" class="sp-checkout-section" style="display:none;">
+      <!-- ── Booking summary (hero) ── -->
+      <div class="sp-summary-card">
+        <div class="sp-section-title sp-mb-md" data-i18n="checkout.bookingSummary">
+          Booking Summary
+        </div>
+        <div class="sp-co-hero">
+          <div class="sp-co-hero-img" id="cardHeroImg" aria-hidden="true"></div>
+          <div class="sp-co-hero-info">
+            <div class="sp-co-hero-title" id="cardHeroClass">—</div>
+            <div class="sp-co-hero-with">
+              <span data-i18n="checkout.with">with</span>
+              <span class="sp-co-accent" id="cardHeroInstructor">—</span>
+            </div>
+            <div class="sp-co-meta">
+              <div class="sp-co-meta-row">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span id="cardHeroDate">—</span>
+              </div>
+              <div class="sp-co-meta-row">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 16 14"/></svg>
+                <span id="cardHeroTime">—</span>
+              </div>
+              <div class="sp-co-meta-row">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 3.6a4 4 0 0 1 0 7.4"/><path d="M22 21a7 7 0 0 0-5-6.7"/></svg>
+                <span id="cardHeroQty">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Deposit callout — shown only for deposit (partial) bookings. -->
+        <div class="sp-co-callout" id="cardDepositCallout" style="display:none;">
+          <div class="sp-co-callout-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div>
+            <div class="sp-co-callout-title" data-i18n="checkout.depositBooking">Deposit Booking</div>
+            <div class="sp-co-callout-text" id="cardDepositCalloutText">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Payment breakdown ── -->
+      <div class="sp-summary-card sp-mt-lg">
+        <div class="sp-section-title sp-mb-md" data-i18n="checkout.paymentBreakdown">
+          Payment Breakdown
+        </div>
+        <div class="sp-co-line">
+          <span id="cardSubtotalLabel" data-i18n="checkout.subtotal">Subtotal</span>
+          <span id="cardSubtotal">—</span>
+        </div>
+        <div class="sp-co-line" id="cardDepositRow" style="display:none;">
+          <span class="sp-co-accent">
+            <span data-i18n="checkout.deposit">Deposit</span>
+            <span id="cardDepositPct"></span>
+          </span>
+          <span class="sp-co-accent" id="cardDepositAmt">—</span>
+        </div>
+        <div class="sp-co-line" id="cardFeeRow" style="display:none;">
+          <span>
+            <span data-i18n="checkout.onlineFeeLabel">Online Payment Fee</span>
+            <span id="cardFeePct"></span>
+          </span>
+          <span id="cardFeeAmt">—</span>
+        </div>
+        <div class="sp-co-divider"></div>
+        <div class="sp-co-paytoday">
+          <div>
+            <div class="sp-co-paytoday-label" data-i18n="checkout.payToday">Pay Today</div>
+            <div class="sp-co-paytoday-amt" id="cardPayToday">—</div>
+          </div>
+          <div class="sp-co-secure">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span data-i18n="checkout.secureCheckoutShort">Secure Checkout</span>
+          </div>
+        </div>
+        <div class="sp-co-remaining" id="cardRemainingRow" style="display:none;">
+          <span data-i18n="checkout.remainingAtStudio">Remaining at Studio</span>
+          <span id="cardRemaining">—</span>
+        </div>
+      </div>
+
+      <div class="sp-card-form">
+        <div class="sp-card-form-head">
+          <div class="sp-section-title">Card Details</div>
+          <span class="sp-secure-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              style="width:12px;height:12px;"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            Encrypted
+          </span>
+        </div>
+        <p class="sp-card-form-sub">Your card is encrypted end-to-end by Stripe — we never see or store it.</p>
+        <div id="paymentElement" class="sp-stripe-mount"></div>
+        <div id="paymentMessage" class="sp-error-msg" style="display:none;">
+        </div>
+      </div>
+
+      <p
+        class="sp-text-caption sp-text-center sp-mt-lg"
+        style="display:flex;align-items:center;justify-content:center;gap:6px;"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          style="width:14px;height:14px;"
+          ><rect x="3" y="11" width="18" height="11" rx="2"></rect><path
+            d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg
+        >
+        <span data-i18n="checkout.secureCheckout"
+          >Secure checkout via Stripe</span
+        >
+      </p>
+
+      <button
+        class="sp-btn sp-btn-primary sp-btn-lg sp-btn-full sp-mt-lg"
+        id="payBtn"
+      >
+        <span id="payBtnLabel" data-i18n="checkout.confirmAndPay"
+          >Confirm & Pay</span
+        >
+      </button>
+    </section>
+
+    <!-- ════════════════════════════════════
+       VIEW 3: Confirmation
+       ════════════════════════════════════ -->
+    <section
+      id="viewConfirmation"
+      class="sp-checkout-section"
+      style="display:none;"
+    >
+      <div class="sp-confirm-hero">
+        <div class="sp-confirm-iconwrap">
+          <span class="sp-sparkle" style="--x:-54px;--y:-14px;--d:.06s;--c:var(--sp-brand);" aria-hidden="true"></span>
+          <span class="sp-sparkle" style="--x:50px;--y:-32px;--d:.18s;--c:var(--sp-success);" aria-hidden="true"></span>
+          <span class="sp-sparkle" style="--x:60px;--y:16px;--d:.30s;--c:var(--sp-brand);" aria-hidden="true"></span>
+          <span class="sp-sparkle" style="--x:-58px;--y:28px;--d:.24s;--c:var(--sp-success);" aria-hidden="true"></span>
+          <span class="sp-sparkle" style="--x:-22px;--y:-42px;--d:.36s;--c:var(--sp-success);" aria-hidden="true"></span>
+          <span class="sp-sparkle" style="--x:28px;--y:40px;--d:.28s;--c:var(--sp-brand);" aria-hidden="true"></span>
+          <div class="sp-confirm-icon">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+            >
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+        </div>
+        <h1
+          class="sp-heading-page sp-mt-lg"
+          data-i18n="confirmation.youreAllSet"
+        >
+          You're All Set!
+        </h1>
+        <p class="sp-text-body sp-mt-sm" id="confirmMessage">
+          Your booking has been confirmed.
+        </p>
+        <div class="sp-booking-ref" id="confirmRef"></div>
+      </div>
+
+      <!-- Booking summary — mirrors the method-selection summary card so the
+           customer sees exactly what they booked on the confirmation screen.
+           Rows are populated by showConfirmation() from the already-rendered
+           viewMethod summary (single source of truth). -->
+      <div class="sp-summary-card sp-mt-2xl" id="confSummaryCard">
+        <div
+          class="sp-section-title sp-mb-md"
+          data-i18n="checkout.bookingSummary"
+        >
+          Booking Summary
+        </div>
+        <div class="sp-summary-row">
+          <div class="sp-summary-label" data-i18n="checkout.class">Class</div>
+          <div class="sp-summary-value" id="confSumClass">—</div>
+        </div>
+        <div class="sp-summary-row">
+          <div class="sp-summary-label" data-i18n="checkout.instructor">
+            Instructor
+          </div>
+          <div class="sp-summary-value" id="confSumInstructor">—</div>
+        </div>
+        <div class="sp-summary-row">
+          <div class="sp-summary-label" data-i18n="checkout.dateTime">
+            Date & Time
+          </div>
+          <div class="sp-summary-value" id="confSumDateTime">—</div>
+        </div>
+        <div class="sp-summary-row" id="confSumEquipmentRow" style="display:none;">
+          <div class="sp-summary-label">Equipment</div>
+          <div class="sp-summary-value" id="confSumEquipment">—</div>
+        </div>
+        <div class="sp-summary-row" id="confSumDuoRow" style="display:none;">
+          <div class="sp-summary-label" data-i18n="checkout.duoSummaryLabel">
+            Booking type
+          </div>
+          <div
+            class="sp-summary-value"
+            id="confSumDuo"
+            data-i18n="checkout.duoSummaryValue"
+          >
+            Duo Class · 2 people
+          </div>
+        </div>
+      </div>
+
+      <!-- Grip socks notice -->
+      <div class="sp-info-card sp-mt-2xl">
+        <div class="sp-info-card-icon">
+          <img
+            class="sp-grip-socks-img"
+            src="/grip-socks.jpg"
+            alt="Grip socks"
+            width="60"
+            height="60"
+          />
+        </div>
+        <div>
+          <div
+            class="sp-info-card-title"
+            data-i18n="confirmation.gripSocksRequired"
+          >
+            Grip Socks Are Required
+          </div>
+          <div class="sp-info-card-desc" data-i18n="confirmation.gripSocksInfo">
+            Grip socks are available at the studio.
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="sp-confirm-actions">
+        <a href="/account" class="sp-btn sp-btn-outline sp-btn-lg sp-btn-full">
+          <span data-i18n="confirmation.viewMyBookings">View My Bookings</span>
+        </a>
+        <a
+          href="/booking"
+          class="sp-btn sp-btn-ghost sp-btn-sm sp-mt-md"
+          style="display:block;text-align:center;"
+        >
+          Book another class
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <style is:global>
+    .sp-checkout-page {
+      max-width: 640px;
+      padding-bottom: 80px;
+    }
+
+    .sp-checkout-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 32px;
+      gap: 16px;
+    }
+
+    .sp-checkout-section {
+      animation: sp-fade-in 0.3s ease;
+    }
+    @keyframes sp-fade-in {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Policy Disclaimer Banner */
+    .sp-policy-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 16px;
+      margin-top: 12px;
+      background: var(--sp-surface-raised, #f9fafb);
+      border: 1px solid var(--sp-border, #e5e7eb);
+      border-left: 3px solid var(--sp-brand, #8b5cf6);
+      border-radius: var(--sp-radius-md, 8px);
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--sp-text-secondary, #6b7280);
+      animation: sp-fade-in 0.3s ease;
+    }
+    .sp-policy-banner-icon {
+      font-size: 16px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .sp-policy-banner-content {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sp-policy-banner-link {
+      color: var(--sp-brand, #8b5cf6);
+      font-weight: 600;
+      text-decoration: none;
+      font-size: 12px;
+    }
+    .sp-policy-banner-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Summary Card */
+    .sp-summary-card {
+      background: var(--sp-white);
+      border: 1px solid var(--sp-border);
+      border-radius: var(--sp-radius-lg);
+      padding: 20px 24px;
+      box-shadow: var(--sp-shadow-card);
+    }
+
+    /* ── Redesigned checkout summary (hero + payment breakdown) ── */
+    .sp-co-hero {
+      display: flex;
+      gap: 16px;
+      align-items: stretch;
+      background: var(--sp-brand-soft, #fdf1e7);
+      border-radius: var(--sp-radius-md, 12px);
+      padding: 14px;
+    }
+    .sp-co-hero-img {
+      width: 132px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      background-size: cover;
+      background-position: center;
+      min-height: 118px;
+    }
+    .sp-co-hero-img--empty {
+      background:
+        radial-gradient(circle at 30% 30%, rgba(234,106,36,0.18), transparent 60%),
+        var(--sp-brand-soft, #fdf1e7);
+    }
+    .sp-co-hero-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .sp-co-hero-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--sp-text-primary, #1a1a1a);
+      line-height: 1.2;
+    }
+    .sp-co-hero-with {
+      font-size: 13px;
+      color: var(--sp-text-secondary, #666);
+      margin-top: 2px;
+    }
+    .sp-co-accent { color: var(--sp-brand, #ea6a24); font-weight: 600; }
+    .sp-co-meta { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .sp-co-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--sp-text-primary, #333);
+    }
+    .sp-co-meta-row svg {
+      width: 15px; height: 15px; flex-shrink: 0;
+      color: var(--sp-brand, #ea6a24);
+    }
+    .sp-co-callout {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: var(--sp-success-soft, rgba(61,140,92,0.10));
+      border: 1px solid rgba(61,140,92,0.25);
+      border-radius: var(--sp-radius-md, 12px);
+    }
+    .sp-co-callout-ic {
+      width: 26px; height: 26px; flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--sp-success, #3d8c5c);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .sp-co-callout-ic svg { width: 15px; height: 15px; }
+    .sp-co-callout-title { font-size: 14px; font-weight: 700; color: var(--sp-text-primary, #1a1a1a); }
+    .sp-co-callout-text { font-size: 13px; color: var(--sp-text-secondary, #555); margin-top: 2px; line-height: 1.4; }
+
+    .sp-co-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 0;
+      font-size: 14px;
+      color: var(--sp-text-primary, #333);
+    }
+    .sp-co-line .sp-co-accent { font-weight: 600; }
+    .sp-co-divider { border-top: 1px solid var(--sp-border, #eee); margin: 8px 0 4px; }
+    .sp-co-paytoday {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-top: 8px;
+    }
+    .sp-co-paytoday-label { font-size: 15px; font-weight: 700; color: var(--sp-text-primary, #1a1a1a); }
+    .sp-co-paytoday-amt {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--sp-brand, #ea6a24);
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+    .sp-co-secure {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 12px; font-weight: 600;
+      color: var(--sp-brand, #ea6a24);
+    }
+    .sp-co-secure svg { width: 13px; height: 13px; }
+    .sp-co-remaining {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: var(--sp-surface-raised, #f7f5f2);
+      border-radius: var(--sp-radius-md, 12px);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--sp-text-primary, #333);
+    }
+    @media (max-width: 480px) {
+      .sp-co-hero-img { width: 96px; min-height: 96px; }
+      .sp-co-hero-title { font-size: 16px; }
+      .sp-co-paytoday-amt { font-size: 26px; }
+    }
+    .sp-summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--sp-border);
+      gap: 16px;
+    }
+    .sp-summary-row:last-child {
+      border-bottom: none;
+    }
+    .sp-summary-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--sp-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+    .sp-summary-value {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--sp-text-primary);
+      text-align: right;
+    }
+    .sp-summary-total {
+      border-top: 2px solid var(--sp-dark);
+      margin-top: 8px;
+      padding-top: 14px;
+    }
+    .sp-summary-amount {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--sp-dark);
+      font-family:
+        "Inter",
+        -apple-system,
+        sans-serif;
+    }
+
+    /* Payment Method Options */
+    .sp-payment-options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .sp-payment-option {
+      background: var(--sp-white);
+      border: 2px solid var(--sp-border);
+      border-radius: var(--sp-radius-lg);
+      padding: 16px 20px;
+      cursor: pointer;
+      transition: all var(--sp-transition-fast);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      text-align: left;
+      font-family: "Inter", sans-serif;
+    }
+    .sp-payment-option:hover {
+      border-color: var(--sp-border-strong);
+    }
+    .sp-payment-option.selected {
+      border-color: var(--sp-brand);
+      background: var(--sp-brand-soft);
+    }
+    .sp-payment-option.recommended {
+      position: relative;
+      border-color: var(--sp-brand-light);
+    }
+    .sp-payment-option-radio {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--sp-border-strong);
+      flex-shrink: 0;
+      position: relative;
+      transition: all var(--sp-transition-fast);
+    }
+    .sp-payment-option.selected .sp-payment-option-radio {
+      border-color: var(--sp-brand);
+      background: var(--sp-brand);
+    }
+    .sp-payment-option.selected .sp-payment-option-radio::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      background: var(--sp-white);
+      border-radius: 50%;
+    }
+    .sp-payment-option-icon {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--sp-brand-soft);
+      color: var(--sp-brand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sp-payment-option-icon svg {
+      width: 22px;
+      height: 22px;
+    }
+    .sp-payment-option-content {
+      flex: 1;
+    }
+    .sp-payment-option-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--sp-text-primary);
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sp-payment-option-amount {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--sp-brand-dark);
+      font-family:
+        "Inter",
+        -apple-system,
+        sans-serif;
+    }
+    .sp-payment-option-meta {
+      font-size: 12px;
+      color: var(--sp-text-muted);
+      margin-top: 2px;
+    }
+    .sp-payment-option-features {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 6px;
+    }
+    .sp-payment-option-feature {
+      font-size: 12px;
+      color: var(--sp-text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .sp-payment-option-feature svg {
+      width: 12px;
+      height: 12px;
+      color: var(--sp-success);
+      flex-shrink: 0;
+    }
+    .sp-recommended-badge {
+      position: absolute;
+      top: -8px;
+      right: 16px;
+      background: var(--sp-brand);
+      color: var(--sp-white);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: var(--sp-radius-full);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    /* Card Form (Stripe Elements) */
+    .sp-card-form {
+      background: var(--sp-white);
+      border: 1px solid var(--sp-border);
+      border-radius: var(--sp-radius-lg);
+      padding: 24px;
+      margin-top: 16px;
+      box-shadow: var(--sp-shadow-card);
+    }
+    .sp-card-form-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+    .sp-secure-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--sp-success);
+      background: var(--sp-success-soft);
+      border-radius: var(--sp-radius-full);
+      padding: 4px 10px;
+    }
+    .sp-card-form-sub {
+      font-size: 12.5px;
+      color: var(--sp-text-muted);
+      margin: 0 0 16px;
+      line-height: 1.5;
+    }
+    .sp-stripe-mount {
+      min-height: 80px;
+      padding: 0;
+      background: transparent;
+    }
+
+    /* Confirmation View */
+    .sp-confirm-hero {
+      text-align: center;
+      padding: 32px 16px 16px;
+    }
+    .sp-confirm-iconwrap {
+      position: relative;
+      display: inline-flex;
+      margin: 0 auto;
+    }
+    .sp-confirm-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: rgba(61, 140, 92, 0.13);
+      color: var(--sp-success);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+      animation: sp-pop 0.5s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+    /* Celebration sparkles that burst out around the checkmark on success. */
+    .sp-sparkle {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 9px;
+      height: 9px;
+      background: var(--c, var(--sp-brand));
+      border-radius: 2px;
+      transform: translate(-50%, -50%) rotate(45deg) scale(0);
+      opacity: 0;
+      z-index: 0;
+      animation:
+        sp-sparkle-burst 0.9s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0s) forwards,
+        sp-sparkle-twinkle 2.6s ease-in-out calc(var(--d, 0s) + 0.9s) infinite;
+    }
+    @keyframes sp-sparkle-burst {
+      0% {
+        transform: translate(-50%, -50%) rotate(45deg) scale(0);
+        opacity: 0;
+      }
+      55% {
+        transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(45deg) scale(1.2);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(45deg) scale(1);
+        opacity: 1;
+      }
+    }
+    @keyframes sp-sparkle-twinkle {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sp-sparkle { animation: none; opacity: 0.85; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(45deg); }
+      .sp-confirm-icon { animation: none; }
+    }
+    .sp-confirm-icon svg {
+      width: 36px;
+      height: 36px;
+    }
+    @keyframes sp-pop {
+      0% {
+        transform: scale(0);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+    .sp-booking-ref {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 8px 16px;
+      background: var(--sp-surface-raised);
+      border-radius: var(--sp-radius-md);
+      font-family: "JetBrains Mono", "Courier New", monospace;
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: 1px;
+      color: var(--sp-text-primary);
+    }
+
+    /* Info card */
+    .sp-info-card {
+      background: var(--sp-white);
+      border: 1px solid var(--sp-border);
+      border-radius: var(--sp-radius-lg);
+      padding: 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .sp-info-card-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--sp-brand-soft);
+      border-radius: var(--sp-radius-md);
+      color: var(--sp-brand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .sp-info-card-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+    /* Grip-socks illustration is a full photo, not a line glyph, so it gets a
+       larger footprint than the generic 20px icon. The tile that wraps it
+       grows to fit (and drops the soft-brand chip background) so the image
+       reads as a product photo rather than a clipped icon. */
+    .sp-info-card-icon:has(.sp-grip-socks-img) {
+      width: auto;
+      height: auto;
+      background: transparent;
+      border-radius: 0;
+    }
+    .sp-info-card-icon .sp-grip-socks-img {
+      width: 60px;
+      height: 60px;
+      display: block;
+      border-radius: var(--sp-radius-md);
+      object-fit: cover;
+    }
+    .sp-info-card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--sp-text-primary);
+      margin-bottom: 2px;
+    }
+    .sp-info-card-desc {
+      font-size: 13px;
+      color: var(--sp-text-muted);
+      line-height: 1.5;
+    }
+
+    .sp-confirm-actions {
+      margin-top: 32px;
+    }
+
+    /* ─── Guest Contact Card ───────────────────────────────────────────
+       Slots in between the payment options and the Continue button when
+       the user is not authenticated. Visually echoes the .sp-summary-card
+       (same border, radius, padding) so the page reads as one flow.    */
+    .sp-guest-contact-card {
+      background: var(--sp-white);
+      border: 1px solid var(--sp-border);
+      border-left: 3px solid var(--sp-brand);
+      border-radius: var(--sp-radius-lg);
+      padding: 20px 24px;
+      box-shadow: var(--sp-shadow-card);
+      animation: sp-slide-down 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @keyframes sp-slide-down {
+      from {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .sp-guest-contact-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .sp-guest-contact-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--sp-radius-md);
+      background: var(--sp-brand-soft);
+      color: var(--sp-brand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .sp-guest-contact-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+    .sp-guest-contact-card .sp-form-label {
+      display: flex;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      color: var(--sp-text-muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .sp-guest-contact-card .sp-form-input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-family: "Inter", sans-serif;
+      background: var(--sp-white);
+      border: 1px solid var(--sp-border);
+      border-radius: var(--sp-radius-md);
+      color: var(--sp-text-primary);
+      transition:
+        border-color var(--sp-transition-fast),
+        box-shadow var(--sp-transition-fast);
+    }
+    .sp-guest-contact-card .sp-form-input:focus {
+      outline: none;
+      border-color: var(--sp-brand);
+      box-shadow: 0 0 0 3px var(--sp-brand-soft);
+    }
+    .sp-phone-input {
+      display: flex;
+      gap: 8px;
+    }
+    .sp-phone-cc {
+      flex: 0 0 110px;
+      appearance: none;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239b9b9b' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      background-size: 14px;
+      padding-right: 30px;
+      cursor: pointer;
+    }
+    .sp-phone-number {
+      flex: 1;
+    }
+
+    /* Searchable country-code picker */
+    .sp-cc-picker { position: relative; flex: 0 0 auto; }
+    .sp-cc-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background-image: none !important;
+      padding-right: 10px;
+      min-width: 92px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .sp-cc-btn-flag { font-size: 16px; line-height: 1; }
+    .sp-cc-btn-dial { font-weight: 500; }
+    .sp-cc-caret { width: 13px; height: 13px; opacity: 0.5; margin-left: auto; flex-shrink: 0; }
+    .sp-cc-panel {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      z-index: 60;
+      width: 300px;
+      max-width: 80vw;
+      background: var(--sp-white);
+      border: 1px solid var(--sp-border);
+      border-radius: 12px;
+      box-shadow: 0 10px 34px rgba(0, 0, 0, 0.16);
+      overflow: hidden;
+    }
+    .sp-cc-search-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--sp-border);
+    }
+    .sp-cc-search {
+      border: none;
+      outline: none;
+      flex: 1;
+      font-size: 14px;
+      background: transparent;
+      color: var(--sp-text-primary);
+    }
+    .sp-cc-list {
+      list-style: none;
+      margin: 0;
+      padding: 4px 0;
+      max-height: 264px;
+      overflow-y: auto;
+    }
+    .sp-cc-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .sp-cc-item:hover { background: var(--sp-brand-soft); }
+    .sp-cc-item-flag { font-size: 17px; line-height: 1; flex-shrink: 0; }
+    .sp-cc-item-name { flex: 1; color: var(--sp-text-primary); }
+    .sp-cc-item-dial { color: var(--sp-text-muted); font-size: 13px; }
+    .sp-cc-empty {
+      padding: 16px;
+      text-align: center;
+      color: var(--sp-text-muted);
+      font-size: 13px;
+    }
+    .sp-mb-xs {
+      margin-bottom: var(--sp-space-xs);
+    }
+    .sp-text-caption {
+      font-size: 12px;
+      color: var(--sp-text-muted);
+      line-height: 1.5;
+    }
+    .sp-link-subtle {
+      color: var(--sp-brand);
+      font-weight: 500;
+      text-decoration: none;
+    }
+    .sp-link-subtle:hover {
+      text-decoration: underline;
+    }
+    .sp-error-msg {
+      background: var(--sp-danger-soft);
+      color: var(--sp-danger);
+      padding: 10px 14px;
+      border-radius: var(--sp-radius-md);
+      font-size: 13px;
+      font-weight: 500;
+      margin-top: 12px;
+      display: none;
+    }
+    .sp-error-msg.visible {
+      display: block;
+    }
+
+    /* ── Quantity stepper ── */
+    .sp-qty-block {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--sp-border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sp-qty-label {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .sp-qty-label > span:first-child {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--sp-text-primary);
+    }
+    .sp-qty-help {
+      font-size: 12px;
+      color: var(--sp-text-muted);
+      line-height: 1.4;
+    }
+    .sp-qty-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .sp-qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background: var(--sp-surface-raised);
+      border-radius: var(--sp-radius-full);
+      width: fit-content;
+    }
+    /* Seat figures that light up as the customer adds people. */
+    .sp-qty-people {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+    }
+    .sp-qty-person {
+      display: inline-flex;
+      color: var(--sp-border-strong);
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+    .sp-qty-person svg { width: 26px; height: 26px; }
+    .sp-qty-person.on {
+      color: var(--sp-brand);
+      transform: translateY(-2px) scale(1.06);
+    }
+    .sp-qty-btn {
+      width: 36px;
+      height: 36px;
+      border: 0;
+      background: var(--sp-white);
+      color: var(--sp-text-primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+    .sp-qty-btn:hover:not(:disabled) {
+      background: var(--sp-brand, #9b6a4f);
+      color: var(--sp-white);
+      transform: scale(1.05);
+    }
+    .sp-qty-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .sp-qty-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+    .sp-qty-value {
+      min-width: 40px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--sp-text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .sp-qty-cap {
+      font-size: 12px;
+      color: var(--sp-warning, #d97706);
+      font-weight: 500;
+    }
+
+    /* ── Upsell card ── */
+    .sp-upsell-card {
+      margin-top: 16px;
+      padding: 24px;
+      background:
+        radial-gradient(
+          circle at 80% 20%,
+          rgba(212, 165, 116, 0.18),
+          transparent 50%
+        ),
+        linear-gradient(135deg, #2c1f17 0%, #1a120c 100%);
+      color: var(--sp-white);
+      border-radius: var(--sp-radius-xl);
+      overflow: hidden;
+      position: relative;
+      animation: sp-slide-down 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .sp-upsell-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .sp-upsell-text {
+      flex: 1;
+    }
+    .sp-upsell-eyebrow {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--sp-brand-light, #d4a574);
+      margin-bottom: 6px;
+    }
+    .sp-upsell-title {
+      font-family:
+        "Inter",
+        -apple-system,
+        sans-serif;
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.2;
+      margin: 0 0 8px;
+      color: var(--sp-white);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .sp-upsell-savings-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      background: rgba(212, 165, 116, 0.25);
+      border: 1px solid rgba(212, 165, 116, 0.45);
+      color: var(--sp-brand-light, #d4a574);
+      border-radius: var(--sp-radius-full);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      vertical-align: middle;
+    }
+    .sp-upsell-sub {
+      font-size: 13px;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.78);
+      margin: 0;
+    }
+    .sp-upsell-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .sp-upsell-cta {
+      display: inline-block;
+      padding: 10px 22px;
+      background: var(--sp-brand, #9b6a4f);
+      color: var(--sp-white);
+      border: 0;
+      border-radius: var(--sp-radius-full);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .sp-upsell-cta:hover {
+      background: var(--sp-brand-light, #d4a574);
+      transform: translateY(-1px);
+    }
+    .sp-upsell-browse {
+      display: inline-block;
+      padding: 9px 18px;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: var(--sp-radius-full);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .sp-upsell-browse:hover {
+      border-color: rgba(255, 255, 255, 0.7);
+      color: var(--sp-white);
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .sp-upsell-skip {
+      display: block;
+      width: 100%;
+      margin-top: 8px;
+      background: transparent;
+      border: 0;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.5);
+      cursor: pointer;
+      text-decoration: underline;
+      text-align: left;
+    }
+    .sp-upsell-skip:hover {
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    @media (max-width: 768px) {
+      .sp-checkout-page {
+        padding-bottom: calc(var(--sp-bottomnav-height) + 32px);
+      }
+      .sp-phone-cc {
+        flex: 0 0 96px;
+      }
+    }
+  </style>
+
+  <script>
+    import { t, getLocale, translatePage } from "../i18n/index.js";
+    const API = import.meta.env.PUBLIC_API_URL;
+
+    const params = new URLSearchParams(window.location.search);
+    const sessionId = params.get("session");
+    const intent = JSON.parse(
+      sessionStorage.getItem("sp_booking_intent") || "{}",
+    );
+
+    let session = null; // CalendarSession from /class/{id}
+    let attendance = null; // Attendance returned by /reserve
+    let stripe = null;
+    let elements = null;
+    let paymentElement = null;
+    let embeddedCheckout = null; // Stripe Embedded Checkout instance (newer, cleaner form)
+    let activePackages = [];
+    let selectedMethod = null; // 'PACKAGE_CREDIT' | 'STRIPE_DEPOSIT' | 'STRIPE_FULL' | 'PAY_AT_STUDIO'
+    let quote = null; // Price quote from /payment/quote
+    let quantity = 1; // Group multi-seat. 1 for solo PRIVATE; 2 for a PRIVATE duo (SPM-98).
+    let upsellsByMethod = {}; // method -> upsells[] from each /quote call.
+    let upsellDismissed = false; // sticky once the user clicks "no thanks".
+    let resolvedClientId = null; // Set after client-context resolves; forwarded to /quote for upsell eligibility.
+    let bookingCompleted = false; // Set to true after successful payment — prevents unload beacon from releasing the reservation.
+    let checkoutSettings = {
+      // Admin-configured defaults (overridden by API response)
+      allowOnlinePayment: true,
+      allowPartialPayment: true,
+      allowPayAtStudio: true,
+      depositPercentage: 30,
+      onlinePaymentFeePercentage: 0,
+      partialPaymentLabelEn: "",
+      partialPaymentLabelVi: "",
+      enableReservationSystem: true,
+      reservationExpiryMinutes: 15,
+      // Default true so the page works gracefully before the API responds;
+      // the actual flag is loaded from /api/payment/checkout-settings.
+      allowGuestCheckout: true,
+    };
+
+    // ── P5-S01: Immediate reservation release on page exit ──
+    // Uses sendBeacon so the request fires reliably even when the tab
+    // is closing. pagehide is the recommended event on modern browsers
+    // (Safari ignores beforeunload in many cases).
+    function releaseReservationBeacon() {
+      if (bookingCompleted || !attendance) return;
+      const payload = JSON.stringify({
+        attendanceId: attendance.id || attendance.attendanceId,
+        clientId: resolvedClientId || null,
+      });
+      navigator.sendBeacon(
+        `${API}/api/booking/release-reservation`,
+        new Blob([payload], { type: "application/json" }),
+      );
+    }
+    window.addEventListener("pagehide", releaseReservationBeacon);
+    window.addEventListener("beforeunload", releaseReservationBeacon);
+
+    // ── Init ──
+    translatePage();
+    if (!sessionId) {
+      alert("Missing session. Returning to booking.");
+      window.location.href = "/booking";
+    } else {
+      init();
+    }
+
+    async function init() {
+      try {
+        // Fetch checkout settings (no auth needed) in parallel with the session
+        const [sessionRes, settingsRes] = await Promise.all([
+          fetch(`${API}/api/booking/class/${sessionId}`),
+          fetch(`${API}/api/payment/checkout-settings`).catch(() => null),
+        ]);
+        if (!sessionRes.ok) throw new Error("Session not found");
+        // The /class/{id} endpoint returns a wrapped envelope:
+        //   { session: {...}, blueprint: {...}, instructor: {...} }
+        // We flatten it onto a single object the rest of this script can read with
+        // the historical `session.capacity` / `session.format` / etc. property names.
+        // Before this flatten, every consumer read `undefined` and:
+        //   • the qty stepper got max=0 (spotsRemaining), disabling "+";
+        //   • PACKAGE_CREDIT was filtered out because activePackages couldn't match format;
+        //   • the booking summary's "CLASS" row rendered "—".
+        const envelope = await sessionRes.json();
+        const sessionPayload = envelope.session || envelope;
+        session = {
+          ...sessionPayload,
+          className: sessionPayload.className,
+          instructorName:
+            envelope.instructor?.name ?? sessionPayload.instructorName,
+          equipmentType:
+            sessionPayload.equipmentType ?? envelope.blueprint?.equipmentType,
+        };
+        if (settingsRes && settingsRes.ok) {
+          checkoutSettings = {
+            ...checkoutSettings,
+            ...(await settingsRes.json()),
+          };
+        }
+        renderSummary();
+
+        // ── Policy disclaimer banner ──
+        fetch(`${API}/api/customer/cancel-policy`)
+          .then((r) => (r.ok ? r.json() : null))
+          .then((p) => {
+            if (!p) return;
+            const isPrivate = session?.format === "PRIVATE";
+            // Build a human-readable summary of cancel windows
+            const creditHrs = isPrivate
+              ? (p.cancelWindowHoursCreditPrivate ?? 3)
+              : (p.cancelWindowHoursCreditGroup ?? 3);
+            const onlineHrs = isPrivate
+              ? (p.cancelWindowHoursOnlinePrivate ?? 3)
+              : (p.cancelWindowHoursOnlineGroup ?? 3);
+            const studioHrs = isPrivate
+              ? (p.cancelWindowHoursStudioPrivate ?? 3)
+              : (p.cancelWindowHoursStudioGroup ?? 3);
+            let text = `Cancellation policy: Credit bookings can be cancelled up to ${creditHrs}h before class.`;
+            if (onlineHrs > 0)
+              text += ` Online payments within ${onlineHrs}h are non-refundable.`;
+            else text += ` Online payments are non-refundable.`;
+            text += ` Studio bookings within ${studioHrs}h count as completed.`;
+            const banner = document.getElementById("policyBanner");
+            const bannerText = document.getElementById("policyBannerText");
+            if (banner && bannerText) {
+              bannerText.textContent = text;
+              banner.style.display = "";
+            }
+          })
+          .catch(() => {});
+
+        // ── Guest-checkout gate ──────────────────────────────────────────────
+        // If the admin has disabled guest checkout AND the visitor has no JWT,
+        // send them to /login with a redirect back here so they can return
+        // seamlessly after authenticating. We check AFTER settings load so
+        // the flag is always current (not the default-true placeholder).
+        const token = localStorage.getItem("customer_token");
+        if (!token && checkoutSettings.allowGuestCheckout === false) {
+          const here = window.location.pathname + window.location.search;
+          window.location.href = "/login?redirect=" + encodeURIComponent(here);
+          return; // Stop further init — the redirect will navigate away
+        }
+
+        // Try to get logged-in client + their packages.
+        if (token) {
+          try {
+            const cr = await fetch(`${API}/api/booking/client-context`, {
+              headers: { Authorization: `Bearer ${token}` },
+            });
+            if (cr.ok) {
+              const ctx = await cr.json();
+              if (ctx.clientName && !intent.clientName)
+                intent.clientName = ctx.clientName;
+              if (ctx.clientPhone && !intent.clientPhone)
+                intent.clientPhone = ctx.clientPhone;
+              if (ctx.clientEmail && !intent.clientEmail)
+                intent.clientEmail = ctx.clientEmail;
+              // Capture clientId so /quote can run the "hide for active holders" check server-side.
+              if (ctx.clientId) resolvedClientId = ctx.clientId;
+              // MAT sessions can be paid with GROUP or MAT packages (mirrors WalletService logic)
+              const sessionFmt = session.format;
+              activePackages = (ctx.packages || []).filter(
+                (p) =>
+                  p.creditsRemaining > 0 &&
+                  (p.format === sessionFmt ||
+                    p.format === "MIXED" ||
+                    (sessionFmt === "MAT" && p.format === "GROUP")),
+              );
+            }
+          } catch {}
+        }
+
+        // Fetch quotes for each method we will display
+        await loadPaymentOptions();
+      } catch (e) {
+        document.getElementById("paymentOptions").innerHTML =
+          `<div class="sp-error-msg visible">Could not load checkout. Please try again.</div>`;
+      }
+    }
+
+    function renderSummary() {
+      const start = new Date(session.startTime || intent.startTime);
+      const end = new Date(session.endTime || intent.endTime);
+      const dateStr = start.toLocaleDateString(
+        getLocale() === "vi" ? "vi-VN" : "en-US",
+        { weekday: "long", month: "long", day: "numeric" },
+      );
+      const timeStr = `${start.toLocaleTimeString(
+        getLocale() === "vi" ? "vi-VN" : "en-US",
+        { hour: "numeric", minute: "2-digit" },
+      )} – ${end.toLocaleTimeString(getLocale() === "vi" ? "vi-VN" : "en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+      })}`;
+
+      document.getElementById("sumClass").textContent =
+        session.format === "PRIVATE"
+          ? intent.equipmentName
+            ? `Private — ${intent.equipmentName}`
+            : "Private Class"
+          : session.className || "—";
+      document.getElementById("sumInstructor").textContent =
+        session.instructorName || intent.instructorName || "—";
+      document.getElementById("sumDateTime").innerHTML =
+        `${dateStr}<br><span style="color:var(--sp-text-muted);font-weight:400;">${timeStr}</span>`;
+
+      if (intent.equipmentName && session.format === "PRIVATE") {
+        document.getElementById("sumEquipmentRow").style.display = "flex";
+        document.getElementById("sumEquipment").textContent =
+          intent.equipmentName;
+      }
+
+      if (session.format !== "PRIVATE") {
+        // GROUP — the multi-seat quantity stepper drives quantity.
+        const block = document.getElementById("qtyBlock");
+        block.style.display = "flex";
+        wireQuantityStepper();
+      } else if (isDuoBooking()) {
+        // SPM-98 — PRIVATE "Make it a Duo Class": book the SAME session for 2
+        // seats. The single booker covers both, so there's no interactive
+        // stepper — we lock quantity to 2 and surface a read-only Duo indicator.
+        // This reuses the GROUP multi-seat path: 2 credits / 2× the drop-in are
+        // charged via the standard /reserve + /quote flow.
+        quantity = 2;
+        const duoRow = document.getElementById("sumDuoRow");
+        if (duoRow) duoRow.style.display = "flex";
+        const duoNote = document.getElementById("duoPriceNote");
+        if (duoNote) duoNote.style.display = "block";
+      }
+    }
+
+    /**
+     * SPM-98 — true when this PRIVATE booking was opted into a duo (2 seats).
+     * The flag travels from the booking page via sp_booking_intent.
+     */
+    function isDuoBooking() {
+      return session?.format === "PRIVATE" && intent?.duo === true;
+    }
+
+    function spotsRemaining() {
+      const cap = Number(session?.capacity || 0);
+      const used = Number(session?.currentBookings || 0);
+      return Math.max(0, cap - used);
+    }
+
+    function wireQuantityStepper() {
+      const minusBtn = document.getElementById("qtyMinus");
+      const plusBtn = document.getElementById("qtyPlus");
+      const valueEl = document.getElementById("qtyValue");
+      const capEl = document.getElementById("qtyCap");
+
+      const peopleEl = document.getElementById("qtyPeople");
+      const personSvg =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
+      const renderPeople = (max) => {
+        if (!peopleEl) return;
+        // Show up to the seats remaining (capped for layout); the first
+        // `quantity` figures light up orange for the seats being booked.
+        const slots = Math.min(Math.max(max, quantity), 6);
+        let html = "";
+        for (let i = 0; i < slots; i++) {
+          html += `<span class="sp-qty-person${i < quantity ? " on" : ""}">${personSvg}</span>`;
+        }
+        peopleEl.innerHTML = html;
+      };
+
+      const refresh = () => {
+        valueEl.textContent = String(quantity);
+        const max = spotsRemaining();
+        renderPeople(max);
+        minusBtn.disabled = quantity <= 1;
+        plusBtn.disabled = quantity >= max || max <= 1;
+        // Surface a typed hint when capacity is the constraint.
+        if (max > 0 && max <= 3) {
+          capEl.style.display = "block";
+          capEl.textContent = t("checkout.quantitySpotsLeft", { n: max });
+        } else {
+          capEl.style.display = "none";
+        }
+      };
+
+      minusBtn.addEventListener("click", async () => {
+        if (quantity <= 1) return;
+        quantity--;
+        refresh();
+        await loadPaymentOptions();
+      });
+      plusBtn.addEventListener("click", async () => {
+        const max = spotsRemaining();
+        if (quantity >= max) return;
+        quantity++;
+        refresh();
+        await loadPaymentOptions();
+      });
+      refresh();
+    }
+
+    async function loadPaymentOptions() {
+      // Only request quotes for methods that are enabled in admin settings
+      const methods = ["PACKAGE_CREDIT"];
+      if (checkoutSettings.allowOnlinePayment) {
+        if (checkoutSettings.allowPartialPayment)
+          methods.push("STRIPE_DEPOSIT");
+        // Pay-in-full can be disabled (e.g. deposit-only for no-show reduction).
+        if (checkoutSettings.allowFullPayment !== false)
+          methods.push("STRIPE_FULL");
+      }
+      if (checkoutSettings.allowPayAtStudio) methods.push("PAY_AT_STUDIO");
+
+      const quotes = {};
+      upsellsByMethod = {};
+      for (const m of methods) {
+        // Hide PACKAGE_CREDIT if the customer doesn't have enough credits
+        // for the requested quantity — stops the option dead-ending at
+        // the BOOKING.INSUFFICIENT_CREDITS pre-flight server-side.
+        if (m === "PACKAGE_CREDIT") {
+          const total = activePackages.reduce(
+            (acc, p) => acc + (p.creditsRemaining || 0),
+            0,
+          );
+          if (total < quantity) continue;
+        }
+        try {
+          const clientParam = resolvedClientId
+            ? `&clientId=${encodeURIComponent(resolvedClientId)}`
+            : "";
+          const r = await fetch(
+            `${API}/api/payment/quote?sessionId=${sessionId}&paymentMethod=${m}&quantity=${quantity}${clientParam}`,
+          );
+          if (!r.ok) continue; // skip methods the server can't price (e.g. missing drop-in price)
+          const q = await r.json();
+          quotes[m] = q;
+          if (Array.isArray(q.upsells)) upsellsByMethod[m] = q.upsells;
+        } catch {}
+      }
+      renderPaymentOptions(quotes);
+      renderUpsell();
+    }
+
+    /**
+     * Reveal the admin-configured upsell card when /quote returned
+     * suggestions and the customer hasn't dismissed it this session.
+     * We pick the suggestion from STRIPE_FULL (the "natural" full-price
+     * quote) when present, since the upsell math is most compelling
+     * against the full single-class price.
+     */
+    function renderUpsell() {
+      const card = document.getElementById("upsellCard");
+      if (upsellDismissed) {
+        card.style.display = "none";
+        return;
+      }
+      // Scan every quote method we actually received upsells for. STRIPE_FULL is
+      // the preferred "compare against drop-in price" anchor, but if the customer
+      // only ever sees PAY_AT_STUDIO or PACKAGE_CREDIT (because of admin toggles)
+      // we still want to surface the upsell rather than silently dropping it.
+      const ups =
+        upsellsByMethod.STRIPE_FULL ||
+        upsellsByMethod.STRIPE_DEPOSIT ||
+        upsellsByMethod.PAY_AT_STUDIO ||
+        upsellsByMethod.PACKAGE_CREDIT ||
+        Object.values(upsellsByMethod).find(
+          (u) => Array.isArray(u) && u.length > 0,
+        ) ||
+        [];
+      if (!ups || ups.length === 0) {
+        card.style.display = "none";
+        return;
+      }
+      // Best suggestion first (already sorted by SavingsPercentage desc).
+      const best = ups[0];
+      const fmtNum = (n) =>
+        Math.round(n || 0).toLocaleString(
+          getLocale() === "vi" ? "vi-VN" : "en-US",
+        );
+      const savingsBadge =
+        best.savingsPercentage > 0
+          ? `<span class="sp-upsell-savings-badge">Save ${best.savingsPercentage}%</span>`
+          : ``;
+      card.innerHTML = `
+        <div class="sp-upsell-header">
+          <div class="sp-upsell-text">
+            <span class="sp-upsell-eyebrow">${t("checkout.upsellEyebrow")}</span>
+            <h3 class="sp-upsell-title">${best.name} ${savingsBadge}</h3>
+            <p class="sp-upsell-sub">${t("checkout.upsellSub", {
+              credits: best.credits,
+              price: fmtNum(best.basePrice),
+              perClass: fmtNum(best.pricePerClass),
+            })}</p>
+          </div>
+        </div>
+        <div class="sp-upsell-actions">
+          <button type="button" class="sp-upsell-cta" data-product-id="${best.productId}">
+            ${t("checkout.upsellCta")}
+          </button>
+          <button type="button" class="sp-upsell-browse">
+            ${t("checkout.upsellBrowse")}
+          </button>
+          <button type="button" class="sp-upsell-skip">${t("checkout.upsellSkip")}</button>
+        </div>
+      `;
+      card.style.display = "block";
+      card.querySelector(".sp-upsell-cta").addEventListener("click", (ev) => {
+        const pid = ev.currentTarget.dataset.productId;
+        // Preserve the in-progress booking so the customer can return
+        // to it via My Bookings after the package activates.
+        sessionStorage.setItem(
+          "sp_booking_intent_after_pkg",
+          JSON.stringify({ sessionId, intent }),
+        );
+        window.location.href =
+          "/packages/checkout?product=" + encodeURIComponent(pid);
+      });
+      card.querySelector(".sp-upsell-browse").addEventListener("click", () => {
+        sessionStorage.setItem(
+          "sp_booking_intent_after_pkg",
+          JSON.stringify({ sessionId, intent }),
+        );
+        window.location.href = "/packages";
+      });
+      card.querySelector(".sp-upsell-skip").addEventListener("click", () => {
+        upsellDismissed = true;
+        card.style.display = "none";
+      });
+    }
+
+    function fmt(amount, currency) {
+      const c = currency || "VND";
+      const a = amount ?? 0;
+      if (c === "VND") return `₫${Math.round(a).toLocaleString()}`;
+      if (c === "USD") return `$${a.toFixed(2)}`;
+      return `${a.toLocaleString()} ${c}`;
+    }
+
+    function renderPaymentOptions(quotes) {
+      // Funnel: payment options are now on screen.
+      if (window.spTrackFunnel) window.spTrackFunnel('PaymentShown');
+
+      // Meta Pixel + CAPI / TikTok Pixel + Events API: InitiateCheckout
+      // (customer reached payment step).
+      if (!window._spInitiateCheckoutFired) {
+        window._spInitiateCheckoutFired = true;
+        const anyQuote = Object.values(quotes || {}).find((q) => q && q.sessionFee != null);
+        const _ic = {
+          value: (anyQuote?.sessionFee || 0) * (anyQuote?.quantity || 1),
+          currency: anyQuote?.currency || "VND",
+          content_name: session?.className || "",
+          content_category: session?.format || "",
+          content_ids: sessionId ? [sessionId] : [],
+        };
+        if (typeof window.spMetaTrack === "function") window.spMetaTrack("InitiateCheckout", _ic);
+        if (typeof window.spTiktokTrack === "function") window.spTiktokTrack("InitiateCheckout", _ic);
+      }
+      const wrap = document.getElementById("paymentOptions");
+      wrap.innerHTML = "";
+
+      // 1. PACKAGE_CREDIT (only if customer has matching package)
+      if (quotes.PACKAGE_CREDIT && activePackages.length > 0) {
+        const pkg = activePackages[0];
+        const creditsLabel =
+          quantity === 1 ? "1 credit" : `${quantity} credits`;
+        wrap.appendChild(
+          renderOption({
+            method: "PACKAGE_CREDIT",
+            title: t("checkout.usePackageCredits"),
+            amount: creditsLabel,
+            meta: t("checkout.creditsRemaining", {
+              count: pkg.creditsRemaining,
+            }),
+            features: ["No additional charge today"],
+          }),
+        );
+      }
+
+      // 2. STRIPE_DEPOSIT (recommended, if allowed)
+      if (quotes.STRIPE_DEPOSIT) {
+        const q = quotes.STRIPE_DEPOSIT;
+        // Use admin-configured label or fall back to i18n default
+        const locale = getLocale();
+        const adminLabel =
+          locale === "vi"
+            ? checkoutSettings.partialPaymentLabelVi
+            : checkoutSettings.partialPaymentLabelEn;
+        const depositTitle =
+          adminLabel && adminLabel.trim()
+            ? adminLabel.trim()
+            : t("checkout.guaranteeSpot");
+        // Show the base amount here (pre-VAT). The VAT (online only) is itemised
+        // on the payment page, so this list isn't cluttered with bundled totals.
+        const baseDueNow = q.amountDueNow - (q.feeAmount || 0);
+        wrap.appendChild(
+          renderOption({
+            method: "STRIPE_DEPOSIT",
+            title: depositTitle,
+            amount: fmt(baseDueNow, q.currency),
+            meta: t("checkout.remainingAtStudio", { amount: Math.round(q.amountDueAtStudio).toLocaleString() }),
+            features: [t("checkout.securesSpot"), t("checkout.noHassle")],
+            recommended: true,
+          }),
+        );
+      }
+
+      // 3. STRIPE_FULL
+      if (quotes.STRIPE_FULL) {
+        const q = quotes.STRIPE_FULL;
+        // Base amount (pre-VAT); VAT itemised on the payment page.
+        const baseDueNow = q.amountDueNow - (q.feeAmount || 0);
+        wrap.appendChild(
+          renderOption({
+            method: "STRIPE_FULL",
+            title: t("checkout.payInFull"),
+            amount: fmt(baseDueNow, q.currency),
+            meta: t("checkout.noBalanceAtStudio"),
+            features: ["No balance due at the studio"],
+          }),
+        );
+      }
+
+      // 4. PAY_AT_STUDIO
+      if (quotes.PAY_AT_STUDIO) {
+        const q = quotes.PAY_AT_STUDIO;
+        wrap.appendChild(
+          renderOption({
+            method: "PAY_AT_STUDIO",
+            title: t("checkout.payAtStudio"),
+            amount: fmt(q.amountDueAtStudio, q.currency),
+            meta: t("checkout.payAtStudioDescription"),
+            features: [t("checkout.slotNotGuaranteed")],
+          }),
+        );
+      }
+
+      window._spQuotes = quotes;
+    }
+
+    // Per-method icon shown in a soft-orange disc on each payment card.
+    function methodIcon(method) {
+      const icons = {
+        // Guarantee Your Spot (deposit) — shield
+        STRIPE_DEPOSIT: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+        // Pay in Full — wallet
+        STRIPE_FULL: '<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>',
+        // Pay at Studio — building
+        PAY_AT_STUDIO: '<path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-4h6v4"/><path d="M9 9h.01M15 9h.01M9 13h.01M15 13h.01"/>',
+        // Package credit — ticket
+        PACKAGE_CREDIT: '<path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V7Z"/><path d="M14 5v14"/>',
+      };
+      const path = icons[method] || icons.STRIPE_FULL;
+      return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
+    }
+
+    function renderOption({
+      method,
+      title,
+      amount,
+      meta,
+      features = [],
+      recommended = false,
+    }) {
+      const btn = document.createElement("button");
+      btn.className = `sp-payment-option ${recommended ? "recommended" : ""}`;
+      btn.dataset.method = method;
+      const featuresHtml = features
+        .map(
+          (f) =>
+            `<div class="sp-payment-option-feature"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>${f}</div>`,
+        )
+        .join("");
+      btn.innerHTML = `
+      ${recommended ? `<span class="sp-recommended-badge">${t("checkout.recommended")}</span>` : ""}
+      <div class="sp-payment-option-radio"></div>
+      <div class="sp-payment-option-icon">${methodIcon(method)}</div>
+      <div class="sp-payment-option-content">
+        <div class="sp-payment-option-title">${title}</div>
+        <div class="sp-payment-option-amount">${amount}</div>
+        <div class="sp-payment-option-meta">${meta || ""}</div>
+        ${featuresHtml ? `<div class="sp-payment-option-features">${featuresHtml}</div>` : ""}
+      </div>
+    `;
+      btn.addEventListener("click", () => selectMethod(method));
+      return btn;
+    }
+
+    function getContinueBtnLabel() {
+      return selectedMethod === "PAY_AT_STUDIO"
+        ? t("checkout.completeBooking")
+        : t("checkout.continueToPayment");
+    }
+
+    function selectMethod(method) {
+      selectedMethod = method;
+      document
+        .querySelectorAll(".sp-payment-option")
+        .forEach((o) =>
+          o.classList.toggle("selected", o.dataset.method === method),
+        );
+      const btn = document.getElementById("continueBtn");
+      btn.disabled = false;
+      btn.querySelector("span").textContent = getContinueBtnLabel();
+    }
+
+    // ── Continue from method selection ──
+    document
+      .getElementById("continueBtn")
+      .addEventListener("click", async () => {
+        if (!selectedMethod) return;
+        const btn = document.getElementById("continueBtn");
+        btn.disabled = true;
+        btn.querySelector("span").textContent = t("common.loading");
+
+        try {
+          // 1. Reserve the spot (creates Attendance) if not already reserved
+          if (!attendance) {
+            // Resolve contact details from the most-trusted source first:
+            //   - already-hydrated `intent` (from /booking handoff or
+            //     client-context),
+            //   - then the guest contact form once revealed.
+            const guestVisible =
+              document.getElementById("guestContactSection").style.display ===
+              "block";
+            let name = intent.clientName;
+            let phone = intent.clientPhone;
+            let email = intent.clientEmail;
+
+            if (guestVisible) {
+              name = (document.getElementById("guestName").value || "").trim();
+              const cc = document.getElementById("guestPhoneCc").value;
+              const num = (
+                document.getElementById("guestPhone").value || ""
+              ).trim();
+              phone = num ? `${cc}${num.replace(/^0+/, "")}` : "";
+              email =
+                (document.getElementById("guestEmail").value || "").trim() ||
+                null;
+            }
+
+            // No contact details? Reveal the inline guest form instead of
+            // bouncing the user off-page. The login link is still available
+            // inside the form for known customers.
+            if (!name || !phone) {
+              revealGuestContactForm();
+              if (guestVisible) {
+                // The form is already visible AND missing fields — surface
+                // an inline error rather than silently failing.
+                showGuestError(
+                  t("checkout.contactRequired") ||
+                    "Please enter your full name and phone number.",
+                );
+              }
+              btn.disabled = false;
+              btn.querySelector("span").textContent = getContinueBtnLabel();
+              return;
+            }
+
+            // Email is required so guests still receive a booking confirmation.
+            if (guestVisible && (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
+              revealGuestContactForm();
+              showGuestError(
+                t("checkout.emailRequired") ||
+                  "Please enter a valid email so we can send your booking confirmation.",
+              );
+              btn.disabled = false;
+              btn.querySelector("span").textContent = getContinueBtnLabel();
+              return;
+            }
+
+            // Marketing attribution: fully automatic — the first-touch source
+            // captured on landing (ad click-id / UTM / referrer). No customer prompt.
+            const resBody = {
+              sessionId,
+              name,
+              phone,
+              email,
+              goals: intent.goals || null,
+              equipmentType: intent.equipmentType || null,
+              quantity,
+              marketingSource: localStorage.getItem("sp_mkt_source") || null,
+              marketingDetail: localStorage.getItem("sp_mkt_detail") || null,
+            };
+
+            const _rsvToken = localStorage.getItem("customer_token");
+            const rr = await fetch(`${API}/api/booking/reserve`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                ...(_rsvToken ? { Authorization: `Bearer ${_rsvToken}` } : {}),
+              },
+              body: JSON.stringify(resBody),
+            });
+            if (!rr.ok) {
+              const _err = await rr.json().catch(() => ({}));
+              // Guest already has an account → steer them to log in.
+              if (_err && _err.requiresLogin) {
+                revealGuestContactForm();
+                showGuestError(
+                  _err.message ||
+                    t("checkout.accountExists") ||
+                    "You already have an account. Please log in to book.",
+                );
+                btn.disabled = false;
+                btn.querySelector("span").textContent = getContinueBtnLabel();
+                const _here =
+                  window.location.pathname + window.location.search;
+                setTimeout(() => {
+                  window.location.href =
+                    "/login?redirect=" + encodeURIComponent(_here);
+                }, 2200);
+                return;
+              }
+              throw new Error(_err.message);
+            }
+            const r = await rr.json();
+            attendance = {
+              id: r.attendanceId,
+              bookingReference: r.bookingReference,
+              ...r,
+            };
+            sessionStorage.setItem(
+              "sp_attendance_id",
+              r.attendanceId || r.id || "",
+            );
+          }
+
+          // 2. Create payment intent
+          const ir = await fetch(`${API}/api/payment/create-intent`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              attendanceId:
+                attendance.id || sessionStorage.getItem("sp_attendance_id"),
+              paymentMethod: selectedMethod,
+            }),
+          });
+          const intentRes = await ir.json();
+          if (!ir.ok) throw new Error(intentRes.message || "Payment setup failed. Please try again.");
+
+          // 3. If no charge needed → straight to confirmation
+          if (intentRes.amount === 0 || !intentRes.clientSecret) {
+            showConfirmation(attendance.bookingReference);
+            return;
+          }
+
+          // 4. Otherwise, mount Stripe Elements
+          await showCardView(intentRes);
+        } catch (e) {
+          alert(e.message || "Something went wrong.");
+          btn.disabled = false;
+          btn.querySelector("span").textContent = getContinueBtnLabel();
+        }
+      });
+
+    /**
+     * Reveal the inline guest-contact form and scroll it into view so the
+     * user can't miss it. Idempotent — safe to call multiple times. Also
+     * wires the inline "Log in instead" link to preserve the in-progress
+     * booking via the existing ?redirect= flow.
+     */
+    function revealGuestContactForm() {
+      // If guest checkout is disabled AND the visitor is not logged in,
+      // redirect to login. Only redirect for unauthenticated visitors —
+      // logged-in customers with missing contact details should be shown
+      // the inline form instead of being bounced into an infinite loop.
+      if (
+        checkoutSettings.allowGuestCheckout === false &&
+        !localStorage.getItem("customer_token")
+      ) {
+        const here = window.location.pathname + window.location.search;
+        window.location.href = "/login?redirect=" + encodeURIComponent(here);
+        return;
+      }
+
+      const section = document.getElementById("guestContactSection");
+      if (section.style.display === "block") return;
+      section.style.display = "block";
+      // Friendly scroll — the section is now the most relevant unresolved
+      // field on the page.
+      setTimeout(() => {
+        section.scrollIntoView({ behavior: "smooth", block: "center" });
+        document.getElementById("guestName").focus();
+      }, 50);
+
+      const link = document.getElementById("linkToLogin");
+      if (link && !link.dataset.bound) {
+        link.dataset.bound = "true";
+        link.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          window.location.href =
+            "/login?redirect=/checkout?session=" +
+            encodeURIComponent(sessionId);
+        });
+      }
+    }
+
+    function showGuestError(msg) {
+      const el = document.getElementById("guestError");
+      el.textContent = msg;
+      el.classList.add("visible");
+      setTimeout(() => el.classList.remove("visible"), 5000);
+    }
+
+    // ── Searchable country-code picker ──
+    const SP_COUNTRIES = [
+      { n: "Vietnam", d: "+84", f: "🇻🇳" },
+      { n: "United States", d: "+1", f: "🇺🇸" },
+      { n: "Canada", d: "+1", f: "🇨🇦" },
+      { n: "United Kingdom", d: "+44", f: "🇬🇧" },
+      { n: "Australia", d: "+61", f: "🇦🇺" },
+      { n: "New Zealand", d: "+64", f: "🇳🇿" },
+      { n: "Ireland", d: "+353", f: "🇮🇪" },
+      { n: "Singapore", d: "+65", f: "🇸🇬" },
+      { n: "Thailand", d: "+66", f: "🇹🇭" },
+      { n: "Malaysia", d: "+60", f: "🇲🇾" },
+      { n: "Indonesia", d: "+62", f: "🇮🇩" },
+      { n: "Philippines", d: "+63", f: "🇵🇭" },
+      { n: "Cambodia", d: "+855", f: "🇰🇭" },
+      { n: "Laos", d: "+856", f: "🇱🇦" },
+      { n: "Myanmar", d: "+95", f: "🇲🇲" },
+      { n: "South Korea", d: "+82", f: "🇰🇷" },
+      { n: "Japan", d: "+81", f: "🇯🇵" },
+      { n: "China", d: "+86", f: "🇨🇳" },
+      { n: "Hong Kong", d: "+852", f: "🇭🇰" },
+      { n: "Taiwan", d: "+886", f: "🇹🇼" },
+      { n: "India", d: "+91", f: "🇮🇳" },
+      { n: "France", d: "+33", f: "🇫🇷" },
+      { n: "Germany", d: "+49", f: "🇩🇪" },
+      { n: "Italy", d: "+39", f: "🇮🇹" },
+      { n: "Spain", d: "+34", f: "🇪🇸" },
+      { n: "Portugal", d: "+351", f: "🇵🇹" },
+      { n: "Netherlands", d: "+31", f: "🇳🇱" },
+      { n: "Belgium", d: "+32", f: "🇧🇪" },
+      { n: "Switzerland", d: "+41", f: "🇨🇭" },
+      { n: "Austria", d: "+43", f: "🇦🇹" },
+      { n: "Sweden", d: "+46", f: "🇸🇪" },
+      { n: "Norway", d: "+47", f: "🇳🇴" },
+      { n: "Denmark", d: "+45", f: "🇩🇰" },
+      { n: "Finland", d: "+358", f: "🇫🇮" },
+      { n: "Poland", d: "+48", f: "🇵🇱" },
+      { n: "Czech Republic", d: "+420", f: "🇨🇿" },
+      { n: "Greece", d: "+30", f: "🇬🇷" },
+      { n: "Russia", d: "+7", f: "🇷🇺" },
+      { n: "Ukraine", d: "+380", f: "🇺🇦" },
+      { n: "Turkey", d: "+90", f: "🇹🇷" },
+      { n: "United Arab Emirates", d: "+971", f: "🇦🇪" },
+      { n: "Saudi Arabia", d: "+966", f: "🇸🇦" },
+      { n: "Qatar", d: "+974", f: "🇶🇦" },
+      { n: "Israel", d: "+972", f: "🇮🇱" },
+      { n: "South Africa", d: "+27", f: "🇿🇦" },
+      { n: "Egypt", d: "+20", f: "🇪🇬" },
+      { n: "Nigeria", d: "+234", f: "🇳🇬" },
+      { n: "Kenya", d: "+254", f: "🇰🇪" },
+      { n: "Brazil", d: "+55", f: "🇧🇷" },
+      { n: "Mexico", d: "+52", f: "🇲🇽" },
+      { n: "Argentina", d: "+54", f: "🇦🇷" },
+      { n: "Chile", d: "+56", f: "🇨🇱" },
+      { n: "Colombia", d: "+57", f: "🇨🇴" },
+      { n: "Peru", d: "+51", f: "🇵🇪" },
+    ];
+
+    function initCountryPicker() {
+      const hidden = document.getElementById("guestPhoneCc");
+      const btn = document.getElementById("guestCcBtn");
+      const panel = document.getElementById("guestCcPanel");
+      const search = document.getElementById("guestCcSearch");
+      const list = document.getElementById("guestCcList");
+      if (!hidden || !btn || !panel || !search || !list) return;
+      const btnFlag = document.getElementById("guestCcBtnFlag");
+      const btnDial = document.getElementById("guestCcBtnDial");
+      const esc = (s) =>
+        String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+      function render(filter) {
+        const q = (filter || "").trim().toLowerCase();
+        const rows = SP_COUNTRIES.filter(
+          (c) =>
+            !q ||
+            c.n.toLowerCase().includes(q) ||
+            c.d.includes(q) ||
+            c.d.replace("+", "").includes(q.replace("+", "")),
+        );
+        if (!rows.length) {
+          list.innerHTML = `<li class="sp-cc-empty">${t("checkout.noCountries") || "No countries found"}</li>`;
+          return;
+        }
+        list.innerHTML = rows
+          .map(
+            (c) =>
+              `<li class="sp-cc-item" role="option" data-dial="${esc(c.d)}" data-flag="${esc(c.f)}"><span class="sp-cc-item-flag">${c.f}</span><span class="sp-cc-item-name">${esc(c.n)}</span><span class="sp-cc-item-dial">${esc(c.d)}</span></li>`,
+          )
+          .join("");
+      }
+      function open() {
+        panel.style.display = "block";
+        btn.setAttribute("aria-expanded", "true");
+        search.value = "";
+        render("");
+        setTimeout(() => search.focus(), 0);
+      }
+      function close() {
+        panel.style.display = "none";
+        btn.setAttribute("aria-expanded", "false");
+      }
+      function pick(dial, flag) {
+        hidden.value = dial;
+        btnDial.textContent = dial;
+        btnFlag.textContent = flag;
+        close();
+      }
+
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        panel.style.display === "block" ? close() : open();
+      });
+      search.addEventListener("input", () => render(search.value));
+      search.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          const first = list.querySelector(".sp-cc-item");
+          if (first) pick(first.dataset.dial, first.dataset.flag);
+        } else if (e.key === "Escape") {
+          close();
+        }
+      });
+      list.addEventListener("click", (e) => {
+        const item = e.target.closest(".sp-cc-item");
+        if (item) pick(item.dataset.dial, item.dataset.flag);
+      });
+      document.addEventListener("click", (e) => {
+        if (!panel.contains(e.target) && !btn.contains(e.target)) close();
+      });
+      render("");
+    }
+    initCountryPicker();
+
+    // Context-aware Back button. From the card/payment step it returns to the
+    // method-selection view (booking summary, seat selection, contact details are
+    // all still in the DOM — nothing is reset). Only from the first step does it
+    // leave the page back to the booking list.
+    window.checkoutBack = function () {
+      const card = document.getElementById("viewCard");
+      const cardVisible = card && card.style.display !== "none" && card.offsetParent !== null;
+      if (cardVisible) {
+        card.style.display = "none";
+        document.getElementById("viewMethod").style.display = "";
+        try {
+          window.scrollTo({ top: 0, behavior: "auto" });
+        } catch (e) {
+          window.scrollTo(0, 0);
+        }
+        return;
+      }
+      window.history.back();
+    };
+
+    // ── Stripe card view ──
+    async function showCardView(intentRes) {
+      document.getElementById("viewMethod").style.display = "none";
+      document.getElementById("viewCard").style.display = "block";
+      // ── Booking hero: image, class, instructor, date/time, quantity ──
+      const cur = intentRes.currency;
+      const isPrivate = session?.format === "PRIVATE";
+      const heroImg = document.getElementById("cardHeroImg");
+      const imgUrl = session?.imageUrl || session?.image || "";
+      if (imgUrl) {
+        heroImg.style.backgroundImage = `url('${imgUrl}')`;
+        heroImg.classList.remove("sp-co-hero-img--empty");
+      } else {
+        heroImg.classList.add("sp-co-hero-img--empty");
+      }
+      document.getElementById("cardHeroClass").textContent = isPrivate
+        ? t("booking.privateSession") || "Private Session"
+        : session?.className || "—";
+      document.getElementById("cardHeroInstructor").textContent =
+        session?.instructorName || intent?.instructorName || "—";
+
+      const cvStart = new Date(session?.startTime || intent?.startTime);
+      const cvEnd = new Date(session?.endTime || intent?.endTime);
+      const cvTime = (dt) =>
+        dt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      document.getElementById("cardHeroDate").textContent = isNaN(cvStart)
+        ? "—"
+        : cvStart.toLocaleDateString(undefined, {
+            weekday: "long",
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+          });
+      document.getElementById("cardHeroTime").textContent = isNaN(cvStart)
+        ? "—"
+        : `${cvTime(cvStart)} – ${cvTime(cvEnd)}`;
+
+      // Derive the whole breakdown from the INTENT — the source of truth for what
+      // is actually being charged — so the summary can never disagree with the
+      // amount. (Using the page's `quantity` variable was unsafe: if the
+      // reservation was created/clamped at a different seat count, the class total
+      // and the deposit % would be computed against the wrong base and mislead the
+      // customer, e.g. showing a 15% deposit for a real 30% charge.)
+      const sessionFee = intentRes.sessionFee ?? intentRes.amount;
+      const feeAmount = intentRes.feeAmount ?? 0;
+      const feePct = intentRes.feePercentage ?? 0;
+      const dueAtStudio = intentRes.amountDueAtStudio ?? 0;
+      const payNow = intentRes.amount ?? 0;
+      const deposit = Math.max(0, payNow - feeAmount);
+      // Full class value being booked = what's paid online (minus fee) + what's
+      // left for the studio. Quantity is that total divided by the per-seat price.
+      const classTotal = deposit + dueAtStudio;
+      const qty = sessionFee > 0 ? Math.max(1, Math.round(classTotal / sessionFee)) : 1;
+      const isDeposit = dueAtStudio > 0 && deposit > 0 && deposit < classTotal;
+      const depositPct = classTotal > 0 ? Math.round((deposit / classTotal) * 100) : 0;
+
+      const unit = isPrivate
+        ? t("checkout.sessionsUnit") || "Private Sessions"
+        : t("checkout.classesUnit") || "Group Classes";
+      document.getElementById("cardHeroQty").textContent = `${qty} × ${unit}`;
+
+      // Deposit callout (partial payments only).
+      const callout = document.getElementById("cardDepositCallout");
+      if (isDeposit) {
+        callout.style.display = "flex";
+        document.getElementById("cardDepositCalloutText").textContent =
+          t("checkout.depositCallout", { pct: depositPct }) ||
+          `You'll pay a ${depositPct}% deposit today. The remaining balance is paid at the studio.`;
+      } else {
+        callout.style.display = "none";
+      }
+
+      // ── Payment breakdown ──
+      const subtotalBase = t("checkout.subtotal") || "Subtotal";
+      document.getElementById("cardSubtotalLabel").textContent =
+        qty > 1 ? `${subtotalBase} (${qty} ${unit})` : subtotalBase;
+      document.getElementById("cardSubtotal").textContent = fmt(classTotal, cur);
+
+      const depRow = document.getElementById("cardDepositRow");
+      if (isDeposit) {
+        depRow.style.display = "flex";
+        document.getElementById("cardDepositPct").textContent =
+          depositPct > 0 ? `(${depositPct}%)` : "";
+        document.getElementById("cardDepositAmt").textContent = "−" + fmt(deposit, cur);
+      } else {
+        depRow.style.display = "none";
+      }
+
+      const feeRow = document.getElementById("cardFeeRow");
+      if (feeAmount > 0) {
+        feeRow.style.display = "flex";
+        document.getElementById("cardFeePct").textContent =
+          feePct > 0 ? `(${feePct}%)` : "";
+        document.getElementById("cardFeeAmt").textContent = fmt(feeAmount, cur);
+      } else {
+        feeRow.style.display = "none";
+      }
+
+      document.getElementById("cardPayToday").textContent = fmt(payNow, cur);
+
+      const remRow = document.getElementById("cardRemainingRow");
+      if (dueAtStudio > 0) {
+        remRow.style.display = "flex";
+        document.getElementById("cardRemaining").textContent = fmt(dueAtStudio, cur);
+      } else {
+        remRow.style.display = "none";
+      }
+
+      if (!intentRes.publishableKey) {
+        // Mock mode — no Stripe key configured. Show stub for dev.
+        document.getElementById("paymentElement").innerHTML =
+          `<div style="padding:16px;background:#fff8e1;border-radius:8px;color:#7a5300;font-size:13px;">
+           <strong>Development mode:</strong> Stripe keys not configured.<br>
+           Click "Confirm & Pay" to simulate a successful payment.
+         </div>`;
+        document.getElementById("payBtn").dataset.mock = "true";
+        document.getElementById("payBtn").dataset.intentId =
+          intentRes.paymentIntentId;
+        return;
+      }
+
+      // Embedded Stripe Checkout — Stripe's own clean, branded form mounted inline.
+      // It renders its own pay button, so we mount it and let onComplete drive the
+      // confirmation (the webhook stays the authoritative finaliser).
+      if (intentRes.useEmbeddedCheckout) {
+        await mountEmbeddedCheckout(intentRes);
+        return;
+      }
+
+      stripe = window.Stripe(intentRes.publishableKey);
+      elements = stripe.elements({
+        clientSecret: intentRes.clientSecret,
+        appearance: {
+          theme: "stripe",
+          variables: {
+            colorPrimary: "#EA6A24",
+            colorBackground: "#ffffff",
+            colorText: "#1A1A1A",
+            colorTextSecondary: "#5C5C5C",
+            colorTextPlaceholder: "#9B9B9B",
+            colorDanger: "#C44B4B",
+            fontFamily:
+              "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+            fontSizeBase: "15px",
+            spacingUnit: "4px",
+            spacingGridRow: "16px",
+            borderRadius: "12px",
+          },
+          rules: {
+            ".Input": {
+              border: "1px solid #E8E5E0",
+              boxShadow: "none",
+              padding: "12px 14px",
+              backgroundColor: "#ffffff",
+              transition:
+                "border-color 0.15s ease, box-shadow 0.15s ease",
+            },
+            ".Input:focus": {
+              border: "1px solid #EA6A24",
+              boxShadow: "0 0 0 3px rgba(234, 106, 36, 0.12)",
+            },
+            ".Input::placeholder": { color: "#B5B2AC" },
+            ".Input--invalid": {
+              border: "1px solid #C44B4B",
+              boxShadow: "0 0 0 3px rgba(196, 75, 75, 0.10)",
+            },
+            ".Label": {
+              color: "#5C5C5C",
+              fontWeight: "600",
+              fontSize: "13px",
+              marginBottom: "6px",
+            },
+            ".Tab, .Block": {
+              border: "1px solid #E8E5E0",
+              boxShadow: "none",
+              borderRadius: "12px",
+            },
+            ".Tab:hover": { border: "1px solid #D4D0CA" },
+            ".Tab--selected": {
+              border: "1px solid #EA6A24",
+              boxShadow: "0 0 0 3px rgba(234, 106, 36, 0.12)",
+            },
+          },
+        },
+      });
+      paymentElement = elements.create("payment");
+      paymentElement.mount("#paymentElement");
+      document.getElementById("payBtn").dataset.intentId =
+        intentRes.paymentIntentId;
+    }
+
+    // ── Embedded Stripe Checkout (cleaner, Stripe-designed form) ──
+    async function mountEmbeddedCheckout(intentRes) {
+      stripe = window.Stripe(intentRes.publishableKey);
+
+      // Stripe renders its own pay button inside the embedded checkout, so hide
+      // our "Confirm & Pay" button — the user pays within Stripe's form.
+      const payBtn = document.getElementById("payBtn");
+      if (payBtn) payBtn.style.display = "none";
+
+      // Clean up any prior instance (e.g. user went back and re-entered checkout).
+      if (embeddedCheckout) {
+        try { embeddedCheckout.destroy(); } catch (e) {}
+        embeddedCheckout = null;
+      }
+
+      embeddedCheckout = await stripe.initEmbeddedCheckout({
+        clientSecret: intentRes.clientSecret,
+        onComplete: async () => {
+          // Finalise via the existing confirm hook; the webhook double-confirms
+          // idempotently so this is safe even if the request is lost.
+          try {
+            await fetch(`${API}/api/payment/confirm-session`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ checkoutSessionId: intentRes.checkoutSessionId }),
+            });
+          } catch (e) {
+            /* webhook remains the authoritative finaliser */
+          }
+          try { embeddedCheckout.destroy(); } catch (e) {}
+          embeddedCheckout = null;
+          showConfirmation(
+            attendance.bookingReference ||
+              sessionStorage.getItem("sp_attendance_id"),
+          );
+        },
+      });
+      embeddedCheckout.mount("#paymentElement");
+    }
+
+    document.getElementById("payBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("payBtn");
+      const label = document.getElementById("payBtnLabel");
+      btn.disabled = true;
+      label.textContent = t("common.loading");
+
+      if (btn.dataset.mock === "true") {
+        // Mock payment confirmation
+        try {
+          await fetch(`${API}/api/payment/confirm`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ paymentIntentId: btn.dataset.intentId }),
+          });
+          showConfirmation(
+            attendance.bookingReference ||
+              sessionStorage.getItem("sp_attendance_id"),
+          );
+        } catch (e) {
+          showError(e.message);
+        }
+        return;
+      }
+
+      try {
+        const { error, paymentIntent } = await stripe.confirmPayment({
+          elements,
+          redirect: "if_required",
+        });
+        if (error) {
+          showError(error.message);
+          btn.disabled = false;
+          label.textContent = t("checkout.confirmAndPay");
+          return;
+        }
+        if (paymentIntent && paymentIntent.status === "succeeded") {
+          await fetch(`${API}/api/payment/confirm`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ paymentIntentId: paymentIntent.id }),
+          });
+          showConfirmation(
+            attendance.bookingReference ||
+              sessionStorage.getItem("sp_attendance_id"),
+          );
+        }
+      } catch (e) {
+        showError(e.message || "Payment failed.");
+        btn.disabled = false;
+        label.textContent = t("checkout.confirmAndPay");
+      }
+    });
+
+    function showError(msg) {
+      const el = document.getElementById("paymentMessage");
+      el.textContent = msg;
+      el.classList.add("visible");
+      el.style.display = "block";
+    }
+
+    function showConfirmation(reference) {
+      // Mark as completed BEFORE any DOM work so the pagehide beacon
+      // doesn't fire during the confirmation transition.
+      bookingCompleted = true;
+
+      document.getElementById("viewMethod").style.display = "none";
+      document.getElementById("viewCard").style.display = "none";
+      document.getElementById("viewConfirmation").style.display = "block";
+
+      const refStr = reference || "—";
+      document.getElementById("confirmRef").textContent = refStr;
+
+      const type =
+        session?.format === "PRIVATE"
+          ? t("common.privateClass")
+          : t("common.groupClass");
+      document.getElementById("confirmMessage").textContent = t(
+        "confirmation.bookingSuccess",
+        { type },
+      );
+
+      // Populate the confirmation booking-summary card by mirroring the
+      // already-rendered method-selection summary (single source of truth for
+      // what the customer saw). Equipment / Duo rows are only shown when their
+      // source row was visible.
+      const mirrorConf = (srcId, dstId) => {
+        const src = document.getElementById(srcId);
+        const dst = document.getElementById(dstId);
+        if (src && dst) dst.innerHTML = src.innerHTML;
+      };
+      mirrorConf("sumClass", "confSumClass");
+      mirrorConf("sumInstructor", "confSumInstructor");
+      mirrorConf("sumDateTime", "confSumDateTime");
+
+      const equipRow = document.getElementById("sumEquipmentRow");
+      if (equipRow && equipRow.style.display !== "none") {
+        mirrorConf("sumEquipment", "confSumEquipment");
+        document.getElementById("confSumEquipmentRow").style.display = "flex";
+      }
+      const duoRow = document.getElementById("sumDuoRow");
+      if (duoRow && duoRow.style.display !== "none") {
+        document.getElementById("confSumDuoRow").style.display = "flex";
+      }
+
+      // Clean up state
+      sessionStorage.removeItem("sp_booking_intent");
+      sessionStorage.removeItem("sp_attendance_id");
+
+      // Meta Pixel + CAPI / TikTok Pixel + Events API: Purchase / CompletePayment
+      // (primary booking conversion).
+      {
+        const q = window._spQuotes?.[selectedMethod];
+        const email = (document.getElementById("guestEmail")?.value || "").trim() || null;
+        const phone = (document.getElementById("guestPhone")?.value || "").trim() || null;
+        const _pur = {
+          // Full class value (price × seats) — not amountDueNow, which is 0 for
+          // package-credit / pay-at-studio bookings. The ad platforms need the
+          // economic value of the booking for value/ROAS optimization.
+          value: (q?.sessionFee || 0) * (q?.quantity || quantity || 1),
+          currency: q?.currency || "VND",
+          content_name: session?.className || "",
+          content_category: session?.format || "",
+          content_ids: sessionId ? [sessionId] : [],
+        };
+        if (typeof window.spMetaTrack === "function") window.spMetaTrack("Purchase", _pur, { email, phone });
+        if (typeof window.spTiktokTrack === "function") window.spTiktokTrack("Purchase", _pur, { email, phone });
+      }
+
+      // First-party funnel: booking confirmed (end of funnel).
+      if (window.spTrackFunnel) window.spTrackFunnel('PurchaseCompleted');
+      // GA4 funnel: purchase completed (end of funnel)
+      if (typeof window.spTrackEvent === "function") {
+        const quoteForMethod = window._spQuotes?.[selectedMethod];
+        window.spTrackEvent("purchase", {
+          transaction_id: refStr,
+          value: quoteForMethod?.amountDueNow || 0,
+          currency: quoteForMethod?.currency || "VND",
+          items: [
+            {
+              item_id: sessionId,
+              item_name: session?.className || "",
+              item_category: session?.format || "",
+              quantity: quantity,
+            },
+          ],
+        });
+      }
+    }
+  </script>
+</CustomerLayout>

@@ -1,0 +1,23 @@
+# Soul Pilates — https://soulpilates.com.vn
+# Public marketing/booking pages are crawlable; authenticated & admin areas are not.
+
+User-agent: *
+Allow: /$
+Allow: /packages
+Allow: /booking
+Allow: /booking-policy
+
+# Private / authenticated areas — no SEO value, keep out of the index
+Disallow: /admin
+Disallow: /account
+Disallow: /my-bookings
+Disallow: /my-package
+Disallow: /checkout
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /verify-email
+Disallow: /onboarding
+
+Sitemap: https://soulpilates.com.vn/sitemap.xml

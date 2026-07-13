@@ -1,0 +1,956 @@
+---
+import '../styles/customer.css';
+// Register page — redesigned with Soul Pilates design system
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create Account — Soul Pilates Da Nang</title>
+    <meta
+      name="description"
+      content="Create your Soul Pilates account to book classes and manage packages."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+  </head>
+  <body class="sp-customer">
+    <div class="sp-auth-page">
+      <aside class="sp-auth-aside">
+        <div class="sp-auth-aside-content">
+          <img
+            src="/logo.png"
+            alt="Soul Pilates"
+            style="height:48px;width:auto;display:block;margin-bottom:var(--sp-space-lg);"
+          />
+          <h2 class="sp-auth-tagline">
+            Begin your<br />journey to<br />balance.
+          </h2>
+          <p class="sp-auth-aside-text">
+            Join the Soul Pilates community and unlock personalized class
+            recommendations.
+          </p>
+          <ul class="sp-auth-perks">
+            <li>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                ><polyline points="20 6 9 17 4 12"></polyline></svg
+              >
+              Book classes in seconds
+            </li>
+            <li>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                ><polyline points="20 6 9 17 4 12"></polyline></svg
+              >
+              Track credits & history
+            </li>
+            <li>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                ><polyline points="20 6 9 17 4 12"></polyline></svg
+              >
+              Save your favourite instructors
+            </li>
+          </ul>
+        </div>
+      </aside>
+
+      <main class="sp-auth-main">
+        <div class="sp-auth-card" id="registerCard">
+          <a href="/booking" class="sp-auth-back" aria-label="Back to booking">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              ><polyline points="15 18 9 12 15 6"></polyline></svg
+            >
+            <span>Back</span>
+          </a>
+
+          <div class="sp-auth-header">
+            <h1 class="sp-heading-page sp-mb-0" data-i18n="auth.createAccount">
+              Create your account
+            </h1>
+            <p class="sp-text-body sp-text-muted sp-mt-sm">
+              It only takes a minute.
+            </p>
+          </div>
+
+          <div class="sp-error-msg" id="errorMsg"></div>
+
+          <form id="registerForm" class="sp-auth-form">
+            <div class="sp-form-row">
+              <div class="sp-form-group">
+                <label
+                  class="sp-form-label"
+                  for="firstName"
+                  data-i18n="auth.firstName">First Name</label
+                >
+                <input
+                  type="text"
+                  class="sp-form-input"
+                  id="firstName"
+                  autocomplete="given-name"
+                  required
+                />
+              </div>
+              <div class="sp-form-group">
+                <label
+                  class="sp-form-label"
+                  for="lastName"
+                  data-i18n="auth.lastName">Last Name</label
+                >
+                <input
+                  type="text"
+                  class="sp-form-input"
+                  id="lastName"
+                  autocomplete="family-name"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="sp-form-group">
+              <label class="sp-form-label" for="email" data-i18n="auth.email"
+                >Email</label
+              >
+              <input
+                type="email"
+                class="sp-form-input"
+                id="email"
+                autocomplete="email"
+                placeholder="you@example.com"
+                required
+              />
+            </div>
+
+            <div class="sp-form-group">
+              <label class="sp-form-label" for="phone" data-i18n="auth.phone"
+                >Phone (Zalo / WhatsApp)</label
+              >
+              <div class="sp-phone-row">
+                <select
+                  class="sp-form-input sp-phone-cc"
+                  id="phoneCC"
+                  aria-label="Country code"
+                >
+                  <option value="+84">🇻🇳 +84</option>
+                </select>
+                <input
+                  type="tel"
+                  class="sp-form-input"
+                  id="phone"
+                  autocomplete="tel"
+                  placeholder="901 234 567"
+                />
+              </div>
+            </div>
+
+            <div class="sp-form-group">
+              <label
+                class="sp-form-label"
+                for="password"
+                data-i18n="auth.password">Password</label
+              >
+              <input
+                type="password"
+                class="sp-form-input"
+                id="password"
+                autocomplete="new-password"
+                placeholder="Min 8 characters"
+                required
+              />
+              <div class="sp-pw-meter">
+                <div class="sp-pw-meter-bar" id="pwBar"></div>
+              </div>
+              <span class="sp-form-hint" id="pwHint"
+                >Use 8+ characters with letters and numbers</span
+              >
+            </div>
+
+            <button
+              type="submit"
+              class="sp-btn sp-btn-primary sp-btn-lg sp-btn-full"
+              id="btnRegister"
+            >
+              <span>Create Account</span>
+            </button>
+
+            <p class="sp-text-tiny sp-text-muted sp-text-center sp-mt-sm">
+              By creating an account, you agree to our terms and privacy policy.
+            </p>
+          </form>
+
+          <div class="sp-auth-footer">
+            <span class="sp-text-muted" data-i18n="auth.alreadyHaveAccount"
+              >Already have an account?</span
+            >
+            <a id="loginLink" href="/login" class="sp-link" data-i18n="auth.logIn">Log In</a>
+          </div>
+        </div>
+
+        <!-- Success state -->
+        <div
+          class="sp-auth-card"
+          id="successCard"
+          style="display:none;text-align:center;"
+        >
+          <!-- Sub-state A: Email verification required -->
+          <div id="successVerifyState" style="display:none;">
+            <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#f59e0b22,#f59e0b44);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" width="32" height="32"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+            </div>
+            <h1 class="sp-heading-section sp-mb-md" data-i18n="auth.checkYourEmail">
+              Check Your Email
+            </h1>
+            <p class="sp-text-body sp-text-muted" style="margin-bottom:8px;">
+              We sent a verification link to
+            </p>
+            <p id="successVerifyEmail" style="font-weight:700;font-size:15px;margin-bottom:20px;word-break:break-all;"></p>
+            <div style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);border-radius:10px;padding:14px 16px;margin-bottom:24px;text-align:left;">
+              <div style="font-weight:600;font-size:13px;margin-bottom:6px;">📬 Next steps:</div>
+              <ol style="margin:0;padding-left:18px;font-size:13px;line-height:1.7;color:var(--sp-text-secondary,#888);">
+                <li>Open the verification email in your inbox</li>
+                <li>Click the <strong>Verify My Email</strong> link</li>
+                <li>Return here and log in</li>
+              </ol>
+            </div>
+            <a
+              id="goToLoginBtn"
+              href="/login"
+              class="sp-btn sp-btn-primary sp-btn-lg sp-btn-full"
+              style="margin-bottom:12px;"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="margin-right:6px;"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
+              <span data-i18n="auth.goToLogin">Go to Login</span>
+            </a>
+            <p style="font-size:11px;color:var(--sp-text-secondary,#888);">
+              Didn't receive an email? Check your spam folder or contact support.
+            </p>
+          </div>
+
+          <!-- Sub-state B: No verification required (immediate login) -->
+          <div id="successNormalState" style="display:none;">
+            <div class="sp-success-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </div>
+            <h1 class="sp-heading-section sp-mb-md" data-i18n="auth.welcomeToSP">
+              Welcome to Soul Pilates!
+            </h1>
+            <p class="sp-text-body sp-text-muted sp-mb-lg" id="successText">
+              Your account has been created successfully.
+            </p>
+            <a
+              href="/onboarding"
+              class="sp-btn sp-btn-primary sp-btn-lg sp-btn-full"
+            >
+              <span data-i18n="auth.continueSetup">Continue Setup</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="sp-auth-lang">
+          <button class="sp-lang-pill" data-lang="en">English</button>
+          <button class="sp-lang-pill" data-lang="vi">Tiếng Việt</button>
+        </div>
+      </main>
+    </div>
+
+    <style is:global>
+      body.sp-customer {
+        min-height: 100vh;
+        background: var(--sp-bg);
+      }
+      .sp-auth-page {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      .sp-auth-aside {
+        background: linear-gradient(135deg, var(--sp-dark) 0%, #2a1f17 100%);
+        color: var(--sp-white);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: var(--sp-space-3xl);
+        position: relative;
+        overflow: hidden;
+      }
+      .sp-auth-aside::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          circle at 20% 80%,
+          rgba(212, 165, 116, 0.18) 0%,
+          transparent 50%
+        );
+        pointer-events: none;
+      }
+      .sp-auth-aside-content {
+        position: relative;
+        max-width: 360px;
+      }
+      .sp-auth-tagline {
+        font-family: 'Inter', -apple-system, sans-serif;
+        font-size: 56px;
+        font-weight: 500;
+        line-height: 1.05;
+        margin-top: 32px;
+        letter-spacing: -1px;
+        color: var(--sp-white);
+      }
+      .sp-auth-aside-text {
+        font-size: 15px;
+        color: rgba(255, 255, 255, 0.7);
+        margin-top: 24px;
+        line-height: 1.6;
+      }
+      .sp-auth-perks {
+        list-style: none;
+        padding: 0;
+        margin-top: 32px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .sp-auth-perks li {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+        color: rgba(255, 255, 255, 0.85);
+      }
+      .sp-auth-perks svg {
+        width: 16px;
+        height: 16px;
+        color: var(--sp-brand);
+        flex-shrink: 0;
+      }
+
+      .sp-auth-main {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: var(--sp-space-2xl);
+        background: var(--sp-bg);
+      }
+      .sp-auth-card {
+        background: var(--sp-white);
+        border-radius: var(--sp-radius-xl);
+        box-shadow: var(--sp-shadow-lg);
+        padding: 48px 40px;
+        width: 100%;
+        max-width: 480px;
+        position: relative;
+        border: 1px solid var(--sp-border);
+      }
+      .sp-auth-back {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--sp-text-muted);
+        text-decoration: none;
+        font-size: 13px;
+        padding: 6px 8px;
+        border-radius: var(--sp-radius-sm);
+      }
+      .sp-auth-back:hover {
+        color: var(--sp-text-primary);
+      }
+      .sp-auth-back svg {
+        width: 14px;
+        height: 14px;
+      }
+      .sp-auth-header {
+        margin: 16px 0 28px;
+      }
+      .sp-auth-form {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .sp-form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      /* Two-column phone row: country-code dropdown + national input */
+      .sp-phone-row {
+        display: grid;
+        grid-template-columns: 180px 1fr;
+        gap: 8px;
+      }
+      .sp-phone-cc {
+        padding-left: 8px;
+        padding-right: 4px;
+        font-size: 13px;
+      }
+
+      .sp-link {
+        color: var(--sp-brand);
+        font-weight: 600;
+        text-decoration: none;
+        margin-left: 4px;
+      }
+      .sp-link:hover {
+        text-decoration: underline;
+      }
+
+      /* Password strength meter */
+      .sp-pw-meter {
+        height: 4px;
+        background: var(--sp-surface-raised);
+        border-radius: 2px;
+        margin-top: 8px;
+        overflow: hidden;
+      }
+      .sp-pw-meter-bar {
+        height: 100%;
+        width: 0%;
+        border-radius: 2px;
+        transition:
+          width 0.3s ease,
+          background 0.3s ease;
+        background: var(--sp-danger);
+      }
+      .sp-pw-meter-bar.medium {
+        background: var(--sp-warning);
+        width: 60%;
+      }
+      .sp-pw-meter-bar.strong {
+        background: var(--sp-success);
+        width: 100%;
+      }
+      .sp-pw-meter-bar.weak {
+        width: 30%;
+      }
+
+      .sp-form-hint {
+        font-size: 11px;
+        color: var(--sp-text-muted);
+        margin-top: 4px;
+        display: block;
+      }
+
+      .sp-text-tiny {
+        font-size: 11px;
+        line-height: 1.5;
+      }
+      .sp-text-center {
+        text-align: center;
+      }
+
+      .sp-auth-footer {
+        text-align: center;
+        margin-top: 24px;
+        font-size: 14px;
+      }
+      .sp-auth-lang {
+        margin-top: 24px;
+        display: flex;
+        gap: 4px;
+        background: var(--sp-white);
+        border: 1px solid var(--sp-border);
+        border-radius: var(--sp-radius-full);
+        padding: 4px;
+      }
+      .sp-lang-pill {
+        border: none;
+        background: none;
+        padding: 6px 14px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--sp-text-muted);
+        cursor: pointer;
+        border-radius: var(--sp-radius-full);
+        font-family: "Inter", sans-serif;
+        transition: all var(--sp-transition-fast);
+      }
+      .sp-lang-pill.active {
+        background: var(--sp-dark);
+        color: var(--sp-white);
+      }
+
+      @media (max-width: 900px) {
+        .sp-auth-page {
+          grid-template-columns: 1fr;
+        }
+        .sp-auth-aside {
+          display: none;
+        }
+        .sp-auth-card {
+          padding: 36px 24px;
+          box-shadow: none;
+          border: none;
+          background: transparent;
+        }
+        .sp-auth-main {
+          padding: var(--sp-space-lg);
+        }
+      }
+    </style>
+
+    <script>
+      import { translatePage, getLocale, setLocale, t } from "../i18n/index.js";
+      const API = import.meta.env.PUBLIC_API_URL;
+
+      // ── Comprehensive country list (matches admin client form) ──
+      const COUNTRIES = [
+        { code: "AF", name: "Afghanistan", dial: "+93" },
+        { code: "AL", name: "Albania", dial: "+355" },
+        { code: "DZ", name: "Algeria", dial: "+213" },
+        { code: "AS", name: "American Samoa", dial: "+1684" },
+        { code: "AD", name: "Andorra", dial: "+376" },
+        { code: "AO", name: "Angola", dial: "+244" },
+        { code: "AI", name: "Anguilla", dial: "+1264" },
+        { code: "AG", name: "Antigua and Barbuda", dial: "+1268" },
+        { code: "AR", name: "Argentina", dial: "+54" },
+        { code: "AM", name: "Armenia", dial: "+374" },
+        { code: "AW", name: "Aruba", dial: "+297" },
+        { code: "AU", name: "Australia", dial: "+61" },
+        { code: "AT", name: "Austria", dial: "+43" },
+        { code: "AZ", name: "Azerbaijan", dial: "+994" },
+        { code: "BS", name: "Bahamas", dial: "+1242" },
+        { code: "BH", name: "Bahrain", dial: "+973" },
+        { code: "BD", name: "Bangladesh", dial: "+880" },
+        { code: "BB", name: "Barbados", dial: "+1246" },
+        { code: "BY", name: "Belarus", dial: "+375" },
+        { code: "BE", name: "Belgium", dial: "+32" },
+        { code: "BZ", name: "Belize", dial: "+501" },
+        { code: "BJ", name: "Benin", dial: "+229" },
+        { code: "BM", name: "Bermuda", dial: "+1441" },
+        { code: "BT", name: "Bhutan", dial: "+975" },
+        { code: "BO", name: "Bolivia", dial: "+591" },
+        { code: "BA", name: "Bosnia and Herzegovina", dial: "+387" },
+        { code: "BW", name: "Botswana", dial: "+267" },
+        { code: "BR", name: "Brazil", dial: "+55" },
+        { code: "IO", name: "British Indian Ocean Territory", dial: "+246" },
+        { code: "VG", name: "British Virgin Islands", dial: "+1284" },
+        { code: "BN", name: "Brunei", dial: "+673" },
+        { code: "BG", name: "Bulgaria", dial: "+359" },
+        { code: "BF", name: "Burkina Faso", dial: "+226" },
+        { code: "BI", name: "Burundi", dial: "+257" },
+        { code: "KH", name: "Cambodia", dial: "+855" },
+        { code: "CM", name: "Cameroon", dial: "+237" },
+        { code: "CA", name: "Canada", dial: "+1" },
+        { code: "CV", name: "Cape Verde", dial: "+238" },
+        { code: "KY", name: "Cayman Islands", dial: "+1345" },
+        { code: "CF", name: "Central African Republic", dial: "+236" },
+        { code: "TD", name: "Chad", dial: "+235" },
+        { code: "CL", name: "Chile", dial: "+56" },
+        { code: "CN", name: "China", dial: "+86" },
+        { code: "CX", name: "Christmas Island", dial: "+61" },
+        { code: "CC", name: "Cocos Islands", dial: "+61" },
+        { code: "CO", name: "Colombia", dial: "+57" },
+        { code: "KM", name: "Comoros", dial: "+269" },
+        { code: "CK", name: "Cook Islands", dial: "+682" },
+        { code: "CR", name: "Costa Rica", dial: "+506" },
+        { code: "HR", name: "Croatia", dial: "+385" },
+        { code: "CU", name: "Cuba", dial: "+53" },
+        { code: "CW", name: "Cura\u00e7ao", dial: "+599" },
+        { code: "CY", name: "Cyprus", dial: "+357" },
+        { code: "CZ", name: "Czech Republic", dial: "+420" },
+        { code: "CD", name: "DR Congo", dial: "+243" },
+        { code: "DK", name: "Denmark", dial: "+45" },
+        { code: "DJ", name: "Djibouti", dial: "+253" },
+        { code: "DM", name: "Dominica", dial: "+1767" },
+        { code: "DO", name: "Dominican Republic", dial: "+1809" },
+        { code: "EC", name: "Ecuador", dial: "+593" },
+        { code: "EG", name: "Egypt", dial: "+20" },
+        { code: "SV", name: "El Salvador", dial: "+503" },
+        { code: "GQ", name: "Equatorial Guinea", dial: "+240" },
+        { code: "ER", name: "Eritrea", dial: "+291" },
+        { code: "EE", name: "Estonia", dial: "+372" },
+        { code: "ET", name: "Ethiopia", dial: "+251" },
+        { code: "FK", name: "Falkland Islands", dial: "+500" },
+        { code: "FO", name: "Faroe Islands", dial: "+298" },
+        { code: "FJ", name: "Fiji", dial: "+679" },
+        { code: "FI", name: "Finland", dial: "+358" },
+        { code: "FR", name: "France", dial: "+33" },
+        { code: "PF", name: "French Polynesia", dial: "+689" },
+        { code: "GA", name: "Gabon", dial: "+241" },
+        { code: "GM", name: "Gambia", dial: "+220" },
+        { code: "GE", name: "Georgia", dial: "+995" },
+        { code: "DE", name: "Germany", dial: "+49" },
+        { code: "GH", name: "Ghana", dial: "+233" },
+        { code: "GI", name: "Gibraltar", dial: "+350" },
+        { code: "GR", name: "Greece", dial: "+30" },
+        { code: "GL", name: "Greenland", dial: "+299" },
+        { code: "GD", name: "Grenada", dial: "+1473" },
+        { code: "GU", name: "Guam", dial: "+1671" },
+        { code: "GT", name: "Guatemala", dial: "+502" },
+        { code: "GG", name: "Guernsey", dial: "+44" },
+        { code: "GN", name: "Guinea", dial: "+224" },
+        { code: "GW", name: "Guinea-Bissau", dial: "+245" },
+        { code: "GY", name: "Guyana", dial: "+592" },
+        { code: "HT", name: "Haiti", dial: "+509" },
+        { code: "HN", name: "Honduras", dial: "+504" },
+        { code: "HK", name: "Hong Kong", dial: "+852" },
+        { code: "HU", name: "Hungary", dial: "+36" },
+        { code: "IS", name: "Iceland", dial: "+354" },
+        { code: "IN", name: "India", dial: "+91" },
+        { code: "ID", name: "Indonesia", dial: "+62" },
+        { code: "IR", name: "Iran", dial: "+98" },
+        { code: "IQ", name: "Iraq", dial: "+964" },
+        { code: "IE", name: "Ireland", dial: "+353" },
+        { code: "IM", name: "Isle of Man", dial: "+44" },
+        { code: "IL", name: "Israel", dial: "+972" },
+        { code: "IT", name: "Italy", dial: "+39" },
+        { code: "CI", name: "Ivory Coast", dial: "+225" },
+        { code: "JM", name: "Jamaica", dial: "+1876" },
+        { code: "JP", name: "Japan", dial: "+81" },
+        { code: "JE", name: "Jersey", dial: "+44" },
+        { code: "JO", name: "Jordan", dial: "+962" },
+        { code: "KZ", name: "Kazakhstan", dial: "+7" },
+        { code: "KE", name: "Kenya", dial: "+254" },
+        { code: "KI", name: "Kiribati", dial: "+686" },
+        { code: "XK", name: "Kosovo", dial: "+383" },
+        { code: "KW", name: "Kuwait", dial: "+965" },
+        { code: "KG", name: "Kyrgyzstan", dial: "+996" },
+        { code: "LA", name: "Laos", dial: "+856" },
+        { code: "LV", name: "Latvia", dial: "+371" },
+        { code: "LB", name: "Lebanon", dial: "+961" },
+        { code: "LS", name: "Lesotho", dial: "+266" },
+        { code: "LR", name: "Liberia", dial: "+231" },
+        { code: "LY", name: "Libya", dial: "+218" },
+        { code: "LI", name: "Liechtenstein", dial: "+423" },
+        { code: "LT", name: "Lithuania", dial: "+370" },
+        { code: "LU", name: "Luxembourg", dial: "+352" },
+        { code: "MO", name: "Macau", dial: "+853" },
+        { code: "MK", name: "Macedonia", dial: "+389" },
+        { code: "MG", name: "Madagascar", dial: "+261" },
+        { code: "MW", name: "Malawi", dial: "+265" },
+        { code: "MY", name: "Malaysia", dial: "+60" },
+        { code: "MV", name: "Maldives", dial: "+960" },
+        { code: "ML", name: "Mali", dial: "+223" },
+        { code: "MT", name: "Malta", dial: "+356" },
+        { code: "MH", name: "Marshall Islands", dial: "+692" },
+        { code: "MR", name: "Mauritania", dial: "+222" },
+        { code: "MU", name: "Mauritius", dial: "+230" },
+        { code: "YT", name: "Mayotte", dial: "+262" },
+        { code: "MX", name: "Mexico", dial: "+52" },
+        { code: "FM", name: "Micronesia", dial: "+691" },
+        { code: "MD", name: "Moldova", dial: "+373" },
+        { code: "MC", name: "Monaco", dial: "+377" },
+        { code: "MN", name: "Mongolia", dial: "+976" },
+        { code: "ME", name: "Montenegro", dial: "+382" },
+        { code: "MS", name: "Montserrat", dial: "+1664" },
+        { code: "MA", name: "Morocco", dial: "+212" },
+        { code: "MZ", name: "Mozambique", dial: "+258" },
+        { code: "MM", name: "Myanmar", dial: "+95" },
+        { code: "NA", name: "Namibia", dial: "+264" },
+        { code: "NR", name: "Nauru", dial: "+674" },
+        { code: "NP", name: "Nepal", dial: "+977" },
+        { code: "NL", name: "Netherlands", dial: "+31" },
+        { code: "NC", name: "New Caledonia", dial: "+687" },
+        { code: "NZ", name: "New Zealand", dial: "+64" },
+        { code: "NI", name: "Nicaragua", dial: "+505" },
+        { code: "NE", name: "Niger", dial: "+227" },
+        { code: "NG", name: "Nigeria", dial: "+234" },
+        { code: "NU", name: "Niue", dial: "+683" },
+        { code: "KP", name: "North Korea", dial: "+850" },
+        { code: "NO", name: "Norway", dial: "+47" },
+        { code: "OM", name: "Oman", dial: "+968" },
+        { code: "PK", name: "Pakistan", dial: "+92" },
+        { code: "PW", name: "Palau", dial: "+680" },
+        { code: "PS", name: "Palestine", dial: "+970" },
+        { code: "PA", name: "Panama", dial: "+507" },
+        { code: "PG", name: "Papua New Guinea", dial: "+675" },
+        { code: "PY", name: "Paraguay", dial: "+595" },
+        { code: "PE", name: "Peru", dial: "+51" },
+        { code: "PH", name: "Philippines", dial: "+63" },
+        { code: "PL", name: "Poland", dial: "+48" },
+        { code: "PT", name: "Portugal", dial: "+351" },
+        { code: "PR", name: "Puerto Rico", dial: "+1787" },
+        { code: "QA", name: "Qatar", dial: "+974" },
+        { code: "CG", name: "Republic of the Congo", dial: "+242" },
+        { code: "RE", name: "R\u00e9union", dial: "+262" },
+        { code: "RO", name: "Romania", dial: "+40" },
+        { code: "RU", name: "Russia", dial: "+7" },
+        { code: "RW", name: "Rwanda", dial: "+250" },
+        { code: "BL", name: "Saint Barth\u00e9lemy", dial: "+590" },
+        { code: "SH", name: "Saint Helena", dial: "+290" },
+        { code: "KN", name: "Saint Kitts and Nevis", dial: "+1869" },
+        { code: "LC", name: "Saint Lucia", dial: "+1758" },
+        { code: "MF", name: "Saint Martin", dial: "+590" },
+        { code: "PM", name: "Saint Pierre and Miquelon", dial: "+508" },
+        { code: "VC", name: "Saint Vincent and the Grenadines", dial: "+1784" },
+        { code: "WS", name: "Samoa", dial: "+685" },
+        { code: "SM", name: "San Marino", dial: "+378" },
+        { code: "ST", name: "S\u00e3o Tom\u00e9 and Pr\u00edncipe", dial: "+239" },
+        { code: "SA", name: "Saudi Arabia", dial: "+966" },
+        { code: "SN", name: "Senegal", dial: "+221" },
+        { code: "RS", name: "Serbia", dial: "+381" },
+        { code: "SC", name: "Seychelles", dial: "+248" },
+        { code: "SL", name: "Sierra Leone", dial: "+232" },
+        { code: "SG", name: "Singapore", dial: "+65" },
+        { code: "SX", name: "Sint Maarten", dial: "+1721" },
+        { code: "SK", name: "Slovakia", dial: "+421" },
+        { code: "SI", name: "Slovenia", dial: "+386" },
+        { code: "SB", name: "Solomon Islands", dial: "+677" },
+        { code: "SO", name: "Somalia", dial: "+252" },
+        { code: "ZA", name: "South Africa", dial: "+27" },
+        { code: "KR", name: "South Korea", dial: "+82" },
+        { code: "SS", name: "South Sudan", dial: "+211" },
+        { code: "ES", name: "Spain", dial: "+34" },
+        { code: "LK", name: "Sri Lanka", dial: "+94" },
+        { code: "SD", name: "Sudan", dial: "+249" },
+        { code: "SR", name: "Suriname", dial: "+597" },
+        { code: "SZ", name: "Eswatini (Swaziland)", dial: "+268" },
+        { code: "SE", name: "Sweden", dial: "+46" },
+        { code: "CH", name: "Switzerland", dial: "+41" },
+        { code: "SY", name: "Syria", dial: "+963" },
+        { code: "TW", name: "Taiwan", dial: "+886" },
+        { code: "TJ", name: "Tajikistan", dial: "+992" },
+        { code: "TZ", name: "Tanzania", dial: "+255" },
+        { code: "TH", name: "Thailand", dial: "+66" },
+        { code: "TL", name: "Timor-Leste", dial: "+670" },
+        { code: "TG", name: "Togo", dial: "+228" },
+        { code: "TK", name: "Tokelau", dial: "+690" },
+        { code: "TO", name: "Tonga", dial: "+676" },
+        { code: "TT", name: "Trinidad and Tobago", dial: "+1868" },
+        { code: "TN", name: "Tunisia", dial: "+216" },
+        { code: "TR", name: "Turkey", dial: "+90" },
+        { code: "TM", name: "Turkmenistan", dial: "+993" },
+        { code: "TC", name: "Turks and Caicos", dial: "+1649" },
+        { code: "TV", name: "Tuvalu", dial: "+688" },
+        { code: "VI", name: "U.S. Virgin Islands", dial: "+1340" },
+        { code: "UG", name: "Uganda", dial: "+256" },
+        { code: "UA", name: "Ukraine", dial: "+380" },
+        { code: "AE", name: "United Arab Emirates", dial: "+971" },
+        { code: "GB", name: "United Kingdom", dial: "+44" },
+        { code: "US", name: "United States", dial: "+1" },
+        { code: "UY", name: "Uruguay", dial: "+598" },
+        { code: "UZ", name: "Uzbekistan", dial: "+998" },
+        { code: "VU", name: "Vanuatu", dial: "+678" },
+        { code: "VA", name: "Vatican City", dial: "+39" },
+        { code: "VE", name: "Venezuela", dial: "+58" },
+        { code: "VN", name: "Vietnam", dial: "+84" },
+        { code: "WF", name: "Wallis and Futuna", dial: "+681" },
+        { code: "YE", name: "Yemen", dial: "+967" },
+        { code: "ZM", name: "Zambia", dial: "+260" },
+        { code: "ZW", name: "Zimbabwe", dial: "+263" },
+      ];
+
+      const flagEmoji = (iso) =>
+        String.fromCodePoint(
+          ...[...iso.toUpperCase()].map((ch) => 127397 + ch.charCodeAt(0)),
+        );
+
+      // Populate phone country code select — Vietnam pinned at top
+      (function populatePhoneCC() {
+        const sel = document.getElementById("phoneCC");
+        if (!sel) return;
+        const sorted = COUNTRIES.filter((c) => c.code !== "VN").sort((a, b) =>
+          a.name.localeCompare(b.name),
+        );
+        sel.innerHTML = [
+          `<option value="+84">Vietnam (+84) ${flagEmoji("VN")}</option>`,
+          ...sorted.map(
+            (c) =>
+              `<option value="${c.dial}">${c.name} (${c.dial}) ${flagEmoji(c.code)}</option>`,
+          ),
+        ].join("");
+      })();
+
+      translatePage();
+
+      document.querySelectorAll(".sp-lang-pill").forEach((b) => {
+        if (b.dataset.lang === getLocale()) b.classList.add("active");
+        b.addEventListener("click", () => {
+          setLocale(b.dataset.lang);
+          window.location.reload();
+        });
+      });
+
+      // ── Propagate ?redirect= to login link and verify-state button ──
+      // This ensures switching between register ↔ login never loses the
+      // destination the user was originally trying to reach.
+      const _regParams = new URLSearchParams(window.location.search);
+      const _redirectParam = _regParams.get("redirect") || "";
+      if (_redirectParam) {
+        const loginLink = document.getElementById("loginLink");
+        if (loginLink) loginLink.href = "/login?redirect=" + encodeURIComponent(_redirectParam);
+        const goToLoginBtn = document.getElementById("goToLoginBtn");
+        if (goToLoginBtn) goToLoginBtn.href = "/login?redirect=" + encodeURIComponent(_redirectParam);
+      }
+
+      // Password strength meter
+      const pwInput = document.getElementById("password");
+      const pwBar = document.getElementById("pwBar");
+      pwInput.addEventListener("input", () => {
+        const v = pwInput.value;
+        const hasUpper = /[A-Z]/.test(v);
+        const hasNumber = /[0-9]/.test(v);
+        const hasSymbol = /[^A-Za-z0-9]/.test(v);
+
+        pwBar.className = "sp-pw-meter-bar";
+        if (v.length === 0) {
+          pwBar.style.width = "0%";
+        } else if (v.length < 8) {
+          pwBar.classList.add("weak");
+        } else if (v.length < 12 || !hasUpper || !hasNumber) {
+          pwBar.classList.add("medium");
+        } else {
+          pwBar.classList.add("strong");
+        }
+      });
+
+      document
+        .getElementById("registerForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const firstName = document.getElementById("firstName").value.trim();
+          const lastName = document.getElementById("lastName").value.trim();
+          const email = document.getElementById("email").value.trim();
+          const phone = document.getElementById("phone").value.trim();
+          const phoneCountryCode =
+            document.getElementById("phoneCC").value || "+84";
+          const password = document.getElementById("password").value;
+          const fullName = (firstName + " " + lastName).trim();
+
+          if (!fullName || !email || !password)
+            return showError("Please fill in all required fields.");
+          if (password.length < 8)
+            return showError("Password must be at least 8 characters.");
+
+          const btn = document.getElementById("btnRegister");
+          btn.disabled = true;
+          const orig = btn.innerHTML;
+          btn.innerHTML = "<span>...</span>";
+
+          try {
+            const res = await fetch(API + "/api/customer/register", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                fullName,
+                email,
+                password,
+                phone: phone || null,
+                phoneCountryCode: phone ? phoneCountryCode : null,
+              }),
+            });
+            const data = await res.json();
+            if (!res.ok) {
+              showError(data.message || "Could not create account.");
+              return;
+            }
+
+            // GA4: successful signup
+            if (typeof window.spTrackEvent === 'function') {
+              window.spTrackEvent('sign_up', { method: 'email', page: 'register' });
+            }
+
+            if (data.emailVerificationRequired) {
+              // ── Verification required: show "check your email" state ──
+              document.getElementById("registerCard").style.display = "none";
+              const success = document.getElementById("successCard");
+              success.style.display = "block";
+              document.getElementById("successVerifyState").style.display = "block";
+              document.getElementById("successNormalState").style.display = "none";
+              const verifyEmailEl = document.getElementById("successVerifyEmail");
+              if (verifyEmailEl) verifyEmailEl.textContent = email;
+            } else {
+              // ── No verification required: auto-login and redirect ──
+              // Priority: ?redirect= param (e.g. booking page) → /onboarding for new accounts
+              const postRegRedirect = new URLSearchParams(window.location.search).get("redirect");
+              try {
+                const loginRes = await fetch(API + "/api/customer/login", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ email, password }),
+                });
+                const loginData = await loginRes.json();
+                if (loginRes.ok && loginData.token) {
+                  localStorage.setItem("customer_token", loginData.token);
+                  localStorage.setItem("customer_name", loginData.fullName || fullName);
+                  localStorage.setItem("customer_email", loginData.email || email);
+                  localStorage.setItem("customer_clientId", loginData.clientId || "");
+                  // Respect the original destination; fall back to onboarding
+                  window.location.href = postRegRedirect || "/onboarding";
+                  return;
+                }
+              } catch (_) {
+                // Auto-login failed (network hiccup) — fall through to show normal card
+              }
+              // Fallback: show the normal success card with a "Continue Setup" link
+              document.getElementById("registerCard").style.display = "none";
+              const success = document.getElementById("successCard");
+              success.style.display = "block";
+              document.getElementById("successVerifyState").style.display = "none";
+              document.getElementById("successNormalState").style.display = "block";
+              // Update the Continue Setup link to go to the original destination if present
+              if (postRegRedirect) {
+                const continueLink = document.querySelector("#successNormalState a");
+                if (continueLink) continueLink.href = postRegRedirect;
+              }
+            }
+          } catch (err) {
+            showError("Network error. Please try again.");
+          } finally {
+            btn.disabled = false;
+            btn.innerHTML = orig;
+          }
+        });
+
+      function showError(msg) {
+        const el = document.getElementById("errorMsg");
+        el.textContent = msg;
+        el.classList.add("visible");
+        setTimeout(() => el.classList.remove("visible"), 5000);
+      }
+    </script>
+
+    <!-- GA4 Loader (standalone page) -->
+    <script is:inline>
+      (function() {
+        fetch('/api/analytics/ga-config')
+          .then(function(r) { return r.ok ? r.json() : null; })
+          .then(function(cfg) {
+            if (!cfg || !cfg.measurementId) return;
+            var s = document.createElement('script');
+            s.async = true;
+            s.src = 'https://www.googletagmanager.com/gtag/js?id=' + cfg.measurementId;
+            document.head.appendChild(s);
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { window.dataLayer.push(arguments); }
+            window.gtag = gtag;
+            gtag('js', new Date());
+            gtag('config', cfg.measurementId, { page_path: '/register', send_page_view: true });
+            window.spTrackEvent = function(e, p) {
+              if (cfg.enableEventTracking !== false) gtag('event', e, p || {});
+            };
+          }).catch(function() {});
+        if (!window.spTrackEvent) window.spTrackEvent = function() {};
+      })();
+    </script>
+  </body>
+</html>

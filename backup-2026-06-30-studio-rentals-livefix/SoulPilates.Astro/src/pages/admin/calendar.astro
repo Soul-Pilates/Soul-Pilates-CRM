@@ -1,0 +1,1578 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
+---
+
+<AdminLayout title="Schedule" activePage="calendar">
+
+<style is:global>
+  /* ═══ Override content-area for full-bleed calendar ═══ */
+  .content-area:has(.cal-page) {
+    padding: 0 !important;
+    overflow: hidden !important;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     CALENDAR PAGE SHELL
+     ═══════════════════════════════════════════════════════════ */
+  .cal-page {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* ── Top Bar ── */
+  .cal-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px 12px;
+    border-bottom: 1px solid var(--color-border);
+    flex-shrink: 0;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .cal-topbar-left { display: flex; flex-direction: column; gap: 2px; }
+  .cal-topbar-title {
+    font-size: 22px; font-weight: 700;
+    color: var(--color-text-primary);
+    letter-spacing: -0.3px;
+    line-height: 1.2;
+  }
+  .cal-topbar-subtitle {
+    font-size: 12.5px;
+    color: var(--color-text-muted);
+  }
+  .cal-topbar-right {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+
+  /* Navigation cluster */
+  .cal-nav-cluster { display: flex; align-items: center; gap: 4px; }
+  .cal-nav-btn {
+    width: 32px; height: 32px; border: 1px solid var(--color-border);
+    background: var(--color-surface); border-radius: var(--radius-sm);
+    color: var(--color-text-muted); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.12s;
+  }
+  .cal-nav-btn:hover { background: var(--color-surface-raised); color: var(--color-text-primary); }
+  .cal-nav-btn svg { width: 14px; height: 14px; }
+
+  .cal-date-label {
+    font-size: 14px; font-weight: 600;
+    color: var(--color-text-primary);
+    padding: 5px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    cursor: default; white-space: nowrap;
+  }
+
+  /* Instructor filter dropdown */
+  .cal-filter-select {
+    padding: 6px 10px; border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm); background: var(--color-surface);
+    color: var(--color-text-primary); font-size: 12.5px;
+    font-family: 'Inter', sans-serif; cursor: pointer;
+  }
+
+  /* ── Secondary Toolbar ── */
+  .cal-toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 24px; border-bottom: 1px solid var(--color-border);
+    flex-shrink: 0; gap: 12px; flex-wrap: wrap;
+  }
+  .cal-toolbar-left { display: flex; align-items: center; gap: 12px; }
+  .cal-toolbar-right { display: flex; align-items: center; gap: 12px; }
+
+  /* Segmented control */
+  .cal-seg {
+    display: inline-flex; border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm); overflow: hidden;
+  }
+  .cal-seg-btn {
+    padding: 6px 16px; border: none; background: none;
+    font-size: 12px; font-weight: 600; cursor: pointer;
+    color: var(--color-text-muted); font-family: 'Inter', sans-serif;
+    transition: all 0.12s;
+  }
+  .cal-seg-btn:not(:last-child) { border-right: 1px solid var(--color-border); }
+  .cal-seg-btn.active {
+    background: var(--color-brand-accent); color: white;
+  }
+  .cal-seg-btn:hover:not(.active) { background: var(--color-surface-raised); color: var(--color-text-primary); }
+
+  /* ═══ Main Body — Calendar Grid + Detail Panel ═══ */
+  .cal-body-wrap {
+    display: flex; flex: 1; min-height: 0; overflow: hidden;
+  }
+  .cal-grid-area {
+    flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden;
+  }
+
+  /* ── Day column headers ── */
+  .cal-col-headers {
+    display: grid; flex-shrink: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .cal-col-header {
+    padding: 10px 4px; text-align: center;
+  }
+  .cal-col-header .ch-wday {
+    font-size: 10px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--color-text-muted);
+  }
+  .cal-col-header .ch-num {
+    font-size: 20px; font-weight: 700;
+    font-family: "Inter", sans-serif;
+    letter-spacing: -0.4px; line-height: 1;
+    color: var(--color-text-primary);
+    margin-top: 2px;
+  }
+  .cal-col-header .ch-num.today {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--color-brand-accent); color: white;
+    width: 34px; height: 34px; border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(201,123,75,0.35);
+  }
+  .cal-col-gutter { /* time label column header — empty */ }
+
+  /* ── Time Grid ── */
+  .cal-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; }
+  .cal-grid {
+    display: grid; position: relative;
+  }
+
+  /* Time label column */
+  .cal-time-label {
+    font-size: 10px; font-weight: 500;
+    color: var(--color-text-muted);
+    text-align: right; padding: 0 8px;
+    line-height: 1; padding-top: 2px;
+    height: var(--cal-row-h, 90px);
+    border-bottom: 1px solid var(--color-border-subtle);
+    display: flex; align-items: flex-start; justify-content: flex-end;
+  }
+
+  /* Hour cell */
+  .cal-cell {
+    height: var(--cal-row-h, 90px);
+    border-bottom: 1px solid var(--color-border-subtle);
+    border-left: 1px solid var(--color-border-subtle);
+    position: relative;
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+  .cal-cell:hover { background: rgba(255,255,255,0.02); }
+  .cal-cell.closed-hour {
+    background: repeating-linear-gradient(135deg, transparent, transparent 3px,
+      rgba(128,128,128,0.04) 3px, rgba(128,128,128,0.04) 6px) !important;
+    cursor: default;
+  }
+  .cal-cell.closed-hour::after {
+    content: ''; position: absolute; inset: 0;
+    background: var(--color-surface); opacity: 0.35;
+    pointer-events: none;
+  }
+
+  /* ═══ Event Card ═══ */
+  .ev {
+    position: absolute; top: 2px; bottom: 2px;
+    left: 3px; right: 20px; /* 20px right gutter for quick-action click */
+    border-radius: 6px; padding: 4px 7px;
+    font-size: 11px; cursor: pointer;
+    overflow: hidden; z-index: 1;
+    border-left: 4px solid var(--ev-accent, var(--color-brand-accent));
+    background: var(--ev-bg, rgba(200,164,93,0.15));
+    color: var(--ev-text, #e0c070);
+    transition: all 0.12s;
+    display: flex; flex-direction: column;
+  }
+  .ev:hover {
+    filter: brightness(1.1);
+    transform: scale(1.01);
+    z-index: 5;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+  }
+  .ev.selected {
+    box-shadow: 0 0 0 2px var(--color-brand-accent), 0 4px 16px rgba(0,0,0,0.3);
+    z-index: 6;
+  }
+  .ev .ev-time {
+    font-size: 9px; opacity: 0.65; line-height: 1;
+    margin-bottom: 1px; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .ev .ev-name {
+    font-size: 11px; font-weight: 700; line-height: 1.2;
+    margin-bottom: 2px; overflow: hidden;
+    text-overflow: ellipsis; white-space: nowrap;
+  }
+  .ev .ev-instructor {
+    display: flex; align-items: center; gap: 4px;
+    margin-bottom: 1px;
+  }
+  .ev .ev-inst-avatar {
+    width: 14px; height: 14px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 7px; font-weight: 700; color: #fff;
+    flex-shrink: 0; background: var(--ev-accent, var(--color-brand-accent));
+  }
+  .ev .ev-inst-name {
+    font-size: 9.5px; font-weight: 600; opacity: 0.85;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .ev .ev-capacity {
+    font-size: 9px; opacity: 0.7;
+    display: flex; align-items: center; gap: 3px;
+  }
+  .ev .ev-clients {
+    font-size: 8.5px; opacity: 0.8; line-height: 1.25;
+    flex: 1; overflow: hidden;
+  }
+  .ev .ev-client-line {
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .ev .ev-more { opacity: 0.5; font-style: italic; }
+  .ev .ev-waitlist-badge {
+    position: absolute; top: 3px; right: 4px;
+    font-size: 8px; font-weight: 700;
+    background: var(--color-danger); color: white;
+    padding: 1px 4px; border-radius: 3px;
+  }
+  /* SPM-91 — Private (hidden from public booking page) indicator. */
+  .ev .ev-private-badge {
+    position: absolute; top: 3px; left: 4px;
+    font-size: 9px; line-height: 1;
+    opacity: 0.85; pointer-events: none;
+  }
+
+  /* Origin indicators (border LINE STYLE = where the session came from) */
+  .ev.origin-override { border-left-style: dashed; }
+  .ev.origin-freelance { border-left-style: dotted; border-left-width: 5px; }
+
+  /* Status indicators (COLOR = session lifecycle outcome; border stays SOLID) */
+  .ev.status-completed {
+    --ev-accent: #34A853;
+    background: rgba(52,168,83,0.16);
+    border-left-color: #34A853;
+  }
+  .ev.status-noshow {
+    --ev-accent: #C0392B;
+    background: rgba(192,57,43,0.16);
+    border-left-color: #C0392B;
+  }
+
+  /* ═══ Blocked Slot ═══ */
+  .ev.blocked {
+    background: repeating-linear-gradient(135deg,
+      rgba(180,50,50,0.06), rgba(180,50,50,0.06) 4px,
+      rgba(180,50,50,0.14) 4px, rgba(180,50,50,0.14) 8px
+    ) !important;
+    border-color: var(--color-danger) !important;
+    color: var(--color-text-muted);
+    cursor: default;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+  }
+  .ev.blocked .ev-block-icon { font-size: 20px; opacity: 0.6; margin-bottom: 2px; }
+  .ev.blocked .ev-block-label { font-size: 10px; font-weight: 700; }
+  .ev.blocked .ev-block-reason { font-size: 9px; opacity: 0.6; margin-top: 1px; }
+  .ev.blocked .ev-block-scope {
+    font-size: 8px; font-weight: 600; padding: 1px 5px;
+    border-radius: 3px; margin-top: 3px; display: inline-block;
+  }
+
+  /* ═══ Holiday Column Overlay ═══ */
+  .cal-holiday-overlay {
+    position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: rgba(var(--brand-accent-rgb, 212,150,60), 0.03);
+    border: 1.5px dashed rgba(var(--brand-accent-rgb, 212,150,60), 0.35);
+    border-radius: 4px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+  }
+  .cal-holiday-overlay .hol-icon { font-size: 22px; opacity: 0.6; margin-bottom: 4px; }
+  .cal-holiday-overlay .hol-label {
+    font-size: 11px; font-weight: 700;
+    color: var(--color-warning); letter-spacing: 0.3px;
+  }
+  .cal-holiday-overlay .hol-sub {
+    font-size: 10px; color: var(--color-text-muted); margin-top: 1px;
+  }
+
+  /* ═══ Multi-event pill ═══ */
+  .ev-multi-pill {
+    position: absolute; top: 3px; left: 3px; right: 20px;
+    display: flex; align-items: center; gap: 5px;
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border);
+    border-radius: 5px; padding: 5px 8px;
+    font-size: 11px; font-weight: 600;
+    color: var(--color-text-primary);
+    cursor: pointer; z-index: 2; overflow: hidden;
+    transition: all 0.12s;
+  }
+  .ev-multi-pill:hover {
+    background: var(--color-brand-accent-soft);
+    border-color: var(--color-brand-accent);
+    color: var(--color-brand-accent);
+  }
+  .ev-multi-pill .pill-dots { display: flex; gap: 2px; align-items: center; flex-shrink: 0; }
+  .ev-multi-pill .pill-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .ev-multi-pill .pill-label { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ev-multi-pill .pill-arrow { font-size: 9px; opacity: 0.5; flex-shrink: 0; }
+
+  /* ═══ Floating Dropdowns / Popovers ═══ */
+  .cal-floating {
+    position: fixed; z-index: 1050;
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border);
+    border-radius: 10px; padding: 6px;
+    display: none; min-width: 200px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.3), 0 0 0 1px rgba(255,255,255,.04);
+    backdrop-filter: blur(12px);
+  }
+  .cal-floating.open { display: block; animation: calPopIn .15s ease; }
+  @keyframes calPopIn {
+    from { opacity: 0; transform: translateY(-6px) scale(.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .cal-floating-header {
+    padding: 8px 12px 10px; font-size: 11px; font-weight: 600;
+    color: var(--color-text-muted); letter-spacing: .2px;
+    border-bottom: 1px solid var(--color-border-subtle); margin-bottom: 4px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .cal-floating-btn {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    padding: 9px 12px; border: none; background: none;
+    border-radius: 6px; font-size: 12.5px; font-weight: 500;
+    color: var(--color-text-secondary); cursor: pointer;
+    font-family: 'Inter', sans-serif; text-align: left;
+    transition: all .12s;
+  }
+  .cal-floating-btn:hover { background: var(--color-brand-accent-soft); color: var(--color-text-primary); }
+  .cal-floating-btn svg { flex-shrink: 0; opacity: .6; }
+  .cal-floating-btn:hover svg { opacity: 1; }
+  .cal-floating-btn.danger { color: var(--color-danger); }
+  .cal-floating-btn.danger:hover { background: rgba(204,80,80,.08); }
+
+  /* Multi dropdown items */
+  .mdi-item {
+    display: block; width: 100%; text-align: left;
+    border: none; background: none; border-radius: 6px;
+    padding: 8px 10px; cursor: pointer;
+    transition: background 0.1s; font-family: 'Inter', sans-serif;
+    border-left: 3px solid transparent; margin-bottom: 2px;
+  }
+  .mdi-item:hover { background: var(--color-brand-accent-soft); }
+  .mdi-item .mdi-inst {
+    font-size: 10px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .3px; opacity: .85;
+  }
+  .mdi-item .mdi-class {
+    font-size: 11.5px; font-weight: 500;
+    color: var(--color-text-primary); margin: 2px 0 1px;
+  }
+  .mdi-item .mdi-time { font-size: 10.5px; color: var(--color-text-muted); }
+
+  /* ═══ Legend Bar ═══ */
+  .cal-legend {
+    display: flex; align-items: center; gap: 16px;
+    padding: 10px 24px; border-top: 1px solid var(--color-border);
+    font-size: 11px; color: var(--color-text-muted);
+    flex-shrink: 0; flex-wrap: wrap;
+    background: var(--color-surface);
+  }
+  .cal-legend-item {
+    display: flex; align-items: center; gap: 6px; white-space: nowrap;
+  }
+  .cal-legend-dot {
+    width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0;
+  }
+  .cal-legend-dot.waitlist {
+    background: transparent !important;
+    border: 2px solid var(--color-danger);
+    width: 8px; height: 8px;
+  }
+  /* Border-style swatches mirror the .ev origin left-border line styles */
+  .cal-legend-bar {
+    width: 12px; height: 12px; flex-shrink: 0;
+    border-left: 4px solid var(--color-text-muted);
+  }
+  .cal-legend-bar.dashed { border-left-style: dashed; }
+  .cal-legend-bar.dotted { border-left-style: dotted; }
+
+  /* ═══ Responsive ═══ */
+  @media (max-width: 768px) {
+    .cal-topbar { padding: 12px 16px 10px; }
+    .cal-toolbar { padding: 8px 16px; }
+    .cal-topbar-title { font-size: 18px; }
+    .cal-topbar-right { gap: 4px; }
+    .cal-legend { padding: 8px 16px; gap: 10px; }
+  }
+</style>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     CALENDAR PAGE MARKUP
+     ═══════════════════════════════════════════════════════════ -->
+<div class="cal-page" id="calPage">
+
+  <!-- Top Bar -->
+  <div class="cal-topbar">
+    <div class="cal-topbar-left">
+      <div class="cal-topbar-title">Calendar</div>
+      <div class="cal-topbar-subtitle">View and manage all classes, bookings</div>
+    </div>
+    <div class="cal-topbar-right">
+      <button class="btn btn-ghost btn-sm" id="btnToday" onclick="jumpToday()">Today</button>
+      <div class="cal-nav-cluster">
+        <button class="cal-nav-btn" onclick="changeWeek(-1)" title="Previous">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button class="cal-nav-btn" onclick="changeWeek(1)" title="Next">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+      <span class="cal-date-label" id="weekLabel"></span>
+      <select class="cal-filter-select" id="filterInstructor" onchange="filterByInstructor()">
+        <option value="">All Instructors</option>
+      </select>
+      <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--color-text-muted);cursor:pointer;white-space:nowrap;">
+        <input type="checkbox" id="filterHasAttendees" onchange="filterByHasAttendees()" style="accent-color:var(--color-brand-accent,#c8a45d);cursor:pointer;" /> Has attendees
+      </label>
+      <button class="btn btn-secondary btn-sm" onclick="openBlockModal()" id="blockTimeBtn" style="font-size:12px;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg>
+        Block
+      </button>
+      <button class="btn btn-primary btn-sm" onclick="openNewSession()" style="display:flex;align-items:center;gap:4px;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Class
+      </button>
+    </div>
+  </div>
+
+  <!-- Secondary Toolbar -->
+  <div class="cal-toolbar">
+    <div class="cal-toolbar-left">
+      <div class="cal-seg">
+        <button class="cal-seg-btn active" data-view="week" onclick="setView('week')">Week</button>
+        <button class="cal-seg-btn" data-view="day" onclick="setView('day')">Day</button>
+        <button class="cal-seg-btn" data-view="month" onclick="setView('month')">Month</button>
+      </div>
+      <select class="cal-filter-select" id="groupBySelect" style="display:none;">
+        <option value="timeline">By Timeline</option>
+        <option value="instructor">By Instructor</option>
+        <option value="difficulty">By Difficulty</option>
+        <option value="format">By Format</option>
+      </select>
+    </div>
+    <div class="cal-toolbar-right">
+      <label style="font-size:11px;font-weight:600;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:.3px;">Color by</label>
+      <select class="cal-filter-select" id="colorBySelect" onchange="setColorBy(this.value)">
+        <option value="format">Format</option>
+        <option value="equipment">Equipment</option>
+        <option value="instructor">Instructor</option>
+        <option value="difficulty">Difficulty</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Main Body: Grid + Detail Panel -->
+  <div class="cal-body-wrap">
+    <!-- Grid Area -->
+    <div class="cal-grid-area">
+      <!-- Column headers -->
+      <div class="cal-col-headers" id="calHeaders"></div>
+      <!-- Scrollable grid -->
+      <div class="cal-scroll" id="calScroll">
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+    </div>
+
+    <!-- Shared Detail Panel (inline, panel mode) -->
+    <ClassDetailPanel mode="panel" />
+  </div>
+
+  <!-- Legend Bar (dynamically rebuilt from the active "Color by" dimension) -->
+  <div class="cal-legend" id="calLegend"></div>
+</div>
+
+<!-- New Session Modal -->
+<div class="modal-overlay" id="sessionModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">New class session</span>
+      <button class="modal-close" onclick="closeModal()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Date & Start time</label>
+        <input type="datetime-local" class="form-control" id="sStart" />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="form-group">
+          <label class="form-label">Duration (min)</label>
+          <input type="number" class="form-control" id="sDuration" value="60" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Capacity</label>
+          <input type="number" class="form-control" id="sCapacity" value="10" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Class Blueprint</label>
+        <select class="form-control" id="sBlueprintId"><option value="">Select a class...</option></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Instructor</label>
+        <select class="form-control" id="sInstructorId"><option value="">Select instructor...</option></select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveSession()">Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- Block Time Modal -->
+<div class="modal-overlay" id="blockModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Block Time Slot</span>
+      <button class="modal-close" onclick="closeBlockModal()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Start Time</label>
+        <input type="datetime-local" class="form-control" id="bStart" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Duration (min)</label>
+        <input type="number" class="form-control" id="bDuration" value="60" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Reason</label>
+        <input type="text" class="form-control" id="bReason" placeholder="e.g. Maintenance, Staff Training" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" style="margin-bottom:8px;">Block Scope</label>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;">
+            <input type="radio" name="blockScope" value="GLOBAL" checked /> Global (all classes)
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;">
+            <input type="radio" name="blockScope" value="FORMAT" />
+            <span>Format</span>
+            <select class="form-control" id="bScopeFormat" style="width:140px;margin-left:4px;" disabled>
+              <option value="GROUP">GROUP</option>
+              <option value="PRIVATE">PRIVATE</option>
+              <option value="DUO">DUO</option>
+            </select>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;">
+            <input type="radio" name="blockScope" value="DIFFICULTY" />
+            <span>Difficulty</span>
+            <select class="form-control" id="bScopeDifficulty" style="width:160px;margin-left:4px;" disabled>
+              <option value="ALL_LEVELS">ALL_LEVELS</option>
+              <option value="BEGINNER">BEGINNER</option>
+              <option value="INTERMEDIATE">INTERMEDIATE</option>
+              <option value="ADVANCED">ADVANCED</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeBlockModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveBlock()" style="background:var(--color-danger);border-color:var(--color-danger);">Block Time</button>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Actions Popover (floating) -->
+<div class="cal-floating" id="slotPopover">
+  <div class="cal-floating-header" id="slotPopoverLabel">Quick Actions</div>
+  <button class="cal-floating-btn" onclick="slotAction('session')">
+    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    New Session
+  </button>
+  <button class="cal-floating-btn danger" id="slotBlockBtn" onclick="slotAction('block')">
+    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg>
+    Block Time
+  </button>
+</div>
+
+<!-- Multi-event dropdown (floating) -->
+<div class="cal-floating" id="multiDropdown" style="min-width:240px;max-width:300px;max-height:360px;overflow-y:auto;padding:8px;">
+  <div class="cal-floating-header" id="multiDropdownHeader"></div>
+  <div id="multiDropdownList"></div>
+</div>
+
+<!-- Unblock Confirmation Popover -->
+<div class="cal-floating" id="unblockPopover" style="min-width:240px;">
+  <div class="cal-floating-header" style="color:var(--color-danger);">
+    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    Remove Block
+  </div>
+  <div id="unblockPopoverLabel" style="padding:6px 12px 10px;font-size:12.5px;color:var(--color-text-secondary);line-height:1.4;"></div>
+  <div style="display:flex;gap:6px;padding:4px 4px 2px;">
+    <button class="cal-floating-btn danger" style="flex:1;justify-content:center;" onclick="confirmUnblock()">
+      <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      Remove Block
+    </button>
+    <button class="cal-floating-btn" style="flex:1;justify-content:center;" onclick="hideUnblockPopover()">
+      Cancel
+    </button>
+  </div>
+</div>
+
+<!-- SPM-70 — Block / Unblock a REAL class (does NOT delete the session) -->
+<div class="cal-floating" id="classBlockPopover" style="min-width:240px;">
+  <div class="cal-floating-header" style="color:var(--color-danger);">
+    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    <span id="classBlockPopoverTitle">Block this class</span>
+  </div>
+  <div id="classBlockPopoverLabel" style="padding:6px 12px 10px;font-size:12.5px;color:var(--color-text-secondary);line-height:1.4;"></div>
+  <div style="display:flex;gap:6px;padding:4px 4px 2px;">
+    <button class="cal-floating-btn danger" id="classBlockConfirmBtn" style="flex:1;justify-content:center;" onclick="confirmClassBlock()">
+      <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <span id="classBlockConfirmLabel">Block class</span>
+    </button>
+    <button class="cal-floating-btn" style="flex:1;justify-content:center;" onclick="hideClassBlockPopover()">
+      Cancel
+    </button>
+  </div>
+</div>
+
+</AdminLayout>
+
+<script>
+  const API = import.meta.env.PUBLIC_API_URL;
+  const token = localStorage.getItem("token");
+  const myStaffId = localStorage.getItem("staffId") || null;
+
+  // Extract role from JWT
+  let myRole = '';
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    myRole = (payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] || payload.role || '').toUpperCase();
+  } catch { myRole = ''; }
+
+  // Hide block button for non-admin
+  const blockBtn = document.getElementById('blockTimeBtn');
+  if (blockBtn && myRole !== 'ADMIN' && myRole !== 'MANAGER' && myRole !== 'OWNER') blockBtn.style.display = 'none';
+
+  const HOURS = Array.from({ length: 16 }, (_, i) => i + 6); // 6am–9pm
+
+  /* ══════════════════════════════════════════════════════════════
+     COLOR-BY ENGINE
+     Colors are driven by REAL structured session fields (not the
+     class name). The active dimension is selected via the toolbar
+     "Color by" dropdown. Fixed palettes are used for the closed sets
+     (Format, Difficulty); open-ended sets (Equipment, Instructor)
+     derive a STABLE color per distinct value via hue hashing so the
+     same value always maps to the same swatch within the view.
+     ══════════════════════════════════════════════════════════════ */
+
+  // Fixed palettes for the closed-set dimensions.
+  const FORMAT_COLORS = {
+    GROUP:   { bg: 'rgba(43,183,163,0.15)', accent: '#2BB7A3', text: '#5dd8c4' },
+    PRIVATE: { bg: 'rgba(244,146,60,0.15)', accent: '#F4923C', text: '#f6a962' },
+    DUO:     { bg: 'rgba(139,92,246,0.15)', accent: '#8B5CF6', text: '#a78bfa' },
+  };
+  const DIFFICULTY_COLORS = {
+    ALL_LEVELS:   { bg: 'rgba(110,168,254,0.15)', accent: '#6EA8FE', text: '#8fbdff' },
+    BEGINNER:     { bg: 'rgba(52,168,83,0.15)',   accent: '#34A853', text: '#5fc77c' },
+    INTERMEDIATE: { bg: 'rgba(244,146,60,0.15)',  accent: '#F4923C', text: '#f6a962' },
+    ADVANCED:     { bg: 'rgba(192,57,43,0.15)',   accent: '#C0392B', text: '#e07469' },
+  };
+
+  // Default / fallback dimension. Persisted (optional) in localStorage.
+  let colorBy = localStorage.getItem('calColorBy') || 'format';
+
+  // Build a color object (bg / accent / text) from an HSL hue.
+  function hslColorFromHue(hue) {
+    return {
+      bg: `hsla(${hue}, 62%, 55%, 0.15)`,
+      accent: `hsl(${hue}, 62%, 55%)`,
+      text: `hsl(${hue}, 70%, 68%)`,
+    };
+  }
+
+  // Deterministic string → hue (0–359). Same value ⇒ same hue, always.
+  function hashHue(str) {
+    let h = 0;
+    const v = String(str ?? '');
+    for (let i = 0; i < v.length; i++) {
+      h = (h * 31 + v.charCodeAt(i)) >>> 0;
+    }
+    // Spread hues around the wheel, avoiding clustering.
+    return (h * 47) % 360;
+  }
+
+  // Return the raw value for the active dimension on a session.
+  function colorDimValue(session, dim) {
+    switch (dim) {
+      case 'equipment':  return session.equipmentType || 'Unspecified';
+      case 'instructor': return session.instructorName || '—';
+      case 'difficulty': return session.difficultyLevel || 'ALL_LEVELS';
+      case 'format':
+      default:           return session.format || 'GROUP';
+    }
+  }
+
+  // Human-readable label for a dimension value.
+  function colorDimLabel(value, dim) {
+    if (dim === 'difficulty') return String(value).replace(/_/g, ' ');
+    return String(value);
+  }
+
+  // Map a (value, dimension) pair to a stable color object.
+  function colorForValue(value, dim) {
+    if (dim === 'format')     return FORMAT_COLORS[value] || hslColorFromHue(hashHue(value));
+    if (dim === 'difficulty') return DIFFICULTY_COLORS[value] || hslColorFromHue(hashHue(value));
+    // Open-ended sets (equipment, instructor): stable hue per distinct value.
+    return hslColorFromHue(hashHue(value));
+  }
+
+  function getEventColor(session) {
+    return colorForValue(colorDimValue(session, colorBy), colorBy);
+  }
+
+  /* ── Dynamic legend ── */
+  // Rebuild the legend from the distinct values present in the current view
+  // for the selected dimension, plus the static lifecycle/origin markers.
+  function renderLegend() {
+    const legend = document.getElementById('calLegend');
+    if (!legend) return;
+
+    const vis = getVisibleSessions().filter(s => s.status !== 'BLOCKED');
+    // Distinct values in first-seen order (stable colors are hue-based anyway).
+    const seen = new Map();
+    vis.forEach(s => {
+      const val = colorDimValue(s, colorBy);
+      if (!seen.has(val)) seen.set(val, colorForValue(val, colorBy));
+    });
+
+    const dimItems = [...seen.entries()].map(([val, c]) =>
+      `<div class="cal-legend-item"><span class="cal-legend-dot" style="background:${c.accent};"></span> ${esc(colorDimLabel(val, colorBy))}</div>`
+    ).join('');
+
+    // Static markers that are independent of the color-by dimension.
+    const staticItems = `
+      <div class="cal-legend-item"><span class="cal-legend-dot" style="background:var(--color-warning);"></span> Holiday</div>
+      <div class="cal-legend-item"><span class="cal-legend-dot" style="background:#6E2B2B;"></span> Blocked</div>
+      <div class="cal-legend-item"><span class="cal-legend-dot waitlist"></span> Waitlist</div>
+      <div class="cal-legend-item"><span class="cal-legend-dot" style="background:#34A853;"></span> Completed</div>
+      <div class="cal-legend-item"><span class="cal-legend-dot" style="background:#C0392B;"></span> No-show</div>
+      <div class="cal-legend-item"><span class="cal-legend-bar dashed"></span> Override</div>
+      <div class="cal-legend-item"><span class="cal-legend-bar dotted"></span> Freelance</div>`;
+
+    legend.innerHTML = (dimItems || '<div class="cal-legend-item" style="opacity:.6;">No classes in view</div>') + staticItems;
+  }
+
+  function setColorBy(dim) {
+    colorBy = dim;
+    try { localStorage.setItem('calColorBy', dim); } catch {}
+    renderGrid();
+  }
+
+  /* ── Helpers ── */
+  function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m])); }
+  function fmtTime(d) { return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
+  function fmtHour(h) { return h === 0 ? '12 AM' : h < 12 ? h + ' AM' : h === 12 ? '12 PM' : (h-12) + ' PM'; }
+  function isoLocal(d) { return new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,16); }
+
+  /* ── State ── */
+  let weekStart = getMonday(new Date());
+  let allSessions = [];
+  let staffList = [];
+  let selectedInstructorId = '';
+  let filterHasAttendees = false;
+  let currentView = 'week';
+  let currentGroupBy = 'timeline';
+  let selectedDayDate = new Date();
+  let selectedSessionId = null;
+  let scheduleConfig = { weeklyHours: {}, holidays: [] };
+  let holidayDates = new Set();
+
+  // Attendee cache: sessionId → bookings[]
+  const attendeeCache = new Map();
+
+  function getMonday(d) {
+    const dd = new Date(d); dd.setHours(0,0,0,0);
+    const day = dd.getDay();
+    dd.setDate(dd.getDate() - (day === 0 ? 6 : day - 1));
+    return dd;
+  }
+
+  /* ── Navigation ── */
+  function changeWeek(n) {
+    if (currentView === 'day') {
+      selectedDayDate.setDate(selectedDayDate.getDate() + n);
+      weekStart = getMonday(selectedDayDate);
+    } else {
+      weekStart.setDate(weekStart.getDate() + n * 7);
+    }
+    ClassDetailPanel.close();
+    renderCalendar();
+  }
+  function jumpToday() {
+    weekStart = getMonday(new Date());
+    selectedDayDate = new Date();
+    ClassDetailPanel.close();
+    renderCalendar();
+  }
+
+  /* ── View switching ── */
+  function setView(v) {
+    currentView = v;
+    document.querySelectorAll('.cal-seg-btn').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+    document.getElementById('groupBySelect').style.display = v === 'day' ? '' : 'none';
+    if (v === 'day') selectedDayDate = new Date(weekStart);
+    ClassDetailPanel.close();
+    renderCalendar();
+  }
+  document.getElementById('groupBySelect').addEventListener('change', e => {
+    currentGroupBy = e.target.value;
+    renderGrid();
+  });
+
+  /* ── Staff loading ── */
+  async function loadStaff() {
+    try {
+      staffList = await fetch(`${API}/api/staff`, { headers: { Authorization: 'Bearer ' + token } }).then(r => r.json());
+      staffList.sort((a,b) => {
+        if (a.id === myStaffId) return -1;
+        if (b.id === myStaffId) return 1;
+        return (a.name||'').localeCompare(b.name||'');
+      });
+      const sel = document.getElementById('filterInstructor');
+      sel.innerHTML = '<option value="">All Instructors</option>' +
+        staffList.filter(s => s.isActive !== false && (s.role === 'INSTRUCTOR' || s.role === 'OWNER' || s.role === 'FREELANCE'))
+        .map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
+    } catch {}
+  }
+
+  function filterByInstructor() {
+    selectedInstructorId = document.getElementById('filterInstructor').value;
+    renderGrid();
+  }
+
+  function filterByHasAttendees() {
+    filterHasAttendees = document.getElementById('filterHasAttendees').checked;
+    renderGrid();
+  }
+
+  /* ── Schedule config (holidays, operating hours) ── */
+  async function loadScheduleConfig() {
+    try {
+      const r = await fetch(`${API}/api/settings/schedule`, { headers: { Authorization: 'Bearer ' + token } });
+      if (r.ok) {
+        scheduleConfig = await r.json();
+        holidayDates = new Set((scheduleConfig.holidays||[]).map(h => h.date));
+      }
+    } catch {}
+  }
+
+  function isHourOpen(hour, dayOfWeek) {
+    const wh = scheduleConfig.weeklyHours;
+    if (!wh || Object.keys(wh).length === 0) return true;
+    const dayHours = wh[dayOfWeek];
+    if (!dayHours) return false;
+    if (dayHours.windows && dayHours.windows.length > 0) {
+      return dayHours.windows.some(w => {
+        const [oh,om] = (w.open||'06:00').split(':').map(Number);
+        const [ch,cm] = (w.close||'21:00').split(':').map(Number);
+        return (hour*60) >= (oh*60+(om||0)) && (hour*60) < (ch*60+(cm||0));
+      });
+    }
+    const [oh] = (dayHours.open||'06:00').split(':').map(Number);
+    const [ch] = (dayHours.close||'21:00').split(':').map(Number);
+    return hour >= oh && hour < ch;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     RENDER CALENDAR
+     ═══════════════════════════════════════════════════ */
+  async function renderCalendar() {
+    const end = new Date(weekStart);
+    end.setDate(end.getDate() + 7);
+
+    // Update label
+    if (currentView === 'week') {
+      const s = weekStart.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      const e = new Date(end.getTime()-1).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      document.getElementById('weekLabel').textContent = `${s} – ${e}`;
+    } else {
+      document.getElementById('weekLabel').textContent = selectedDayDate.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    allSessions = [];
+    try {
+      const fStart = currentView === 'week' ? weekStart : new Date(selectedDayDate.getFullYear(), selectedDayDate.getMonth(), selectedDayDate.getDate());
+      const fEnd = currentView === 'week' ? end : new Date(fStart.getTime() + 86400000);
+      allSessions = await fetch(
+        `${API}/api/scheduling?start=${fStart.toISOString()}&end=${fEnd.toISOString()}`,
+        { headers: { Authorization: 'Bearer ' + token } }
+      ).then(r => r.json());
+    } catch {}
+
+    renderGrid();
+    document.getElementById('calScroll').scrollTop = 0;
+    batchFetchAttendees();
+  }
+
+  /* ── Visible sessions after filter ── */
+  function getVisibleSessions() {
+    return allSessions.filter(s => {
+      if (s.status === 'BLOCKED') return true;
+      if (selectedInstructorId && s.instructorId !== selectedInstructorId) return false;
+      if (filterHasAttendees && (s.currentBookings || 0) === 0) return false;
+      return true;
+    });
+  }
+
+  /* ══ WEEK VIEW ══ */
+  function renderWeekGrid() {
+    const headers = document.getElementById('calHeaders');
+    const grid = document.getElementById('calGrid');
+    const cols = 7;
+    const gtc = `52px repeat(${cols}, 1fr)`;
+    headers.style.gridTemplateColumns = gtc;
+    grid.style.gridTemplateColumns = gtc;
+
+    headers.innerHTML = '<div class="cal-col-gutter"></div>' +
+      Array.from({ length: cols }, (_, i) => {
+        const d = new Date(weekStart); d.setDate(d.getDate() + i);
+        const isToday = d.toDateString() === new Date().toDateString();
+        const isHoliday = holidayDates.has(d.toISOString().slice(0,10));
+        return `<div class="cal-col-header">
+          <div class="ch-wday">${d.toLocaleDateString('en-US', { weekday: 'short' })}</div>
+          <div class="ch-num ${isToday ? 'today' : ''}">${d.getDate()}</div>
+          ${isHoliday ? '<div style="font-size:9px;color:var(--color-warning);margin-top:2px;">Holiday</div>' : ''}
+        </div>`;
+      }).join('');
+
+    const vis = getVisibleSessions();
+    grid.innerHTML = '';
+    HOURS.forEach(h => {
+      const tl = document.createElement('div');
+      tl.className = 'cal-time-label';
+      tl.textContent = fmtHour(h);
+      grid.appendChild(tl);
+
+      for (let d = 0; d < cols; d++) {
+        const cell = document.createElement('div');
+        cell.className = 'cal-cell';
+        const cellDate = new Date(weekStart); cellDate.setDate(cellDate.getDate() + d); cellDate.setHours(h,0,0,0);
+
+        if (!isHourOpen(h, cellDate.getDay())) cell.classList.add('closed-hour');
+
+        const dateStr = cellDate.toISOString().slice(0,10);
+        if (h === HOURS[0] && holidayDates.has(dateStr)) {
+          const hol = scheduleConfig.holidays?.find(x => x.date === dateStr);
+          const overlay = document.createElement('div');
+          overlay.className = 'cal-holiday-overlay';
+          overlay.innerHTML = `<div class="hol-icon">📅</div><div class="hol-label">${esc(hol?.label || 'Studio Holiday')}</div><div class="hol-sub">No Classes</div>`;
+          cell.appendChild(overlay);
+        }
+
+        const cellSessions = vis.filter(s => {
+          const st = new Date(s.startTime);
+          return st.getDate() === cellDate.getDate() && st.getMonth() === cellDate.getMonth() &&
+            st.getFullYear() === cellDate.getFullYear() && st.getHours() === h;
+        });
+
+        if (cellSessions.length === 1) {
+          cell.appendChild(buildEventCard(cellSessions[0]));
+        } else if (cellSessions.length > 1) {
+          cell.appendChild(buildMultiPill(cellSessions, cellDate));
+        }
+
+        cell.addEventListener('click', e => {
+          if (e.target.closest('.ev') || e.target.closest('.ev-multi-pill')) return;
+          showSlotPopover(e, cellDate);
+        });
+
+        grid.appendChild(cell);
+      }
+    });
+  }
+
+  /* ══ DAY VIEW ══ */
+  function renderDayGrid() {
+    const headers = document.getElementById('calHeaders');
+    const grid = document.getElementById('calGrid');
+    const vis = getVisibleSessions();
+
+    let columns = [];
+    if (currentGroupBy === 'instructor') {
+      const ids = new Set(vis.map(s => s.instructorId).filter(Boolean));
+      staffList.forEach(s => { if (s.isActive !== false) ids.add(s.id); });
+      columns = [...ids].map(id => {
+        const st = staffList.find(s => s.id === id);
+        return { key: id, label: st?.name || '—' };
+      });
+      if (!columns.length) columns = [{ key: '__all', label: 'All' }];
+    } else if (currentGroupBy === 'difficulty') {
+      columns = ['ALL_LEVELS','BEGINNER','INTERMEDIATE','ADVANCED'].map(k => ({ key: k, label: k.replace('_',' ') }));
+    } else if (currentGroupBy === 'format') {
+      columns = ['GROUP','PRIVATE','DUO'].map(k => ({ key: k, label: k }));
+    } else {
+      columns = [{ key: '__all', label: selectedDayDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) }];
+    }
+
+    const gtc = `52px repeat(${columns.length}, 1fr)`;
+    headers.style.gridTemplateColumns = gtc;
+    grid.style.gridTemplateColumns = gtc;
+
+    headers.innerHTML = '<div class="cal-col-gutter"></div>' +
+      columns.map(c => `<div class="cal-col-header"><div class="ch-wday">${esc(c.label)}</div></div>`).join('');
+
+    grid.innerHTML = '';
+    HOURS.forEach(h => {
+      const tl = document.createElement('div');
+      tl.className = 'cal-time-label';
+      tl.textContent = fmtHour(h);
+      grid.appendChild(tl);
+
+      columns.forEach(col => {
+        const cell = document.createElement('div');
+        cell.className = 'cal-cell';
+        if (!isHourOpen(h, selectedDayDate.getDay())) cell.classList.add('closed-hour');
+
+        const cellSessions = vis.filter(s => {
+          const st = new Date(s.startTime);
+          if (st.getDate() !== selectedDayDate.getDate() || st.getMonth() !== selectedDayDate.getMonth() || st.getHours() !== h) return false;
+          if (col.key === '__all') return true;
+          if (currentGroupBy === 'instructor') return s.instructorId === col.key;
+          if (currentGroupBy === 'difficulty') return (s.difficultyLevel || 'ALL_LEVELS') === col.key;
+          if (currentGroupBy === 'format') return (s.format || 'GROUP') === col.key;
+          return true;
+        });
+
+        if (cellSessions.length === 1) cell.appendChild(buildEventCard(cellSessions[0]));
+        else if (cellSessions.length > 1) {
+          const sd = new Date(selectedDayDate); sd.setHours(h,0,0,0);
+          cell.appendChild(buildMultiPill(cellSessions, sd));
+        }
+
+        const sd2 = new Date(selectedDayDate); sd2.setHours(h,0,0,0);
+        cell.addEventListener('click', e => {
+          if (e.target.closest('.ev') || e.target.closest('.ev-multi-pill')) return;
+          showSlotPopover(e, sd2);
+        });
+
+        grid.appendChild(cell);
+      });
+    });
+  }
+
+  function renderGrid() {
+    if (currentView === 'day') renderDayGrid();
+    else renderWeekGrid();
+    renderLegend();
+  }
+
+  /* ═══ Build Event Card ═══ */
+  function buildEventCard(s) {
+    const ev = document.createElement('div');
+    const st = new Date(s.startTime);
+    const et = new Date(s.endTime);
+
+    if (s.status === 'BLOCKED') {
+      ev.className = 'ev blocked';
+      // SPM-70 — distinguish a standalone block (origin === 'BLOCK', deletable)
+      // from a REAL class that was blocked (origin !== 'BLOCK', revertable).
+      const isStandaloneBlock = s.origin === 'BLOCK';
+      let scopeHtml = '';
+      if (s.blockScope === 'FORMAT' && s.blockScopeValue)
+        scopeHtml = `<span class="ev-block-scope" style="background:var(--color-brand-accent);color:#fff;">${s.blockScopeValue}</span>`;
+      else if (s.blockScope === 'DIFFICULTY' && s.blockScopeValue)
+        scopeHtml = `<span class="ev-block-scope" style="background:var(--color-warning);color:#000;">${s.blockScopeValue}</span>`;
+      const headline = isStandaloneBlock ? (s.blockedReason || 'Blocked') : (s.className || 'Class');
+      const hint = isStandaloneBlock ? 'Click to remove' : 'Blocked · click to unblock';
+      ev.innerHTML = `<div class="ev-block-icon">🔒</div>
+        <div class="ev-block-label">${isStandaloneBlock ? 'Studio Blocked' : 'Class Blocked'}</div>
+        <div class="ev-block-reason">${esc(headline)}</div>${scopeHtml}
+        <div class="ev-block-unblock" style="font-size:9px;margin-top:4px;opacity:0.7;">${hint}</div>`;
+      if (myRole === 'ADMIN' || myRole === 'MANAGER' || myRole === 'OWNER') {
+        ev.style.cursor = 'pointer';
+        if (isStandaloneBlock)
+          ev.addEventListener('click', e => { e.stopPropagation(); showUnblockPopover(e, s); });
+        else
+          // A blocked REAL class must NOT be deleted — offer revert instead.
+          ev.addEventListener('click', e => { e.stopPropagation(); showClassBlockPopover(e, s, false); });
+      }
+      return ev;
+    }
+
+    const color = getEventColor(s);
+    const initials = (s.instructorName||'?').split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase();
+    const isSelected = s.id === selectedSessionId;
+
+    let originCls = '';
+    if (s.origin === 'OVERRIDE') originCls = ' origin-override';
+    else if (s.origin === 'FREELANCE' || s.isFreelance) originCls = ' origin-freelance';
+
+    // Status-based colour (solid): distinguish completed vs no-show sessions.
+    let statusCls = '';
+    if (s.status === 'COMPLETED') statusCls = ' status-completed';
+    else if (s.status === 'NO_SHOW') statusCls = ' status-noshow';
+
+    ev.className = `ev${isSelected ? ' selected' : ''}${originCls}${statusCls}`;
+    // Let the status CSS class own --ev-bg/--ev-accent so the status colour wins;
+    // only the format colour applies for SCHEDULED (no status class) sessions.
+    if (!statusCls) {
+      ev.style.setProperty('--ev-bg', color.bg);
+      ev.style.setProperty('--ev-accent', color.accent);
+    }
+    ev.style.setProperty('--ev-text', color.text);
+
+    const timeStr = `${fmtTime(st)} – ${fmtTime(et)}`;
+    const waitlistCount = s.waitlistCount || 0;
+
+    ev.innerHTML = `
+      <div class="ev-time">${esc(timeStr)}</div>
+      <div class="ev-name">${esc(s.className || 'Class')}</div>
+      <div class="ev-instructor">
+        <span class="ev-inst-avatar" style="background:${color.accent};">${esc(initials)}</span>
+        <span class="ev-inst-name">${esc(s.instructorName || '—')}</span>
+      </div>
+      <div class="ev-capacity">👥 ${s.currentBookings ?? 0} / ${s.capacity ?? '?'}</div>
+      <div class="ev-clients" data-sid="${s.id}"></div>
+      ${waitlistCount > 0 ? `<span class="ev-waitlist-badge">!${waitlistCount}</span>` : ''}
+      ${s.isPublic === false ? `<span class="ev-private-badge" title="Hidden from the public booking page">🔒</span>` : ''}
+    `;
+
+    ev.addEventListener('click', e => { e.stopPropagation(); openDetailPanel(s); });
+    // SPM-70 — right-click a real class to "Block this class" (admins only).
+    if (myRole === 'ADMIN' || myRole === 'MANAGER' || myRole === 'OWNER') {
+      ev.addEventListener('contextmenu', e => {
+        e.preventDefault(); e.stopPropagation();
+        showClassBlockPopover(e, s, true);
+      });
+    }
+    return ev;
+  }
+
+  /* ═══ Multi-event pill ═══ */
+  function buildMultiPill(sessions, date) {
+    const pill = document.createElement('div');
+    pill.className = 'ev-multi-pill';
+    const dots = sessions.slice(0,3).map(s => {
+      const c = s.status === 'BLOCKED' ? { accent: '#6E2B2B' } : getEventColor(s);
+      return `<span class="pill-dot" style="background:${c.accent};"></span>`;
+    }).join('');
+    pill.innerHTML = `<span class="pill-dots">${dots}</span>
+      <span class="pill-label">${sessions.length} class${sessions.length !== 1 ? 'es' : ''}</span>
+      <span class="pill-arrow">▼</span>`;
+    pill.addEventListener('click', e => { e.stopPropagation(); showMultiDropdown(e, sessions, date); });
+    return pill;
+  }
+
+  /* ═══ Batch Attendee Fetch ═══ */
+  async function batchFetchAttendees() {
+    const ids = getVisibleSessions().filter(s => s.status !== 'BLOCKED').map(s => s.id);
+    const batchSize = 8;
+    for (let i = 0; i < ids.length; i += batchSize) {
+      await Promise.all(ids.slice(i, i+batchSize).map(async sid => {
+        try {
+          const bookings = await fetch(`${API}/api/scheduling/session/${sid}/bookings`,
+            { headers: { Authorization: 'Bearer ' + token } }).then(r => r.json());
+          attendeeCache.set(sid, bookings);
+          patchClientNames(sid, bookings);
+        } catch {}
+      }));
+    }
+  }
+
+  function patchClientNames(sid, bookings) {
+    const el = document.querySelector(`.ev-clients[data-sid="${sid}"]`);
+    if (!el || !bookings.length) return;
+    const max = 4;
+    const lines = bookings.slice(0, max).map(b => {
+      const parts = (b.clientName || 'Unknown').split(' ');
+      const abbr = parts.length > 1 ? `${parts[0]} ${parts[parts.length-1][0]}.` : parts[0];
+      return `<div class="ev-client-line">⬤ ${esc(abbr)}</div>`;
+    });
+    if (bookings.length > max) lines.push(`<div class="ev-more">+${bookings.length - max} more</div>`);
+    el.innerHTML = lines.join('');
+  }
+
+  /* ═══ Quick Actions Popover ═══ */
+  let popoverDate = null;
+  function showSlotPopover(e, date) {
+    e.stopPropagation();
+    hideMultiDropdown();
+    popoverDate = date;
+    const pop = document.getElementById('slotPopover');
+    const dayStr = date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    const hourStr = fmtHour(date.getHours());
+    document.getElementById('slotPopoverLabel').textContent = `${dayStr} · ${hourStr}`;
+    const sb = document.getElementById('slotBlockBtn');
+    if (sb) sb.style.display = (myRole === 'ADMIN' || myRole === 'MANAGER' || myRole === 'OWNER') ? '' : 'none';
+    let top = e.clientY + 4, left = e.clientX + 4;
+    pop.classList.add('open');
+    requestAnimationFrame(() => {
+      if (left + pop.offsetWidth > window.innerWidth - 12) left = window.innerWidth - pop.offsetWidth - 12;
+      if (top + pop.offsetHeight > window.innerHeight - 12) top = top - pop.offsetHeight - 8;
+      if (left < 8) left = 8; if (top < 8) top = 8;
+      pop.style.top = top + 'px'; pop.style.left = left + 'px';
+    });
+  }
+  function hideSlotPopover() { document.getElementById('slotPopover').classList.remove('open'); popoverDate = null; }
+  function slotAction(action) {
+    const d = popoverDate; hideSlotPopover(); if (!d) return;
+    const iso = isoLocal(d);
+    if (action === 'session') { document.getElementById('sStart').value = iso; openNewSession(); }
+    else if (action === 'block') {
+      document.getElementById('bStart').value = iso;
+      document.getElementById('bDuration').value = '60';
+      document.getElementById('bReason').value = '';
+      document.querySelectorAll('input[name="blockScope"]').forEach(r => { r.checked = r.value === 'GLOBAL'; });
+      document.getElementById('bScopeFormat').disabled = true;
+      document.getElementById('bScopeDifficulty').disabled = true;
+      document.getElementById('blockModal').classList.add('open');
+    }
+  }
+
+  /* ═══ Multi-event dropdown ═══ */
+  let _multiSessions = [];
+  function showMultiDropdown(e, sessions, date) {
+    hideSlotPopover();
+    _multiSessions = sessions;
+    const dd = document.getElementById('multiDropdown');
+    const dayStr = date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    document.getElementById('multiDropdownHeader').textContent = `${dayStr} · ${sessions.length} sessions`;
+    document.getElementById('multiDropdownList').innerHTML = sessions.map((s,i) => {
+      const st = new Date(s.startTime), et = new Date(s.endTime);
+      const isBlocked = s.status === 'BLOCKED';
+      const color = isBlocked ? { accent: '#6E2B2B', bg: 'rgba(110,43,43,0.12)', text: '#c4787878' } : getEventColor(s);
+      const initials = isBlocked ? '🔒' : (s.instructorName||'?').split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+      const timeRange = `${fmtTime(st)} – ${fmtTime(et)}`;
+      const spotsLeft = isBlocked ? '' : Math.max(0, (s.capacity||0) - (s.currentBookings||0));
+      const capacityHtml = isBlocked ? '' : `<span style="font-size:9px;padding:1px 5px;border-radius:3px;background:rgba(255,255,255,0.08);color:${color.text};">${s.currentBookings??0}/${s.capacity??'?'} · ${spotsLeft} left</span>`;
+      return `<button class="mdi-item" data-idx="${i}" style="border-left-color:${color.accent};background:${color.bg};">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="width:26px;height:26px;border-radius:50%;background:${color.accent};display:inline-flex;align-items:center;justify-content:center;font-size:${isBlocked?'13':'10'}px;font-weight:700;color:#fff;flex-shrink:0;">${esc(initials)}</span>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:12px;font-weight:700;color:var(--color-text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(isBlocked ? (s.blockedReason||'Blocked') : (s.className||'Class'))}</div>
+            <div style="font-size:10.5px;color:var(--color-text-muted);margin-top:1px;">${isBlocked ? '🔒 Studio Blocked' : esc(s.instructorName||'—')}</div>
+          </div>
+        </div>
+        <div style="margin-top:6px;display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-size:10px;color:var(--color-text-muted);">${esc(timeRange)}</span>
+          ${capacityHtml}
+        </div>
+      </button>`;
+    }).join('');
+    let top = e.clientY + 6, left = e.clientX + 6;
+    dd.classList.add('open');
+    requestAnimationFrame(() => {
+      if (left + dd.offsetWidth > window.innerWidth - 12) left = window.innerWidth - dd.offsetWidth - 12;
+      if (top + dd.offsetHeight > window.innerHeight - 12) top = top - dd.offsetHeight - 8;
+      if (left < 8) left = 8; if (top < 8) top = 8;
+      dd.style.top = top + 'px'; dd.style.left = left + 'px';
+    });
+  }
+  function hideMultiDropdown() { document.getElementById('multiDropdown').classList.remove('open'); _multiSessions = []; }
+
+  document.getElementById('multiDropdownList').addEventListener('click', e => {
+    const btn = e.target.closest('[data-idx]'); if (!btn) return;
+    e.stopPropagation();
+    const s = _multiSessions[parseInt(btn.dataset.idx)];
+    hideMultiDropdown();
+    if (!s) return;
+    if (s.status !== 'BLOCKED') { openDetailPanel(s); return; }
+    // SPM-70 — a blocked REAL class (origin !== 'BLOCK') can be reverted from
+    // here; standalone blocks (origin === 'BLOCK') are removed via their own card.
+    if (s.origin !== 'BLOCK' && (myRole === 'ADMIN' || myRole === 'MANAGER' || myRole === 'OWNER'))
+      showClassBlockPopover(e, s, false);
+  });
+
+  // Close floating elements on outside click / scroll
+  document.addEventListener('click', e => {
+    const p = document.getElementById('slotPopover');
+    if (p.classList.contains('open') && !p.contains(e.target)) hideSlotPopover();
+    const md = document.getElementById('multiDropdown');
+    if (md.classList.contains('open') && !md.contains(e.target)) hideMultiDropdown();
+  });
+  document.getElementById('calScroll').addEventListener('scroll', () => { hideSlotPopover(); hideMultiDropdown(); });
+
+  /* ═══════════════════════════════════════════════════
+     DETAIL PANEL — delegates to shared ClassDetailPanel
+     ═══════════════════════════════════════════════════ */
+  function openDetailPanel(session) {
+    selectedSessionId = session.id;
+    // Highlight selected card
+    document.querySelectorAll('.ev.selected').forEach(el => el.classList.remove('selected'));
+    document.querySelectorAll(`.ev-clients[data-sid="${session.id}"]`).forEach(el => {
+      el.closest('.ev')?.classList.add('selected');
+    });
+    ClassDetailPanel.open(session.id);
+  }
+
+  /* ═══ Modals ═══ */
+  function openNewSession() { document.getElementById('sessionModal').classList.add('open'); loadModalDropdowns(); }
+  function closeModal() { document.getElementById('sessionModal').classList.remove('open'); }
+  document.getElementById('sessionModal').addEventListener('click', e => { if (e.target === document.getElementById('sessionModal')) closeModal(); });
+
+  async function loadModalDropdowns() {
+    if (document.getElementById('sInstructorId').options.length > 1) return;
+    try {
+      const prods = await fetch(`${API}/api/classblueprint`, { headers: { Authorization: 'Bearer ' + token } }).then(r => r.json());
+      document.getElementById('sInstructorId').innerHTML = '<option value="">Select instructor...</option>' +
+        staffList.filter(s => s.isActive !== false).map(s => `<option value="${s.id}">${esc(s.name)} (${s.role})</option>`).join('');
+      document.getElementById('sBlueprintId').innerHTML = '<option value="">Select a class...</option>' +
+        prods.map(p => `<option value="${p.id}">${esc(p.className)}</option>`).join('');
+    } catch {}
+  }
+
+  async function saveSession() {
+    const start = new Date(document.getElementById('sStart').value);
+    const end = new Date(start); end.setMinutes(end.getMinutes() + parseInt(document.getElementById('sDuration').value));
+    const bpSel = document.getElementById('sBlueprintId');
+    const instSel = document.getElementById('sInstructorId');
+    await fetch(`${API}/api/scheduling/session/manual`, {
+      method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        classBlueprintId: bpSel.value,
+        className: bpSel.options[bpSel.selectedIndex]?.text || 'Class',
+        instructorId: instSel.value,
+        instructorName: instSel.options[instSel.selectedIndex]?.text?.split(' (')[0] || 'Instructor',
+        startTime: start.toISOString(), endTime: end.toISOString(),
+        capacity: parseInt(document.getElementById('sCapacity').value),
+        currentBookings: 0, status: 'SCHEDULED',
+      }),
+    });
+    closeModal(); renderCalendar();
+  }
+
+  /* Block modal */
+  function openBlockModal() {
+    const now = new Date(); now.setMinutes(0,0,0);
+    document.getElementById('bStart').value = isoLocal(now);
+    document.getElementById('bDuration').value = '60';
+    document.getElementById('bReason').value = '';
+    document.querySelectorAll('input[name="blockScope"]').forEach(r => { r.checked = r.value === 'GLOBAL'; });
+    document.getElementById('bScopeFormat').disabled = true;
+    document.getElementById('bScopeDifficulty').disabled = true;
+    document.getElementById('blockModal').classList.add('open');
+  }
+  function closeBlockModal() { document.getElementById('blockModal').classList.remove('open'); }
+  document.getElementById('blockModal').addEventListener('click', e => { if (e.target === document.getElementById('blockModal')) closeBlockModal(); });
+
+  document.querySelectorAll('input[name="blockScope"]').forEach(r => {
+    r.addEventListener('change', () => {
+      document.getElementById('bScopeFormat').disabled = r.value !== 'FORMAT';
+      document.getElementById('bScopeDifficulty').disabled = r.value !== 'DIFFICULTY';
+    });
+  });
+
+  async function saveBlock() {
+    const start = new Date(document.getElementById('bStart').value);
+    const end = new Date(start); end.setMinutes(end.getMinutes() + parseInt(document.getElementById('bDuration').value));
+    const reason = document.getElementById('bReason').value.trim() || 'Blocked';
+    const scope = document.querySelector('input[name="blockScope"]:checked')?.value || 'GLOBAL';
+    let scopeValue = null;
+    if (scope === 'FORMAT') scopeValue = document.getElementById('bScopeFormat').value;
+    if (scope === 'DIFFICULTY') scopeValue = document.getElementById('bScopeDifficulty').value;
+    await fetch(`${API}/api/scheduling/session/block`, {
+      method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        startTime: start.toISOString(), endTime: end.toISOString(),
+        blockedReason: reason, blockScope: scope, blockScopeValue: scopeValue,
+        status: 'BLOCKED',
+      }),
+    });
+    closeBlockModal(); renderCalendar();
+  }
+
+  /* ═══ Unblock Slot ═══ */
+  let _unblockTarget = null;
+
+  function showUnblockPopover(e, session) {
+    _unblockTarget = session;
+    hideSlotPopover(); hideMultiDropdown();
+    const pop = document.getElementById('unblockPopover');
+    document.getElementById('unblockPopoverLabel').textContent =
+      `Remove block: "${session.blockedReason || 'Blocked'}"?`;
+    let top = e.clientY + 4, left = e.clientX + 4;
+    pop.classList.add('open');
+    requestAnimationFrame(() => {
+      if (left + pop.offsetWidth  > window.innerWidth  - 12) left = window.innerWidth  - pop.offsetWidth  - 12;
+      if (top  + pop.offsetHeight > window.innerHeight - 12) top  = top  - pop.offsetHeight - 8;
+      if (left < 8) left = 8; if (top < 8) top = 8;
+      pop.style.top = top + 'px'; pop.style.left = left + 'px';
+    });
+  }
+
+  function hideUnblockPopover() {
+    document.getElementById('unblockPopover').classList.remove('open');
+    _unblockTarget = null;
+  }
+
+  async function confirmUnblock() {
+    if (!_unblockTarget) return;
+    const id = _unblockTarget.id;
+    hideUnblockPopover();
+    try {
+      const r = await fetch(`${API}/api/scheduling/session/${id}/unblock`, {
+        method: 'DELETE',
+        headers: { Authorization: 'Bearer ' + token },
+      });
+      if (!r.ok) throw new Error(await r.text());
+      renderCalendar();
+    } catch (err) {
+      alert('Failed to remove block: ' + err.message);
+    }
+  }
+
+  document.addEventListener('click', e => {
+    const up = document.getElementById('unblockPopover');
+    if (up && up.classList.contains('open') && !up.contains(e.target)) hideUnblockPopover();
+  });
+
+  /* ═══ SPM-70 — Block / Unblock a REAL class (no delete) ═══ */
+  let _classBlockTarget = null;   // the session being (un)blocked
+  let _classBlockMode = true;     // true = block, false = revert
+
+  // Pull a human-readable message out of an RFC-7807 problem+json body
+  // (the API's BusinessRuleException → { detail, code }), falling back to text.
+  async function readApiError(res) {
+    try {
+      const body = await res.clone().json();
+      return body.detail || body.message || body.title || `HTTP ${res.status}`;
+    } catch {
+      try { return (await res.text()) || `HTTP ${res.status}`; }
+      catch { return `HTTP ${res.status}`; }
+    }
+  }
+
+  function showClassBlockPopover(e, session, block) {
+    _classBlockTarget = session;
+    _classBlockMode = block;
+    hideSlotPopover(); hideMultiDropdown(); hideUnblockPopover();
+    const pop = document.getElementById('classBlockPopover');
+    const name = session.className || 'this class';
+    document.getElementById('classBlockPopoverTitle').textContent =
+      block ? 'Block this class' : 'Unblock this class';
+    document.getElementById('classBlockPopoverLabel').textContent = block
+      ? `Hide "${name}" from the public booking page and stop taking reservations? Only allowed when it has no booked attendees.`
+      : `Make "${name}" bookable again and return it to the public schedule?`;
+    document.getElementById('classBlockConfirmLabel').textContent = block ? 'Block class' : 'Unblock class';
+    let top = e.clientY + 4, left = e.clientX + 4;
+    pop.classList.add('open');
+    requestAnimationFrame(() => {
+      if (left + pop.offsetWidth  > window.innerWidth  - 12) left = window.innerWidth  - pop.offsetWidth  - 12;
+      if (top  + pop.offsetHeight > window.innerHeight - 12) top  = top  - pop.offsetHeight - 8;
+      if (left < 8) left = 8; if (top < 8) top = 8;
+      pop.style.top = top + 'px'; pop.style.left = left + 'px';
+    });
+  }
+
+  function hideClassBlockPopover() {
+    document.getElementById('classBlockPopover').classList.remove('open');
+    _classBlockTarget = null;
+  }
+
+  async function confirmClassBlock() {
+    if (!_classBlockTarget) return;
+    const id = _classBlockTarget.id;
+    const block = _classBlockMode;
+    hideClassBlockPopover();
+    try {
+      const r = await fetch(`${API}/api/scheduling/session/${id}/block-status`, {
+        method: 'PATCH',
+        headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ blocked: block }),
+      });
+      if (!r.ok) throw new Error(await readApiError(r));
+      window.showToast?.(block ? 'Class blocked' : 'Class unblocked', 'success');
+      renderCalendar();
+    } catch (err) {
+      // Surfaces the API's clear rejection (e.g. has booked attendees) as a toast.
+      window.showToast?.(err.message || 'Failed to update class block status', 'error');
+    }
+  }
+
+  document.addEventListener('click', e => {
+    const cb = document.getElementById('classBlockPopover');
+    if (cb && cb.classList.contains('open') && !cb.contains(e.target)) hideClassBlockPopover();
+  });
+
+  /* ═══ Init ═══ */
+  ClassDetailPanel.init({
+    mode: 'panel',
+    getToken: () => localStorage.getItem('token') || '',
+    getStaffList: () => staffList,
+    getRole: () => myRole,
+    onClose: () => {
+      selectedSessionId = null;
+      document.querySelectorAll('.ev.selected').forEach(el => el.classList.remove('selected'));
+    },
+    afterAttendanceUpdate: async (sid) => {
+      await renderCalendar();
+    },
+    afterSessionEdit: async (sid) => {
+      await renderCalendar();
+      // Re-open the updated session after calendar refresh
+      setTimeout(() => {
+        const updated = allSessions.find(s => s.id === sid);
+        if (updated) openDetailPanel(updated);
+        else ClassDetailPanel.open(sid);
+      }, 500);
+    },
+    afterSessionCancel: async () => {
+      await renderCalendar();
+    },
+    // SPM-70 — after blocking/unblocking from the panel, refresh the calendar
+    // so the blocked styling (or restored class) reflects immediately.
+    afterBlockToggle: async () => {
+      await renderCalendar();
+    },
+  });
+
+  // Sync the "Color by" selector with the persisted preference.
+  const colorBySel = document.getElementById('colorBySelect');
+  if (colorBySel) colorBySel.value = colorBy;
+
+  loadScheduleConfig().then(() => loadStaff().then(() => renderCalendar()));
+
+  /* ═══ Window exports ═══ */
+  window.changeWeek = changeWeek;
+  window.jumpToday = jumpToday;
+  window.setView = setView;
+  window.setColorBy = setColorBy;
+  window.filterByInstructor = filterByInstructor;
+  window.filterByHasAttendees = filterByHasAttendees;
+  window.openNewSession = openNewSession;
+  window.closeModal = closeModal;
+  window.saveSession = saveSession;
+  window.openBlockModal = openBlockModal;
+  window.closeBlockModal = closeBlockModal;
+  window.saveBlock = saveBlock;
+  window.slotAction = slotAction;
+  window.openDetailPanel = openDetailPanel;
+  window.confirmUnblock = confirmUnblock;
+  window.hideUnblockPopover = hideUnblockPopover;
+  window.confirmClassBlock = confirmClassBlock;
+  window.hideClassBlockPopover = hideClassBlockPopover;
+</script>

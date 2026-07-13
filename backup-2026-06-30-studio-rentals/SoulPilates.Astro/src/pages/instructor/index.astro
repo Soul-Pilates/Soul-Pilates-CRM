@@ -1,0 +1,14 @@
+---
+/*
+ * Instructor portal landing — redirects to the schedule page.
+ *
+ * The standalone profile page has been replaced by the profile
+ * offcanvas in the InstructorLayout. Visiting /instructor now
+ * simply lands the user on their schedule dashboard.
+ */
+---
+
+<meta http-equiv="refresh" content="0;url=/instructor/schedule" />
+<script is:inline>
+  window.location.replace('/instructor/schedule');
+</script>

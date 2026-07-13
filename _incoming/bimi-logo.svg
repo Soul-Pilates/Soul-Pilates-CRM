@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg version="1.2" baseProfile="tiny-ps" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <title>Soul Pilates</title>
+  <rect width="400" height="400" fill="#C97B4B"/>
+  <g fill="#FDF6EF">
+    <!-- dotted semicircle arch -->
+    <circle cx="78"  cy="170" r="5"/>
+    <circle cx="86"  cy="140" r="5.2"/>
+    <circle cx="103" cy="115" r="5.4"/>
+    <circle cx="128" cy="97"  r="5.6"/>
+    <circle cx="158" cy="86"  r="5.8"/>
+    <circle cx="192" cy="82"  r="6"/>
+    <circle cx="226" cy="86"  r="5.8"/>
+    <circle cx="256" cy="97"  r="5.6"/>
+    <circle cx="281" cy="115" r="5.4"/>
+    <circle cx="298" cy="140" r="5.2"/>
+    <circle cx="306" cy="170" r="5"/>
+    <!-- reaching dancer: head -->
+    <circle cx="208" cy="104" r="7"/>
+  </g>
+  <!-- dancer limbs + torso as flowing strokes -->
+  <g fill="none" stroke="#FDF6EF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- raised arm up-right -->
+    <path d="M206 116 C220 108 234 96 246 84"/>
+    <!-- torso curving into back leg (down-left) -->
+    <path d="M206 116 C202 128 198 140 186 150"/>
+    <!-- front leg extended -->
+    <path d="M203 132 C208 142 214 148 222 151"/>
+  </g>
+  <!-- swoosh sweeping through the wordmark -->
+  <path d="M96 250 C150 214 250 214 300 176" fill="none" stroke="#FDF6EF" stroke-width="4.5" stroke-linecap="round"/>
+  <text x="200" y="272" fill="#FDF6EF" font-family="'Trebuchet MS','Segoe UI',Verdana,Arial,sans-serif" font-size="92" font-weight="700" letter-spacing="1" text-anchor="middle">SOUL</text>
+  <text x="200" y="314" fill="#FDF6EF" font-family="'Trebuchet MS','Segoe UI',Verdana,Arial,sans-serif" font-size="29" font-weight="600" letter-spacing="13" text-anchor="middle">PILATES</text>
+</svg>

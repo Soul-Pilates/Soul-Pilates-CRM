@@ -1,0 +1,66 @@
+# Soul Pilates — Local Development Stack
+#
+#  Brings up MongoDB, Redis, and RustFS (S3-compatible) on NON-DEFAULT host
+#  ports so they don't clash with locally running instances of the same
+#  services on the dev workstation.
+#
+#  Usage:
+#    docker compose up -d
+#    .\scripts\bootstrap-buckets.ps1   (or scripts/bootstrap-buckets.sh)
+#    dotnet run --project SoulPilates.API
+#    npm run dev --prefix SoulPilates.Astro
+# ────────────────────────────────────────────────────────────────────────────
+
+services:
+
+  # MongoDB — host port 27117 (default 27017)
+  mongo:
+    image: mongo:8
+    container_name: soulpilates-mongo
+    restart: unless-stopped
+    ports:
+      - "27117:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin
+    volumes:
+      - ./data/mongo:/data/db
+    command: ["mongod", "--bind_ip_all"]
+
+  # Redis — host port 6479 (default 6379)
+  redis:
+    image: redis:7-alpine
+    container_name: soulpilates-redis
+    restart: unless-stopped
+    ports:
+      - "6479:6379"
+    volumes:
+      - ./data/redis:/data
+    command: ["redis-server", "--appendonly", "yes"]
+
+  # RustFS volume permission helper — chowns ./data/rustfs to UID 10001
+  rustfs-volume-init:
+    image: alpine:3.20
+    container_name: soulpilates-rustfs-init
+    volumes:
+      - ./data/rustfs:/data
+    command: sh -c "chown -R 10001:10001 /data && echo 'rustfs volume permissions OK'"
+    restart: "no"
+
+  # RustFS — S3 API on host 9100 (default 9000), Console on 9101 (default 9001)
+  rustfs:
+    image: rustfs/rustfs:latest
+    container_name: soulpilates-rustfs
+    restart: unless-stopped
+    ports:
+      - "7283:9000"
+      - "7284:9001"
+    environment:
+      RUSTFS_ACCESS_KEY: rustfsadmin
+      RUSTFS_SECRET_KEY: rustfsadmin123
+      RUSTFS_CONSOLE_ENABLE: "true"
+    volumes:
+      - ./data/rustfs:/data
+    depends_on:
+      rustfs-volume-init:
+        condition: service_completed_successfully

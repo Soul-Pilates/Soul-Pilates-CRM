@@ -1,0 +1,11 @@
+receipt_id,package_id,client_sheet_id,package_type,class_format,total_classes,classes_used,purchase_date,expiry_date,status
+R-1001,P-A,0001,10 Group Class Pack,Group,10,3,2025-03-15,2025-06-13,Active
+R-1002,P-A,0002,20 Group Class Pack,Group,20,20,2025-01-10,2025-05-10,Completed
+R-1003,P-A,0003,10 Group Class Pack,Group,10,10,2025-02-01,2025-05-02,Active
+R-1004,P-A,0004,10 Group Class Pack,Group,10,2,2024-09-01,2024-12-01,Active
+R-1005,P-A,0007,ONE TECH STOP,Group,60,15,2025-01-01,2026-01-01,Active
+R-1006,P-A,0001,10 Group Class Pack,Group,10,3,2025-03-15,2025-06-13,Active
+R-1007,P-A,9999,10 Group Class Pack,Group,10,0,2025-04-01,,Active
+R-1008,P-A,0001,Mystery Pack 9000,Group,10,0,2025-04-01,,Active
+R-1009,P-A,0008,10 Group Class Pack,,10,5,2025-04-15,2025-07-15,Active
+R-1010,,0001,10 Group Class Pack,Group,10,5,2025-04-15,,Active

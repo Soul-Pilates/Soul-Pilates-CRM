@@ -1,0 +1,543 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using SoulPilates.Core.DTOs;
+using SoulPilates.Core.Entities;
+using SoulPilates.Core.Interfaces;
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace SoulPilates.API.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class SchedulingController : ControllerBase
+{
+    private readonly ISchedulingService _schedulingService;
+    private readonly IWalletService _walletService;
+    private readonly IInvoiceService _invoiceService;
+
+    public SchedulingController(ISchedulingService schedulingService, IWalletService walletService, IInvoiceService invoiceService)
+    {
+        _schedulingService = schedulingService;
+        _walletService = walletService;
+        _invoiceService = invoiceService;
+    }
+
+    /// <summary>Paginated, filterable booking list for the admin bookings table.</summary>
+    [HttpGet("bookings")]
+    [Authorize(Roles = "Admin,Receptionist,Accountant")]
+    public async Task<IActionResult> ListBookings([FromQuery] BookingListQuery query)
+    {
+        var result = await _schedulingService.ListBookingsAsync(query);
+        return Ok(result);
+    }
+
+    /// <summary>Paginated, filterable class/session list for the admin classes table.</summary>
+    [HttpGet("classes")]
+    [Authorize(Roles = "Admin,Receptionist,Accountant")]
+    public async Task<IActionResult> ListClasses([FromQuery] ClassListQuery query)
+    {
+        var result = await _schedulingService.ListClassesAsync(query);
+        return Ok(result);
+    }
+
+    /// <summary>Full class detail including attendee roster and instructor commission snapshot.</summary>
+    [HttpGet("class/{sessionId}")]
+    [Authorize(Roles = "Admin,Receptionist,Accountant")]
+    public async Task<IActionResult> GetClassDetail(string sessionId)
+    {
+        var detail = await _schedulingService.GetClassDetailAsync(sessionId);
+        if (detail is null) return NotFound(new { message = "Class session not found." });
+        return Ok(detail);
+    }
+
+    /// <summary>CSV export of bookings matching the same filters.</summary>
+    [HttpGet("bookings/export/csv")]
+    [Authorize(Roles = "Admin,Receptionist,Accountant")]
+    public async Task<IActionResult> ExportBookingsCsv([FromQuery] BookingListQuery query)
+    {
+        query.Limit = 10000;
+        query.Page = 1;
+        var result = await _schedulingService.ListBookingsAsync(query);
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine("BookingRef,Client,Class,Instructor,BookedAt,SessionDate,Status,PaymentMethod,PaymentStatus,AmountPaid,AmountDue,Source");
+        foreach (var b in result.Items)
+        {
+            sb.AppendLine($"\"{b.BookingReference}\",\"{b.ClientName}\",\"{b.ClassName}\",\"{b.InstructorName}\",{b.BookedAt:yyyy-MM-dd},{b.SessionStartTime:yyyy-MM-dd HH:mm},{b.Status},{b.PaymentMethod ?? ""},{b.PaymentStatus},{b.AmountPaid},{b.AmountDueAtStudio},{b.BookingSource}");
+        }
+        return File(System.Text.Encoding.UTF8.GetBytes(sb.ToString()), "text/csv", $"bookings-{DateTime.UtcNow:yyyyMMdd}.csv");
+    }
+
+    [HttpGet]
+    [AllowAnonymous]
+    public async Task<IActionResult> Get([FromQuery] DateTime start, [FromQuery] DateTime end)
+    {
+        var sessions = await _schedulingService.GetSessionsAsync(start, end);
+
+        // SPM-91 — unauthenticated callers must not see private sessions. Mirror
+        // GetPublicScheduleAsync's keep-legacy/missing-true semantics: exclude only
+        // sessions explicitly marked IsPublic == false. Authenticated staff (admin
+        // calendar) still receive private sessions.
+        if (User.Identity?.IsAuthenticated != true)
+        {
+            sessions = sessions.Where(s => s.IsPublic);
+        }
+
+        return Ok(sessions);
+    }
+    
+    [HttpPost("session")]
+    [Authorize(Roles = "Admin,Receptionist")]
+    public async Task<IActionResult> CreateSession([FromBody] CalendarSession session)
+    {
+        var created = await _schedulingService.CreateSessionAsync(session);
+        return Ok(created);
+    }
+
+    [HttpPost("book")]
+    [Authorize]
+    public async Task<IActionResult> Book([FromQuery] string sessionId, [FromQuery] string clientId)
+    {
+        bool authSuccess = await _walletService.DeductCreditAsync(clientId, "GROUP", "temp_booking");
+        if (!authSuccess) return BadRequest(new { message = "Insufficient active credits for this format." });
+
+        try {
+            var attendance = await _schedulingService.BookClientAsync(sessionId, clientId, null);
+            return Ok(attendance);
+        } catch (Exception ex) {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    [HttpPut("check-in/{attendanceId}")]
+    [Authorize(Roles = "Admin,Receptionist,Instructor")]
+    public async Task<IActionResult> CheckIn(string attendanceId)
+    {
+        var success = await _schedulingService.CheckInClientAsync(attendanceId);
+        if (!success) return NotFound();
+        return Ok(new { message = "Checked in inside the studio successfully!" });
+    }
+
+    [HttpGet("session/{sessionId}/bookings")]
+    [Authorize(Roles = "Admin,Receptionist,Instructor")]
+    public async Task<IActionResult> GetSessionBookings(string sessionId)
+    {
+        var bookings = await _schedulingService.GetBookingsForSessionAsync(sessionId);
+        return Ok(bookings);
+    }
+
+    /// <summary>
+    /// Returns the most recent <paramref name="limit"/> attendances for a
+    /// client, joined with session + instructor data, newest first. Used by
+    /// the admin client-profile page's session-history table.
+    /// </summary>
+    [HttpGet("client/{clientId}/bookings")]
+    [Authorize(Roles = "Admin,Receptionist,Instructor")]
+    public async Task<IActionResult> GetClientBookings(
+        string clientId,
+        [FromQuery] int limit = 50,
+        [FromQuery] bool includeCancelled = false)
+    {
+        var rows = await _schedulingService.GetBookingHistoryForClientAsync(clientId, limit, includeCancelled);
+        // Project to camelCase wire shape that matches the Astro client-profile
+        // page's existing template (className / instructorName / sessionStartTime).
+        return Ok(rows.Select(r => new
+        {
+            attendanceId = r.AttendanceId,
+            calendarSessionId = r.CalendarSessionId,
+            bookedAt = r.BookedAt,
+            sessionStartTime = r.SessionStartTime,
+            sessionEndTime = r.SessionEndTime,
+            className = r.ClassName,
+            format = r.Format,
+            instructorName = r.InstructorName,
+            instructorPhotoUrl = r.InstructorPhotoUrl,
+            status = r.Status,
+            bookingReference = r.BookingReference,
+            // ── Payment bridge ──
+            paymentMethod = r.PaymentMethod,
+            amountPaid = r.AmountPaid,
+            amountDueAtStudio = r.AmountDueAtStudio,
+            isFreeClass = r.IsFreeClass,
+            // ── Seat count ──
+            quantity = r.Quantity,
+        }));
+    }
+
+    [HttpPatch("booking/{bookingId}/status")]
+    [Authorize(Roles = "Admin,Receptionist,Instructor")]
+    public async Task<IActionResult> UpdateBookingStatus(string bookingId, [FromBody] StatusUpdateRequest request)
+    {
+        var success = await _schedulingService.UpdateAttendanceStatusAsync(bookingId, request.Status);
+        if (!success) return NotFound();
+        return Ok(new { message = "Status updated." });
+    }
+
+    [HttpPatch("booking/{bookingId}/flags")]
+    [Authorize(Roles = "Admin,Receptionist,Instructor")]
+    public async Task<IActionResult> UpdateBookingFlags(string bookingId, [FromBody] FlagUpdateRequest request)
+    {
+        var success = await _schedulingService.UpdateAttendanceFlagsAsync(bookingId, request.IsFreeClass, request.CountsTowardsCommission);
+        if (!success) return NotFound();
+        return Ok(new { message = "Flags updated." });
+    }
+
+    /// <summary>
+    /// Collect a studio payment for a specific booking. Creates a linked
+    /// Invoice + Payment and updates the Attendance's AmountPaid / AmountDueAtStudio.
+    /// Used by the calendar roster and client-profile "Collect" buttons.
+    /// </summary>
+    [HttpPost("booking/{attendanceId}/collect-payment")]
+    [Authorize(Roles = "Admin,Receptionist")]
+    public async Task<IActionResult> CollectBookingPayment(
+        string attendanceId, [FromBody] CollectBookingPaymentRequest request)
+    {
+        try
+        {
+            var result = await _schedulingService.CollectStudioPaymentAsync(
+                attendanceId, request.Amount, request.PaymentMethod,
+                request.Notes, _invoiceService);
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// SPM-79 — Admin reschedule of an existing booking to a different session.
+    /// Moves the BOOKED attendance onto the target session, adjusts both sessions'
+    /// CurrentBookings, promotes the old session's waitlist and emails the customer.
+    /// Bypasses the customer cancellation/reschedule policy caps.
+    /// </summary>
+    [HttpPost("booking/{attendanceId}/reschedule")]
+    [Authorize(Roles = "Admin,Receptionist")]
+    public async Task<IActionResult> RescheduleBooking(
+        string attendanceId, [FromBody] AdminRescheduleBookingRequest request)
+    {
+        try
+        {
+            var result = await _schedulingService.AdminRescheduleBookingAsync(attendanceId, request.NewSessionId);
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Returns upcoming sessions for a given class blueprint, with availability info.
+    /// Used by the POS session picker modal when a CLASS tile is clicked.
+    /// </summary>
+    [HttpGet("sessions-for-blueprint/{blueprintId}")]
+    [Authorize(Roles = "Admin,Receptionist")]
+    public async Task<IActionResult> GetSessionsForBlueprint(string blueprintId)
+    {
+        var now = DateTime.UtcNow;
+        var sessions = await _schedulingService.GetSessionsAsync(now, now.AddDays(14));
+        var matching = sessions
+            .Where(s => s.ClassBlueprintId == blueprintId
+                && s.Status == "SCHEDULED"
+                && string.IsNullOrWhiteSpace(s.BlockedReason))
+            .OrderBy(s => s.StartTime)
+            .Take(30)
+            .Select(s => new
+            {
+                id = s.Id,
+                className = s.ClassName,
+                instructorName = s.InstructorName,
+                startTime = s.StartTime,
+                endTime = s.EndTime,
+                format = s.Format,
+                capacity = s.Capacity,
+                currentBookings = s.CurrentBookings,
+                spotsLeft = Math.Max(0, s.Capacity - s.CurrentBookings),
+                dropInPrice = s.DropInPrice ?? 0m,
+            })
+            .ToList();
+        return Ok(matching);
+    }
+
+    /// <summary>
+    /// Atomic POS walk-in class checkout: validates capacity, creates Attendance
+    /// (WALK_IN, BOOKED), creates linked Invoice + Payment, increments session
+    /// bookings. Used when a receptionist sells a class at POS.
+    /// </summary>
+    [HttpPost("walk-in-checkout")]
+    [Authorize(Roles = "Admin,Receptionist")]
+    public async Task<IActionResult> WalkInCheckout([FromBody] WalkInCheckoutRequest request)
+    {
+        try
+        {
+            var result = await _schedulingService.WalkInCheckoutAsync(
+                request.SessionId, request.ClientId, request.Amount,
+                request.PaymentMethod, request.Notes, _invoiceService,
+                request.PackageInstanceId, request.ReferralDiscountPct);
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    [HttpDelete("session/{id}")]
+    [Authorize(Roles = "Admin,Manager")]
+    public async Task<IActionResult> CancelSession(string id)
+    {
+        var success = await _schedulingService.CancelSessionAsync(id);
+        if (!success) return NotFound(new { message = "Session not found." });
+        return Ok(new { message = "Session cancelled and credits refunded where applicable." });
+    }
+
+    [HttpPost("session/{id}/add-student")]
+    [Authorize(Roles = "Admin,Receptionist")]
+    public async Task<IActionResult> AddStudent(string id, [FromBody] AddStudentRequest request)
+    {
+        try
+        {
+            var attendance = await _schedulingService.AdminAddStudentAsync(id, request.ClientId, request.ClientName, request.ClientPhone);
+            return Ok(attendance);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    [HttpPut("session/{id}")]
+    [Authorize(Roles = "Admin,Manager")]
+    public async Task<IActionResult> UpdateSession(string id, [FromBody] CalendarSession session)
+    {
+        var success = await _schedulingService.UpdateSessionAsync(id, session);
+        if (!success) return NotFound(new { message = "Session not found." });
+        return Ok(new { message = "Session updated successfully." });
+    }
+
+    [HttpPost("session/block")]
+    [Authorize(Roles = "Admin,Manager")]
+    public async Task<IActionResult> BlockTimeSlot([FromBody] CalendarSession blockedSlot)
+    {
+        await _schedulingService.BlockTimeSlotAsync(blockedSlot);
+        return Ok(new { message = "Time slot blocked successfully." });
+    }
+
+    /// <summary>
+    /// Remove a blocked time slot. Hard-deletes the document rather than
+    /// setting Status = CANCELLED, because blocked slots have no attendances
+    /// or credits to refund — they are purely visual calendar markers.
+    /// </summary>
+    [HttpDelete("session/{id}/unblock")]
+    [Authorize(Roles = "Admin,Manager")]
+    public async Task<IActionResult> UnblockTimeSlot(string id)
+    {
+        var success = await _schedulingService.UnblockTimeSlotAsync(id);
+        if (!success) return NotFound(new { message = "Blocked slot not found." });
+        return Ok(new { message = "Block removed successfully." });
+    }
+
+    /// <summary>
+    /// SPM-70 — "Block this class": flip a REAL session's Status to BLOCKED (so it
+    /// leaves the public booking page and refuses reservations) and back again,
+    /// without deleting the document. SPM-117: allowed even when the session has
+    /// non-cancelled bookings; those bookings are left untouched.
+    /// </summary>
+    [HttpPatch("session/{id}/block-status")]
+    [Authorize(Roles = "Admin,Manager")]
+    public async Task<IActionResult> SetSessionBlockStatus(string id, [FromBody] SessionBlockStatusRequest request)
+    {
+        var success = await _schedulingService.SetSessionBlockedAsync(id, request.Blocked);
+        if (!success) return NotFound(new { message = "Session not found or already in the requested state." });
+        return Ok(new { message = request.Blocked ? "Class blocked." : "Class unblocked." });
+    }
+
+    // ── V2: Calendar Operations ──────────────────────────────────────────
+
+    /// <summary>
+    /// Admin creates an ad-hoc (non-blueprint) session. Sets Origin = MANUAL.
+    /// </summary>
+    [HttpPost("session/manual")]
+    [Authorize(Roles = "Admin,Manager,Receptionist")]
+    public async Task<IActionResult> CreateManualSession([FromBody] CalendarSession session)
+    {
+        try
+        {
+            var created = await _schedulingService.CreateManualSessionAsync(session);
+            return Ok(created);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Override a materialised session: reschedule, swap instructor, change capacity.
+    /// The original session is mutated in-place with IsOverride = true.
+    /// </summary>
+    [HttpPatch("session/{id}/override")]
+    [Authorize(Roles = "Admin,Manager,Instructor")]
+    public async Task<IActionResult> OverrideSession(string id, [FromBody] OverrideSessionRequest request)
+    {
+        // SPM-91 — resolve the public-visibility intent. When the request omits
+        // IsPublic (legacy clients), preserve the session's current value rather
+        // than defaulting it on or off.
+        var current = await _schedulingService.GetSessionByIdAsync(id);
+        if (current is null) return NotFound(new { message = "Session not found." });
+
+        var updated = new CalendarSession
+        {
+            InstructorId = request.InstructorId,
+            InstructorName = request.InstructorName,
+            ClassName = request.ClassName,
+            FocusArea = request.FocusArea,
+            DifficultyLevel = request.DifficultyLevel,
+            Capacity = request.Capacity,
+            StartTime = request.StartTime,
+            EndTime = request.EndTime,
+            Status = request.Status,
+            IsPublic = request.IsPublic ?? current.IsPublic,
+        };
+        var success = await _schedulingService.OverrideSessionAsync(id, updated, request.Note);
+        if (!success) return NotFound(new { message = "Session not found." });
+        return Ok(new { message = "Session overridden." });
+    }
+
+    /// <summary>
+    /// Returns all sessions for a specific studio-local date. Used by the
+    /// admin day-view calendar.
+    /// </summary>
+    [HttpGet("day/{date}")]
+    [Authorize(Roles = "Admin,Manager,Receptionist,Instructor")]
+    public async Task<IActionResult> GetDayView(DateTime date)
+    {
+        var sessions = await _schedulingService.GetSessionsByDateAsync(date);
+        return Ok(sessions);
+    }
+
+    // ── V2: Freelance Operations ─────────────────────────────────────────
+
+    /// <summary>
+    /// Create a freelance rental session. Admin only.
+    /// </summary>
+    [HttpPost("session/freelance")]
+    [Authorize(Roles = "Admin,Manager")]
+    public async Task<IActionResult> CreateFreelanceSession([FromBody] CalendarSession session)
+    {
+        try
+        {
+            var created = await _schedulingService.CreateFreelanceSessionAsync(session);
+            return Ok(created);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Complete a freelance session and debit package credits.
+    /// </summary>
+    [HttpPost("session/{id}/complete-freelance")]
+    [Authorize(Roles = "Admin,Manager")]
+    public async Task<IActionResult> CompleteFreelanceSession(string id, [FromBody] FreelanceCompleteRequest request)
+    {
+        var success = await _schedulingService.CompleteFreelanceSessionAsync(id, request.Headcount);
+        if (!success) return NotFound(new { message = "Freelance session not found or not a freelance session." });
+        return Ok(new { message = "Freelance session completed and credits debited." });
+    }
+}
+
+public class AddStudentRequest
+{
+    public string ClientId { get; set; } = null!;
+    public string ClientName { get; set; } = null!;
+    public string? ClientPhone { get; set; }
+}
+
+/// <summary>SPM-79 — Request DTO for the admin reschedule of an existing booking.</summary>
+public class AdminRescheduleBookingRequest
+{
+    /// <summary>The target session the booking should be moved to.</summary>
+    public string NewSessionId { get; set; } = null!;
+}
+
+public class StatusUpdateRequest
+{
+    public string Status { get; set; } = null!;
+}
+
+/// <summary>SPM-70 — Request DTO for the "Block this class" toggle.</summary>
+public class SessionBlockStatusRequest
+{
+    /// <summary>True to block the class (Status → BLOCKED); false to revert it.</summary>
+    public bool Blocked { get; set; }
+}
+
+public class FlagUpdateRequest
+{
+    public bool IsFreeClass { get; set; }
+    public bool CountsTowardsCommission { get; set; }
+}
+
+/// <summary>V2 — Request DTO for overriding a materialised session.</summary>
+public class OverrideSessionRequest
+{
+    public string InstructorId { get; set; } = "";
+    public string InstructorName { get; set; } = "";
+    public string ClassName { get; set; } = "";
+    public string? FocusArea { get; set; }
+    public string? DifficultyLevel { get; set; }
+    public int Capacity { get; set; }
+    public DateTime StartTime { get; set; }
+    public DateTime EndTime { get; set; }
+    public string? Note { get; set; }
+    /// <summary>Optional status override (SCHEDULED, COMPLETED, NO_SHOW, CANCELLED).</summary>
+    public string? Status { get; set; }
+    /// <summary>
+    /// SPM-91 — Optional per-session public-visibility override. When null the
+    /// session's current IsPublic is preserved; when set it flips the session
+    /// public/private. Defaults to true on the wire so legacy clients that omit
+    /// the field keep sessions public.
+    /// </summary>
+    public bool? IsPublic { get; set; }
+}
+
+/// <summary>V2 — Request DTO for completing a freelance session.</summary>
+public class FreelanceCompleteRequest
+{
+    public int Headcount { get; set; }
+}
+
+/// <summary>Request DTO for collecting a studio payment against a booking.</summary>
+public class CollectBookingPaymentRequest
+{
+    public decimal Amount { get; set; }
+    public string PaymentMethod { get; set; } = "CASH";
+    public string? Notes { get; set; }
+}
+
+/// <summary>Request DTO for the atomic POS walk-in class checkout.</summary>
+public class WalkInCheckoutRequest
+{
+    public string SessionId { get; set; } = null!;
+    public string ClientId { get; set; } = null!;
+    public decimal Amount { get; set; }
+    public string PaymentMethod { get; set; } = "CASH";
+    public string? Notes { get; set; }
+    /// <summary>
+    /// When PaymentMethod is PACKAGE_CREDIT, this identifies the wallet to debit.
+    /// If null, the service auto-selects the best-fit active package for the session format.
+    /// </summary>
+    public string? PackageInstanceId { get; set; }
+
+    /// <summary>
+    /// Optional partner referral discount percentage (e.g. 0.10 = 10% off).
+    /// When supplied, the instructor's commission is calculated against the
+    /// net-of-discount class price rather than the full blueprint price.
+    /// </summary>
+    public decimal? ReferralDiscountPct { get; set; }
+}

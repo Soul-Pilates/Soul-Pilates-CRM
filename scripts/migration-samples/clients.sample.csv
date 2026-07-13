@@ -1,0 +1,11 @@
+client_id,name,email,phone_country_code,phone,contact_platform,country_of_origin,notes,instagram,first_entry_date,total_gross
+0001,Linh Nguyen,linh.nguyen@example.com,84,090 123 4567,Zalo,Vietnam,Loves reformer,linh.flow,2024-09-15,4500000
+0002,Anna Tran,anna.tran@example.com,84,098 765 4321,WhatsApp,Vietnam,Pre-natal class only,,2024-09-22,2400000
+0003,James Carter,james.c@example.com,1,4155551234,Instagram,USA,"Tall, prefers private",jcarter_ny,2024-10-01,12000000
+0004,Mia Larsson,mia.larsson@example.com,46,705551234,WhatsApp,Sweden,Visiting Mar-May,,2025-03-10,800000
+0005,,no.name@example.com,84,0901112233,Zalo,Vietnam,Row missing name on purpose,,2024-12-01,
+0006,Phuc Le,,84,090 555 6677,Telegram,Vietnam,Unknown platform on purpose,,2025-01-12,1500000
+0007,Hieu Pham,hieu.pham@example.com,84,0900001111,Facebook,Vietnam,Returning member,,2024-08-08,
+0008,Thuy Vu,thuy.vu@example.com,84,098 222 3344,WhatsApp,Vietnam,,thuyvu.dn,2025-02-19,3200000
+9998,Free Group Ghost,,,,,,,,,
+9999,Free Private Ghost,,,,,,,,,

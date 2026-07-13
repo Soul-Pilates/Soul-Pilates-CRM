@@ -1,0 +1,2652 @@
+﻿---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import ClientFormFields from "../../components/admin/ClientFormFields.astro";
+---
+
+<AdminLayout title="Point of Sale" activePage="pos">
+  <!--
+    Layout responsiveness (v1.1):
+      • Wide viewports get the original 1fr + 380px split.
+      • <920px wide → columns stack so tablets / mobiles get a usable cart.
+      • <820px tall → the right column scrolls as one unit so the
+        Complete Sale button stays reachable on laptop/short viewports.
+      • min-height:0 on flex children fixes the v1 bug where the cart and
+        the Complete Sale button were hidden by their card's own overflow.
+  -->
+  <div class="pos-layout">
+    <!-- Left: Product picker -->
+    <div class="pos-col">
+      <div class="card" style="flex-shrink:0;">
+        <div class="card-body" style="padding:12px 16px;">
+          <div class="pos-client-row">
+            <div class="search-input-wrap" style="flex:1;">
+              <svg
+                class="search-icon"
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                ><circle cx="11" cy="11" r="8"></circle><line
+                  x1="21"
+                  y1="21"
+                  x2="16.65"
+                  y2="16.65"></line></svg
+              >
+              <input
+                type="text"
+                id="clientSearch"
+                class="form-control search-input"
+                placeholder="Search by name, email, or phone…"
+              />
+            </div>
+            <!-- Quick-add new client (v1.1) — keeps the receptionist at
+                 the till instead of bouncing through the Clients tab. -->
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm"
+              id="openQuickAddClientBtn"
+              title="Add a new client without leaving POS"
+              style="flex-shrink:0;display:inline-flex;align-items:center;gap:5px;"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13"
+                   viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <line x1="19" y1="8" x2="19" y2="14"/>
+                <line x1="22" y1="11" x2="16" y2="11"/>
+              </svg>
+              New
+            </button>
+            <div
+              id="selectedClientBadge"
+              style="display:none;align-items:center;gap:6px;background:var(--color-brand-accent-soft);border:1px solid var(--color-brand-accent);border-radius:20px;padding:4px 12px;font-size:12.5px;font-weight:500;color:var(--color-brand-accent);"
+            >
+              <span id="selectedClientName"></span>
+              <button
+                onclick="clearClient()"
+                style="background:none;border:none;cursor:pointer;font-size:13px;color:var(--color-brand-accent);line-height:1;"
+                >×</button
+              >
+            </div>
+          </div>
+          <!-- Package credit info bar (shown when a client with active packages is selected) -->
+          <div id="clientCreditBar" style="display:none;margin-top:8px;padding:8px 12px;border-radius:var(--radius-sm);background:linear-gradient(135deg,rgba(139,92,246,0.08) 0%,rgba(43,183,163,0.06) 100%);border:1px solid rgba(139,92,246,0.2);font-size:12px;display:none;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span style="font-weight:600;color:var(--color-text-secondary);">📦 Credits:</span>
+            <span id="creditGroupCount" style="color:#2BB7A3;font-weight:600;"></span>
+            <span id="creditPrivateCount" style="color:#F4923C;font-weight:600;"></span>
+          </div>
+          <div id="clientSuggestions" style="margin-top:8px;"></div>
+        </div>
+      </div>
+
+      <div class="card pos-products-card">
+        <div class="card-header">
+          <div class="card-title">Products</div>
+          <!-- V2: Only All, Packages, Classes, and Merchandise pills remain -->
+          <div class="pos-tabs" id="posTabs">
+            <button class="btn btn-secondary btn-sm pos-tab" onclick="filterPOS('')" data-type="">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7"/>
+                <rect x="14" y="3" width="7" height="7"/>
+                <rect x="3" y="14" width="7" height="7"/>
+                <rect x="14" y="14" width="7" height="7"/>
+              </svg>
+              All
+            </button>
+            <button class="btn btn-ghost btn-sm pos-tab" onclick="filterPOS('PACKAGE')" data-type="PACKAGE">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                <line x1="12" y1="22.08" x2="12" y2="12"/>
+              </svg>
+              Packages
+            </button>
+            <button class="btn btn-ghost btn-sm pos-tab" onclick="filterPOS('CLASS')" data-type="CLASS">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+              Classes
+            </button>
+            <!-- V2: Freelance pill removed — RENTAL/FREELANCE product types deprecated -->
+            <button class="btn btn-ghost btn-sm pos-tab" onclick="filterPOS('MERCHANDISE')" data-type="MERCHANDISE">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <path d="M16 10a4 4 0 0 1-8 0"/>
+              </svg>
+              Merch
+            </button>
+          </div>
+        </div>
+        <div id="productGrid" class="pos-product-grid"></div>
+        <!-- POS Mini-Calendar (shown when Classes tab is active) -->
+        <div id="posCalendarView" class="pos-cal-view">
+          <div class="pos-cal-toolbar">
+            <div class="pos-cal-nav">
+              <button class="cal-nav-btn" onclick="posCalNav(-1)" title="Previous week">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <span id="posCalLabel" class="pos-cal-date-label"></span>
+              <button class="cal-nav-btn" onclick="posCalNav(1)" title="Next week">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="posCalToday()" style="font-size:11px;">Today</button>
+            <select class="cal-filter-select" id="posCalFilter" onchange="renderPosCalendar()" style="font-size:11px;">
+              <option value="">All Instructors</option>
+            </select>
+          </div>
+          <div class="pos-cal-headers" id="posCalHeaders"></div>
+          <div class="pos-cal-scroll">
+            <div class="pos-cal-grid" id="posCalGrid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Cart / checkout -->
+    <div class="pos-col pos-col-right">
+      <div class="card pos-cart-card">
+        <div class="card-header pos-cart-header">
+          <div class="card-title">Cart</div>
+          <button class="btn btn-ghost btn-sm" onclick="clearCart()">Clear</button>
+        </div>
+        <div id="cartItems" class="pos-cart-items">
+          <div class="empty-state"
+               style="padding:40px 0;text-align:center;color:var(--color-text-muted);font-size:13px;">
+            Add a product to start a sale
+          </div>
+        </div>
+
+        <!-- Post-sale confirmation card (hidden until checkout completes) -->
+        <div
+          id="saleConfirmCard"
+          style="display:none;padding:14px 16px;border-top:1px solid var(--color-border-subtle);background:var(--color-success-soft, rgba(34,197,94,.08));"
+        >
+          <div
+            style="display:flex;align-items:center;gap:8px;color:var(--color-success);font-weight:600;font-size:13px;margin-bottom:6px;"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              ><polyline points="20 6 9 17 4 12"></polyline></svg
+            >
+            Sale completed
+          </div>
+          <div
+            id="saleConfirmSummary"
+            style="font-size:12.5px;color:var(--color-text-muted);margin-bottom:6px;"
+          >
+          </div>
+          <div
+            id="saleConfirmEmailHint"
+            style="display:none;align-items:center;gap:6px;font-size:12px;color:var(--color-text-muted);margin-bottom:10px;"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              ><path
+                d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
+              ></path><polyline points="22,6 12,13 2,6"></polyline></svg
+            >
+            <span>Receipt emailed to <strong data-email></strong></span>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button
+              id="printReceiptBtn"
+              class="btn btn-secondary btn-sm"
+              style="flex:1;"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                style="margin-right:4px;vertical-align:-2px;"
+                ><polyline points="6 9 6 2 18 2 18 9"></polyline><path
+                  d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"
+                ></path><rect x="6" y="14" width="12" height="8"></rect></svg
+              >
+              Print receipt
+            </button>
+            <button
+              id="downloadReceiptBtn"
+              class="btn btn-ghost btn-sm"
+              style="flex:1;"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                style="margin-right:4px;vertical-align:-2px;"
+                ><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+                ></path><polyline points="7 10 12 15 17 10"></polyline><line
+                  x1="12"
+                  y1="15"
+                  x2="12"
+                  y2="3"></line></svg
+              >
+              Download PDF
+            </button>
+            <button
+              id="newSaleBtn"
+              class="btn btn-primary btn-sm"
+              style="flex:1;">New sale</button
+            >
+          </div>
+        </div>
+
+        <!-- Totals & extras -->
+        <div
+          style="padding:16px;border-top:1px solid var(--color-border-subtle);display:flex;flex-direction:column;gap:12px;"
+        >
+          <!-- Discount row -->
+          <div
+            style="display:grid;grid-template-columns:1fr 100px;gap:8px;align-items:center;"
+          >
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">Discount</label>
+              <input
+                type="number"
+                class="form-control"
+                id="discountAmt"
+                placeholder="VND or %"
+                oninput="recalc()"
+              />
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">Type</label>
+              <select
+                class="form-control"
+                id="discountType"
+                onchange="recalc()"
+              >
+                <option value="VND">VND</option>
+                <option value="PCT">%</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Voucher row (P1-S12) -->
+          <div class="form-group" style="margin:0;">
+            <label class="form-label"
+              >Apply voucher <span
+                style="color:var(--color-text-muted);font-weight:400;"
+                >(B2B partner batch)</span
+              ></label
+            >
+            <select class="form-control" id="voucherSelect" onchange="recalc()">
+              <option value="">— None —</option>
+            </select>
+            <div
+              id="voucherHint"
+              style="display:none;font-size:12px;color:var(--color-text-muted);margin-top:4px;"
+            >
+            </div>
+          </div>
+
+          <!-- Promo code row (P3-S12) -->
+          <div class="form-group" style="margin:0;">
+            <label class="form-label"
+              >Promo code <span
+                style="color:var(--color-text-muted);font-weight:400;"
+                >(customer-entered)</span
+              ></label
+            >
+            <div style="display:flex;gap:8px;">
+              <input
+                type="text"
+                class="form-control"
+                id="promoCodeInput"
+                placeholder="e.g. WELCOME10"
+                style="flex:1;text-transform:uppercase;"
+              />
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                id="applyPromoBtn"
+                style="flex-shrink:0;">Apply</button
+              >
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm"
+                id="clearPromoBtn"
+                style="flex-shrink:0;display:none;">Clear</button
+              >
+            </div>
+            <div
+              id="promoHint"
+              style="display:none;font-size:12px;margin-top:4px;"
+            >
+            </div>
+          </div>
+
+          <!-- Referee row -->
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Partner / Referee</label>
+            <select class="form-control" id="refereeSelect">
+              <option value="">— None —</option>
+            </select>
+          </div>
+
+          <!-- Subtotal / discount / net -->
+          <div
+            style="background:var(--color-surface-raised);border-radius:var(--radius-sm);padding:10px 12px;font-size:13px;display:flex;flex-direction:column;gap:4px;"
+          >
+            <div class="flex justify-between">
+              <span class="text-muted">Subtotal</span><span id="subTotal"
+                >0 ₫</span
+              >
+            </div>
+            <div class="flex justify-between">
+              <span class="text-muted">Discount</span><span
+                id="discountLine"
+                style="color:var(--color-success);">—</span
+              >
+            </div>
+            <div
+              class="flex justify-between font-semibold"
+              style="border-top:1px solid var(--color-border-subtle);padding-top:6px;margin-top:4px;"
+            >
+              <span>Net total</span><span id="netTotal">0 ₫</span>
+            </div>
+          </div>
+
+          <!-- Transaction Note -->
+          <div
+            class="form-group"
+            style="padding-top:16px;border-top:1px dashed var(--color-border-subtle);margin-bottom:16px;"
+          >
+            <label class="form-label">Transaction Note (Optional)</label>
+            <textarea
+              class="form-control"
+              id="posNote"
+              rows="2"
+              placeholder="e.g. came with boyfriend, buy 1 get 1 roots"
+            ></textarea>
+          </div>
+
+          <!-- Partial payment -->
+          <div>
+            <label class="form-label"
+              >Amount paid now <span
+                style="color:var(--color-text-muted);font-weight:400;"
+                >(leave blank = full payment)</span
+              ></label
+            >
+            <input
+              type="number"
+              class="form-control"
+              id="amountPaid"
+              placeholder="Enter amount…"
+              oninput="recalc()"
+            />
+            <div
+              id="balanceDue"
+              style="display:none;margin-top:8px;padding:8px 12px;background:var(--color-warning-soft,rgba(245,158,11,.08));border:1px solid rgba(245,158,11,.3);border-radius:var(--radius-sm);font-size:13px;"
+            >
+              <span class="text-muted">Balance due later: </span>
+              <span
+                id="balanceAmt"
+                style="font-weight:600;color:var(--color-warning);"></span>
+            </div>
+          </div>
+
+          <!-- Payment method -->
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Payment method</label>
+            <select class="form-control" id="paymentMethod">
+              <option value="CASH">Cash</option>
+              <option value="BANK_TRANSFER">Bank Transfer</option>
+              <option value="MOMO">MoMo</option>
+              <option value="ZALO_PAY">ZaloPay</option>
+            </select>
+          </div>
+
+          <button
+            class="btn btn-primary w-full"
+            onclick="checkout()"
+            style="padding:10px;"
+          >
+            Complete Sale
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+<!-- POS Session Popup (floating) -->
+<div class="cal-floating" id="posSessionPopup" style="min-width:280px;max-width:420px;max-height:480px;overflow-y:auto;">
+  <div id="posSessionPopupContent"></div>
+</div>
+
+</AdminLayout>
+
+<style is:global>
+  /* ── POS overall layout (v1.1) ──────────────────────────────────── */
+  /* Original v1 sin: a hard `height:calc(100vh - 112px)` combined with
+     `overflow:hidden` on the cart card hid the totals and the Complete
+     Sale button at common zoom levels and on 720p laptops. We now use
+     min-height as a floor and let inner scrollers do the work, plus two
+     media queries for tablet/short viewports. */
+  .pos-layout {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 16px;
+    min-height: calc(100vh - var(--topbar-height) - 56px);
+    align-items: stretch;
+  }
+  .pos-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+  }
+  .pos-col-right {
+    /* Right column wants to be exactly as tall as the viewport on wide
+       screens so the cart can scroll inside it, but allow it to grow on
+       short viewports (handled in the @media block below). */
+    max-height: calc(100vh - var(--topbar-height) - 72px);
+  }
+  .pos-products-card {
+    flex: 1;
+    min-height: 320px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .pos-product-grid {
+    padding: 16px;
+    overflow-y: auto;
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 10px;
+  }
+  .pos-cart-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    /* Always allow the right-column card to scroll so the totals block
+       and Complete Sale button are never clipped on any viewport height. */
+    overflow-y: auto;
+    max-height: calc(100vh - var(--topbar-height) - 72px);
+    min-height: 0;
+  }
+  .pos-cart-header { flex-shrink: 0; }
+  .pos-cart-items {
+    flex: none;
+    overflow: visible;
+    padding: 12px 16px;
+    min-height: 200px;
+  }
+  .pos-client-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Tablet / narrow desktops — stack columns vertically so the page can
+     scroll naturally. The viewport is no longer pinned to 100vh. */
+  @media (max-width: 920px) {
+    .pos-layout {
+      grid-template-columns: 1fr;
+      min-height: 0;
+    }
+    .pos-col-right { max-height: none; }
+    .pos-products-card { min-height: 360px; }
+  }
+
+  /* On tablet/mobile the columns stack and the right column expands
+     to natural height, so release the max-height cap. */
+  @media (max-width: 920px) {
+    .pos-cart-card { max-height: none; }
+  }
+
+  /* ── Filter pills (v1.1) ─────────────────────────────────────────── */
+  .pos-tabs {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .pos-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .pos-tab svg {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+  }
+
+  /* ── Tiles + cart rows (unchanged from v1) ───────────────────────── */
+  .product-tile {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-lg);
+    cursor: pointer;
+    transition: all var(--transition-base);
+  }
+  .product-tile:hover {
+    border-color: var(--color-brand-accent);
+    box-shadow: 0 4px 16px rgba(201, 123, 75, 0.18);
+    transform: translateY(-2px);
+  }
+  .product-tile-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    margin-bottom: var(--space-xs);
+    color: var(--color-text-primary);
+  }
+  .product-tile-price {
+    font-size: 13px;
+    color: var(--color-brand-accent);
+    font-weight: 700;
+  }
+  .cart-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-sm) 0;
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+  .cart-item-name {
+    flex: 1;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .cart-item-price {
+    font-size: 12px;
+    color: var(--color-text-muted);
+  }
+  .suggestion-item {
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 13px;
+    transition: background var(--transition-fast);
+  }
+  .suggestion-item:hover {
+    background: var(--color-brand-accent-soft);
+    color: var(--color-brand-accent);
+  }
+
+  /* ── POS Mini-Calendar ─────────────────────────────────────── */
+  .pos-cal-view {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    overflow: hidden;
+    min-height: 0;
+  }
+  .pos-cal-view.active { display: flex; }
+
+  .pos-cal-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--color-border-subtle);
+    flex-shrink: 0;
+  }
+  .pos-cal-nav { display: flex; align-items: center; gap: 4px; }
+  .pos-cal-date-label {
+    font-size: 12.5px; font-weight: 600;
+    color: var(--color-text-primary);
+    padding: 4px 10px; white-space: nowrap;
+  }
+  .pos-cal-headers {
+    display: grid; flex-shrink: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .pos-cal-hdr { padding: 6px 4px; text-align: center; }
+  .pos-cal-hdr-wday {
+    font-size: 9px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.4px;
+    color: var(--color-text-muted);
+  }
+  .pos-cal-hdr-num {
+    font-size: 15px; font-weight: 700;
+    color: var(--color-text-primary); margin-top: 1px;
+  }
+  .pos-cal-hdr-num.today {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--color-brand-accent); color: white;
+    width: 24px; height: 24px; border-radius: 50%; font-size: 12px;
+  }
+  .pos-cal-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; }
+  .pos-cal-grid { display: grid; position: relative; }
+  .pos-cal-time {
+    font-size: 9px; font-weight: 500;
+    color: var(--color-text-muted); text-align: right;
+    padding: 0 6px; height: 48px;
+    border-bottom: 1px solid var(--color-border-subtle);
+    display: flex; align-items: flex-start;
+    justify-content: flex-end; padding-top: 2px;
+  }
+  .pos-cal-cell {
+    height: 48px;
+    border-bottom: 1px solid var(--color-border-subtle);
+    border-left: 1px solid var(--color-border-subtle);
+    position: relative;
+  }
+
+  /* Event card */
+  .pos-cal-ev {
+    position: absolute; top: 1px; bottom: 1px; left: 2px; right: 2px;
+    border-radius: 4px; padding: 2px 4px;
+    font-size: 9px; cursor: pointer; overflow: hidden;
+    border-left: 3px solid var(--pce-accent, var(--color-brand-accent));
+    background: var(--pce-bg, rgba(200,164,93,0.12));
+    color: var(--pce-text, #e0c070);
+    transition: all 0.12s;
+    display: flex; flex-direction: column; z-index: 1;
+  }
+  .pos-cal-ev:hover {
+    filter: brightness(1.15); z-index: 3;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    transform: scale(1.03);
+  }
+  .pos-cal-ev .pce-time { font-size: 8px; opacity: 0.65; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pos-cal-ev .pce-name { font-size: 9px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2; }
+  .pos-cal-ev .pce-meta { font-size: 8px; opacity: 0.7; display: flex; justify-content: space-between; }
+
+  /* Client-matched session glow */
+  .pos-cal-ev.client-match {
+    box-shadow: 0 0 0 1.5px var(--color-brand-accent), 0 0 8px rgba(201,123,75,0.4);
+    z-index: 2;
+  }
+  .pos-cal-ev.client-match.unpaid {
+    box-shadow: 0 0 0 1.5px var(--color-warning), 0 0 12px rgba(245,158,11,0.5);
+    animation: pos-unpaid-pulse 2s ease-in-out infinite;
+  }
+  @keyframes pos-unpaid-pulse {
+    0%, 100% { box-shadow: 0 0 0 1.5px var(--color-warning), 0 0 12px rgba(245,158,11,0.5); }
+    50% { box-shadow: 0 0 0 2px var(--color-warning), 0 0 18px rgba(245,158,11,0.7); }
+  }
+  .pos-cal-ev.full-session { opacity: 0.5; }
+
+  /* Multi pill */
+  .pos-cal-multi {
+    position: absolute; top: 2px; left: 2px; right: 2px;
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border); border-radius: 4px;
+    padding: 3px 6px; font-size: 9px; font-weight: 600;
+    color: var(--color-text-primary); cursor: pointer;
+    z-index: 2; text-align: center; transition: all 0.12s;
+  }
+  .pos-cal-multi:hover {
+    background: var(--color-brand-accent-soft);
+    color: var(--color-brand-accent);
+  }
+
+  /* Popup items */
+  .pos-popup-session-card {
+    padding: 10px 12px; border-radius: 6px;
+    border: 1px solid var(--color-border-subtle);
+    margin-bottom: 6px; background: var(--color-surface);
+  }
+  .pos-popup-action-btn {
+    display: flex; align-items: center; gap: 8px; width: 100%;
+    padding: 8px 10px; border: none; background: none;
+    border-radius: 6px; font-size: 12px; font-weight: 500;
+    color: var(--color-text-secondary); cursor: pointer;
+    font-family: 'Inter', sans-serif; text-align: left;
+    transition: all 0.12s;
+  }
+  .pos-popup-action-btn:hover { background: var(--color-brand-accent-soft); color: var(--color-brand-accent); }
+  .pos-popup-action-btn.primary {
+    background: var(--color-brand-accent); color: white; font-weight: 600;
+  }
+  .pos-popup-action-btn.primary:hover { filter: brightness(1.1); }
+
+  /* Unpaid badge on Classes tab */
+  .pos-tab-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--color-warning); color: #000;
+    font-size: 9px; font-weight: 700;
+    min-width: 16px; height: 16px; border-radius: 8px;
+    padding: 0 4px; margin-left: 4px;
+  }
+
+  /* ── Floating session popup (cal-floating from calendar.astro) ── */
+  .cal-floating {
+    position: fixed; z-index: 1050;
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border);
+    border-radius: 10px; padding: 6px;
+    display: none; min-width: 200px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.3), 0 0 0 1px rgba(255,255,255,.04);
+    backdrop-filter: blur(12px);
+  }
+  .cal-floating.open { display: block; animation: posPopIn .15s ease; }
+  @keyframes posPopIn {
+    from { opacity: 0; transform: translateY(-6px) scale(.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+</style>
+
+<script>
+  const API = import.meta.env.PUBLIC_API_URL;
+  const token = localStorage.getItem("token");
+  let allProducts = [],
+    cart = [],
+    selectedClient = null,
+    filterType = "";
+  // P1-S12: cached active voucher batches and per-batch partner lookup.
+  let activeVoucherBatches = [];
+  let voucherPartners = {}; // id -> businessName
+  // P3-S12: applied promo code (validated by /api/promotions/preview).
+  let appliedPromo = null; // { promotionId, code, discount, label }
+  // ── Package credit state ──
+  let _clientPackages = [];  // full package objects from /api/wallet/client/{id}
+  let _clientGroupCredits = 0;
+  let _clientPrivateCredits = 0;
+
+  // Load B2B partners for referee dropdown
+  fetch(`${API}/api/partner`, {
+    headers: { Authorization: "Bearer " + token },
+  })
+    .then((r) => r.json())
+    .then((data) => {
+      const sel = document.getElementById("refereeSelect");
+      (data || []).filter(p => p.status === 'ACTIVE').forEach(
+        (p) => (sel.innerHTML += `<option value="${p.id}">${escapeOpt(p.businessName)}</option>`),
+      );
+    })
+    .catch(() => {});
+
+  // P1-S12: Load active voucher batches + partner names so we can label each option.
+  Promise.all([
+    fetch(`${API}/api/voucher-batches/active`, {
+      headers: { Authorization: "Bearer " + token },
+    }).then((r) => (r.ok ? r.json() : [])),
+    fetch(`${API}/api/partner`, {
+      headers: { Authorization: "Bearer " + token },
+    }).then((r) => (r.ok ? r.json() : [])),
+  ])
+    .then(([batches, partners]) => {
+      activeVoucherBatches = batches || [];
+      voucherPartners = Object.fromEntries(
+        (partners || []).map((p) => [p.id, p.businessName]),
+      );
+      const sel = document.getElementById("voucherSelect");
+      activeVoucherBatches.forEach((b) => {
+        const remaining = b.quantity - b.redeemedCount;
+        const partnerName = voucherPartners[b.partnerId] || "(partner)";
+        const valueLabel = formatVoucherValue(b);
+        sel.innerHTML += `<option value="${b.id}">${escapeOpt(partnerName)} · ${b.voucherType}${valueLabel} · ${remaining} left</option>`;
+      });
+    })
+    .catch(() => {});
+
+  function escapeOpt(s) {
+    return String(s ?? "").replace(
+      /[<>&"]/g,
+      (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" })[c],
+    );
+  }
+  function formatVoucherValue(b) {
+    if (b.voucherType === "PERCENT_OFF") return ` ${b.value}%`;
+    if (b.voucherType === "FIXED_OFF") return ` -${b.value.toLocaleString()}₫`;
+    return "";
+  }
+
+  function filterPOS(type) {
+    filterType = type;
+    document.querySelectorAll("#posTabs .pos-tab").forEach((b) => {
+      const isMatch = b.dataset.type === type;
+      b.classList.toggle("btn-secondary", isMatch);
+      b.classList.toggle("btn-ghost", !isMatch);
+    });
+    // Toggle between product grid and calendar view
+    const calView = document.getElementById('posCalendarView');
+    const prodGrid = document.getElementById('productGrid');
+    if (type === 'CLASS') {
+      prodGrid.style.display = 'none';
+      calView.classList.add('active');
+      if (!_posCalLoaded) { _posCalLoaded = true; initPosCalendar(); }
+      else renderPosCalendar();
+    } else {
+      calView.classList.remove('active');
+      prodGrid.style.display = '';
+      renderProductGrid();
+    }
+  }
+
+  /**
+   * A filter callback. Returns true when the given product should be visible
+   * under the current filterType. V2: simplified — no more comma-separated lists.
+   */
+  function matchesFilter(product) {
+    if (!filterType) return true;
+    return product.type === filterType;
+  }
+
+  // V2: priceForHeadcount() removed — FREELANCE_SINGLE product type deprecated.
+  // Headcount pricing was only used for RENTAL/FREELANCE products.
+  function renderProductGrid() {
+    const list = allProducts.filter(matchesFilter);
+    document.getElementById("productGrid").innerHTML = list
+      .map((p) => {
+        const badge = p.credits
+          ? `<div style="font-size:11px;color:var(--color-text-muted);margin-top:3px;">${p.credits} credits</div>`
+          : "";
+        return `
+      <div class="product-tile" onclick='addToCart(${JSON.stringify(p)})'>
+        <div class="product-tile-name">${p.name}</div>
+        <div class="product-tile-price">${(p.basePrice ?? 0).toLocaleString()} ₫</div>
+        ${badge}
+      </div>`;
+      })
+      .join("");
+  }
+
+  /**
+   * Add a product to the cart. V2 cleanup: FREELANCE_SINGLE headcount path removed.
+   * CLASS products open the session picker modal instead of adding directly.
+   */
+  function addToCart(p) {
+    if (p.type === "MERCHANDISE") {
+      // P3-S14: defer the add to the variant picker. Tile click only opens the
+      // modal; the actual cart push happens in addVariantToCart() below.
+      openVariantPicker(p);
+      return;
+    }
+    const ex = cart.find((c) => (c.lineKey ?? c.id) === p.id);
+    if (ex) ex.qty++;
+    else
+      cart.push({ ...p, lineKey: p.id, unitPrice: p.basePrice ?? 0, qty: 1 });
+    renderCart();
+  }
+
+  // ── (Legacy session picker removed — replaced by POS calendar) ──
+  function closeSessionPicker() {
+    document.getElementById("sessionPickerOverlay").style.display = "none";
+  }
+
+  function addClassToCart(product, session) {
+    const dt = new Date(session.startTime);
+    const sessionLabel = dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) +
+      ' ' + dt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    const lineKey = `class::${session.id}`;
+    const existing = cart.find((c) => c.lineKey === lineKey);
+    if (existing) {
+      window.showToast && window.showToast('This session is already in the cart.', 'warning');
+      return;
+    }
+    cart.push({
+      ...product,
+      lineKey,
+      _classSessionId: session.id,
+      _classSessionLabel: `${sessionLabel} · ${session.instructorName}`,
+      _classDropInPrice: session.dropInPrice || 0,
+      _classFormat: session.format || 'GROUP',
+      unitPrice: session.dropInPrice || product.basePrice || 0,
+      qty: 1,
+    });
+    renderCart();
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════
+  // POS MINI-CALENDAR — Embedded calendar view for the Classes category
+  // ═══════════════════════════════════════════════════════════════════════
+  let _posCalLoaded = false;
+  let _posCalWeekStart = null;
+  let _posCalSessions = [];
+  let _posCalClientBookings = []; // client's unpaid bookings for highlighting
+  // SPM-85 — per-session attendee roster cache (keyed by session id), fetched
+  // from /api/scheduling/class/{id}. Drives the roster-wide "missing payment"
+  // tags so unpaid indicators no longer depend on which client is selected.
+  const _posSessionRosterCache = {};
+  const POS_HOURS = Array.from({ length: 16 }, (_, i) => i + 6); // 6am–9pm
+
+  const _posTypeColors = {
+    reformer:  { bg: 'rgba(43,183,163,0.15)', accent: '#2BB7A3', text: '#5dd8c4' },
+    mat:       { bg: 'rgba(139,92,246,0.15)',  accent: '#8B5CF6', text: '#a78bfa' },
+    private:   { bg: 'rgba(244,146,60,0.15)',  accent: '#F4923C', text: '#f6a962' },
+    duo:       { bg: 'rgba(244,146,60,0.15)',  accent: '#F4923C', text: '#f6a962' },
+    duet:      { bg: 'rgba(244,146,60,0.15)',  accent: '#F4923C', text: '#f6a962' },
+    workshop:  { bg: 'rgba(59,130,246,0.15)',  accent: '#3B82F6', text: '#60a5fa' },
+    rehab:     { bg: 'rgba(244,146,60,0.15)',  accent: '#F4923C', text: '#f6a962' },
+  };
+  const _posDefaultColor = { bg: 'rgba(200,164,93,0.15)', accent: '#c8a45d', text: '#e0c070' };
+
+  function _posEventColor(s) {
+    const n = (s.className || '').toLowerCase();
+    for (const [k, c] of Object.entries(_posTypeColors)) { if (n.includes(k)) return c; }
+    return _posDefaultColor;
+  }
+  function _posEsc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m])); }
+  function _posFmtTime(d) { return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
+  function _posFmtHour(h) { return h === 0 ? '12 AM' : h < 12 ? h + ' AM' : h === 12 ? '12 PM' : (h-12) + ' PM'; }
+
+  function _posGetMonday(d) {
+    const dd = new Date(d); dd.setHours(0,0,0,0);
+    const day = dd.getDay();
+    dd.setDate(dd.getDate() - (day === 0 ? 6 : day - 1));
+    return dd;
+  }
+
+  function initPosCalendar() {
+    _posCalWeekStart = _posGetMonday(new Date());
+    // Populate instructor filter
+    fetch(`${API}/api/staff`, { headers: { Authorization: 'Bearer ' + token } })
+      .then(r => r.json())
+      .then(staff => {
+        const sel = document.getElementById('posCalFilter');
+        sel.innerHTML = '<option value="">All Instructors</option>' +
+          (staff || []).filter(s => s.isActive !== false && ['INSTRUCTOR','OWNER','FREELANCE'].includes(s.role))
+          .map(s => `<option value="${s.id}">${_posEsc(s.name)}</option>`).join('');
+      }).catch(() => {});
+    renderPosCalendar();
+  }
+
+  function posCalNav(dir) {
+    _posCalWeekStart.setDate(_posCalWeekStart.getDate() + dir * 7);
+    hidePosSessionPopup();
+    renderPosCalendar();
+  }
+  function posCalToday() {
+    _posCalWeekStart = _posGetMonday(new Date());
+    hidePosSessionPopup();
+    renderPosCalendar();
+  }
+
+  async function renderPosCalendar() {
+    if (!_posCalWeekStart) return;
+    const end = new Date(_posCalWeekStart);
+    end.setDate(end.getDate() + 7);
+
+    // Update label
+    const s = _posCalWeekStart.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const e = new Date(end.getTime()-1).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    document.getElementById('posCalLabel').textContent = `${s} – ${e}`;
+
+    // Fetch sessions
+    try {
+      _posCalSessions = await fetch(
+        `${API}/api/scheduling?start=${_posCalWeekStart.toISOString()}&end=${end.toISOString()}`,
+        { headers: { Authorization: 'Bearer ' + token } }
+      ).then(r => r.json());
+    } catch { _posCalSessions = []; }
+
+    _drawPosCalGrid();
+  }
+
+  function _drawPosCalGrid() {
+    const headers = document.getElementById('posCalHeaders');
+    const grid = document.getElementById('posCalGrid');
+    const filterInst = document.getElementById('posCalFilter')?.value || '';
+    const cols = 7;
+    const gtc = `42px repeat(${cols}, 1fr)`;
+    headers.style.gridTemplateColumns = gtc;
+    grid.style.gridTemplateColumns = gtc;
+
+    // Build set of client-matched session IDs for highlight
+    const clientSessionSet = new Set();
+    const unpaidSessionSet = new Set();
+    _posCalClientBookings.forEach(b => {
+      if (b.calendarSessionId) clientSessionSet.add(b.calendarSessionId);
+      // A booking is unpaid only when:
+      //  • payment method is PAY_AT_STUDIO (or not yet set) — PACKAGE_CREDIT is settled
+      //  • no monetary amount has been paid yet
+      //  • it is not a free class
+      //  • the attendance is in an active state
+      if (b.calendarSessionId &&
+          b.paymentMethod !== 'PACKAGE_CREDIT' &&
+          (b.paymentMethod === 'PAY_AT_STUDIO' || !b.paymentMethod) &&
+          (!b.amountPaid || b.amountPaid === 0) && !b.isFreeClass &&
+          b.status !== 'CANCELLED' && b.status !== 'NO_SHOW' && b.status !== 'LATE_CANCEL') {
+        unpaidSessionSet.add(b.calendarSessionId);
+      }
+    });
+
+    const todayStr = new Date().toDateString();
+    headers.innerHTML = '<div></div>' +
+      Array.from({ length: cols }, (_, i) => {
+        const d = new Date(_posCalWeekStart); d.setDate(d.getDate() + i);
+        const isToday = d.toDateString() === todayStr;
+        return `<div class="pos-cal-hdr">
+          <div class="pos-cal-hdr-wday">${d.toLocaleDateString('en-US', { weekday: 'short' })}</div>
+          <div class="pos-cal-hdr-num ${isToday ? 'today' : ''}">${d.getDate()}</div>
+        </div>`;
+      }).join('');
+
+    // Filter sessions
+    const vis = _posCalSessions.filter(s => {
+      if (s.status === 'BLOCKED' || s.status === 'CANCELLED') return false;
+      if (filterInst && s.instructorId !== filterInst) return false;
+      return true;
+    });
+
+    grid.innerHTML = '';
+    POS_HOURS.forEach(h => {
+      const tl = document.createElement('div');
+      tl.className = 'pos-cal-time';
+      tl.textContent = _posFmtHour(h);
+      grid.appendChild(tl);
+
+      for (let d = 0; d < cols; d++) {
+        const cell = document.createElement('div');
+        cell.className = 'pos-cal-cell';
+        const cellDate = new Date(_posCalWeekStart);
+        cellDate.setDate(cellDate.getDate() + d);
+        cellDate.setHours(h, 0, 0, 0);
+
+        const cellSessions = vis.filter(s => {
+          const st = new Date(s.startTime);
+          return st.getDate() === cellDate.getDate() &&
+            st.getMonth() === cellDate.getMonth() &&
+            st.getFullYear() === cellDate.getFullYear() &&
+            st.getHours() === h;
+        });
+
+        if (cellSessions.length === 1) {
+          cell.appendChild(_buildPosEventCard(cellSessions[0], clientSessionSet, unpaidSessionSet));
+        } else if (cellSessions.length > 1) {
+          // Multi pill
+          const pill = document.createElement('div');
+          pill.className = 'pos-cal-multi';
+          const hasUnpaid = cellSessions.some(s => unpaidSessionSet.has(s.id));
+          if (hasUnpaid) pill.style.borderColor = 'var(--color-warning)';
+          pill.textContent = `${cellSessions.length} classes`;
+          pill.addEventListener('click', e => {
+            e.stopPropagation();
+            _showPosMultiPopup(e, cellSessions, clientSessionSet, unpaidSessionSet);
+          });
+          cell.appendChild(pill);
+        }
+        grid.appendChild(cell);
+      }
+    });
+
+    // Update unpaid badge count on Classes tab
+    _updateClassesTabBadge(unpaidSessionSet.size);
+  }
+
+  function _buildPosEventCard(s, clientSet, unpaidSet) {
+    const ev = document.createElement('div');
+    const color = _posEventColor(s);
+    const st = new Date(s.startTime), et = new Date(s.endTime);
+    const spotsLeft = Math.max(0, (s.capacity || 0) - (s.currentBookings || 0));
+    const isFull = spotsLeft <= 0;
+    const isMatch = clientSet.has(s.id);
+    const isUnpaid = unpaidSet.has(s.id);
+
+    ev.className = `pos-cal-ev${isMatch ? ' client-match' : ''}${isUnpaid ? ' unpaid' : ''}${isFull ? ' full-session' : ''}`;
+    ev.style.setProperty('--pce-bg', color.bg);
+    ev.style.setProperty('--pce-accent', color.accent);
+    ev.style.setProperty('--pce-text', color.text);
+
+    ev.innerHTML = `
+      <div class="pce-time">${_posFmtTime(st)} – ${_posFmtTime(et)}</div>
+      <div class="pce-name">${_posEsc(s.className || 'Class')}</div>
+      <div class="pce-meta">
+        <span>${_posEsc(s.instructorName || '—')}</span>
+        <span>${s.currentBookings ?? 0}/${s.capacity ?? '?'}</span>
+      </div>
+    `;
+
+    ev.addEventListener('click', e => {
+      e.stopPropagation();
+      _showPosSessionPopup(e, s);
+    });
+    return ev;
+  }
+
+  // -- Session popup interaction ---------------------------------------
+  function _showPosSessionPopup(e, session) {
+    if (!selectedClient) {
+      window.showToast && window.showToast('Select a client first to interact with classes', 'warning');
+      return;
+    }
+    const pop = document.getElementById('posSessionPopup');
+    const content = document.getElementById('posSessionPopupContent');
+    const st = new Date(session.startTime), et = new Date(session.endTime);
+    const dayStr = st.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    const timeStr = `${_posFmtTime(st)} - ${_posFmtTime(et)}`;
+    const spotsLeft = Math.max(0, (session.capacity || 0) - (session.currentBookings || 0));
+
+    // Find ALL of the client's bookings for this session (may be >1 when additional walk-in seats were added)
+    const clientBookings = _posCalClientBookings.filter(b =>
+      b.calendarSessionId === session.id &&
+      b.status !== 'CANCELLED' && b.status !== 'NO_SHOW' && b.status !== 'LATE_CANCEL'
+    );
+    // Keep backward-compat alias for the walk-in button guard
+    const clientBooking = clientBookings.length > 0 ? clientBookings[0] : null;
+
+    let bookingHtml = '';
+    if (clientBookings.length > 0) {
+      bookingHtml = clientBookings.map(cb => {
+        // Paid = free class OR payment method is PACKAGE_CREDIT OR actual money was paid
+        const isPaid = cb.isFreeClass ||
+          cb.paymentMethod === 'PACKAGE_CREDIT' ||
+          (cb.amountPaid && cb.amountPaid > 0);
+        const amountDue = cb.amountDueAtStudio || 0;
+        const qtyLabel = (cb.quantity ?? 1) > 1 ? ` ×${cb.quantity}` : '';
+        return `
+          <div class="pos-popup-session-card" style="margin-top:8px;">
+            <div style="font-size:11px;font-weight:600;color:var(--color-text-primary);margin-bottom:4px;">📋 ${_posEsc(selectedClient.name)}'s Booking${qtyLabel}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div style="font-size:10px;color:var(--color-text-muted);">Ref: ${_posEsc(cb.bookingReference || cb.attendanceId?.substring(0,8))}</div>
+              <span style="font-size:10px;font-weight:600;color:${isPaid ? 'var(--color-success)' : 'var(--color-warning)'}">${isPaid ? '✅ Paid' : '⚠️ Unpaid'}</span>
+            </div>
+            ${!isPaid ? `<button class="pos-popup-action-btn primary" style="margin-top:8px;" onclick="addCollectPaymentToCart('${cb.attendanceId}', '${session.id}', ${amountDue}, '${_posEsc(session.className)}', '${dayStr} ${_posFmtTime(st)}', '${_posEsc(session.instructorName || '')}', '${session.format || 'GROUP'}')">
+              💰 Add to Cart — Collect ${amountDue > 0 ? amountDue.toLocaleString() + ' ₫' : 'Payment'}
+            </button>` : '<div style="font-size:10px;color:var(--color-success);margin-top:6px;">Payment already collected ✓</div>'}
+          </div>
+        `;
+      }).join('');
+    }
+
+    content.innerHTML = `
+      <div style="padding:12px 14px;border-bottom:1px solid var(--color-border-subtle);">
+        <div style="font-size:14px;font-weight:700;color:var(--color-text-primary);">${_posEsc(session.className || 'Class')}</div>
+        <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">
+          📅 ${dayStr} · ${timeStr}<br/>
+          👤 ${_posEsc(session.instructorName || '—')} · 👥 ${session.currentBookings ?? 0}/${session.capacity ?? '?'} (${spotsLeft} left)
+        </div>
+        ${bookingHtml}
+        <div id="posRosterUnpaid" data-session="${session.id}">${_buildPosRosterUnpaidHtml(_posSessionRosterCache[session.id])}</div>
+      </div>
+      <div style="padding:8px 10px;">
+        ${spotsLeft > 0 ? `<button class="pos-popup-action-btn" onclick="addWalkInToCart('${session.id}', '${_posEsc(session.className)}', '${dayStr} ${_posFmtTime(st)}', '${_posEsc(session.instructorName || '')}', ${session.dropInPrice || 0}, '${session.format || 'GROUP'}')">
+          🎟️ Book Walk-in Slot (${(session.dropInPrice || 0).toLocaleString()} ₫)${clientBooking ? ' <span style="font-size:9px;opacity:0.7;">(additional seat)</span>' : ''}
+        </button>` : '<div style="padding:6px 10px;font-size:11px;color:var(--color-danger);">This session is full</div>'}
+        <button class="pos-popup-action-btn" onclick="hidePosSessionPopup()" style="color:var(--color-text-muted);">
+          ✕ Close
+        </button>
+      </div>
+    `;
+
+    pop.classList.add('open');
+    let top = e.clientY + 4, left = e.clientX + 4;
+    requestAnimationFrame(() => {
+      if (left + pop.offsetWidth > window.innerWidth - 12) left = window.innerWidth - pop.offsetWidth - 12;
+      if (top + pop.offsetHeight > window.innerHeight - 12) top = top - pop.offsetHeight - 8;
+      if (left < 8) left = 8; if (top < 8) top = 8;
+      pop.style.top = top + 'px'; pop.style.left = left + 'px';
+    });
+
+    // SPM-85 — fetch the full roster and surface a "missing payment" tag for
+    // EVERY unpaid attendee (not just the selected client). Injected async so
+    // the popup opens instantly; re-positions once the section is added.
+    if (!_posSessionRosterCache[session.id]) {
+      _fetchSessionRoster(session.id).then(attendees => {
+        const slot = document.getElementById('posRosterUnpaid');
+        if (slot && slot.getAttribute('data-session') === session.id) {
+          slot.innerHTML = _buildPosRosterUnpaidHtml(attendees);
+          requestAnimationFrame(() => {
+            let t = parseFloat(pop.style.top) || top;
+            if (t + pop.offsetHeight > window.innerHeight - 12) t = Math.max(8, window.innerHeight - pop.offsetHeight - 12);
+            pop.style.top = t + 'px';
+          });
+        }
+      });
+    }
+  }
+
+  function _showPosMultiPopup(e, sessions, clientSet, unpaidSet) {
+    if (!selectedClient) {
+      window.showToast && window.showToast('Select a client first to interact with classes', 'warning');
+      return;
+    }
+    const pop = document.getElementById('posSessionPopup');
+    const content = document.getElementById('posSessionPopupContent');
+    content.innerHTML = `
+      <div style="padding:10px 14px;border-bottom:1px solid var(--color-border-subtle);font-size:13px;font-weight:700;color:var(--color-text-primary);">
+        ${sessions.length} Sessions
+      </div>
+      <div style="padding:8px;display:flex;flex-direction:column;gap:6px;">
+        ${sessions.map(s => {
+          const st = new Date(s.startTime), et = new Date(s.endTime);
+          const color = _posEventColor(s);
+          const isMatch = clientSet.has(s.id);
+          const isUnpaid = unpaidSet.has(s.id);
+          const spotsLeft = Math.max(0, (s.capacity || 0) - (s.currentBookings || 0));
+          const isFull = spotsLeft <= 0;
+
+          // Glow / border colour mirrors calendar slot states
+          let cardBorderColor = color.accent;
+          let cardBoxShadow = 'none';
+          let cardOpacity = isFull ? '0.55' : '1';
+          if (isUnpaid) {
+            cardBorderColor = 'var(--color-warning)';
+            cardBoxShadow = '0 0 0 1px var(--color-warning), 0 0 8px rgba(245,158,11,0.35)';
+          } else if (isMatch) {
+            cardBorderColor = 'var(--color-brand-accent)';
+            cardBoxShadow = '0 0 0 1px var(--color-brand-accent), 0 0 8px rgba(201,123,75,0.3)';
+          }
+
+          // Status badge
+          const badge = isUnpaid
+            ? `<span style="font-size:9px;font-weight:700;color:var(--color-warning);background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);border-radius:3px;padding:1px 5px;">⚠️ Unpaid</span>`
+            : isMatch
+              ? `<span style="font-size:9px;font-weight:700;color:var(--color-brand-accent);background:rgba(201,123,75,0.12);border:1px solid rgba(201,123,75,0.3);border-radius:3px;padding:1px 5px;">✓ Booked</span>`
+              : isFull
+                ? `<span style="font-size:9px;font-weight:700;color:var(--color-danger);background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);border-radius:3px;padding:1px 5px;">Full</span>`
+                : `<span style="font-size:9px;color:var(--color-text-muted);background:var(--color-surface);border:1px solid var(--color-border-subtle);border-radius:3px;padding:1px 5px;">${spotsLeft} left</span>`;
+
+          return `<button
+            onmousedown="_triggerSinglePopup(event,'${s.id}')"
+            onclick="hidePosSessionPopup()"
+            style="
+              display:block; width:100%; text-align:left;
+              background:${color.bg};
+              border:none; border-left:3px solid ${cardBorderColor};
+              border-radius:5px; padding:7px 10px;
+              cursor:pointer; transition:all 0.13s;
+              box-shadow:${cardBoxShadow}; opacity:${cardOpacity};
+            "
+            onmouseover="this.style.filter='brightness(1.18)';this.style.transform='translateX(2px)'"
+            onmouseout="this.style.filter='';this.style.transform=''"
+          >
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+              <span style="font-size:10px;font-weight:700;color:${color.text};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:65%;">
+                ${_posEsc(s.className || 'Class')}
+              </span>
+              ${badge}
+            </div>
+            <div style="font-size:9px;opacity:0.7;color:${color.text};margin-bottom:3px;">
+              🕐 ${_posFmtTime(st)} – ${_posFmtTime(et)}
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:9px;opacity:0.65;color:${color.text};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70%;">
+                👤 ${_posEsc(s.instructorName || '—')}
+              </span>
+              <span style="font-size:9px;opacity:0.65;color:${color.text};flex-shrink:0;">
+                ${s.currentBookings ?? 0}/${s.capacity ?? '?'}
+              </span>
+            </div>
+          </button>`;
+        }).join('')}
+      </div>
+    `;
+    pop.classList.add('open');
+    let top = e.clientY + 4, left = e.clientX + 4;
+    requestAnimationFrame(() => {
+      if (left + pop.offsetWidth > window.innerWidth - 12) left = window.innerWidth - pop.offsetWidth - 12;
+      if (top + pop.offsetHeight > window.innerHeight - 12) top = top - pop.offsetHeight - 8;
+      pop.style.top = top + 'px'; pop.style.left = left + 'px';
+    });
+  }
+
+  function _triggerSinglePopup(e, sessionId) {
+    const s = _posCalSessions.find(x => x.id === sessionId);
+    if (s) setTimeout(() => _showPosSessionPopup(e, s), 50);
+  }
+
+  function hidePosSessionPopup() {
+    document.getElementById('posSessionPopup')?.classList.remove('open');
+  }
+
+  // Close popup on outside click
+  document.addEventListener('click', e => {
+    const pop = document.getElementById('posSessionPopup');
+    if (pop?.classList.contains('open') && !pop.contains(e.target) && !e.target.closest('.pos-cal-ev') && !e.target.closest('.pos-cal-multi')) {
+      hidePosSessionPopup();
+    }
+  });
+
+  // ── Add collect-payment item to cart ──────────────────────────────────
+  function addCollectPaymentToCart(attendanceId, sessionId, amount, className, sessionLabel, instructorName, format) {
+    const lineKey = `collect::${attendanceId}`;
+    if (cart.find(c => c.lineKey === lineKey)) {
+      window.showToast && window.showToast('This booking is already in the cart.', 'warning');
+      return;
+    }
+    cart.push({
+      id: attendanceId,
+      lineKey,
+      name: className || 'Class Session',
+      type: 'CLASS',
+      _isCollectPayment: true,
+      _attendanceId: attendanceId,
+      _classSessionId: sessionId,
+      _classSessionLabel: `${sessionLabel} · ${instructorName}`,
+      // SPM-124: carry the class format so the cart can offer a pay-with-credit
+      // option for this collect item (mirrors walk-in items).
+      _classFormat: (format || 'GROUP').toUpperCase(),
+      unitPrice: amount || 0,
+      qty: 1,
+    });
+    hidePosSessionPopup();
+    renderCart();
+    window.showToast && window.showToast(`Added collect-payment for ${className}`, 'success');
+  }
+
+  // ── Add collect-invoice item to cart (partial invoice remaining balance) ──
+  function addCollectInvoiceToCart(invoiceId, invoiceNumber, balanceDue, clientId, clientName) {
+    const lineKey = `invoice::${invoiceId}`;
+    if (cart.find(c => c.lineKey === lineKey)) {
+      window.showToast && window.showToast('This invoice is already in the cart.', 'warning');
+      return;
+    }
+    cart.push({
+      id: invoiceId,
+      lineKey,
+      name: `Balance — ${invoiceNumber}`,
+      type: 'INVOICE_BALANCE',
+      _isCollectInvoice: true,
+      _invoiceId: invoiceId,
+      _invoiceNumber: invoiceNumber,
+      unitPrice: balanceDue || 0,
+      qty: 1,
+    });
+    renderCart();
+    window.showToast && window.showToast(`Invoice balance added: ${Math.round(balanceDue).toLocaleString()} ₫`, 'success');
+  }
+
+  // ── Add walk-in booking to cart ───────────────────────────────────────
+  function addWalkInToCart(sessionId, className, sessionLabel, instructorName, price, format) {
+    const lineKey = `class::${sessionId}`;
+    if (cart.find(c => c.lineKey === lineKey)) {
+      window.showToast && window.showToast('This session is already in the cart.', 'warning');
+      return;
+    }
+    cart.push({
+      id: sessionId,
+      lineKey,
+      name: className || 'Class Session',
+      type: 'CLASS',
+      _classSessionId: sessionId,
+      _classSessionLabel: `${sessionLabel} · ${instructorName}`,
+      _classFormat: format || 'GROUP',
+      unitPrice: price || 0,
+      qty: 1,
+    });
+    hidePosSessionPopup();
+    renderCart();
+    window.showToast && window.showToast(`Walk-in slot added for ${className}`, 'success');
+  }
+
+  // ── Unpaid badge on Classes tab ──────────────────────────────────────
+  function _updateClassesTabBadge(count) {
+    const tabBtn = document.querySelector('#posTabs .pos-tab[data-type="CLASS"]');
+    if (!tabBtn) return;
+    let badge = tabBtn.querySelector('.pos-tab-badge');
+    if (count > 0) {
+      if (!badge) {
+        badge = document.createElement('span');
+        badge.className = 'pos-tab-badge';
+        tabBtn.appendChild(badge);
+      }
+      badge.textContent = count;
+    } else if (badge) {
+      badge.remove();
+    }
+  }
+
+  // ── Fetch client bookings for calendar highlighting ─────────────────
+  async function _fetchClientBookingsForCal(clientId) {
+    try {
+      const bookings = await fetch(`${API}/api/scheduling/client/${clientId}/bookings?limit=100`,
+        { headers: { Authorization: 'Bearer ' + token } }).then(r => r.json());
+      _posCalClientBookings = bookings || [];
+    } catch { _posCalClientBookings = []; }
+    // Re-render calendar if it's visible
+    if (document.getElementById('posCalendarView')?.classList.contains('active')) {
+      _drawPosCalGrid();
+    }
+  }
+
+  // ── SPM-85: Fetch the FULL per-session attendee roster for missing-payment tags ──
+  // Uses the same endpoint as the admin ClassDetailPanel; each ClassAttendeeDto
+  // carries the server-computed isUnpaid flag (POS unpaid rule mirrored).
+  async function _fetchSessionRoster(sessionId) {
+    if (_posSessionRosterCache[sessionId]) return _posSessionRosterCache[sessionId];
+    try {
+      const detail = await fetch(`${API}/api/scheduling/class/${sessionId}`,
+        { headers: { Authorization: 'Bearer ' + token } }).then(r => r.json());
+      const attendees = (detail && detail.attendees) || [];
+      _posSessionRosterCache[sessionId] = attendees;
+      return attendees;
+    } catch {
+      return [];
+    }
+  }
+
+  // Build the roster-wide "missing payment" section for the session popup.
+  function _buildPosRosterUnpaidHtml(attendees) {
+    const unpaid = (attendees || []).filter(a => a.isUnpaid);
+    if (!unpaid.length) return '';
+    const rows = unpaid.map(a => {
+      const amountDue = a.amountDueAtStudio || 0;
+      const dueLabel = amountDue > 0 ? ` · ${amountDue.toLocaleString()} ₫` : '';
+      return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0;">
+        <span style="font-size:10px;color:var(--color-text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${_posEsc(a.clientName || 'Client')}</span>
+        <span style="flex-shrink:0;font-size:9px;font-weight:700;color:var(--color-warning);background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);border-radius:3px;padding:1px 5px;">⚠️ Missing payment${dueLabel}</span>
+      </div>`;
+    }).join('');
+    return `<div class="pos-popup-session-card" style="margin-top:8px;">
+      <div style="font-size:11px;font-weight:600;color:var(--color-warning);margin-bottom:4px;">⚠️ ${unpaid.length} attendee${unpaid.length > 1 ? 's' : ''} with missing payment</div>
+      ${rows}
+    </div>`;
+  }
+
+  // ── Variant picker (P3-S14) ───────────────────────────────────────────
+  async function openVariantPicker(product) {
+    const overlay = document.getElementById("variantPickerOverlay");
+    const list = document.getElementById("variantPickerList");
+    document.getElementById("variantPickerTitle").textContent =
+      `Pick a variant — ${product.name}`;
+    list.innerHTML = `<div style="padding:24px;text-align:center;color:var(--color-text-muted);font-size:13px;">Loading variants…</div>`;
+    overlay.style.display = "flex";
+
+    try {
+      const res = await fetch(`${API}/api/merchandise/${product.id}/skus`, {
+        headers: { Authorization: "Bearer " + token },
+      });
+      if (!res.ok) throw new Error(`SKU load failed (${res.status})`);
+      const skus = await res.json();
+      if (!skus.length) {
+        list.innerHTML = `<div style="padding:24px;text-align:center;color:var(--color-text-muted);font-size:13px;">No variants configured for this product yet.</div>`;
+        return;
+      }
+      list.innerHTML = skus
+        .map((s) => {
+          const oos = (s.stockQuantity ?? 0) <= 0;
+          const label =
+            [s.variantColor, s.variantSize].filter(Boolean).join(" / ") ||
+            s.sku ||
+            "Variant";
+          return `
+          <button class="variant-tile" ${oos ? "disabled" : ""} data-id="${s.id}" data-color="${s.variantColor ?? ""}" data-size="${s.variantSize ?? ""}" style="display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 14px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);background:${oos ? "var(--color-surface)" : "var(--color-surface-raised)"};margin-bottom:8px;cursor:${oos ? "not-allowed" : "pointer"};opacity:${oos ? 0.55 : 1};text-align:left;">
+            <div>
+              <div style="font-weight:600;font-size:13px;">${label}</div>
+              ${s.sku ? `<div style="font-size:11px;color:var(--color-text-muted);margin-top:2px;">${s.sku}</div>` : ""}
+            </div>
+            <div style="font-size:12px;color:${oos ? "var(--color-danger)" : "var(--color-text-muted)"};font-weight:600;">${oos ? "Out of stock" : s.stockQuantity + " in stock"}</div>
+          </button>`;
+        })
+        .join("");
+
+      list.querySelectorAll(".variant-tile").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (btn.disabled) return;
+          const sku = skus.find((x) => x.id === btn.dataset.id);
+          if (!sku) return;
+          addVariantToCart(product, sku);
+          closeVariantPicker();
+        });
+      });
+    } catch (e) {
+      list.innerHTML = `<div style="padding:24px;text-align:center;color:var(--color-danger);font-size:13px;">${e?.message ?? "Could not load variants."}</div>`;
+    }
+  }
+
+  function closeVariantPicker() {
+    document.getElementById("variantPickerOverlay").style.display = "none";
+  }
+
+  function addVariantToCart(product, sku) {
+    const label =
+      [sku.variantColor, sku.variantSize].filter(Boolean).join(" / ") ||
+      sku.sku ||
+      "Variant";
+    const lineKey = `${product.id}::sku${sku.id}`;
+    const existing = cart.find((c) => c.lineKey === lineKey);
+    if (existing) {
+      // Don't push past the SKU's stock — the backend would reject the sale
+      // anyway, this just gives instant feedback.
+      if (existing.qty + 1 > (sku.stockQuantity ?? 0)) {
+        window.showToast &&
+          window.showToast(
+            `Only ${sku.stockQuantity} of "${label}" in stock.`,
+            "warning",
+          );
+        return;
+      }
+      existing.qty++;
+    } else {
+      cart.push({
+        ...product,
+        lineKey,
+        variantId: sku.id,
+        variantLabel: label,
+        unitPrice: product.basePrice ?? 0,
+        qty: 1,
+      });
+    }
+    renderCart();
+  }
+  function removeFromCart(lineKey) {
+    cart = cart.filter((c) => c.lineKey !== lineKey);
+    renderCart();
+  }
+  function clearCart() {
+    cart = [];
+    renderCart();
+  }
+
+  function renderCart() {
+    const el = document.getElementById("cartItems");
+    if (!cart.length) {
+      el.innerHTML = `<div class="empty-state" style="padding:40px 0;text-align:center;color:var(--color-text-muted);font-size:13px;">Add a product to start a sale</div>`;
+      recalc();
+      return;
+    }
+
+    // Pre-compute credits already committed in cart per format
+    const usedCredits = _getCreditsUsedInCart();
+
+    el.innerHTML = cart
+      .map((c, idx) => {
+        const sessionHint = c._classSessionLabel
+          ? `<div style="font-size:11px;color:var(--color-text-muted);margin-top:2px;">📅 ${c._classSessionLabel}</div>`
+          : '';
+        const collectTag = c._isCollectPayment
+          ? `<span style="font-size:9px;font-weight:700;color:var(--color-warning);margin-left:4px;">COLLECT</span>`
+          : c._isCollectInvoice
+          ? `<span style="font-size:9px;font-weight:700;color:var(--color-warning);background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);border-radius:3px;padding:1px 5px;margin-left:4px;">₫ BALANCE</span>`
+          : '';
+
+        // Credit checkbox: walk-in class items AND collect-payment items (SPM-124).
+        // Collect items carry _classFormat, so they offer pay-with-credit just like
+        // walk-ins. Invoice-balance items are excluded (no _classSessionId).
+        let creditRow = '';
+        if (c._classSessionId && (_clientGroupCredits > 0 || _clientPrivateCredits > 0)) {
+          const fmt = (c._classFormat || 'GROUP').toUpperCase();
+          const pool = fmt === 'PRIVATE' ? _clientPrivateCredits : _clientGroupCredits;
+          const used = usedCredits[fmt] || 0;
+          const remaining = pool - used + (c._useCredit ? 1 : 0); // add back self if checked
+          const canUse = remaining > 0;
+          const isChecked = !!c._useCredit;
+          const disabled = !canUse && !isChecked;
+
+          if (pool > 0) {
+            creditRow = `<div style="margin-top:4px;display:flex;align-items:center;gap:6px;">
+              <label style="display:flex;align-items:center;gap:5px;cursor:${disabled ? 'not-allowed' : 'pointer'};opacity:${disabled ? '0.45' : '1'};">
+                <input type="checkbox" ${isChecked ? 'checked' : ''} ${disabled ? 'disabled' : ''}
+                  onchange="toggleCartCredit(${idx})"
+                  style="accent-color:#8B5CF6;width:14px;height:14px;" />
+                <span style="font-size:11px;font-weight:600;color:#8B5CF6;">📦 Use ${fmt} credit</span>
+              </label>
+              <span style="font-size:10px;color:var(--color-text-muted);">(${remaining - (isChecked ? 1 : 0)} left)</span>
+            </div>`;
+          }
+        }
+
+        // If credit is applied, show zero price and a "CREDIT" tag
+        const creditApplied = c._useCredit;
+        const displayPrice = creditApplied ? 0 : ((c.unitPrice ?? c.basePrice ?? 0) * c.qty);
+        const creditTag = creditApplied
+          ? `<span style="font-size:9px;font-weight:700;color:#8B5CF6;margin-left:4px;">CREDIT</span>`
+          : '';
+
+        return `
+      <div class="cart-item">
+        <div style="flex:1;">
+          <div class="cart-item-name">${c.name} ×${c.qty}${collectTag}${creditTag}</div>
+          ${sessionHint}
+          ${c._isCollectInvoice ? `<div style="font-size:11px;color:var(--color-warning);margin-top:2px;">⚠️ Partial invoice balance</div>` : ''}
+          ${creditRow}
+        </div>
+        <div class="cart-item-price" style="${creditApplied ? 'text-decoration:line-through;opacity:0.5;' : ''}">${displayPrice.toLocaleString()} ₫</div>
+        <button class="btn btn-ghost btn-sm btn-icon" onclick="removeFromCart('${c.lineKey}')">
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>`;
+      })
+      .join("");
+    recalc();
+  }
+
+  /**
+   * Count how many credits of each format are already committed in the cart.
+   * Returns { GROUP: n, PRIVATE: n }.
+   */
+  function _getCreditsUsedInCart() {
+    const used = { GROUP: 0, PRIVATE: 0 };
+    for (const item of cart) {
+      // SPM-124: collect-payment items can also consume a credit, so count any
+      // class-linked line (walk-in OR collect) that has _useCredit checked.
+      if (item._useCredit && item._classSessionId) {
+        const fmt = (item._classFormat || 'GROUP').toUpperCase();
+        used[fmt] = (used[fmt] || 0) + 1;
+      }
+    }
+    return used;
+  }
+
+  /**
+   * Toggle "use credit" for a cart item. Prevents going negative.
+   */
+  function toggleCartCredit(idx) {
+    const item = cart[idx];
+    if (!item) return;
+    const newVal = !item._useCredit;
+    if (newVal) {
+      // Verify credits available
+      const fmt = (item._classFormat || 'GROUP').toUpperCase();
+      const pool = fmt === 'PRIVATE' ? _clientPrivateCredits : _clientGroupCredits;
+      const used = _getCreditsUsedInCart();
+      if ((used[fmt] || 0) >= pool) {
+        window.showToast && window.showToast(`No ${fmt.toLowerCase()} credits remaining.`, 'warning');
+        return;
+      }
+    }
+    item._useCredit = newVal;
+    renderCart();
+  }
+
+  /**
+   * Compute the discount that the currently-selected voucher would contribute.
+   * For B1G1 on a single-line cart with quantity ≥ 2, we discount one unit's price
+   * (effectively half-off the line). Otherwise, B1G1 with cart sizes that don't fit
+   * the rule simply applies no discount but still allows redemption (the receptionist
+   * may have already verbally honoured the voucher; the receipt records its use).
+   */
+  function computeVoucherDiscount(cart, voucher) {
+    if (!voucher) return 0;
+    const unit = (c) => c.unitPrice ?? c.basePrice ?? 0;
+    if (voucher.voucherType === "PERCENT_OFF") {
+      const subtotal = cart.reduce((s, c) => s + unit(c) * c.qty, 0);
+      return Math.round((subtotal * (voucher.value || 0)) / 100);
+    }
+    if (voucher.voucherType === "FIXED_OFF") {
+      return Math.max(0, voucher.value || 0);
+    }
+    if (voucher.voucherType === "B1G1") {
+      // Apply half-off to the most expensive line that has qty >= 2.
+      const eligible = cart
+        .filter((c) => c.qty >= 2 && unit(c) > 0)
+        .sort((a, b) => unit(b) - unit(a));
+      if (eligible.length > 0) return unit(eligible[0]);
+      return 0;
+    }
+    if (voucher.voucherType === "FREE_CLASS") {
+      // Discount one cheapest line by its full unit price.
+      const eligible = cart
+        .filter((c) => unit(c) > 0)
+        .sort((a, b) => unit(a) - unit(b));
+      if (eligible.length > 0) return unit(eligible[0]);
+      return 0;
+    }
+    return 0;
+  }
+
+  function recalc() {
+    // Credit-paid items don't contribute to the monetary subtotal
+    const subtotal = cart.reduce(
+      (s, c) => s + (c._useCredit ? 0 : (c.unitPrice ?? c.basePrice ?? 0) * c.qty),
+      0,
+    );
+    const discVal =
+      parseFloat(document.getElementById("discountAmt").value) || 0;
+    const discType = document.getElementById("discountType").value;
+    const baseDiscount =
+      discType === "PCT" ? (subtotal * discVal) / 100 : discVal;
+
+    // P1-S12: layer voucher discount on top of the manual discount.
+    const voucherId = document.getElementById("voucherSelect").value;
+    const voucher = voucherId
+      ? activeVoucherBatches.find((b) => b.id === voucherId)
+      : null;
+    const voucherDiscount = computeVoucherDiscount(cart, voucher);
+
+    // P3-S12: layer promo discount on top. Capped at subtotal so the invoice
+    // can't go negative when all three stack (manual + voucher + promo).
+    const promoDiscount = appliedPromo
+      ? Math.min(
+          appliedPromo.discount,
+          Math.max(0, subtotal - baseDiscount - voucherDiscount),
+        )
+      : 0;
+
+    const discAmount = Math.min(
+      subtotal,
+      baseDiscount + voucherDiscount + promoDiscount,
+    );
+    const net = Math.max(0, subtotal - discAmount);
+    const paid = parseFloat(document.getElementById("amountPaid").value);
+
+    document.getElementById("subTotal").textContent =
+      subtotal.toLocaleString() + " ₫";
+    document.getElementById("discountLine").textContent =
+      discAmount > 0 ? `−${discAmount.toLocaleString()} ₫` : "—";
+    document.getElementById("netTotal").textContent =
+      net.toLocaleString() + " ₫";
+
+    // Voucher hint reassures the receptionist about what was applied.
+    const hintEl = document.getElementById("voucherHint");
+    if (voucher) {
+      const partnerName = voucherPartners[voucher.partnerId] || "partner";
+      hintEl.style.display = "block";
+      hintEl.textContent =
+        voucherDiscount > 0
+          ? `${partnerName} voucher contributes −${voucherDiscount.toLocaleString()} ₫ to this sale.`
+          : `${partnerName} voucher selected, but no automatic discount applies (record-only).`;
+    } else {
+      hintEl.style.display = "none";
+    }
+
+    // P3-S12: promo hint mirrors the voucher hint pattern.
+    const promoHintEl = document.getElementById("promoHint");
+    if (appliedPromo) {
+      promoHintEl.style.display = "block";
+      promoHintEl.style.color = "var(--color-success)";
+      promoHintEl.textContent = `✓ ${appliedPromo.code}: ${appliedPromo.label} (−${promoDiscount.toLocaleString()} ₫)`;
+    } else if (promoHintEl.dataset.kind !== "error") {
+      promoHintEl.style.display = "none";
+    }
+
+    const balanceDueEl = document.getElementById("balanceDue");
+    if (!isNaN(paid) && paid < net) {
+      const bal = net - paid;
+      document.getElementById("balanceAmt").textContent =
+        bal.toLocaleString() + " ₫";
+      balanceDueEl.style.display = "block";
+    } else {
+      balanceDueEl.style.display = "none";
+    }
+  }
+
+  // P3-S12: Apply / clear the promo code. Calls the public preview endpoint,
+  // which returns either { isValid: true, discountVnd, label, promotionId }
+  // or { isValid: false, reason } (always the same generic reason on failure
+  // to defeat code enumeration).
+  async function applyPromoCode() {
+    const input = document.getElementById("promoCodeInput");
+    const hintEl = document.getElementById("promoHint");
+    const code = (input.value || "").trim().toUpperCase();
+    if (!code) return;
+
+    const subtotal = cart.reduce(
+      (s, c) => s + (c.unitPrice ?? c.basePrice ?? 0) * c.qty,
+      0,
+    );
+    const productTypes = Array.from(
+      new Set(cart.map((c) => c.type).filter(Boolean)),
+    );
+
+    try {
+      const r = await fetch(`${API}/api/promotions/preview`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code,
+          subtotalVnd: subtotal,
+          productTypes,
+          clientId: selectedClient?.id || null,
+        }),
+      });
+      const data = await r.json();
+      if (data.isValid) {
+        appliedPromo = {
+          promotionId: data.promotionId,
+          code,
+          discount: data.discountVnd || 0,
+          label: data.label || "",
+        };
+        input.disabled = true;
+        document.getElementById("applyPromoBtn").style.display = "none";
+        document.getElementById("clearPromoBtn").style.display = "inline-flex";
+        delete hintEl.dataset.kind;
+      } else {
+        appliedPromo = null;
+        hintEl.style.display = "block";
+        hintEl.style.color = "var(--color-danger)";
+        hintEl.dataset.kind = "error";
+        hintEl.textContent =
+          data.reason || "This code can't be used on this cart.";
+      }
+    } catch {
+      hintEl.style.display = "block";
+      hintEl.style.color = "var(--color-danger)";
+      hintEl.dataset.kind = "error";
+      hintEl.textContent = "Network error — please try again.";
+    }
+    recalc();
+  }
+
+  function clearPromoCode() {
+    appliedPromo = null;
+    const input = document.getElementById("promoCodeInput");
+    input.disabled = false;
+    input.value = "";
+    document.getElementById("applyPromoBtn").style.display = "inline-flex";
+    document.getElementById("clearPromoBtn").style.display = "none";
+    const hintEl = document.getElementById("promoHint");
+    hintEl.style.display = "none";
+    delete hintEl.dataset.kind;
+    recalc();
+  }
+
+  let clientDebounce;
+  document.getElementById("clientSearch").addEventListener("input", (e) => {
+    clearTimeout(clientDebounce);
+    const q = e.target.value;
+    if (!q.trim()) {
+      document.getElementById("clientSuggestions").innerHTML = "";
+      return;
+    }
+    clientDebounce = setTimeout(() => {
+      fetch(`${API}/api/client?search=${encodeURIComponent(q)}`, {
+        headers: { Authorization: "Bearer " + token },
+      })
+        .then((r) => r.json())
+        .then((data) => {
+          document.getElementById("clientSuggestions").innerHTML = data
+            .slice(0, 5)
+            .map(
+              (c) =>
+                `<div class="suggestion-item" onclick='selectClient(${JSON.stringify(c)})'>${c.name} <span style="color:var(--color-text-muted);font-size:12px;">${c.phone ?? ""}</span>${c.email ? `<span style="color:var(--color-text-muted);font-size:12px;display:block;">${c.email}</span>` : ""}</div>`,
+            )
+            .join("");
+        });
+    }, 300);
+  });
+
+  function selectClient(c) {
+    selectedClient = c;
+    document.getElementById("clientSearch").value = "";
+    document.getElementById("clientSuggestions").innerHTML = "";
+    document.getElementById("selectedClientName").textContent = c.name;
+    document.getElementById("selectedClientBadge").style.display =
+      "inline-flex";
+    // Fetch client's bookings for calendar highlighting
+    if (c.id) _fetchClientBookingsForCal(c.id);
+    // Fetch client's package credits
+    if (c.id) _fetchClientWallet(c.id);
+  }
+  function clearClient() {
+    selectedClient = null;
+    document.getElementById("clientSearch").value = "";
+    document.getElementById("selectedClientBadge").style.display = "none";
+    // Clear calendar client bookings
+    _posCalClientBookings = [];
+    if (document.getElementById('posCalendarView')?.classList.contains('active')) {
+      _drawPosCalGrid();
+    }
+    // Clear wallet state
+    _clientPackages = []; _clientGroupCredits = 0; _clientPrivateCredits = 0;
+    document.getElementById('clientCreditBar').style.display = 'none';
+    // Un-check any credit toggles in cart
+    cart.forEach(item => { item._useCredit = false; });
+    renderCart();
+  }
+
+  // ── Fetch client wallet (package credits) ─────────────────────────────
+  async function _fetchClientWallet(clientId) {
+    _clientPackages = []; _clientGroupCredits = 0; _clientPrivateCredits = 0;
+    try {
+      const pkgs = await fetch(`${API}/api/wallet/client/${clientId}`, {
+        headers: { Authorization: 'Bearer ' + token },
+      }).then(r => r.ok ? r.json() : []);
+      // SPM-123: LOW_BALANCE wallets (last 1-2 credits) are still usable — include
+      // them alongside ACTIVE so the client's remaining credit shows up in POS.
+      _clientPackages = (pkgs || []).filter(p =>
+        (p.status === 'ACTIVE' || p.status === 'LOW_BALANCE') && (p.creditsRemaining ?? 0) > 0
+      );
+      _clientGroupCredits = _clientPackages.filter(p => p.format === 'GROUP')
+        .reduce((s, p) => s + (p.creditsRemaining ?? 0), 0);
+      _clientPrivateCredits = _clientPackages.filter(p => p.format === 'PRIVATE')
+        .reduce((s, p) => s + (p.creditsRemaining ?? 0), 0);
+    } catch { /* swallow */ }
+
+    const bar = document.getElementById('clientCreditBar');
+    const total = _clientGroupCredits + _clientPrivateCredits;
+    if (total > 0) {
+      document.getElementById('creditGroupCount').textContent =
+        _clientGroupCredits > 0 ? `Group: ${_clientGroupCredits}` : '';
+      document.getElementById('creditPrivateCount').textContent =
+        _clientPrivateCredits > 0 ? `Private: ${_clientPrivateCredits}` : '';
+      bar.style.display = 'flex';
+    } else {
+      bar.style.display = 'none';
+    }
+    // Re-render cart to show/hide credit checkboxes
+    renderCart();
+  }
+
+  // Tracks the most recent sale so the print/download buttons know which invoice to fetch.
+  let lastSale = null;
+
+  async function checkout() {
+    if (!selectedClient) {
+      window.showToast &&
+        window.showToast("Please select a client first", "warning");
+      return;
+    }
+    if (!cart.length) {
+      window.showToast && window.showToast("Cart is empty", "warning");
+      return;
+    }
+
+    const subtotal = cart.reduce(
+      (s, c) => s + (c._useCredit ? 0 : (c.unitPrice ?? c.basePrice ?? 0) * c.qty),
+      0,
+    );
+    const discVal =
+      parseFloat(document.getElementById("discountAmt").value) || 0;
+    const discType = document.getElementById("discountType").value;
+    const baseDiscount =
+      discType === "PCT" ? (subtotal * discVal) / 100 : discVal;
+
+    // P1-S12: voucher contribution on top of the manual discount.
+    const voucherId = document.getElementById("voucherSelect").value;
+    const voucher = voucherId
+      ? activeVoucherBatches.find((b) => b.id === voucherId)
+      : null;
+    const voucherDiscount = computeVoucherDiscount(cart, voucher);
+
+    // P3-S12: promo discount stacks on top. Cap mirrors recalc() so the
+    // server-side TotalDiscount we POST matches what the receptionist saw.
+    const promoDiscount = appliedPromo
+      ? Math.min(
+          appliedPromo.discount,
+          Math.max(0, subtotal - baseDiscount - voucherDiscount),
+        )
+      : 0;
+
+    const discAmount = Math.min(
+      subtotal,
+      baseDiscount + voucherDiscount + promoDiscount,
+    );
+    const net = Math.max(0, subtotal - discAmount);
+    const paid = parseFloat(document.getElementById("amountPaid").value) || net;
+    const refereeId = document.getElementById("refereeSelect").value || null;
+
+    // ── Process CLASS items: collect-payment vs walk-in-checkout ──
+    // _isCollectPayment items use the collect-payment endpoint (existing booking)
+    // _classSessionId items use the walk-in-checkout endpoint (new booking)
+    // _isCollectInvoice items use the invoice payment endpoint (partial invoice balance)
+    const collectInvoiceItems = cart.filter((c) => c._isCollectInvoice);
+    const collectItems = cart.filter((c) => c._isCollectPayment);
+    const walkInItems = cart.filter((c) => c._classSessionId && !c._isCollectPayment);
+    const nonClassItems = cart.filter((c) => !c._classSessionId && !c._isCollectPayment && !c._isCollectInvoice);
+    const payMethod = document.getElementById("paymentMethod").value;
+    let walkInResults = [];
+
+    // Process invoice balance items first
+    for (const item of collectInvoiceItems) {
+      const invoiceAmount = item.unitPrice || 0;
+      if (invoiceAmount <= 0) continue;
+      try {
+        const r = await fetch(`${API}/api/invoice/${item._invoiceId}/payment`, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            amountPaid: invoiceAmount,
+            paymentMethod: payMethod,
+            paymentDate: new Date().toISOString(),
+          }),
+        });
+        if (!r.ok) {
+          const err = await r.json().catch(() => ({}));
+          window.showToast && window.showToast(
+            `Invoice ${item._invoiceNumber}: ${err.error || err.message || 'Payment failed.'}`, 'error');
+          return;
+        }
+      } catch (e) {
+        window.showToast && window.showToast(`Network error collecting invoice ${item._invoiceNumber}.`, 'error');
+        return;
+      }
+    }
+
+    // Process collect-payment items first
+    for (const item of collectItems) {
+      try {
+        // SPM-124: when the receptionist chose "Use credit" for this collect item,
+        // send paymentMethod='PACKAGE_CREDIT' with amount=0 so the backend deducts a
+        // credit and settles the booking instead of recording a cash payment. Cash
+        // collect (the default) keeps its existing amount + selected payment method.
+        const useCredit = !!item._useCredit;
+        const r = await fetch(`${API}/api/scheduling/booking/${item._attendanceId}/collect-payment`, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            amount: useCredit ? 0 : (item.unitPrice ?? 0),
+            paymentMethod: useCredit ? 'PACKAGE_CREDIT' : payMethod,
+            notes: useCredit ? 'POS credit collect' : null,
+          }),
+        });
+        if (!r.ok) {
+          const err = await r.json().catch(() => ({}));
+          window.showToast && window.showToast(
+            `Collect "${item.name}": ${err.message || 'Payment failed.'}`, 'error');
+          return;
+        }
+        walkInResults.push(await r.json());
+      } catch (e) {
+        window.showToast && window.showToast(`Network error collecting "${item.name}".`, 'error');
+        return;
+      }
+    }
+
+    // Process walk-in items
+    for (const classItem of walkInItems) {
+      try {
+        // If credit is checked, use PACKAGE_CREDIT flow with amount=0
+        const useCredit = !!classItem._useCredit;
+        const itemPayMethod = useCredit ? 'PACKAGE_CREDIT' : payMethod;
+        const itemAmount = useCredit ? 0 : (classItem.unitPrice ?? classItem.basePrice ?? 0);
+
+        const r = await fetch(`${API}/api/scheduling/walk-in-checkout`, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sessionId: classItem._classSessionId,
+            clientId: selectedClient.id,
+            amount: itemAmount,
+            paymentMethod: itemPayMethod,
+            notes: useCredit ? 'POS credit checkout' : null,
+          }),
+        });
+        if (!r.ok) {
+          const err = await r.json().catch(() => ({}));
+          window.showToast && window.showToast(
+            `Class "${classItem.name}": ${err.message || 'Booking failed.'}`, 'error');
+          return;
+        }
+        walkInResults.push(await r.json());
+      } catch (e) {
+        window.showToast && window.showToast(`Network error for "${classItem.name}".`, 'error');
+        return;
+      }
+    }
+
+    const classItems = [...collectItems, ...walkInItems];
+
+    // If only class items, skip the regular invoice flow
+    let invoice = null;
+    if (nonClassItems.length > 0) {
+      // P3-S14: propagate VariantId so the backend can decrement the right SKU.
+      const lines = nonClassItems.map((c) => ({
+        productId: c.id,
+        variantId: c.variantId ?? null,
+        description: c.variantLabel ? `${c.name} — ${c.variantLabel}` : c.name,
+        quantity: c.qty,
+        unitPrice: c.unitPrice ?? c.basePrice ?? 0,
+        lineDiscount: 0,
+      }));
+      invoice = await fetch(`${API}/api/invoice`, {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + token,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          clientId: selectedClient.id,
+          lines,
+          discountAmount: discAmount,
+          refereePartnerId: refereeId,
+        }),
+      }).then((r) => r.json());
+    } else if (walkInResults.length > 0) {
+      // Use the first walk-in result as the "invoice" for confirmation display
+      invoice = { id: walkInResults[0].invoiceId, invoiceNumber: walkInResults[0].invoiceNumber };
+    }
+
+    // Only process payment for non-class items (class items already paid via walk-in-checkout)
+    if (nonClassItems.length > 0 && invoice?.id) {
+      const payRes = await fetch(`${API}/api/invoice/${invoice.id}/payment`, {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + token,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          amountPaid: paid,
+          paymentDate: new Date().toISOString(),
+          paymentMethod: payMethod,
+        }),
+      });
+      if (!payRes.ok) {
+        if (payRes.status === 409) {
+          const body = await payRes.json().catch(() => ({}));
+          const offending = cart.find((c) => c.variantId === body.skuId);
+          const label = offending?.variantLabel
+            ? ` (${offending.variantLabel})`
+            : "";
+          window.showToast &&
+            window.showToast(
+              `Out of stock${label}: ${body.available ?? 0} available, ${body.requested ?? 0} requested.`,
+              "error",
+            );
+          return;
+        }
+        window.showToast &&
+          window.showToast("Payment failed. Please try again.", "error");
+        return;
+      }
+    }
+
+    // P1-S12: post the voucher redemption AFTER the invoice exists so we can
+    // back-link InvoiceId. If this fails (race / expiry), we keep the sale and
+    // surface a warning - the receptionist can resolve the redemption manually.
+    if (voucher && invoice?.id) {
+      try {
+        const redeemRes = await fetch(`${API}/api/voucher-batches/redeem`, {
+          method: "POST",
+          headers: {
+            Authorization: "Bearer " + token,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            batchId: voucher.id,
+            invoiceId: invoice.id,
+            clientId: selectedClient.id,
+            discountApplied: voucherDiscount,
+          }),
+        });
+        if (redeemRes.ok) {
+          // Update local cache so the dropdown's "X left" reflects the new count
+          // without needing a full page refresh.
+          voucher.redeemedCount = (voucher.redeemedCount || 0) + 1;
+        } else {
+          const err = await redeemRes.json().catch(() => ({}));
+          window.showToast &&
+            window.showToast(
+              `Voucher recorded with issue: ${err.message || "unknown"}`,
+              "warning",
+            );
+        }
+      } catch (e) {
+        window.showToast &&
+          window.showToast(
+            "Voucher redemption failed (sale still saved).",
+            "warning",
+          );
+      }
+    }
+
+    // P3-S12: post the promo-code redemption after the invoice exists.
+    // Same posture as the voucher path — best-effort, surface a warning if
+    // we lose a race against MaxRedemptions but keep the sale.
+    if (appliedPromo && promoDiscount > 0 && invoice?.id) {
+      try {
+        const r = await fetch(`${API}/api/promotions/redeem`, {
+          method: "POST",
+          headers: {
+            Authorization: "Bearer " + token,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            promotionId: appliedPromo.promotionId,
+            invoiceId: invoice.id,
+            clientId: selectedClient.id,
+            discountApplied: promoDiscount,
+            codeSnapshot: appliedPromo.code,
+          }),
+        });
+        if (!r.ok) {
+          const err = await r.json().catch(() => ({}));
+          window.showToast &&
+            window.showToast(
+              `Promo recorded with issue: ${err.message || "unknown"}`,
+              "warning",
+            );
+        }
+      } catch (e) {
+        window.showToast &&
+          window.showToast(
+            "Promo redemption failed (sale still saved).",
+            "warning",
+          );
+      }
+    }
+
+    const classMsg = walkInResults.length > 0
+      ? ` · ${walkInResults.length} class booking${walkInResults.length > 1 ? 's' : ''} created`
+      : '';
+    const invoiceMsg = collectInvoiceItems.length > 0
+      ? ` · ${collectInvoiceItems.length} invoice balance${collectInvoiceItems.length > 1 ? 's' : ''} settled`
+      : '';
+    const balMsg =
+      nonClassItems.length > 0 && paid < net ? ` — Balance due: ${(net - paid).toLocaleString()} ₫` : "";
+    window.showToast &&
+      window.showToast(
+        `Sale completed${classMsg}${invoiceMsg} • Paid ${paid.toLocaleString()} ₫${balMsg}`,
+        "success",
+      );
+
+    // Surface the post-sale confirmation card with a print/download path.
+    lastSale = {
+      invoiceId: invoice?.id ?? null,
+      invoiceNumber: invoice?.invoiceNumber ?? (walkInResults[0]?.invoiceNumber || null),
+      paid,
+      net,
+      clientName: selectedClient?.name,
+      clientEmail: selectedClient?.email,
+    };
+    showSaleConfirmation(lastSale);
+
+    cart = [];
+    renderCart();
+    clearClient();
+    document.getElementById("discountAmt").value = "";
+    document.getElementById("amountPaid").value = "";
+    document.getElementById("voucherSelect").value = "";
+    clearPromoCode();
+    recalc();
+  }
+
+  /**
+   * Render the post-sale confirmation card and bind print / download buttons.
+   * Uses fetch with the bearer token so we can blob the PDF (a plain anchor tag
+   * cannot carry the Authorization header).
+   */
+  function showSaleConfirmation(sale) {
+    const card = document.getElementById("saleConfirmCard");
+    const summary = document.getElementById("saleConfirmSummary");
+    const balanceLine =
+      sale.paid < sale.net
+        ? ` · Balance due ${(sale.net - sale.paid).toLocaleString()} ₫`
+        : "";
+    summary.textContent = `${sale.invoiceNumber || sale.invoiceId} · ${sale.clientName ?? "Client"} · Paid ${sale.paid.toLocaleString()} ₫${balanceLine}`;
+
+    // Email confirmation hint — only when the client has an email; the actual delivery
+    // is fire-and-forget on the backend, so this is a hopeful (best-effort) signal.
+    const emailHint = document.getElementById("saleConfirmEmailHint");
+    if (sale.clientEmail) {
+      emailHint.style.display = "flex";
+      emailHint.querySelector("[data-email]").textContent = sale.clientEmail;
+    } else {
+      emailHint.style.display = "none";
+    }
+
+    card.style.display = "block";
+  }
+
+  async function fetchReceiptBlob() {
+    if (!lastSale?.invoiceId) return null;
+    const res = await fetch(
+      `${API}/api/invoice/${lastSale.invoiceId}/receipt`,
+      {
+        headers: { Authorization: "Bearer " + token },
+      },
+    );
+    if (!res.ok) {
+      window.showToast &&
+        window.showToast("Could not fetch receipt PDF", "error");
+      return null;
+    }
+    return await res.blob();
+  }
+
+  async function printReceipt() {
+    const blob = await fetchReceiptBlob();
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const w = window.open(url, "_blank");
+    if (w) {
+      // Give the PDF viewer a beat to render, then trigger the print dialog.
+      w.addEventListener("load", () => {
+        try {
+          w.focus();
+          w.print();
+        } catch (_) {}
+      });
+    }
+    // Don't revoke immediately; the new window still needs the URL.
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  }
+
+  async function downloadReceipt() {
+    const blob = await fetchReceiptBlob();
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `receipt-${lastSale.invoiceNumber || lastSale.invoiceId}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  }
+
+  function dismissSaleConfirmation() {
+    document.getElementById("saleConfirmCard").style.display = "none";
+    lastSale = null;
+  }
+
+  document
+    .getElementById("printReceiptBtn")
+    .addEventListener("click", printReceipt);
+  document
+    .getElementById("downloadReceiptBtn")
+    .addEventListener("click", downloadReceipt);
+  document
+    .getElementById("newSaleBtn")
+    .addEventListener("click", dismissSaleConfirmation);
+
+  // P3-S12: wire the promo-code controls.
+  document
+    .getElementById("applyPromoBtn")
+    .addEventListener("click", applyPromoCode);
+  document
+    .getElementById("clearPromoBtn")
+    .addEventListener("click", clearPromoCode);
+  document.getElementById("promoCodeInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      applyPromoCode();
+    }
+  });
+
+  fetch(`${API}/api/product`, { headers: { Authorization: "Bearer " + token } })
+    .then((r) => r.json())
+    .then((d) => {
+      // V3: Filter out all legacy product types + CLASS — Classes are now
+      // accessed via the embedded calendar, not as product tiles.
+      const excludeTypes = new Set(['SINGLE_CLASS', 'RENTAL', 'FREELANCE_SINGLE', 'FREELANCE_PACKAGE', 'CLASS']);
+      allProducts = (d || []).filter(p => !excludeTypes.has(p.type) && !p.hiddenFromPos);
+      renderProductGrid();
+    })
+    .catch(() => {});
+
+  // ─── Quick-Add Client modal (v1.1) ───────────────────────────────
+  // Lets the receptionist create a client without leaving POS. The form
+  // markup + validation live in the shared <ClientFormFields/> component;
+  // here we only handle modal open/close + post-save auto-selection.
+  function openQuickAddClient() {
+    if (!window.clientForm) {
+      // Should not happen — the component initialises on DOMContentLoaded.
+      console.error("[pos] clientForm component not initialised");
+      return;
+    }
+    window.clientForm.reset();
+    // Carry whatever's in the search field over as a starting Name. Tiny
+    // touch, big DX win — staff almost always type the name first.
+    const search = document.getElementById("clientSearch");
+    if (search && search.value.trim()) {
+      window.clientForm.setName(search.value.trim());
+    }
+    const overlay = document.getElementById("quickAddClientModal");
+    if (overlay) overlay.classList.add("open");
+    // Focus the first field for keyboard users.
+    setTimeout(() => document.getElementById("cName")?.focus(), 50);
+  }
+
+  function closeQuickAddClient() {
+    const overlay = document.getElementById("quickAddClientModal");
+    if (overlay) overlay.classList.remove("open");
+    window.clientForm?.clearError();
+  }
+
+  async function saveQuickAddClient() {
+    const btn = document.getElementById("quickAddSaveBtn");
+    const payload = window.clientForm.getPayload();
+    if (!payload.ok) {
+      window.clientForm.showError(payload.error);
+      return;
+    }
+    window.clientForm.clearError();
+    btn.disabled = true;
+    btn.textContent = "Saving…";
+
+    try {
+      const res = await fetch(`${API}/api/client`, {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + token,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload.body),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || `HTTP ${res.status}`);
+      }
+      const created = await res.json();
+      // Auto-select the new client into the active sale. selectClient
+      // also paints the badge and clears the search field for us.
+      selectClient(created);
+      closeQuickAddClient();
+      window.showToast &&
+        window.showToast(`Client "${created.name}" added and selected`, "success");
+    } catch (err) {
+      window.clientForm.showError(err?.message || "Failed to save client. Please try again.");
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML =
+        `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-2px;margin-right:4px;"><polyline points="20 6 9 17 4 12"/></svg>Save &amp; select`;
+    }
+  }
+
+  // Wire the "+ New" button next to the client search input.
+  document.getElementById("openQuickAddClientBtn")
+    ?.addEventListener("click", openQuickAddClient);
+
+  window.filterPOS = filterPOS;
+  window.addToCart = addToCart;
+  window.removeFromCart = removeFromCart;
+  window.clearCart = clearCart;
+  window.recalc = recalc;
+  window.selectClient = selectClient;
+  window.clearClient = clearClient;
+  window.checkout = checkout;
+  window.closeVariantPicker = closeVariantPicker;
+  window.closeSessionPicker = closeSessionPicker;
+  window.openQuickAddClient = openQuickAddClient;
+  window.closeQuickAddClient = closeQuickAddClient;
+  window.saveQuickAddClient = saveQuickAddClient;
+  // POS Calendar functions
+  window.posCalNav = posCalNav;
+  window.posCalToday = posCalToday;
+  window.renderPosCalendar = renderPosCalendar;
+  window.hidePosSessionPopup = hidePosSessionPopup;
+  window.addCollectPaymentToCart = addCollectPaymentToCart;
+  window.addCollectInvoiceToCart = addCollectInvoiceToCart;
+  window.addWalkInToCart = addWalkInToCart;
+  window.toggleCartCredit = toggleCartCredit;
+  window._triggerSinglePopup = _triggerSinglePopup;
+
+  // ═══ URL param auto-population ═══
+  // Handles redirect from Calendar/Classes "Collect Payment" buttons:
+  // /admin/pos?collectClass=1&clientId=X&sessionId=Y&attendanceId=Z&amount=N&clientName=NAME
+  // AND from Invoices page "Open in POS" button:
+  // /admin/pos?collectInvoice=1&invoiceId=X&clientId=Y&clientName=NAME&balanceDue=N&invoiceNumber=INV
+  (function handleUrlParams() {
+    const params = new URLSearchParams(window.location.search);
+
+    // ── Collect Invoice Balance ──
+    if (params.get('collectInvoice') === '1') {
+      const invoiceId = params.get('invoiceId');
+      const clientId = params.get('clientId');
+      const clientName = decodeURIComponent(params.get('clientName') || 'Client');
+      const balanceDue = parseFloat(params.get('balanceDue') || '0');
+      const invoiceNumber = decodeURIComponent(params.get('invoiceNumber') || 'Invoice');
+
+      if (!invoiceId || !clientId) return;
+
+      // Clean URL
+      window.history.replaceState({}, '', '/admin/pos');
+
+      // Select client
+      selectClient({ id: clientId, name: clientName });
+
+      // Add invoice balance to cart after a short tick for wallet fetch
+      setTimeout(() => {
+        addCollectInvoiceToCart(invoiceId, invoiceNumber, balanceDue, clientId, clientName);
+      }, 400);
+      return;
+    }
+
+    // ── Collect Class Payment (legacy) ──
+    if (params.get('collectClass') !== '1') return;
+
+    const clientId = params.get('clientId');
+    const clientName = params.get('clientName') || 'Client';
+    const sessionId = params.get('sessionId');
+    const attendanceId = params.get('attendanceId');
+    const amount = parseFloat(params.get('amount') || '0');
+
+    if (!clientId) return;
+
+    // Clean URL
+    window.history.replaceState({}, '', '/admin/pos');
+
+    // Select client
+    selectClient({ id: clientId, name: decodeURIComponent(clientName) });
+
+    // Switch to Classes tab
+    setTimeout(() => {
+      filterPOS('CLASS');
+
+      // If we have an attendanceId, add directly to cart
+      if (attendanceId && sessionId) {
+        setTimeout(() => {
+          addCollectPaymentToCart(
+            attendanceId, sessionId, amount,
+            params.get('className') || 'Class Session',
+            params.get('sessionLabel') || '',
+            params.get('instructorName') || '',
+            params.get('format') || 'GROUP'
+          );
+        }, 500);
+      }
+    }, 300);
+  })();
+</script>
+
+<!-- P3-S14: Variant-picker modal. Sits at the bottom of the page so its z-index
+     beats any tile hover effects. Hidden by default. -->
+<div
+  id="variantPickerOverlay"
+  style="display:none;position:fixed;inset:0;background:rgba(15,15,15,0.55);z-index:1000;align-items:center;justify-content:center;"
+  onclick="if(event.target===this)closeVariantPicker()"
+>
+  <div
+    style="background:var(--color-surface);border-radius:var(--radius-md);max-width:420px;width:90vw;max-height:80vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,0.35);"
+  >
+    <div
+      style="padding:16px 18px;border-bottom:1px solid var(--color-border-subtle);display:flex;justify-content:space-between;align-items:center;"
+    >
+      <div id="variantPickerTitle" style="font-weight:600;font-size:14px;">
+        Pick a variant
+      </div>
+      <button
+        class="btn btn-ghost btn-sm btn-icon"
+        onclick="closeVariantPicker()"
+        aria-label="Close"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          ><line x1="18" y1="6" x2="6" y2="18"></line><line
+            x1="6"
+            y1="6"
+            x2="18"
+            y2="18"></line></svg
+        >
+      </button>
+    </div>
+    <div id="variantPickerList" style="padding:14px 16px;overflow:auto;"></div>
+  </div>
+</div>
+
+<!-- Session picker modal for CLASS products — mirrors the variant picker pattern. -->
+<div
+  id="sessionPickerOverlay"
+  style="display:none;position:fixed;inset:0;background:rgba(15,15,15,0.55);z-index:1000;align-items:center;justify-content:center;"
+  onclick="if(event.target===this)closeSessionPicker()"
+>
+  <div
+    style="background:var(--color-surface);border-radius:var(--radius-md);max-width:480px;width:90vw;max-height:80vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,0.35);"
+  >
+    <div
+      style="padding:16px 18px;border-bottom:1px solid var(--color-border-subtle);display:flex;justify-content:space-between;align-items:center;"
+    >
+      <div id="sessionPickerTitle" style="font-weight:600;font-size:14px;">
+        Pick a session
+      </div>
+      <button
+        class="btn btn-ghost btn-sm btn-icon"
+        onclick="closeSessionPicker()"
+        aria-label="Close"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          ><line x1="18" y1="6" x2="6" y2="18"></line><line
+            x1="6"
+            y1="6"
+            x2="18"
+            y2="18"></line></svg
+        >
+      </button>
+    </div>
+    <div id="sessionPickerList" style="padding:14px 16px;overflow:auto;"></div>
+  </div>
+</div>
+
+<!--
+  Quick-Add Client modal (v1.1) — reuses the global .modal-overlay /
+  .modal CSS so it inherits the bottom-sheet behaviour on mobile and the
+  centered card layout on desktop. The form fields and all of their
+  logic come from <ClientFormFields/>.
+-->
+<div class="modal-overlay" id="quickAddClientModal"
+     onclick="if(event.target===this)closeQuickAddClient()">
+  <div class="modal" style="max-width:1200px;max-height:90vh;">
+    <div class="modal-header">
+      <span class="modal-title">Quick add client</span>
+      <button type="button" class="modal-close" onclick="closeQuickAddClient()"
+              aria-label="Close">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+             viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.5" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <ClientFormFields />
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary"
+              onclick="closeQuickAddClient()">Cancel</button>
+      <button type="button" class="btn btn-primary" id="quickAddSaveBtn"
+              onclick="saveQuickAddClient()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13"
+             viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.5" style="vertical-align:-2px;margin-right:4px;"
+             aria-hidden="true">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        Save &amp; select
+      </button>
+    </div>
+  </div>
+</div>

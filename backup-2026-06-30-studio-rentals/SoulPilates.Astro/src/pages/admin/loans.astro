@@ -1,0 +1,358 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+<AdminLayout title="Owner Loans" activePage="loans">
+
+  <div class="page-header" style="margin-bottom:24px;">
+    <div>
+      <div class="page-title">Inter-Owner Loan Ledger</div>
+      <div class="page-subtitle">
+        Track principal that one owner has loaned the company on behalf of another. Monthly repayments
+        flow from the borrower's distribution to the lender's automatically when the
+        <a href="/admin/expenses" style="color:var(--color-accent);">monthly washout</a> is run.
+      </div>
+    </div>
+    <button class="btn btn-primary" id="addLoanBtn">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      New loan
+    </button>
+  </div>
+
+  <!-- Loans grid -->
+  <div id="loansGrid" style="display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));">
+    <div class="card" style="grid-column:1/-1;">
+      <div class="card-body" style="text-align:center;padding:60px;color:var(--color-text-muted);">
+        Loading…
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Add Loan modal ────────────────────────────────────────────── -->
+  <div id="loanModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1000;align-items:center;justify-content:center;padding:20px;">
+    <div class="card" style="max-width:520px;width:100%;max-height:90vh;overflow-y:auto;">
+      <div class="card-header">
+        <div>
+          <div class="card-title">New inter-owner loan</div>
+          <div class="card-subtitle">Records the principal. Repayments are entered separately month-by-month.</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Lender (owner)</label>
+            <select class="form-control" id="lLender"><option value="">—</option></select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Borrower (owner)</label>
+            <select class="form-control" id="lBorrower"><option value="">—</option></select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Original principal (VND)</label>
+            <input type="number" min="0" step="1000" class="form-control" id="lPrincipal" placeholder="100000000">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Opened on</label>
+            <input type="date" class="form-control" id="lOpenedOn">
+          </div>
+          <div class="form-group" style="grid-column:span 2;margin-bottom:0;">
+            <label class="form-label">Note</label>
+            <input type="text" class="form-control" id="lNote" placeholder="e.g. Initial fitout overage">
+          </div>
+        </div>
+        <div id="loanModalError" style="display:none;color:var(--color-danger);font-size:12px;margin-top:12px;"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;">
+          <button class="btn btn-secondary" id="cancelLoanBtn">Cancel</button>
+          <button class="btn btn-primary" id="saveLoanBtn">Create loan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Record Payment modal ──────────────────────────────────────── -->
+  <div id="paymentModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1000;align-items:center;justify-content:center;padding:20px;">
+    <div class="card" style="max-width:480px;width:100%;max-height:90vh;overflow-y:auto;">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Record repayment</div>
+          <div class="card-subtitle" id="payModalSub">—</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="form-group" style="grid-column:span 2;margin-bottom:0;">
+            <label class="form-label">Amount (VND)</label>
+            <input type="number" min="1" step="1000" class="form-control" id="pAmount">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Year</label>
+            <input type="number" min="2020" max="2100" class="form-control" id="pYear">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Month</label>
+            <select class="form-control" id="pMonth">
+              <option value="1">Jan</option><option value="2">Feb</option><option value="3">Mar</option>
+              <option value="4">Apr</option><option value="5">May</option><option value="6">Jun</option>
+              <option value="7">Jul</option><option value="8">Aug</option><option value="9">Sep</option>
+              <option value="10">Oct</option><option value="11">Nov</option><option value="12">Dec</option>
+            </select>
+          </div>
+          <div class="form-group" style="grid-column:span 2;margin-bottom:0;">
+            <label class="form-label">Note</label>
+            <input type="text" class="form-control" id="pNote" placeholder="Optional">
+          </div>
+        </div>
+        <div id="payModalError" style="display:none;color:var(--color-danger);font-size:12px;margin-top:12px;"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;">
+          <button class="btn btn-secondary" id="cancelPayBtn">Cancel</button>
+          <button class="btn btn-primary" id="savePayBtn">Record repayment</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</AdminLayout>
+
+<script>
+  /**
+   * Owner Loans — manages OwnerLoan + OwnerLoanPayment via /api/owner-loans.
+   * The OutstandingPrincipal invariant lives server-side; this page surfaces
+   * it and lets admins record manual monthly repayments. Re-running the
+   * monthly washout reflects the repayments as LoanAdjustment on each owner's
+   * distribution (P2-S03 + P2-S04).
+   */
+  const API = import.meta.env.PUBLIC_API_URL;
+  const token = localStorage.getItem('token');
+
+  /** @type {Array<any>} */
+  let owners = [];
+  /** @type {Array<any>} */
+  let loans = [];
+  /** Loan currently being repaid (null when modal closed). */
+  let payingLoan = null;
+
+  function escapeHtml(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function fmtVnd(n) {
+    return new Intl.NumberFormat('en-US').format(Math.round(Number(n) || 0)) + ' ₫';
+  }
+
+  function ownerName(staffId) {
+    const o = owners.find(x => x.staffId === staffId);
+    return o ? o.name : '—';
+  }
+
+  function progressPct(loan) {
+    if (!loan.originalPrincipal) return 0;
+    return Math.min(100, ((loan.originalPrincipal - loan.outstandingPrincipal) / loan.originalPrincipal) * 100);
+  }
+
+  function renderLoans() {
+    const grid = document.getElementById('loansGrid');
+    if (!loans.length) {
+      grid.innerHTML = `
+        <div class="card" style="grid-column:1/-1;">
+          <div class="card-body" style="text-align:center;padding:60px;">
+            <div style="font-size:18px;font-family:'Inter', -apple-system, sans-serif;color:var(--color-text-muted);margin-bottom:8px;">No loans yet</div>
+            <div style="font-size:14px;color:var(--color-text-muted);">Click <strong>New loan</strong> when you're ready to record principal.</div>
+          </div>
+        </div>`;
+      return;
+    }
+    grid.innerHTML = loans.map(l => {
+      const pct = progressPct(l);
+      const closed = l.status === 'CLOSED';
+      return `
+        <div class="card" style="${closed ? 'opacity:0.7;' : ''}">
+          <div class="card-body">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+              <div>
+                <div style="font-size:12px;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">
+                  ${escapeHtml(ownerName(l.lenderStaffId))} → ${escapeHtml(ownerName(l.borrowerStaffId))}
+                </div>
+                <div style="font-family:'Inter', -apple-system, sans-serif;font-size:22px;font-weight:600;line-height:1.1;">
+                  ${fmtVnd(l.outstandingPrincipal)}
+                </div>
+                <div style="font-size:12px;color:var(--color-text-muted);margin-top:2px;">
+                  outstanding of ${fmtVnd(l.originalPrincipal)}
+                </div>
+              </div>
+              <span class="badge ${closed ? 'badge-default' : 'badge-success'}">${closed ? 'Closed' : 'Open'}</span>
+            </div>
+
+            <!-- Repayment progress bar -->
+            <div style="margin-top:14px;height:6px;background:var(--color-surface-alt);border-radius:3px;overflow:hidden;">
+              <div style="width:${pct.toFixed(1)}%;height:100%;background:var(--color-accent);transition:width 250ms ease;"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--color-text-muted);">
+              <span>${pct.toFixed(1)}% repaid</span>
+              <span>${closed && l.closedOn ? 'Closed ' + new Date(l.closedOn).toLocaleDateString() : 'Opened ' + new Date(l.openedOn).toLocaleDateString()}</span>
+            </div>
+
+            ${l.note ? `<div style="margin-top:12px;font-size:13px;color:var(--color-text-muted);font-style:italic;">${escapeHtml(l.note)}</div>` : ''}
+
+            <div style="display:flex;gap:8px;margin-top:14px;">
+              ${closed ? '' : `<button class="btn btn-secondary btn-sm" data-pay="${l.id}">Record repayment</button>`}
+              <button class="btn btn-ghost btn-sm" data-history="${l.id}">History</button>
+            </div>
+            <div id="hist-${l.id}" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--color-border);">
+              <div style="font-size:11px;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Repayment history</div>
+              <div data-history-body></div>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+
+    grid.querySelectorAll('[data-pay]').forEach(b =>
+      b.addEventListener('click', () => openPay(b.getAttribute('data-pay'))));
+    grid.querySelectorAll('[data-history]').forEach(b =>
+      b.addEventListener('click', () => toggleHistory(b.getAttribute('data-history'))));
+  }
+
+  // ── Loaders ───────────────────────────────────────────────────────
+  async function loadOwners() {
+    const r = await fetch(`${API}/api/owners`, { headers: { 'Authorization': 'Bearer ' + token } });
+    owners = (await r.json()).filter(o => o.isActiveOwner);
+    // Populate the modal selects.
+    const opts = '<option value="">—</option>' +
+      owners.map(o => `<option value="${o.staffId}">${escapeHtml(o.name)}</option>`).join('');
+    document.getElementById('lLender').innerHTML = opts;
+    document.getElementById('lBorrower').innerHTML = opts;
+  }
+  async function loadLoans() {
+    const r = await fetch(`${API}/api/owner-loans`, { headers: { 'Authorization': 'Bearer ' + token } });
+    loans = await r.json();
+    renderLoans();
+  }
+
+  // ── Modals ────────────────────────────────────────────────────────
+  function openLoanModal() {
+    document.getElementById('loanModal').style.display = 'flex';
+    document.getElementById('loanModalError').style.display = 'none';
+    // Default opened-on to today (yyyy-mm-dd).
+    document.getElementById('lOpenedOn').value = new Date().toISOString().slice(0, 10);
+  }
+  function closeLoanModal() {
+    document.getElementById('loanModal').style.display = 'none';
+  }
+  function clearLoanForm() {
+    document.getElementById('lLender').value = '';
+    document.getElementById('lBorrower').value = '';
+    document.getElementById('lPrincipal').value = '';
+    document.getElementById('lNote').value = '';
+  }
+
+  document.getElementById('addLoanBtn').addEventListener('click', () => {
+    clearLoanForm();
+    openLoanModal();
+  });
+  document.getElementById('cancelLoanBtn').addEventListener('click', closeLoanModal);
+
+  document.getElementById('saveLoanBtn').addEventListener('click', async () => {
+    const errEl = document.getElementById('loanModalError');
+    errEl.style.display = 'none';
+
+    const payload = {
+      lenderStaffId: document.getElementById('lLender').value,
+      borrowerStaffId: document.getElementById('lBorrower').value,
+      originalPrincipal: parseFloat(document.getElementById('lPrincipal').value) || 0,
+      openedOn: document.getElementById('lOpenedOn').value
+        ? new Date(document.getElementById('lOpenedOn').value).toISOString()
+        : new Date().toISOString(),
+      note: document.getElementById('lNote').value.trim(),
+    };
+    const r = await fetch(`${API}/api/owner-loans`, {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!r.ok) {
+      const body = await r.json().catch(() => ({ message: 'Save failed' }));
+      errEl.textContent = body.message || 'Save failed';
+      errEl.style.display = 'block';
+      return;
+    }
+    closeLoanModal();
+    await loadLoans();
+    window.showToast && window.showToast('Loan recorded');
+  });
+
+  // ── Repayment modal ───────────────────────────────────────────────
+  function openPay(loanId) {
+    payingLoan = loans.find(l => l.id === loanId);
+    if (!payingLoan) return;
+    const sub = `${ownerName(payingLoan.borrowerStaffId)} → ${ownerName(payingLoan.lenderStaffId)} · outstanding ${fmtVnd(payingLoan.outstandingPrincipal)}`;
+    document.getElementById('payModalSub').textContent = sub;
+    const now = new Date();
+    document.getElementById('pYear').value = String(now.getFullYear());
+    document.getElementById('pMonth').value = String(now.getMonth() + 1);
+    document.getElementById('pAmount').value = '';
+    document.getElementById('pNote').value = '';
+    document.getElementById('payModalError').style.display = 'none';
+    document.getElementById('paymentModal').style.display = 'flex';
+  }
+  function closePay() {
+    document.getElementById('paymentModal').style.display = 'none';
+    payingLoan = null;
+  }
+  document.getElementById('cancelPayBtn').addEventListener('click', closePay);
+
+  document.getElementById('savePayBtn').addEventListener('click', async () => {
+    if (!payingLoan) return;
+    const errEl = document.getElementById('payModalError');
+    errEl.style.display = 'none';
+
+    const payload = {
+      amount: parseFloat(document.getElementById('pAmount').value) || 0,
+      year: parseInt(document.getElementById('pYear').value, 10),
+      month: parseInt(document.getElementById('pMonth').value, 10),
+      note: document.getElementById('pNote').value.trim(),
+    };
+    const r = await fetch(`${API}/api/owner-loans/${payingLoan.id}/payments`, {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!r.ok) {
+      const body = await r.json().catch(() => ({ message: 'Save failed' }));
+      errEl.textContent = body.message || 'Save failed';
+      errEl.style.display = 'block';
+      return;
+    }
+    closePay();
+    await loadLoans();
+    window.showToast && window.showToast('Repayment recorded');
+  });
+
+  // ── Inline history toggle ────────────────────────────────────────
+  async function toggleHistory(loanId) {
+    const histDiv = document.getElementById(`hist-${loanId}`);
+    if (histDiv.style.display === 'block') {
+      histDiv.style.display = 'none';
+      return;
+    }
+    const r = await fetch(`${API}/api/owner-loans/${loanId}/payments`, {
+      headers: { 'Authorization': 'Bearer ' + token },
+    });
+    const payments = await r.json();
+    const body = histDiv.querySelector('[data-history-body]');
+    if (!payments.length) {
+      body.innerHTML = '<div style="font-size:13px;color:var(--color-text-muted);">No repayments yet.</div>';
+    } else {
+      body.innerHTML = payments.map(p => `
+        <div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0;">
+          <span>${p.year}-${String(p.month).padStart(2,'0')}</span>
+          <span style="font-weight:600;">${fmtVnd(p.amount)}</span>
+        </div>
+      `).join('');
+    }
+    histDiv.style.display = 'block';
+  }
+
+  // ── Boot ─────────────────────────────────────────────────────────
+  (async () => {
+    await loadOwners();
+    await loadLoans();
+  })();
+</script>

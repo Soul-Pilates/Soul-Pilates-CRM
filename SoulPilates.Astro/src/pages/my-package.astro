@@ -1,0 +1,907 @@
+---
+import CustomerLayout from "../layouts/CustomerLayout.astro";
+---
+
+<CustomerLayout
+  title="My Package"
+  noindex
+  activePage="packages"
+  description="View your active Soul Pilates package and credit history."
+>
+  <div class="sp-content sp-packages-page">
+    <header class="sp-page-header sp-mypkg-header">
+      <div>
+        <h1 class="sp-heading-page sp-mb-0" data-i18n="packages.pageTitle">
+          My Packages
+        </h1>
+        <p class="sp-text-body sp-text-muted">
+          Track your credits and validity.
+        </p>
+      </div>
+      <a href="/packages" class="sp-btn sp-btn-primary sp-btn-sm" id="buyMoreBtn" data-i18n="packages.buyMore">
+        Buy More
+      </a>
+    </header>
+
+    <!-- ── Tab bar ── -->
+    <div class="sp-tab-bar" role="tablist" aria-label="Package sections">
+      <button
+        class="sp-tab sp-tab-active"
+        id="tab-packages"
+        role="tab"
+        aria-selected="true"
+        aria-controls="panel-packages"
+        data-tab="packages"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>
+        </svg>
+        Packages
+        <span class="sp-tab-badge" id="tab-pkg-count"></span>
+      </button>
+      <button
+        class="sp-tab"
+        id="tab-usage"
+        role="tab"
+        aria-selected="false"
+        aria-controls="panel-usage"
+        data-tab="usage"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15" aria-hidden="true">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+        Recent Usage
+        <span class="sp-tab-badge" id="tab-usage-count"></span>
+      </button>
+    </div>
+
+    <!-- ── Packages panel ── -->
+    <div id="panel-packages" role="tabpanel" aria-labelledby="tab-packages">
+
+      <!-- Format filter chips -->
+      <div class="sp-filter-chips" id="formatFilter" role="group" aria-label="Filter by format">
+        <button class="sp-chip sp-chip-active" data-filter="ALL" id="chip-all">All</button>
+        <button class="sp-chip" data-filter="GROUP" id="chip-group">
+          <span class="sp-chip-dot" style="background:#6366f1;"></span>Group
+        </button>
+        <button class="sp-chip" data-filter="PRIVATE" id="chip-private">
+          <span class="sp-chip-dot" style="background:#f59e0b;"></span>Private
+        </button>
+      </div>
+
+      <div id="packagesList">
+        <div class="sp-skeleton" style="height:68px;margin-bottom:8px;border-radius:12px;"></div>
+        <div class="sp-skeleton" style="height:68px;margin-bottom:8px;border-radius:12px;opacity:0.6;"></div>
+        <div class="sp-skeleton" style="height:68px;margin-bottom:8px;border-radius:12px;opacity:0.35;"></div>
+      </div>
+    </div>
+
+    <!-- ── Usage panel ── -->
+    <div id="panel-usage" role="tabpanel" aria-labelledby="tab-usage" hidden>
+      <div id="usageList">
+        <div class="sp-skeleton" style="height:56px;margin-bottom:8px;border-radius:10px;"></div>
+        <div class="sp-skeleton" style="height:56px;margin-bottom:8px;border-radius:10px;opacity:0.6;"></div>
+        <div class="sp-skeleton" style="height:56px;margin-bottom:8px;border-radius:10px;opacity:0.35;"></div>
+      </div>
+    </div>
+  </div>
+
+  <style is:global>
+    .sp-packages-page {
+      max-width: 720px;
+      padding-bottom: 80px;
+    }
+
+    /* ── Tab bar ── */
+    .sp-tab-bar {
+      display: flex;
+      gap: 4px;
+      background: var(--sp-surface-raised, #f5f0ec);
+      border-radius: var(--sp-radius-lg);
+      padding: 4px;
+      margin-bottom: 20px;
+    }
+    .sp-tab {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--sp-text-secondary, #7a6458);
+      background: transparent;
+      border: none;
+      border-radius: calc(var(--sp-radius-lg) - 2px);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .sp-tab:hover:not(.sp-tab-active) {
+      color: var(--sp-text-primary);
+      background: rgba(155,106,79,0.07);
+    }
+    .sp-tab-active {
+      background: var(--sp-white, #fff);
+      color: var(--sp-brand, #9b6a4f);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    }
+    .sp-tab-badge {
+      display: none;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      background: var(--sp-brand, #9b6a4f);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      border-radius: 99px;
+      align-items: center;
+      justify-content: center;
+    }
+    .sp-tab-badge:not(:empty) { display: inline-flex; }
+    .sp-tab-active .sp-tab-badge {
+      background: var(--sp-brand, #9b6a4f);
+    }
+    .sp-tab:not(.sp-tab-active) .sp-tab-badge {
+      background: var(--sp-text-muted, #b0a09a);
+    }
+
+    /* ── Filter chips ── */
+    .sp-filter-chips {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .sp-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1.5px solid var(--sp-border);
+      border-radius: var(--sp-radius-full);
+      background: transparent;
+      color: var(--sp-text-secondary);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .sp-chip:hover:not(.sp-chip-active) {
+      border-color: var(--sp-brand-light, #c9916a);
+      color: var(--sp-brand);
+    }
+    .sp-chip-active {
+      border-color: var(--sp-brand, #9b6a4f);
+      background: var(--sp-brand, #9b6a4f);
+      color: var(--sp-white);
+    }
+    .sp-chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ── Package row item ── */
+    .sp-pkg-item {
+      background: var(--sp-white);
+      border: 1.5px solid var(--sp-border);
+      border-radius: var(--sp-radius-lg);
+      margin-bottom: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .sp-pkg-item:hover {
+      border-color: var(--sp-brand-light, #c9916a);
+      box-shadow: 0 2px 12px rgba(155,106,79,0.1);
+    }
+    .sp-pkg-item.sp-pkg-expanded {
+      border-color: var(--sp-brand, #9b6a4f);
+      box-shadow: 0 4px 24px rgba(155,106,79,0.18);
+    }
+    .sp-pkg-item:focus-visible {
+      outline: 2px solid var(--sp-brand);
+      outline-offset: 2px;
+    }
+
+    /* Compact row header */
+    .sp-pkg-row-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px;
+      user-select: none;
+      transition: background 0.25s ease;
+    }
+    .sp-pkg-item.sp-pkg-expanded .sp-pkg-row-header {
+      background: linear-gradient(135deg, var(--sp-dark, #1a120d) 0%, #2c1f17 100%);
+    }
+
+    /* Format tag */
+    .sp-pkg-format-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 3px 10px;
+      background: var(--sp-surface-raised, #f5f0ec);
+      color: var(--sp-text-secondary, #7a6458);
+      border-radius: var(--sp-radius-full);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .sp-pkg-format-tag .sp-fmt-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .sp-pkg-item.sp-pkg-expanded .sp-pkg-format-tag {
+      background: rgba(212,165,116,0.2);
+      color: var(--sp-brand-light, #d4a574);
+    }
+
+    /* Row meta */
+    .sp-pkg-row-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .sp-pkg-row-meta-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--sp-text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color 0.25s ease;
+    }
+    .sp-pkg-row-meta-sub {
+      font-size: 12px;
+      color: var(--sp-text-muted);
+      margin-top: 1px;
+      transition: color 0.25s ease;
+    }
+    .sp-pkg-item.sp-pkg-expanded .sp-pkg-row-meta-name { color: var(--sp-white); }
+    .sp-pkg-item.sp-pkg-expanded .sp-pkg-row-meta-sub  { color: rgba(255,255,255,0.55); }
+    .sp-pkg-item.sp-pkg-expanded .sp-pkg-chevron { color: rgba(255,255,255,0.6); }
+
+    /* Status pill */
+    .sp-pkg-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 4px 10px;
+      border-radius: var(--sp-radius-full);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .sp-pkg-status-pill.ACTIVE  { background: rgba(16,185,129,0.15); color: #059669; }
+    .sp-pkg-status-pill.ACTIVE::before {
+      content: "";
+      display: inline-block;
+      width: 5px; height: 5px;
+      background: #10b981;
+      border-radius: 50%;
+      animation: sp-pulse 2s infinite;
+    }
+    @keyframes sp-pulse {
+      0%,100% { opacity: 1; } 50% { opacity: 0.35; }
+    }
+    .sp-pkg-status-pill.EXPIRED    { background: var(--sp-danger-soft,#fef2f2); color: var(--sp-danger,#dc2626); }
+    .sp-pkg-status-pill.FROZEN     { background: var(--sp-warning-soft,#fffbeb); color: var(--sp-warning,#d97706); }
+    /* LOW_BALANCE — amber warning (≤2 credits left) */
+    .sp-pkg-status-pill.LOW_BALANCE { background: rgba(245,158,11,0.15); color: #b45309; }
+    .sp-pkg-status-pill.LOW_BALANCE::before {
+      content: "";
+      display: inline-block;
+      width: 5px; height: 5px;
+      background: #f59e0b;
+      border-radius: 50%;
+      animation: sp-pulse 2s infinite;
+    }
+    /* COMPLETED — muted neutral */
+    .sp-pkg-status-pill.COMPLETED  { background: var(--sp-surface-raised,#f5f0ec); color: var(--sp-text-muted); }
+
+    /* Chevron */
+    .sp-pkg-chevron {
+      width: 18px; height: 18px;
+      color: var(--sp-text-muted);
+      flex-shrink: 0;
+      transition: transform 0.35s cubic-bezier(0.4,0,0.2,1), color 0.25s ease;
+    }
+    .sp-pkg-item.sp-pkg-expanded .sp-pkg-chevron { transform: rotate(180deg); }
+
+    /* Expandable wrapper (smooth height via grid trick) */
+    .sp-pkg-expand-wrap {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.38s cubic-bezier(0.4,0,0.2,1);
+    }
+    .sp-pkg-item.sp-pkg-expanded .sp-pkg-expand-wrap { grid-template-rows: 1fr; }
+    .sp-pkg-expand-inner { overflow: hidden; }
+
+    /* Expanded card body */
+    .sp-pkg-expand-body {
+      background: linear-gradient(135deg, var(--sp-dark,#1a120d) 0%, #2c1f17 100%);
+      color: var(--sp-white);
+      padding: 0 20px 24px;
+      position: relative;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 0.3s ease 0.06s, transform 0.3s ease 0.06s;
+    }
+    .sp-pkg-item.sp-pkg-expanded .sp-pkg-expand-body { opacity: 1; transform: translateY(0); }
+    .sp-pkg-expand-body::before {
+      content: "";
+      position: absolute;
+      top: -60%; right: -15%;
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(212,165,116,0.15) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    /* Package ID chip (inside expanded body) */
+    .sp-pkg-id-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 16px;
+      margin-bottom: 4px;
+      padding: 4px 10px 4px 8px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: var(--sp-radius-full);
+      font-size: 10px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.55);
+      letter-spacing: 0.3px;
+      font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+      cursor: default;
+      user-select: all;
+    }
+    .sp-pkg-id-chip svg { opacity: 0.6; flex-shrink: 0; }
+
+    /* Credits display */
+    .sp-pkg-credits-display {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      padding-top: 16px;
+      margin-bottom: 4px;
+    }
+    .sp-pkg-credits-number {
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 56px; font-weight: 700;
+      line-height: 1; letter-spacing: -2px;
+      color: var(--sp-white);
+    }
+    .sp-pkg-credits-total { font-size: 18px; color: rgba(255,255,255,0.45); font-weight: 500; }
+    .sp-pkg-credits-label { font-size: 13px; color: rgba(255,255,255,0.65); margin-bottom: 16px; }
+
+    /* Progress bar */
+    .sp-pkg-progress { margin: 14px 0 20px; }
+    .sp-pkg-progress-bar {
+      height: 7px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .sp-pkg-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--sp-brand-light,#d4a574), var(--sp-brand,#9b6a4f));
+      border-radius: 4px;
+      transition: width 0.6s cubic-bezier(0.4,0,0.2,1) 0.15s;
+    }
+    .sp-pkg-progress-labels {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-size: 11px;
+      color: rgba(255,255,255,0.5);
+    }
+
+    /* Stats grid */
+    .sp-pkg-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 14px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    .sp-pkg-stat-label {
+      font-size: 10px; font-weight: 600;
+      color: rgba(255,255,255,0.45);
+      text-transform: uppercase; letter-spacing: 0.5px;
+      margin-bottom: 3px;
+    }
+    .sp-pkg-stat-value { font-size: 13px; font-weight: 600; color: var(--sp-white); }
+
+    /* ── Usage list ── */
+    .sp-usage-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--sp-border);
+    }
+    .sp-usage-row:last-child { border-bottom: none; }
+
+    .sp-usage-fmt-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 5px;
+    }
+
+    .sp-usage-body { flex: 1; min-width: 0; }
+    .sp-usage-class {
+      font-size: 14px; font-weight: 500;
+      color: var(--sp-text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sp-usage-meta {
+      font-size: 11px;
+      color: var(--sp-text-muted);
+      margin-top: 2px;
+    }
+    /* package-id attribution chip in usage row */
+    .sp-usage-pkg-ref {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--sp-text-muted);
+      background: var(--sp-surface-raised,#f5f0ec);
+      border-radius: var(--sp-radius-full);
+      padding: 2px 7px;
+      margin-top: 4px;
+      font-family: 'JetBrains Mono','Fira Code',ui-monospace,monospace;
+      white-space: nowrap;
+    }
+    .sp-usage-pkg-ref svg { opacity: 0.6; }
+
+    .sp-usage-credit {
+      font-size: 13px; font-weight: 700;
+      color: var(--sp-text-primary);
+      font-family: 'Inter', sans-serif;
+      white-space: nowrap;
+      padding-top: 1px;
+    }
+    .sp-usage-credit.minus { color: var(--sp-danger,#dc2626); }
+    .sp-usage-credit.plus  { color: var(--sp-success,#059669); }
+
+    /* Empty states */
+    .sp-empty-state {
+      text-align: center; padding: 60px 24px;
+      color: var(--sp-text-muted);
+    }
+    .sp-empty-state-icon {
+      width: 64px; height: 64px;
+      margin: 0 auto 16px;
+      background: var(--sp-surface-raised);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--sp-text-muted);
+    }
+
+    /* Header */
+    .sp-mypkg-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .sp-mypkg-empty-cta {
+      display: inline-block;
+      margin-top: 20px; padding: 14px 28px;
+      background: var(--sp-brand,#9b6a4f);
+      color: var(--sp-white);
+      border-radius: var(--sp-radius-full);
+      font-size: 14px; font-weight: 600; letter-spacing: 0.5px;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .sp-mypkg-empty-cta:hover { background: var(--sp-dark,#2c1f17); transform: translateY(-1px); }
+
+    /* No-filter-match hint */
+    .sp-filter-empty {
+      text-align: center;
+      padding: 40px 24px;
+      color: var(--sp-text-muted);
+      font-size: 14px;
+    }
+
+    @media (max-width: 768px) {
+      .sp-packages-page { padding-bottom: calc(var(--sp-bottomnav-height) + 32px); }
+      .sp-pkg-credits-number { font-size: 44px; }
+      .sp-pkg-row-header { padding: 14px 16px; }
+      .sp-pkg-expand-body { padding: 0 16px 20px; }
+    }
+  </style>
+
+  <script>
+    import { t, getLocale, translatePage } from "../i18n/index.js";
+    const API = import.meta.env.PUBLIC_API_URL;
+    const token = localStorage.getItem("customer_token");
+
+    if (!token) window.location.href = "/login?redirect=/my-package";
+
+    let packages = [];
+    let bookings = [];
+    /** @type {string|null} */
+    let expandedId = null;
+    /** @type {"ALL"|"GROUP"|"PRIVATE"} */
+    let activeFilter = "ALL";
+    /** @type {"packages"|"usage"} */
+    let activeTab = "packages";
+
+    translatePage();
+    loadAll();
+
+    // ── Tab switching ────────────────────────────────────────────────────────
+    document.querySelectorAll(".sp-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeTab = /** @type {any} */ (btn.dataset.tab);
+        document.querySelectorAll(".sp-tab").forEach((t) => {
+          const on = t.dataset.tab === activeTab;
+          t.classList.toggle("sp-tab-active", on);
+          t.setAttribute("aria-selected", String(on));
+        });
+        document.getElementById("panel-packages").hidden = activeTab !== "packages";
+        document.getElementById("panel-usage").hidden     = activeTab !== "usage";
+      });
+    });
+
+    // ── Format filter chips ──────────────────────────────────────────────────
+    document.getElementById("formatFilter").addEventListener("click", (e) => {
+      const chip = /** @type {HTMLElement} */ (e.target.closest(".sp-chip"));
+      if (!chip) return;
+      activeFilter = /** @type {any} */ (chip.dataset.filter);
+      document.querySelectorAll(".sp-chip").forEach((c) => {
+        c.classList.toggle("sp-chip-active", c.dataset.filter === activeFilter);
+      });
+      expandedId = null;
+      renderPackages();
+    });
+
+    // ── Data loading ─────────────────────────────────────────────────────────
+    async function loadAll() {
+      try {
+        const [pkgRes, bkRes] = await Promise.all([
+          fetch(`${API}/api/customer/my-packages`, { headers: { Authorization: "Bearer " + token } }),
+          fetch(`${API}/api/customer/my-bookings`,  { headers: { Authorization: "Bearer " + token } }),
+        ]);
+        if (pkgRes.status === 401) { window.location.href = "/login?redirect=/my-package"; return; }
+        if (!pkgRes.ok || !bkRes.ok) throw new Error("Bad response");
+        packages = await pkgRes.json();
+        bookings = await bkRes.json();
+        renderAll();
+        if (typeof window.spTrackEvent === "function") {
+          const active = packages.filter((p) => p.status === "ACTIVE");
+          window.spTrackEvent("view_packages", {
+            active_packages: active.length,
+            total_credits_remaining: active.reduce((s, p) => s + (p.creditsRemaining || 0), 0),
+            page: "my_package",
+          });
+        }
+      } catch {
+        document.getElementById("packagesList").innerHTML = `
+          <div class="sp-empty-state" role="alert">
+            <div class="sp-empty-state-icon" style="background:var(--sp-danger-soft);color:var(--sp-danger);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <div class="sp-empty-state-title">${t("common.somethingWentWrong")}</div>
+            <div class="sp-empty-state-text">${t("common.couldNotLoadPackages")}</div>
+            <button class="sp-btn sp-btn-primary sp-btn-sm sp-mt-md" id="retryPackages">${t("common.tryAgain")}</button>
+          </div>`;
+        document.getElementById("retryPackages")?.addEventListener("click", loadAll);
+      }
+    }
+
+    function renderAll() {
+      renderPackages();
+      renderUsage();
+    }
+
+    // ── Packages tab ─────────────────────────────────────────────────────────
+    function renderPackages() {
+      const wrap = document.getElementById("packagesList");
+
+      if (packages.length === 0) {
+        document.getElementById("buyMoreBtn").style.display = "none";
+        document.getElementById("tab-pkg-count").textContent = "";
+        wrap.innerHTML = `
+          <div class="sp-empty-state">
+            <div class="sp-empty-state-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:32px;height:32px;">
+                <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>
+              </svg>
+            </div>
+            <div class="sp-empty-state-title" data-i18n="packages.noPackage">${t("packages.noPackage")}</div>
+            <div>${t("packages.noPackageDescription")}</div>
+            <a href="/packages" class="sp-mypkg-empty-cta">${t("packages.browsePackages")}</a>
+          </div>`;
+        return;
+      }
+
+      // Sort: ACTIVE / LOW_BALANCE first, then newest activation
+      const isActive = (s) => s === "ACTIVE" || s === "LOW_BALANCE";
+      const sorted = [...packages].sort((a, b) => {
+        if (isActive(a.status) && !isActive(b.status)) return -1;
+        if (!isActive(a.status) && isActive(b.status)) return 1;
+        return (new Date(b.activationDate || 0).getTime()) - (new Date(a.activationDate || 0).getTime());
+      });
+
+      // Apply format filter
+      const filtered = activeFilter === "ALL"
+        ? sorted
+        : sorted.filter((p) => (p.format || "GROUP").toUpperCase() === activeFilter);
+
+      // Update badge
+      document.getElementById("tab-pkg-count").textContent = String(packages.length);
+
+      if (filtered.length === 0) {
+        wrap.innerHTML = `<div class="sp-filter-empty">No ${activeFilter.toLowerCase()} packages found.</div>`;
+        return;
+      }
+
+      wrap.innerHTML = filtered.map((p) => packageRowItem(p)).join("");
+
+      wrap.querySelectorAll(".sp-pkg-item").forEach((item) => {
+        item.addEventListener("click", () => togglePackage(item.dataset.pkgId));
+        item.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); togglePackage(item.dataset.pkgId); }
+        });
+      });
+    }
+
+    function togglePackage(pkgId) {
+      const allItems = document.querySelectorAll(".sp-pkg-item");
+      const isAlreadyOpen = expandedId === String(pkgId);
+      allItems.forEach((item) => {
+        item.classList.remove("sp-pkg-expanded");
+        item.setAttribute("aria-expanded", "false");
+      });
+      if (isAlreadyOpen) { expandedId = null; return; }
+      const target = document.querySelector(`.sp-pkg-item[data-pkg-id="${pkgId}"]`);
+      if (target) {
+        target.classList.add("sp-pkg-expanded");
+        target.setAttribute("aria-expanded", "true");
+        requestAnimationFrame(() => target.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+      }
+      expandedId = String(pkgId);
+    }
+
+    // ── Usage tab ────────────────────────────────────────────────────────────
+    function renderUsage() {
+      const usageBookings = bookings
+        .filter((b) => b.paymentMethod === "PACKAGE_CREDIT" && b.status !== "CANCELLED")
+        .sort((a, b) => new Date(b.bookedAt).getTime() - new Date(a.bookedAt).getTime())
+        .slice(0, 30);
+
+      // Build a quick lookup: packageId → short display ID
+      const pkgIdMap = Object.fromEntries(packages.map((p) => [String(p.id || p._id || ""), p]));
+
+      const countBadge = document.getElementById("tab-usage-count");
+      countBadge.textContent = usageBookings.length > 0 ? String(usageBookings.length) : "";
+
+      const wrap = document.getElementById("usageList");
+
+      if (usageBookings.length === 0) {
+        wrap.innerHTML = `
+          <div class="sp-empty-state">
+            <div class="sp-empty-state-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:28px;height:28px;">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+              </svg>
+            </div>
+            <div class="sp-empty-state-title">No recent usage yet</div>
+            <div>Classes you attend with package credits will appear here.</div>
+          </div>`;
+        return;
+      }
+
+      wrap.innerHTML = usageBookings.map((b) => usageRow(b, pkgIdMap)).join("");
+    }
+
+    // ─── Render helpers ──────────────────────────────────────────────────────
+
+    function packageRowItem(p) {
+      const remaining = p.creditsRemaining ?? 0;
+      const total = p.totalCredits ?? 0;
+      const used = p.creditsUsed ?? Math.max(0, total - remaining);
+      const pct = total > 0 ? Math.round((remaining / total) * 100) : 0;
+      const locale = getLocale() === "vi" ? "vi-VN" : "en-US";
+
+      const expiry = p.expiryDate ? new Date(p.expiryDate) : null;
+      const expiryStr = expiry
+        ? expiry.toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric" })
+        : "—";
+
+      const activated = p.activationDate ? new Date(p.activationDate) : null;
+      const activatedStr = activated
+        ? activated.toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric" })
+        : "—";
+
+      const monthsLeft = expiry
+        ? Math.max(0, Math.round((expiry.getTime() - Date.now()) / (1000 * 60 * 60 * 24 * 30)))
+        : null;
+
+      // SPM-121: no expiry date means an open-ended package — render nothing
+      // rather than "No expiry", which reads as "not valid".
+      const subText = expiry
+        ? (p.status === "EXPIRED" ? `Expired ${expiryStr}` : `Valid until ${expiryStr}`)
+        : "";
+
+      const fmt = (p.format || "GROUP").toUpperCase();
+      const fmtColor = fmt === "PRIVATE" ? "#f59e0b" : "#6366f1";
+
+      // Short ID for display: last 8 chars of the MongoDB ObjectId
+      const rawId = String(p.id || p._id || "");
+      const shortId = rawId.length > 8 ? rawId.slice(-8) : rawId;
+
+      return `
+      <div
+        class="sp-pkg-item"
+        data-pkg-id="${escapeHtml(rawId)}"
+        role="button" tabindex="0" aria-expanded="false"
+      >
+        <!-- Compact row -->
+        <div class="sp-pkg-row-header">
+          <span class="sp-pkg-format-tag">
+            <span class="sp-fmt-dot" style="background:${fmtColor};"></span>
+            ${escapeHtml(fmt)}
+          </span>
+          <div class="sp-pkg-row-meta">
+            <div class="sp-pkg-row-meta-name">
+              ${remaining} <span style="font-weight:400;opacity:0.6;">/ ${total} ${t("packages.creditsRemaining")}</span>
+            </div>
+            ${subText ? `<div class="sp-pkg-row-meta-sub">${escapeHtml(subText)}</div>` : ""}
+          </div>
+          <span class="sp-pkg-status-pill ${escapeHtml(p.status || "ACTIVE")}" style="position:static;">
+            ${escapeHtml(statusLabel(p.status || "ACTIVE"))}
+          </span>
+          <svg class="sp-pkg-chevron" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </div>
+
+        <!-- Expandable section -->
+        <div class="sp-pkg-expand-wrap">
+          <div class="sp-pkg-expand-inner">
+            <div class="sp-pkg-expand-body">
+
+              <!-- Package ID chip -->
+              <div class="sp-pkg-id-chip" title="Package ID">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  width="11" height="11">
+                  <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
+                  <line x1="7" y1="7" x2="7.01" y2="7"/>
+                </svg>
+                PKG-${escapeHtml(shortId)}
+              </div>
+
+              <div class="sp-pkg-credits-display">
+                <span class="sp-pkg-credits-number">${remaining}</span>
+                <span class="sp-pkg-credits-total">/ ${total}</span>
+              </div>
+              <div class="sp-pkg-credits-label">${t("packages.creditsRemaining")}</div>
+
+              <div class="sp-pkg-progress">
+                <div class="sp-pkg-progress-bar">
+                  <div class="sp-pkg-progress-fill" style="width:${pct}%"></div>
+                </div>
+                <div class="sp-pkg-progress-labels">
+                  <span>${used} ${t("packages.creditsUsed").toLowerCase()}</span>
+                  <span>${total} total</span>
+                </div>
+              </div>
+
+              <div class="sp-pkg-stats">
+                <div>
+                  <div class="sp-pkg-stat-label">${t("packages.purchased")}</div>
+                  <div class="sp-pkg-stat-value">${activatedStr}</div>
+                </div>
+                <div>
+                  <div class="sp-pkg-stat-label">${t("packages.validUntil")}</div>
+                  <div class="sp-pkg-stat-value">${expiryStr}</div>
+                </div>
+                ${monthsLeft !== null && monthsLeft > 0 ? `
+                <div>
+                  <div class="sp-pkg-stat-label">Time Left</div>
+                  <div class="sp-pkg-stat-value">${monthsLeft} ${monthsLeft === 1 ? "month" : "months"}</div>
+                </div>` : ""}
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    /** Maps raw status enum → human-readable label */
+    function statusLabel(s) {
+      return ({ ACTIVE: "Active", LOW_BALANCE: "Low Balance", EXPIRED: "Expired",
+                FROZEN: "Frozen", COMPLETED: "Completed" })[s] || s;
+    }
+
+    function usageRow(b, pkgIdMap) {
+      const start = b.startTime ? new Date(b.startTime) : new Date(b.bookedAt);
+      const locale = getLocale() === "vi" ? "vi-VN" : "en-US";
+      const dateStr = start.toLocaleDateString(locale, { month: "short", day: "numeric" });
+      const time    = start.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" });
+
+      const usedCredit = b.paymentMethod === "PACKAGE_CREDIT";
+      const creditQty = Math.max(1, Number(b.quantity) || 1);
+      const creditLabel = usedCredit
+        ? (creditQty === 1 ? "−1 credit" : `−${creditQty} credits`)
+        : "";
+
+      // Format dot colour
+      const fmt = (b.format || "GROUP").toUpperCase();
+      const fmtColor = fmt === "PRIVATE" ? "#f59e0b" : "#6366f1";
+
+      // Package attribution — always show a chip for PACKAGE_CREDIT rows.
+      // If packageInstanceId is known, resolve its short display code.
+      // For older migrated bookings that lack the field, fall back to a
+      // generic "Package credit" chip so the user still knows the source.
+      let pkgRefHtml = "";
+      if (usedCredit) {
+        const tagIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="9" height="9"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>`;
+        if (b.packageInstanceId) {
+          const refId = String(b.packageInstanceId);
+          const shortRef = refId.length > 8 ? refId.slice(-8) : refId;
+          const matchedPkg = pkgIdMap[refId];
+          const pkgLabel = matchedPkg
+            ? `PKG-${shortRef} · ${(matchedPkg.format || "GROUP")}`
+            : `PKG-${shortRef}`;
+          pkgRefHtml = `<div class="sp-usage-pkg-ref">${tagIcon}${escapeHtml(pkgLabel)}</div>`;
+        } else {
+          // Legacy booking — packageInstanceId not stored
+          pkgRefHtml = `<div class="sp-usage-pkg-ref sp-usage-pkg-ref-legacy">${tagIcon}Package credit</div>`;
+        }
+      }
+
+      return `
+      <div class="sp-usage-row">
+        <span class="sp-usage-fmt-dot" style="background:${fmtColor};" title="${escapeHtml(fmt)}"></span>
+        <div class="sp-usage-body">
+          <div class="sp-usage-class">${escapeHtml(b.className || "Class")}</div>
+          <div class="sp-usage-meta">
+            ${dateStr} · ${time}${b.instructorName ? " · " + escapeHtml(b.instructorName) : ""}
+          </div>
+          ${pkgRefHtml}
+        </div>
+        <div class="sp-usage-credit ${usedCredit ? "minus" : ""}">${creditLabel}</div>
+      </div>`;
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+    }
+
+    window.addEventListener("sp-locale-change", () => {
+      translatePage();
+      expandedId = null;
+      renderAll();
+    });
+  </script>
+</CustomerLayout>

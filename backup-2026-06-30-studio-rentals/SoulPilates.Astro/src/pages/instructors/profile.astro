@@ -1,0 +1,708 @@
+---
+/*
+ * P3-S11 — Public instructor detail page.
+ *
+ * Static Astro page (no dynamic route). Reads ?id=<instructorId>
+ * from the query string at runtime and fetches the instructor's
+ * profile + 14-day public schedule.
+ *
+ * Why query-string instead of /instructors/[id]/ pretty URLs?
+ * The site builds in pure static mode without an SSR adapter, so a
+ * dynamic [id].astro would require either pre-rendering every staff
+ * id at build time (couples build to DB) or host-level URL rewrites
+ * (couples deployment to web-server config). The query-string
+ * approach keeps the build self-contained — "/instructors/profile?id=X"
+ * works on any static host with zero special config. Pretty slugs
+ * can be re-added in a follow-up once an SSR adapter is wired up.
+ *
+ * Data sources:
+ *   - GET /api/booking/instructors/{id} → redacted public DTO
+ *   - GET /api/booking/schedule?instructorId={id}&start=&end=
+ *
+ * Render branches:
+ *   - 200 → full profile + upcoming schedule.
+ *   - 404 → "Instructor not found" page with back link.
+ *   - Other failures → inline error banner.
+ */
+import CustomerLayout from "../../layouts/CustomerLayout.astro";
+---
+
+<CustomerLayout
+  title="Pilates Instructor - Soul Pilates Da Nang"
+  description="Profile and upcoming classes for this Soul Pilates Da Nang instructor."
+  activePage="instructors"
+>
+  <div class="sp-detail-page">
+    <!-- Back link -->
+    <div class="sp-detail-container sp-detail-backwrap">
+      <a
+        href="/instructors"
+        class="sp-detail-back"
+        data-i18n="instructorsPage.back">← All instructors</a
+      >
+    </div>
+
+    <!-- Loading skeleton -->
+    <div
+      id="loadingState"
+      class="sp-detail-container sp-detail-loading"
+      aria-busy="true"
+    >
+      <div class="sp-detail-skel sp-detail-skel-photo"></div>
+      <div class="sp-detail-skel-stack">
+        <div class="sp-detail-skel sp-detail-skel-line lg"></div>
+        <div class="sp-detail-skel sp-detail-skel-line md"></div>
+        <div class="sp-detail-skel sp-detail-skel-line sm"></div>
+      </div>
+    </div>
+
+    <!-- Not-found -->
+    <div id="notFound" class="sp-detail-container sp-detail-notfound" hidden>
+      <h1
+        class="sp-detail-notfound-title"
+        data-i18n="instructorsPage.notFoundTitle"
+      >
+        Instructor not found
+      </h1>
+      <p
+        class="sp-detail-notfound-desc"
+        data-i18n="instructorsPage.notFoundDesc"
+      >
+        This instructor may have left the studio or the link may be out of date.
+      </p>
+      <a
+        href="/instructors"
+        class="sp-btn sp-btn-brand sp-btn-md"
+        data-i18n="instructorsPage.back">← All instructors</a
+      >
+    </div>
+
+    <!-- Error banner -->
+    <div id="errorBanner" class="sp-detail-container sp-detail-error" hidden>
+      <p data-i18n="common.couldNotLoad">
+        We couldn't load this right now. Please try again.
+      </p>
+    </div>
+
+    <!-- Profile content -->
+    <div id="profileContent" hidden>
+      <section class="sp-detail-hero">
+        <div class="sp-detail-container sp-detail-hero-grid">
+          <div class="sp-detail-photo-wrap" id="photoWrap"></div>
+          <div class="sp-detail-meta">
+            <h1 class="sp-detail-name" id="detailName">—</h1>
+            <p class="sp-detail-years" id="detailYears" hidden></p>
+            <div class="sp-detail-specialties" id="detailSpecialties"></div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="sp-detail-section sp-detail-bio-section"
+        id="bioSection"
+        hidden
+      >
+        <div class="sp-detail-container">
+          <h2 class="sp-detail-h2" data-i18n="instructorsPage.bioLabel">
+            About
+          </h2>
+          <p class="sp-detail-bio" id="detailBio">—</p>
+        </div>
+      </section>
+
+      <section class="sp-detail-section sp-detail-upcoming-section">
+        <div class="sp-detail-container">
+          <h2 class="sp-detail-h2" data-i18n="instructorsPage.upcomingTitle">
+            Upcoming classes (next 14 days)
+          </h2>
+          <p class="sp-detail-sub" data-i18n="instructorsPage.upcomingSub">
+            Tap a class to see details and book.
+          </p>
+
+          <div
+            id="scheduleLoading"
+            class="sp-detail-sched-loading"
+            aria-busy="true"
+          >
+            <div class="sp-detail-skel sp-detail-sched-skel"></div>
+            <div class="sp-detail-skel sp-detail-sched-skel"></div>
+          </div>
+
+          <div id="scheduleEmpty" class="sp-detail-sched-empty" hidden>
+            <p data-i18n="instructorsPage.noUpcoming">
+              No upcoming classes scheduled.
+            </p>
+            <p
+              class="sp-detail-sched-hint"
+              data-i18n="instructorsPage.noUpcomingHint"
+            >
+              Check the full schedule for other classes — or book a private
+              session.
+            </p>
+            <div class="sp-detail-empty-actions">
+              <a
+                href="/booking"
+                class="sp-btn sp-btn-outline-brand sp-btn-md"
+                data-i18n="instructorsPage.fullSchedule"
+                >View the full schedule</a
+              >
+              <a
+                href="/booking?format=PRIVATE"
+                class="sp-btn sp-btn-brand sp-btn-md"
+                data-i18n="instructorsPage.bookPrivate">Book a private class</a
+              >
+            </div>
+          </div>
+
+          <div id="scheduleList" class="sp-detail-sched-list" hidden></div>
+        </div>
+      </section>
+
+      <section class="sp-detail-cta">
+        <div class="sp-detail-container sp-detail-cta-inner">
+          <a
+            href="/booking?format=PRIVATE"
+            class="sp-btn sp-btn-brand sp-btn-lg"
+            data-i18n="instructorsPage.bookPrivate">Book a private class</a
+          >
+        </div>
+      </section>
+    </div>
+  </div>
+</CustomerLayout>
+
+<script>
+  import { translatePage, t } from "../../i18n/index.js";
+  const API = import.meta.env.PUBLIC_API_URL;
+
+  translatePage();
+
+  // Read id from `?id=` query string.
+  function instructorIdFromQuery() {
+    const params = new URLSearchParams(window.location.search);
+    return params.get("id") || "";
+  }
+  const instructorId = instructorIdFromQuery();
+
+  const loading = document.getElementById("loadingState");
+  const notFound = document.getElementById("notFound");
+  const error = document.getElementById("errorBanner");
+  const content = document.getElementById("profileContent");
+
+  function escapeHtml(s) {
+    return String(s ?? "").replace(
+      /[&<>"']/g,
+      (c) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[c],
+    );
+  }
+  function initials(name) {
+    return String(name || "?")
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((n) => n[0])
+      .slice(0, 2)
+      .join("")
+      .toUpperCase();
+  }
+
+  async function loadProfile() {
+    if (!instructorId) {
+      loading.hidden = true;
+      notFound.hidden = false;
+      return;
+    }
+    try {
+      const res = await fetch(
+        `${API}/api/booking/instructors/${encodeURIComponent(instructorId)}`,
+      );
+      if (res.status === 404) {
+        loading.hidden = true;
+        notFound.hidden = false;
+        return;
+      }
+      if (!res.ok) throw new Error("bad-response");
+
+      const i = await res.json();
+      loading.hidden = true;
+
+      // Update <title> + meta description with the instructor's actual name.
+      document.title = `${i.name} — Soul Pilates Da Nang`;
+      const metaDesc = document.querySelector('meta[name="description"]');
+      const bioSnippet = i.bio
+        ? String(i.bio).slice(0, 156)
+        : `Profile and upcoming classes for ${i.name} at Soul Pilates Da Nang.`;
+      if (metaDesc) metaDesc.setAttribute("content", bioSnippet);
+
+      // Photo or initials placeholder.
+      const photoWrap = document.getElementById("photoWrap");
+      photoWrap.innerHTML = i.photoUrl
+        ? `<img class="sp-detail-photo" src="${escapeHtml(i.photoUrl)}" alt="${escapeHtml(i.name)}" loading="eager" />`
+        : `<div class="sp-detail-photo-placeholder" aria-hidden="true">${initials(i.name)}</div>`;
+
+      document.getElementById("detailName").textContent = i.name || "";
+
+      const yearsEl = document.getElementById("detailYears");
+      if (i.yearsExperience) {
+        yearsEl.textContent =
+          t("instructorsPage.yearsExp", { years: i.yearsExperience }) ||
+          `${i.yearsExperience} yrs`;
+        yearsEl.hidden = false;
+      }
+
+      const specsEl = document.getElementById("detailSpecialties");
+      const specialties = Array.isArray(i.specialties) ? i.specialties : [];
+      if (specialties.length > 0) {
+        specsEl.innerHTML = specialties
+          .map(
+            (s) => `<span class="sp-detail-specialty">${escapeHtml(s)}</span>`,
+          )
+          .join("");
+      }
+
+      if (i.bio) {
+        document.getElementById("detailBio").textContent = i.bio;
+        document.getElementById("bioSection").hidden = false;
+      }
+
+      content.hidden = false;
+      loadSchedule();
+    } catch {
+      loading.hidden = true;
+      error.hidden = false;
+    }
+  }
+
+  async function loadSchedule() {
+    const schedLoading = document.getElementById("scheduleLoading");
+    const schedEmpty = document.getElementById("scheduleEmpty");
+    const schedList = document.getElementById("scheduleList");
+
+    const start = new Date();
+    const end = new Date();
+    end.setDate(start.getDate() + 14);
+
+    const startIso = start.toISOString();
+    const endIso = end.toISOString();
+
+    try {
+      const res = await fetch(
+        `${API}/api/booking/schedule?start=${encodeURIComponent(startIso)}&end=${encodeURIComponent(endIso)}&instructorId=${encodeURIComponent(instructorId)}`,
+      );
+      schedLoading.hidden = true;
+      if (!res.ok) {
+        schedEmpty.hidden = false;
+        return;
+      }
+
+      const sessions = await res.json();
+      if (!Array.isArray(sessions) || sessions.length === 0) {
+        schedEmpty.hidden = false;
+        return;
+      }
+
+      // Group by day.
+      const byDay = new Map();
+      for (const s of sessions) {
+        const d = new Date(s.startTime);
+        const key = d.toISOString().slice(0, 10);
+        if (!byDay.has(key)) byDay.set(key, []);
+        byDay.get(key).push(s);
+      }
+
+      const fmtTime = (iso) =>
+        new Date(iso).toLocaleTimeString(undefined, {
+          hour: "numeric",
+          minute: "2-digit",
+        });
+      const dayLabel = (key) => {
+        const d = new Date(key + "T00:00:00");
+        return d.toLocaleDateString(undefined, {
+          weekday: "long",
+          month: "short",
+          day: "numeric",
+        });
+      };
+
+      const html = [];
+      for (const [day, list] of Array.from(byDay.entries()).sort()) {
+        html.push(`<div class="sp-detail-day">`);
+        html.push(
+          `<h3 class="sp-detail-day-label">${escapeHtml(dayLabel(day))}</h3>`,
+        );
+        for (const s of list) {
+          const spotsBadge = s.isFull
+            ? `<span class="sp-detail-pill pill-full">${escapeHtml(t("instructorsPage.full") || "Full")}</span>`
+            : `<span class="sp-detail-pill pill-spots">${escapeHtml(t("instructorsPage.spotsLeft", { n: s.spotsLeft }) || `${s.spotsLeft} left`)}</span>`;
+          const formatBadge =
+            s.format === "PRIVATE"
+              ? `<span class="sp-detail-pill pill-private">${escapeHtml(t("common.privateClass") || "Private")}</span>`
+              : `<span class="sp-detail-pill pill-group">${escapeHtml(t("common.groupClass") || "Group")}</span>`;
+          const bookHref = s.isFull
+            ? `/booking`
+            : `/booking?session=${encodeURIComponent(s.id)}`;
+          html.push(`
+            <a href="${bookHref}" class="sp-detail-class">
+              <div class="sp-detail-class-time">${escapeHtml(fmtTime(s.startTime))} – ${escapeHtml(fmtTime(s.endTime))}</div>
+              <div class="sp-detail-class-meta">
+                <span class="sp-detail-class-name">${escapeHtml(s.className || "")}</span>
+                ${formatBadge}
+                ${spotsBadge}
+              </div>
+            </a>
+          `);
+        }
+        html.push(`</div>`);
+      }
+      schedList.innerHTML = html.join("");
+      schedList.hidden = false;
+    } catch {
+      schedLoading.hidden = true;
+      schedEmpty.hidden = false;
+    }
+  }
+
+  loadProfile();
+</script>
+
+<style is:global>
+  .sp-detail-container {
+    max-width: var(--sp-content-max-width, 1100px);
+    margin: 0 auto;
+    padding: 0 var(--sp-space-3xl);
+    width: 100%;
+  }
+  @media (max-width: 768px) {
+    .sp-detail-container {
+      padding: 0 var(--sp-space-lg);
+    }
+  }
+
+  /* ── Back link ─────────────────────────────────────────────── */
+  .sp-detail-backwrap {
+    padding-top: var(--sp-space-xl);
+  }
+  .sp-detail-back {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--sp-brand);
+    text-decoration: none;
+    letter-spacing: 0.3px;
+    padding: 6px 0;
+    transition: transform var(--sp-transition-fast);
+  }
+  .sp-detail-back:hover {
+    transform: translateX(-3px);
+  }
+
+  /* ── Loading skeleton ─────────────────────────────────────── */
+  .sp-detail-loading {
+    display: flex;
+    gap: var(--sp-space-xl);
+    padding: var(--sp-space-2xl) var(--sp-space-3xl);
+    align-items: center;
+  }
+  @media (max-width: 768px) {
+    .sp-detail-loading {
+      padding: var(--sp-space-2xl) var(--sp-space-lg);
+    }
+  }
+  .sp-detail-skel {
+    background: linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.04) 25%,
+      rgba(0, 0, 0, 0.08) 50%,
+      rgba(0, 0, 0, 0.04) 75%
+    );
+    background-size: 200% 100%;
+    animation: sp-detail-pulse 1.4s ease infinite;
+    border-radius: 8px;
+  }
+  .sp-detail-skel-photo {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .sp-detail-skel-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+  }
+  .sp-detail-skel-line {
+    height: 18px;
+  }
+  .sp-detail-skel-line.lg {
+    width: 60%;
+  }
+  .sp-detail-skel-line.md {
+    width: 40%;
+  }
+  .sp-detail-skel-line.sm {
+    width: 30%;
+  }
+  .sp-detail-sched-skel {
+    height: 80px;
+  }
+  @keyframes sp-detail-pulse {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+
+  /* ── Hero ─────────────────────────────────────────────────── */
+  .sp-detail-hero {
+    background:
+      radial-gradient(
+        circle at 20% 40%,
+        rgba(201, 123, 75, 0.1) 0%,
+        transparent 60%
+      ),
+      var(--sp-bg);
+    padding: clamp(40px, 6vw, 80px) 0;
+  }
+  .sp-detail-hero-grid {
+    display: flex;
+    gap: clamp(24px, 5vw, 56px);
+    align-items: center;
+  }
+  @media (max-width: 700px) {
+    .sp-detail-hero-grid {
+      flex-direction: column;
+      text-align: center;
+    }
+  }
+  .sp-detail-photo,
+  .sp-detail-photo-placeholder {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    flex-shrink: 0;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  }
+  .sp-detail-photo-placeholder {
+    background: linear-gradient(
+      135deg,
+      var(--sp-brand) 0%,
+      var(--sp-brand-dark, #8b4f2f) 100%
+    );
+    color: var(--sp-white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 56px;
+    font-weight: 500;
+    letter-spacing: 2px;
+  }
+  .sp-detail-name {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: clamp(32px, 5vw, 48px);
+    font-weight: 500;
+    color: var(--sp-text-primary);
+    letter-spacing: -1px;
+    margin: 0 0 8px;
+  }
+  .sp-detail-years {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--sp-text-muted);
+    margin: 0 0 var(--sp-space-md);
+  }
+  .sp-detail-specialties {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  @media (max-width: 700px) {
+    .sp-detail-specialties {
+      justify-content: center;
+    }
+  }
+  .sp-detail-specialty {
+    font-size: 12px;
+    padding: 4px 12px;
+    background: var(--sp-brand-soft, rgba(201, 123, 75, 0.08));
+    color: var(--sp-brand-dark, #8b4f2f);
+    border-radius: 999px;
+    font-weight: 500;
+  }
+
+  /* ── Sections ─────────────────────────────────────────────── */
+  .sp-detail-section {
+    padding: clamp(40px, 6vw, 72px) 0;
+  }
+  .sp-detail-bio-section {
+    background: var(--sp-surface-raised);
+  }
+  .sp-detail-upcoming-section {
+    background: var(--sp-bg);
+  }
+  .sp-detail-h2 {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: clamp(26px, 3.5vw, 36px);
+    font-weight: 500;
+    color: var(--sp-text-primary);
+    letter-spacing: -0.5px;
+    margin: 0 0 var(--sp-space-sm);
+  }
+  .sp-detail-sub {
+    font-size: 14px;
+    color: var(--sp-text-muted);
+    margin: 0 0 var(--sp-space-xl);
+  }
+  .sp-detail-bio {
+    font-size: 17px;
+    line-height: 1.8;
+    color: var(--sp-text-secondary);
+    max-width: 720px;
+    margin: 0;
+    white-space: pre-line;
+  }
+
+  /* ── Schedule list ─────────────────────────────────────────── */
+  .sp-detail-day {
+    margin-bottom: var(--sp-space-xl);
+  }
+  .sp-detail-day-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--sp-text-muted);
+    font-weight: 600;
+    margin: 0 0 var(--sp-space-sm);
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--sp-border);
+  }
+  .sp-detail-class {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: var(--sp-space-md) var(--sp-space-lg);
+    background: var(--sp-white);
+    border: 1px solid var(--sp-border);
+    border-radius: var(--sp-radius-md, 10px);
+    text-decoration: none;
+    color: inherit;
+    margin-bottom: 8px;
+    transition:
+      transform var(--sp-transition-fast),
+      border-color var(--sp-transition-fast);
+  }
+  .sp-detail-class:hover {
+    transform: translateX(3px);
+    border-color: var(--sp-brand-soft, rgba(201, 123, 75, 0.32));
+  }
+  .sp-detail-class-time {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--sp-text-primary);
+  }
+  .sp-detail-class-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .sp-detail-class-name {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 19px;
+    color: var(--sp-text-primary);
+  }
+  .sp-detail-pill {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+  .pill-group {
+    background: rgba(120, 180, 255, 0.15);
+    color: #4d76b8;
+  }
+  .pill-private {
+    background: rgba(201, 123, 75, 0.15);
+    color: var(--sp-brand-dark, #8b4f2f);
+  }
+  .pill-spots {
+    background: rgba(120, 200, 120, 0.15);
+    color: #2f8d3a;
+  }
+  .pill-full {
+    background: rgba(160, 160, 160, 0.18);
+    color: #707070;
+  }
+
+  .sp-detail-sched-empty {
+    text-align: center;
+    padding: var(--sp-space-2xl);
+    background: var(--sp-white);
+    border: 1px dashed var(--sp-border);
+    border-radius: var(--sp-radius-lg);
+  }
+  .sp-detail-sched-empty p {
+    margin: 0 0 8px;
+    color: var(--sp-text-secondary);
+  }
+  .sp-detail-sched-hint {
+    font-size: 14px;
+    color: var(--sp-text-muted) !important;
+  }
+  .sp-detail-empty-actions {
+    display: flex;
+    gap: var(--sp-space-md);
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: var(--sp-space-lg);
+  }
+
+  /* ── Not-found ─────────────────────────────────────────────── */
+  .sp-detail-notfound {
+    text-align: center;
+    padding: clamp(64px, 10vw, 128px) var(--sp-space-lg);
+  }
+  .sp-detail-notfound-title {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 500;
+    color: var(--sp-text-primary);
+    margin: 0 0 var(--sp-space-md);
+  }
+  .sp-detail-notfound-desc {
+    color: var(--sp-text-secondary);
+    font-size: 16px;
+    max-width: 480px;
+    margin: 0 auto var(--sp-space-xl);
+  }
+
+  /* ── Error / CTA ─────────────────────────────────────────── */
+  .sp-detail-error {
+    text-align: center;
+    padding: var(--sp-space-2xl) var(--sp-space-lg);
+    color: var(--sp-text-muted);
+  }
+  .sp-detail-cta {
+    background: var(--sp-surface-raised);
+    padding: clamp(40px, 6vw, 72px) 0;
+    text-align: center;
+  }
+  .sp-detail-cta-inner {
+    display: flex;
+    justify-content: center;
+  }
+</style>

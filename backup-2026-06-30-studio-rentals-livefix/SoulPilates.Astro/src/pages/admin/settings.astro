@@ -1,0 +1,3594 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+---
+
+<AdminLayout title="Settings" activePage="settings">
+  <div class="page-header" style="margin-bottom:0;">
+    <div>
+      <div class="page-title">Settings</div>
+      <div class="page-subtitle">
+        Studio configuration &amp; notification management
+      </div>
+    </div>
+  </div>
+
+  <!--  Tab Bar  -->
+  <div
+    id="settingsTabBar"
+    style="
+    display:flex; gap:4px; padding:4px;
+    background:var(--color-surface-raised); border-radius:var(--radius-md);
+    margin:16px 0 24px; width:fit-content;
+    border:1px solid var(--color-border-subtle);
+    overflow-x:auto; -webkit-overflow-scrolling:touch;
+  "
+  >
+    <button type="button" class="settings-tab active" data-tab="financial">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        ><line x1="12" y1="1" x2="12" y2="23"></line><path
+          d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg
+      >
+      Financial
+    </button>
+    <button type="button" class="settings-tab" data-tab="operations">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        ><circle cx="12" cy="12" r="3"></circle><path
+          d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"
+        ></path></svg
+      >
+      Operations
+    </button>
+    <button type="button" class="settings-tab" data-tab="payments">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        ><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line
+          x1="1"
+          y1="10"
+          x2="23"
+          y2="10"></line></svg
+      >
+      Payments
+    </button>
+    <button type="button" class="settings-tab" data-tab="notifications">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        ><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path
+          d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg
+      >
+      Notifications
+    </button>
+    <button type="button" class="settings-tab" data-tab="schedule">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        ><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg
+      >
+      Schedule
+    </button>
+    <button type="button" class="settings-tab" data-tab="integrations">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        ><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg
+      >
+      Integrations
+    </button>
+    <button type="button" class="settings-tab" data-tab="equipment">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        ><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg
+      >
+      Equipment
+    </button>
+    <button type="button" class="settings-tab" data-tab="emails">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        ><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg
+      >
+      Email Templates
+    </button>
+  </div>
+
+
+  <!--  Non-admin gate (hidden, shown by JS if non-admin)  -->
+  <div id="settingsAccessDenied" style="display:none;">
+    <div class="card">
+      <div class="card-body" style="text-align:center;padding:48px 24px;">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="40"
+          height="40"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="var(--color-text-muted)"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          style="margin-bottom:16px;"
+          ><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path
+            d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg
+        >
+        <div style="font-size:16px;font-weight:600;margin-bottom:8px;">
+          Admin Access Required
+        </div>
+        <div
+          style="font-size:13px;color:var(--color-text-muted);max-width:340px;margin:0 auto;"
+        >
+          Studio settings are restricted to administrators.<br />
+          Use your <strong>profile avatar</strong> (top-right) to manage your personal
+          notification preferences.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 
+       TAB: FINANCIAL
+       -->
+  <div id="tabPanelFinancial" class="settings-tab-panel active">
+    <div style="display:grid;grid-template-columns:1fr;gap:16px;">
+      <!-- P&L Washout Splits -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">P&amp;L Washout Splits</div>
+            <div class="card-subtitle">
+              Marketing + Savings + Owners must total exactly <strong
+                >100%</strong
+              >. Default: 5 / 10 / 85.
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Marketing (%)</label>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                class="form-control"
+                id="splitMkt"
+                placeholder="5"
+              />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Savings (%)</label>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                class="form-control"
+                id="splitSav"
+                placeholder="10"
+              />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Owners' Pool (%)</label>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                class="form-control"
+                id="splitOwn"
+                placeholder="85"
+              />
+            </div>
+          </div>
+          <div
+            id="splitSumIndicator"
+            style="margin-top:8px;font-size:12px;font-weight:600;"
+          >
+          </div>
+        </div>
+      </div>
+
+      <!-- Monthly Allocation Overrides -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Monthly Allocation Overrides</div>
+            <div class="card-subtitle">
+              When a row exists for a Year/Month, the washout engine uses these
+              percentages instead of the global defaults above.
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <table
+            id="overridesTable"
+            style="width:100%;font-size:13px;border-collapse:collapse;"
+          >
+            <thead>
+              <tr
+                style="text-align:left;color:var(--color-text-muted);font-size:12px;"
+              >
+                <th style="padding:6px 4px;">Year</th>
+                <th style="padding:6px 4px;">Month</th>
+                <th style="padding:6px 4px;text-align:right;">Marketing</th>
+                <th style="padding:6px 4px;text-align:right;">Savings</th>
+                <th style="padding:6px 4px;text-align:right;">Owners</th>
+                <th style="padding:6px 4px;">Note</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="overridesBody">
+              <tr
+                ><td
+                  colspan="7"
+                  style="color:var(--color-text-muted);font-size:12px;padding:8px 4px;"
+                  >Loading</td
+                ></tr
+              >
+            </tbody>
+          </table>
+          <div
+            style="margin-top:12px;padding-top:12px;border-top:1px solid var(--color-border-subtle);"
+          >
+            <div
+              style="font-size:12px;font-weight:600;color:var(--color-text-muted);margin-bottom:8px;"
+            >
+              Add or replace an override
+            </div>
+            <div
+              style="display:grid;grid-template-columns:80px 80px 1fr 1fr 1fr 1.5fr auto;gap:6px;align-items:end;"
+            >
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">Year</label>
+                <input
+                  type="number"
+                  class="form-control"
+                  id="ovrYear"
+                  placeholder="2026"
+                />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">Month</label>
+                <input
+                  type="number"
+                  min="1"
+                  max="12"
+                  class="form-control"
+                  id="ovrMonth"
+                  placeholder="2"
+                />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">Mkt %</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  class="form-control"
+                  id="ovrMkt"
+                  placeholder="8"
+                />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">Sav %</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  class="form-control"
+                  id="ovrSav"
+                  placeholder="22"
+                />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">Own %</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  class="form-control"
+                  id="ovrOwn"
+                  placeholder="70"
+                />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">Note</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="ovrNote"
+                  placeholder="Q1 marketing push"
+                />
+              </div>
+              <button
+                class="btn btn-secondary btn-sm"
+                id="addOverrideBtn"
+                type="button"
+                style="height:38px;">Save Override</button
+              >
+            </div>
+            <div
+              id="ovrError"
+              style="display:none;color:var(--color-danger);font-size:12px;margin-top:6px;"
+            >
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Save row (financial) -->
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button class="btn btn-primary" id="saveBtn">Save Settings</button>
+        <span
+          id="saveMsg"
+          style="display:none;color:var(--color-success);font-size:13px;font-weight:600;"
+          >Saved successfully!</span
+        >
+        <span
+          id="saveErr"
+          style="display:none;color:var(--color-danger);font-size:13px;font-weight:600;"
+        ></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 
+       TAB: OPERATIONS
+        -->
+  <div id="tabPanelOperations" class="settings-tab-panel" style="display:none;">
+    <div style="display:grid;grid-template-columns:1fr;gap:16px;">
+      <!-- Expense Categories -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Expense Categories</div>
+            <div class="card-subtitle">
+              These appear in the expense form's category dropdown.
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <ul
+            id="categoryList"
+            style="list-style:none;padding:0;margin:0 0 12px 0;display:flex;flex-direction:column;gap:6px;"
+          >
+            <li style="color:var(--color-text-muted);font-size:13px;">
+              Loading
+            </li>
+          </ul>
+          <div style="display:flex;gap:6px;">
+            <input
+              type="text"
+              class="form-control"
+              id="newCategory"
+              placeholder="Add category"
+              style="flex:1;"
+            />
+            <button
+              class="btn btn-secondary btn-sm"
+              id="addCategoryBtn"
+              type="button">Add</button
+            >
+          </div>
+          <div
+            style="font-size:11px;color:var(--color-text-muted);margin-top:8px;"
+          >
+            Tip: keep names short; this is a free-text list.
+          </div>
+        </div>
+      </div>
+
+      <!-- Customer Cancellation Policy -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Customer Cancellation Policy</div>
+            <div class="card-subtitle">
+              Per-payment-method cancel windows. Hours before class start that a
+              customer can self-cancel without penalty. Below the threshold,
+              cancellations are recorded as <code>LATE_CANCEL</code> and the
+              credit/payment is forfeited.
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <!-- Hidden legacy fields (populated from the first tier for backward compat) -->
+          <input type="hidden" id="cancelHoursGroup" />
+          <input type="hidden" id="cancelHoursPrivate" />
+
+          <!-- Tier 1: Package Credit -->
+          <div style="margin-bottom:16px;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+              <span style="font-size:18px;">💳</span>
+              <strong style="font-size:13px;">Package Credit</strong>
+              <span style="font-size:11px;color:var(--color-text-muted);">Cancel within window = credit forfeited</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">Group (hours)</label>
+                <input type="number" class="form-control" id="cancelHoursCreditGroup" min="0" max="168" placeholder="3" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">Private (hours)</label>
+                <input type="number" class="form-control" id="cancelHoursCreditPrivate" min="0" max="168" placeholder="3" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Tier 2: Online Payment -->
+          <div style="margin-bottom:16px;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+              <span style="font-size:18px;">🌐</span>
+              <strong style="font-size:13px;">Online Payment (Stripe)</strong>
+              <span style="font-size:11px;color:var(--color-text-muted);">Cancel within window = non-refundable</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">Group (hours)</label>
+                <input type="number" class="form-control" id="cancelHoursOnlineGroup" min="0" max="168" placeholder="3" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">Private (hours)</label>
+                <input type="number" class="form-control" id="cancelHoursOnlinePrivate" min="0" max="168" placeholder="3" />
+              </div>
+            </div>
+            <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">
+              Set to 0 to make online payments always non-refundable.
+            </div>
+          </div>
+
+          <!-- Tier 3: Pay at Studio -->
+          <div style="margin-bottom:16px;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+              <span style="font-size:18px;">🏢</span>
+              <strong style="font-size:13px;">Pay at Studio</strong>
+              <span style="font-size:11px;color:var(--color-text-muted);">Cancel within window = counted as completed</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">Group (hours)</label>
+                <input type="number" class="form-control" id="cancelHoursStudioGroup" min="0" max="168" placeholder="3" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">Private (hours)</label>
+                <input type="number" class="form-control" id="cancelHoursStudioPrivate" min="0" max="168" placeholder="3" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Late Reschedule Grace -->
+          <div style="border-top:1px solid var(--color-border-subtle);padding-top:16px;margin-top:8px;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+              <span style="font-size:18px;">🔄</span>
+              <strong style="font-size:13px;">Late Reschedule Grace</strong>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;">
+                <input type="checkbox" id="chkEnableReschedule" />
+                Enable late reschedule
+              </label>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">Max reschedules per period</label>
+                <input type="number" class="form-control" id="rescheduleMax" min="1" max="10" placeholder="1" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">Tracking mode</label>
+                <select class="form-control" id="rescheduleMode">
+                  <option value="ACCOUNT">Per account (monthly)</option>
+                  <option value="BOOKING">Per booking (one-time)</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-top:10px;">
+              <label class="form-label">Eligible payment methods</label>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;" id="rescheduleMethodsWrap">
+                <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;">
+                  <input type="checkbox" value="PACKAGE_CREDIT" class="reschedule-method" checked /> Package Credit
+                </label>
+                <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;">
+                  <input type="checkbox" value="STRIPE_DEPOSIT" class="reschedule-method" checked /> Online (Deposit)
+                </label>
+                <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;">
+                  <input type="checkbox" value="STRIPE_FULL" class="reschedule-method" checked /> Online (Full)
+                </label>
+                <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;">
+                  <input type="checkbox" value="PAY_AT_STUDIO" class="reschedule-method" /> Pay at Studio
+                </label>
+              </div>
+            </div>
+            <div style="font-size:11px;color:var(--color-text-muted);margin-top:8px;">
+              Allows customers to move their booking to another class instead of
+              forfeiting when they're within the late-cancel window. No refunds
+              — the original credit/payment carries over.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Waitlist System -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Waitlist System</div>
+            <div class="card-subtitle">
+              When enabled, customers can join a waitlist for fully-booked classes.
+              If a slot opens up, the first person in queue is automatically promoted
+              and notified by email. Disable to hide the waitlist option entirely.
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+            <input type="checkbox" id="chkEnableWaitlist" style="width:16px;height:16px;" checked />
+            <span>
+              <strong>Enable waitlist system</strong>
+              <div style="font-size:12px;color:var(--color-text-muted);">
+                Show "Join Waitlist" on full classes and email customers when a spot becomes available.
+              </div>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Reservation System -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Reservation System</div>
+            <div class="card-subtitle">
+              When a customer enters the checkout page, a slot is temporarily
+              held ("reserved") so it cannot be double-booked. Configure the
+              hold duration and cleanup behaviour here. Disable to fall back to
+              first-come-first-served at payment time.
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:16px;">
+            <input type="checkbox" id="chkEnableReservation" style="width:16px;height:16px;" checked />
+            <span>
+              <strong>Enable reservation system</strong>
+              <div style="font-size:12px;color:var(--color-text-muted);">
+                Hold a customer's slot for a configurable duration while they
+                complete checkout. Duplicate reservations per client per session
+                are automatically deduplicated.
+              </div>
+            </span>
+          </label>
+
+          <div id="reservationSubSettings" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Reservation hold (minutes)</label>
+              <input
+                type="number"
+                class="form-control"
+                id="reservationExpiryMinutes"
+                min="1"
+                max="120"
+                placeholder="15"
+              />
+              <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">
+                After this many minutes without completing payment, the reserved
+                slot is automatically released.
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Cleanup sweep interval (minutes)</label>
+              <input
+                type="number"
+                class="form-control"
+                id="reservationCleanupInterval"
+                min="1"
+                max="60"
+                placeholder="2"
+              />
+              <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">
+                How often the background job checks for expired reservations.
+                Lower = faster slot recovery, slightly more DB load.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Guest Checkout -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Guest Checkout</div>
+            <div class="card-subtitle">
+              When disabled (default), customers must be logged in to complete
+              any booking or reservation. When enabled, anonymous visitors can
+              provide their name and phone at checkout without an account.
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+            <input type="checkbox" id="chkAllowGuestCheckout" style="width:16px;height:16px;" />
+            <span>
+              <strong>Allow guest checkout (no login required)</strong>
+              <div style="font-size:12px;color:var(--color-text-muted);">
+                Unauthenticated customers can book classes by entering their
+                name and phone. Disabled by default — accounts are required.
+              </div>
+            </span>
+          </label>
+          <div id="guestCheckoutWarning" style="display:none;margin-top:12px;padding:10px 14px;background:rgba(234,179,8,0.08);border:1px solid rgba(234,179,8,0.3);border-radius:var(--radius-sm);">
+            <div style="font-size:12px;font-weight:600;color:var(--color-warning,#ca8a04);margin-bottom:4px;">⚠ Guest mode is active</div>
+            <div style="font-size:12px;color:var(--color-text-muted);">
+              Bookings from unregistered visitors will auto-create minimal client records.
+              Package credit matching still works, but full revenue attribution requires an account.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Customer Sign-Up Email Verification -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Customer Sign-Up Email Verification</div>
+            <div class="card-subtitle">
+              When enabled, new customer accounts require email verification before they can log in.
+              A verification link is sent to their inbox on sign-up. Disable to allow immediate login
+              after registration (not recommended for production).
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+            <input type="checkbox" id="chkEnableSignUpVerification" style="width:16px;height:16px;" />
+            <span>
+              <strong>Require email verification on sign-up</strong>
+              <div style="font-size:12px;color:var(--color-text-muted);">
+                New customers must click the verification link in their inbox before they can log in.
+                If disabled, accounts are auto-verified and customers can log in immediately.
+              </div>
+            </span>
+          </label>
+          <div id="signUpVerifyWarning" style="display:none;margin-top:12px;padding:10px 12px;background:rgba(255,170,0,0.08);border:1px solid rgba(255,170,0,0.25);border-radius:6px;font-size:12px;color:var(--color-warning,#f59e0b);">
+            ⚠️ Email verification is disabled. Any email address can be used without confirmation — consider enabling this for production.
+          </div>
+        </div>
+      </div>
+
+      <!-- Save (Operations tab) -->
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button class="btn btn-primary" id="saveOperationsBtn" type="button">Save Operations Settings</button>
+        <span id="saveOperationsMsg" style="display:none;color:var(--color-success);font-size:13px;font-weight:600;">Saved!</span>
+        <span id="saveOperationsErr" style="display:none;color:var(--color-danger);font-size:13px;font-weight:600;"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 
+       TAB: PAYMENTS
+        -->
+  <div id="tabPanelPayments" class="settings-tab-panel" style="display:none;">
+    <div style="display:grid;grid-template-columns:1fr;gap:16px;">
+      <!-- Stripe Routing -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Stripe Routing</div>
+            <div class="card-subtitle">
+              How Stripe processing fees are absorbed at washout time. <strong
+                >Company account</strong
+              > (default) keeps fees inside Fixed Expenses; <strong
+                >owner-routed</strong
+              > deducts the month's fees from one chosen owner's distribution.
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div
+            style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"
+          >
+            <label
+              style="display:flex;gap:8px;align-items:flex-start;cursor:pointer;"
+            >
+              <input
+                type="radio"
+                name="stripeMode"
+                value="COMPANY_ACCOUNT"
+                id="stripeModeCompany"
+              />
+              <span>
+                <strong>Company account</strong>
+                <div style="font-size:12px;color:var(--color-text-muted);">
+                  Stripe fees stay in Fixed Expenses; no per-owner deduction.
+                </div>
+              </span>
+            </label>
+            <label
+              style="display:flex;gap:8px;align-items:flex-start;cursor:pointer;"
+            >
+              <input
+                type="radio"
+                name="stripeMode"
+                value="OWNER_ROUTED"
+                id="stripeModeOwner"
+              />
+              <span>
+                <strong>Owner-routed</strong>
+                <div style="font-size:12px;color:var(--color-text-muted);">
+                  Fees are un-deducted from Fixed Expenses (pool grows), then
+                  routed to the chosen owner's distribution.
+                </div>
+              </span>
+            </label>
+          </div>
+          <div
+            id="stripeOwnerPickerWrap"
+            style="display:none;border-top:1px solid var(--color-border-subtle);padding-top:12px;"
+          >
+            <label class="form-label">Stripe-payout owner</label>
+            <select class="form-control" id="stripeOwnerPicker">
+              <option value=""> Select an owner </option>
+            </select>
+            <div
+              style="font-size:11px;color:var(--color-text-muted);margin-top:6px;"
+            >
+              Exactly one active owner must be selected. Server validates on
+              save.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Online Payment Fee -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Online Payment Fee</div>
+            <div class="card-subtitle">
+              A surcharge added to all Stripe online payments (deposit &amp; full)
+              to recover processing costs. Set to <strong>0</strong> to absorb
+              fees internally.
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="form-group" style="margin:0;width:120px;">
+              <label class="form-label">Fee (%)</label>
+              <input
+                type="number"
+                step="0.1"
+                min="0"
+                max="20"
+                class="form-control"
+                id="onlinePaymentFee"
+                placeholder="0"
+              />
+            </div>
+            <div style="font-size:12px;color:var(--color-text-muted);padding-top:20px;">
+              e.g. <strong>3</strong> = customer charged 3% on top of session
+              price for online payments only. Package credits and pay-at-studio
+              are never surcharged.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Checkout Options -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Checkout Options</div>
+            <div class="card-subtitle">
+              Control which payment methods are available to customers at checkout
+              and customise the deposit option label.
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <!-- Toggles -->
+          <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:20px;">
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+              <input type="checkbox" id="chkAllowOnline" style="width:16px;height:16px;" />
+              <span>
+                <strong>Allow online payment (Stripe)</strong>
+                <div style="font-size:12px;color:var(--color-text-muted);">Show full-pay and deposit options at checkout.</div>
+              </span>
+            </label>
+            <label id="partialToggleWrap" style="display:flex;align-items:center;gap:10px;cursor:pointer;padding-left:26px;">
+              <input type="checkbox" id="chkAllowPartial" style="width:16px;height:16px;" />
+              <span>
+                <strong>Allow partial deposit payment</strong>
+                <div style="font-size:12px;color:var(--color-text-muted);">Customers can secure their slot by paying only a deposit upfront.</div>
+              </span>
+            </label>
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+              <input type="checkbox" id="chkAllowPayAtStudio" style="width:16px;height:16px;" />
+              <span>
+                <strong>Allow pay at studio</strong>
+                <div style="font-size:12px;color:var(--color-text-muted);">Customers can book without upfront payment (slot not guaranteed).</div>
+              </span>
+            </label>
+          </div>
+
+          <!-- Deposit % -->
+          <div id="depositPctWrap" style="border-top:1px solid var(--color-border-subtle);padding-top:16px;margin-bottom:16px;">
+            <div class="form-group" style="margin:0;width:160px;">
+              <label class="form-label">Deposit % (partial payment)</label>
+              <input
+                type="number"
+                min="1"
+                max="99"
+                class="form-control"
+                id="depositPct"
+                placeholder="30"
+              />
+            </div>
+            <div style="font-size:11px;color:var(--color-text-muted);margin-top:6px;">
+              Percentage of session price charged upfront for deposit bookings.
+            </div>
+          </div>
+
+          <!-- Label customisation -->
+          <div id="partialLabelWrap" style="border-top:1px solid var(--color-border-subtle);padding-top:16px;">
+            <div style="font-size:12px;font-weight:600;color:var(--color-text-muted);margin-bottom:10px;">Deposit option label (shown to customers)</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <div class="form-group" style="margin:0;">
+                <label class="form-label">English</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="partialLabelEn"
+                  placeholder="Guarantee Your Spot"
+                />
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="form-label">Vietnamese</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="partialLabelVi"
+                  placeholder="Đảm Bảo Chỗ"
+                />
+              </div>
+            </div>
+            <div style="font-size:11px;color:var(--color-text-muted);margin-top:6px;">
+              Leave blank to use the system default. e.g. "Pay Deposit" / "Thanh Toán Cọc".
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Package Upsell Card ── -->
+      <div class="card" id="upsellCard">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Package Upsell at Checkout</div>
+            <div class="card-subtitle">
+              Surface a smarter-value package suggestion on the booking checkout
+              when the customer is paying for a single class. Helps recover
+              margin and convert ad-hoc bookers into recurring members.
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div
+            class="form-group"
+            style="display:flex;align-items:center;gap:10px;"
+          >
+            <input
+              type="checkbox"
+              id="chkEnableUpsell"
+              style="width:16px;height:16px;"
+            />
+            <label for="chkEnableUpsell" style="font-size:14px;font-weight:600;cursor:pointer;">
+              Enable checkout package upsell
+            </label>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;">
+            <div class="form-group">
+              <label class="form-label">Group package</label>
+              <select class="form-control" id="upsellPkgGroup">
+                <option value="">— No upsell —</option>
+              </select>
+              <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">
+                Package to suggest when checking out a GROUP class.
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Private package</label>
+              <select class="form-control" id="upsellPkgPrivate">
+                <option value="">— No upsell —</option>
+              </select>
+              <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">
+                Package to suggest when checking out a PRIVATE class.
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Mixed / Duo package</label>
+              <select class="form-control" id="upsellPkgMixed">
+                <option value="">— No upsell —</option>
+              </select>
+              <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">
+                Package to suggest when checking out a MIXED or DUO class.
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="form-group"
+            style="display:flex;align-items:center;gap:10px;"
+          >
+            <input
+              type="checkbox"
+              id="chkUpsellHideActive"
+              style="width:16px;height:16px;"
+            />
+            <label
+              for="chkUpsellHideActive"
+              style="font-size:13px;cursor:pointer;"
+            >
+              Hide upsell when customer already has an active package
+            </label>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Custom headline (optional)</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <div class="form-group" style="margin:0;">
+                <label class="form-label">English</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="upsellHeadlineEn"
+                  placeholder="Save more with a package"
+                />
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="form-label">Vietnamese</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="upsellHeadlineVi"
+                  placeholder="Tiết kiệm hơn với gói tập"
+                />
+              </div>
+            </div>
+            <div style="font-size:11px;color:var(--color-text-muted);margin-top:6px;">
+              Leave blank to use the default localized copy.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════════════════
+           Stripe Gateway Configuration
+           Keys are AES-256 encrypted at rest. The GET endpoint returns only
+           masked first-4 / last-4 char placeholders. Save goes to a
+           dedicated POST /api/settings/stripe-keys endpoint.
+           ═══════════════════════════════════════════════════════════════════ -->
+      <div class="card" style="border:1px solid var(--color-primary-subtle,#e0d6f7);">
+        <div class="card-header">
+          <div>
+            <div class="card-title" style="display:flex;align-items:center;gap:8px;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+              Stripe Gateway Configuration
+            </div>
+            <div class="card-subtitle">
+              Manage your Stripe API credentials. Keys are encrypted at rest and never
+              displayed in full &mdash; only the first and last 4 characters are shown.
+              Currency is permanently <strong>VND</strong>.
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <!-- Enable / Disable toggle -->
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:20px;">
+            <input type="checkbox" id="stripeEnabledToggle" style="width:16px;height:16px;" />
+            <span>
+              <strong>Enable Stripe Payments</strong>
+              <div style="font-size:12px;color:var(--color-text-muted);">
+                When disabled, online payment options are hidden from checkout and webhooks return 503.
+              </div>
+            </span>
+          </label>
+
+          <!-- Key inputs -->
+          <div style="display:grid;grid-template-columns:1fr;gap:14px;">
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">Publishable Key</label>
+              <input type="text" class="form-control" id="stripePublishableKey"
+                     placeholder="pk_live_... or pk_test_..."
+                     autocomplete="off" spellcheck="false" />
+              <div id="stripePublishableKeyMask" style="font-size:11px;color:var(--color-text-muted);margin-top:4px;font-family:monospace;"></div>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">Secret Key</label>
+              <input type="password" class="form-control" id="stripeSecretKey"
+                     placeholder="sk_live_... or sk_test_..."
+                     autocomplete="off" spellcheck="false" />
+              <div id="stripeSecretKeyMask" style="font-size:11px;color:var(--color-text-muted);margin-top:4px;font-family:monospace;"></div>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">Webhook Secret</label>
+              <input type="password" class="form-control" id="stripeWebhookSecret"
+                     placeholder="whsec_..."
+                     autocomplete="off" spellcheck="false" />
+              <div id="stripeWebhookSecretMask" style="font-size:11px;color:var(--color-text-muted);margin-top:4px;font-family:monospace;"></div>
+            </div>
+          </div>
+
+          <div style="font-size:11px;color:var(--color-text-muted);margin-top:10px;line-height:1.5;">
+            💡 Leave a key field empty to keep the current saved value. Enter a new value to replace it.
+            Keys are stored AES-256 encrypted — they never appear in API responses or browser logs.
+          </div>
+
+          <!-- Save Stripe Keys -->
+          <div style="display:flex;align-items:center;gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid var(--color-border-subtle);">
+            <button class="btn btn-primary" id="saveStripeKeysBtn" type="button">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;vertical-align:-2px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              Save Stripe Configuration
+            </button>
+            <span id="stripeKeysMsg" style="display:none;color:var(--color-success);font-size:13px;font-weight:600;">Saved!</span>
+            <span id="stripeKeysErr" style="display:none;color:var(--color-danger);font-size:13px;font-weight:600;"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Save (Payments tab) -->
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button class="btn btn-primary" id="savePaymentsBtn" type="button">Save Payment Settings</button>
+        <span id="savePaymentsMsg" style="display:none;color:var(--color-success);font-size:13px;font-weight:600;">Saved!</span>
+        <span id="savePaymentsErr" style="display:none;color:var(--color-danger);font-size:13px;font-weight:600;"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 
+       TAB: NOTIFICATIONS
+        -->
+  <div
+    id="tabPanelNotifications"
+    class="settings-tab-panel"
+    style="display:none;"
+  >
+    <div style="display:grid;grid-template-columns:1fr;gap:16px;">
+      <!-- Push device management has moved to the Profile Modal (avatar click) -->
+
+      <!-- Notification Matrix -->
+      <div class="card" id="notifMatrixCard">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Notification Matrix</div>
+            <div class="card-subtitle">
+              Control which notification categories are active for each staff
+              role.
+              <strong>Locked</strong> categories ignore user preferences.
+            </div>
+          </div>
+        </div>
+        <div class="card-body" style="overflow-x:auto;">
+          <table
+            id="matrixTable"
+            style="width:100%;font-size:13px;border-collapse:collapse;white-space:nowrap;"
+          >
+            <thead>
+              <tr
+                style="text-align:left;color:var(--color-text-muted);font-size:11px;text-transform:uppercase;letter-spacing:0.5px;"
+              >
+                <th style="padding:8px 6px;">Category</th>
+                <th style="padding:8px 6px;text-align:center;">Admin</th>
+                <th style="padding:8px 6px;text-align:center;">Manager</th>
+                <th style="padding:8px 6px;text-align:center;">Instructor</th>
+              </tr>
+            </thead>
+            <tbody id="matrixBody">
+              <tr
+                ><td
+                  colspan="4"
+                  style="color:var(--color-text-muted);font-size:12px;padding:12px 6px;"
+                  >Loading</td
+                ></tr
+              >
+            </tbody>
+          </table>
+          <div id="matrixMsg" style="font-size:12px;margin-top:8px;"></div>
+        </div>
+      </div>
+
+      <!-- ── Retention Reminders Card ── -->
+      <div class="card" id="retentionCard">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Retention Check-In Reminders</div>
+            <div class="card-subtitle">
+              Email customers who own active packages but haven't checked in for
+              a while. Each reminder window is sent at most once per package
+              (idempotent), so adjusting these settings won't double-send.
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div
+            class="form-group"
+            style="display:flex;align-items:center;gap:10px;"
+          >
+            <input
+              type="checkbox"
+              id="chkEnableRetention"
+              style="width:16px;height:16px;"
+            />
+            <label
+              for="chkEnableRetention"
+              style="font-size:14px;font-weight:600;cursor:pointer;"
+            >
+              Enable retention reminders
+            </label>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;">
+            <div class="form-group">
+              <label class="form-label">Inactivity threshold (days)</label>
+              <input
+                type="number"
+                class="form-control"
+                id="retentionInactivity"
+                min="1"
+                placeholder="14"
+              />
+              <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">
+                Days since last check-in before the customer becomes eligible.
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tick frequency (hours)</label>
+              <input
+                type="number"
+                class="form-control"
+                id="retentionTick"
+                min="1"
+                max="168"
+                placeholder="12"
+              />
+              <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">
+                How often the background job scans for eligible customers.
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Min credits remaining</label>
+              <input
+                type="number"
+                class="form-control"
+                id="retentionMinCredits"
+                min="0"
+                placeholder="1"
+              />
+              <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">
+                Don't remind customers whose package is already exhausted.
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Reminder windows</label>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;" id="retentionWindows">
+              <!-- Chips injected via JS so the labels stay in one place. -->
+            </div>
+            <div style="font-size:11px;color:var(--color-text-muted);margin-top:6px;">
+              Each window fires once. e.g. "14d" + "30d" = two reminders per
+              package, first at 14 days of inactivity, second at 30 days.
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:12px;margin-top:8px;">
+            <button class="btn btn-primary" id="saveRetentionBtn" type="button">
+              Save Retention Settings
+            </button>
+            <span
+              id="saveRetentionMsg"
+              style="display:none;color:var(--color-success);font-size:13px;font-weight:600;"
+            >Saved!</span>
+            <span
+              id="saveRetentionErr"
+              style="display:none;color:var(--color-danger);font-size:13px;font-weight:600;"
+            ></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!--
+       TAB: SCHEDULE (V2)
+       Studio operating hours, holidays, date overrides
+       -->
+  <div id="tabPanelSchedule" class="settings-tab-panel" style="display:none;">
+
+    <!-- Schedule Sub-Tabs (Company / Format / Difficulty) -->
+
+
+    <!-- ═══ SUB-TAB: Company Hours ═══ -->
+    <div id="schedSubCompany" class="sched-subpanel">
+      <div style="display:grid;grid-template-columns:1fr;gap:16px;">
+
+        <!-- Weekly Operating Hours with Break Support -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Weekly Operating Hours</div>
+              <div class="card-subtitle">
+                Studio-wide hours. All calendar views and the materialiser respect these. Unchecked days
+                are <strong>closed</strong>. Click <strong>+ Break</strong> to add a break window (e.g. lunch closure).
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="companyHoursBody" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+        </div>
+
+        <!-- Holidays -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Holidays</div>
+              <div class="card-subtitle">
+                Dates when the studio is <strong>fully closed</strong>. The
+                materialiser will skip these dates and the calendar will show a
+                full-day banner.
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="holidaysList" style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;"></div>
+            <div style="display:flex;gap:6px;align-items:end;">
+              <div class="form-group" style="margin:0;">
+                <label class="form-label">Date</label>
+                <input type="date" class="form-control" id="newHolidayDate" />
+              </div>
+              <div class="form-group" style="margin:0;flex:1;">
+                <label class="form-label">Label</label>
+                <input type="text" class="form-control" id="newHolidayLabel" placeholder="e.g. Christmas" />
+              </div>
+              <button class="btn btn-secondary btn-sm" id="addHolidayBtn" type="button" style="height:38px;">+ Add</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Date Overrides -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Date-Specific Overrides</div>
+              <div class="card-subtitle">
+                Modified operating hours for specific dates (e.g., Christmas Eve
+                closing early). These take precedence over the weekly hours above.
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="overridesList" style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;"></div>
+            <div style="display:grid;grid-template-columns:auto auto auto 1fr auto;gap:6px;align-items:end;">
+              <div class="form-group" style="margin:0;">
+                <label class="form-label">Date</label>
+                <input type="date" class="form-control" id="newOverrideDate" />
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="form-label">Open</label>
+                <input type="time" class="form-control" id="newOverrideOpen" value="07:00" />
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="form-label">Close</label>
+                <input type="time" class="form-control" id="newOverrideClose" value="15:00" />
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="form-label">Note</label>
+                <input type="text" class="form-control" id="newOverrideNote" placeholder="e.g. Xmas Eve" />
+              </div>
+              <button class="btn btn-secondary btn-sm" id="addOverrideDateBtn" type="button" style="height:38px;">+ Add</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Materialisation Horizon ═══ -->
+    <div style="margin-top:16px;">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Materialisation Horizon</div>
+            <div class="card-subtitle">
+              How far into the future class sessions are automatically created
+              from blueprints. The background service runs every 6 hours and
+              fills sessions up to this horizon. On blueprint save, sessions
+              are immediately generated for this window.
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div style="display:flex;align-items:end;gap:16px;flex-wrap:wrap;">
+            <div class="form-group" style="margin:0;width:160px;">
+              <label class="form-label">Horizon (days)</label>
+              <input
+                type="number"
+                class="form-control"
+                id="materialisationHorizonDays"
+                min="7"
+                max="365"
+                placeholder="30"
+              />
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;padding-bottom:4px;">
+              <span style="font-size:12px;color:var(--color-text-muted);">≈</span>
+              <span id="horizonMonthsLabel" style="font-size:13px;font-weight:600;color:var(--color-text-secondary);">~1 month</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm horizon-preset" data-days="14">2 weeks</button>
+            <button type="button" class="btn btn-secondary btn-sm horizon-preset" data-days="30">1 month</button>
+            <button type="button" class="btn btn-secondary btn-sm horizon-preset" data-days="60">2 months</button>
+            <button type="button" class="btn btn-secondary btn-sm horizon-preset" data-days="90">3 months</button>
+            <button type="button" class="btn btn-secondary btn-sm horizon-preset" data-days="180">6 months</button>
+            <button type="button" class="btn btn-secondary btn-sm horizon-preset" data-days="365">1 year</button>
+          </div>
+          <div style="font-size:11px;color:var(--color-text-muted);margin-top:8px;">
+            Lower values reduce calendar clutter but require bookings to happen closer to the class date.
+            Higher values allow far-future bookings. Minimum 7 days, maximum 365 days.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Save (Schedule tab — applies to all sub-tabs) -->
+    <div style="display:flex;align-items:center;gap:12px;margin-top:16px;">
+      <button class="btn btn-primary" id="saveScheduleBtn" type="button">Save Schedule Settings</button>
+      <span id="saveScheduleMsg" style="display:none;color:var(--color-success);font-size:13px;font-weight:600;">Saved!</span>
+      <span id="saveScheduleErr" style="display:none;color:var(--color-danger);font-size:13px;font-weight:600;"></span>
+    </div>
+  </div>
+
+  <!-- ─── INTEGRATIONS TAB ──────────────────────────────────────────────── -->
+  <div id="tabPanelIntegrations" class="settings-tab-panel" style="display:none;">
+    <div class="card" style="margin-bottom:18px;">
+      <div class="card-body">
+        <div class="card-title" style="margin-bottom:4px;">Google Analytics 4</div>
+        <p style="font-size:13px;color:var(--color-text-muted);margin:0 0 16px;">
+          Configure GA4 tracking for the customer-facing booking portal. When a valid
+          Measurement ID is provided, page views and funnel events (view_class → begin_checkout → purchase)
+          are automatically sent to your GA4 property.
+        </p>
+
+        <div style="display:grid;grid-template-columns:1fr;gap:14px;max-width:540px;">
+          <!-- GA Measurement ID -->
+          <div>
+            <label for="gaIdInput" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--color-text-secondary);">
+              Measurement ID
+            </label>
+            <input type="text" id="gaIdInput" class="form-control"
+              placeholder="G-XXXXXXXXXX" style="margin-top:4px;font-family:monospace;"
+              autocomplete="off" />
+            <span style="font-size:11px;color:var(--color-text-muted);">
+              Found in GA4 → Admin → Data Streams → Web stream details. Leave blank to disable tracking.
+            </span>
+          </div>
+
+          <!-- Event Tracking Toggle -->
+          <div style="display:flex;align-items:center;gap:10px;">
+            <label class="toggle-switch" style="margin:0;">
+              <input type="checkbox" id="gaEventTrackingToggle" checked />
+              <span class="toggle-switch-slider"></span>
+            </label>
+            <div>
+              <span style="font-size:13px;font-weight:500;">Enable Funnel Event Tracking</span>
+              <div style="font-size:11px;color:var(--color-text-muted);">
+                Sends view_class, begin_checkout, and purchase events. Disable to send only page views.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:12px;margin-top:18px;">
+          <button class="btn btn-primary" id="saveIntegrationsBtn" type="button">Save Integrations</button>
+          <span id="saveIntegrationsMsg" style="display:none;color:var(--color-success);font-size:13px;font-weight:600;">Saved!</span>
+          <span id="saveIntegrationsErr" style="display:none;color:var(--color-danger);font-size:13px;font-weight:600;"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── EQUIPMENT TAB ────────────────────────────────────────────── -->
+  <div id="tabPanelEquipment" class="settings-tab-panel" style="display:none;">
+    <div style="display:grid;grid-template-columns:1fr;gap:16px;">
+
+      <!-- Equipment list -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Equipment Catalogue</div>
+            <div class="card-subtitle">
+              Define the equipment available in your studio. Each item can have a name,
+              description and image. Items appear as filter pills on the booking page and
+              as selectable options inside the class blueprint editor.
+            </div>
+          </div>
+          <button class="btn btn-primary btn-sm" id="equipNewBtn" type="button">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Equipment
+          </button>
+        </div>
+        <div class="card-body">
+          <div id="equipList" style="display:grid;gap:12px;">
+            <div style="color:var(--color-text-muted);font-size:13px;">Loading…</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add / Edit form (hidden by default) -->
+      <div class="card" id="equipFormCard" style="display:none;">
+        <div class="card-header">
+          <div class="card-title" id="equipFormTitle">New Equipment</div>
+        </div>
+        <div class="card-body">
+          <input type="hidden" id="equipEditId" />
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">Name <span style="color:var(--color-danger);">*</span></label>
+              <input type="text" class="form-control" id="equipName" placeholder="e.g. Reformer" />
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">Sort Order</label>
+              <input type="number" class="form-control" id="equipSortOrder" value="0" min="0" />
+              <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">Lower = appears first in filters &amp; dropdowns.</div>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:16px;">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" id="equipDesc" rows="3"
+              placeholder="Short description shown to customers on the booking portal…"></textarea>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;">
+              <input type="checkbox" id="equipIsActive" checked />
+              <span>Active <span style="color:var(--color-text-muted);font-size:11px;">(inactive items are hidden from filter pills and dropdowns)</span></span>
+            </label>
+          </div>
+
+          <!-- Image upload (enabled only when editing an existing record) -->
+          <div style="margin-bottom:16px;">
+            <div style="font-size:12px;font-weight:600;color:var(--color-text-muted);margin-bottom:8px;">Equipment Image</div>
+            <div id="equipImgWrap">
+              <div id="equipImgDisabledNote" style="font-size:12px;color:var(--color-text-muted);padding:10px;background:var(--color-surface-raised);border-radius:var(--radius-sm);">
+                Save the equipment first, then upload an image.
+              </div>
+              <div id="equipImgUploader" style="display:none;">
+                <div id="equipImgPreview" style="display:none;position:relative;margin-bottom:8px;">
+                  <img id="equipImgEl" src="" alt="Equipment image" style="width:100%;max-width:320px;height:180px;object-fit:cover;border-radius:var(--radius-sm);border:1px solid var(--color-border-subtle);" />
+                  <button type="button" id="equipImgDeleteBtn"
+                    style="position:absolute;top:6px;right:6px;border:none;background:rgba(0,0,0,.6);color:#fff;border-radius:4px;padding:4px 8px;font-size:11px;cursor:pointer;">
+                    Remove
+                  </button>
+                </div>
+                <div id="equipImgZone" style="border:2px dashed var(--color-border);border-radius:var(--radius-sm);padding:24px;text-align:center;cursor:pointer;">
+                  <div style="font-size:13px;color:var(--color-text-muted);margin-bottom:8px;">Click or drag an image here</div>
+                  <div style="font-size:11px;color:var(--color-text-muted);">JPEG / PNG / WebP up to 10 MB. Re-encoded to WebP.</div>
+                  <input type="file" id="equipImgInput" accept="image/*" style="display:none;" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="equipFormError" style="display:none;color:var(--color-danger);font-size:13px;margin-bottom:12px;"></div>
+
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-primary" id="equipSaveBtn" type="button">Save</button>
+            <button class="btn btn-secondary" id="equipCancelBtn" type="button">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!--
+       TAB: EMAIL TEMPLATES (SPM-76)
+       -->
+  <div id="tabPanelEmails" class="settings-tab-panel" style="display:none;">
+    <div style="display:grid;grid-template-columns:1fr;gap:16px;">
+
+      <!-- Template list -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Email Templates</div>
+            <div class="card-subtitle">
+              Edit the subject and body of each transactional email the studio sends.
+              Leave a field blank to use the built-in default. Use the listed variables
+              (e.g. <code style="font-family:monospace;">&#123;ClientName&#125;</code>) — they are
+              filled in automatically at send time. Required variables must remain present
+              or the save is rejected, so a critical link (like a password-reset link) can
+              never be accidentally removed.
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="emailTplList" style="display:grid;gap:10px;">
+            <div style="color:var(--color-text-muted);font-size:13px;">Loading…</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Editor (hidden until a template is selected) -->
+      <div class="card" id="emailTplEditorCard" style="display:none;">
+        <div class="card-header">
+          <div>
+            <div class="card-title" id="emailTplEditorTitle">Edit Template</div>
+            <div class="card-subtitle" id="emailTplEditorSubtitle"></div>
+          </div>
+        </div>
+        <div class="card-body">
+          <input type="hidden" id="emailTplEditId" />
+
+          <!-- Available variables reference -->
+          <div style="margin-bottom:16px;">
+            <div style="font-size:12px;font-weight:600;color:var(--color-text-muted);margin-bottom:8px;">
+              Available Variables <span style="font-weight:400;">(click to copy)</span>
+            </div>
+            <div id="emailTplVars" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+            <div id="emailTplRequiredNote" style="font-size:11px;color:var(--color-text-muted);margin-top:8px;"></div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:16px;">
+            <label class="form-label">Subject</label>
+            <input type="text" class="form-control" id="emailTplSubject"
+              placeholder="Leave blank to use the built-in default subject…" />
+          </div>
+
+          <div class="form-group" style="margin-bottom:16px;">
+            <label class="form-label">Body (HTML)</label>
+            <textarea class="form-control" id="emailTplBody" rows="16"
+              style="font-family:monospace;font-size:12px;line-height:1.5;"
+              placeholder="Leave blank to use the built-in default body…"></textarea>
+            <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">
+              This is the inner email body only. The Soul Pilates header, footer and studio
+              address are added automatically and are not editable here.
+            </div>
+          </div>
+
+          <div id="emailTplError" style="display:none;color:var(--color-danger);font-size:13px;margin-bottom:12px;"></div>
+          <div id="emailTplSuccess" style="display:none;color:var(--color-success);font-size:13px;margin-bottom:12px;"></div>
+
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-primary" id="emailTplSaveBtn" type="button">Save Template</button>
+            <button class="btn btn-secondary" id="emailTplResetBtn" type="button">Reset to Default</button>
+            <button class="btn btn-ghost" id="emailTplCancelBtn" type="button">Close</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Tab styles (scoped)  -->
+  <style is:global>
+    .settings-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: "Inter", sans-serif;
+      color: var(--color-text-muted);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      white-space: nowrap;
+    }
+    .settings-tab:hover {
+      color: var(--color-text-primary);
+      background: var(--color-surface);
+    }
+    .settings-tab.active {
+      color: var(--color-text-primary);
+      background: var(--color-surface);
+      border-color: var(--color-border);
+      box-shadow: var(--shadow-xs);
+      font-weight: 600;
+    }
+    .settings-tab svg {
+      width: 14px;
+      height: 14px;
+      opacity: 0.6;
+      transition: opacity var(--transition-fast);
+    }
+    .settings-tab.active svg,
+    .settings-tab:hover svg {
+      opacity: 1;
+    }
+    .settings-tab-panel {
+      animation: settingsFadeIn 0.2s ease;
+    }
+    @keyframes settingsFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</AdminLayout>
+
+<script>
+  /**
+   * Settings page tabbed interface (Financial / Operations / Payments / Notifications).
+   * Admin-only: non-admin users see an access-denied card.
+   * Push notification device management has moved to the profile modal.
+   */
+  const API = import.meta.env.PUBLIC_API_URL;
+  const token = localStorage.getItem("token");
+
+  //  Role detection
+  let isAdmin = false;
+  try {
+    const payload = JSON.parse(atob(token.split(".")[1]));
+    const role = (
+      payload["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"] ||
+      payload.role ||
+      ""
+    ).toLowerCase();
+    isAdmin = role === "admin";
+  } catch {
+    /* token parse failure  treat as non-admin */
+  }
+
+  if (!isAdmin) {
+    // Hide everything except the access-denied card
+    document.getElementById("settingsTabBar").style.display = "none";
+    document.getElementById("tabPanelFinancial").style.display = "none";
+    document.getElementById("tabPanelOperations").style.display = "none";
+    document.getElementById("tabPanelPayments").style.display = "none";
+    document.getElementById("tabPanelNotifications").style.display = "none";
+    document.getElementById("tabPanelSchedule").style.display = "none";
+    document.getElementById("tabPanelIntegrations").style.display = "none";
+    document.getElementById("tabPanelEquipment").style.display = "none";
+    document.getElementById("tabPanelEmails").style.display = "none";
+    document.getElementById("settingsAccessDenied").style.display = "";
+  }
+
+  //  Tab switching
+  const tabBtns = document.querySelectorAll(".settings-tab");
+  const tabPanels = {
+    financial: document.getElementById("tabPanelFinancial"),
+    operations: document.getElementById("tabPanelOperations"),
+    payments: document.getElementById("tabPanelPayments"),
+    notifications: document.getElementById("tabPanelNotifications"),
+    schedule: document.getElementById("tabPanelSchedule"),
+    integrations: document.getElementById("tabPanelIntegrations"),
+    equipment: document.getElementById("tabPanelEquipment"),
+    emails: document.getElementById("tabPanelEmails"),
+  };
+
+  tabBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.tab;
+      // Update buttons
+      tabBtns.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      // Update panels
+      Object.entries(tabPanels).forEach(([key, panel]) => {
+        if (key === target) {
+          panel.style.display = "";
+          // Re-trigger animation
+          panel.style.animation = "none";
+          panel.offsetHeight; // reflow
+          panel.style.animation = "";
+        } else {
+          panel.style.display = "none";
+        }
+      });
+    });
+  });
+
+  /** Local working copy of the category list; rendered into #categoryList. */
+  let categories = [];
+
+  // Live sum indicator for the global splits
+  function updateSumIndicator() {
+    const m = parseFloat(document.getElementById("splitMkt").value) || 0;
+    const s = parseFloat(document.getElementById("splitSav").value) || 0;
+    const o = parseFloat(document.getElementById("splitOwn").value) || 0;
+    const sum = m + s + o;
+    const el = document.getElementById("splitSumIndicator");
+    if (Math.abs(sum - 100) < 0.01) {
+      el.style.color = "var(--color-success)";
+      el.textContent = `Sum: ${sum.toFixed(2)}%`;
+    } else {
+      el.style.color = "var(--color-danger)";
+      el.textContent = `Sum: ${sum.toFixed(2)}% must equal 100`;
+    }
+  }
+  ["splitMkt", "splitSav", "splitOwn"].forEach((id) => {
+    document.getElementById(id).addEventListener("input", updateSumIndicator);
+  });
+
+  // Category list
+  function renderCategories() {
+    const ul = document.getElementById("categoryList");
+    if (!categories.length) {
+      ul.innerHTML =
+        '<li style="color:var(--color-text-muted);font-size:13px;">No categories yet add the first one below.</li>';
+      return;
+    }
+    ul.innerHTML = categories
+      .map(
+        (c, idx) => `
+      <li style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);background:var(--color-surface-raised);">
+        <span style="flex:1;font-size:13px;">${escapeHtml(c)}</span>
+        <button type="button" class="btn-icon" data-remove="${idx}" title="Remove" aria-label="Remove ${escapeHtml(c)}"
+          style="border:none;background:none;cursor:pointer;color:var(--color-text-muted);padding:4px;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </li>
+    `,
+      )
+      .join("");
+    ul.querySelectorAll("[data-remove]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const i = parseInt(btn.getAttribute("data-remove"), 10);
+        categories.splice(i, 1);
+        renderCategories();
+      });
+    });
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(
+      /[&<>"']/g,
+      (ch) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[ch],
+    );
+  }
+
+  function addCategory() {
+    const input = document.getElementById("newCategory");
+    const v = (input.value || "").trim();
+    if (!v) return;
+    if (categories.some((c) => c.toLowerCase() === v.toLowerCase())) {
+      input.value = "";
+      return;
+    }
+    categories.push(v);
+    input.value = "";
+    renderCategories();
+    input.focus();
+  }
+  document
+    .getElementById("addCategoryBtn")
+    .addEventListener("click", addCategory);
+  document.getElementById("newCategory").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      addCategory();
+    }
+  });
+
+  // Allocation overrides
+  let overrides = [];
+
+  function renderOverrides() {
+    const tbody = document.getElementById("overridesBody");
+    if (!overrides.length) {
+      tbody.innerHTML =
+        '<tr><td colspan="7" style="color:var(--color-text-muted);font-size:12px;padding:8px 4px;">No overrides  every month uses the global defaults above.</td></tr>';
+      return;
+    }
+    const monthName = (m) =>
+      [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec",
+      ][m - 1] || m;
+    tbody.innerHTML = overrides
+      .map(
+        (o) => `
+      <tr style="border-top:1px solid var(--color-border-subtle);">
+        <td style="padding:8px 4px;">${o.year}</td>
+        <td style="padding:8px 4px;">${monthName(o.month)}</td>
+        <td style="padding:8px 4px;text-align:right;">${o.marketingPercentage}%</td>
+        <td style="padding:8px 4px;text-align:right;">${o.savingsPercentage}%</td>
+        <td style="padding:8px 4px;text-align:right;">${o.ownersPercentage}%</td>
+        <td style="padding:8px 4px;color:var(--color-text-muted);">${escapeHtml(o.note || "")}</td>
+        <td style="padding:8px 4px;text-align:right;">
+          <button class="btn-icon" data-del="${o.id}" title="Delete" aria-label="Delete override"
+            style="border:none;background:none;cursor:pointer;color:var(--color-text-muted);padding:4px;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </td>
+      </tr>
+    `,
+      )
+      .join("");
+    tbody.querySelectorAll("[data-del]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const id = btn.getAttribute("data-del");
+        if (!confirm("Delete this override?")) return;
+        await fetch(`${API}/api/settings/allocation-overrides/${id}`, {
+          method: "DELETE",
+          headers: { Authorization: "Bearer " + token },
+        });
+        await loadOverrides();
+      });
+    });
+  }
+
+  async function loadOverrides() {
+    const r = await fetch(`${API}/api/settings/allocation-overrides`, {
+      headers: { Authorization: "Bearer " + token },
+    });
+    overrides = await r.json();
+    renderOverrides();
+  }
+
+  document
+    .getElementById("addOverrideBtn")
+    .addEventListener("click", async () => {
+      const errEl = document.getElementById("ovrError");
+      errEl.style.display = "none";
+      const payload = {
+        year: parseInt(document.getElementById("ovrYear").value, 10),
+        month: parseInt(document.getElementById("ovrMonth").value, 10),
+        marketingPercentage: parseFloat(
+          document.getElementById("ovrMkt").value,
+        ),
+        savingsPercentage: parseFloat(document.getElementById("ovrSav").value),
+        ownersPercentage: parseFloat(document.getElementById("ovrOwn").value),
+        note: document.getElementById("ovrNote").value || "",
+      };
+      const r = await fetch(`${API}/api/settings/allocation-overrides`, {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + token,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+      if (!r.ok) {
+        const body = await r
+          .json()
+          .catch(() => ({ message: "Failed to save override" }));
+        errEl.textContent = body.message || "Failed to save override";
+        errEl.style.display = "block";
+        return;
+      }
+      ["ovrYear", "ovrMonth", "ovrMkt", "ovrSav", "ovrOwn", "ovrNote"].forEach(
+        (id) => {
+          document.getElementById(id).value = "";
+        },
+      );
+      await loadOverrides();
+    });
+
+  // Initial load
+  fetch(`${API}/api/settings`, {
+    headers: { Authorization: "Bearer " + token },
+  })
+    .then((r) => r.json())
+    .then((s) => {
+      document.getElementById("splitMkt").value = s.marketingSplitPercentage;
+      document.getElementById("splitSav").value = s.savingsSplitPercentage;
+      document.getElementById("splitOwn").value = s.ownersSplitPercentage || 85;
+      // Legacy cancel window (hidden; populated from credit tier for compat)
+      document.getElementById("cancelHoursGroup").value =
+        s.cancelWindowHoursGroup || 12;
+      document.getElementById("cancelHoursPrivate").value =
+        s.cancelWindowHoursPrivate || 24;
+      // Per-payment-method cancel windows
+      document.getElementById("cancelHoursCreditGroup").value =
+        s.cancelWindowHoursCreditGroup ?? 3;
+      document.getElementById("cancelHoursCreditPrivate").value =
+        s.cancelWindowHoursCreditPrivate ?? 3;
+      document.getElementById("cancelHoursOnlineGroup").value =
+        s.cancelWindowHoursOnlineGroup ?? 3;
+      document.getElementById("cancelHoursOnlinePrivate").value =
+        s.cancelWindowHoursOnlinePrivate ?? 3;
+      document.getElementById("cancelHoursStudioGroup").value =
+        s.cancelWindowHoursStudioGroup ?? 3;
+      document.getElementById("cancelHoursStudioPrivate").value =
+        s.cancelWindowHoursStudioPrivate ?? 3;
+      // Late reschedule grace
+      document.getElementById("chkEnableReschedule").checked =
+        s.enableLateReschedule !== false;
+      document.getElementById("rescheduleMax").value =
+        s.lateRescheduleMaxPerMonth ?? 1;
+      document.getElementById("rescheduleMode").value =
+        s.lateRescheduleMode || "ACCOUNT";
+      // Eligible methods checkboxes
+      const eligibleMethods = Array.isArray(s.lateRescheduleEligibleMethods)
+        ? s.lateRescheduleEligibleMethods
+        : ["PACKAGE_CREDIT", "STRIPE_DEPOSIT", "STRIPE_FULL"];
+      document.querySelectorAll(".reschedule-method").forEach((cb) => {
+        cb.checked = eligibleMethods.includes(cb.value);
+      });
+      categories = Array.isArray(s.expenseCategories)
+        ? s.expenseCategories.slice()
+        : [];
+      renderCategories();
+      updateSumIndicator();
+      const mode = s.stripeRoutingMode || "COMPANY_ACCOUNT";
+      document.getElementById("stripeModeCompany").checked =
+        mode === "COMPANY_ACCOUNT";
+      document.getElementById("stripeModeOwner").checked =
+        mode === "OWNER_ROUTED";
+      document.getElementById("stripeOwnerPickerWrap").style.display =
+        mode === "OWNER_ROUTED" ? "" : "none";
+      // ── New payment settings ──
+      document.getElementById("onlinePaymentFee").value = s.onlinePaymentFeePercentage ?? 0;
+      document.getElementById("chkAllowOnline").checked = s.allowOnlinePayment !== false;
+      document.getElementById("chkAllowPartial").checked = s.allowPartialPayment !== false;
+      document.getElementById("chkAllowPayAtStudio").checked = s.allowPayAtStudio !== false;
+      document.getElementById("depositPct").value = s.depositPercentage ?? 30;
+      document.getElementById("partialLabelEn").value = s.partialPaymentLabelEn ?? "";
+      document.getElementById("partialLabelVi").value = s.partialPaymentLabelVi ?? "";
+      // Update partial sub-toggle visibility
+      document.getElementById("partialToggleWrap").style.opacity =
+        s.allowOnlinePayment !== false ? "1" : "0.4";
+
+      // ── Package Upsell prefill ──
+      document.getElementById("chkEnableUpsell").checked =
+        s.enableCheckoutPackageUpsell !== false;
+      document.getElementById("chkUpsellHideActive").checked =
+        s.upsellHideForActivePackageHolders !== false;
+      document.getElementById("upsellHeadlineEn").value =
+        s.upsellHeadlineEn ?? "";
+      document.getElementById("upsellHeadlineVi").value =
+        s.upsellHeadlineVi ?? "";
+      // Store pinned IDs so the package loader (below) can select the right option.
+      window._upsellPkgGroup   = s.upsellPackageIdGroup   ?? "";
+      window._upsellPkgPrivate = s.upsellPackageIdPrivate ?? "";
+      window._upsellPkgMixed   = s.upsellPackageIdMixed   ?? "";
+
+      // ── Waitlist toggle prefill ──
+      document.getElementById("chkEnableWaitlist").checked =
+        s.enableWaitlistSystem !== false;
+
+      // ── Customer Sign-Up Email Verification prefill ──
+      const emailVerifyOn = s.enableSignUpEmailVerification === true;
+      document.getElementById("chkEnableSignUpVerification").checked = emailVerifyOn;
+      document.getElementById("signUpVerifyWarning").style.display = emailVerifyOn ? "none" : "block";
+      document.getElementById("chkEnableSignUpVerification").addEventListener("change", (ev) => {
+        document.getElementById("signUpVerifyWarning").style.display = ev.target.checked ? "none" : "block";
+      });
+
+      // ── Stripe Gateway Configuration prefill ──
+      document.getElementById("stripeEnabledToggle").checked = s.stripeEnabled === true;
+      document.getElementById("stripePublishableKeyMask").textContent =
+        s.stripePublishableKeyMasked ? `Current: ${s.stripePublishableKeyMasked}` : "No key configured";
+      document.getElementById("stripeSecretKeyMask").textContent =
+        s.stripeSecretKeyMasked ? `Current: ${s.stripeSecretKeyMasked}` : "No key configured";
+      document.getElementById("stripeWebhookSecretMask").textContent =
+        s.stripeWebhookSecretMasked ? `Current: ${s.stripeWebhookSecretMasked}` : "No key configured";
+
+      // ── Reservation system prefill ──
+      document.getElementById("chkEnableReservation").checked =
+        s.enableReservationSystem !== false;
+      document.getElementById("reservationExpiryMinutes").value =
+        s.reservationExpiryMinutes ?? 15;
+      document.getElementById("reservationCleanupInterval").value =
+        s.reservationCleanupIntervalMinutes ?? 2;
+      // Toggle sub-settings visibility
+      const reservSub = document.getElementById("reservationSubSettings");
+      if (reservSub) reservSub.style.display = s.enableReservationSystem !== false ? "grid" : "none";
+      document.getElementById("chkEnableReservation").addEventListener("change", (ev) => {
+        if (reservSub) reservSub.style.display = ev.target.checked ? "grid" : "none";
+      });
+
+      // ── Guest Checkout prefill ──
+      const guestChk = document.getElementById("chkAllowGuestCheckout");
+      if (guestChk) {
+        // Default false — match GlobalSettings.AllowGuestCheckout default
+        guestChk.checked = s.allowGuestCheckout === true;
+        const warn = document.getElementById("guestCheckoutWarning");
+        if (warn) warn.style.display = guestChk.checked ? "" : "none";
+        guestChk.addEventListener("change", () => {
+          if (warn) warn.style.display = guestChk.checked ? "" : "none";
+        });
+      }
+
+      // ── Retention prefill ──
+      document.getElementById("chkEnableRetention").checked =
+        s.enableRetentionReminders !== false;
+      document.getElementById("retentionInactivity").value =
+        s.retentionReminderInactivityDays ?? 14;
+      document.getElementById("retentionTick").value =
+        s.retentionReminderTickHours ?? 12;
+      document.getElementById("retentionMinCredits").value =
+        s.retentionReminderMinCreditsRemaining ?? 1;
+      _retentionWindows = Array.isArray(s.retentionReminderWindows)
+        ? s.retentionReminderWindows.slice()
+        : ["14d", "30d"];
+      renderRetentionWindows();
+    });
+
+  // Load owner roster for the Stripe payout picker.
+  let ownersCache = [];
+  fetch(`${API}/api/owners`, { headers: { Authorization: "Bearer " + token } })
+    .then((r) => (r.ok ? r.json() : []))
+    .then((list) => {
+      ownersCache = (list || []).filter((o) => o.isActiveOwner);
+      const picker = document.getElementById("stripeOwnerPicker");
+      const currentSelected = ownersCache.find((o) => o.receivesStripePayouts);
+      ownersCache.forEach((o) => {
+        const opt = document.createElement("option");
+        opt.value = o.staffId;
+        opt.textContent = o.name;
+        if (currentSelected && currentSelected.staffId === o.staffId)
+          opt.selected = true;
+        picker.appendChild(opt);
+      });
+    });
+
+  // ── Load active PACKAGE products for upsell dropdowns ──
+  fetch(`${API}/api/product`, { headers: { Authorization: "Bearer " + token } })
+    .then((r) => (r.ok ? r.json() : []))
+    .then((products) => {
+      const pkgs = (products || []).filter((p) => p.isActive && p.type === "PACKAGE");
+      ["upsellPkgGroup", "upsellPkgPrivate", "upsellPkgMixed"].forEach((selId) => {
+        const sel = document.getElementById(selId);
+        if (!sel) return;
+        pkgs.forEach((p) => {
+          const opt = document.createElement("option");
+          opt.value = p.id;
+          const pricePerClass = p.credits > 0 ? Math.round(p.basePrice / p.credits) : p.basePrice;
+          opt.textContent = `${p.name} (${p.credits} cr · ${Math.round(p.basePrice).toLocaleString()}₫ · ${Math.round(pricePerClass).toLocaleString()}₫/class)`;
+          sel.appendChild(opt);
+        });
+      });
+      // Select saved values once options are populated.
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el && val) el.value = val; };
+      setVal("upsellPkgGroup",   window._upsellPkgGroup   || "");
+      setVal("upsellPkgPrivate", window._upsellPkgPrivate || "");
+      setVal("upsellPkgMixed",   window._upsellPkgMixed   || "");
+    });
+
+  // Toggle picker visibility on radio change.
+  document.querySelectorAll('input[name="stripeMode"]').forEach((r) => {
+    r.addEventListener("change", () => {
+      const isOwner = document.getElementById("stripeModeOwner").checked;
+      document.getElementById("stripeOwnerPickerWrap").style.display = isOwner
+        ? ""
+        : "none";
+    });
+  });
+  loadOverrides();
+
+  // ── Partial sub-toggle visibility when online toggle changes ──
+  document.getElementById("chkAllowOnline").addEventListener("change", () => {
+    const on = document.getElementById("chkAllowOnline").checked;
+    document.getElementById("partialToggleWrap").style.opacity = on ? "1" : "0.4";
+    if (!on) document.getElementById("chkAllowPartial").checked = false;
+  });
+
+  // ── Shared helper: collect cancel + reschedule fields for both save buttons ──
+  function getCancelReschedulePayload() {
+    return {
+      cancelWindowHoursCreditGroup: Math.max(0,
+        parseInt(document.getElementById("cancelHoursCreditGroup").value, 10) || 3),
+      cancelWindowHoursCreditPrivate: Math.max(0,
+        parseInt(document.getElementById("cancelHoursCreditPrivate").value, 10) || 3),
+      cancelWindowHoursOnlineGroup: Math.max(0,
+        parseInt(document.getElementById("cancelHoursOnlineGroup").value, 10) || 3),
+      cancelWindowHoursOnlinePrivate: Math.max(0,
+        parseInt(document.getElementById("cancelHoursOnlinePrivate").value, 10) || 3),
+      cancelWindowHoursStudioGroup: Math.max(0,
+        parseInt(document.getElementById("cancelHoursStudioGroup").value, 10) || 3),
+      cancelWindowHoursStudioPrivate: Math.max(0,
+        parseInt(document.getElementById("cancelHoursStudioPrivate").value, 10) || 3),
+      enableLateReschedule: document.getElementById("chkEnableReschedule").checked,
+      lateRescheduleMaxPerMonth:
+        parseInt(document.getElementById("rescheduleMax").value, 10) || 1,
+      lateRescheduleMode: document.getElementById("rescheduleMode").value || "ACCOUNT",
+      lateRescheduleEligibleMethods: Array.from(
+        document.querySelectorAll(".reschedule-method:checked")
+      ).map((cb) => cb.value),
+    };
+  }
+
+  // Save
+  document.getElementById("saveBtn").addEventListener("click", async () => {
+    const btn = document.getElementById("saveBtn");
+    const okMsg = document.getElementById("saveMsg");
+    const errMsg = document.getElementById("saveErr");
+    okMsg.style.display = "none";
+    errMsg.style.display = "none";
+    btn.disabled = true;
+    try {
+      const stripeMode =
+        document.querySelector('input[name="stripeMode"]:checked')?.value ||
+        "COMPANY_ACCOUNT";
+      const stripeOwnerStaffId =
+        document.getElementById("stripeOwnerPicker").value;
+
+      if (stripeMode === "OWNER_ROUTED") {
+        if (!stripeOwnerStaffId) {
+          errMsg.textContent = "Select the Stripe-payout owner before saving.";
+          errMsg.style.display = "inline";
+          return;
+        }
+        for (const o of ownersCache) {
+          const wantsFlag = o.staffId === stripeOwnerStaffId;
+          if (!!o.receivesStripePayouts !== wantsFlag) {
+            await fetch(`${API}/api/owners`, {
+              method: "POST",
+              headers: {
+                Authorization: "Bearer " + token,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                staffId: o.staffId,
+                name: o.name,
+                equitySharePercentage: o.equitySharePercentage,
+                isActiveOwner: o.isActiveOwner,
+                receivesStripePayouts: wantsFlag,
+                bankDetails: o.bankDetails,
+                note: o.note,
+              }),
+            });
+          }
+        }
+      }
+
+      const r = await fetch(`${API}/api/settings`, {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + token,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          marketingSplitPercentage:
+            parseFloat(document.getElementById("splitMkt").value) || 0,
+          savingsSplitPercentage:
+            parseFloat(document.getElementById("splitSav").value) || 0,
+          ownersSplitPercentage:
+            parseFloat(document.getElementById("splitOwn").value) || 0,
+          cancelWindowHoursGroup: Math.max(0,
+            parseInt(document.getElementById("cancelHoursGroup").value, 10) || 12),
+          cancelWindowHoursPrivate: Math.max(0,
+            parseInt(document.getElementById("cancelHoursPrivate").value, 10) || 24),
+          ...getCancelReschedulePayload(),
+          expenseCategories: categories,
+          stripeRoutingMode: stripeMode,
+          // Payment tab fields (even though they live on payments tab, they all go to the same endpoint)
+          onlinePaymentFeePercentage:
+            parseFloat(document.getElementById("onlinePaymentFee").value) || 0,
+          allowOnlinePayment: document.getElementById("chkAllowOnline").checked,
+          allowPartialPayment: document.getElementById("chkAllowPartial").checked,
+          allowPayAtStudio: document.getElementById("chkAllowPayAtStudio").checked,
+          depositPercentage:
+            parseInt(document.getElementById("depositPct").value, 10) || 30,
+          partialPaymentLabelEn: document.getElementById("partialLabelEn").value.trim(),
+          partialPaymentLabelVi: document.getElementById("partialLabelVi").value.trim(),
+          // ── Package Upsell fields — included here so a General save never wipes them ──
+          enableCheckoutPackageUpsell:
+            document.getElementById("chkEnableUpsell").checked,
+          upsellHideForActivePackageHolders:
+            document.getElementById("chkUpsellHideActive").checked,
+          upsellHeadlineEn: document.getElementById("upsellHeadlineEn").value.trim(),
+          upsellHeadlineVi: document.getElementById("upsellHeadlineVi").value.trim(),
+          upsellPackageIdGroup:   document.getElementById("upsellPkgGroup").value   || "",
+          upsellPackageIdPrivate: document.getElementById("upsellPkgPrivate").value || "",
+          upsellPackageIdMixed:   document.getElementById("upsellPkgMixed").value   || "",
+          // P4-S02-Admin: waitlist master switch
+          enableWaitlistSystem: document.getElementById("chkEnableWaitlist").checked,
+          // Customer sign-up email verification toggle
+          enableSignUpEmailVerification: document.getElementById("chkEnableSignUpVerification").checked,
+          // P5-S01: Reservation system settings
+          enableReservationSystem: document.getElementById("chkEnableReservation").checked,
+          reservationExpiryMinutes:
+            parseInt(document.getElementById("reservationExpiryMinutes").value, 10) || 15,
+          reservationCleanupIntervalMinutes:
+            parseInt(document.getElementById("reservationCleanupInterval").value, 10) || 2,
+          // Guest checkout toggle
+          allowGuestCheckout: document.getElementById("chkAllowGuestCheckout")?.checked ?? false,
+        }),
+      });
+      if (!r.ok) {
+        const body = await r.json().catch(() => ({ message: "Save failed" }));
+        errMsg.textContent = body.message || "Save failed";
+        errMsg.style.display = "inline";
+        return;
+      }
+      okMsg.style.display = "inline";
+      setTimeout(() => {
+        okMsg.style.display = "none";
+      }, 2000);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // ── Save (Payments tab has its own button) ──
+  document.getElementById("savePaymentsBtn").addEventListener("click", async () => {
+    const btn = document.getElementById("savePaymentsBtn");
+    const okMsg = document.getElementById("savePaymentsMsg");
+    const errMsg = document.getElementById("savePaymentsErr");
+    okMsg.style.display = "none";
+    errMsg.style.display = "none";
+    btn.disabled = true;
+    try {
+      // We need the current financial/operational fields too so we don't clobber them.
+      // Simplest approach: read them from the existing inputs that are already loaded.
+      const stripeMode =
+        document.querySelector('input[name="stripeMode"]:checked')?.value ||
+        "COMPANY_ACCOUNT";
+      const r = await fetch(`${API}/api/settings`, {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + token,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          marketingSplitPercentage:
+            parseFloat(document.getElementById("splitMkt").value) || 0,
+          savingsSplitPercentage:
+            parseFloat(document.getElementById("splitSav").value) || 0,
+          ownersSplitPercentage:
+            parseFloat(document.getElementById("splitOwn").value) || 0,
+          cancelWindowHoursGroup: Math.max(0,
+            parseInt(document.getElementById("cancelHoursGroup").value, 10) || 12),
+          cancelWindowHoursPrivate: Math.max(0,
+            parseInt(document.getElementById("cancelHoursPrivate").value, 10) || 24),
+          ...getCancelReschedulePayload(),
+          expenseCategories: categories,
+          stripeRoutingMode: stripeMode,
+          onlinePaymentFeePercentage:
+            parseFloat(document.getElementById("onlinePaymentFee").value) || 0,
+          allowOnlinePayment: document.getElementById("chkAllowOnline").checked,
+          allowPartialPayment: document.getElementById("chkAllowPartial").checked,
+          allowPayAtStudio: document.getElementById("chkAllowPayAtStudio").checked,
+          depositPercentage:
+            parseInt(document.getElementById("depositPct").value, 10) || 30,
+          partialPaymentLabelEn: document.getElementById("partialLabelEn").value.trim(),
+          partialPaymentLabelVi: document.getElementById("partialLabelVi").value.trim(),
+          // ── Package Upsell fields persist on the Payments save ──
+          enableCheckoutPackageUpsell:
+            document.getElementById("chkEnableUpsell").checked,
+          upsellHideForActivePackageHolders:
+            document.getElementById("chkUpsellHideActive").checked,
+          upsellHeadlineEn: document.getElementById("upsellHeadlineEn").value.trim(),
+          upsellHeadlineVi: document.getElementById("upsellHeadlineVi").value.trim(),
+          upsellPackageIdGroup:   document.getElementById("upsellPkgGroup").value   || "",
+          upsellPackageIdPrivate: document.getElementById("upsellPkgPrivate").value || "",
+          upsellPackageIdMixed:   document.getElementById("upsellPkgMixed").value   || "",
+          // P4-S02-Admin: preserve waitlist master switch on payments save
+          enableWaitlistSystem: document.getElementById("chkEnableWaitlist").checked,
+          // Customer sign-up email verification (preserve on payments save)
+          enableSignUpEmailVerification: document.getElementById("chkEnableSignUpVerification").checked,
+          // P5-S01: Reservation system settings (preserve on payments save)
+          enableReservationSystem: document.getElementById("chkEnableReservation").checked,
+          reservationExpiryMinutes:
+            parseInt(document.getElementById("reservationExpiryMinutes").value, 10) || 15,
+          reservationCleanupIntervalMinutes:
+            parseInt(document.getElementById("reservationCleanupInterval").value, 10) || 2,
+          // Guest checkout toggle (preserve on payments save)
+          allowGuestCheckout: document.getElementById("chkAllowGuestCheckout")?.checked ?? false,
+        }),
+      });
+      if (!r.ok) {
+        const body = await r.json().catch(() => ({ message: "Save failed" }));
+        errMsg.textContent = body.message || "Save failed";
+        errMsg.style.display = "inline";
+        return;
+      }
+      okMsg.style.display = "inline";
+      setTimeout(() => { okMsg.style.display = "none"; }, 2000);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // ── Save Stripe Keys (dedicated endpoint) ──
+  document.getElementById("saveStripeKeysBtn").addEventListener("click", async () => {
+    const btn = document.getElementById("saveStripeKeysBtn");
+    const okMsg = document.getElementById("stripeKeysMsg");
+    const errMsg = document.getElementById("stripeKeysErr");
+    okMsg.style.display = "none";
+    errMsg.style.display = "none";
+    btn.disabled = true;
+    try {
+      // Build payload — null means "leave current value unchanged"
+      const pk = document.getElementById("stripePublishableKey").value.trim();
+      const sk = document.getElementById("stripeSecretKey").value.trim();
+      const wh = document.getElementById("stripeWebhookSecret").value.trim();
+
+      const payload = {
+        enabled: document.getElementById("stripeEnabledToggle").checked,
+        publishableKey: pk || null,
+        secretKey: sk || null,
+        webhookSecret: wh || null,
+      };
+
+      const r = await fetch(`${API}/api/settings/stripe-keys`, {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + token,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (!r.ok) {
+        const body = await r.json().catch(() => ({ message: "Save failed" }));
+        errMsg.textContent = body.message || "Save failed";
+        errMsg.style.display = "inline";
+        return;
+      }
+
+      const result = await r.json();
+
+      // Update masked displays
+      document.getElementById("stripePublishableKeyMask").textContent =
+        result.publishableKeyMasked ? `Current: ${result.publishableKeyMasked}` : "No key configured";
+      document.getElementById("stripeSecretKeyMask").textContent =
+        result.secretKeyMasked ? `Current: ${result.secretKeyMasked}` : "No key configured";
+      document.getElementById("stripeWebhookSecretMask").textContent =
+        result.webhookSecretMasked ? `Current: ${result.webhookSecretMasked}` : "No key configured";
+
+      // Clear input fields after successful save
+      document.getElementById("stripePublishableKey").value = "";
+      document.getElementById("stripeSecretKey").value = "";
+      document.getElementById("stripeWebhookSecret").value = "";
+
+      okMsg.style.display = "inline";
+      setTimeout(() => { okMsg.style.display = "none"; }, 3000);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // ── Save (Operations tab) ──
+  document.getElementById("saveOperationsBtn").addEventListener("click", async () => {
+    const btn = document.getElementById("saveOperationsBtn");
+    const okMsg = document.getElementById("saveOperationsMsg");
+    const errMsg = document.getElementById("saveOperationsErr");
+    okMsg.style.display = "none";
+    errMsg.style.display = "none";
+    btn.disabled = true;
+    try {
+      const stripeMode =
+        document.querySelector('input[name="stripeMode"]:checked')?.value ||
+        "COMPANY_ACCOUNT";
+      const r = await fetch(`${API}/api/settings`, {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + token,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          // Preserve financial fields so they aren't overwritten
+          marketingSplitPercentage:
+            parseFloat(document.getElementById("splitMkt").value) || 0,
+          savingsSplitPercentage:
+            parseFloat(document.getElementById("splitSav").value) || 0,
+          ownersSplitPercentage:
+            parseFloat(document.getElementById("splitOwn").value) || 0,
+          stripeRoutingMode: stripeMode,
+          // Legacy cancel window hidden fields (kept for backward compat)
+          cancelWindowHoursGroup: Math.max(0,
+            parseInt(document.getElementById("cancelHoursGroup").value, 10) || 12),
+          cancelWindowHoursPrivate: Math.max(0,
+            parseInt(document.getElementById("cancelHoursPrivate").value, 10) || 24),
+          // Operations-tab fields
+          ...getCancelReschedulePayload(),
+          expenseCategories: categories,
+          enableWaitlistSystem: document.getElementById("chkEnableWaitlist").checked,
+          enableSignUpEmailVerification: document.getElementById("chkEnableSignUpVerification").checked,
+          enableReservationSystem: document.getElementById("chkEnableReservation").checked,
+          reservationExpiryMinutes:
+            parseInt(document.getElementById("reservationExpiryMinutes").value, 10) || 15,
+          reservationCleanupIntervalMinutes:
+            parseInt(document.getElementById("reservationCleanupInterval").value, 10) || 2,
+          // Preserve payment tab fields so they aren't overwritten
+          onlinePaymentFeePercentage:
+            parseFloat(document.getElementById("onlinePaymentFee").value) || 0,
+          allowOnlinePayment: document.getElementById("chkAllowOnline").checked,
+          allowPartialPayment: document.getElementById("chkAllowPartial").checked,
+          allowPayAtStudio: document.getElementById("chkAllowPayAtStudio").checked,
+          depositPercentage:
+            parseInt(document.getElementById("depositPct").value, 10) || 30,
+          partialPaymentLabelEn: document.getElementById("partialLabelEn").value.trim(),
+          partialPaymentLabelVi: document.getElementById("partialLabelVi").value.trim(),
+          // Preserve upsell fields
+          enableCheckoutPackageUpsell:
+            document.getElementById("chkEnableUpsell").checked,
+          upsellHideForActivePackageHolders:
+            document.getElementById("chkUpsellHideActive").checked,
+          upsellHeadlineEn: document.getElementById("upsellHeadlineEn").value.trim(),
+          upsellHeadlineVi: document.getElementById("upsellHeadlineVi").value.trim(),
+          upsellPackageIdGroup:   document.getElementById("upsellPkgGroup").value   || "",
+          upsellPackageIdPrivate: document.getElementById("upsellPkgPrivate").value || "",
+          upsellPackageIdMixed:   document.getElementById("upsellPkgMixed").value   || "",
+          // Guest checkout toggle (operations tab owns this flag)
+          allowGuestCheckout: document.getElementById("chkAllowGuestCheckout")?.checked ?? false,
+        }),
+      });
+      if (!r.ok) {
+        const body = await r.json().catch(() => ({ message: "Save failed" }));
+        errMsg.textContent = body.message || "Save failed";
+        errMsg.style.display = "inline";
+        return;
+      }
+      okMsg.style.display = "inline";
+      setTimeout(() => { okMsg.style.display = "none"; }, 2000);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // ── Retention reminder editor state ──
+  const RETENTION_PRESETS = ["7d", "14d", "21d", "30d", "45d", "60d"];
+  let _retentionWindows = ["14d", "30d"];
+
+  function renderRetentionWindows() {
+    const host = document.getElementById("retentionWindows");
+    if (!host) return;
+    host.innerHTML = RETENTION_PRESETS.map((w) => {
+      const on = _retentionWindows.includes(w);
+      return `
+        <button type="button" data-win="${w}" class="btn btn-sm ${on ? "btn-primary" : "btn-ghost"}" style="font-weight:600;">
+          ${w}
+        </button>`;
+    }).join("");
+    host.querySelectorAll("button").forEach((b) => {
+      b.addEventListener("click", () => {
+        const w = b.dataset.win;
+        if (_retentionWindows.includes(w)) {
+          _retentionWindows = _retentionWindows.filter((x) => x !== w);
+        } else {
+          _retentionWindows = [..._retentionWindows, w];
+        }
+        // Keep them in days-ascending order for predictable backend logging.
+        _retentionWindows.sort(
+          (a, b) => parseInt(a) - parseInt(b),
+        );
+        renderRetentionWindows();
+      });
+    });
+  }
+
+  // ── Save (Retention) ──
+  document.getElementById("saveRetentionBtn").addEventListener("click", async () => {
+    const btn = document.getElementById("saveRetentionBtn");
+    const okMsg = document.getElementById("saveRetentionMsg");
+    const errMsg = document.getElementById("saveRetentionErr");
+    okMsg.style.display = "none";
+    errMsg.style.display = "none";
+    btn.disabled = true;
+    try {
+      // PATCH /api/settings/retention performs a targeted $set on just these
+      // fields and bypasses the full-document allocation-triple invariant —
+      // an admin updating only retention shouldn't need to re-supply the
+      // financial split percentages.
+      const r = await fetch(`${API}/api/settings/retention`, {
+        method: "PATCH",
+        headers: {
+          Authorization: "Bearer " + token,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          enableRetentionReminders:
+            document.getElementById("chkEnableRetention").checked,
+          retentionReminderInactivityDays:
+            parseInt(document.getElementById("retentionInactivity").value, 10) || 14,
+          retentionReminderTickHours:
+            parseInt(document.getElementById("retentionTick").value, 10) || 12,
+          retentionReminderMinCreditsRemaining:
+            parseInt(document.getElementById("retentionMinCredits").value, 10) || 1,
+          retentionReminderWindows: _retentionWindows,
+        }),
+      });
+      if (!r.ok) {
+        const body = await r.json().catch(() => ({ message: "Save failed" }));
+        errMsg.textContent = body.message || "Save failed";
+        errMsg.style.display = "inline";
+        return;
+      }
+      okMsg.style.display = "inline";
+      setTimeout(() => { okMsg.style.display = "none"; }, 2000);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // Notification Matrix
+  const CATEGORY_LABELS = {
+    NewBooking: "New Booking",
+    ClassReminder: "Class Reminder",
+    NoShow: "No-Show",
+    PaymentReceived: "Payment Received",
+    NewClient: "New Client",
+    ReimbursementSettled: "Reimbursement Settled",
+    LowStock: "Low Stock",
+    Test: "Test",
+  };
+  const ROLES = ["Admin", "Manager", "Instructor"];
+
+  async function loadMatrix() {
+    const tbody = document.getElementById("matrixBody");
+    const msg = document.getElementById("matrixMsg");
+    try {
+      const res = await fetch(`${API}/api/notification-rules`, {
+        headers: { Authorization: "Bearer " + token },
+      });
+      if (!res.ok) {
+        tbody.innerHTML =
+          '<tr><td colspan="4" style="color:var(--color-danger);font-size:12px;padding:8px;">Failed to load matrix.</td></tr>';
+        return;
+      }
+      const rules = await res.json();
+
+      const byCat = {};
+      for (const r of rules) {
+        byCat[r.category] ??= {};
+        byCat[r.category][r.role] = r;
+      }
+      for (const cat of Object.keys(CATEGORY_LABELS)) {
+        byCat[cat] ??= {};
+      }
+
+      let html = "";
+      for (const [cat, label] of Object.entries(CATEGORY_LABELS)) {
+        html += `<tr style="border-top:1px solid var(--color-border-subtle);">`;
+        html += `<td style="padding:10px 6px;font-weight:500;">${label}</td>`;
+        for (const role of ROLES) {
+          const rule = byCat[cat]?.[role];
+          const isOn = rule?.isEnabled ?? false;
+          const locked = rule?.isLocked ?? false;
+          const emailFb = rule?.emailFallbackEnabled ?? false;
+
+          // SPM-102 / SPM-127: hard-locked-off cells (driven by the API's isHardLocked
+          // flag, not a hardcoded pair) can never be enabled. Render a non-editable lock
+          // indicator with an explaining tooltip instead of toggles.
+          if (rule?.isHardLocked) {
+            const lockTitle = (cat === "PaymentReceived" && role === "Instructor")
+              ? "Locked by policy: instructors never receive payment notifications"
+              : "Locked by policy: this notification can't be enabled";
+            html += `<td style="padding:10px 6px;text-align:center;color:var(--color-text-muted);" title="${lockTitle}">
+              <span aria-hidden="true">🔒</span>
+              <div style="font-size:10px;margin-top:2px;">Locked</div>
+            </td>`;
+            continue;
+          }
+
+          html += `<td style="padding:10px 6px;text-align:center;">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+              <label style="display:flex;align-items:center;gap:4px;cursor:pointer;font-size:12px;" title="Enable push for ${role}">
+                <input type="checkbox" ${isOn ? "checked" : ""} data-cat="${cat}" data-role="${role}" data-field="isEnabled" class="matrix-toggle" />
+                Push
+              </label>
+              <label style="display:flex;align-items:center;gap:4px;cursor:pointer;font-size:11px;color:var(--color-text-muted);" title="Lock: user cannot override">
+                <input type="checkbox" ${locked ? "checked" : ""} data-cat="${cat}" data-role="${role}" data-field="isLocked" class="matrix-toggle" />
+                Lock
+              </label>
+              <label style="display:flex;align-items:center;gap:4px;cursor:pointer;font-size:11px;color:var(--color-text-muted);" title="Email fallback if push fails">
+                <input type="checkbox" ${emailFb ? "checked" : ""} data-cat="${cat}" data-role="${role}" data-field="emailFallbackEnabled" class="matrix-toggle" />
+                Email
+              </label>
+            </div>
+          </td>`;
+        }
+        html += `</tr>`;
+      }
+      tbody.innerHTML = html;
+
+      for (const cb of document.querySelectorAll(".matrix-toggle")) {
+        cb.addEventListener("change", async (e) => {
+          const el = e.target;
+          const cat = el.dataset.cat;
+          const role = el.dataset.role;
+
+          const row = document.querySelectorAll(
+            `.matrix-toggle[data-cat="${cat}"][data-role="${role}"]`,
+          );
+          const state = {};
+          row.forEach((c) => {
+            state[c.dataset.field] = c.checked;
+          });
+
+          msg.textContent = "Saving";
+          msg.style.color = "var(--color-text-muted)";
+          try {
+            const r = await fetch(
+              `${API}/api/notification-rules/${cat}/${role}`,
+              {
+                method: "PUT",
+                headers: {
+                  Authorization: "Bearer " + token,
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify(state),
+              },
+            );
+            if (!r.ok) throw new Error("Save failed");
+            msg.textContent = `${cat} → ${role} updated`;
+            msg.style.color = "var(--color-success)";
+            setTimeout(() => {
+              msg.textContent = "";
+            }, 2000);
+          } catch {
+            msg.textContent = "Failed to save";
+            msg.style.color = "var(--color-danger)";
+          }
+        });
+      }
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="4" style="color:var(--color-danger);font-size:12px;padding:8px;">${err.message}</td></tr>`;
+    }
+  }
+  loadMatrix();
+  // ── Schedule Tab Logic ─────────────────────────────────────────────────
+  const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  let scheduleConfig = { weeklyHours: {}, holidays: [], dateOverrides: {} };
+
+  // ── Load Schedule Config ──
+  async function loadScheduleConfig() {
+    try {
+      const r = await fetch(`${API}/api/settings/schedule`, {
+        headers: { Authorization: 'Bearer ' + token },
+      });
+      if (r.ok) {
+        const data = await r.json();
+        scheduleConfig = {
+          weeklyHours: data.weeklyHours || {},
+          holidays: data.holidays || [],
+          dateOverrides: data.dateOverrides || [],
+        };
+      }
+    } catch { /* first load — empty config is fine */ }
+    renderCompanyHours();
+    renderHolidaysList();
+    renderDateOverridesList();
+
+    // Load materialisation horizon from GlobalSettings
+    try {
+      const sr = await fetch(`${API}/api/settings`, {
+        headers: { Authorization: 'Bearer ' + token },
+      });
+      if (sr.ok) {
+        const s = await sr.json();
+        const input = document.getElementById('materialisationHorizonDays');
+        if (input) {
+          input.value = s.materialisationHorizonDays || 30;
+          updateHorizonLabel();
+        }
+      }
+    } catch { /* silent — defaults will show */ }
+  }
+
+  // ── Materialisation Horizon Helpers ──
+  function updateHorizonLabel() {
+    const input = document.getElementById('materialisationHorizonDays');
+    const label = document.getElementById('horizonMonthsLabel');
+    if (!input || !label) return;
+    const days = parseInt(input.value, 10) || 30;
+    if (days < 14) {
+      label.textContent = `~${days} day${days !== 1 ? 's' : ''}`;
+    } else if (days < 30) {
+      const weeks = Math.round(days / 7);
+      label.textContent = `~${weeks} week${weeks !== 1 ? 's' : ''}`;
+    } else {
+      const months = (days / 30.44).toFixed(1).replace(/\.0$/, '');
+      label.textContent = `~${months} month${parseFloat(months) !== 1 ? 's' : ''}`;
+    }
+  }
+
+  document.getElementById('materialisationHorizonDays')?.addEventListener('input', updateHorizonLabel);
+
+  // Preset buttons
+  document.querySelectorAll('.horizon-preset').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const input = document.getElementById('materialisationHorizonDays');
+      if (input) {
+        input.value = btn.dataset.days;
+        updateHorizonLabel();
+      }
+    });
+  });
+
+  // ── Shared: Render day-hour row with multi-window breaks ──
+  function renderDayHoursRow(dayIdx, hours, prefix) {
+    const isOpen = !!hours;
+    // Resolve windows: use windows array if present, else single open/close
+    let windows = [];
+    if (isOpen) {
+      if (hours.windows && hours.windows.length > 0) {
+        windows = hours.windows.map(w => ({ open: w.open, close: w.close }));
+      } else {
+        windows = [{ open: hours.open || '07:00', close: hours.close || '21:00' }];
+      }
+    } else {
+      windows = [{ open: '07:00', close: '21:00' }];
+    }
+
+    let windowsHtml = windows.map((w, wi) => `
+      <div style="display:flex;align-items:center;gap:6px;" class="${prefix}_window" data-day="${dayIdx}" data-wi="${wi}">
+        <input type="time" class="form-control ${prefix}_wOpen" value="${w.open}" ${!isOpen ? 'disabled' : ''} style="width:110px;" />
+        <span style="color:var(--color-text-muted);font-size:12px;">—</span>
+        <input type="time" class="form-control ${prefix}_wClose" value="${w.close}" ${!isOpen ? 'disabled' : ''} style="width:110px;" />
+        ${wi > 0 ? `<button type="button" class="${prefix}_removeBreak" data-day="${dayIdx}" data-wi="${wi}" title="Remove window" style="border:none;background:none;cursor:pointer;color:var(--color-danger);padding:2px;font-size:16px;">×</button>` : ''}
+      </div>
+    `).join('');
+
+    return `
+      <div style="display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-top:1px solid var(--color-border-subtle);">
+        <div style="min-width:100px;font-weight:500;font-size:13px;padding-top:6px;">${DAY_NAMES[dayIdx]}</div>
+        <div style="display:flex;flex-direction:column;gap:4px;flex:1;">
+          ${windowsHtml}
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;padding-top:4px;">
+          <button type="button" class="${prefix}_addBreak btn btn-secondary btn-sm" data-day="${dayIdx}" ${!isOpen ? 'disabled' : ''} style="font-size:11px;padding:4px 8px;white-space:nowrap;">+ Break</button>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;">
+            <input type="checkbox" class="${prefix}_toggle" data-day="${dayIdx}" ${isOpen ? 'checked' : ''} />
+            <span style="color:${isOpen ? 'var(--color-success)' : 'var(--color-text-muted)'};font-weight:600;">${isOpen ? 'Open' : 'Closed'}</span>
+          </label>
+        </div>
+      </div>
+    `;
+  }
+
+  // ── Shared: Read windows from DOM for a tier ──
+  function readWindowsFromDom(prefix, dayIdx) {
+    const windowEls = document.querySelectorAll(`.${prefix}_window[data-day="${dayIdx}"]`);
+    const windows = [];
+    windowEls.forEach(el => {
+      const open = el.querySelector(`.${prefix}_wOpen`)?.value || '07:00';
+      const close = el.querySelector(`.${prefix}_wClose`)?.value || '21:00';
+      windows.push({ open, close });
+    });
+    return windows;
+  }
+
+  // ── Shared: Wire day row interactivity ──
+  function wireDayRows(container, prefix, rerender) {
+    container.querySelectorAll(`.${prefix}_toggle`).forEach(chk => {
+      chk.addEventListener('change', () => {
+        const day = parseInt(chk.dataset.day);
+        const row = chk.closest('div[style*="border-top"]') || chk.closest('div');
+        const label = chk.parentElement.querySelector('span');
+        const inputs = row.querySelectorAll('input[type="time"], button.' + prefix + '_addBreak');
+        if (chk.checked) {
+          inputs.forEach(el => el.disabled = false);
+          label.textContent = 'Open';
+          label.style.color = 'var(--color-success)';
+        } else {
+          inputs.forEach(el => el.disabled = true);
+          label.textContent = 'Closed';
+          label.style.color = 'var(--color-text-muted)';
+        }
+      });
+    });
+    container.querySelectorAll(`.${prefix}_addBreak`).forEach(btn => {
+      btn.addEventListener('click', () => {
+        const day = parseInt(btn.dataset.day);
+        // Read current windows, add a new one, rerender
+        const windows = readWindowsFromDom(prefix, day);
+        const lastClose = windows.length > 0 ? windows[windows.length - 1].close : '12:00';
+        windows.push({ open: lastClose, close: '21:00' });
+        // Store temporarily and rerender
+        rerender(day, windows);
+      });
+    });
+    container.querySelectorAll(`.${prefix}_removeBreak`).forEach(btn => {
+      btn.addEventListener('click', () => {
+        const day = parseInt(btn.dataset.day);
+        const wi = parseInt(btn.dataset.wi);
+        const windows = readWindowsFromDom(prefix, day);
+        windows.splice(wi, 1);
+        rerender(day, windows);
+      });
+    });
+  }
+
+  // ── COMPANY HOURS ──
+
+  function renderCompanyHours() {
+    const container = document.getElementById('companyHoursBody');
+    let html = '';
+    for (let d = 0; d < 7; d++) {
+      const h = scheduleConfig.weeklyHours?.[d];
+      html += renderDayHoursRow(d, h, 'ch');
+    }
+    container.innerHTML = html;
+    wireDayRows(container, 'ch', (day, windows) => {
+      // Temporarily update local state and rerender just that day
+      if (!scheduleConfig.weeklyHours) scheduleConfig.weeklyHours = {};
+      scheduleConfig.weeklyHours[day] = { open: windows[0]?.open || '07:00', close: windows[0]?.close || '21:00', windows };
+      renderCompanyHours();
+    });
+  }
+
+  // ── HOLIDAYS ──
+
+  function renderHolidaysList() {
+    const container = document.getElementById('holidaysList');
+    const list = scheduleConfig.holidays || [];
+    if (!list.length) {
+      container.innerHTML = '<div style="color:var(--color-text-muted);font-size:12px;">No holidays defined yet.</div>';
+      return;
+    }
+    container.innerHTML = list.map((h, i) => `
+      <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);background:var(--color-surface-raised);">
+        <span style="font-size:13px;font-weight:600;min-width:100px;">${escapeHtml(h.date)}</span>
+        <span style="flex:1;font-size:13px;">${escapeHtml(h.label)}</span>
+        <button type="button" class="remove-holiday-btn" data-idx="${i}" title="Remove" style="border:none;background:none;cursor:pointer;color:var(--color-text-muted);padding:4px;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    `).join('');
+    container.querySelectorAll('.remove-holiday-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        scheduleConfig.holidays.splice(parseInt(btn.dataset.idx), 1);
+        renderHolidaysList();
+      });
+    });
+  }
+
+  document.getElementById('addHolidayBtn').addEventListener('click', () => {
+    const dateEl = document.getElementById('newHolidayDate');
+    const labelEl = document.getElementById('newHolidayLabel');
+    const date = dateEl.value;
+    const label = (labelEl.value || '').trim();
+    if (!date) return;
+    if (!scheduleConfig.holidays) scheduleConfig.holidays = [];
+    if (scheduleConfig.holidays.some(h => h.date === date)) return;
+    scheduleConfig.holidays.push({ date, label: label || 'Holiday' });
+    dateEl.value = '';
+    labelEl.value = '';
+    renderHolidaysList();
+  });
+
+  // ── DATE OVERRIDES ──
+
+  function renderDateOverridesList() {
+    const container = document.getElementById('overridesList');
+    const list = scheduleConfig.dateOverrides || [];
+    if (!list.length) {
+      container.innerHTML = '<div style="color:var(--color-text-muted);font-size:12px;">No date overrides defined yet.</div>';
+      return;
+    }
+    container.innerHTML = list.map((o, i) => `
+      <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);background:var(--color-surface-raised);">
+        <span style="font-size:13px;font-weight:600;min-width:100px;">${escapeHtml(o.date)}</span>
+        <span style="font-size:12px;color:var(--color-text-muted);">${escapeHtml(o.open)} – ${escapeHtml(o.close)}</span>
+        <span style="flex:1;font-size:13px;">${escapeHtml(o.note || '')}</span>
+        <button type="button" class="remove-override-btn" data-idx="${i}" title="Remove" style="border:none;background:none;cursor:pointer;color:var(--color-text-muted);padding:4px;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    `).join('');
+    container.querySelectorAll('.remove-override-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        scheduleConfig.dateOverrides.splice(parseInt(btn.dataset.idx), 1);
+        renderDateOverridesList();
+      });
+    });
+  }
+
+  document.getElementById('addOverrideDateBtn').addEventListener('click', () => {
+    const dateEl = document.getElementById('newOverrideDate');
+    const openEl = document.getElementById('newOverrideOpen');
+    const closeEl = document.getElementById('newOverrideClose');
+    const noteEl = document.getElementById('newOverrideNote');
+    const date = dateEl.value;
+    if (!date) return;
+    if (!scheduleConfig.dateOverrides) scheduleConfig.dateOverrides = [];
+    if (scheduleConfig.dateOverrides.some(o => o.date === date)) return;
+    scheduleConfig.dateOverrides.push({
+      date,
+      open: openEl.value || '07:00',
+      close: closeEl.value || '15:00',
+      note: (noteEl.value || '').trim() || null,
+    });
+    dateEl.value = '';
+    noteEl.value = '';
+    renderDateOverridesList();
+  });
+
+
+
+  // ── UNIFIED SAVE (all 3 tiers) ──
+
+  function buildWeeklyHoursFromDom(prefix) {
+    const hours = {};
+    for (let d = 0; d < 7; d++) {
+      const toggle = document.querySelector(`.${prefix}_toggle[data-day="${d}"]`);
+      if (toggle && toggle.checked) {
+        const windows = readWindowsFromDom(prefix, d);
+        if (windows.length > 1) {
+          hours[d] = { open: windows[0].open, close: windows[windows.length - 1].close, windows };
+        } else if (windows.length === 1) {
+          hours[d] = { open: windows[0].open, close: windows[0].close };
+        }
+      }
+    }
+    return hours;
+  }
+
+  document.getElementById('saveScheduleBtn').addEventListener('click', async () => {
+    const msg = document.getElementById('saveScheduleMsg');
+    const err = document.getElementById('saveScheduleErr');
+    msg.style.display = 'none';
+    err.style.display = 'none';
+
+    // Build company weeklyHours from the visible form
+    const weeklyHours = buildWeeklyHoursFromDom('ch');
+
+    const payload = {
+      weeklyHours,
+      holidays: scheduleConfig.holidays || [],
+      dateOverrides: scheduleConfig.dateOverrides || [],
+    };
+
+    try {
+      // 1. Save schedule config (hours, holidays, overrides)
+      const r = await fetch(`${API}/api/settings/schedule`, {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer ' + token,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+      if (!r.ok) {
+        const data = await r.json().catch(() => ({}));
+        throw new Error(data.message || `HTTP ${r.status}`);
+      }
+      scheduleConfig = await r.json();
+
+      // 2. Save materialisation horizon via dedicated PATCH endpoint (avoids
+      //    the race-prone GET→full-POST round-trip that could clobber other tabs).
+      const horizonInput = document.getElementById('materialisationHorizonDays');
+      if (horizonInput) {
+        let horizonDays = parseInt(horizonInput.value, 10);
+        if (isNaN(horizonDays) || horizonDays < 7) horizonDays = 7;
+        if (horizonDays > 365) horizonDays = 365;
+        horizonInput.value = horizonDays; // normalise displayed value
+
+        const horizonRes = await fetch(`${API}/api/settings/horizon`, {
+          method: 'PATCH',
+          headers: {
+            Authorization: 'Bearer ' + token,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ days: horizonDays }),
+        });
+        if (!horizonRes.ok) {
+          const data = await horizonRes.json().catch(() => ({}));
+          throw new Error(data.message || `Failed to save horizon: HTTP ${horizonRes.status}`);
+        }
+        updateHorizonLabel();
+      }
+
+      msg.textContent = 'Schedule saved!';
+      msg.style.display = '';
+      setTimeout(() => { msg.style.display = 'none'; }, 3000);
+    } catch (e) {
+      err.textContent = e.message || 'Failed to save';
+      err.style.display = '';
+    }
+  });
+
+  // Load schedule config on init
+  loadScheduleConfig();
+
+  // ── Integrations Tab (GA4) ─────────────────────────────────────────
+  const gaIdInput = document.getElementById('gaIdInput');
+  const gaEventToggle = document.getElementById('gaEventTrackingToggle');
+
+  // Populate from the settings that were already fetched during init
+  // (the main settings load fires on the financial tab — we piggyback)
+  async function loadIntegrationsSettings() {
+    try {
+      const res = await fetch(`${API}/api/settings`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) return;
+      const s = await res.json();
+      if (gaIdInput) gaIdInput.value = s.googleAnalyticsMeasurementId || '';
+      if (gaEventToggle) gaEventToggle.checked = s.enableGoogleAnalyticsEventTracking !== false;
+    } catch { /* silent */ }
+  }
+  loadIntegrationsSettings();
+
+  document.getElementById('saveIntegrationsBtn').addEventListener('click', async () => {
+    const msg = document.getElementById('saveIntegrationsMsg');
+    const err = document.getElementById('saveIntegrationsErr');
+    msg.style.display = 'none';
+    err.style.display = 'none';
+
+    // We do a partial update by fetching current settings, patching the GA
+    // fields, and posting back. This avoids interfering with other tabs'
+    // unsaved state.
+    try {
+      const getRes = await fetch(`${API}/api/settings`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!getRes.ok) throw new Error(`Fetch failed: ${getRes.status}`);
+      const current = await getRes.json();
+
+      current.googleAnalyticsMeasurementId = (gaIdInput.value || '').trim();
+      current.enableGoogleAnalyticsEventTracking = gaEventToggle.checked;
+
+      const saveRes = await fetch(`${API}/api/settings`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(current),
+      });
+      if (!saveRes.ok) {
+        const data = await saveRes.json().catch(() => ({}));
+        throw new Error(data.message || `HTTP ${saveRes.status}`);
+      }
+      msg.textContent = 'Saved!';
+      msg.style.display = '';
+      setTimeout(() => { msg.style.display = 'none'; }, 3000);
+    } catch (e) {
+      err.textContent = e.message || 'Failed to save';
+      err.style.display = '';
+    }
+  });
+
+  // ────────────────────────────────────────────────────────────────────────────────
+  // EQUIPMENT TAB
+  // ────────────────────────────────────────────────────────────────────────────────
+  (function initEquipmentTab() {
+    let equipmentCache = []; // local list after load
+    let equipEditId = null;  // null = create mode, string = edit mode
+
+    // ── Load & render list ──
+    async function loadEquipment() {
+      const list = document.getElementById('equipList');
+      list.innerHTML = '<div style="color:var(--color-text-muted);font-size:13px;">Loading…</div>';
+      try {
+        const res = await fetch(`${API}/api/equipment`, {
+          headers: { Authorization: 'Bearer ' + token },
+        });
+        equipmentCache = await res.json();
+        renderEquipmentList();
+      } catch (e) {
+        list.innerHTML = '<div style="color:var(--color-danger);font-size:13px;">Failed to load equipment.</div>';
+      }
+    }
+
+    function renderEquipmentList() {
+      const list = document.getElementById('equipList');
+      if (!equipmentCache.length) {
+        list.innerHTML = '<div style="color:var(--color-text-muted);font-size:13px;padding:8px 0;">No equipment defined yet. Add the first item above.</div>';
+        return;
+      }
+      list.innerHTML = equipmentCache.map(eq => `
+        <div style="display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);background:var(--color-surface-raised);">
+          ${ eq.imageUrl
+              ? `<img src="${escapeHtml(eq.imageUrl)}" alt="${escapeHtml(eq.name)}" style="width:56px;height:40px;object-fit:cover;border-radius:4px;flex-shrink:0;"/>`
+              : `<div style="width:56px;height:40px;border-radius:4px;background:var(--color-surface);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--color-text-muted)" stroke-width="1.5"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                </div>`
+          }
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:13px;font-weight:600;">${escapeHtml(eq.name)}
+              ${ !eq.isActive ? '<span style="margin-left:6px;font-size:10px;padding:2px 7px;background:var(--color-surface);border:1px solid var(--color-border-subtle);border-radius:999px;color:var(--color-text-muted);">Inactive</span>' : '' }
+            </div>
+            ${ eq.description ? `<div style="font-size:12px;color:var(--color-text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(eq.description)}</div>` : '' }
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button class="btn btn-secondary btn-sm" data-equip-edit="${eq.id}" type="button">Edit</button>
+            <button class="btn btn-ghost btn-sm" data-equip-del="${eq.id}" type="button" style="color:var(--color-danger);">Delete</button>
+          </div>
+        </div>
+      `).join('');
+
+      // Wire edit
+      list.querySelectorAll('[data-equip-edit]').forEach(btn => {
+        btn.addEventListener('click', () => openEditForm(btn.getAttribute('data-equip-edit')));
+      });
+      // Wire delete
+      list.querySelectorAll('[data-equip-del]').forEach(btn => {
+        btn.addEventListener('click', () => deleteEquipment(btn.getAttribute('data-equip-del')));
+      });
+    }
+
+    // ── Open form ──
+    function openNewForm() {
+      equipEditId = null;
+      document.getElementById('equipEditId').value = '';
+      document.getElementById('equipFormTitle').textContent = 'New Equipment';
+      document.getElementById('equipName').value = '';
+      document.getElementById('equipDesc').value = '';
+      document.getElementById('equipSortOrder').value = '0';
+      document.getElementById('equipIsActive').checked = true;
+      document.getElementById('equipFormError').style.display = 'none';
+      document.getElementById('equipImgDisabledNote').style.display = '';
+      document.getElementById('equipImgUploader').style.display = 'none';
+      document.getElementById('equipFormCard').style.display = '';
+      document.getElementById('equipFormCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function openEditForm(id) {
+      const eq = equipmentCache.find(e => e.id === id);
+      if (!eq) return;
+      equipEditId = id;
+      document.getElementById('equipEditId').value = id;
+      document.getElementById('equipFormTitle').textContent = 'Edit Equipment';
+      document.getElementById('equipName').value = eq.name;
+      document.getElementById('equipDesc').value = eq.description || '';
+      document.getElementById('equipSortOrder').value = eq.sortOrder ?? 0;
+      document.getElementById('equipIsActive').checked = eq.isActive !== false;
+      document.getElementById('equipFormError').style.display = 'none';
+      // Image uploader
+      document.getElementById('equipImgDisabledNote').style.display = 'none';
+      document.getElementById('equipImgUploader').style.display = '';
+      if (eq.imageUrl) {
+        document.getElementById('equipImgEl').src = eq.imageUrl;
+        document.getElementById('equipImgPreview').style.display = '';
+        document.getElementById('equipImgZone').style.display = 'none';
+      } else {
+        document.getElementById('equipImgPreview').style.display = 'none';
+        document.getElementById('equipImgZone').style.display = '';
+      }
+      document.getElementById('equipFormCard').style.display = '';
+      document.getElementById('equipFormCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function closeForm() {
+      document.getElementById('equipFormCard').style.display = 'none';
+      equipEditId = null;
+    }
+
+    // ── Save ──
+    async function saveEquipment() {
+      const name = document.getElementById('equipName').value.trim();
+      if (!name) {
+        const err = document.getElementById('equipFormError');
+        err.textContent = 'Equipment name is required.';
+        err.style.display = '';
+        return;
+      }
+      const payload = {
+        name,
+        description: document.getElementById('equipDesc').value.trim() || null,
+        sortOrder: parseInt(document.getElementById('equipSortOrder').value) || 0,
+        isActive: document.getElementById('equipIsActive').checked,
+      };
+      try {
+        const url = equipEditId
+          ? `${API}/api/equipment/${equipEditId}`
+          : `${API}/api/equipment`;
+        const res = await fetch(url, {
+          method: equipEditId ? 'PUT' : 'POST',
+          headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) {
+          const d = await res.json().catch(() => ({}));
+          throw new Error(d.error || `HTTP ${res.status}`);
+        }
+        const saved = await res.json();
+        // If a new record, re-open as edit so image uploader activates
+        if (!equipEditId) {
+          equipEditId = saved.id;
+          document.getElementById('equipEditId').value = saved.id;
+          document.getElementById('equipFormTitle').textContent = 'Edit Equipment';
+          document.getElementById('equipImgDisabledNote').style.display = 'none';
+          document.getElementById('equipImgUploader').style.display = '';
+          document.getElementById('equipImgPreview').style.display = 'none';
+          document.getElementById('equipImgZone').style.display = '';
+        }
+        await loadEquipment();
+        closeForm();
+      } catch (e) {
+        const err = document.getElementById('equipFormError');
+        err.textContent = e.message;
+        err.style.display = '';
+      }
+    }
+
+    // ── Delete ──
+    async function deleteEquipment(id) {
+      const eq = equipmentCache.find(e => e.id === id);
+      if (!eq) return;
+      if (!confirm(`Delete "${eq.name}"? This cannot be undone.`)) return;
+      await fetch(`${API}/api/equipment/${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: 'Bearer ' + token },
+      });
+      await loadEquipment();
+    }
+
+    // ── Image upload ──
+    function setupImageUploader() {
+      const zone  = document.getElementById('equipImgZone');
+      const input = document.getElementById('equipImgInput');
+      const delBtn = document.getElementById('equipImgDeleteBtn');
+
+      zone.addEventListener('click', () => input.click());
+      zone.addEventListener('dragover', e => { e.preventDefault(); zone.style.borderColor = 'var(--color-brand)'; });
+      zone.addEventListener('dragleave', () => { zone.style.borderColor = ''; });
+      zone.addEventListener('drop', e => {
+        e.preventDefault();
+        zone.style.borderColor = '';
+        const file = e.dataTransfer.files[0];
+        if (file) uploadEquipImg(file);
+      });
+      input.addEventListener('change', () => {
+        if (input.files[0]) uploadEquipImg(input.files[0]);
+      });
+      delBtn.addEventListener('click', async () => {
+        const id = document.getElementById('equipEditId').value;
+        if (!id) return;
+        await fetch(`${API}/api/media/equipment-image/${id}`, {
+          method: 'DELETE',
+          headers: { Authorization: 'Bearer ' + token },
+        });
+        document.getElementById('equipImgPreview').style.display = 'none';
+        document.getElementById('equipImgZone').style.display = '';
+        // update cache
+        const eq = equipmentCache.find(e => e.id === id);
+        if (eq) eq.imageUrl = null;
+        renderEquipmentList();
+      });
+    }
+
+    async function uploadEquipImg(file) {
+      const id = document.getElementById('equipEditId').value;
+      if (!id) return;
+      const fd = new FormData();
+      fd.append('file', file);
+      try {
+        const res = await fetch(`${API}/api/media/equipment-image/${id}`, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + token },
+          body: fd,
+        });
+        if (!res.ok) throw new Error('Upload failed');
+        const { url } = await res.json();
+        document.getElementById('equipImgEl').src = url;
+        document.getElementById('equipImgPreview').style.display = '';
+        document.getElementById('equipImgZone').style.display = 'none';
+        // update cache
+        const eq = equipmentCache.find(e => e.id === id);
+        if (eq) eq.imageUrl = url;
+        renderEquipmentList();
+      } catch (e) {
+        alert('Image upload failed: ' + e.message);
+      }
+    }
+
+    // ── Wire up event handlers ──
+    document.getElementById('equipNewBtn').addEventListener('click', openNewForm);
+    document.getElementById('equipSaveBtn').addEventListener('click', saveEquipment);
+    document.getElementById('equipCancelBtn').addEventListener('click', closeForm);
+    setupImageUploader();
+
+    // Load on first mount (also fires when the tab is clicked later via normal flow)
+    loadEquipment();
+  })();
+
+  /**
+   * SPM-76 — Email Templates tab.
+   * Lists the studio's transactional email templates and lets an admin edit the
+   * subject + body of each. A blank field falls back to the built-in default
+   * server-side; the API rejects a save that drops a required variable and the
+   * error (which names the missing variable) is shown inline.
+   */
+  (function initEmailTemplatesTab() {
+    let templatesCache = []; // list returned by the API
+    let currentId = null;    // id of the template open in the editor
+    let currentTpl = null;   // full template object open in the editor (incl. defaults)
+
+    async function loadTemplates() {
+      const list = document.getElementById('emailTplList');
+      list.innerHTML = '<div style="color:var(--color-text-muted);font-size:13px;">Loading…</div>';
+      try {
+        const res = await fetch(`${API}/api/settings/email-templates`, {
+          headers: { Authorization: 'Bearer ' + token },
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        templatesCache = await res.json();
+        renderTemplateList();
+      } catch (e) {
+        list.innerHTML = '<div style="color:var(--color-danger);font-size:13px;">Failed to load email templates.</div>';
+      }
+    }
+
+    function renderTemplateList() {
+      const list = document.getElementById('emailTplList');
+      if (!templatesCache.length) {
+        list.innerHTML = '<div style="color:var(--color-text-muted);font-size:13px;">No templates found.</div>';
+        return;
+      }
+      list.innerHTML = templatesCache.map((t) => {
+        const customised = !!t.isCustomised;
+        const badge = customised
+          ? '<span style="margin-left:8px;font-size:10px;padding:2px 8px;background:var(--color-brand-subtle,#eef0ff);border:1px solid var(--color-border-subtle);border-radius:999px;color:var(--color-brand,#635bff);">Customised</span>'
+          : '<span style="margin-left:8px;font-size:10px;padding:2px 8px;background:var(--color-surface);border:1px solid var(--color-border-subtle);border-radius:999px;color:var(--color-text-muted);">Using default</span>';
+        return `
+          <div style="display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);background:var(--color-surface-raised);">
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:13px;font-weight:600;">${escapeHtml(t.name || t.id)}${badge}</div>
+              <div style="font-size:11px;color:var(--color-text-muted);font-family:monospace;">${escapeHtml(t.id)}</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" data-tpl-edit="${escapeHtml(t.id)}" type="button">Edit</button>
+          </div>`;
+      }).join('');
+
+      list.querySelectorAll('[data-tpl-edit]').forEach((btn) => {
+        btn.addEventListener('click', () => openEditor(btn.getAttribute('data-tpl-edit')));
+      });
+    }
+
+    function openEditor(id) {
+      const t = templatesCache.find((x) => x.id === id);
+      if (!t) return;
+      currentId = id;
+      currentTpl = t;
+      document.getElementById('emailTplEditId').value = id;
+      document.getElementById('emailTplEditorTitle').textContent = `Edit: ${t.name || t.id}`;
+      document.getElementById('emailTplEditorSubtitle').textContent =
+        'Showing the built-in default — edit and Save to customise, or Reset to default to restore it. Highlighted chips are variables present in your text.';
+      // Show the RESOLVED content (defaults filled in) so the editor is never blank.
+      document.getElementById('emailTplSubject').value = t.subject || '';
+      document.getElementById('emailTplBody').value = t.bodyHtml || '';
+      document.getElementById('emailTplError').style.display = 'none';
+      document.getElementById('emailTplSuccess').style.display = 'none';
+
+      // Variable chips — colour is set dynamically by updateVarChips() based on whether
+      // each {Token} currently appears in the subject/body.
+      const varsWrap = document.getElementById('emailTplVars');
+      const avail = Array.isArray(t.availableVariables) ? t.availableVariables : [];
+      const required = Array.isArray(t.requiredVariables) ? t.requiredVariables : [];
+      varsWrap.innerHTML = avail.map((v) => {
+        const isReq = required.indexOf(v) !== -1;
+        return `<button type="button" class="email-tpl-var-chip" data-var="${escapeHtml(v)}" data-required="${isReq ? '1' : '0'}"
+          style="font-family:monospace;font-size:11px;padding:3px 9px;border-radius:999px;cursor:pointer;transition:background .12s,border-color .12s,color .12s,opacity .12s;">{${escapeHtml(v)}}${isReq ? ' *' : ''}</button>`;
+      }).join('');
+      varsWrap.querySelectorAll('.email-tpl-var-chip').forEach((chip) => {
+        chip.addEventListener('click', () => { insertVariable(chip.getAttribute('data-var')); updateVarChips(); });
+      });
+
+      document.getElementById('emailTplRequiredNote').textContent = required.length
+        ? `Required variables (marked *): ${required.map((v) => '{' + v + '}').join(', ')}`
+        : 'This template has no required variables.';
+
+      updateVarChips();
+      document.getElementById('emailTplEditorCard').style.display = '';
+      document.getElementById('emailTplEditorCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // Insert a {variable} token at the cursor in whichever field was last focused
+    // (defaults to the body textarea).
+    let lastFocusedField = 'emailTplBody';
+    ['emailTplSubject', 'emailTplBody'].forEach((fid) => {
+      const el = document.getElementById(fid);
+      el.addEventListener('focus', () => { lastFocusedField = fid; });
+      el.addEventListener('input', updateVarChips);
+    });
+
+    // Highlight each variable chip when its {Token} is present in the current subject/body;
+    // mute it when absent; flag a required token that's still missing (save will reject it).
+    function updateVarChips() {
+      const text = (document.getElementById('emailTplSubject').value || '') + '\n' +
+                   (document.getElementById('emailTplBody').value || '');
+      document.querySelectorAll('#emailTplVars .email-tpl-var-chip').forEach((chip) => {
+        const v = chip.getAttribute('data-var');
+        const isReq = chip.getAttribute('data-required') === '1';
+        const present = text.indexOf('{' + v + '}') !== -1;
+        if (present) {
+          chip.style.background = 'var(--color-brand-subtle,#eef0ff)';
+          chip.style.border = '1px solid var(--color-brand,#635bff)';
+          chip.style.color = 'var(--color-brand,#635bff)';
+          chip.style.opacity = '1';
+        } else if (isReq) {
+          chip.style.background = 'var(--color-danger-subtle,#fdecec)';
+          chip.style.border = '1px solid var(--color-danger,#e25950)';
+          chip.style.color = 'var(--color-danger,#e25950)';
+          chip.style.opacity = '1';
+        } else {
+          chip.style.background = 'var(--color-surface)';
+          chip.style.border = '1px solid var(--color-border-subtle)';
+          chip.style.color = 'var(--color-text-secondary,#4f566b)';
+          chip.style.opacity = '0.65';
+        }
+      });
+    }
+    function insertVariable(v) {
+      const token = '{' + v + '}';
+      const field = document.getElementById(lastFocusedField);
+      const start = field.selectionStart ?? field.value.length;
+      const end = field.selectionEnd ?? field.value.length;
+      field.value = field.value.slice(0, start) + token + field.value.slice(end);
+      const caret = start + token.length;
+      field.focus();
+      try { field.setSelectionRange(caret, caret); } catch (_) {}
+    }
+
+    async function saveTemplate() {
+      if (!currentId) return;
+      const errEl = document.getElementById('emailTplError');
+      const okEl = document.getElementById('emailTplSuccess');
+      errEl.style.display = 'none';
+      okEl.style.display = 'none';
+
+      const subject = document.getElementById('emailTplSubject').value;
+      const bodyHtml = document.getElementById('emailTplBody').value;
+
+      const t = currentTpl || templatesCache.find((x) => x.id === currentId) || {};
+      const required = Array.isArray(t.requiredVariables) ? t.requiredVariables : [];
+      const defSubject = t.defaultSubject || '';
+      const defBody = t.defaultBodyHtml || '';
+
+      // Keep the "blank = use default" contract: if a field still equals the default, send
+      // it blank so the template tracks the (future-proof) built-in default instead of
+      // freezing a copy of today's default as a customisation.
+      const subjectOut = subject.trim() === defSubject.trim() ? '' : subject;
+      const bodyOut = bodyHtml.trim() === defBody.trim() ? '' : bodyHtml;
+
+      // Client-side required-variable check on the EFFECTIVE content (blank -> default),
+      // mirroring the server. The server re-validates authoritatively.
+      if (subjectOut.trim() || bodyOut.trim()) {
+        const combined = (subjectOut.trim() ? subjectOut : defSubject) + '\n' + (bodyOut.trim() ? bodyOut : defBody);
+        const missing = required.filter((v) => combined.indexOf('{' + v + '}') === -1);
+        if (missing.length) {
+          errEl.textContent = `Missing required variable ${'{' + missing[0] + '}'} — it must appear in the subject or body.`;
+          errEl.style.display = '';
+          return;
+        }
+      }
+
+      try {
+        const res = await fetch(`${API}/api/settings/email-templates/${encodeURIComponent(currentId)}`, {
+          method: 'PUT',
+          headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ subject: subjectOut, bodyHtml: bodyOut }),
+        });
+        if (!res.ok) {
+          const d = await res.json().catch(() => ({}));
+          throw new Error(d.message || `HTTP ${res.status}`);
+        }
+        await res.json().catch(() => ({}));
+        okEl.textContent = 'Template saved.';
+        okEl.style.display = '';
+        // Reload so the list badge ("Customised" / "Using default") and the
+        // editor reflect exactly what is now stored.
+        await loadTemplates();
+      } catch (e) {
+        errEl.textContent = e.message;
+        errEl.style.display = '';
+      }
+    }
+
+    async function resetTemplate() {
+      if (!currentId) return;
+      if (!confirm('Reset this template to the built-in default? Your custom subject and body will be cleared.')) return;
+      const errEl = document.getElementById('emailTplError');
+      const okEl = document.getElementById('emailTplSuccess');
+      errEl.style.display = 'none';
+      okEl.style.display = 'none';
+      try {
+        const res = await fetch(`${API}/api/settings/email-templates/${encodeURIComponent(currentId)}`, {
+          method: 'PUT',
+          headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ subject: '', bodyHtml: '' }),
+        });
+        if (!res.ok) {
+          const d = await res.json().catch(() => ({}));
+          throw new Error(d.message || `HTTP ${res.status}`);
+        }
+        // Show the built-in default content in the editor (not blank) so the admin sees
+        // exactly what will be sent.
+        document.getElementById('emailTplSubject').value = (currentTpl && currentTpl.defaultSubject) || '';
+        document.getElementById('emailTplBody').value = (currentTpl && currentTpl.defaultBodyHtml) || '';
+        updateVarChips();
+        okEl.textContent = 'Reset to default.';
+        okEl.style.display = '';
+        await loadTemplates();
+      } catch (e) {
+        errEl.textContent = e.message;
+        errEl.style.display = '';
+      }
+    }
+
+    function closeEditor() {
+      document.getElementById('emailTplEditorCard').style.display = 'none';
+      currentId = null;
+    }
+
+    document.getElementById('emailTplSaveBtn').addEventListener('click', saveTemplate);
+    document.getElementById('emailTplResetBtn').addEventListener('click', resetTemplate);
+    document.getElementById('emailTplCancelBtn').addEventListener('click', closeEditor);
+
+    loadTemplates();
+  })();
+
+</script>

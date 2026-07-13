@@ -1,0 +1,112 @@
+<!--
+  Meta (Facebook/Instagram) Pixel + Conversions API loader.
+  Include in every customer-facing page's <head>. Pages using CustomerLayout get
+  it automatically; standalone pages (login/register/onboarding/…) include it too.
+
+  Exposes window.spMetaTrack(eventName, customData, userData):
+    • fires the browser Pixel with a fresh eventID, AND
+    • relays the same event (same eventID) to /api/meta/event so the backend
+      forwards it to Meta's Conversions API — de-duplicated by eventID.
+  Safe no-op until a Pixel ID is configured (Events Manager → env).
+-->
+<script is:inline>
+  (function initMetaPixel() {
+    // Default to a no-op so callers never crash before config resolves.
+    window.spMetaTrack = window.spMetaTrack || function () {};
+
+    var API_URL = '';
+    try {
+      var metaApi = document.querySelector('meta[name="api-url"]');
+      API_URL = metaApi ? metaApi.content : '';
+    } catch (e) {}
+
+    function getCookie(name) {
+      var m = document.cookie.match('(?:^|; )' + name + '=([^;]*)');
+      return m ? decodeURIComponent(m[1]) : null;
+    }
+
+    function uuid() {
+      try { if (crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
+      return 'e-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+    }
+
+    fetch(API_URL + '/api/meta/config')
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (cfg) {
+        if (!cfg || !cfg.enabled || !cfg.pixelId) return;
+        var pixelId = cfg.pixelId;
+
+        // ── Meta Pixel base code ──
+        !(function (f, b, e, v, n, t, s) {
+          if (f.fbq) return; n = f.fbq = function () {
+            n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+          };
+          if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0';
+          n.queue = []; t = b.createElement(e); t.async = !0; t.src = v;
+          s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s);
+        })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+
+        fbq('init', pixelId);
+
+        // ── Dual Pixel + CAPI tracker ──
+        window.spMetaTrack = function (eventName, customData, userData) {
+          customData = customData || {};
+          userData = userData || {};
+          // For a logged-in customer, attach email/phone to every event so
+          // returning visitors are matched (better CAPI match quality).
+          try {
+            if (!userData.email) {
+              var _em = localStorage.getItem('customer_email');
+              if (_em) userData.email = _em;
+            }
+            if (!userData.phone) {
+              var _ph = localStorage.getItem('customer_phone');
+              if (_ph) userData.phone = _ph;
+            }
+          } catch (e) {}
+          var eventId = uuid();
+
+          try { fbq('track', eventName, customData, { eventID: eventId }); } catch (e) {}
+
+          // Synthesize fbc from an ?fbclid= param if the cookie isn't set yet.
+          var fbc = getCookie('_fbc');
+          if (!fbc) {
+            try {
+              var p = new URLSearchParams(window.location.search).get('fbclid');
+              if (p) fbc = 'fb.1.' + Date.now() + '.' + p;
+            } catch (e) {}
+          }
+
+          var payload = {
+            eventName: eventName,
+            eventId: eventId,
+            eventSourceUrl: window.location.href,
+            email: userData.email || null,
+            phone: userData.phone || null,
+            fbp: getCookie('_fbp'),
+            fbc: fbc,
+            value: (customData.value != null) ? customData.value : null,
+            currency: customData.currency || null,
+            contentName: customData.content_name || null,
+            contentCategory: customData.content_category || null,
+            contentIds: customData.content_ids || null,
+          };
+
+          try {
+            fetch(API_URL + '/api/meta/event', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload),
+              keepalive: true,
+            }).catch(function () {});
+          } catch (e) {}
+        };
+
+        // Fire the initial PageView through the dual path so it carries a shared
+        // eventID (deduplicated with the server) AND is sent via the Conversions
+        // API — not browser-pixel-only. Sends fbp/fbc for better match quality.
+        try { window.spMetaTrack('PageView'); } catch (e) {}
+      })
+      .catch(function () {});
+  })();
+</script>

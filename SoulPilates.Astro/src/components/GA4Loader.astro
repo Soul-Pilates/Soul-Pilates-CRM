@@ -1,0 +1,51 @@
+<!-- 
+  GA4 Dynamic Loader & Funnel Tracker (Standalone pages)
+  Include this partial in pages that DON'T use CustomerLayout.astro
+  (e.g. index.astro, login.astro, register.astro).
+  Pages using CustomerLayout already get this automatically.
+-->
+<script is:inline>
+  (function initGA4Standalone() {
+    var API_URL = '';
+    try {
+      var metaApi = document.querySelector('meta[name="api-url"]');
+      API_URL = metaApi ? metaApi.content : '';
+    } catch(e) {}
+
+    fetch(API_URL + '/api/analytics/ga-config')
+      .then(function(res) { return res.ok ? res.json() : null; })
+      .then(function(cfg) {
+        if (!cfg || !cfg.measurementId) return;
+        var gaId = cfg.measurementId;
+        var enableEvents = cfg.enableEventTracking !== false;
+
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=' + gaId;
+        document.head.appendChild(s);
+
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { window.dataLayer.push(arguments); }
+        window.gtag = gtag;
+        gtag('js', new Date());
+        gtag('config', gaId, {
+          page_path: window.location.pathname,
+          send_page_view: true,
+        });
+
+        window.spTrackEvent = function(eventName, params) {
+          if (!enableEvents || typeof gtag !== 'function') return;
+          gtag('event', eventName, params || {});
+        };
+
+        window.addEventListener('popstate', function() {
+          gtag('config', gaId, { page_path: window.location.pathname });
+        });
+      })
+      .catch(function() {});
+
+    if (!window.spTrackEvent) {
+      window.spTrackEvent = function() {};
+    }
+  })();
+</script>

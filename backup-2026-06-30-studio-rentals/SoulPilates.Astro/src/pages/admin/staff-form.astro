@@ -1,0 +1,1504 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import ImageUploadField from "../../components/admin/ImageUploadField.astro";
+---
+
+<AdminLayout title="Staff & Payroll" activePage="staff">
+  <div style="margin-bottom:20px;">
+    <a
+      href="/admin/staff"
+      class="btn btn-ghost btn-sm"
+      style="display:inline-flex;align-items:center;gap:6px;color:var(--color-text-muted);"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg
+      >
+      Back to staff
+    </a>
+  </div>
+
+  <div>
+    <div class="page-header" style="margin-bottom:20px;">
+      <div>
+        <div class="page-title" id="formTitle">New staff member</div>
+        <div class="page-subtitle">
+          Define name, role, and commission structure
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Tab bar ── -->
+    <div
+      id="staffTabBar"
+      style="
+        display:flex; gap:4px; padding:4px;
+        background:var(--color-surface-raised); border-radius:var(--radius-md);
+        margin-bottom:20px; width:fit-content;
+        border:1px solid var(--color-border-subtle);
+      "
+    >
+      <button type="button" class="staff-tab active" data-tab="general" id="tabGeneral">
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        General
+      </button>
+      <button type="button" class="staff-tab" data-tab="commissions" id="tabCommissions">
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+        Commissions
+      </button>
+    </div>
+
+    <!-- ═══════════════════════════════════════ TAB: GENERAL ═════════════════════════════ -->
+    <div id="tabPanelGeneral" class="staff-tab-panel">
+      <div class="card">
+        <div class="card-body">
+          <!-- Identity -->
+          <div style="margin-bottom:28px;">
+            <div
+              style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--color-text-muted);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--color-border-subtle);"
+            >
+              Personal details
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+              <div class="form-group">
+                <label class="form-label"
+                  >Full name <span style="color:var(--color-danger);">*</span
+                  ></label
+                >
+                <input
+                  type="text"
+                  class="form-control"
+                  id="sName"
+                  placeholder="e.g. Nhi Tran"
+                />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Role</label>
+                <select class="form-control" id="sRole">
+                  <option value="INSTRUCTOR">Instructor</option>
+                  <option value="MANAGER">Studio Manager</option>
+                  <option value="RECEPTIONIST">Receptionist</option>
+                  <option value="FREELANCE">Freelance Instructor</option>
+                  <option value="OWNER">Owner</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+              <div class="form-group">
+                <label class="form-label">Phone</label>
+                <input
+                  type="tel"
+                  class="form-control"
+                  id="sPhone"
+                  placeholder="+84 xxx xxx xxxx"
+                />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email</label>
+                <input
+                  type="email"
+                  class="form-control"
+                  id="sEmail"
+                  placeholder="nhi@soulpilates.com.vn"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Bank details -->
+          <div style="margin-bottom:28px;">
+            <div
+              style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--color-text-muted);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--color-border-subtle);"
+            >
+              Bank Details (for payroll)
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+              <div class="form-group">
+                <label class="form-label">Bank name</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="sBank"
+                  placeholder="VietcomBank"
+                />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Account number</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="sBankAcct"
+                  placeholder="123456789"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Profile photo -->
+          <div style="margin-bottom:28px;">
+            <div
+              style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--color-text-muted);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--color-border-subtle);"
+            >
+              Profile photo (booking portal)
+            </div>
+            <ImageUploadField
+              id="staffPhoto"
+              label="Instructor portrait"
+              uploadEndpoint=""
+              deleteEndpoint=""
+              initialUrl=""
+              disabled={true}
+              disabledMessage="Save the staff member first, then upload their portrait."
+              hint="Square portrait recommended. JPEG / PNG / WebP up to 10 MB. Re-encoded to WebP."
+            />
+          </div>
+
+          <!-- P3-S09b — Login access -->
+          <div id="loginSection" style="margin-bottom:28px;">
+            <div
+              style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--color-text-muted);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--color-border-subtle);"
+            >
+              Instructor portal login
+            </div>
+
+            <div
+              id="loginDisabled"
+              style="background:var(--color-surface-raised);border-radius:var(--radius-sm);padding:14px 16px;font-size:13px;color:var(--color-text-muted);font-style:italic;"
+            >
+              Save the staff member first, then their portal login can be created
+              or linked.
+            </div>
+
+            <div id="loginActive" style="display:none;">
+              <div
+                style="background:var(--color-surface-raised);border-radius:var(--radius-sm);padding:14px 16px;display:flex;align-items:center;gap:12px;"
+              >
+                <div
+                  style="width:32px;height:32px;border-radius:50%;background:rgba(34,197,94,0.18);display:grid;place-items:center;color:rgb(34,197,94);"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    ><polyline points="20 6 9 17 4 12"></polyline></svg
+                  >
+                </div>
+                <div style="flex:1;min-width:0;">
+                  <div
+                    style="font-size:12px;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:.5px;"
+                  >
+                    Active login
+                  </div>
+                  <div
+                    id="loginEmail"
+                    style="font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;"
+                  >
+                    —
+                  </div>
+                </div>
+                <button
+                  class="btn btn-ghost btn-sm"
+                  style="color:var(--color-danger);font-size:12px;white-space:nowrap;"
+                  type="button"
+                  onclick="unlinkLogin()"
+                >Unlink</button>
+              </div>
+              <div
+                style="font-size:12px;color:var(--color-text-muted);margin-top:8px;"
+              >
+                The instructor can sign in at <a
+                  href="/admin/login"
+                  target="_blank"
+                  style="color:var(--color-brand-accent);">/admin/login</a
+                > and will land on the <code>/instructor</code> portal.
+              </div>
+            </div>
+
+            <div id="loginCreate" style="display:none;">
+              <div
+                role="tablist"
+                style="display:flex;gap:6px;margin-bottom:14px;"
+              >
+                <button
+                  class="btn btn-secondary btn-sm"
+                  id="loginTabCreate"
+                  onclick="switchLoginTab('create')"
+                  type="button"
+                  style="font-size:12px;">Create new login</button
+                >
+                <button
+                  class="btn btn-ghost btn-sm"
+                  id="loginTabLink"
+                  onclick="switchLoginTab('link')"
+                  type="button"
+                  style="font-size:12px;">Link existing user</button
+                >
+              </div>
+
+              <div id="loginPanelCreate">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                  <div class="form-group" style="margin:0;">
+                    <label class="form-label">Login email</label>
+                    <input
+                      type="email"
+                      class="form-control"
+                      id="loginNewEmail"
+                      placeholder="instructor@soulpilates.com.vn"
+                    />
+                  </div>
+                  <div class="form-group" style="margin:0;">
+                    <label class="form-label">Initial password</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="loginNewPassword"
+                      placeholder="share securely"
+                    />
+                  </div>
+                </div>
+                <div
+                  style="font-size:11px;color:var(--color-text-muted);margin-top:8px;"
+                >
+                  Share the password with the instructor securely. They should
+                  change it after first login.
+                </div>
+                <button
+                  class="btn btn-primary btn-sm"
+                  style="margin-top:12px;"
+                  type="button"
+                  onclick="createLogin()">Create login</button
+                >
+              </div>
+
+              <div id="loginPanelLink" style="display:none;">
+                <div class="form-group" style="margin:0;">
+                  <label class="form-label">Existing user email</label>
+                  <input
+                    type="email"
+                    class="form-control"
+                    id="loginLinkEmail"
+                    placeholder="instructor@soulpilates.com.vn"
+                  />
+                </div>
+                <div
+                  style="font-size:11px;color:var(--color-text-muted);margin-top:8px;"
+                >
+                  The user must already exist in the system and must not be
+                  linked to any other staff member.
+                </div>
+                <button
+                  class="btn btn-primary btn-sm"
+                  style="margin-top:12px;"
+                  type="button"
+                  onclick="linkLogin()">Link existing user</button
+                >
+              </div>
+            </div>
+
+            <div
+              id="loginMsg"
+              style="display:none;margin-top:12px;padding:10px 14px;border-radius:var(--radius-sm);font-size:12.5px;"
+            >
+            </div>
+          </div>
+
+          <div
+            id="formError"
+            style="display:none;background:var(--color-danger-soft);border:1px solid var(--color-danger);border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;color:var(--color-danger);margin-bottom:16px;"
+          >
+          </div>
+
+          <div class="flex items-center gap-3" style="justify-content:flex-end;">
+            <a href="/admin/staff" class="btn btn-secondary">Cancel</a>
+            <button class="btn btn-primary" id="saveBtn" onclick="save()">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                ><polyline points="20 6 9 17 4 12"></polyline></svg
+              >
+              Save staff member
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════ TAB: COMMISSIONS ════════════════════════ -->
+    <div id="tabPanelCommissions" class="staff-tab-panel" style="display:none;">
+
+      <!-- ── Permanent commission structure card ── -->
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Permanent Commission Structure</div>
+            <div class="card-subtitle">Default rates applied every month unless a monthly override is set below.</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="form-group" style="margin-bottom:12px;">
+            <label
+              class="form-label"
+              style="font-weight:700;color:var(--color-brand-accent);"
+              >Permanent Base Salary (VND / month)</label
+            >
+            <input
+              type="number"
+              class="form-control"
+              id="sBaseSalary"
+              placeholder="e.g. 8000000 for Santino/Nhi"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Commission model</label>
+            <select class="form-control" id="sModel" onchange="onModelChange()">
+              <option value="FIXED_SALARY">None / Fixed salary only</option>
+              <option value="PERCENTAGE_TIERED"
+                >Tiered % (e.g. 20% → 25% above threshold)</option
+              >
+              <option value="FIXED_HEADCOUNT"
+                >Fixed per head (e.g. 100,000₫ per student)</option
+              >
+              <option value="REVENUE_SPLIT">Revenue split %</option>
+            </select>
+          </div>
+
+          <!-- Tiered % fields -->
+          <div id="tieredFields" style="margin-bottom:12px;">
+            <div
+              id="tierList"
+              style="display:flex;flex-direction:column;gap:12px;margin-bottom:12px;"
+            >
+            </div>
+            <button
+              class="btn btn-secondary btn-sm"
+              style="width:100%;font-weight:600;"
+              onclick="addTier()">+ Add Tier</button
+            >
+          </div>
+
+          <!-- Flat rate / Free class multipliers -->
+          <div
+            style="background:var(--color-surface-raised);border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:12px;"
+          >
+            <div
+              style="font-size:12px;font-weight:600;color:var(--color-text-muted);margin-bottom:10px;"
+            >
+              Free Class Flat Rates
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <div class="form-group" style="margin:0;">
+                <label class="form-label">Free Group Rate (VND)</label><input
+                  type="number"
+                  class="form-control"
+                  id="sFreeGroup"
+                  placeholder="40000"
+                />
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="form-label">Free Private Rate (VND)</label><input
+                  type="number"
+                  class="form-control"
+                  id="sFreePrivate"
+                  placeholder="80000"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Fixed headcount — tiered ladder -->
+          <div id="headcountFields" style="display:none;">
+            <div
+              style="background:var(--color-surface-raised);border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:12px;"
+            >
+              <div
+                style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"
+              >
+                <div
+                  style="font-size:12px;font-weight:600;color:var(--color-text-muted);"
+                >
+                  Per-student rate tiers
+                </div>
+                <label
+                  style="font-size:11px;color:var(--color-text-muted);display:flex;align-items:center;gap:6px;cursor:pointer;"
+                  title="Marginal = each student paid at their own rung's rate (income-tax brackets). Flat = whole class paid at one rate based on total headcount."
+                >
+                  <input
+                    type="checkbox"
+                    id="sHeadcountMarginal"
+                    checked
+                    style="margin:0;"
+                  />
+                  Marginal (bracket) rates
+                </label>
+              </div>
+              <div
+                id="hcTierList"
+                style="display:flex;flex-direction:column;gap:10px;margin-bottom:10px;"
+              >
+              </div>
+              <button
+                class="btn btn-secondary btn-sm"
+                style="width:100%;font-weight:600;"
+                type="button"
+                onclick="addHeadcountTier()">+ Add headcount tier</button
+              >
+              <div
+                id="hcTierHelp"
+                style="font-size:11px;color:var(--color-text-muted);margin-top:10px;line-height:1.5;"
+              >
+              </div>
+            </div>
+            <div
+              style="background:var(--color-surface-raised);border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:12px;"
+            >
+              <div
+                style="font-size:12px;font-weight:600;color:var(--color-text-muted);margin-bottom:10px;"
+              >
+                Private class per-student rate tiers
+              </div>
+              <div
+                id="privateHcTierList"
+                style="display:flex;flex-direction:column;gap:10px;margin-bottom:10px;"
+              >
+              </div>
+              <button
+                class="btn btn-secondary btn-sm"
+                style="width:100%;font-weight:600;"
+                type="button"
+                onclick="addHeadcountTier('private')">+ Add private tier</button
+              >
+              <div
+                id="privateHcTierHelp"
+                style="font-size:11px;color:var(--color-text-muted);margin-top:10px;line-height:1.5;"
+              >
+              </div>
+            </div>
+          </div>
+
+          <!-- Revenue split -->
+          <div id="flatFields" style="display:none;">
+            <div class="form-group">
+              <label class="form-label" id="flatLabel">Revenue split (%)</label>
+              <input
+                type="number"
+                class="form-control"
+                id="sBaseRate"
+                placeholder="50"
+              />
+            </div>
+          </div>
+
+          <div
+            id="commissionSaveError"
+            style="display:none;background:var(--color-danger-soft);border:1px solid var(--color-danger);border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;color:var(--color-danger);margin-bottom:12px;"
+          ></div>
+          <div class="flex items-center gap-3" style="justify-content:flex-end;margin-top:8px;">
+            <button class="btn btn-primary" id="saveCommissionBtn" onclick="save()">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Save commission settings
+            </button>
+          </div>
+        </div>
+      </div>
+      <!-- ── Rate Revision History card ── -->
+      <div class="card" id="rateRevisionCard" style="margin-bottom:16px;display:none;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Rate Revision History</div>
+            <div class="card-subtitle">
+              Auto-generated audit log — a new row is added every time commission settings are saved. Payroll uses the revision in force on the last day of the month (unless a monthly override exists above).
+            </div>
+          </div>
+        </div>
+        <div class="card-body" style="padding:0;">
+          <table style="width:100%;font-size:12px;border-collapse:collapse;">
+            <thead>
+              <tr style="text-align:left;color:var(--color-text-muted);font-size:11px;border-bottom:1px solid var(--color-border-subtle);">
+                <th style="padding:10px 16px;">Effective from</th>
+                <th style="padding:10px 8px;">Model</th>
+                <th style="padding:10px 8px;">Tiers / rate</th>
+                <th style="padding:10px 8px;">Base salary</th>
+                <th style="padding:10px 8px;">Free group</th>
+                <th style="padding:10px 8px;">Free private</th>
+                <th style="padding:10px 8px;">Note</th>
+                <th style="padding:10px 8px;">Type</th>
+              </tr>
+            </thead>
+            <tbody id="rateRevisionBody">
+              <tr><td colspan="8" style="padding:16px;color:var(--color-text-muted);">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── Monthly Commission Overrides card ── -->
+      <div class="card" id="commissionOverridesCard">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Monthly Commission Overrides</div>
+            <div class="card-subtitle">
+              When a row exists for a Year/Month, the payroll engine uses those tiers
+              instead of the permanent structure above. Useful for backdating historical rate changes.
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <!-- Overrides table -->
+          <table
+            id="commissionOverridesTable"
+            style="width:100%;font-size:13px;border-collapse:collapse;margin-bottom:16px;"
+          >
+            <thead>
+              <tr style="text-align:left;color:var(--color-text-muted);font-size:12px;">
+                <th style="padding:6px 4px;">Year</th>
+                <th style="padding:6px 4px;">Month</th>
+                <th style="padding:6px 4px;">Model</th>
+                <th style="padding:6px 4px;">Commission tiers / rate</th>
+                <th style="padding:6px 4px;">Base salary</th>
+                <th style="padding:6px 4px;">Free group</th>
+                <th style="padding:6px 4px;">Free private</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="commissionOverridesBody">
+              <tr><td colspan="6" style="color:var(--color-text-muted);font-size:12px;padding:8px 4px;">Save the staff member first to manage overrides.</td></tr>
+            </tbody>
+          </table>
+
+          <!-- Add override form -->
+          <div
+            id="addOverrideForm"
+            style="display:none;border-top:1px solid var(--color-border-subtle);padding-top:16px;"
+          >
+            <div style="font-size:12px;font-weight:600;color:var(--color-text-muted);margin-bottom:10px;">
+              Add / replace a monthly override
+            </div>
+
+            <!-- Year + Month -->
+            <div style="display:grid;grid-template-columns:100px 100px 1fr;gap:10px;margin-bottom:12px;align-items:end;">
+              <div class="form-group" style="margin:0;">
+                <label class="form-label">Year</label>
+                <input type="number" class="form-control" id="ovrYear" placeholder="2025" />
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="form-label">Month (1–12)</label>
+                <input type="number" class="form-control" id="ovrMonth" min="1" max="12" placeholder="3" />
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="form-label">Commission model</label>
+                <select class="form-control" id="ovrModel" onchange="onOvrModelChange()">
+                  <option value="FIXED_SALARY">None / Fixed salary only</option>
+                  <option value="PERCENTAGE_TIERED">Tiered %</option>
+                  <option value="FIXED_HEADCOUNT">Fixed per head</option>
+                  <option value="REVENUE_SPLIT">Revenue split %</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Tiered override tiers -->
+            <div id="ovrTieredSection" style="margin-bottom:12px;">
+              <div style="font-size:12px;color:var(--color-text-muted);margin-bottom:8px;">Commission tiers for this month</div>
+              <div id="ovrTierList" style="display:flex;flex-direction:column;gap:10px;margin-bottom:8px;"></div>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="addOvrTier()">+ Add tier</button>
+            </div>
+
+            <!-- Flat rate override -->
+            <div id="ovrFlatSection" style="display:none;margin-bottom:12px;">
+              <div class="form-group" style="margin:0;">
+                <label class="form-label">Revenue split / flat rate (%)</label>
+                <input type="number" class="form-control" id="ovrBaseRate" placeholder="50" />
+              </div>
+            </div>
+
+            <!-- Free class rates row -->
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-bottom:12px;">
+              <div class="form-group" style="margin:0;">
+                <label class="form-label" style="font-size:11px;">Base Salary (VND)</label>
+                <input type="number" class="form-control" id="ovrBaseSalary" placeholder="5000000" />
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="form-label" style="font-size:11px;">Free Group Rate (VND)</label>
+                <input type="number" class="form-control" id="ovrFreeGroup" placeholder="40000" />
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="form-label" style="font-size:11px;">Free Private Rate (VND)</label>
+                <input type="number" class="form-control" id="ovrFreePrivate" placeholder="80000" />
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="form-label" style="font-size:11px;">Note</label>
+                <input type="text" class="form-control" id="ovrNote" placeholder="Pre-May contract" />
+              </div>
+            </div>
+
+            <div id="ovrError" style="display:none;color:var(--color-danger);font-size:12px;margin-bottom:8px;"></div>
+            <button type="button" class="btn btn-secondary btn-sm" id="saveOvrBtn" onclick="saveOverride()">Save Override</button>
+          </div>
+
+          <!-- Message when not yet saved -->
+          <div id="overrideNewStaffMsg" style="font-size:12px;color:var(--color-text-muted);font-style:italic;">
+            Save the staff member first, then monthly overrides can be added.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</AdminLayout>
+
+<style is:global>
+  /* ── Staff form tab bar ──────────────────────────────────────── */
+  .staff-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border: none;
+    background: transparent;
+    border-radius: calc(var(--radius-md) - 2px);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    white-space: nowrap;
+  }
+  .staff-tab:hover {
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+  .staff-tab.active {
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+  }
+  .staff-tab-panel { /* panels managed by JS display toggle */ }
+</style>
+
+<script>
+  const API = import.meta.env.PUBLIC_API_URL;
+  const token = localStorage.getItem("token");
+  const params = new URLSearchParams(location.search);
+  let editId = params.get("id");
+  let currentPhotoUrl = null;
+
+  // ── Tab navigation ──────────────────────────────────────────────
+  document.querySelectorAll(".staff-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const tab = btn.dataset.tab;
+      document.querySelectorAll(".staff-tab").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".staff-tab-panel").forEach((p) => (p.style.display = "none"));
+      document.getElementById(`tabPanel${tab.charAt(0).toUpperCase() + tab.slice(1)}`).style.display = "";
+    });
+  });
+
+  // ── Photo field ─────────────────────────────────────────────────
+  function configurePhotoField(id, currentUrl) {
+    const root = document.getElementById("iuf-staffPhoto");
+    if (!root) return;
+    if (!id) {
+      root.setAttribute("data-disabled", "1");
+      return;
+    }
+    root.setAttribute("data-disabled", "0");
+    root.setAttribute("data-upload", `/api/media/instructor-photo/${id}`);
+    root.setAttribute("data-delete", `/api/media/instructor-photo/${id}`);
+    document.getElementById("iuf-staffPhoto-disabled").style.display = "none";
+    currentPhotoUrl = currentUrl ?? null;
+    if (currentUrl) {
+      const img = document.getElementById("iuf-staffPhoto-img");
+      const preview = document.getElementById("iuf-staffPhoto-preview");
+      const zone = document.getElementById("iuf-staffPhoto-zone");
+      img.src = currentUrl;
+      preview.style.display = "flex";
+      zone.style.display = "none";
+    }
+  }
+
+  function watchPhotoState() {
+    const img = document.getElementById("iuf-staffPhoto-img");
+    if (!img) return;
+    new MutationObserver(() => {
+      const src = img.getAttribute("src") || "";
+      currentPhotoUrl = src && !src.startsWith("data:") ? src : null;
+    }).observe(img, { attributes: true, attributeFilter: ["src"] });
+  }
+  watchPhotoState();
+
+  // ── Permanent tier ladder ───────────────────────────────────────
+  let tiers = [
+    { rate: 20, cap: 70 },
+    { rate: 25, cap: null },
+  ];
+
+  function renderTiers() {
+    document.getElementById("tierList").innerHTML = tiers
+      .map(
+        (t, i) => `
+      <div style="background:var(--color-surface-raised);border-radius:var(--radius-sm);padding:14px 16px;position:relative;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+          <div style="font-size:12px;font-weight:600;color:var(--color-text-muted);">Tier ${i + 1}</div>
+          ${i > 0 ? `<button style="background:none;border:none;color:var(--color-danger);cursor:pointer;font-size:12px;" onclick="removeTier(${i})">Remove</button>` : ""}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="form-group" style="margin:0;"><label class="form-label">Rate (%)</label><input type="number" class="form-control tier-rate" data-idx="${i}" value="${t.rate ?? ""}" placeholder="20"></div>
+          ${i < tiers.length - 1 ? `<div class="form-group" style="margin:0;"><label class="form-label">Up to class count</label><input type="number" class="form-control tier-cap" data-idx="${i}" value="${t.cap ?? ""}" placeholder="70"></div>` : `<div style="font-size:11px;color:var(--color-text-muted);display:flex;align-items:center;">(Unlimited above tier ${i})</div>`}
+        </div>
+      </div>
+    `,
+      )
+      .join("");
+  }
+
+  function addTier() {
+    tiers[tiers.length - 1].cap = tiers[tiers.length - 1].cap || 70;
+    tiers.push({ rate: 25, cap: null });
+    renderTiers();
+  }
+
+  function removeTier(idx) {
+    tiers.splice(idx, 1);
+    tiers[tiers.length - 1].cap = null;
+    renderTiers();
+  }
+
+  function bindTierInputs() {
+    const list = document.getElementById("tierList");
+    list.querySelectorAll(".tier-rate").forEach((el) =>
+      el.addEventListener("change", (e) => {
+        tiers[e.target.dataset.idx].rate = parseFloat(e.target.value) || 0;
+      }),
+    );
+    list.querySelectorAll(".tier-cap").forEach((el) =>
+      el.addEventListener("change", (e) => {
+        tiers[e.target.dataset.idx].cap = parseInt(e.target.value) || 0;
+      }),
+    );
+  }
+
+  document.getElementById("tierList").addEventListener("change", bindTierInputs);
+  renderTiers();
+
+  // ── Headcount tier ladder ────────────────────────────────────────
+  const defaultHeadcountTiers = () => [{ min: 1, max: null, rate: 0 }];
+  let hcTiers = defaultHeadcountTiers();
+  let privateHcTiers = defaultHeadcountTiers();
+
+  function getHeadcountTierState(kind) {
+    return kind === "private" ? privateHcTiers : hcTiers;
+  }
+
+  function renderHeadcountTiers(kind = "group") {
+    const listId = kind === "private" ? "privateHcTierList" : "hcTierList";
+    const list = document.getElementById(listId);
+    if (!list) return;
+
+    const tiers = getHeadcountTierState(kind);
+    list.innerHTML = tiers
+      .map(
+        (t, i) => `
+      <div style="background:var(--color-surface);border-radius:var(--radius-sm);padding:12px 14px;border:1px solid var(--color-border-subtle);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div style="font-size:12px;font-weight:600;color:var(--color-text-muted);">Tier ${i + 1}</div>
+          ${i > 0 ? `<button type="button" style="background:none;border:none;color:var(--color-danger);cursor:pointer;font-size:12px;" onclick="removeHeadcountTier('${kind}', ${i})">Remove</button>` : ""}
+        </div>
+        <div style="display:grid;grid-template-columns:80px 80px 1fr;gap:10px;align-items:end;">
+          <div class="form-group" style="margin:0;">
+            <label class="form-label" style="font-size:11px;">From student</label>
+            <input type="number" min="1" class="form-control hc-min" data-kind="${kind}" data-idx="${i}" value="${t.min ?? ""}" placeholder="1">
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label" style="font-size:11px;">To student</label>
+            ${i === tiers.length - 1
+              ? `<input type="text" class="form-control" value="Infinity" disabled style="text-align:center;">`
+              : `<input type="number" min="1" class="form-control hc-max" data-kind="${kind}" data-idx="${i}" value="${t.max ?? ""}" placeholder="10">`
+            }
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label" style="font-size:11px;">Rate per student (VND)</label>
+            <input type="number" min="0" class="form-control hc-rate" data-kind="${kind}" data-idx="${i}" value="${t.rate ?? 0}" placeholder="100000">
+          </div>
+        </div>
+      </div>`,
+      )
+      .join("");
+    list.querySelectorAll(".hc-min").forEach((el) => el.addEventListener("change", (e) => {
+      const tierState = getHeadcountTierState(e.target.dataset.kind);
+      tierState[e.target.dataset.idx].min = parseInt(e.target.value) || 1;
+      updateHeadcountHelp(e.target.dataset.kind);
+    }));
+    list.querySelectorAll(".hc-max").forEach((el) => el.addEventListener("change", (e) => {
+      const tierState = getHeadcountTierState(e.target.dataset.kind);
+      tierState[e.target.dataset.idx].max = parseInt(e.target.value) || null;
+      updateHeadcountHelp(e.target.dataset.kind);
+    }));
+    list.querySelectorAll(".hc-rate").forEach((el) => el.addEventListener("change", (e) => {
+      const tierState = getHeadcountTierState(e.target.dataset.kind);
+      tierState[e.target.dataset.idx].rate = parseFloat(e.target.value) || 0;
+      updateHeadcountHelp(e.target.dataset.kind);
+    }));
+    updateHeadcountHelp(kind);
+  }
+
+  function addHeadcountTier(kind = "group") {
+    const tiers = getHeadcountTierState(kind);
+    const last = tiers[tiers.length - 1];
+    const prevMax = last.max ?? (last.min || 1) + 9;
+    last.max = prevMax;
+    tiers.push({ min: prevMax + 1, max: null, rate: last.rate || 0 });
+    renderHeadcountTiers(kind);
+  }
+
+  function removeHeadcountTier(kind, idx) {
+    const tiers = getHeadcountTierState(kind);
+    tiers.splice(idx, 1);
+    if (tiers.length === 0) tiers.push({ min: 1, max: null, rate: 0 });
+    tiers[tiers.length - 1].max = null;
+    renderHeadcountTiers(kind);
+  }
+
+  function updateHeadcountHelp(kind = "group") {
+    const help = document.getElementById(kind === "private" ? "privateHcTierHelp" : "hcTierHelp");
+    if (!help) return;
+
+    const marginal = document.getElementById("sHeadcountMarginal")?.checked ?? true;
+    const sample = kind === "private" ? 1 : 5;
+    const tiers = getHeadcountTierState(kind);
+    const ordered = [...tiers].sort((a, b) => (a.min || 0) - (b.min || 0));
+    let payout = 0;
+    if (marginal) {
+      for (let n = 1; n <= sample; n++) {
+        const rung = ordered.find((t) => n >= (t.min || 1) && (t.max == null || n <= t.max)) ?? ordered[0];
+        payout += rung?.rate || 0;
+      }
+    } else {
+      const rung = ordered.find((t) => sample >= (t.min || 1) && (t.max == null || sample <= t.max)) ?? ordered[ordered.length - 1];
+      payout = (rung?.rate || 0) * sample;
+    }
+    const mode = marginal
+      ? "Each student is paid the rate of the rung their position falls in (income-tax style)."
+      : "The whole class is paid one rate - the rung containing the total student count.";
+    const classLabel = kind === "private" ? "private class" : "group class";
+    help.innerHTML = `${mode}<br><strong>Preview:</strong> a ${classLabel} with ${sample} student${sample === 1 ? "" : "s"} earns <strong>${payout.toLocaleString()} VND</strong>.`;
+  }
+
+  document.getElementById("sHeadcountMarginal")?.addEventListener("change", () => {
+    updateHeadcountHelp("group");
+    updateHeadcountHelp("private");
+  });
+  renderHeadcountTiers("group");
+  renderHeadcountTiers("private");
+
+  function onModelChange() {
+    const m = document.getElementById("sModel").value;
+    document.getElementById("flatFields").style.display = m === "REVENUE_SPLIT" ? "" : "none";
+    document.getElementById("tieredFields").style.display = m === "PERCENTAGE_TIERED" ? "" : "none";
+    document.getElementById("headcountFields").style.display = m === "FIXED_HEADCOUNT" ? "" : "none";
+    // FIXED_SALARY hides all commission-specific panels (only base salary applies).
+  }
+
+  // ── Load staff ───────────────────────────────────────────────────
+  if (editId) {
+    document.getElementById("formTitle").textContent = "Edit staff member";
+    fetch(`${API}/api/staff/${editId}`, {
+      headers: { Authorization: "Bearer " + token },
+    })
+      .then((r) => r.json())
+      .then((s) => {
+        document.getElementById("sName").value = s.name ?? "";
+        document.getElementById("sRole").value = s.role ?? "INSTRUCTOR";
+        document.getElementById("sPhone").value = s.phone ?? "";
+        document.getElementById("sEmail").value = s.email ?? "";
+        document.getElementById("sModel").value = s.commissionModel ?? "PERCENTAGE_TIERED";
+        if (s.tiers && s.tiers.length > 0) {
+          tiers = s.tiers.map((t) => ({
+            // Self-healing: DB should store 0.20 for 20%, but legacy data may
+            // have stored 20 directly. Detect which by checking if value > 1.
+            // Either way, the input box must show the whole-number form (20).
+            rate: toDisplayPct(t.commissionPercentage),
+            cap: t.maxClasses,
+          }));
+          tiers[tiers.length - 1].cap = null;
+          renderTiers();
+        }
+        document.getElementById("sFreeGroup").value = s.freeGroupClassRate ?? "";
+        document.getElementById("sFreePrivate").value = s.freePrivateClassRate ?? "";
+        if (Array.isArray(s.headcountTiers) && s.headcountTiers.length > 0) {
+          hcTiers = s.headcountTiers.map((t) => ({
+            min: t.minStudents ?? 1,
+            max: t.maxStudents ?? null,
+            rate: t.ratePerStudent ?? 0,
+          }));
+          hcTiers[hcTiers.length - 1].max = null;
+        } else if ((s.ratePerHead ?? 0) > 0) {
+          hcTiers = [{ min: 1, max: null, rate: s.ratePerHead }];
+        } else {
+          hcTiers = defaultHeadcountTiers();
+        }
+        if (Array.isArray(s.privateHeadcountTiers) && s.privateHeadcountTiers.length > 0) {
+          privateHcTiers = s.privateHeadcountTiers.map((t) => ({
+            min: t.minStudents ?? 1,
+            max: t.maxStudents ?? null,
+            rate: t.ratePerStudent ?? 0,
+          }));
+          privateHcTiers[privateHcTiers.length - 1].max = null;
+        } else if ((s.privateRatePerHead ?? 0) > 0) {
+          privateHcTiers = [{ min: 1, max: null, rate: s.privateRatePerHead }];
+        } else if (Array.isArray(s.headcountTiers) && s.headcountTiers.length > 0) {
+          privateHcTiers = s.headcountTiers.map((t) => ({
+            min: t.minStudents ?? 1,
+            max: t.maxStudents ?? null,
+            rate: t.ratePerStudent ?? 0,
+          }));
+          privateHcTiers[privateHcTiers.length - 1].max = null;
+        } else if ((s.ratePerHead ?? 0) > 0) {
+          privateHcTiers = [{ min: 1, max: null, rate: s.ratePerHead }];
+        } else {
+          privateHcTiers = defaultHeadcountTiers();
+        }
+        document.getElementById("sHeadcountMarginal").checked = s.useMarginalHeadcountTiers !== false;
+        renderHeadcountTiers("group");
+        renderHeadcountTiers("private");
+        document.getElementById("sBaseSalary").value = s.baseSalary ?? "";
+        document.getElementById("sBaseRate").value = s.baseRate ?? "";
+        document.getElementById("sBank").value = s.bankName ?? "";
+        document.getElementById("sBankAcct").value = s.bankAccountNumber ?? "";
+        configurePhotoField(editId, s.photoUrl);
+        loadLoginStatus();
+        onModelChange();
+        // Enable commission overrides section
+        enableOverrideForm();
+        loadCommissionOverrides();
+      });
+  } else {
+    configurePhotoField(null);
+    configureLoginSection(null);
+  }
+
+  // ── Save ─────────────────────────────────────────────────────────
+  async function save() {
+    const name = document.getElementById("sName").value.trim();
+    const errEl = document.getElementById("formError") || document.getElementById("commissionSaveError");
+    const btn = document.getElementById("saveBtn") || document.getElementById("saveCommissionBtn");
+    // Use whichever error element is on the active tab
+    const activeErr = document.getElementById("tabPanelGeneral").style.display !== "none"
+      ? document.getElementById("formError")
+      : document.getElementById("commissionSaveError");
+    if (!name) {
+      activeErr.textContent = "Name is required. Go to the General tab and enter a name.";
+      activeErr.style.display = "block";
+      return;
+    }
+    activeErr.style.display = "none";
+    document.getElementById("saveBtn") && (document.getElementById("saveBtn").disabled = true);
+    document.getElementById("saveCommissionBtn") && (document.getElementById("saveCommissionBtn").disabled = true);
+
+    const model = document.getElementById("sModel").value;
+    const body = {
+      name,
+      role: document.getElementById("sRole").value,
+      phone: document.getElementById("sPhone").value,
+      email: document.getElementById("sEmail").value,
+      commissionModel: model,
+      tiers: tiers.map((t, i) => ({
+        // User types whole numbers (20, 25) — always divide ÷100 before persisting.
+        commissionPercentage: toStorePct(t.rate),
+        maxClasses: i === tiers.length - 1 ? null : parseInt(t.cap) || 0,
+        minClasses: 0,
+      })),
+      freeGroupClassRate: parseFloat(document.getElementById("sFreeGroup").value) || 0,
+      freePrivateClassRate: parseFloat(document.getElementById("sFreePrivate").value) || 0,
+      headcountTiers: hcTiers.map((t, i) => ({
+        minStudents: parseInt(t.min) || 1,
+        maxStudents: i === hcTiers.length - 1 ? null : parseInt(t.max) || null,
+        ratePerStudent: parseFloat(t.rate) || 0,
+      })),
+      privateHeadcountTiers: privateHcTiers.map((t, i) => ({
+        minStudents: parseInt(t.min) || 1,
+        maxStudents: i === privateHcTiers.length - 1 ? null : parseInt(t.max) || null,
+        ratePerStudent: parseFloat(t.rate) || 0,
+      })),
+      useMarginalHeadcountTiers: document.getElementById("sHeadcountMarginal").checked,
+      ratePerHead: parseFloat(hcTiers[0]?.rate) || 0,
+      privateRatePerHead: parseFloat(privateHcTiers[0]?.rate) || 0,
+      baseSalary: parseFloat(document.getElementById("sBaseSalary").value) || 0,
+      baseRate: parseFloat(document.getElementById("sBaseRate").value) || 0,
+      bankName: document.getElementById("sBank").value,
+      bankAccountNumber: document.getElementById("sBankAcct").value,
+      photoUrl: currentPhotoUrl,
+    };
+    const url = editId ? `${API}/api/staff/${editId}` : `${API}/api/staff`;
+    try {
+      const res = await fetch(url, {
+        method: editId ? "PUT" : "POST",
+        headers: {
+          Authorization: "Bearer " + token,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(body),
+      });
+      if (!editId && res.ok) {
+        const created = await res.json().catch(() => ({}));
+        if (created.id) {
+          editId = created.id;
+          history.replaceState(null, "", `/admin/staff-form?id=${encodeURIComponent(editId)}`);
+          document.getElementById("formTitle").textContent = "Edit staff member";
+          configurePhotoField(editId, created.photoUrl);
+          loadLoginStatus();
+          enableOverrideForm();
+          loadCommissionOverrides();
+          document.getElementById("saveBtn") && (document.getElementById("saveBtn").disabled = false);
+          document.getElementById("saveCommissionBtn") && (document.getElementById("saveCommissionBtn").disabled = false);
+          return;
+        }
+      }
+      window.location.href = "/admin/staff";
+    } catch {
+      activeErr.textContent = "An error occurred. Please try again.";
+      activeErr.style.display = "block";
+      document.getElementById("saveBtn") && (document.getElementById("saveBtn").disabled = false);
+      document.getElementById("saveCommissionBtn") && (document.getElementById("saveCommissionBtn").disabled = false);
+    }
+  }
+
+  // ── Login management ─────────────────────────────────────────────
+  function configureLoginSection(staffId) {
+    document.getElementById("loginDisabled").style.display = staffId ? "none" : "";
+    document.getElementById("loginActive").style.display = "none";
+    document.getElementById("loginCreate").style.display = "none";
+  }
+
+  async function loadLoginStatus() {
+    if (!editId) { configureLoginSection(null); return; }
+    document.getElementById("loginDisabled").style.display = "none";
+    try {
+      const res = await fetch(`${API}/api/staff/${editId}/login`, {
+        headers: { Authorization: "Bearer " + token },
+      });
+      if (!res.ok) throw new Error();
+      const data = await res.json();
+      if (data.hasLogin) {
+        document.getElementById("loginEmail").textContent = data.email || "—";
+        document.getElementById("loginActive").style.display = "";
+        document.getElementById("loginCreate").style.display = "none";
+      } else {
+        document.getElementById("loginActive").style.display = "none";
+        document.getElementById("loginCreate").style.display = "";
+        const seed = document.getElementById("sEmail").value;
+        if (seed) document.getElementById("loginNewEmail").value = seed;
+      }
+    } catch {
+      showLoginMsg("Could not load login status. Please refresh.", "error");
+    }
+  }
+
+  function switchLoginTab(which) {
+    const isCreate = which === "create";
+    document.getElementById("loginPanelCreate").style.display = isCreate ? "" : "none";
+    document.getElementById("loginPanelLink").style.display = isCreate ? "none" : "";
+    document.getElementById("loginTabCreate").className = isCreate ? "btn btn-secondary btn-sm" : "btn btn-ghost btn-sm";
+    document.getElementById("loginTabLink").className = isCreate ? "btn btn-ghost btn-sm" : "btn btn-secondary btn-sm";
+    hideLoginMsg();
+  }
+
+  function showLoginMsg(text, kind) {
+    const el = document.getElementById("loginMsg");
+    el.textContent = text;
+    el.style.display = "block";
+    if (kind === "error") {
+      el.style.background = "var(--color-danger-soft)";
+      el.style.color = "var(--color-danger)";
+      el.style.border = "1px solid var(--color-danger)";
+    } else {
+      el.style.background = "rgba(34,197,94,0.10)";
+      el.style.color = "rgb(21,128,61)";
+      el.style.border = "1px solid rgba(34,197,94,0.4)";
+    }
+  }
+  function hideLoginMsg() { document.getElementById("loginMsg").style.display = "none"; }
+
+  async function createLogin() {
+    hideLoginMsg();
+    const email = document.getElementById("loginNewEmail").value.trim();
+    const password = document.getElementById("loginNewPassword").value;
+    if (!email || !password) { showLoginMsg("Both email and password are required.", "error"); return; }
+    try {
+      const res = await fetch(`${API}/api/staff/${editId}/login`, {
+        method: "POST",
+        headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        showLoginMsg(body.message || "Could not create the login.", "error");
+        return;
+      }
+      showLoginMsg("Login created. The instructor can sign in at /admin/login.", "success");
+      loadLoginStatus();
+    } catch { showLoginMsg("Network error. Please try again.", "error"); }
+  }
+
+  async function linkLogin() {
+    hideLoginMsg();
+    const email = document.getElementById("loginLinkEmail").value.trim();
+    if (!email) { showLoginMsg("Email is required.", "error"); return; }
+    try {
+      const res = await fetch(`${API}/api/staff/${editId}/login`, {
+        method: "PUT",
+        headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        showLoginMsg(body.message || "Could not link the user.", "error");
+        return;
+      }
+      showLoginMsg("User linked. The instructor can now sign in to /instructor.", "success");
+      loadLoginStatus();
+    } catch { showLoginMsg("Network error. Please try again.", "error"); }
+  }
+
+  async function unlinkLogin() {
+    if (!confirm("Unlink this user from the staff record? The user account will remain but they won't see this staff profile in the instructor portal until re-linked.")) return;
+    hideLoginMsg();
+    try {
+      const res = await fetch(`${API}/api/staff/${editId}/login`, {
+        method: "DELETE",
+        headers: { Authorization: "Bearer " + token },
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        showLoginMsg(body.message || "Could not unlink the login.", "error");
+        return;
+      }
+      showLoginMsg("Login unlinked. The user can be re-linked at any time.", "success");
+      loadLoginStatus();
+    } catch { showLoginMsg("Network error. Please try again.", "error"); }
+  }
+
+  // ══════════════════════════════════════════════════════════════════════
+  //  Monthly Commission Overrides
+  // ══════════════════════════════════════════════════════════════════════
+
+  const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+  function enableOverrideForm() {
+    document.getElementById("addOverrideForm").style.display = "";
+    document.getElementById("overrideNewStaffMsg").style.display = "none";
+    document.getElementById("rateRevisionCard").style.display = "";
+    renderOvrTiers(); // ensure default override tier list is shown
+    loadRateRevisions();
+  }
+
+  // Override tier ladder
+  let ovrTiers = [
+    { rate: 25, cap: 121 },
+    { rate: 30, cap: 161 },
+    { rate: 35, cap: null },
+  ];
+
+  function renderOvrTiers() {
+    document.getElementById("ovrTierList").innerHTML = ovrTiers
+      .map(
+        (t, i) => `
+      <div style="background:var(--color-surface-raised);border-radius:var(--radius-sm);padding:12px 14px;position:relative;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+          <div style="font-size:12px;font-weight:600;color:var(--color-text-muted);">Tier ${i + 1}</div>
+          ${i > 0 ? `<button type="button" style="background:none;border:none;color:var(--color-danger);cursor:pointer;font-size:12px;" onclick="removeOvrTier(${i})">Remove</button>` : ""}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="form-group" style="margin:0;"><label class="form-label" style="font-size:11px;">Rate (%)</label><input type="number" class="form-control ovr-tier-rate" data-idx="${i}" value="${t.rate ?? ""}" placeholder="25"></div>
+          ${i < ovrTiers.length - 1
+            ? `<div class="form-group" style="margin:0;"><label class="form-label" style="font-size:11px;">Up to class count</label><input type="number" class="form-control ovr-tier-cap" data-idx="${i}" value="${t.cap ?? ""}" placeholder="121"></div>`
+            : `<div style="font-size:11px;color:var(--color-text-muted);display:flex;align-items:center;">(Unlimited above tier ${i})</div>`}
+        </div>
+      </div>
+    `).join("");
+    document.getElementById("ovrTierList").querySelectorAll(".ovr-tier-rate").forEach((el) =>
+      el.addEventListener("change", (e) => { ovrTiers[e.target.dataset.idx].rate = parseFloat(e.target.value) || 0; }));
+    document.getElementById("ovrTierList").querySelectorAll(".ovr-tier-cap").forEach((el) =>
+      el.addEventListener("change", (e) => { ovrTiers[e.target.dataset.idx].cap = parseInt(e.target.value) || 0; }));
+  }
+
+  function addOvrTier() {
+    ovrTiers[ovrTiers.length - 1].cap = ovrTiers[ovrTiers.length - 1].cap || 70;
+    ovrTiers.push({ rate: 35, cap: null });
+    renderOvrTiers();
+  }
+
+  function removeOvrTier(idx) {
+    ovrTiers.splice(idx, 1);
+    ovrTiers[ovrTiers.length - 1].cap = null;
+    renderOvrTiers();
+  }
+
+  function onOvrModelChange() {
+    const m = document.getElementById("ovrModel").value;
+    document.getElementById("ovrTieredSection").style.display = m === "PERCENTAGE_TIERED" ? "" : "none";
+    // FIXED_SALARY has no commission rate — hide the flat section too.
+    document.getElementById("ovrFlatSection").style.display = (m !== "PERCENTAGE_TIERED" && m !== "FIXED_SALARY") ? "" : "none";
+  }
+
+  function fmt(n) {
+    return (n == null ? 0 : Math.round(n)).toLocaleString();
+  }
+
+  // ── Percentage helpers ───────────────────────────────────────────
+  // DB contract: CommissionPercentage is a decimal fraction (0.20 = 20%).
+  // Legacy bad saves stored whole numbers (20 instead of 0.20).
+  // toDisplayPct() normalises both: value>1 means it's already whole, value<=1 means multiply.
+  // toStorePct() always converts display input back to the fraction for the API.
+  function toDisplayPct(raw) {
+    const v = parseFloat(raw) || 0;
+    return v > 1 ? Math.round(v) : Math.round(v * 100);
+  }
+  function toStorePct(display) {
+    return (parseFloat(display) || 0) / 100;
+  }
+
+  function tierSummary(tiers) {
+    if (!tiers || tiers.length === 0) return "—";
+    return tiers.map((t, i) => {
+      const pct = toDisplayPct(t.commissionPercentage);
+      if (i === tiers.length - 1) return `${pct}% (≥${t.minClasses ?? 0})`;
+      return `${pct}% (≤${t.maxClasses})`;
+    }).join(" → ");
+  }
+
+  function headcountTierSummary(tiers, fallbackRate, useMarginal) {
+    if (Array.isArray(tiers) && tiers.length > 0) {
+      const ordered = [...tiers].sort((a, b) => (a.minStudents ?? 0) - (b.minStudents ?? 0));
+      const mode = useMarginal === false ? "flat" : "marginal";
+      return `${ordered.map((t) => `${(t.minStudents ?? 1)}-${t.maxStudents ?? "inf"}:${Math.round(t.ratePerStudent ?? 0).toLocaleString()} VND`).join(" -> ")} (${mode})`;
+    }
+    if ((fallbackRate ?? 0) > 0) return `${Math.round(fallbackRate).toLocaleString()} VND/head`;
+    return "-";
+  }
+
+  function fixedHeadcountSummary(row) {
+    const groupSummary = headcountTierSummary(row.headcountTiers, row.ratePerHead, row.useMarginalHeadcountTiers);
+    const hasPrivateSpecific = (Array.isArray(row.privateHeadcountTiers) && row.privateHeadcountTiers.length > 0)
+      || (row.privateRatePerHead ?? 0) > 0;
+    if (!hasPrivateSpecific) return `Group ${groupSummary} | Private same`;
+
+    const privateSummary = headcountTierSummary(
+      row.privateHeadcountTiers,
+      row.privateRatePerHead,
+      row.useMarginalHeadcountTiers,
+    );
+    return `Group ${groupSummary} | Private ${privateSummary}`;
+  }
+
+  async function loadCommissionOverrides() {
+    if (!editId) return;
+    try {
+      const res = await fetch(`${API}/api/staff/${editId}/commission-overrides`, {
+        headers: { Authorization: "Bearer " + token },
+      });
+      if (!res.ok) return;
+      const rows = await res.json();
+      renderOverridesTable(rows);
+    } catch { /* silent */ }
+  }
+
+  async function loadRateRevisions() {
+    if (!editId) return;
+    try {
+      const res = await fetch(`${API}/api/staff/${editId}/rate-revisions`, {
+        headers: { Authorization: "Bearer " + token },
+      });
+      if (!res.ok) return;
+      const rows = await res.json();
+      renderRevisionTable(rows);
+    } catch { /* silent */ }
+  }
+
+  function renderRevisionTable(rows) {
+    const tbody = document.getElementById("rateRevisionBody");
+    if (!rows || !rows.length) {
+      tbody.innerHTML = `<tr><td colspan="8" style="padding:12px 16px;color:var(--color-text-muted);font-size:12px;">No revisions yet. One will be created automatically the first time payroll runs for this instructor.</td></tr>`;
+      return;
+    }
+    // Show newest first.
+    const sorted = [...rows].sort((a, b) => new Date(b.effectiveFrom) - new Date(a.effectiveFrom));
+    tbody.innerHTML = sorted.map((r, i) => {
+      const date = new Date(r.effectiveFrom).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+      const isLatest = i === 0;
+      const model = r.commissionModel === "PERCENTAGE_TIERED" ? "Tiered %" : r.commissionModel === "FIXED_HEADCOUNT" ? "Fixed/head" : "Revenue split";
+      const tierSumm = r.commissionModel === "PERCENTAGE_TIERED"
+        ? tierSummary(r.tiers)
+        : r.commissionModel === "FIXED_HEADCOUNT"
+          ? fixedHeadcountSummary(r)
+          : `${Math.round((r.baseRate ?? 0) * 100)}%`;
+      const salaryStr = r.baseSalary ? `${Math.round(r.baseSalary).toLocaleString()}₫` : "—";
+      const freeGroup = r.freeGroupClassRate ? `${Math.round(r.freeGroupClassRate).toLocaleString()}₫` : "—";
+      const freePrivate = r.freePrivateClassRate ? `${Math.round(r.freePrivateClassRate).toLocaleString()}₫` : "—";
+      const note = r.changeNote || "—";
+      const typeBadge = r.isBootstrap
+        ? `<span style="background:rgba(100,116,139,0.15);color:rgb(100,116,139);padding:2px 7px;border-radius:4px;font-size:10px;font-weight:600;">Bootstrap</span>`
+        : isLatest
+          ? `<span style="background:rgba(34,197,94,0.15);color:rgb(21,128,61);padding:2px 7px;border-radius:4px;font-size:10px;font-weight:600;">Current</span>`
+          : `<span style="background:rgba(180,140,80,0.15);color:rgb(161,120,50);padding:2px 7px;border-radius:4px;font-size:10px;font-weight:600;">Historical</span>`;
+      return `
+        <tr style="border-bottom:1px solid var(--color-border-subtle);${isLatest ? "background:rgba(34,197,94,0.03);" : ""}">
+          <td style="padding:10px 16px;font-size:12px;font-weight:500;white-space:nowrap;">${date}</td>
+          <td style="padding:10px 8px;font-size:11px;color:var(--color-text-muted);">${model}</td>
+          <td style="padding:10px 8px;font-family:monospace;font-size:11px;max-width:220px;word-break:break-all;">${tierSumm}</td>
+          <td style="padding:10px 8px;font-size:12px;white-space:nowrap;">${salaryStr}</td>
+          <td style="padding:10px 8px;font-size:12px;white-space:nowrap;">${freeGroup}</td>
+          <td style="padding:10px 8px;font-size:12px;white-space:nowrap;">${freePrivate}</td>
+          <td style="padding:10px 8px;font-size:11px;color:var(--color-text-muted);max-width:160px;">${note}</td>
+          <td style="padding:10px 8px;">${typeBadge}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function renderOverridesTable(rows) {
+    const tbody = document.getElementById("commissionOverridesBody");
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="8" style="color:var(--color-text-muted);font-size:12px;padding:8px 4px;">No overrides yet. Add one below.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = rows.map((r) => {
+      const model = r.commissionModel === "PERCENTAGE_TIERED" ? "Tiered %" : r.commissionModel === "FIXED_HEADCOUNT" ? "Fixed/head" : "Revenue split";
+      const tierSumm = r.commissionModel === "PERCENTAGE_TIERED"
+        ? tierSummary(r.tiers)
+        : r.commissionModel === "FIXED_HEADCOUNT"
+          ? fixedHeadcountSummary(r)
+          : `${Math.round((r.baseRate ?? r.flatPrivateCommissionPct ?? 0) * 100)}%`;
+      const salaryStr = r.baseSalary ? `${Math.round(r.baseSalary).toLocaleString()}₫` : "—";
+      const freeGroup = r.freeGroupClassRate ? `${Math.round(r.freeGroupClassRate).toLocaleString()}₫` : "—";
+      const freePrivate = r.freePrivateClassRate ? `${Math.round(r.freePrivateClassRate).toLocaleString()}₫` : "—";
+      return `
+        <tr>
+          <td style="padding:8px 4px;">${r.year}</td>
+          <td style="padding:8px 4px;">${MONTHS[(r.month ?? 1) - 1]}</td>
+          <td style="padding:8px 4px;font-size:11px;color:var(--color-text-muted);">${model}</td>
+          <td style="padding:8px 4px;font-family:monospace;font-size:11px;">${tierSumm}</td>
+          <td style="padding:8px 4px;font-size:12px;white-space:nowrap;">${salaryStr}</td>
+          <td style="padding:8px 4px;font-size:12px;white-space:nowrap;">${freeGroup}</td>
+          <td style="padding:8px 4px;font-size:12px;white-space:nowrap;">${freePrivate}</td>
+          <td style="padding:8px 4px;">
+            <button type="button" class="btn btn-ghost btn-sm" style="color:var(--color-danger);font-size:11px;" onclick="deleteOverride('${r.id}')">Delete</button>
+          </td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  async function saveOverride() {
+    const errEl = document.getElementById("ovrError");
+    errEl.style.display = "none";
+
+    const year = parseInt(document.getElementById("ovrYear").value);
+    const month = parseInt(document.getElementById("ovrMonth").value);
+    if (!year || !month || month < 1 || month > 12) {
+      errEl.textContent = "Valid year and month (1–12) are required.";
+      errEl.style.display = "block";
+      return;
+    }
+
+    const model = document.getElementById("ovrModel").value;
+    const payload = {
+      staffId: editId,
+      year,
+      month,
+      note: document.getElementById("ovrNote").value,
+      commissionModel: model,
+      baseSalary: parseFloat(document.getElementById("ovrBaseSalary").value) || 0,
+      freeGroupClassRate: parseFloat(document.getElementById("ovrFreeGroup").value) || 0,
+      freePrivateClassRate: parseFloat(document.getElementById("ovrFreePrivate").value) || 0,
+      baseRate: model !== "PERCENTAGE_TIERED" ? (parseFloat(document.getElementById("ovrBaseRate").value) || 0) / 100 : 0,
+      flatPrivateCommissionPct: 0,
+      hasTieredPrivateCommission: model === "PERCENTAGE_TIERED",
+      groupFlatRatePerClass: 0,
+      groupRatePerHead: 0,
+      ratePerHead: 0,
+      headcountTiers: [],
+      useMarginalHeadcountTiers: true,
+      tiers: model === "PERCENTAGE_TIERED"
+        ? ovrTiers.map((t, i) => ({
+            commissionPercentage: (parseFloat(t.rate) || 0) / 100,
+            maxClasses: i === ovrTiers.length - 1 ? null : parseInt(t.cap) || null,
+            minClasses: i === 0 ? 0 : (parseInt(ovrTiers[i - 1].cap) || 0) + 1,
+          }))
+        : [],
+    };
+
+    try {
+      const res = await fetch(`${API}/api/staff/${editId}/commission-overrides`, {
+        method: "POST",
+        headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        errEl.textContent = body.message || "Failed to save override.";
+        errEl.style.display = "block";
+        return;
+      }
+      // Reset form
+      document.getElementById("ovrYear").value = "";
+      document.getElementById("ovrMonth").value = "";
+      document.getElementById("ovrNote").value = "";
+      document.getElementById("ovrBaseSalary").value = "";
+      document.getElementById("ovrFreeGroup").value = "";
+      document.getElementById("ovrFreePrivate").value = "";
+      ovrTiers = [{ rate: 25, cap: 121 }, { rate: 30, cap: 161 }, { rate: 35, cap: null }];
+      renderOvrTiers();
+      loadCommissionOverrides();
+      loadRateRevisions();
+    } catch {
+      errEl.textContent = "Network error. Please try again.";
+      errEl.style.display = "block";
+    }
+  }
+
+  async function deleteOverride(id) {
+    if (!confirm("Delete this commission override?")) return;
+    try {
+      await fetch(`${API}/api/staff/${editId}/commission-overrides/${id}`, {
+        method: "DELETE",
+        headers: { Authorization: "Bearer " + token },
+      });
+      loadCommissionOverrides();
+    } catch { /* silent */ }
+  }
+
+  // ── Boot ─────────────────────────────────────────────────────────
+  // Expose globals for onclick handlers
+  window.onModelChange = onModelChange;
+  window.onOvrModelChange = onOvrModelChange;
+  window.save = save;
+  window.addTier = addTier;
+  window.removeTier = removeTier;
+  window.addHeadcountTier = addHeadcountTier;
+  window.removeHeadcountTier = removeHeadcountTier;
+  window.addOvrTier = addOvrTier;
+  window.removeOvrTier = removeOvrTier;
+  window.saveOverride = saveOverride;
+  window.deleteOverride = deleteOverride;
+  window.switchLoginTab = switchLoginTab;
+  window.createLogin = createLogin;
+  window.linkLogin = linkLogin;
+  window.unlinkLogin = unlinkLogin;
+</script>
+
+
+

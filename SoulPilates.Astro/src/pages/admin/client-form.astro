@@ -1,0 +1,119 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import ClientFormFields from "../../components/admin/ClientFormFields.astro";
+---
+
+<AdminLayout title="Clients" activePage="clients">
+  <div style="margin-bottom:20px;">
+    <a href="/admin/clients" class="btn btn-ghost btn-sm"
+       style="display:inline-flex;align-items:center;gap:6px;color:var(--color-text-muted);">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+           viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+      Back to clients
+    </a>
+  </div>
+
+  <div>
+    <div class="page-header" style="margin-bottom:24px;">
+      <div>
+        <div class="page-title" id="formTitle">New client</div>
+        <div class="page-subtitle">
+          Fill in the details below to add or update a client profile
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body" style="display:flex;flex-direction:column;gap:0;">
+        <!-- Form fields come from the shared component so the same markup +
+             logic powers this full-page editor and the POS quick-add modal. -->
+        <ClientFormFields />
+
+        <div class="flex items-center gap-3" style="justify-content:flex-end;">
+          <a href="/admin/clients" class="btn btn-secondary">Cancel</a>
+          <button class="btn btn-primary" id="saveBtn" onclick="save()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            Save client
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</AdminLayout>
+
+<script>
+  const API = import.meta.env.PUBLIC_API_URL;
+  const token = localStorage.getItem("token");
+  const params = new URLSearchParams(location.search);
+  const editId = params.get("id");
+
+  // ── Edit mode bootstrap ───────────────────────────────────────────
+  // The ClientFormFields component owns its own DOMContentLoaded init,
+  // so we run our fetch + populate after the global ready event too.
+  function bootstrap() {
+    if (!editId) return;
+    document.getElementById("formTitle").textContent = "Edit client";
+    document.getElementById("saveBtn").innerHTML =
+      `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Update client`;
+
+    fetch(`${API}/api/client/${editId}`, {
+      headers: { Authorization: "Bearer " + token },
+    })
+      .then((r) => r.json())
+      .then((c) => {
+        // The component handles all field hydration (including the partner
+        // chip and the tag list) so we don't have to know its internals.
+        window.clientForm.populate(c);
+        window.clientForm.showLifecycleStats(c);
+      })
+      .catch((err) => {
+        console.error("[client-form] failed to load client", err);
+        window.clientForm.showError("Failed to load client. Please refresh and try again.");
+      });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootstrap);
+  } else {
+    bootstrap();
+  }
+
+  async function save() {
+    const btn = document.getElementById("saveBtn");
+    const payload = window.clientForm.getPayload();
+    if (!payload.ok) {
+      window.clientForm.showError(payload.error);
+      return;
+    }
+    window.clientForm.clearError();
+    btn.disabled = true;
+
+    const url = editId ? `${API}/api/client/${editId}` : `${API}/api/client`;
+    try {
+      const res = await fetch(url, {
+        method: editId ? "PUT" : "POST",
+        headers: {
+          Authorization: "Bearer " + token,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload.body),
+      });
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.error || `HTTP ${res.status}`);
+      }
+      window.location.href = "/admin/clients";
+    } catch (err) {
+      window.clientForm.showError(err.message || "An error occurred. Please try again.");
+      btn.disabled = false;
+    }
+  }
+
+  // Expose for the inline onclick on the save button.
+  window.save = save;
+</script>

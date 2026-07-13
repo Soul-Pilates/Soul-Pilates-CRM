@@ -1,0 +1,178 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+<AdminLayout title="Users & Access" activePage="user-access">
+
+  <div class="page-header">
+    <div>
+      <div class="page-title">Users &amp; Access</div>
+      <div class="page-subtitle">Grant individual login accounts access to specific admin pages — for example, let one instructor open Clients while others cannot.</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px;">
+    <div class="card-body" style="font-size:13px;color:var(--color-text-muted);line-height:1.5;">
+      Tick or untick any page to control exactly what each account can access. Saving switches that account to <strong>custom access</strong> — the ticked pages become the complete list (role defaults no longer apply). Use <strong>Reset to role defaults</strong> to hand control back to the account's role. Changes take effect the next time the user signs in.
+    </div>
+  </div>
+
+  <div id="accessList"><div class="card"><div class="card-body text-muted">Loading accounts…</div></div></div>
+
+</AdminLayout>
+
+<script is:inline>
+  (function () {
+    var API = document.querySelector('.app-shell');
+    API = (API && API.dataset && API.dataset.apiBase) || '';
+    var token = localStorage.getItem('token') || '';
+    var MODULES = [];
+    var ROLE_DEFAULTS = {}; // roleKey -> Set of module keys (locked)
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function headers() {
+      return { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token };
+    }
+
+    // Best-effort: pull role → default modules so we can show (locked) role grants.
+    async function loadRoleDefaults() {
+      try {
+        var res = await fetch(API + '/api/settings', { headers: headers() });
+        if (!res.ok) return;
+        var s = await res.json();
+        var list = s.roleAccessSettings || s.RoleAccessSettings || [];
+        list.forEach(function (r) {
+          var key = (r.roleKey || r.RoleKey || '').toLowerCase();
+          var mods = (r.enabledModuleKeys || r.EnabledModuleKeys || []).map(function (m) { return String(m).toLowerCase(); });
+          ROLE_DEFAULTS[key] = new Set(mods);
+        });
+      } catch (e) { /* non-fatal — role columns just won't pre-lock */ }
+    }
+
+    function renderUser(u) {
+      var roleKey = (u.role || '').toLowerCase();
+      var roleSet = ROLE_DEFAULTS[roleKey] || new Set();
+      var isCustom = !!u.useCustomModuleAccess;
+      var isSelf = !!u.isSelf;
+      // Effective current access: custom set if in custom mode, else role defaults.
+      var active = isCustom
+        ? new Set((u.allowedAdminModules || []).map(function (m) { return String(m).toLowerCase(); }))
+        : roleSet;
+
+      var checks = MODULES.map(function (m) {
+        var checked = active.has(m.key);
+        var disabled = isSelf; // you can't limit your own account
+        return (
+          '<label class="access-mod" style="display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--color-border-subtle);border-radius:8px;font-size:13px;' +
+          (disabled ? 'opacity:.55;' : 'cursor:pointer;') + '">' +
+          '<input type="checkbox" data-mod="' + esc(m.key) + '" ' + (checked ? 'checked' : '') + ' ' + (disabled ? 'disabled' : '') + ' style="width:15px;height:15px;" />' +
+          '<span>' + esc(m.label) + '</span>' +
+          '</label>'
+        );
+      }).join('');
+
+      var badge = isSelf
+        ? '<span style="font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;background:rgba(148,148,148,0.2);color:var(--color-text-muted);">You</span>'
+        : (isCustom
+            ? '<span style="font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;background:rgba(99,179,237,0.18);color:#63b3ed;">Custom access</span>'
+            : '<span style="font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;background:rgba(148,148,148,0.15);color:var(--color-text-muted);">Role defaults</span>');
+
+      var actions = isSelf
+        ? '<span style="font-size:12px;color:var(--color-text-muted);">You can\'t limit your own access</span>'
+        : ('<div style="display:flex;gap:8px;">' +
+            (isCustom ? '<button class="btn btn-secondary btn-sm access-reset" data-user="' + esc(u.id) + '">Reset to role defaults</button>' : '') +
+            '<button class="btn btn-primary btn-sm access-save" data-user="' + esc(u.id) + '">Save</button>' +
+           '</div>');
+
+      return (
+        '<div class="card user-access-card" data-user="' + esc(u.id) + '" style="margin-bottom:14px;">' +
+        '<div class="card-body">' +
+        '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px;">' +
+        '<div><div style="font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px;">' + esc(u.name || '(no name)') + badge + '</div>' +
+        '<div style="font-size:12px;color:var(--color-text-muted);">' + esc(u.email || '') + ' · <span style="text-transform:capitalize;">' + esc(u.role || '') + '</span></div></div>' +
+        actions +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;">' + checks + '</div>' +
+        '<div class="access-status" style="font-size:12px;margin-top:8px;height:16px;"></div>' +
+        '</div></div>'
+      );
+    }
+
+    async function save(card) {
+      var userId = card.getAttribute('data-user');
+      var mods = [];
+      card.querySelectorAll('input[type=checkbox][data-mod]').forEach(function (cb) {
+        if (cb.checked) mods.push(cb.getAttribute('data-mod'));
+      });
+      var status = card.querySelector('.access-status');
+      status.textContent = 'Saving…';
+      status.style.color = 'var(--color-text-muted)';
+      try {
+        var res = await fetch(API + '/api/user-access/' + userId + '/modules', {
+          method: 'PUT', headers: headers(),
+          body: JSON.stringify({ allowedAdminModules: mods })
+        });
+        if (!res.ok) throw new Error('save failed');
+        status.textContent = 'Saved — user must sign in again for changes to apply.';
+        status.style.color = 'var(--color-success, #16a34a)';
+        setTimeout(init, 900); // refresh badges/mode
+      } catch (e) {
+        status.textContent = 'Could not save. Try again.';
+        status.style.color = 'var(--color-danger, #dc2626)';
+      }
+    }
+
+    async function resetToRole(card) {
+      var userId = card.getAttribute('data-user');
+      var status = card.querySelector('.access-status');
+      status.textContent = 'Resetting…';
+      status.style.color = 'var(--color-text-muted)';
+      try {
+        var res = await fetch(API + '/api/user-access/' + userId + '/reset', {
+          method: 'PUT', headers: headers()
+        });
+        if (!res.ok) throw new Error('reset failed');
+        status.textContent = 'Reset to role defaults — user must sign in again.';
+        status.style.color = 'var(--color-success, #16a34a)';
+        setTimeout(init, 900);
+      } catch (e) {
+        status.textContent = 'Could not reset. Try again.';
+        status.style.color = 'var(--color-danger, #dc2626)';
+      }
+    }
+
+    async function init() {
+      await loadRoleDefaults();
+      var wrap = document.getElementById('accessList');
+      try {
+        var mRes = await fetch(API + '/api/user-access/modules', { headers: headers() });
+        MODULES = await mRes.json();
+        var uRes = await fetch(API + '/api/user-access', { headers: headers() });
+        var users = await uRes.json();
+        if (!Array.isArray(users) || users.length === 0) {
+          wrap.innerHTML = '<div class="card"><div class="card-body text-muted">No accounts found.</div></div>';
+          return;
+        }
+        wrap.innerHTML = users.map(renderUser).join('');
+        wrap.querySelectorAll('.access-save').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            save(btn.closest('.user-access-card'));
+          });
+        });
+        wrap.querySelectorAll('.access-reset').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            resetToRole(btn.closest('.user-access-card'));
+          });
+        });
+      } catch (e) {
+        wrap.innerHTML = '<div class="card"><div class="card-body text-muted">Could not load accounts. You may not have permission.</div></div>';
+      }
+    }
+
+    init();
+  })();
+</script>

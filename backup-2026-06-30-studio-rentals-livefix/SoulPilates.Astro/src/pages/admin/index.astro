@@ -1,0 +1,429 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+<AdminLayout title="Dashboard" activePage="dashboard">
+
+  <!-- KPI Grid -->
+  <div class="kpi-grid">
+    <div class="kpi-card" data-dash-role="admin,accountant">
+      <div class="kpi-card-head">
+        <div class="kpi-label">Monthly Revenue</div>
+        <div class="kpi-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+      </div>
+      <div class="kpi-value" id="kpi-revenue">—</div>
+      <div class="kpi-delta positive" id="kpi-revenue-delta">↗ loading…</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-card-head">
+        <div class="kpi-label">Active Clients</div>
+        <div class="kpi-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+      </div>
+      <div class="kpi-value" id="kpi-clients">—</div>
+      <div class="kpi-delta text-muted" id="kpi-clients-sub">Total in studio</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-card-head">
+        <div class="kpi-label">Classes This Week</div>
+        <div class="kpi-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </div>
+      </div>
+      <div class="kpi-value" id="kpi-classes">—</div>
+      <div class="kpi-delta text-muted">Scheduled sessions</div>
+    </div>
+    <div class="kpi-card" data-dash-role="admin,accountant">
+      <div class="kpi-card-head">
+        <div class="kpi-label">Payroll Estimate</div>
+        <div class="kpi-icon warning">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+        </div>
+      </div>
+      <div class="kpi-value negative" id="kpi-payroll">—</div>
+      <div class="kpi-delta negative" id="kpi-payroll-sub">This period</div>
+    </div>
+  </div>
+
+  <!-- CapEx Payback Widget (P2-S12) — populated live by GET /api/accounting/payback-summary -->
+  <div class="card" data-dash-role="admin,accountant" style="margin-bottom:var(--space-3xl);border:1px solid var(--color-brand-accent-soft);background:linear-gradient(135deg, var(--color-brand-accent-soft) 0%, transparent 70%);">
+    <div class="card-body" style="padding:var(--space-xl) var(--space-2xl);">
+      <div class="capex-header" style="display:flex;justify-content:space-between;align-items:end;margin-bottom:var(--space-md);flex-wrap:wrap;gap:var(--space-sm);">
+        <div>
+          <div class="card-eyebrow">CapEx Payback / Investment Remaining</div>
+          <div style="font-size:24px;font-weight:700;font-family:'Inter',sans-serif;letter-spacing:-0.4px;color:var(--color-text-primary);" id="capex-remaining">— <span style="font-size:14px;font-weight:500;color:var(--color-text-muted);">loading…</span></div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:14px;font-weight:600;color:var(--color-text-primary);" id="capex-recovered">—</div>
+          <div style="font-size:12px;color:var(--color-text-muted);" id="capex-from">Recovered from initial investment</div>
+        </div>
+      </div>
+      <div style="background:var(--color-surface-raised);height:8px;border-radius:var(--radius-full);overflow:hidden;">
+        <div style="background:linear-gradient(90deg, var(--color-brand-accent), var(--color-brand-accent-hover));height:100%;width:0%;border-radius:var(--radius-full);transition:width 0.6s cubic-bezier(0.4, 0, 0.2, 1);" id="capex-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="grid-2-1" style="margin-bottom:24px;">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Revenue Overview</div>
+          <div class="card-subtitle">Monthly revenue vs expenses (current year)</div>
+        </div>
+        <button class="btn btn-secondary btn-sm">YTD</button>
+      </div>
+      <div class="card-body">
+        <canvas id="revenueChart" height="90"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Revenue Breakdown</div>
+          <div class="card-subtitle">By product type</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <canvas id="breakdownChart" height="160"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Activity and Actionable Expirations -->
+  <div class="grid-2-1">
+    <!-- Recent Invoices -->
+    <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Recent Invoices</div>
+        <div class="card-subtitle">Latest transactions from POS</div>
+      </div>
+      <a href="/admin/invoices" class="btn btn-ghost btn-sm">View all →</a>
+    </div>
+    <div class="card-body no-pad">
+      <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Client</th>
+            <th>Date</th>
+            <th>Items</th>
+            <th>Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="recent-invoices">
+          <tr><td colspan="5" style="text-align:center;padding:32px;color:var(--color-text-muted);">Loading transactions…</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+  </div>
+
+</AdminLayout>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js" is:inline></script>
+<script>
+  const token = localStorage.getItem('token');
+  const API = import.meta.env.PUBLIC_API_URL;
+
+  // ── Role-aware dashboard visibility ────────────────────────────────
+  const __dashRole = (function() {
+    try {
+      const p = JSON.parse(atob(token.split('.')[1]));
+      return (p['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] || p.role || 'admin').toLowerCase();
+    } catch { return 'admin'; }
+  })();
+  document.querySelectorAll('[data-dash-role]').forEach(el => {
+    const allowed = el.getAttribute('data-dash-role').toLowerCase().split(',');
+    if (allowed.indexOf(__dashRole) === -1) el.style.display = 'none';
+  });
+
+  // Shared VND formatter (used by KPI cards and CapEx widget).
+  // Vietnamese studios standardise on comma-grouped digits + the ₫ glyph,
+  // matching the receipts the existing POS already prints. `Math.round`
+  // suppresses any decimal kicked back from server-side decimal math.
+  const fmtVnd = (n) => `${Math.round(Number(n) || 0).toLocaleString('en-US')} ₫`;
+
+  // ── Top-level KPI cards (P3-S02) ───────────────────────────────────
+  // Hits the live endpoint, falls back to a graceful "—" + "Unable to load"
+  // muted subtitle on failure (mirrors the CapEx widget pattern below).
+  // The dashboard never crashes if this single endpoint goes wrong; the
+  // CapEx widget, charts, and recent invoices below all keep rendering.
+  (async function loadDashboardKpis() {
+    const revEl       = document.getElementById('kpi-revenue');
+    const revDeltaEl  = document.getElementById('kpi-revenue-delta');
+    const clientsEl   = document.getElementById('kpi-clients');
+    const clientsSub  = document.getElementById('kpi-clients-sub');
+    const classesEl   = document.getElementById('kpi-classes');
+    const payrollEl   = document.getElementById('kpi-payroll');
+    const payrollSub  = document.getElementById('kpi-payroll-sub');
+
+    try {
+      const res = await fetch(`${API}/api/analytics/dashboard-kpis`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const dto = await res.json();
+
+      // ── Monthly Revenue ──────────────────────────────────────────
+      revEl.textContent = fmtVnd(dto.monthlyRevenueVnd ?? 0);
+      const delta = dto.monthlyRevenueDeltaPct;
+      if (delta === null || delta === undefined) {
+        // No prior-month baseline → muted dash. Honest beats fake "+0%".
+        revDeltaEl.textContent = '— vs last month';
+        revDeltaEl.className = 'kpi-delta text-muted';
+      } else if (delta >= 0) {
+        revDeltaEl.textContent = `↑ ${delta.toFixed(1)}% vs last month`;
+        revDeltaEl.className = 'kpi-delta positive';
+      } else {
+        revDeltaEl.textContent = `↓ ${Math.abs(delta).toFixed(1)}% vs last month`;
+        revDeltaEl.className = 'kpi-delta negative';
+      }
+
+      // ── Active Clients (rolling 30 days) ────────────────────────
+      clientsEl.textContent = String(dto.activeClients30d ?? 0);
+      // Refine the static "Total in studio" subtitle to be honest about the window.
+      if (clientsSub) clientsSub.textContent = 'Booked in last 30 days';
+
+      // ── Classes This Week ───────────────────────────────────────
+      classesEl.textContent = String(dto.classesThisWeek ?? 0);
+
+      // ── Payroll Estimate ────────────────────────────────────────
+      payrollEl.textContent = fmtVnd(dto.payrollEstimateVnd ?? 0);
+      if (payrollSub) {
+        if (!dto.payrollEstimatePeriodLabel) {
+          payrollSub.textContent = 'No payroll yet computed';
+          payrollSub.className = 'kpi-delta text-muted';
+        } else if (dto.payrollEstimateIsLatestComputed) {
+          payrollSub.textContent = `From ${dto.payrollEstimatePeriodLabel} (current month not yet computed)`;
+          payrollSub.className = 'kpi-delta text-muted';
+        } else {
+          payrollSub.textContent = dto.payrollEstimatePeriodLabel;
+          payrollSub.className = 'kpi-delta negative';
+        }
+      }
+    } catch (err) {
+      // Soft failure — log to console for the dev, render quiet placeholders.
+      // Same shape the CapEx widget uses: never blocks the rest of the page.
+      console.warn('Dashboard KPIs load failed:', err);
+      [revEl, clientsEl, classesEl, payrollEl].forEach((el) => { if (el) el.textContent = '—'; });
+      if (revDeltaEl) { revDeltaEl.textContent = 'Unable to load'; revDeltaEl.className = 'kpi-delta text-muted'; }
+      if (clientsSub) { clientsSub.textContent = 'Unable to load'; clientsSub.className = 'kpi-delta text-muted'; }
+      if (payrollSub) { payrollSub.textContent = 'Unable to load'; payrollSub.className = 'kpi-delta text-muted'; }
+    }
+  })();
+
+  // ── CapEx Payback widget (P2-S12) ───────────────────────────────────
+  // Hits the live endpoint, falls back to a graceful "no data" view if the
+  // request fails (e.g. token expired, fresh DB with no investments yet).
+  // Note: `fmtVnd` is declared once at the top of this script and shared.
+  (async function loadPaybackSummary() {
+    try {
+      const res = await fetch(`${API}/api/accounting/payback-summary`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+
+      const initial   = Number(data.initialInvestmentVnd || 0);
+      const recovered = Number(data.cumulativeNetProfitVnd || 0);
+      const remaining = Number(data.investmentRemainingVnd || 0);
+      const pct       = Number(data.paybackPercentage || 0);
+
+      const remainingEl = document.getElementById('capex-remaining');
+      const recoveredEl = document.getElementById('capex-recovered');
+      const fromEl      = document.getElementById('capex-from');
+      const barEl       = document.getElementById('capex-bar');
+
+      if (initial === 0) {
+        // Empty / not-yet-configured state — guide the owner to backfill.
+        remainingEl.innerHTML = `<span style="color:var(--color-text-muted);font-weight:600;">No initial investment recorded</span>`;
+        recoveredEl.textContent = '—';
+        fromEl.textContent = 'Add pre-opening capital records to see your payback';
+        barEl.style.width = '0%';
+        return;
+      }
+
+      // Negative remaining → over-recovered. Still show a positive "recovered" line.
+      if (remaining < 0) {
+        remainingEl.innerHTML = `${fmtVnd(0)} <span style="font-size:14px;font-weight:500;color:var(--color-success);">fully recovered (+${fmtVnd(-remaining)})</span>`;
+      } else {
+        remainingEl.innerHTML = `${fmtVnd(remaining)} <span style="font-size:14px;font-weight:500;color:var(--color-text-muted);">remaining</span>`;
+      }
+      recoveredEl.textContent = fmtVnd(recovered);
+      fromEl.textContent = `Recovered from ${fmtVnd(initial)}`;
+      // Bar caps at 100% visually; actual % may exceed (over-recovery state).
+      const barPct = Math.max(0, Math.min(100, pct));
+      barEl.style.width = `${barPct.toFixed(1)}%`;
+    } catch (err) {
+      // Soft failure — log to console for the dev, show a quiet placeholder
+      // for the user. Don't block the rest of the dashboard.
+      console.warn('Payback summary load failed:', err);
+      document.getElementById('capex-remaining').innerHTML =
+        `<span style="color:var(--color-text-muted);font-weight:600;">Unable to load payback data</span>`;
+      document.getElementById('capex-recovered').textContent = '—';
+      document.getElementById('capex-from').textContent = 'Try refreshing the page';
+    }
+  })();
+
+  // ── Recent Invoices (live from API) ─────────────────────────────────
+  (async function loadRecentInvoices() {
+    const tbody = document.getElementById('recent-invoices');
+    try {
+      const res = await fetch(`${API}/api/invoice/recent?limit=5`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const invoices = await res.json();
+
+      if (!invoices || invoices.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--color-text-muted);">
+          No invoices yet. <a href="/admin/pos" style="color:var(--color-brand-accent);font-weight:600;">Create one in POS →</a>
+        </td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = invoices.map(inv => {
+        const date = new Date(inv.issueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        const amount = fmtVnd(inv.totalNet);
+        const statusClass = inv.status === 'PAID' ? 'success' : inv.status === 'PARTIAL' ? 'warning' : 'muted';
+        const statusLabel = inv.status === 'PAID' ? 'Paid' : inv.status === 'PARTIAL' ? 'Partial' : inv.status === 'UNPAID' ? 'Unpaid' : inv.status;
+        return `<tr>
+          <td><span class="font-medium">${esc(inv.clientName)}</span></td>
+          <td class="text-muted text-sm">${date}</td>
+          <td class="text-muted text-sm">${esc(inv.itemsSummary)}</td>
+          <td class="font-semibold">${amount}</td>
+          <td><span class="badge badge-${statusClass}">${statusLabel}</span></td>
+        </tr>`;
+      }).join('');
+    } catch (err) {
+      console.warn('Recent invoices load failed:', err);
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--color-text-muted);">Unable to load invoices</td></tr>`;
+    }
+  })();
+
+  function esc(s) { return String(s || '').replace(/[<>&"']/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":"&#39;"}[c])); }
+
+  // Helper to read CSS custom property
+  const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+  // ── Revenue Overview Chart (live from API) ──────────────────────────
+  let revenueChartInstance = null;
+  (async function loadRevenueChart() {
+    const ctx = document.getElementById('revenueChart').getContext('2d');
+    try {
+      const year = new Date().getFullYear();
+      const res = await fetch(`${API}/api/analytics/yearly-revenue-expense?year=${year}`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const rows = await res.json();
+
+      const labels = rows.map(r => r.month);
+      const revenue = rows.map(r => r.revenueVnd);
+      const expenses = rows.map(r => r.expensesVnd);
+
+      revenueChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Revenue',  data: revenue,  backgroundColor: 'rgba(201, 123, 75, 0.75)', borderRadius: 6, borderSkipped: false },
+            { label: 'Expenses', data: expenses,  backgroundColor: 'rgba(196, 75, 75, 0.45)',  borderRadius: 6, borderSkipped: false }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { font: { family: 'Inter', size: 11 }, boxWidth: 10, color: css('--color-text-secondary') } } },
+          scales: {
+            y: { ticks: { font: { family:'Inter', size:10 }, color: css('--color-text-muted'), callback: v => {
+              if (v >= 1e9) return (v/1e9).toFixed(1)+'B ₫';
+              if (v >= 1e6) return (v/1e6).toFixed(0)+'M ₫';
+              return v.toLocaleString() + ' ₫';
+            } }, grid: { color: css('--color-border-subtle') }, border: { display: false } },
+            x: { ticks: { font: { family:'Inter', size:11 }, color: css('--color-text-secondary') }, grid: { display: false } }
+          }
+        }
+      });
+    } catch (err) {
+      console.warn('Revenue chart load failed:', err);
+      // Fallback: empty chart
+      revenueChartInstance = new Chart(ctx, {
+        type: 'bar', data: { labels: [], datasets: [] },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+  })();
+
+  // ── Revenue Breakdown donut (live from API) ─────────────────────────
+  let breakdownChartInstance = null;
+  (async function loadBreakdownChart() {
+    const ctx = document.getElementById('breakdownChart').getContext('2d');
+    try {
+      // Use current month window
+      const now = new Date();
+      const start = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2,'0')}-01`;
+      const nm = now.getMonth() + 2 > 12 ? 1 : now.getMonth() + 2;
+      const ny = now.getMonth() + 2 > 12 ? now.getFullYear() + 1 : now.getFullYear();
+      const end = `${ny}-${String(nm).padStart(2,'0')}-01`;
+
+      const res = await fetch(`${API}/api/analytics/revenue-breakdown?startDate=${start}&endDate=${end}`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const dto = await res.json();
+
+      const labels = [];
+      const values = [];
+      if (dto.singleClassRevenueVnd > 0) { labels.push('Classes'); values.push(dto.singleClassRevenueVnd); }
+      if (dto.packageRevenueVnd > 0) { labels.push('Packages'); values.push(dto.packageRevenueVnd); }
+      if (dto.merchandiseRevenueVnd > 0) { labels.push('Merchandise'); values.push(dto.merchandiseRevenueVnd); }
+      if (dto.rentalRevenueVnd > 0) { labels.push('Studio Rental'); values.push(dto.rentalRevenueVnd); }
+
+      if (values.length === 0) { labels.push('No revenue'); values.push(1); }
+
+      breakdownChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels,
+          datasets: [{
+            data: values,
+            backgroundColor: [
+              css('--color-brand-accent'),
+              css('--color-level-beginner'),
+              css('--color-warning'),
+              css('--color-level-all')
+            ].slice(0, values.length),
+            borderWidth: 0,
+            hoverOffset: 4
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          cutout: '72%',
+          plugins: {
+            legend: { position:'bottom', labels: { font: { family:'Inter', size:11 }, boxWidth: 10, color: css('--color-text-secondary') } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.label}: ${fmtVnd(ctx.parsed)}`,
+              }
+            }
+          }
+        }
+      });
+    } catch (err) {
+      console.warn('Breakdown chart load failed:', err);
+      breakdownChartInstance = new Chart(ctx, {
+        type: 'doughnut', data: { labels: ['No data'], datasets: [{ data: [1], backgroundColor: ['#ddd'] }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '72%' }
+      });
+    }
+  })();
+</script>
+

@@ -1,0 +1,939 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+---
+
+<AdminLayout title="Client Profile" activePage="clients">
+  <div style="margin-bottom:20px;">
+    <a
+      href="/admin/clients"
+      class="btn btn-ghost btn-sm"
+      style="display:inline-flex;align-items:center;gap:6px;color:var(--color-text-muted);"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg
+      >
+      Back to clients
+    </a>
+  </div>
+
+  <!-- Client header -->
+  <div
+    style="display:grid;grid-template-columns:1fr auto;align-items:start;gap:16px;margin-bottom:24px;"
+  >
+    <div id="clientHeader" style="display:flex;align-items:center;gap:16px;">
+      <div
+        style="width:52px;height:52px;border-radius:50%;background:var(--color-brand-accent-soft);border:2px solid var(--color-brand-accent);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;color:var(--color-brand-accent);"
+        id="clientAvatar"
+      >
+        ?
+      </div>
+      <div>
+        <div class="page-title" id="clientName">Loading…</div>
+        <div
+          id="clientMeta"
+          style="font-size:13px;color:var(--color-text-muted);"
+        >
+        </div>
+        <div
+          id="clientTags"
+          style="margin-top:6px;display:flex;flex-wrap:wrap;gap:5px;"
+        >
+        </div>
+      </div>
+    </div>
+    <a id="editClientBtn" href="#" class="btn btn-secondary btn-sm">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="13"
+        height="13"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        ><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"
+        ></path><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"
+        ></path></svg
+      >
+      Edit profile
+    </a>
+  </div>
+
+  <div
+    style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;"
+    id="clientInfoCards"
+  >
+  </div>
+
+  <!-- Active Wallets -->
+  <div class="card" style="margin-bottom:16px;">
+    <div
+      class="card-header"
+      style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;"
+    >
+      <div>
+        <div class="card-title">Active Packages & Wallet</div><div
+          class="card-subtitle"
+        >
+          Class credits, expiry, and freeze status
+        </div>
+      </div>
+      <button
+        class="btn btn-primary btn-sm"
+        id="addPackageBtn"
+        onclick="openAddPackage()"
+        style="white-space:nowrap;"
+      >
+        ➕ Add package
+      </button>
+    </div>
+    <div
+      id="walletList"
+      style="padding:16px;display:flex;flex-direction:column;gap:12px;max-height:320px;overflow-y:auto;"
+    >
+      <div
+        style="text-align:center;padding:40px;color:var(--color-text-muted);font-size:13px;"
+      >
+        Loading wallets…
+      </div>
+    </div>
+  </div>
+
+  <!-- Reschedule Grace -->
+  <div class="card" style="margin-bottom:16px;" id="rescheduleGraceCard" hidden>
+    <div class="card-header">
+      <div>
+        <div class="card-title">🔄 Reschedule Grace</div>
+        <div class="card-subtitle">Late-reschedule usage tracking for this client.</div>
+      </div>
+    </div>
+    <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;gap:16px;">
+      <div id="rescheduleGraceInfo" style="font-size:13px;color:var(--color-text-secondary);">
+        Loading…
+      </div>
+      <button class="btn btn-secondary btn-sm" id="resetGraceBtn" style="white-space:nowrap;" disabled>
+        Reset Grace
+      </button>
+    </div>
+  </div>
+
+  <!-- Booking history -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Session History</div>
+    </div>
+    <div class="card-body no-pad">
+      <table class="data-table">
+        <thead
+          ><tr><th>Date</th><th>Class</th><th>Instructor</th><th>Status</th><th>Payment</th></tr
+          ></thead
+        >
+        <tbody id="bookingTable"
+          ><tr
+            ><td
+              colspan="5"
+              style="text-align:center;padding:40px;color:var(--color-text-muted);"
+              >Loading…</td
+            ></tr
+          ></tbody
+        >
+      </table>
+    </div>
+  </div>
+
+  <!-- Freeze modal -->
+  <div class="modal-overlay" id="freezeModal">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">Freeze package</span>
+        <button
+          class="modal-close"
+          onclick="document.getElementById('freezeModal').classList.remove('open')"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            ><line x1="18" y1="6" x2="6" y2="18"></line><line
+              x1="6"
+              y1="6"
+              x2="18"
+              y2="18"></line></svg
+          ></button
+        >
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="freezeWalletId" />
+        <div class="form-group">
+          <label class="form-label">Freeze start date</label>
+          <input type="date" class="form-control" id="freezeStart" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Number of days</label>
+          <input
+            type="number"
+            class="form-control"
+            id="freezeDays"
+            placeholder="14"
+            min="1"
+          />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Reason</label>
+          <input
+            type="text"
+            class="form-control"
+            id="freezeReason"
+            placeholder="e.g. Medical leave, Travel"
+          />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button
+          class="btn btn-secondary"
+          onclick="document.getElementById('freezeModal').classList.remove('open')"
+          >Cancel</button
+        >
+        <button class="btn btn-primary" onclick="submitFreeze()">Freeze</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Credit adjustment modal -->
+  <div class="modal-overlay" id="adjustCreditModal">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">Adjust Package Credits</span>
+        <button
+          class="modal-close"
+          onclick="document.getElementById('adjustCreditModal').classList.remove('open')"
+          ><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg
+        ></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="adjustWalletId" />
+        <input type="hidden" id="adjustClientId" />
+        <div id="adjustPackageInfo" style="font-size:13px;color:var(--color-text-muted);background:var(--color-surface-alt, var(--color-border-subtle));border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:16px;"></div>
+
+        <div class="form-group">
+          <label class="form-label">Adjustment type</label>
+          <div style="display:flex;gap:8px;">
+            <button id="adjustTypeAddBtn" class="btn btn-primary btn-sm" onclick="setAdjustType('add')">➕ Add Credits</button>
+            <button id="adjustTypeRemoveBtn" class="btn btn-secondary btn-sm" onclick="setAdjustType('remove')">➖ Remove Credits</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Number of credits</label>
+          <input type="number" class="form-control" id="adjustAmount" placeholder="1" min="1" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Reason <span style="color:var(--color-danger);">*</span></label>
+          <textarea
+            class="form-control"
+            id="adjustReason"
+            rows="3"
+            placeholder="e.g. Client had an emergency and missed their class — courtesy credit refund"
+            style="resize:vertical;"
+          ></textarea>
+          <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">This reason is stored permanently in the audit log.</div>
+        </div>
+
+        <div class="form-group" style="display:flex;align-items:center;gap:10px;">
+          <input type="checkbox" id="adjustSendNotification" style="width:16px;height:16px;cursor:pointer;" />
+          <label for="adjustSendNotification" style="font-size:13px;cursor:pointer;margin:0;">Notify client by email about this adjustment</label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button
+          class="btn btn-secondary"
+          onclick="document.getElementById('adjustCreditModal').classList.remove('open')"
+          >Cancel</button
+        >
+        <button class="btn btn-primary" id="adjustSubmitBtn" onclick="submitAdjustCredit()">Confirm Adjustment</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Expiry modal -->
+  <div class="modal-overlay" id="editExpiryModal">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">Edit Package Expiry Date</span>
+        <button
+          class="modal-close"
+          onclick="document.getElementById('editExpiryModal').classList.remove('open')"
+          ><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg
+        ></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="expiryPackageId" />
+
+        <div id="expiryCurrentInfo" style="font-size:13px;color:var(--color-text-muted);background:var(--color-surface-alt, var(--color-border-subtle));border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:16px;"></div>
+
+        <div class="form-group">
+          <label class="form-label">New expiry date</label>
+          <input type="date" class="form-control" id="expiryNewDate" />
+          <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">Leave empty to remove the expiry date (package will never expire).</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Reason <span style="color:var(--color-danger);">*</span></label>
+          <input
+            type="text"
+            class="form-control"
+            id="expiryReason"
+            placeholder="e.g. Extended due to injury, Promotional offer"
+          />
+          <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">Stored permanently in the audit log.</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button
+          class="btn btn-secondary"
+          onclick="document.getElementById('editExpiryModal').classList.remove('open')"
+          >Cancel</button
+        >
+        <button class="btn btn-primary" id="expirySubmitBtn" onclick="submitEditExpiry()">Save Expiry</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Package modal (SPM-89) — direct comp grant, no invoice/revenue -->
+  <div class="modal-overlay" id="addPackageModal">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">Add Package (Comp Grant)</span>
+        <button
+          class="modal-close"
+          onclick="document.getElementById('addPackageModal').classList.remove('open')"
+          ><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg
+        ></button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:13px;color:var(--color-text-muted);background:var(--color-surface-alt, var(--color-border-subtle));border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:16px;">
+          This grants the selected package <strong>free of charge</strong> as a comp.
+          No invoice, payment, or revenue is recorded. The action is saved to the audit log.
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Package <span style="color:var(--color-danger);">*</span></label>
+          <select class="form-control" id="addPackageProduct">
+            <option value="">Loading packages…</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Reason <span style="color:var(--color-danger);">*</span></label>
+          <textarea
+            class="form-control"
+            id="addPackageReason"
+            rows="3"
+            placeholder="e.g. Goodwill gesture after a long service disruption — comp 10-class pack"
+            style="resize:vertical;"
+          ></textarea>
+          <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">This reason is stored permanently in the audit log.</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button
+          class="btn btn-secondary"
+          onclick="document.getElementById('addPackageModal').classList.remove('open')"
+          >Cancel</button
+        >
+        <button class="btn btn-primary" id="addPackageSubmitBtn" onclick="submitAddPackage()">Grant Package</button>
+      </div>
+    </div>
+  </div>
+</AdminLayout>
+
+<style is:global>
+  .wallet-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 16px;
+  }
+  .credit-bar-wrap {
+    background: var(--color-border-subtle);
+    border-radius: 4px;
+    height: 6px;
+    overflow: hidden;
+    margin: 8px 0;
+  }
+  .credit-bar {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+  .credit-bar.green {
+    background: var(--color-success);
+  }
+  .credit-bar.yellow {
+    background: var(--color-warning);
+  }
+  .credit-bar.red {
+    background: var(--color-danger);
+  }
+  .tag-chip-sm {
+    padding: 2px 10px;
+    background: var(--color-brand-accent-soft);
+    border: 1px solid var(--color-brand-accent);
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--color-brand-accent);
+  }
+</style>
+
+<script>
+  const API = import.meta.env.PUBLIC_API_URL;
+  const token = localStorage.getItem("token");
+  const params = new URLSearchParams(location.search);
+  const clientId = params.get("id");
+  if (!clientId) window.location.href = "/admin/clients";
+
+  document.getElementById("editClientBtn").href =
+    `/admin/client-form?id=${clientId}`;
+
+  // Load client
+  fetch(`${API}/api/client/${clientId}`, {
+    headers: { Authorization: "Bearer " + token },
+  })
+    .then((r) => r.json())
+    .then((c) => {
+      const initials =
+        c.name
+          ?.split(" ")
+          .map((n) => n[0])
+          .join("")
+          .substring(0, 2)
+          .toUpperCase() ?? "?";
+      document.getElementById("clientAvatar").textContent = initials;
+      document.getElementById("clientName").textContent = c.name;
+      document.getElementById("clientMeta").innerHTML = [
+        c.phone && `📱 ${c.phone}`,
+        c.email && `✉ ${c.email}`,
+        c.country && `🌍 ${c.country}`,
+        c.preferredContactPlatform && `💬 ${c.preferredContactPlatform}`,
+      ]
+        .filter(Boolean)
+        .join(" &nbsp;·&nbsp; ");
+      if (c.tags?.length) {
+        document.getElementById("clientTags").innerHTML = c.tags
+          .map((t) => `<span class="tag-chip-sm">${t}</span>`)
+          .join("");
+      }
+      document.getElementById("clientInfoCards").innerHTML = `
+        <div class="card"><div class="card-body">
+          <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--color-text-muted);margin-bottom:12px;">Health & Notes</div>
+          <p style="font-size:13px;color:var(--color-text-secondary);line-height:1.6;">${c.medicalHistory || '<span style="color:var(--color-text-muted);">No medical notes on file.</span>'}</p>
+          ${c.notes ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--color-border-subtle);font-size:13px;color:var(--color-text-muted);">${c.notes}</div>` : ""}
+        </div></div>
+        <div class="card"><div class="card-body">
+          <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--color-text-muted);margin-bottom:12px;">Account Info</div>
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;">
+            <div class="flex justify-between"><span class="text-muted">Member since</span><span>${c.createdAt ? new Date(c.createdAt).toLocaleDateString("en-US", { month: "short", year: "numeric" }) : "—"}</span></div>
+            <div class="flex justify-between"><span class="text-muted">Partner code</span><span>${c.partnerCode || "—"}</span></div>
+          </div>
+        </div></div>
+      `;
+    })
+    .catch(() => {});
+
+  // Load wallets — guard against non-OK responses so a 404 or 500 lands in
+  // the "no active packages" empty state rather than the silent catch that
+  // would leave "Loading wallets…" stuck on screen.
+  fetch(`${API}/api/wallet/client/${clientId}`, {
+    headers: { Authorization: "Bearer " + token },
+  })
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((wallets) => {
+      if (!wallets.length) {
+        document.getElementById("walletList").innerHTML =
+          `<div style="text-align:center;padding:40px;color:var(--color-text-muted);font-size:13px;">No active packages. Purchase one via POS.</div>`;
+        return;
+      }
+      document.getElementById("walletList").innerHTML = wallets
+        .map((w) => {
+          const pct =
+            w.totalCredits > 0
+              ? Math.round((w.creditsRemaining / w.totalCredits) * 100)
+              : 0;
+          const barColor = pct > 50 ? "green" : pct > 20 ? "yellow" : "red";
+
+          // Expiry display — null means open-ended (never expires)
+          const expiryLabel = w.expiryDate
+            ? `Expires ${new Date(w.expiryDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`
+            : `<span style="color:var(--color-success);font-weight:600;">No expiry date</span>`;
+
+          const statusBadge = w.isFrozen
+            ? `<span class="badge badge-info">❄ Frozen until ${new Date(w.frozenUntil).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</span>`
+            : pct <= 20
+              ? `<span class="badge badge-danger">Low credits</span>`
+              : `<span class="badge badge-success">Active</span>`;
+          return `
+          <div class="wallet-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+              <div>
+                <div style="font-size:14px;font-weight:600;">${w.productName ?? "Package"}</div>
+                <div style="font-size:12px;color:var(--color-text-muted);">${expiryLabel}</div>
+              </div>
+              ${statusBadge}
+            </div>
+            <div class="credit-bar-wrap"><div class="credit-bar ${barColor}" style="width:${pct}%;"></div></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
+              <span><strong style="font-size:18px;font-weight:700;">${w.creditsRemaining}</strong> / ${w.totalCredits} credits remaining</span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+                ${!w.isFrozen ? `<button class="btn btn-secondary btn-sm" onclick="openFreeze('${w.id}')">❄ Freeze</button>` : ""}
+                <button class="btn btn-secondary btn-sm" onclick="openEditExpiry('${w.id}', '${w.expiryDate ?? ''}')">📅 Edit Expiry</button>
+                <button class="btn btn-secondary btn-sm" onclick="openAdjustCredit('${w.id}', '${w.clientId}', ${w.creditsRemaining})">✏️ Adjust Credits</button>
+              </div>
+            </div>
+          </div>`;
+        })
+        .join("");
+    })
+    .catch(() => {
+      document.getElementById("walletList").innerHTML =
+        `<div style="text-align:center;padding:40px;color:var(--color-text-muted);font-size:13px;">No active packages.</div>`;
+    });
+
+  // Load booking history — uses the per-client scheduling endpoint
+  // (api/scheduling/client/{id}/bookings). Renders an empty-state row when
+  // the client has never booked and a friendlier message when the API call
+  // fails entirely (e.g. network blip) rather than leaving "Loading…"
+  // forever.
+
+  function bookingPaymentBadge(b) {
+    if (b.isFreeClass) return `<span style="font-size:11px;color:var(--color-success);font-weight:600;">✅ FREE</span>`;
+    const pm = b.paymentMethod;
+    const paid = b.amountPaid ?? 0;
+    const due = b.amountDueAtStudio ?? 0;
+    const fmt = (n) => (n ?? 0).toLocaleString();
+    if (pm === "PACKAGE_CREDIT") return `<span style="font-size:11px;color:var(--color-brand-accent);font-weight:600;">💳 Package</span>`;
+    if (pm === "STRIPE_FULL" && due <= 0) return `<span style="font-size:11px;color:var(--color-success);font-weight:600;">✅ Paid online</span>`;
+    if (pm === "STRIPE_DEPOSIT" && due > 0) return `<span style="font-size:11px;color:var(--color-warning);font-weight:600;">⚠️ ${fmt(due)} ₫ due</span>`;
+    if (pm === "STRIPE_DEPOSIT" && due <= 0) return `<span style="font-size:11px;color:var(--color-success);font-weight:600;">✅ Paid</span>`;
+    if (pm === "PAY_AT_STUDIO" && due > 0) return `<span style="font-size:11px;color:var(--color-warning);font-weight:600;">🏪 ${fmt(due)} ₫ due</span>`;
+    if (pm === "PAY_AT_STUDIO" && due <= 0 && paid > 0) return `<span style="font-size:11px;color:var(--color-success);font-weight:600;">✅ Studio paid</span>`;
+    if (!pm && paid <= 0 && due <= 0) return `<span style="font-size:11px;color:var(--color-text-muted);">❓ —</span>`;
+    if (due <= 0 && paid > 0) return `<span style="font-size:11px;color:var(--color-success);font-weight:600;">✅ ${fmt(paid)} ₫</span>`;
+    return `<span style="font-size:11px;color:var(--color-warning);font-weight:600;">⚠️ ${fmt(due)} ₫ due</span>`;
+  }
+
+  // SPM-105: route the session-history "Collect" action to POS the same way the
+  // bookings/sessions tabs do (redirect with the booking pre-loaded into the
+  // POS cart) instead of an inline collect form. Uses the exact query params
+  // pos.astro parses for collectClass (see bookings.astro for the reference).
+  function bookingCollectBtn(b) {
+    if (b.isFreeClass) return "";
+    const due = b.amountDueAtStudio ?? 0;
+    const pm = b.paymentMethod;
+    const needsPayment = due > 0 || (!pm && (b.amountPaid ?? 0) <= 0);
+    if (!needsPayment) return "";
+    return `
+      <div style="margin-top:4px;">
+        <button onclick="profileCollectPayment('${b.attendanceId}', '${b.calendarSessionId || ''}', ${due}, '${encodeURIComponent(b.className || 'Class')}', '${encodeURIComponent(b.instructorName || '')}')" style="background:var(--color-brand-accent);color:#fff;border:none;font-size:10px;padding:3px 8px;border-radius:3px;cursor:pointer;font-weight:600;">💳 Collect at POS →</button>
+      </div>`;
+  }
+
+  fetch(`${API}/api/scheduling/client/${clientId}/bookings?limit=20`, {
+    headers: { Authorization: "Bearer " + token },
+  })
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((bookings) => {
+      const statusBadge = (s) =>
+        s === "ARRIVED" || s === "CHECKED_IN"
+          ? "badge-success"
+          : s === "NO_SHOW"
+            ? "badge-danger"
+            : "badge-default";
+      document.getElementById("bookingTable").innerHTML = bookings.length
+        ? bookings
+            .slice(0, 20)
+            .map(
+              (b) => `
+            <tr>
+              <td class="text-muted text-sm">${b.sessionStartTime ? new Date(b.sessionStartTime).toLocaleDateString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : new Date(b.bookedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</td>
+              <td>${b.className ?? "—"}</td>
+              <td class="text-muted text-sm">${b.instructorName ?? "—"}</td>
+              <td><span class="badge ${statusBadge(b.status)}">${b.status}</span></td>
+              <td>${bookingPaymentBadge(b)}${bookingCollectBtn(b)}</td>
+            </tr>`,
+            )
+            .join("")
+        : `<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--color-text-muted);">No sessions yet</td></tr>`;
+    })
+    .catch(() => {
+      document.getElementById("bookingTable").innerHTML =
+        `<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--color-text-muted);">No session history available.</td></tr>`;
+    });
+
+  // SPM-105: redirect to POS with the booking pre-loaded into the cart, using
+  // the same collectClass query params pos.astro parses (clientId, clientName,
+  // sessionId, attendanceId, amount, className, instructorName). className and
+  // instructorName arrive already URI-encoded from bookingCollectBtn.
+  function profileCollectPayment(attendanceId, sessionId, amount, classNameEnc, instructorNameEnc) {
+    const clientName = document.getElementById("clientName")?.textContent?.trim() || "Client";
+    const url =
+      `/admin/pos?collectClass=1` +
+      `&clientId=${encodeURIComponent(clientId)}` +
+      `&clientName=${encodeURIComponent(clientName)}` +
+      `&sessionId=${encodeURIComponent(sessionId || "")}` +
+      `&attendanceId=${encodeURIComponent(attendanceId)}` +
+      `&amount=${amount || 0}` +
+      `&className=${classNameEnc || ""}` +
+      `&instructorName=${instructorNameEnc || ""}`;
+    window.location.href = url;
+  }
+
+  window.profileCollectPayment = profileCollectPayment;
+
+  function openFreeze(walletId) {
+    document.getElementById("freezeWalletId").value = walletId;
+    document.getElementById("freezeStart").value = new Date()
+      .toISOString()
+      .slice(0, 10);
+    document.getElementById("freezeModal").classList.add("open");
+  }
+
+  document.getElementById("freezeModal").addEventListener("click", (e) => {
+    if (e.target === document.getElementById("freezeModal"))
+      document.getElementById("freezeModal").classList.remove("open");
+  });
+
+  async function submitFreeze() {
+    const walletId = document.getElementById("freezeWalletId").value;
+    const startDate = document.getElementById("freezeStart").value;
+    const days = parseInt(document.getElementById("freezeDays").value);
+    const reason = document.getElementById("freezeReason").value;
+    await fetch(`${API}/api/wallet/${walletId}/freeze`, {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + token,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        freezeStartDate: startDate,
+        daysToFreeze: days,
+        reason,
+      }),
+    });
+    document.getElementById("freezeModal").classList.remove("open");
+    window.location.reload();
+  }
+
+  // ── Reschedule Grace ──
+  fetch(`${API}/api/customer/cancel-policy`)
+    .then((r) => (r.ok ? r.json() : null))
+    .then((policy) => {
+      if (!policy?.enableLateReschedule) return;
+      // Fetch the customer's eligibility via the admin endpoint.
+      // The admin can see this because we'll call get-eligibility for this client.
+      // Actually, we need a different approach - the eligibility endpoint is for
+      // the currently-logged-in customer. For admin, we'll show the account data.
+      // Let's check if the client has a customer account by fetching their bookings
+      // and showing the grace card with general policy info + a reset button.
+      const graceCard = document.getElementById("rescheduleGraceCard");
+      graceCard.hidden = false;
+      const info = document.getElementById("rescheduleGraceInfo");
+      const mode = policy.lateRescheduleMode === "BOOKING" ? "per booking" : "per account (monthly)";
+      const max = policy.lateRescheduleMaxPerMonth ?? 1;
+      info.innerHTML = `
+        <div>Mode: <strong>${mode}</strong></div>
+        <div>Max reschedules: <strong>${max}</strong></div>
+        <div style="margin-top:4px;font-size:11px;color:var(--color-text-muted);">Click "Reset Grace" to clear this client's usage and allow them to reschedule again.</div>
+      `;
+      const resetBtn = document.getElementById("resetGraceBtn");
+      resetBtn.disabled = false;
+      resetBtn.addEventListener("click", async () => {
+        if (!confirm("Reset this client's reschedule grace? This will clear all their usage history.")) return;
+        resetBtn.disabled = true;
+        resetBtn.textContent = "Resetting…";
+        try {
+          const r = await fetch(`${API}/api/customer/reset-reschedule-grace/${clientId}`, {
+            method: "POST",
+            headers: { Authorization: "Bearer " + token },
+          });
+          if (!r.ok) {
+            const body = await r.json().catch(() => ({}));
+            throw new Error(body.message || "Reset failed");
+          }
+          resetBtn.textContent = "✓ Reset";
+          setTimeout(() => {
+            resetBtn.textContent = "Reset Grace";
+            resetBtn.disabled = false;
+          }, 2000);
+        } catch (e) {
+          alert(e.message);
+          resetBtn.textContent = "Reset Grace";
+          resetBtn.disabled = false;
+        }
+      });
+    })
+    .catch(() => {});
+
+  window.openFreeze = openFreeze;
+  window.submitFreeze = submitFreeze;
+
+  // ── Expiry Edit ──
+  function openEditExpiry(packageId, currentExpiry) {
+    document.getElementById('expiryPackageId').value = packageId;
+    document.getElementById('expiryReason').value = '';
+
+    // Pre-fill the date input with the current expiry (if any)
+    if (currentExpiry) {
+      const d = new Date(currentExpiry);
+      document.getElementById('expiryNewDate').value = d.toISOString().slice(0, 10);
+      document.getElementById('expiryCurrentInfo').innerHTML =
+        `Current expiry: <strong>${d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</strong>`;
+    } else {
+      document.getElementById('expiryNewDate').value = '';
+      document.getElementById('expiryCurrentInfo').innerHTML =
+        `Current expiry: <strong style="color:var(--color-success);">None (never expires)</strong>`;
+    }
+
+    document.getElementById('editExpiryModal').classList.add('open');
+  }
+
+  document.getElementById('editExpiryModal').addEventListener('click', (e) => {
+    if (e.target === document.getElementById('editExpiryModal'))
+      document.getElementById('editExpiryModal').classList.remove('open');
+  });
+
+  async function submitEditExpiry() {
+    const packageId = document.getElementById('expiryPackageId').value;
+    const dateVal   = document.getElementById('expiryNewDate').value;
+    const reason    = document.getElementById('expiryReason').value.trim();
+
+    if (!reason) {
+      alert('A reason is required — it is saved to the audit log.');
+      return;
+    }
+
+    // Empty date = remove expiry (open-ended)
+    const newExpiry = dateVal ? new Date(dateVal).toISOString() : null;
+
+    const btn = document.getElementById('expirySubmitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+
+    try {
+      const r = await fetch(`${API}/api/wallet/${packageId}/expiry`, {
+        method: 'PATCH',
+        headers: {
+          Authorization: 'Bearer ' + token,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ newExpiry, reason }),
+      });
+
+      if (!r.ok) {
+        const body = await r.json().catch(() => ({}));
+        throw new Error(body.message || 'Failed to update expiry');
+      }
+
+      document.getElementById('editExpiryModal').classList.remove('open');
+      window.location.reload();
+    } catch (e) {
+      alert(e.message);
+      btn.disabled = false;
+      btn.textContent = 'Save Expiry';
+    }
+  }
+
+  window.openEditExpiry = openEditExpiry;
+  window.submitEditExpiry = submitEditExpiry;
+
+  // ── Credit Adjustment ──
+  let _adjustType = 'add';
+
+  function setAdjustType(type) {
+    _adjustType = type;
+    const addBtn    = document.getElementById('adjustTypeAddBtn');
+    const removeBtn = document.getElementById('adjustTypeRemoveBtn');
+    addBtn.className    = `btn btn-sm ${type === 'add'    ? 'btn-primary' : 'btn-secondary'}`;
+    removeBtn.className = `btn btn-sm ${type === 'remove' ? 'btn-danger'  : 'btn-secondary'}`;
+  }
+
+  function openAdjustCredit(walletId, clientId, currentCredits) {
+    document.getElementById('adjustWalletId').value = walletId;
+    document.getElementById('adjustClientId').value = clientId;
+    document.getElementById('adjustPackageInfo').textContent =
+      `Current balance: ${currentCredits} credit(s)`;
+    document.getElementById('adjustAmount').value = '';
+    document.getElementById('adjustReason').value = '';
+    document.getElementById('adjustSendNotification').checked = false;
+    setAdjustType('add');
+    document.getElementById('adjustCreditModal').classList.add('open');
+  }
+
+  document.getElementById('adjustCreditModal').addEventListener('click', (e) => {
+    if (e.target === document.getElementById('adjustCreditModal'))
+      document.getElementById('adjustCreditModal').classList.remove('open');
+  });
+
+  async function submitAdjustCredit() {
+    const walletId = document.getElementById('adjustWalletId').value;
+    const clientIdVal = document.getElementById('adjustClientId').value;
+    const amount = parseInt(document.getElementById('adjustAmount').value, 10);
+    const reason = document.getElementById('adjustReason').value.trim();
+    const sendNotification = document.getElementById('adjustSendNotification').checked;
+
+    if (!amount || amount <= 0) {
+      alert('Please enter a valid number of credits (minimum 1).');
+      return;
+    }
+    if (!reason) {
+      alert('A reason is required for all credit adjustments — it is saved to the audit log.');
+      return;
+    }
+
+    const delta = _adjustType === 'add' ? amount : -amount;
+    const btn = document.getElementById('adjustSubmitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+
+    try {
+      const r = await fetch(`${API}/api/wallet/${walletId}/adjust-credit`, {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer ' + token,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          delta,
+          reason,
+          clientId: clientIdVal,
+          sendNotification,
+        }),
+      });
+
+      if (!r.ok) {
+        const body = await r.json().catch(() => ({}));
+        throw new Error(body.message || 'Adjustment failed');
+      }
+
+      document.getElementById('adjustCreditModal').classList.remove('open');
+      window.location.reload();
+    } catch (e) {
+      alert(e.message);
+      btn.disabled = false;
+      btn.textContent = 'Confirm Adjustment';
+    }
+  }
+
+  window.openAdjustCredit = openAdjustCredit;
+  window.setAdjustType = setAdjustType;
+  window.submitAdjustCredit = submitAdjustCredit;
+
+  // ── Add Package (SPM-89) — direct comp grant ──
+  // Packages are loaded lazily on first modal open from the same admin product
+  // endpoint the POS uses (GET /api/product), filtered to active PACKAGE types.
+  let _packageProductsLoaded = false;
+
+  async function loadPackageProductsIfNeeded() {
+    if (_packageProductsLoaded) return;
+    const sel = document.getElementById('addPackageProduct');
+    try {
+      const r = await fetch(`${API}/api/product`, {
+        headers: { Authorization: 'Bearer ' + token },
+      });
+      if (!r.ok) throw new Error('Failed to load packages');
+      const products = await r.json();
+      const packages = (products || []).filter(
+        (p) => p.type === 'PACKAGE' && p.isActive !== false,
+      );
+
+      if (!packages.length) {
+        sel.innerHTML = `<option value="">No active packages available</option>`;
+      } else {
+        sel.innerHTML =
+          `<option value="">Select a package…</option>` +
+          packages
+            .map((p) => {
+              const credits = p.credits > 0 ? p.credits : 1;
+              const validity =
+                p.validityDays > 0 ? `${p.validityDays}d validity` : 'no expiry';
+              const fmt =
+                p.formatRestriction && p.formatRestriction !== 'NONE'
+                  ? `${p.formatRestriction} · `
+                  : '';
+              return `<option value="${p.id}">${p.name} — ${fmt}${credits} credits · ${validity}</option>`;
+            })
+            .join('');
+      }
+      _packageProductsLoaded = true;
+    } catch (e) {
+      sel.innerHTML = `<option value="">Failed to load packages</option>`;
+    }
+  }
+
+  function openAddPackage() {
+    document.getElementById('addPackageProduct').value = '';
+    document.getElementById('addPackageReason').value = '';
+    document.getElementById('addPackageModal').classList.add('open');
+    loadPackageProductsIfNeeded();
+  }
+
+  document.getElementById('addPackageModal').addEventListener('click', (e) => {
+    if (e.target === document.getElementById('addPackageModal'))
+      document.getElementById('addPackageModal').classList.remove('open');
+  });
+
+  async function submitAddPackage() {
+    const productId = document.getElementById('addPackageProduct').value;
+    const reason = document.getElementById('addPackageReason').value.trim();
+
+    if (!productId) {
+      alert('Please select a package to grant.');
+      return;
+    }
+    if (!reason) {
+      alert('A reason is required for a comp package grant — it is saved to the audit log.');
+      return;
+    }
+
+    const btn = document.getElementById('addPackageSubmitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Granting…';
+
+    try {
+      const r = await fetch(`${API}/api/wallet/client/${clientId}/grant-package`, {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer ' + token,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ productId, reason }),
+      });
+
+      if (!r.ok) {
+        const body = await r.json().catch(() => ({}));
+        throw new Error(body.message || 'Grant failed');
+      }
+
+      document.getElementById('addPackageModal').classList.remove('open');
+      // Refresh the wallet list (preserves the #walletList scroll styling — the
+      // card markup is unchanged on reload).
+      window.location.reload();
+    } catch (e) {
+      alert(e.message);
+      btn.disabled = false;
+      btn.textContent = 'Grant Package';
+    }
+  }
+
+  window.openAddPackage = openAddPackage;
+  window.submitAddPackage = submitAddPackage;
+</script>

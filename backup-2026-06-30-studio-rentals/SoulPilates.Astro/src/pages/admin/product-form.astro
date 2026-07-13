@@ -1,0 +1,574 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+---
+
+<AdminLayout title="Products" activePage="products">
+  <div style="margin-bottom:20px;">
+    <a
+      href="/admin/products"
+      class="btn btn-ghost btn-sm"
+      style="display:inline-flex;align-items:center;gap:6px;color:var(--color-text-muted);"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg
+      >
+      Back to products
+    </a>
+  </div>
+
+  <div>
+    <div class="page-header" style="margin-bottom:24px;">
+      <div>
+        <div class="page-title" id="formTitle">New product</div>
+        <div class="page-subtitle">
+          Define a class package or merchandise item
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <!-- Core details -->
+        <div style="margin-bottom:28px;">
+          <div
+            style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--color-text-muted);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--color-border-subtle);"
+          >
+            Product details
+          </div>
+          <div class="form-group">
+            <label class="form-label"
+              >Product name <span style="color:var(--color-danger);">*</span
+              ></label
+            >
+            <input
+              type="text"
+              class="form-control"
+              id="pName"
+              placeholder="e.g. Group 10-Class Pack"
+            />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div class="form-group">
+              <label class="form-label">Category</label>
+              <select class="form-control" id="pType" onchange="onTypeChange()">
+                <option value="PACKAGE">Package</option>
+                <option value="MERCHANDISE">Merchandise</option>
+              </select>
+            </div>
+            <div class="form-group" id="formatGroup">
+              <label class="form-label">Format</label>
+              <select class="form-control" id="pFormat">
+                <option value="GROUP">Group</option>
+                <option value="PRIVATE">Private</option>
+                <option value="DUO">Duo</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Description</label>
+            <textarea
+              class="form-control"
+              id="pDesc"
+              rows="2"
+              placeholder="Visible on receipts and client portal"></textarea>
+          </div>
+        </div>
+
+        <!-- Pricing -->
+        <div style="margin-bottom:28px;">
+          <div
+            style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--color-text-muted);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--color-border-subtle);"
+          >
+            Pricing & Tax
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div class="form-group">
+              <label class="form-label" id="pPriceLabel"
+                >Price (VND) <span style="color:var(--color-danger);">*</span
+                ></label
+              >
+              <input
+                type="number"
+                class="form-control"
+                id="pPrice"
+                placeholder="3500000"
+              />
+              <div
+                id="pPriceHint"
+                style="display:none;font-size:11.5px;color:var(--color-text-muted);margin-top:4px;"
+              >
+                For freelance sessions the actual unit price is derived from the
+                headcount tiers below. This base price acts as the fallback.
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tax rate (%)</label>
+              <input
+                type="number"
+                class="form-control"
+                id="pTax"
+                placeholder="0"
+                min="0"
+                max="100"
+                step="0.1"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Package / Freelance package fields -->
+        <div id="packageFields" style="margin-bottom:28px;">
+          <div
+            style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--color-text-muted);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--color-border-subtle);"
+            id="packageFieldsTitle"
+          >
+            Package Settings
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div class="form-group">
+              <label class="form-label" id="pCreditsLabel"
+                >Credits (class sessions)</label
+              >
+              <input
+                type="number"
+                class="form-control"
+                id="pCredits"
+                placeholder="10"
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Valid for (days)</label>
+              <input
+                type="number"
+                class="form-control"
+                id="pValidity"
+                placeholder="90"
+                min="0"
+              />
+              <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">Leave blank or set to 0 for packages that never expire.</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div class="form-group">
+              <label class="form-label">Max freeze days</label>
+              <input
+                type="number"
+                class="form-control"
+                id="pFreeze"
+                placeholder="14"
+              />
+            </div>
+            <div class="form-group" id="featuredGroup">
+              <label class="form-label">Feature on storefront</label>
+              <label style="display:flex;align-items:center;gap:10px;padding:9px 14px;background:var(--color-surface-raised);border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);cursor:pointer;font-size:13.5px;line-height:1.4;">
+                <input type="checkbox" id="pFeatured" style="width:16px;height:16px;cursor:pointer;" />
+                <span style="color:var(--color-text-muted);">Highlight on the home page and the top of the packages browse list</span>
+              </label>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div class="form-group">
+              <label class="form-label">Hide from POS</label>
+              <label style="display:flex;align-items:center;gap:10px;padding:9px 14px;background:var(--color-surface-raised);border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);cursor:pointer;font-size:13.5px;line-height:1.4;">
+                <input type="checkbox" id="pHiddenFromPos" style="width:16px;height:16px;cursor:pointer;" />
+                <span style="color:var(--color-text-muted);">Don't show this package as a tile in the in-store POS grid</span>
+              </label>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Hide from online shop</label>
+              <label style="display:flex;align-items:center;gap:10px;padding:9px 14px;background:var(--color-surface-raised);border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);cursor:pointer;font-size:13.5px;line-height:1.4;">
+                <input type="checkbox" id="pHiddenFromOnline" style="width:16px;height:16px;cursor:pointer;" />
+                <span style="color:var(--color-text-muted);">Don't list this package in the customer-facing online shop</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Merchandise fields (hidden by default) -->
+        <div id="merchandiseFields" style="display:none;margin-bottom:28px;">
+          <div
+            style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--color-text-muted);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--color-border-subtle);"
+          >
+            Merchandise Variants
+          </div>
+          <div
+            style="font-size:12px;color:var(--color-text-muted);margin-bottom:12px;line-height:1.5;"
+          >
+            Each row is one sellable variant (e.g. <em>Black / M</em>).
+            Per-variant stock is the authoritative inventory unit — the legacy
+            flat “stock quantity” / “barcode” fields are derived from the rows
+            below.
+          </div>
+          <div id="skuRows" style="margin-bottom:12px;">
+            <!-- SKU rows injected via JS -->
+          </div>
+          <button
+            class="btn btn-secondary btn-sm"
+            style="width:100%;font-weight:600;"
+            onclick="addSku()">+ Add variant</button
+          >
+        </div>
+
+        <!-- V2: Headcount tier fields removed — RENTAL/FREELANCE product types deprecated -->
+
+        <!-- Error -->
+        <div
+          id="formError"
+          style="display:none;background:var(--color-danger-soft);border:1px solid var(--color-danger);border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;color:var(--color-danger);margin-bottom:16px;"
+        >
+        </div>
+
+        <div class="flex items-center gap-3" style="justify-content:flex-end;">
+          <a href="/admin/products" class="btn btn-secondary">Cancel</a>
+          <button class="btn btn-primary" id="saveBtn" onclick="save()">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              ><polyline points="20 6 9 17 4 12"></polyline></svg
+            >
+            Save product
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</AdminLayout>
+
+<script>
+  const API = import.meta.env.PUBLIC_API_URL;
+  const token = localStorage.getItem("token");
+  const params = new URLSearchParams(location.search);
+  const editId = params.get("id");
+
+  // V2: Headcount tier rows removed — RENTAL/FREELANCE product types deprecated.
+
+  // P3-S14: per-variant SKU rows. Each row carries either a server-side id
+  // (for existing SKUs) or undefined (for new rows about to be POSTed).
+  // _deletedSkuIds collects ids of rows the admin removed so we issue
+  // DELETE calls in the save fan-out.
+  let skus = [];
+  const _deletedSkuIds = [];
+
+  // V2: Tier rendering removed — RENTAL/FREELANCE product types deprecated.
+
+  // ── SKU editor (P3-S14) ───────────────────────────────────────────
+  function renderSkus() {
+    const host = document.getElementById("skuRows");
+    if (!host) return;
+    host.innerHTML = skus
+      .map(
+        (s, i) => `
+      <div style="background:var(--color-surface-raised);border-radius:var(--radius-sm);padding:14px 16px;position:relative;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+          <div style="font-size:12px;font-weight:600;color:var(--color-text-muted);">Variant ${i + 1}${s.id ? "" : " · new"}</div>
+          <button style="background:none;border:none;color:var(--color-danger);cursor:pointer;font-size:12px;" onclick="removeSku(${i})">Remove</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:10px;">
+          <div class="form-group" style="margin:0;"><label class="form-label">Colour</label><input type="text" class="form-control s-color" data-idx="${i}" value="${s.variantColor ?? ""}" placeholder="Black"></div>
+          <div class="form-group" style="margin:0;"><label class="form-label">Size</label><input type="text" class="form-control s-size" data-idx="${i}" value="${s.variantSize ?? ""}" placeholder="M"></div>
+          <div class="form-group" style="margin:0;"><label class="form-label">SKU code</label><input type="text" class="form-control s-sku" data-idx="${i}" value="${s.sku ?? ""}" placeholder="SP-SOCKS-BLK-M"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="form-group" style="margin:0;"><label class="form-label">Stock</label><input type="number" min="0" class="form-control s-stock" data-idx="${i}" value="${s.stockQuantity ?? 0}"></div>
+          <div class="form-group" style="margin:0;"><label class="form-label">Reorder threshold</label><input type="number" min="0" class="form-control s-reorder" data-idx="${i}" value="${s.reorderThreshold ?? 0}"></div>
+        </div>
+      </div>
+    `,
+      )
+      .join("");
+  }
+
+  function addSku() {
+    skus.push({
+      variantColor: "",
+      variantSize: "",
+      sku: "",
+      stockQuantity: 0,
+      reorderThreshold: 0,
+    });
+    renderSkus();
+  }
+  function removeSku(idx) {
+    const row = skus[idx];
+    if (row?.id) _deletedSkuIds.push(row.id);
+    skus.splice(idx, 1);
+    renderSkus();
+  }
+
+  document.getElementById("skuRows").addEventListener("input", (e) => {
+    const idx = parseInt(e.target.dataset.idx);
+    if (isNaN(idx) || !skus[idx]) return;
+    if (e.target.classList.contains("s-color"))
+      skus[idx].variantColor = e.target.value;
+    if (e.target.classList.contains("s-size"))
+      skus[idx].variantSize = e.target.value;
+    if (e.target.classList.contains("s-sku")) skus[idx].sku = e.target.value;
+    if (e.target.classList.contains("s-stock"))
+      skus[idx].stockQuantity = parseInt(e.target.value) || 0;
+    if (e.target.classList.contains("s-reorder"))
+      skus[idx].reorderThreshold = parseInt(e.target.value) || 0;
+  });
+  renderSkus();
+
+  /**
+   * Toggle the per-type field sections.
+   * V2 cleanup: Only PACKAGE and MERCHANDISE remain.
+   *  - PACKAGE     → package settings (credits/validity/freeze).
+   *  - MERCHANDISE → SKU/stock/variants; hides Format dropdown.
+   */
+  function onTypeChange() {
+    const type = document.getElementById("pType").value;
+    const isMerch = type === "MERCHANDISE";
+    const isPackage = type === "PACKAGE";
+
+    document.getElementById("packageFields").style.display = isPackage
+      ? ""
+      : "none";
+    document.getElementById("merchandiseFields").style.display = isMerch
+      ? ""
+      : "none";
+    document.getElementById("formatGroup").style.display = isMerch
+      ? "none"
+      : "";
+
+    // "Feature on storefront" only makes sense for sellable PACKAGE products.
+    const featuredGroup = document.getElementById("featuredGroup");
+    if (featuredGroup) {
+      featuredGroup.style.display = isPackage ? "" : "none";
+    }
+
+    // Hide freelance price hint — no longer applicable.
+    document.getElementById("pPriceHint").style.display = "none";
+  }
+
+  if (editId) {
+    document.getElementById("formTitle").textContent = "Edit product";
+    document.getElementById("saveBtn").innerHTML =
+      `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Update product`;
+
+    fetch(`${API}/api/product/${editId}`, {
+      headers: { Authorization: "Bearer " + token },
+    })
+      .then((r) => r.json())
+      .then(async (p) => {
+        document.getElementById("pName").value = p.name ?? "";
+        // P3-S13: bind to entity field names. Pre-existing form used `productType` /
+        // `price` / `rentalPricingTiers` which never matched the JSON shape — so
+        // edits silently dropped Type/BasePrice/tiers. Now we read the right keys:
+        document.getElementById("pType").value = p.type ?? "PACKAGE";
+        document.getElementById("pFormat").value =
+          p.formatRestriction ?? "GROUP";
+        document.getElementById("pDesc").value = p.description ?? "";
+        document.getElementById("pPrice").value = p.basePrice ?? "";
+        document.getElementById("pTax").value = p.taxRate ?? 0;
+        document.getElementById("pCredits").value = p.credits ?? "";
+        document.getElementById("pValidity").value = p.validityDays ?? "";
+        document.getElementById("pFreeze").value = p.maxFreezeDays ?? "";
+        document.getElementById("pFeatured").checked = !!p.isFeatured;
+        document.getElementById("pHiddenFromPos").checked = !!p.hiddenFromPos;
+        document.getElementById("pHiddenFromOnline").checked =
+          !!p.hiddenFromOnline;
+        if (p.headcountPricingTiers && p.headcountPricingTiers.length > 0) {
+          tiers = p.headcountPricingTiers;
+          renderTiers();
+        }
+        onTypeChange();
+
+        // P3-S14: pull the existing per-variant SKU rows for merchandise.
+        if (p.type === "MERCHANDISE") {
+          try {
+            const skuRes = await fetch(
+              `${API}/api/merchandise/${editId}/skus`,
+              { headers: { Authorization: "Bearer " + token } },
+            );
+            if (skuRes.ok) {
+              skus = await skuRes.json();
+              renderSkus();
+            }
+          } catch {
+            /* fall through with an empty editor */
+          }
+        }
+      });
+  }
+
+  /**
+   * Validate + POST/PUT the product.
+   *
+   * P3-S13 wire-shape fix: we now bind to the entity property names exactly
+   * (`type`, `basePrice`, `formatRestriction`, `headcountPricingTiers`) so the
+   * .NET model binder actually populates them. Previously the form sent
+   * `productType` / `price` / `rentalPricingTiers`, which were silently
+   * ignored — every edit clobbered Type back to whatever default Mongo had.
+   */
+  async function save() {
+    const name = document.getElementById("pName").value.trim();
+    const price = parseFloat(document.getElementById("pPrice").value);
+    const type = document.getElementById("pType").value;
+    const errEl = document.getElementById("formError");
+    const btn = document.getElementById("saveBtn");
+    if (!name || isNaN(price)) {
+      errEl.textContent = "Name and price are required.";
+      errEl.style.display = "block";
+      return;
+    }
+
+    // V2: Headcount tier validation removed — RENTAL/FREELANCE types deprecated.
+    errEl.style.display = "none";
+    btn.disabled = true;
+
+    const isMerch = type === "MERCHANDISE";
+    if (isMerch) {
+      // Drop empty rows; require at least one variant for a merchandise product
+      // so the POS can always render a meaningful tile.
+      skus = skus
+        .map((s) => ({
+          ...s,
+          variantColor: (s.variantColor || "").trim(),
+          variantSize: (s.variantSize || "").trim(),
+          sku: (s.sku || "").trim(),
+        }))
+        .filter(
+          (s) =>
+            s.variantColor || s.variantSize || s.sku || s.stockQuantity > 0,
+        );
+      if (skus.length === 0) {
+        errEl.textContent =
+          "Merchandise products require at least one variant.";
+        errEl.style.display = "block";
+        return;
+      }
+      renderSkus();
+    }
+
+    // Roll the SKU rows into the legacy flat fields so the P&L grid and any
+    // analytics surface that still reads Product.StockQuantity / Variants keeps
+    // working. SKU rows are the authoritative store; these are derived snapshots.
+    const rolledStock = isMerch
+      ? skus.reduce((acc, s) => acc + (parseInt(s.stockQuantity) || 0), 0)
+      : 0;
+    const rolledVariants = isMerch
+      ? skus
+          .map((s) => [s.variantColor, s.variantSize].filter(Boolean).join("/"))
+          .filter(Boolean)
+      : [];
+    const rolledSku = isMerch ? (skus.find((s) => s.sku)?.sku ?? "") : "";
+
+    const body = {
+      name,
+      basePrice: price,
+      type,
+      formatRestriction: document.getElementById("pFormat").value,
+      description: document.getElementById("pDesc").value,
+      taxRate: parseFloat(document.getElementById("pTax").value) || 0,
+      credits: parseInt(document.getElementById("pCredits").value) || 0,
+      validityDays: parseInt(document.getElementById("pValidity").value) || 0,
+      maxFreezeDays: parseInt(document.getElementById("pFreeze").value) || 0,
+      isFeatured:
+        type === "PACKAGE" && document.getElementById("pFeatured").checked,
+      hiddenFromPos:
+        type === "PACKAGE" &&
+        document.getElementById("pHiddenFromPos").checked,
+      hiddenFromOnline:
+        type === "PACKAGE" &&
+        document.getElementById("pHiddenFromOnline").checked,
+      stockQuantity: rolledStock,
+      sku: rolledSku,
+      variants: rolledVariants,
+      // V2: HeadcountPricingTiers no longer populated from form (RENTAL/FREELANCE deprecated).
+      headcountPricingTiers: [],
+    };
+    const url = editId ? `${API}/api/product/${editId}` : `${API}/api/product`;
+    try {
+      const res = await fetch(url, {
+        method: editId ? "PUT" : "POST",
+        headers: {
+          Authorization: "Bearer " + token,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        // Surface the ProductService whitelist guard (P3-S13) so a typo in the
+        // type discriminator doesn't fail silently.
+        const msg = await res.text().catch(() => "");
+        throw new Error(msg || `Save failed (${res.status})`);
+      }
+
+      // For merchandise, fan-out per-SKU writes. Read the just-created/updated
+      // product id from the response (POST returns the new product; PUT echoes Ok
+      // with no body, so editId is the authority).
+      if (isMerch) {
+        let productId = editId;
+        if (!productId) {
+          const created = await res.json().catch(() => null);
+          productId = created?.id ?? created?.Id ?? null;
+        }
+        if (productId) {
+          const auth = {
+            Authorization: "Bearer " + token,
+            "Content-Type": "application/json",
+          };
+          // 1) delete removed rows.
+          for (const skuId of _deletedSkuIds) {
+            await fetch(`${API}/api/merchandise/skus/${skuId}`, {
+              method: "DELETE",
+              headers: auth,
+            });
+          }
+          _deletedSkuIds.length = 0;
+          // 2) create-or-update.
+          for (const s of skus) {
+            const payload = {
+              productId,
+              variantColor: s.variantColor || null,
+              variantSize: s.variantSize || null,
+              sku: s.sku || null,
+              stockQuantity: parseInt(s.stockQuantity) || 0,
+              reorderThreshold: parseInt(s.reorderThreshold) || 0,
+            };
+            if (s.id) {
+              await fetch(`${API}/api/merchandise/skus/${s.id}`, {
+                method: "PUT",
+                headers: auth,
+                body: JSON.stringify(payload),
+              });
+            } else {
+              await fetch(`${API}/api/merchandise/skus`, {
+                method: "POST",
+                headers: auth,
+                body: JSON.stringify(payload),
+              });
+            }
+          }
+        }
+      }
+
+      window.location.href = "/admin/products";
+    } catch (e) {
+      errEl.textContent =
+        e?.message?.slice(0, 240) || "An error occurred. Please try again.";
+      errEl.style.display = "block";
+      btn.disabled = false;
+    }
+  }
+
+  // Run once on mount so the section toggles match the default <select> value.
+  onTypeChange();
+
+  window.onTypeChange = onTypeChange;
+  window.save = save;
+  window.addSku = addSku;
+  window.removeSku = removeSku;
+</script>

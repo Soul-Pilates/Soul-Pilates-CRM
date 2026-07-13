@@ -1,0 +1,395 @@
+---
+import "../styles/customer.css";
+
+export interface Props {
+  title: string;
+  activePage?: string;
+  description?: string;
+}
+const {
+  title,
+  activePage = "",
+  description = "Book your Pilates class at Soul Pilates Da Nang",
+} = Astro.props;
+
+// Resolved at build time — safe to use in is:inline via meta tag injection
+const publicApiUrl = import.meta.env.PUBLIC_API_URL || '';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>{title} — Soul Pilates Da Nang</title>
+    <meta name="description" content={description} />
+    <!-- API base URL injected at build time for use by is:inline scripts -->
+    <meta name="api-url" content={publicApiUrl} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  </head>
+  <body class="sp-customer">
+    <a class="sp-skip-link" href="#mainContent" data-i18n="common.skipToContent"
+      >Skip to main content</a
+    >
+
+    <!-- ── Desktop Top Navigation ── -->
+    <nav class="sp-topnav" id="spTopnav">
+      <a href="/" class="sp-topnav-logo">
+        <img src="/logo.png" alt="Soul Pilates" class="sp-logo-img" />
+      </a>
+
+      <ul class="sp-topnav-links">
+        <li>
+          <a
+            href="/booking"
+            class={activePage === "booking" ? "active" : ""}
+            data-i18n="nav.bookClass">Book a Class</a>
+        </li>
+        <li>
+          <a
+            href="/packages"
+            class={activePage === "store" ? "active" : ""}
+            data-i18n="nav.buyPackages">Buy Packages</a>
+        </li>
+        <li>
+          <a
+            href="/my-bookings"
+            class={activePage === "bookings" ? "active" : ""}
+            data-i18n="nav.myBookings">My Bookings</a>
+        </li>
+        <li>
+          <a
+            href="/my-package"
+            class={activePage === "packages" ? "active" : ""}
+            data-i18n="nav.myPackages">My Packages</a>
+        </li>
+      </ul>
+
+      <div class="sp-topnav-right">
+        <!-- Language Toggle -->
+        <button
+          class="sp-btn-ghost sp-btn-sm"
+          id="langToggle"
+          onclick="toggleLang()"
+          style="font-size:12px;letter-spacing:0.5px;"
+        >
+          EN / VI
+        </button>
+        <!-- User Avatar (shown when logged in) -->
+        <a
+          href="/account"
+          class="sp-avatar"
+          id="userAvatar"
+          style="display:none;"
+          title="My Account"
+        >
+          <span id="userInitials"></span>
+        </a>
+        <!-- Auth links (shown when not logged in) -->
+        <div id="loginBtn" style="display:flex;align-items:center;gap:6px;">
+          <a
+            href="/register"
+            class="sp-btn sp-btn-ghost sp-btn-sm"
+            style="font-size:12px;"
+            data-i18n="auth.signUp">Sign Up</a
+          >
+          <a
+            href="/login"
+            class="sp-btn sp-btn-primary sp-btn-sm"
+            style="font-size:12px;"
+            data-i18n="auth.logIn">Log In</a
+          >
+        </div>
+      </div>
+    </nav>
+
+    <!-- ── Mobile Header ── -->
+    <header class="sp-mobile-header sp-hidden-desktop" id="spMobileHeader">
+      <a href="/booking" class="sp-topnav-logo">
+        <img
+          src="/logo.png"
+          alt="Soul Pilates"
+          class="sp-logo-img"
+          style="height:28px;"
+        />
+      </a>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button
+          class="sp-btn-ghost sp-btn-sm"
+          id="langToggleMobile"
+          onclick="toggleLang()"
+          style="font-size:11px;padding:4px 8px;"
+        >
+          EN / VI
+        </button>
+        <a
+          href="/account"
+          class="sp-avatar"
+          id="userAvatarMobile"
+          style="display:none;width:28px;height:28px;font-size:10px;"
+          title="My Account"
+        >
+          <span id="userInitialsMobile"></span>
+        </a>
+        <a
+          href="/login"
+          class="sp-btn sp-btn-primary sp-btn-sm"
+          id="loginBtnMobile"
+          style="font-size:11px;padding:4px 10px;"
+          data-i18n="auth.logIn">Log In</a
+        >
+      </div>
+    </header>
+
+    <!-- ── Main Content ── -->
+    <main class="sp-main" id="mainContent" tabindex="-1">
+      <slot />
+    </main>
+
+    <!-- ── Mobile Bottom Tab Bar ── -->
+    <nav class="sp-bottomnav" id="spBottomnav">
+      <div class="sp-bottomnav-inner">
+        <a
+          href="/booking"
+          class={`sp-bottomnav-item ${activePage === "booking" ? "active" : ""}`}
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="3" y="4" width="18" height="18" rx="2"></rect><line
+              x1="16"
+              y1="2"
+              x2="16"
+              y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line
+              x1="3"
+              y1="10"
+              x2="21"
+              y2="10"></line>
+          </svg>
+          <span data-i18n="nav.bookClass">Book</span>
+        </a>
+        <a
+          href="/packages"
+          class={`sp-bottomnav-item ${activePage === "store" ? "active" : ""}`}
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"
+            ></path><line x1="3" y1="6" x2="21" y2="6"></line><path
+              d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span data-i18n="nav.buyShort">Buy</span>
+        </a>
+        <a
+          href="/my-bookings"
+          class={`sp-bottomnav-item ${activePage === "bookings" ? "active" : ""}`}
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+            ></path><polyline points="14 2 14 8 20 8"></polyline><line
+              x1="16"
+              y1="13"
+              x2="8"
+              y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+          <span data-i18n="nav.myBookings">Bookings</span>
+        </a>
+        <a
+          href="/my-package"
+          class={`sp-bottomnav-item ${activePage === "packages" ? "active" : ""}`}
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
+            ></path>
+          </svg>
+          <span data-i18n="nav.mineShort">Mine</span>
+        </a>
+        <a
+          href="/account"
+          class={`sp-bottomnav-item ${activePage === "account" ? "active" : ""}`}
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle
+              cx="12"
+              cy="7"
+              r="4"></circle>
+          </svg>
+          <span data-i18n="nav.account">Account</span>
+        </a>
+      </div>
+    </nav>
+
+    <script is:inline>
+      // ── i18n Inline Bootstrap ──
+      // (Full module loaded per-page; this handles nav text on first paint)
+      const SP_LANG_KEY = "sp_lang";
+
+      function getSPLang() {
+        return localStorage.getItem(SP_LANG_KEY) || "en";
+      }
+
+      function toggleLang() {
+        const current = getSPLang();
+        const next = current === "en" ? "vi" : "en";
+        localStorage.setItem(SP_LANG_KEY, next);
+        document.documentElement.setAttribute("lang", next);
+        // Reload to apply translations (pages using the i18n module will handle reactively)
+        window.location.reload();
+      }
+
+      // ── Auth State ──
+      function checkAuth() {
+        const token = localStorage.getItem("customer_token");
+        const name = localStorage.getItem("customer_name") || "";
+        const initials =
+          name
+            .split(" ")
+            .map((n) => n[0])
+            .join("")
+            .substring(0, 2)
+            .toUpperCase() || "?";
+
+        if (token) {
+          // Show avatar, hide login buttons
+          const avatarEls = document.querySelectorAll(
+            "#userAvatar, #userAvatarMobile",
+          );
+          avatarEls.forEach((el) => {
+            el.style.display = "flex";
+          });
+
+          const initialEls = document.querySelectorAll(
+            "#userInitials, #userInitialsMobile",
+          );
+          initialEls.forEach((el) => {
+            el.textContent = initials;
+          });
+
+          const loginBtn = document.getElementById("loginBtn");
+          if (loginBtn) loginBtn.style.display = "none";
+
+          const loginBtnMobile = document.getElementById("loginBtnMobile");
+          if (loginBtnMobile) loginBtnMobile.style.display = "none";
+        }
+      }
+
+      // ── Init ──
+      document.documentElement.setAttribute("lang", getSPLang());
+      checkAuth();
+
+      // Expose globally
+      window.toggleLang = toggleLang;
+      window.getSPLang = getSPLang;
+    </script>
+
+    <!-- ── Google Analytics 4 — Dynamic Loader & Funnel Tracker ── -->
+    <script is:inline>
+      // Loads GA4 gtag.js dynamically based on the admin-configured
+      // Measurement ID. Fetched from public API so no secrets leak.
+      // Full funnel tracking: page_view → view_class → begin_checkout → purchase
+      (function initGA4() {
+        // PUBLIC_API_URL is injected at build time into a <meta name="api-url"> tag.
+        // We read it here because is:inline scripts are not processed by Vite
+        // and cannot use import.meta.env (which caused a Firefox SyntaxError).
+        var metaApi = document.querySelector('meta[name="api-url"]');
+        var API_URL = metaApi ? metaApi.content : '';
+
+        fetch(API_URL + '/api/analytics/ga-config')
+          .then(function(res) { return res.ok ? res.json() : null; })
+          .then(function(cfg) {
+            if (!cfg || !cfg.measurementId) return;
+            var gaId = cfg.measurementId;
+            var enableEvents = cfg.enableEventTracking !== false;
+
+            // 1. Inject gtag.js script
+            var s = document.createElement('script');
+            s.async = true;
+            s.src = 'https://www.googletagmanager.com/gtag/js?id=' + gaId;
+            document.head.appendChild(s);
+
+            // 2. Initialize dataLayer + gtag
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { window.dataLayer.push(arguments); }
+            window.gtag = gtag;
+            gtag('js', new Date());
+            gtag('config', gaId, {
+              page_path: window.location.pathname,
+              send_page_view: true,
+            });
+
+            // 3. Expose event helper for pages to use
+            window.spTrackEvent = function(eventName, params) {
+              if (!enableEvents || typeof gtag !== 'function') return;
+              gtag('event', eventName, params || {});
+            };
+
+            // 4. Track SPA-style navigations (if any)
+            window.addEventListener('popstate', function() {
+              gtag('config', gaId, { page_path: window.location.pathname });
+            });
+          })
+          .catch(function(err) {
+            // Silently fail — GA is non-critical
+            console.debug('[GA4] Config fetch failed, analytics disabled:', err);
+          });
+
+        // Fallback no-op so pages can call spTrackEvent even if GA didn't load
+        if (!window.spTrackEvent) {
+          window.spTrackEvent = function() {};
+        }
+      })();
+    </script>
+
+    <script>
+      import "/src/scripts/update-monitor.js";
+    </script>
+  </body>
+</html>

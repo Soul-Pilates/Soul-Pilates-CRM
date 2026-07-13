@@ -1,0 +1,1244 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+---
+
+<AdminLayout title="Studio Rentals" activePage="studio-rentals">
+
+  <!-- ── Page Header ── -->
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:24px;flex-wrap:wrap;">
+    <div>
+      <div class="page-title" style="font-size:28px;font-weight:800;letter-spacing:-0.5px;">Studio Rentals</div>
+      <div class="text-muted" style="font-size:13px;margin-top:4px;" id="studioRentalSubtitle">
+        Manage freelance instructors, their classes and rental credits.
+      </div>
+    </div>
+    <button class="btn btn-primary" type="button" onclick="openInstructorModal()" style="white-space:nowrap;display:flex;align-items:center;gap:6px;">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      Add Freelance Instructor
+    </button>
+  </div>
+
+  <!-- ── Stat Cards ── -->
+  <div class="sr-stats-grid" id="overviewGrid">
+    <div class="sr-stat-card">
+      <div class="sr-stat-icon" style="background:rgba(99,102,241,.15);color:#818CF8;">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      </div>
+      <div>
+        <div class="sr-stat-val" id="ovInstructors">—</div>
+        <div class="sr-stat-label">Freelance Instructors</div>
+        <div class="sr-stat-sub">Active</div>
+      </div>
+    </div>
+    <div class="sr-stat-card">
+      <div class="sr-stat-icon" style="background:rgba(16,185,129,.15);color:#34D399;">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      </div>
+      <div>
+        <div class="sr-stat-val" id="ovClasses">—</div>
+        <div class="sr-stat-label">Freelance Classes</div>
+        <div class="sr-stat-sub" id="ovClassesSub">This month</div>
+      </div>
+    </div>
+    <div class="sr-stat-card">
+      <div class="sr-stat-icon" style="background:rgba(232,131,74,.15);color:var(--color-brand-accent);">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      </div>
+      <div>
+        <div class="sr-stat-val" id="ovCredits">—</div>
+        <div class="sr-stat-label">Total Rental Credits</div>
+        <div class="sr-stat-sub">Across all instructors</div>
+      </div>
+    </div>
+    <div class="sr-stat-card">
+      <div class="sr-stat-icon" style="background:rgba(245,158,11,.15);color:#FBBF24;">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/><path d="M9.5 15.5S10.5 17 12 17s3-1 3-2.5c0-3-6-3-6-5.5C9 7.5 10.5 7 12 7s2.5 1 2.5 1"/></svg>
+      </div>
+      <div>
+        <div class="sr-stat-val" id="ovRevenue">—</div>
+        <div class="sr-stat-label">Revenue</div>
+        <div class="sr-stat-sub">This month</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Tab Bar ── -->
+  <div class="sr-tabs" id="srTabBar">
+    <button class="sr-tab active" data-tab="overview">Overview</button>
+    <button class="sr-tab" data-tab="instructors">Freelance Instructors</button>
+    <button class="sr-tab" data-tab="classes">Freelance Classes</button>
+  </div>
+
+  <!-- ── Overview Tab ── -->
+  <div id="tab-overview" class="sr-tab-panel active">
+    <div class="sr-overview-grid">
+
+      <!-- Top Instructors -->
+      <div class="card">
+        <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;">
+          <div class="card-title">Top Freelance Instructors</div>
+          <button class="btn btn-ghost btn-sm" onclick="switchTab('instructors')" style="font-size:11px;">View All</button>
+        </div>
+        <div class="card-body no-pad" id="ovTopInstructors">
+          <div style="padding:32px;text-align:center;color:var(--color-text-muted);font-size:13px;">Loading…</div>
+        </div>
+      </div>
+
+      <!-- Upcoming Classes -->
+      <div class="card">
+        <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;">
+          <div class="card-title">Upcoming Freelance Classes</div>
+          <button class="btn btn-ghost btn-sm" onclick="switchTab('classes')" style="font-size:11px;">View All</button>
+        </div>
+        <div class="card-body no-pad" id="ovUpcomingClasses">
+          <div style="padding:32px;text-align:center;color:var(--color-text-muted);font-size:13px;">Loading…</div>
+        </div>
+      </div>
+
+      <!-- Credit Balance + Recent Transactions -->
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card">
+          <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;">
+            <div class="card-title">Rental Credit Balance</div>
+          </div>
+          <div class="card-body" id="ovCreditBalance">
+            <div style="padding:12px;text-align:center;color:var(--color-text-muted);font-size:13px;">Loading…</div>
+          </div>
+        </div>
+        <div class="card" style="flex:1;">
+          <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;">
+            <div class="card-title">Recent Transactions</div>
+            <button class="btn btn-ghost btn-sm" style="font-size:11px;">View All</button>
+          </div>
+          <div class="card-body no-pad" id="ovRecentTxns">
+            <div style="padding:24px;text-align:center;color:var(--color-text-muted);font-size:13px;">Loading…</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- How it works -->
+    <div class="card" style="margin-top:16px;">
+      <div class="card-body">
+        <div style="font-size:14px;font-weight:700;margin-bottom:20px;">How Studio Rentals Work</div>
+        <div class="sr-how-grid">
+          <div class="sr-how-step">
+            <div class="sr-how-icon">
+              <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/><path d="M16 3l2 2 4-4" stroke-width="2"/></svg>
+            </div>
+            <div class="sr-how-num">1</div>
+            <div class="sr-how-title">Add Instructor</div>
+            <div class="sr-how-desc">Create a freelance instructor profile and add their contact details.</div>
+          </div>
+          <div class="sr-how-arrow">→</div>
+          <div class="sr-how-step">
+            <div class="sr-how-icon">
+              <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01"/></svg>
+            </div>
+            <div class="sr-how-num">2</div>
+            <div class="sr-how-title">Create Class</div>
+            <div class="sr-how-desc">Instructor creates a Studio Rental class using a studio rental blueprint.</div>
+          </div>
+          <div class="sr-how-arrow">→</div>
+          <div class="sr-how-step">
+            <div class="sr-how-icon">
+              <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+            </div>
+            <div class="sr-how-num">3</div>
+            <div class="sr-how-title">Purchase Credits</div>
+            <div class="sr-how-desc">Instructor purchases rental credit packages or uses per-person pricing.</div>
+          </div>
+          <div class="sr-how-arrow">→</div>
+          <div class="sr-how-step">
+            <div class="sr-how-icon">
+              <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div class="sr-how-num">4</div>
+            <div class="sr-how-title">Class Attendance</div>
+            <div class="sr-how-desc">After class, finalize attendance. Credits are deducted automatically.</div>
+          </div>
+          <div class="sr-how-arrow">→</div>
+          <div class="sr-how-step">
+            <div class="sr-how-icon">
+              <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+            <div class="sr-how-num">5</div>
+            <div class="sr-how-title">Reports & Insights</div>
+            <div class="sr-how-desc">Track classes, credits, revenue and instructor performance.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Freelance Instructors Tab ── -->
+  <div id="tab-instructors" class="sr-tab-panel" style="display:none;">
+    <div class="sr-instructor-layout">
+      <!-- Left: table -->
+      <div class="card">
+        <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <div>
+            <div class="card-title">All Instructors</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <input type="search" class="form-control" id="rentalSearch" placeholder="Search instructors…" style="width:220px;font-size:13px;" />
+            <button class="btn btn-ghost btn-sm" style="display:flex;align-items:center;gap:5px;font-size:12px;">
+              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              Filter
+            </button>
+          </div>
+        </div>
+        <div class="card-body no-pad">
+          <table class="data-table sr-instructor-table">
+            <thead>
+              <tr>
+                <th>Instructor</th>
+                <th>Contact</th>
+                <th style="text-align:center;">Classes Run</th>
+                <th>Credits Balance</th>
+                <th>Status</th>
+                <th>Join Date</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="rentalInstructorRows">
+              <tr><td colspan="7" style="padding:40px;text-align:center;color:var(--color-text-muted);">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Right: detail panel -->
+      <div class="card sr-detail-panel" id="rentalDetailPanel">
+        <div id="rentalInstructorDetail" style="height:100%;">
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:200px;gap:12px;color:var(--color-text-muted);">
+            <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" opacity=".4"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            <div style="font-size:13px;">Select an instructor to view details</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Freelance Classes Tab ── -->
+  <div id="tab-classes" class="sr-tab-panel" style="display:none;">
+    <div class="card">
+      <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div>
+          <div class="card-title">Freelance Classes</div>
+          <div class="card-subtitle">Schedule, review, and finalize studio rental classes.</div>
+        </div>
+        <button class="btn btn-secondary btn-sm" type="button" onclick="openRentalClassModal()">
+          + Schedule rental class
+        </button>
+      </div>
+      <div class="card-body no-pad">
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date & Time</th>
+                <th>Class</th>
+                <th>Instructor</th>
+                <th>Billing</th>
+                <th>Status</th>
+                <th style="text-align:center;">Headcount</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="rentalClassRows">
+              <tr><td colspan="7" style="padding:40px;text-align:center;color:var(--color-text-muted);">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ MODALS ══════════════════ -->
+
+  <div id="instructorModal" class="rental-modal">
+    <div class="rental-modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;">
+        <div>
+          <div class="card-title" style="font-size:17px;">Add Freelance Instructor</div>
+          <div class="card-subtitle">Creates a freelance instructor profile and its linked rental billing profile.</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" type="button" onclick="closeInstructorModal()">✕</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="form-group" style="margin:0;">
+          <label class="form-label">Name</label>
+          <input type="text" class="form-control" id="newRentalName" placeholder="Full name" />
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label class="form-label">Phone</label>
+          <input type="text" class="form-control" id="newRentalPhone" placeholder="+84 …" />
+        </div>
+        <div class="form-group" style="margin:0;grid-column:1 / -1;">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-control" id="newRentalEmail" placeholder="instructor@email.com" />
+        </div>
+      </div>
+      <div id="newRentalError" style="display:none;margin-top:12px;color:var(--color-danger);font-size:12px;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px;">
+        <button class="btn btn-secondary" type="button" onclick="closeInstructorModal()">Cancel</button>
+        <button class="btn btn-primary" type="button" onclick="saveFreelanceInstructor()">Create Instructor</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="rentalClassModal" class="rental-modal">
+    <div class="rental-modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;">
+        <div>
+          <div class="card-title" style="font-size:17px;">Schedule Studio Rental Class</div>
+          <div class="card-subtitle">Choose a blueprint, assign an instructor, and set the billing method.</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" type="button" onclick="closeRentalClassModal()">✕</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="form-group" style="margin:0;">
+          <label class="form-label">Class blueprint</label>
+          <select class="form-control" id="rentalBlueprintSelect" onchange="syncRentalBlueprintMeta()"></select>
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label class="form-label">Freelance instructor</label>
+          <select class="form-control" id="rentalInstructorSelect" onchange="syncRentalPackageOptions()"></select>
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label class="form-label">Start time</label>
+          <input type="datetime-local" class="form-control" id="rentalStartTime" />
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label class="form-label">Capacity</label>
+          <input type="number" class="form-control" id="rentalCapacity" min="1" value="10" />
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label class="form-label">Billing</label>
+          <select class="form-control" id="rentalBillingMode" onchange="syncRentalPackageOptions()">
+            <option value="FIXED_FEE">Fixed fee</option>
+            <option value="CREDITS">Rental credits</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin:0;" id="rentalPackageWrap">
+          <label class="form-label">Rental package</label>
+          <select class="form-control" id="rentalPackageSelect"></select>
+        </div>
+      </div>
+      <div id="rentalClassMeta" style="margin-top:10px;font-size:12px;color:var(--color-text-muted);padding:8px 10px;background:var(--color-surface-raised);border-radius:6px;"></div>
+      <div id="rentalClassError" style="display:none;margin-top:12px;color:var(--color-danger);font-size:12px;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px;">
+        <button class="btn btn-secondary" type="button" onclick="closeRentalClassModal()">Cancel</button>
+        <button class="btn btn-primary" type="button" onclick="saveRentalClass()">Schedule Class</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="finalizeRentalModal" class="rental-modal">
+    <div class="rental-modal-card" style="width:min(460px,100%);">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;">
+        <div>
+          <div class="card-title" style="font-size:17px;">Finalize Studio Rental Class</div>
+          <div class="card-subtitle" id="finalizeRentalSubtitle">Enter the attendee count to deduct the right number of rental credits.</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" type="button" onclick="closeFinalizeRentalModal()">✕</button>
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label class="form-label">Attendees</label>
+        <input type="number" class="form-control" id="finalizeRentalHeadcount" min="1" value="1" />
+      </div>
+      <div id="finalizeRentalError" style="display:none;margin-top:12px;color:var(--color-danger);font-size:12px;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px;">
+        <button class="btn btn-secondary" type="button" onclick="closeFinalizeRentalModal()">Cancel</button>
+        <button class="btn btn-primary" type="button" onclick="saveFinalizeRentalClass()">Finalize Class</button>
+      </div>
+    </div>
+  </div>
+
+</AdminLayout>
+
+<style is:global>
+  /* ── Stat Cards ── */
+  .sr-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .sr-stat-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: border-color .15s;
+  }
+  .sr-stat-card:hover { border-color: var(--color-brand-accent); }
+  .sr-stat-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .sr-stat-val {
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.5px;
+  }
+  .sr-stat-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    margin-top: 3px;
+  }
+  .sr-stat-sub {
+    font-size: 11px;
+    color: var(--color-text-muted);
+    margin-top: 1px;
+    opacity: .7;
+  }
+
+  /* ── Tabs ── */
+  .sr-tabs {
+    display: flex;
+    gap: 2px;
+    border-bottom: 1px solid var(--color-border-subtle);
+    margin-bottom: 16px;
+  }
+  .sr-tab {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text-muted);
+    padding: 9px 16px;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: color .15s, border-color .15s;
+    white-space: nowrap;
+  }
+  .sr-tab:hover { color: var(--color-text-primary); }
+  .sr-tab.active {
+    color: var(--color-brand-accent);
+    border-bottom-color: var(--color-brand-accent);
+    font-weight: 600;
+  }
+
+  /* ── Overview grid ── */
+  .sr-overview-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 340px;
+    gap: 16px;
+    align-items: start;
+  }
+
+  /* ── Instructor table layout ── */
+  .sr-instructor-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) 340px;
+    gap: 16px;
+    align-items: start;
+  }
+  .sr-detail-panel { min-height: 480px; }
+  .sr-instructor-table th, .sr-instructor-table td { font-size: 13px; }
+
+  /* ── Avatar ── */
+  .sr-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .sr-avatar-lg {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  /* ── Format badges ── */
+  .sr-badge-group {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .3px;
+    background: rgba(99,102,241,.18);
+    color: #818CF8;
+  }
+  .sr-badge-private {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .3px;
+    background: rgba(232,131,74,.18);
+    color: var(--color-brand-accent);
+  }
+  .sr-badge-upcoming {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    background: rgba(16,185,129,.15);
+    color: #34D399;
+  }
+  .sr-badge-completed {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    background: rgba(100,116,139,.15);
+    color: var(--color-text-muted);
+  }
+
+  /* ── Credit amount coloring ── */
+  .sr-credits-group { color: #818CF8; font-weight: 700; }
+  .sr-credits-private { color: var(--color-brand-accent); font-weight: 700; }
+
+  /* ── Detail panel inner tabs ── */
+  .sr-inner-tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--color-border-subtle);
+    margin-bottom: 14px;
+  }
+  .sr-inner-tab {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-text-muted);
+    padding: 7px 12px;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: color .15s, border-color .15s;
+  }
+  .sr-inner-tab:hover { color: var(--color-text-primary); }
+  .sr-inner-tab.active { color: var(--color-brand-accent); border-bottom-color: var(--color-brand-accent); font-weight: 600; }
+
+  /* ── Donut chart ── */
+  .sr-donut-wrap {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .sr-donut-svg { flex-shrink: 0; }
+  .sr-donut-legend { display: flex; flex-direction: column; gap: 10px; }
+  .sr-donut-legend-item { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .sr-donut-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  /* ── How it works ── */
+  .sr-how-grid {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex-wrap: wrap;
+  }
+  .sr-how-step {
+    flex: 1;
+    min-width: 120px;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .sr-how-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 8px;
+    color: var(--color-brand-accent);
+  }
+  .sr-how-num {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--color-brand-accent);
+    margin-bottom: 4px;
+  }
+  .sr-how-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .sr-how-desc { font-size: 11px; color: var(--color-text-muted); line-height: 1.5; }
+  .sr-how-arrow {
+    font-size: 20px;
+    color: var(--color-border-subtle);
+    flex-shrink: 0;
+    padding: 0 4px;
+    padding-bottom: 36px;
+  }
+
+  /* ── Overview mini-list items ── */
+  .sr-mini-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--color-border-subtle);
+    transition: background .12s;
+  }
+  .sr-mini-row:last-child { border-bottom: none; }
+  .sr-mini-row:hover { background: var(--color-surface-raised); }
+
+  /* ── Modals ── */
+  .rental-modal {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,.5);
+    z-index: 1200;
+    padding: 20px;
+    backdrop-filter: blur(2px);
+  }
+  .rental-modal.open { display: flex; }
+  .rental-modal-card {
+    width: min(680px, 100%);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    padding: 24px;
+    box-shadow: 0 32px 80px rgba(0,0,0,.4);
+  }
+  .rental-instructor-row { cursor: pointer; transition: background .1s; }
+  .rental-instructor-row.active { background: var(--color-brand-accent-soft) !important; }
+
+  @media (max-width: 1100px) {
+    .sr-overview-grid { grid-template-columns: 1fr 1fr; }
+    .sr-overview-grid > div:last-child { grid-column: 1 / -1; flex-direction: row; }
+    .sr-instructor-layout { grid-template-columns: 1fr; }
+    .sr-detail-panel { min-height: auto; }
+  }
+  @media (max-width: 800px) {
+    .sr-stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .sr-overview-grid { grid-template-columns: 1fr; }
+    .sr-how-grid { flex-direction: column; }
+    .sr-how-arrow { transform: rotate(90deg); padding: 0; }
+  }
+  @media (max-width: 480px) {
+    .sr-stats-grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script>
+  const API = import.meta.env.PUBLIC_API_URL;
+  const token = localStorage.getItem("token");
+  const state = {
+    dashboard: { instructors: [], classes: [], totalCreditsRemaining: 0 },
+    blueprints: [],
+    settings: {},
+    selectedStaffId: null,
+    finalizeTarget: null,
+    detailTab: "classes",
+  };
+
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+  const money = (n) => `₫ ${Math.round(Number(n) || 0).toLocaleString()}`;
+  const collectInvoiceUrl = (c) => `/admin/pos?collectInvoice=1&invoiceId=${encodeURIComponent(c.invoiceId)}&clientId=${encodeURIComponent(c.linkedClientId)}&clientName=${encodeURIComponent(c.instructorName||'Client')}&balanceDue=${encodeURIComponent(c.balanceDue||0)}&invoiceNumber=${encodeURIComponent(c.invoiceNumber||'Invoice')}`;
+
+  const AVATAR_COLORS = ['#6366F1','#E8834A','#10B981','#F59E0B','#EC4899','#8B5CF6','#14B8A6','#F43F5E'];
+  function avatarColor(name) {
+    const h = String(name||'').split('').reduce((a, c) => a + c.charCodeAt(0), 0);
+    return AVATAR_COLORS[h % AVATAR_COLORS.length];
+  }
+  function avatarInitials(name) {
+    return String(name||'?').trim().split(/\s+/).map(w => w[0]||'').slice(0,2).join('').toUpperCase();
+  }
+  function avatarHtml(name, size = 'sm') {
+    const bg = avatarColor(name);
+    const px = size === 'lg' ? 64 : 36;
+    const fs = size === 'lg' ? 22 : 13;
+    return `<div style="width:${px}px;height:${px}px;border-radius:50%;background:${bg};display:flex;align-items:center;justify-content:center;font-size:${fs}px;font-weight:700;color:#fff;flex-shrink:0;">${avatarInitials(name)}</div>`;
+  }
+
+  function formatBadge(fmt) {
+    if (!fmt) return '';
+    return fmt.toUpperCase() === 'PRIVATE'
+      ? `<span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;background:rgba(232,131,74,.18);color:var(--color-brand-accent);">Private</span>`
+      : `<span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;background:rgba(99,102,241,.18);color:#818CF8;">Group</span>`;
+  }
+  function statusBadge(active) {
+    return active
+      ? `<span class="badge badge-success">Active</span>`
+      : `<span class="badge badge-default">Inactive</span>`;
+  }
+  function classBadge(status) {
+    if (!status) return '';
+    const s = status.toUpperCase();
+    if (s === 'COMPLETED') return `<span style="display:inline-flex;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;background:rgba(100,116,139,.15);color:var(--color-text-muted);">Completed</span>`;
+    return `<span style="display:inline-flex;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;background:rgba(16,185,129,.15);color:#34D399;">${esc(status)}</span>`;
+  }
+
+  function fmtDate(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    return d.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
+  }
+  function fmtTime(iso) {
+    if (!iso) return '';
+    return new Date(iso).toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' });
+  }
+  function fmtShortDate(iso) {
+    if (!iso) return '—';
+    return new Date(iso).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+  }
+
+  // ── Tab switching ──
+  function switchTab(tab) {
+    document.querySelectorAll('.sr-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.querySelectorAll('.sr-tab-panel').forEach(p => p.style.display = p.id === `tab-${tab}` ? '' : 'none');
+  }
+  document.querySelectorAll('.sr-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  // ── Load ──
+  async function loadStudioRentals(search = "") {
+    const [dashRes, bpRes, cfgRes] = await Promise.all([
+      fetch(`${API}/api/studio-rentals/dashboard?classLimit=100&search=${encodeURIComponent(search)}`, { headers: { Authorization: "Bearer " + token } }),
+      fetch(`${API}/api/studio-rentals/blueprints`, { headers: { Authorization: "Bearer " + token } }),
+      fetch(`${API}/api/studio-rentals/config`, { headers: { Authorization: "Bearer " + token } }),
+    ]);
+    state.dashboard = dashRes.ok ? await dashRes.json() : { instructors: [], classes: [], totalCreditsRemaining: 0 };
+    state.blueprints = bpRes.ok ? (await bpRes.json()).filter(b => !!b.isFreelance) : [];
+    state.settings = cfgRes.ok ? await cfgRes.json() : {};
+
+    if (!state.selectedStaffId && state.dashboard.instructors.length) state.selectedStaffId = state.dashboard.instructors[0].staffId;
+    if (state.selectedStaffId && !state.dashboard.instructors.find(i => i.staffId === state.selectedStaffId))
+      state.selectedStaffId = state.dashboard.instructors[0]?.staffId || null;
+
+    renderAll();
+  }
+
+  function renderAll() {
+    renderStats();
+    renderOverview();
+    renderInstructorTable();
+    renderInstructorDetail();
+    renderClassesTable();
+    syncRentalBlueprintMeta();
+    syncRentalPackageOptions();
+  }
+
+  // ── Stats ──
+  function renderStats() {
+    const { dashboard } = state;
+    document.getElementById("ovInstructors").textContent = dashboard.totalInstructors ?? dashboard.instructors.length;
+    document.getElementById("ovClasses").textContent = dashboard.totalClasses ?? dashboard.classes.length;
+    document.getElementById("ovCredits").textContent = (dashboard.totalCreditsRemaining ?? 0).toLocaleString();
+
+    const revenue = dashboard.classes
+      .filter(c => c.status === 'COMPLETED' && c.billingMode === 'FIXED_FEE' && c.chargeAmount)
+      .reduce((s, c) => s + Number(c.chargeAmount || 0), 0);
+    document.getElementById("ovRevenue").textContent = revenue > 0 ? money(revenue) : '₫ 0';
+
+    const feeBits = [];
+    if ((state.settings.studioRentalGroupPerHeadFee ?? 0) > 0) feeBits.push(`Group: ${money(state.settings.studioRentalGroupPerHeadFee)}/head`);
+    if ((state.settings.studioRentalPrivatePerHeadFee ?? 0) > 0) feeBits.push(`Private: ${money(state.settings.studioRentalPrivatePerHeadFee)}/head`);
+    document.getElementById("studioRentalSubtitle").textContent = feeBits.length
+      ? `Manage freelance instructors, their classes and rental credits. ${feeBits.join(' | ')}.`
+      : "Manage freelance instructors, their classes and rental credits.";
+  }
+
+  // ── Overview ──
+  function renderOverview() {
+    const { dashboard } = state;
+
+    // Top instructors
+    const topInst = [...dashboard.instructors].sort((a,b) => (b.classesRunCount||0) - (a.classesRunCount||0)).slice(0,5);
+    const ROW = 'display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--color-border-subtle);';
+    document.getElementById("ovTopInstructors").innerHTML = topInst.length ? topInst.map(i => {
+      const totalCr = (i.groupCreditsRemaining||0) + (i.privateCreditsRemaining||0);
+      return `<div style="${ROW}cursor:pointer;" onclick="switchTab('instructors');selectRentalInstructor('${i.staffId}')">
+        ${avatarHtml(i.name)}
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(i.name)}</div>
+          <div style="font-size:11px;color:var(--color-text-muted);margin-top:1px;">${esc(i.phone||'')}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0;">
+          <div style="font-size:11px;color:var(--color-text-muted);">${i.classesRunCount||0} classes</div>
+          <div style="font-size:12px;font-weight:700;color:var(--color-brand-accent);margin-top:2px;">${totalCr} credits left</div>
+        </div>
+      </div>`;
+    }).join('')
+    : `<div style="padding:32px;text-align:center;font-size:13px;color:var(--color-text-muted);">No freelance instructors yet.</div>`;
+
+    // Upcoming classes (non-completed)
+    const upcoming = dashboard.classes.filter(c => c.status !== 'COMPLETED').slice(0, 5);
+    document.getElementById("ovUpcomingClasses").innerHTML = upcoming.length ? upcoming.map(c => {
+      return `<div style="${ROW}">
+        ${avatarHtml(c.instructorName)}
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.className)}</div>
+          <div style="font-size:11px;color:var(--color-text-muted);margin-top:1px;">${esc(c.instructorName)}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:3px;">
+          <div style="font-size:11px;color:var(--color-text-muted);">${fmtDate(c.startTime)} · ${fmtTime(c.startTime)}</div>
+          <div style="display:flex;align-items:center;gap:4px;">
+            <span style="font-size:11px;color:var(--color-text-muted);">${c.headcount??c.currentBookings??0} attendees</span>
+            ${formatBadge(c.format)}
+          </div>
+        </div>
+      </div>`;
+    }).join('')
+    : `<div style="padding:32px;text-align:center;font-size:13px;color:var(--color-text-muted);">No upcoming classes.</div>`;
+
+    // Credit balance donut
+    const groupTotal = dashboard.instructors.reduce((s,i) => s+(i.groupCreditsRemaining||0), 0);
+    const privateTotal = dashboard.instructors.reduce((s,i) => s+(i.privateCreditsRemaining||0), 0);
+    const total = groupTotal + privateTotal || 1;
+    const groupPct = groupTotal / total;
+    const R = 52, cx = 60, cy = 60, strokeW = 16;
+    const circ = 2 * Math.PI * R;
+    const gDash = groupPct * circ;
+    const pDash = (1 - groupPct) * circ;
+    document.getElementById("ovCreditBalance").innerHTML = `
+      <div class="sr-donut-wrap">
+        <svg class="sr-donut-svg" width="120" height="120" viewBox="0 0 120 120">
+          <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--color-border-subtle)" stroke-width="${strokeW}"/>
+          <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#E8834A" stroke-width="${strokeW}"
+            stroke-dasharray="${pDash} ${circ}" stroke-dashoffset="${-gDash}" stroke-linecap="round"
+            transform="rotate(-90 ${cx} ${cy})" style="transition:stroke-dasharray .4s;"/>
+          <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#6366F1" stroke-width="${strokeW}"
+            stroke-dasharray="${gDash} ${circ}" stroke-dashoffset="0" stroke-linecap="round"
+            transform="rotate(-90 ${cx} ${cy})" style="transition:stroke-dasharray .4s;"/>
+          <text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central"
+            style="fill:var(--color-text-primary);font-size:18px;font-weight:800;">${(groupTotal+privateTotal).toLocaleString()}</text>
+          <text x="${cx}" y="${cy+18}" text-anchor="middle" dominant-baseline="central"
+            style="fill:var(--color-text-muted);font-size:9px;">Total Credits</text>
+        </svg>
+        <div class="sr-donut-legend">
+          <div class="sr-donut-legend-item">
+            <div class="sr-donut-dot" style="background:#6366F1;"></div>
+            <div>
+              <div style="font-weight:700;">${groupTotal.toLocaleString()}</div>
+              <div style="font-size:11px;color:var(--color-text-muted);">Group Credits</div>
+            </div>
+          </div>
+          <div class="sr-donut-legend-item">
+            <div class="sr-donut-dot" style="background:#E8834A;"></div>
+            <div>
+              <div style="font-weight:700;">${privateTotal.toLocaleString()}</div>
+              <div style="font-size:11px;color:var(--color-text-muted);">Private Credits</div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+
+    // Recent transactions (use completed classes as "transactions")
+    const recent = [...dashboard.classes].filter(c => c.status === 'COMPLETED').slice(0, 5);
+    document.getElementById("ovRecentTxns").innerHTML = recent.length ? recent.map(c => {
+      const amount = c.billingMode === 'CREDITS'
+        ? `<span style="color:#34D399;font-weight:700;">−${c.headcount??1} cr</span>`
+        : `<span style="color:#34D399;font-weight:700;">+${money(c.chargeAmount||0)}</span>`;
+      return `<div style="${ROW}">
+        ${avatarHtml(c.instructorName)}
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.instructorName)}</div>
+          <div style="font-size:11px;color:var(--color-text-muted);margin-top:1px;">${esc(c.className)}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0;">
+          ${amount}
+          <div style="font-size:10px;color:var(--color-text-muted);margin-top:2px;">${fmtShortDate(c.startTime)}</div>
+        </div>
+      </div>`;
+    }).join('')
+    : `<div style="padding:24px;text-align:center;font-size:13px;color:var(--color-text-muted);">No transactions yet.</div>`;
+  }
+
+  // ── Instructor Table ──
+  function renderInstructorTable() {
+    const { dashboard } = state;
+    const rows = document.getElementById("rentalInstructorRows");
+    if (!dashboard.instructors.length) {
+      rows.innerHTML = `<tr><td colspan="7" style="padding:48px;text-align:center;color:var(--color-text-muted);">No freelance instructors yet. Add one above.</td></tr>`;
+      return;
+    }
+    rows.innerHTML = dashboard.instructors.map(i => {
+      const groupCr = i.groupCreditsRemaining ?? 0;
+      const privCr = i.privateCreditsRemaining ?? 0;
+      const credHtml = groupCr > 0 && privCr > 0
+        ? `<span style="color:#818CF8;font-weight:700;font-size:13px;">${groupCr}</span><span style="color:var(--color-text-muted);margin:0 4px;">·</span><span style="color:var(--color-brand-accent);font-weight:700;font-size:13px;">${privCr}</span>
+           <div style="font-size:10px;color:var(--color-text-muted);margin-top:2px;">Group · Private</div>`
+        : groupCr > 0
+          ? `<span style="color:#818CF8;font-weight:700;font-size:13px;">${groupCr}</span><div style="font-size:10px;color:var(--color-text-muted);margin-top:2px;">Group Credits</div>`
+          : privCr > 0
+            ? `<span style="color:var(--color-brand-accent);font-weight:700;font-size:13px;">${privCr}</span><div style="font-size:10px;color:var(--color-text-muted);margin-top:2px;">Private Credits</div>`
+            : `<span style="color:var(--color-text-muted);font-size:12px;">—</span>`;
+      return `
+        <tr class="rental-instructor-row ${state.selectedStaffId === i.staffId ? 'active' : ''}" onclick="selectRentalInstructor('${i.staffId}')">
+          <td>
+            <div style="display:flex;align-items:center;gap:10px;">
+              ${avatarHtml(i.name)}
+              <div>
+                <div style="font-weight:600;font-size:13px;">${esc(i.name)}</div>
+                <div style="font-size:10px;margin-top:2px;">
+                  <span style="display:inline-flex;padding:1px 7px;border-radius:20px;font-size:9px;font-weight:700;background:rgba(99,102,241,.18);color:#818CF8;">Group</span>
+                </div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div style="font-size:12px;">${esc(i.phone||'—')}</div>
+            <div style="font-size:11px;color:var(--color-text-muted);">${esc(i.email||'')}</div>
+          </td>
+          <td style="text-align:center;font-size:13px;font-weight:600;">${i.classesRunCount??0}</td>
+          <td>${credHtml}</td>
+          <td>${statusBadge(true)}</td>
+          <td style="font-size:12px;color:var(--color-text-muted);">—</td>
+          <td>
+            <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();selectRentalInstructor('${i.staffId}')" style="font-size:11px;padding:3px 10px;">View</button>
+          </td>
+        </tr>`;
+    }).join('');
+  }
+
+  // ── Instructor Detail ──
+  function renderInstructorDetail() {
+    const selected = state.dashboard.instructors.find(i => i.staffId === state.selectedStaffId);
+    const detail = document.getElementById("rentalInstructorDetail");
+    if (!selected) return;
+
+    const classes = state.dashboard.classes.filter(c => c.staffId === selected.staffId);
+    const recentClasses = classes.slice(0, 4);
+    const pkgs = selected.packages || [];
+
+    detail.innerHTML = `
+      <!-- Profile header -->
+      <div style="padding:20px;border-bottom:1px solid var(--color-border-subtle);">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            ${avatarHtml(selected.name, 'lg')}
+            <div>
+              <div style="font-size:17px;font-weight:800;">${esc(selected.name)}</div>
+              <span class="sr-badge-group" style="margin-top:4px;display:inline-flex;">Group Instructor</span>
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm" style="font-size:11px;white-space:nowrap;">Edit Profile</button>
+        </div>
+        <div style="font-size:12px;color:var(--color-text-muted);display:flex;flex-direction:column;gap:3px;">
+          ${selected.phone ? `<div>📞 ${esc(selected.phone)}</div>` : ''}
+          ${selected.email ? `<div>✉️ ${esc(selected.email)}</div>` : ''}
+        </div>
+        <span class="badge badge-success" style="margin-top:10px;display:inline-flex;">Active</span>
+      </div>
+
+      <!-- Credit stats -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-bottom:1px solid var(--color-border-subtle);">
+        <div style="padding:14px 16px;text-align:center;border-right:1px solid var(--color-border-subtle);">
+          <div style="font-size:11px;color:var(--color-text-muted);margin-bottom:4px;">Classes Run</div>
+          <div style="font-size:22px;font-weight:800;">${selected.classesRunCount??0}</div>
+          <div style="font-size:10px;color:var(--color-text-muted);">Total Classes</div>
+        </div>
+        <div style="padding:14px 16px;text-align:center;border-right:1px solid var(--color-border-subtle);">
+          <div style="font-size:11px;color:var(--color-text-muted);margin-bottom:4px;">Group Credits</div>
+          <div style="font-size:22px;font-weight:800;color:#818CF8;">${selected.groupCreditsRemaining??0}</div>
+          <div style="font-size:10px;color:var(--color-text-muted);">Available</div>
+        </div>
+        <div style="padding:14px 16px;text-align:center;">
+          <div style="font-size:11px;color:var(--color-text-muted);margin-bottom:4px;">Private Credits</div>
+          <div style="font-size:22px;font-weight:800;color:var(--color-brand-accent);">${selected.privateCreditsRemaining??0}</div>
+          <div style="font-size:10px;color:var(--color-text-muted);">Available</div>
+        </div>
+      </div>
+
+      <!-- Inner tabs -->
+      <div style="padding:0 16px;">
+        <div class="sr-inner-tabs">
+          <button class="sr-inner-tab ${state.detailTab==='classes'?'active':''}" onclick="setDetailTab('classes')">Classes</button>
+          <button class="sr-inner-tab ${state.detailTab==='packages'?'active':''}" onclick="setDetailTab('packages')">Rental Packages</button>
+          <button class="sr-inner-tab ${state.detailTab==='notes'?'active':''}" onclick="setDetailTab('notes')">Notes</button>
+        </div>
+
+        <!-- Classes sub-tab -->
+        <div id="dtab-classes" style="display:${state.detailTab==='classes'?'':'none'};">
+          ${recentClasses.length ? recentClasses.map(c => `
+            <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--color-border-subtle);">
+              <div style="width:40px;height:40px;border-radius:8px;overflow:hidden;background:var(--color-surface-raised);flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+                <svg width="16" height="16" fill="none" stroke="var(--color-text-muted)" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              </div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:12px;font-weight:600;">${esc(c.className)}</div>
+                <div style="font-size:11px;color:var(--color-text-muted);">${fmtDate(c.startTime)} · ${fmtTime(c.startTime)}</div>
+              </div>
+              <div style="text-align:right;flex-shrink:0;">
+                <div style="font-size:11px;color:var(--color-text-muted);">${c.headcount??c.currentBookings??0} / ${c.capacity??'?'}</div>
+                ${classBadge(c.status)}
+              </div>
+            </div>`).join('')
+          : `<div style="padding:24px;text-align:center;font-size:12px;color:var(--color-text-muted);">No studio rental classes yet.</div>`}
+          ${classes.length > 4 ? `<div style="padding:10px 0;"><button class="btn btn-ghost btn-sm" style="width:100%;font-size:11px;">View All ${classes.length} Classes</button></div>` : ''}
+        </div>
+
+        <!-- Packages sub-tab -->
+        <div id="dtab-packages" style="display:${state.detailTab==='packages'?'':'none'};">
+          ${pkgs.length ? pkgs.map(p => `
+            <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--color-border-subtle);">
+              <div style="width:36px;height:36px;border-radius:8px;background:${p.format==='PRIVATE'?'rgba(232,131,74,.15)':'rgba(99,102,241,.15)'};display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <svg width="14" height="14" fill="none" stroke="${p.format==='PRIVATE'?'var(--color-brand-accent)':'#818CF8'}" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-4 0v2M8 7V5a2 2 0 0 0-4 0v2"/></svg>
+              </div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:12px;font-weight:600;">${esc(p.productName||`${p.format} Package`)}</div>
+                <div style="font-size:11px;color:var(--color-text-muted);">${p.creditsRemaining}/${p.totalCredits} credits · ${p.expiryDate ? `Expires ${fmtShortDate(p.expiryDate)}` : 'No expiry'}</div>
+              </div>
+              <span class="badge badge-success" style="font-size:10px;">Active</span>
+            </div>`).join('')
+          : `<div style="padding:24px;text-align:center;font-size:12px;color:var(--color-text-muted);">No rental packages yet.</div>`}
+          <div style="padding:12px 0;">
+            <button class="btn btn-secondary btn-sm" style="width:100%;font-size:12px;" onclick="openRentalClassModal()">+ Add Rental Credits</button>
+          </div>
+        </div>
+
+        <!-- Notes sub-tab -->
+        <div id="dtab-notes" style="display:${state.detailTab==='notes'?'':'none'};">
+          <div style="padding:24px;text-align:center;font-size:12px;color:var(--color-text-muted);">No notes yet.</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function setDetailTab(tab) {
+    state.detailTab = tab;
+    renderInstructorDetail();
+  }
+
+  // ── Classes Table ──
+  function renderClassesTable() {
+    const classRows = document.getElementById("rentalClassRows");
+    const { dashboard } = state;
+    if (!dashboard.classes.length) {
+      classRows.innerHTML = `<tr><td colspan="7" style="padding:48px;text-align:center;color:var(--color-text-muted);">No studio rental classes yet. Schedule one to get started.</td></tr>`;
+      return;
+    }
+    classRows.innerHTML = dashboard.classes.map(c => {
+      const billingCell = c.billingMode === 'CREDITS'
+        ? `<div style="font-size:12px;">Credits</div>${c.packageName ? `<div style="font-size:10px;color:var(--color-text-muted);">${esc(c.packageName)}</div>` : ''}`
+        : `<div style="font-size:12px;">Per-head checkout</div>${c.chargeAmount ? `<div style="font-size:10px;color:var(--color-text-muted);">${money(c.chargeAmount)}${Number(c.balanceDue||0)>0?` · <span style="color:var(--color-warning);">${money(c.balanceDue)} due</span>`:''}` : ''}`;
+      const actionCell = c.status !== 'COMPLETED'
+        ? `<button class="btn btn-secondary btn-sm" style="font-size:11px;" onclick='openFinalizeRentalModal(${JSON.stringify(c.sessionId)},${JSON.stringify(c.className)},${JSON.stringify(c.headcount??c.currentBookings??1)})'>Finalize</button>`
+        : c.billingMode==='FIXED_FEE' && c.invoiceId && c.linkedClientId && Number(c.balanceDue||0)>0
+          ? `<a class="btn btn-primary btn-sm" href="${collectInvoiceUrl(c)}" style="text-decoration:none;font-size:11px;">Collect ${money(c.balanceDue)} →</a>`
+          : `<span style="font-size:11px;color:var(--color-text-muted);">${c.billingMode==='FIXED_FEE'?'Paid':'Done'}</span>`;
+      return `
+        <tr>
+          <td>
+            <div style="font-size:13px;font-weight:600;">${fmtDate(c.startTime)}</div>
+            <div style="font-size:11px;color:var(--color-text-muted);">${fmtTime(c.startTime)}</div>
+          </td>
+          <td>
+            <div style="font-size:13px;font-weight:600;">${esc(c.className)}</div>
+            <div style="margin-top:2px;">${formatBadge(c.format)}</div>
+          </td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px;">
+              ${avatarHtml(c.instructorName)}
+              <span style="font-size:12px;">${esc(c.instructorName)}</span>
+            </div>
+          </td>
+          <td>${billingCell}</td>
+          <td>${classBadge(c.status)}</td>
+          <td style="text-align:center;font-size:13px;font-weight:600;">${c.headcount??c.currentBookings??'—'}</td>
+          <td>${actionCell}</td>
+        </tr>`;
+    }).join('');
+  }
+
+  function selectRentalInstructor(staffId) {
+    state.selectedStaffId = staffId;
+    state.detailTab = 'classes';
+    renderInstructorTable();
+    renderInstructorDetail();
+  }
+
+  // ── Modals ──
+  function openInstructorModal() { document.getElementById("instructorModal").classList.add("open"); }
+  function closeInstructorModal() {
+    document.getElementById("instructorModal").classList.remove("open");
+    document.getElementById("newRentalError").style.display = "none";
+  }
+
+  async function saveFreelanceInstructor() {
+    const name = document.getElementById("newRentalName").value.trim();
+    const phone = document.getElementById("newRentalPhone").value.trim();
+    const email = document.getElementById("newRentalEmail").value.trim();
+    const err = document.getElementById("newRentalError");
+    if (!name) { err.textContent = "Name is required."; err.style.display = "block"; return; }
+    const res = await fetch(`${API}/api/studio-rentals/instructors`, {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify({ name, phone, email, role: "FREELANCE", commissionModel: "FIXED_HEADCOUNT" }),
+    });
+    if (!res.ok) { err.textContent = "Could not create the freelance instructor."; err.style.display = "block"; return; }
+    document.getElementById("newRentalName").value = "";
+    document.getElementById("newRentalPhone").value = "";
+    document.getElementById("newRentalEmail").value = "";
+    closeInstructorModal();
+    await loadStudioRentals(document.getElementById("rentalSearch").value || "");
+  }
+
+  function openRentalClassModal() {
+    const bpSel = document.getElementById("rentalBlueprintSelect");
+    const instSel = document.getElementById("rentalInstructorSelect");
+    bpSel.innerHTML = state.blueprints.map(b => `<option value="${b.id}">${esc(b.className)} | ${esc(b.format)}</option>`).join("");
+    instSel.innerHTML = state.dashboard.instructors.map(i => `<option value="${i.staffId}" ${i.staffId===state.selectedStaffId?'selected':''}>${esc(i.name)}</option>`).join("");
+    if (!document.getElementById("rentalStartTime").value) {
+      const now = new Date(); now.setMinutes(0, 0, 0);
+      document.getElementById("rentalStartTime").value = new Date(now.getTime() - now.getTimezoneOffset()*60000).toISOString().slice(0, 16);
+    }
+    document.getElementById("rentalClassModal").classList.add("open");
+    syncRentalBlueprintMeta();
+    syncRentalPackageOptions();
+  }
+  function closeRentalClassModal() {
+    document.getElementById("rentalClassModal").classList.remove("open");
+    document.getElementById("rentalClassError").style.display = "none";
+  }
+
+  function openFinalizeRentalModal(sessionId, className, headcount = 1) {
+    state.finalizeTarget = { sessionId, className };
+    document.getElementById("finalizeRentalSubtitle").textContent = `Enter the attendee count for ${className}.`;
+    document.getElementById("finalizeRentalHeadcount").value = Math.max(1, parseInt(headcount, 10) || 1);
+    document.getElementById("finalizeRentalError").style.display = "none";
+    document.getElementById("finalizeRentalModal").classList.add("open");
+  }
+  function closeFinalizeRentalModal() {
+    state.finalizeTarget = null;
+    document.getElementById("finalizeRentalModal").classList.remove("open");
+    document.getElementById("finalizeRentalError").style.display = "none";
+  }
+
+  function syncRentalBlueprintMeta() {
+    const blueprint = state.blueprints.find(b => b.id === document.getElementById("rentalBlueprintSelect")?.value) || state.blueprints[0];
+    if (!blueprint) return;
+    document.getElementById("rentalCapacity").value = blueprint.defaultCapacity ?? 10;
+    const fee = blueprint.format === "PRIVATE" ? state.settings.studioRentalPrivatePerHeadFee : state.settings.studioRentalGroupPerHeadFee;
+    const metaEl = document.getElementById("rentalClassMeta");
+    if (metaEl) metaEl.textContent = `Blueprint format: ${blueprint.format}. Duration: ${blueprint.durationMinutes??60} min. Current fixed-fee default: ${money(fee||0)} per attendee.`;
+    syncRentalPackageOptions();
+  }
+
+  function syncRentalPackageOptions() {
+    const instructor = state.dashboard.instructors.find(i => i.staffId === document.getElementById("rentalInstructorSelect")?.value) || state.dashboard.instructors.find(i => i.staffId === state.selectedStaffId);
+    const blueprint = state.blueprints.find(b => b.id === document.getElementById("rentalBlueprintSelect")?.value) || state.blueprints[0];
+    const billingMode = document.getElementById("rentalBillingMode")?.value;
+    const wrap = document.getElementById("rentalPackageWrap");
+    if (!wrap) return;
+    wrap.style.display = billingMode === "CREDITS" ? "" : "none";
+    const select = document.getElementById("rentalPackageSelect");
+    if (!instructor || !blueprint) { select.innerHTML = ""; return; }
+    const matching = (instructor.packages || []).filter(p => p.format === blueprint.format && (p.creditsRemaining??0) > 0);
+    select.innerHTML = matching.length
+      ? matching.map(p => `<option value="${p.id}">${esc(p.productName)} | ${p.creditsRemaining}/${p.totalCredits}</option>`).join("")
+      : `<option value="">No matching rental package</option>`;
+  }
+
+  async function saveRentalClass() {
+    const blueprint = state.blueprints.find(b => b.id === document.getElementById("rentalBlueprintSelect").value);
+    const instructor = state.dashboard.instructors.find(i => i.staffId === document.getElementById("rentalInstructorSelect").value);
+    const err = document.getElementById("rentalClassError");
+    if (!blueprint || !instructor) { err.textContent = "Choose both a blueprint and a freelance instructor."; err.style.display = "block"; return; }
+    const startRaw = document.getElementById("rentalStartTime").value;
+    if (!startRaw) { err.textContent = "Start time is required."; err.style.display = "block"; return; }
+    const billingMode = document.getElementById("rentalBillingMode").value;
+    const packageId = document.getElementById("rentalPackageSelect").value;
+    if (billingMode === "CREDITS" && !packageId) { err.textContent = "Choose a matching rental package with remaining credits."; err.style.display = "block"; return; }
+    const start = new Date(startRaw);
+    const end = new Date(start.getTime() + (blueprint.durationMinutes??60)*60000);
+    const res = await fetch(`${API}/api/studio-rentals/classes`, {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        classBlueprintId: blueprint.id, instructorId: instructor.staffId,
+        instructorName: instructor.name, freelanceStaffId: instructor.staffId,
+        freelanceBillingMode: billingMode, freelancePackageId: billingMode==="CREDITS" ? packageId : null,
+        freelanceFormat: blueprint.format, className: blueprint.className,
+        focusArea: blueprint.focusArea||"FULL_BODY", difficultyLevel: blueprint.difficultyLevel||"ALL_LEVELS",
+        format: blueprint.format,
+        capacity: parseInt(document.getElementById("rentalCapacity").value, 10) || blueprint.defaultCapacity || 10,
+        currentBookings: 0, status: "SCHEDULED", isPublic: false,
+        startTime: start.toISOString(), endTime: end.toISOString(),
+      }),
+    });
+    if (!res.ok) { err.textContent = "Could not schedule the studio rental class."; err.style.display = "block"; return; }
+    closeRentalClassModal();
+    await loadStudioRentals(document.getElementById("rentalSearch").value || "");
+  }
+
+  async function saveFinalizeRentalClass() {
+    if (!state.finalizeTarget) return;
+    const err = document.getElementById("finalizeRentalError");
+    const headcount = Math.max(1, parseInt(document.getElementById("finalizeRentalHeadcount").value, 10)||1);
+    const res = await fetch(`${API}/api/studio-rentals/classes/${state.finalizeTarget.sessionId}/finalize`, {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify({ headcount }),
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      err.textContent = data.message || "Could not finalize the studio rental class.";
+      err.style.display = "block";
+      return;
+    }
+    const data = await res.json().catch(() => ({}));
+    closeFinalizeRentalModal();
+    window.showToast && window.showToast(data.message || "Studio rental class finalized.", "success");
+    if (data.requiresCheckout && data.invoiceId && data.clientId) {
+      window.location.href = `/admin/pos?collectInvoice=1&invoiceId=${encodeURIComponent(data.invoiceId)}&clientId=${encodeURIComponent(data.clientId)}&clientName=${encodeURIComponent(data.clientName||'Client')}&balanceDue=${encodeURIComponent(data.balanceDue||data.chargeAmount||0)}&invoiceNumber=${encodeURIComponent(data.invoiceNumber||'Invoice')}`;
+      return;
+    }
+    await loadStudioRentals(document.getElementById("rentalSearch").value || "");
+  }
+
+  let rentalSearchTimer;
+  document.getElementById("rentalSearch").addEventListener("input", e => {
+    clearTimeout(rentalSearchTimer);
+    rentalSearchTimer = setTimeout(() => loadStudioRentals(e.target.value||""), 250);
+  });
+
+  loadStudioRentals();
+
+  window.openInstructorModal = openInstructorModal;
+  window.closeInstructorModal = closeInstructorModal;
+  window.saveFreelanceInstructor = saveFreelanceInstructor;
+  window.selectRentalInstructor = selectRentalInstructor;
+  window.switchTab = switchTab;
+  window.setDetailTab = setDetailTab;
+  window.openRentalClassModal = openRentalClassModal;
+  window.closeRentalClassModal = closeRentalClassModal;
+  window.syncRentalBlueprintMeta = syncRentalBlueprintMeta;
+  window.syncRentalPackageOptions = syncRentalPackageOptions;
+  window.saveRentalClass = saveRentalClass;
+  window.openFinalizeRentalModal = openFinalizeRentalModal;
+  window.closeFinalizeRentalModal = closeFinalizeRentalModal;
+  window.saveFinalizeRentalClass = saveFinalizeRentalClass;
+</script>

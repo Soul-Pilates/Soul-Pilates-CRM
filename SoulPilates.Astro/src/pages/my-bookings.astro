@@ -1,0 +1,2049 @@
+---
+import CustomerLayout from "../layouts/CustomerLayout.astro";
+---
+
+<CustomerLayout
+  title="My Bookings"
+  noindex
+  activePage="bookings"
+  description="View and manage your Soul Pilates bookings."
+>
+  <div class="sp-content sp-bookings-page">
+    <header class="sp-page-header">
+      <div>
+        <h1 class="sp-heading-page sp-mb-0" data-i18n="bookings.pageTitle">
+          My Bookings
+        </h1>
+        <p class="sp-text-body sp-text-muted">
+          All your past, current, and upcoming sessions.
+        </p>
+      </div>
+      <a href="/booking" class="sp-btn sp-btn-primary sp-btn-sm">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          ><line x1="12" y1="5" x2="12" y2="19"></line><line
+            x1="5"
+            y1="12"
+            x2="19"
+            y2="12"></line></svg
+        >
+        <span>Book Class</span>
+      </a>
+    </header>
+
+    <!-- Tabs -->
+    <div class="sp-tab-strip">
+      <button class="sp-tab active" data-tab="upcoming">
+        <span data-i18n="bookings.upcoming">Upcoming</span>
+        <span class="sp-tab-count" id="cntUpcoming">0</span>
+      </button>
+      <button class="sp-tab" data-tab="waitlist">
+        <span data-i18n="bookings.waitlist">Waitlist</span>
+        <span class="sp-tab-count" id="cntWaitlist">0</span>
+      </button>
+      <button class="sp-tab" data-tab="past">
+        <span data-i18n="bookings.past">Past</span>
+        <span class="sp-tab-count" id="cntPast">0</span>
+      </button>
+    </div>
+
+    <!-- Format filter chips -->
+    <div class="sp-filter-chips" id="formatFilter" role="group" aria-label="Filter by class format">
+      <button class="sp-chip sp-chip-active" data-filter="ALL">All</button>
+      <button class="sp-chip" data-filter="GROUP">
+        <span class="sp-chip-dot" style="background:#6366f1;"></span>Group
+      </button>
+      <button class="sp-chip" data-filter="PRIVATE">
+        <span class="sp-chip-dot" style="background:#f59e0b;"></span>Private
+      </button>
+    </div>
+
+    <div id="bookingsList">
+      <div class="sp-skeleton" style="height:120px;margin-bottom:12px;"></div>
+      <div class="sp-skeleton" style="height:120px;margin-bottom:12px;"></div>
+      <div class="sp-skeleton" style="height:120px;"></div>
+    </div>
+  </div>
+
+  <!-- ── Cancel Confirmation Dialog ── -->
+  <div class="sp-dialog-backdrop" id="cancelDialog" style="display:none;">
+    <div class="sp-dialog">
+      <h3
+        class="sp-heading-section sp-mb-md"
+        data-i18n="bookings.cancelBooking"
+      >
+        Cancel Booking
+      </h3>
+      <p class="sp-text-body sp-mb-md" id="cancelMessage">
+        Are you sure you want to cancel this booking?
+      </p>
+      <!-- SPM-110 — Per-seat cancel selector. Only shown for multi-seat (Quantity > 1)
+           group bookings; hidden entirely for single-seat bookings so the flow is
+           unchanged there. -->
+      <div class="sp-seat-cancel" id="seatCancelRow" style="display:none;">
+        <label class="sp-seat-cancel-label" for="seatsToCancelInput">
+          How many seats to cancel?
+        </label>
+        <div class="sp-seat-cancel-controls">
+          <button type="button" class="sp-seat-step" id="seatStepDown" aria-label="Fewer seats">&minus;</button>
+          <input
+            type="number"
+            id="seatsToCancelInput"
+            class="sp-seat-cancel-input"
+            min="1"
+            step="1"
+            value="1"
+            inputmode="numeric"
+          />
+          <button type="button" class="sp-seat-step" id="seatStepUp" aria-label="More seats">&plus;</button>
+          <span class="sp-seat-cancel-of" id="seatsTotalHint"></span>
+        </div>
+      </div>
+      <div class="sp-info-msg sp-mb-md" id="cancelPolicyHint">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          ><circle cx="12" cy="12" r="10"></circle><line
+            x1="12"
+            y1="16"
+            x2="12"
+            y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg
+        >
+        <span id="cancelPolicyText"></span>
+      </div>
+      <div class="sp-dialog-actions">
+        <button
+          class="sp-btn sp-btn-outline"
+          onclick="closeCancelDialog()"
+          data-i18n="common.cancel">Cancel</button
+        >
+        <button
+          class="sp-btn sp-btn-primary"
+          id="rescheduleBtn"
+          style="display:none;"
+          >Reschedule Instead</button
+        >
+        <button class="sp-btn sp-btn-outline-danger" id="confirmCancelBtn"
+          >Yes, Cancel Booking</button
+        >
+      </div>
+    </div>
+  </div>
+
+  <style is:global>
+    .sp-bookings-page {
+      max-width: 720px;
+      padding-bottom: 80px;
+    }
+
+    .sp-page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      gap: 16px;
+    }
+
+    /* Tabs */
+    .sp-tab-strip {
+      display: flex;
+      gap: 4px;
+      border-bottom: 1px solid var(--sp-border);
+      margin-bottom: 24px;
+    }
+    .sp-tab {
+      border: none;
+      background: none;
+      padding: 12px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--sp-text-muted);
+      cursor: pointer;
+      font-family: "Inter", sans-serif;
+      border-bottom: 2px solid transparent;
+      transition: all var(--sp-transition-fast);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sp-tab:hover {
+      color: var(--sp-text-primary);
+    }
+    .sp-tab.active {
+      color: var(--sp-dark);
+      border-bottom-color: var(--sp-dark);
+    }
+    .sp-tab-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      padding: 1px 6px;
+      background: var(--sp-surface-raised);
+      border-radius: var(--sp-radius-full);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .sp-tab.active .sp-tab-count {
+      background: var(--sp-brand);
+      color: var(--sp-white);
+    }
+
+    /* Booking Card */
+    .sp-booking-card {
+      background: var(--sp-white);
+      border: 1px solid var(--sp-border);
+      border-radius: var(--sp-radius-lg);
+      padding: 18px;
+      margin-bottom: 12px;
+      display: flex;
+      gap: 16px;
+      box-shadow: var(--sp-shadow-card);
+      transition: all var(--sp-transition-fast);
+      animation: sp-fade-in 0.3s ease;
+    }
+    .sp-booking-card:hover {
+      border-color: var(--sp-border-strong);
+      box-shadow: var(--sp-shadow-md);
+    }
+    @keyframes sp-fade-in {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ── SPM-82: Stacked group card (multiple bookings, same session) ── */
+    .sp-booking-group {
+      position: relative;
+      margin-bottom: 12px;
+      animation: sp-fade-in 0.3s ease;
+    }
+    /* Layered/offset look: two faux cards peeking out behind the header */
+    .sp-booking-group::before,
+    .sp-booking-group::after {
+      content: "";
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      bottom: -5px;
+      height: 16px;
+      background: var(--sp-white);
+      border: 1px solid var(--sp-border);
+      border-radius: var(--sp-radius-lg);
+      box-shadow: var(--sp-shadow-card);
+      z-index: 0;
+      transition: opacity var(--sp-transition-fast),
+        transform var(--sp-transition-fast);
+    }
+    .sp-booking-group::after {
+      left: 12px;
+      right: 12px;
+      bottom: -10px;
+    }
+    /* When expanded, the underlying rows are shown so the fake stack hides */
+    .sp-booking-group.expanded::before,
+    .sp-booking-group.expanded::after {
+      opacity: 0;
+    }
+    .sp-booking-group-header {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      padding: 0;
+      margin: 0;
+      border: none;
+      background: none;
+      cursor: pointer;
+      text-align: left;
+      font-family: "Inter", sans-serif;
+    }
+    .sp-booking-group-stack {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      background: var(--sp-white);
+      border: 1px solid var(--sp-border);
+      border-radius: var(--sp-radius-lg);
+      padding: 18px;
+      box-shadow: var(--sp-shadow-card);
+      transition: all var(--sp-transition-fast);
+    }
+    .sp-booking-group-header:hover .sp-booking-group-stack {
+      border-color: var(--sp-border-strong);
+      box-shadow: var(--sp-shadow-md);
+    }
+    .sp-booking-group-aside {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      align-self: stretch;
+    }
+    .sp-booking-group-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 26px;
+      padding: 0 8px;
+      background: var(--sp-brand);
+      color: var(--sp-white);
+      border-radius: var(--sp-radius-full);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .sp-booking-group-chevron {
+      width: 18px;
+      height: 18px;
+      color: var(--sp-text-muted);
+      flex-shrink: 0;
+      transition: transform var(--sp-transition-fast);
+    }
+    .sp-booking-group.expanded .sp-booking-group-chevron {
+      transform: rotate(180deg);
+    }
+    /* Collapsed by default: the underlying booking rows are hidden until the
+       group is expanded. They keep their own cancel / add-to-calendar wiring. */
+    .sp-booking-group-items {
+      display: none;
+      position: relative;
+      z-index: 1;
+      padding-left: 16px;
+      margin-top: 10px;
+      border-left: 2px solid var(--sp-border);
+    }
+    .sp-booking-group.expanded .sp-booking-group-items {
+      display: block;
+    }
+    .sp-booking-group-items .sp-booking-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .sp-booking-date {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 70px;
+      padding: 12px 0;
+      border-right: 1px solid var(--sp-border);
+      text-align: center;
+    }
+    .sp-booking-date-month {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--sp-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .sp-booking-date-day {
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--sp-dark);
+      line-height: 1;
+      margin-top: 2px;
+      letter-spacing: -1px;
+    }
+    .sp-booking-date-weekday {
+      font-size: 11px;
+      color: var(--sp-text-muted);
+      margin-top: 4px;
+    }
+
+    .sp-booking-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .sp-booking-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--sp-text-primary);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .sp-booking-meta {
+      font-size: 13px;
+      color: var(--sp-text-muted);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .sp-booking-meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .sp-booking-meta-item svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+    .sp-booking-ref {
+      font-family: "JetBrains Mono", "Courier New", monospace;
+      font-size: 11px;
+      color: var(--sp-text-muted);
+      margin-top: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .sp-booking-actions {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+    .sp-booking-actions .sp-btn {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    /* Status badges */
+    .sp-status-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: var(--sp-radius-full);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .sp-status-badge.RESERVED {
+      background: var(--sp-brand-soft);
+      color: var(--sp-brand-dark);
+    }
+    .sp-status-badge.BOOKED {
+      background: var(--sp-success-soft);
+      color: var(--sp-success);
+    }
+    .sp-status-badge.CHECKED_IN {
+      background: var(--sp-success-soft);
+      color: var(--sp-success);
+    }
+    .sp-status-badge.CANCELLED {
+      background: var(--sp-surface-raised);
+      color: var(--sp-text-muted);
+    }
+    .sp-status-badge.LATE_CANCEL {
+      background: var(--sp-warning-soft);
+      color: var(--sp-warning);
+    }
+    .sp-status-badge.NO_SHOW {
+      background: var(--sp-danger-soft);
+      color: var(--sp-danger);
+    }
+    .sp-status-badge.WAITLIST {
+      background: var(--sp-brand-soft);
+      color: var(--sp-brand-dark);
+    }
+
+    /* P4-S02 — Waitlist position pill */
+    .sp-waitlist-position {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--sp-radius-full);
+      background: var(--sp-brand-soft);
+      color: var(--sp-brand-dark);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .sp-waitlist-position-num {
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    /* ── Format filter chips ── */
+    .sp-filter-chips {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .sp-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1.5px solid var(--sp-border);
+      border-radius: var(--sp-radius-full);
+      background: transparent;
+      color: var(--sp-text-secondary);
+      cursor: pointer;
+      font-family: "Inter", sans-serif;
+      transition: all 0.18s ease;
+    }
+    .sp-chip:hover:not(.sp-chip-active) {
+      border-color: var(--sp-brand-light, #c9916a);
+      color: var(--sp-brand);
+    }
+    .sp-chip-active {
+      border-color: var(--sp-brand, #9b6a4f);
+      background: var(--sp-brand, #9b6a4f);
+      color: var(--sp-white);
+    }
+    .sp-chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ── Paid badge ── */
+    .sp-paid-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: var(--sp-radius-full);
+      background: rgba(5, 150, 105, 0.12);
+      color: #059669;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Empty state */
+    .sp-empty-state {
+      text-align: center;
+      padding: 60px 24px;
+      color: var(--sp-text-muted);
+    }
+    .sp-empty-state-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 16px;
+      background: var(--sp-surface-raised);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--sp-text-muted);
+    }
+    .sp-empty-state-icon svg {
+      width: 32px;
+      height: 32px;
+    }
+    .sp-empty-state-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--sp-text-primary);
+      margin-bottom: 4px;
+    }
+
+    /* Dialog */
+    .sp-dialog-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+      animation: sp-fade-in 0.2s ease;
+    }
+    .sp-dialog {
+      background: var(--sp-white);
+      border-radius: var(--sp-radius-lg);
+      padding: 24px;
+      max-width: 520px;
+      width: 100%;
+      box-shadow: var(--sp-shadow-lg);
+    }
+    .sp-dialog-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      row-gap: 8px;
+      justify-content: flex-end;
+    }
+
+    /* ── SPM-110 — Per-seat cancel selector ── */
+    .sp-seat-cancel {
+      margin-bottom: 16px;
+      padding: 14px 16px;
+      background: var(--sp-surface-raised);
+      border: 1px solid var(--sp-border);
+      border-radius: var(--sp-radius-md);
+    }
+    .sp-seat-cancel-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--sp-text-primary);
+      margin-bottom: 8px;
+    }
+    .sp-seat-cancel-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sp-seat-step {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border: 1px solid var(--sp-border);
+      background: var(--sp-white);
+      border-radius: var(--sp-radius-md);
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--sp-text-primary);
+      cursor: pointer;
+      transition: all var(--sp-transition-fast);
+    }
+    .sp-seat-step:hover:not(:disabled) {
+      border-color: var(--sp-brand);
+      color: var(--sp-brand);
+    }
+    .sp-seat-step:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .sp-seat-cancel-input {
+      width: 64px;
+      height: 34px;
+      text-align: center;
+      border: 1px solid var(--sp-border);
+      border-radius: var(--sp-radius-md);
+      font-size: 15px;
+      font-weight: 600;
+      font-family: "Inter", sans-serif;
+      color: var(--sp-text-primary);
+      background: var(--sp-white);
+    }
+    .sp-seat-cancel-input:focus {
+      outline: none;
+      border-color: var(--sp-brand);
+      box-shadow: 0 0 0 3px var(--sp-brand-soft);
+    }
+    .sp-seat-cancel-of {
+      font-size: 13px;
+      color: var(--sp-text-muted);
+      margin-left: 4px;
+    }
+
+    @media (max-width: 768px) {
+      .sp-bookings-page {
+        padding-bottom: calc(var(--sp-bottomnav-height) + 32px);
+      }
+      .sp-page-header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .sp-booking-card {
+        flex-direction: column;
+        gap: 12px;
+        padding: 16px;
+      }
+      .sp-booking-date {
+        flex-direction: row;
+        width: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--sp-border);
+        padding: 0 0 8px;
+        gap: 8px;
+        justify-content: flex-start;
+      }
+      .sp-booking-date-day {
+        font-size: 22px;
+      }
+      .sp-booking-actions {
+        flex-direction: row-reverse;
+        align-items: stretch;
+      }
+      .sp-booking-actions .sp-btn {
+        flex: 1;
+      }
+    }
+
+    /* ── Reschedule Dialog ── */
+    .sp-reschedule-dialog {
+      max-width: 700px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      overflow: hidden;
+    }
+    .sp-reschedule-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 24px 24px 0;
+    }
+    .sp-reschedule-subtitle {
+      font-size: 13px;
+      color: var(--sp-text-muted);
+      margin-top: 4px;
+      margin-bottom: 0;
+    }
+    .sp-reschedule-close {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: var(--sp-surface-raised);
+      border-radius: var(--sp-radius-full);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--sp-text-muted);
+      transition: all var(--sp-transition-fast);
+    }
+    .sp-reschedule-close:hover {
+      background: var(--sp-border);
+      color: var(--sp-text-primary);
+    }
+    .sp-reschedule-close svg { width: 16px; height: 16px; }
+    .sp-reschedule-filters {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--sp-border);
+      flex-wrap: wrap;
+      background: var(--sp-surface-raised);
+    }
+    .sp-reschedule-filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      min-width: 130px;
+    }
+    .sp-reschedule-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--sp-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .sp-reschedule-date-input {
+      height: 38px;
+      padding: 0 12px;
+      border: 1px solid var(--sp-border);
+      border-radius: var(--sp-radius-md);
+      font-size: 14px;
+      font-family: "Inter", sans-serif;
+      color: var(--sp-text-primary);
+      background: var(--sp-white);
+      width: 100%;
+      cursor: pointer;
+      transition: border-color var(--sp-transition-fast), box-shadow var(--sp-transition-fast);
+    }
+    .sp-reschedule-date-input:focus {
+      outline: none;
+      border-color: var(--sp-brand);
+      box-shadow: 0 0 0 3px var(--sp-brand-soft);
+    }
+    .sp-reschedule-filter-sep {
+      font-size: 18px;
+      color: var(--sp-text-muted);
+      padding-bottom: 8px;
+      flex-shrink: 0;
+      line-height: 38px;
+    }
+    .sp-reschedule-session-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .sp-reschedule-loading {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sp-reschedule-empty {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--sp-text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .sp-reschedule-date-group {
+      margin-bottom: 20px;
+    }
+    .sp-reschedule-date-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--sp-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 0 2px 8px;
+      border-bottom: 1px solid var(--sp-border);
+      margin-bottom: 10px;
+    }
+    .sp-reschedule-session-btn {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--sp-border);
+      border-radius: var(--sp-radius-md);
+      background: var(--sp-white);
+      cursor: pointer;
+      text-align: left;
+      transition: all var(--sp-transition-fast);
+      color: var(--sp-text-primary);
+      font-family: "Inter", sans-serif;
+      margin-bottom: 6px;
+    }
+    .sp-reschedule-session-btn:last-child { margin-bottom: 0; }
+    .sp-reschedule-session-btn:hover {
+      border-color: var(--sp-brand);
+      background: var(--sp-brand-soft);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .sp-reschedule-session-btn.is-loading {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+    .sp-reschedule-session-time {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 58px;
+      flex-shrink: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--sp-brand-dark);
+      padding-right: 14px;
+      border-right: 1px solid var(--sp-border);
+    }
+    .sp-reschedule-session-time svg {
+      width: 13px;
+      height: 13px;
+      color: var(--sp-text-muted);
+    }
+    .sp-reschedule-session-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .sp-reschedule-session-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--sp-text-primary);
+      margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sp-reschedule-session-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--sp-text-muted);
+      flex-wrap: wrap;
+    }
+    .sp-reschedule-spots {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      background: var(--sp-success-soft);
+      color: var(--sp-success);
+      border-radius: var(--sp-radius-full);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .sp-reschedule-session-arrow {
+      width: 16px;
+      height: 16px;
+      color: var(--sp-text-muted);
+      flex-shrink: 0;
+      transition: transform var(--sp-transition-fast), color var(--sp-transition-fast);
+    }
+    .sp-reschedule-session-btn:hover .sp-reschedule-session-arrow {
+      transform: translateX(3px);
+      color: var(--sp-brand);
+    }
+    @media (max-width: 600px) {
+      .sp-reschedule-dialog { max-height: 92vh; }
+      .sp-reschedule-filters { gap: 8px; }
+      .sp-reschedule-filter-sep { display: none; }
+      .sp-reschedule-filter-group { min-width: calc(50% - 8px); }
+      .sp-reschedule-session-time {
+        min-width: 48px;
+        font-size: 12px;
+      }
+    }
+
+    /* ── Reschedule Confirm Panel ── */
+    .sp-reschedule-confirm-overlay {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--sp-radius-lg);
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 28px;
+      text-align: center;
+      animation: sp-confirm-slide-up 0.22s cubic-bezier(0.34,1.56,0.64,1) both;
+      z-index: 10;
+    }
+    @keyframes sp-confirm-slide-up {
+      from { opacity: 0; transform: translateY(18px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0)   scale(1);    }
+    }
+    .sp-reschedule-confirm-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--sp-brand-soft);
+      color: var(--sp-brand-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+    }
+    .sp-reschedule-confirm-icon svg { width: 26px; height: 26px; }
+    .sp-reschedule-confirm-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--sp-text-primary);
+      margin-bottom: 6px;
+    }
+    .sp-reschedule-confirm-subtitle {
+      font-size: 13px;
+      color: var(--sp-text-muted);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+    .sp-reschedule-confirm-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--sp-surface-raised);
+      border: 1px solid var(--sp-border);
+      border-radius: var(--sp-radius-md);
+      padding: 14px 18px;
+      margin-bottom: 24px;
+      text-align: left;
+    }
+    .sp-reschedule-confirm-card-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--sp-text-primary);
+      margin-bottom: 6px;
+    }
+    .sp-reschedule-confirm-card-meta {
+      font-size: 13px;
+      color: var(--sp-text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sp-reschedule-confirm-card-meta span {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sp-reschedule-confirm-card-meta svg {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+    }
+    .sp-reschedule-confirm-actions {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      max-width: 380px;
+    }
+    .sp-reschedule-confirm-actions .sp-btn {
+      flex: 1;
+    }
+  </style>
+
+  <script>
+    import { t, getLocale, translatePage } from "../i18n/index.js";
+    import { toast } from "../utils/toast.js";
+    const API = import.meta.env.PUBLIC_API_URL;
+
+    const token = localStorage.getItem("customer_token");
+    if (!token) {
+      window.location.href = "/login?redirect=/my-bookings";
+    }
+
+    let bookings = [];
+    // P4-S02 — Active waitlist entries, fetched in parallel with bookings.
+    let waitlist = [];
+    let activeTab = "upcoming";
+    /** @type {"ALL"|"GROUP"|"PRIVATE"} */
+    let activeFormatFilter = "ALL";
+
+    translatePage();
+    loadAll();
+
+    async function loadAll() {
+      // Concurrent fetches: bookings drives the main list, waitlist drives
+      // the third tab. A failure in waitlist must not block the bookings view.
+      await Promise.all([loadBookings(), loadWaitlist()]);
+    }
+
+    async function loadWaitlist() {
+      try {
+        const r = await fetch(`${API}/api/booking/waitlist/me`, {
+          headers: { Authorization: "Bearer " + token },
+        });
+        if (!r.ok) {
+          waitlist = [];
+          return;
+        }
+        waitlist = await r.json();
+      } catch {
+        waitlist = [];
+      }
+      renderTabsAndList();
+    }
+
+    async function loadBookings() {
+      try {
+        const r = await fetch(`${API}/api/customer/my-bookings`, {
+          headers: { Authorization: "Bearer " + token },
+        });
+        if (r.status === 401) {
+          window.location.href = "/login?redirect=/my-bookings";
+          return;
+        }
+        if (!r.ok) throw new Error("Bad response: " + r.status);
+        bookings = await r.json();
+        renderTabsAndList();
+      } catch (e) {
+        document.getElementById("bookingsList").innerHTML = `
+        <div class="sp-empty-state" role="alert">
+          <div class="sp-empty-state-icon" style="background:var(--sp-danger-soft);color:var(--sp-danger);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <div class="sp-empty-state-title">${t("common.somethingWentWrong")}</div>
+          <div class="sp-empty-state-text">${t("common.couldNotLoadBookings")}</div>
+          <button class="sp-btn sp-btn-primary sp-btn-sm sp-mt-md" id="retryBookings">${t("common.tryAgain")}</button>
+        </div>`;
+        document
+          .getElementById("retryBookings")
+          ?.addEventListener("click", loadBookings);
+      }
+    }
+
+    function renderTabsAndList() {
+      const now = new Date();
+      const upcoming = bookings.filter((b) => {
+        const isUpcoming = b.startTime && new Date(b.startTime) > now;
+        const isOpen =
+          b.status === "RESERVED" ||
+          b.status === "BOOKED" ||
+          b.status === "CHECKED_IN";
+        return isUpcoming && isOpen;
+      });
+      const past = bookings.filter((b) => !upcoming.includes(b));
+
+      document.getElementById("cntUpcoming").textContent = upcoming.length;
+      document.getElementById("cntPast").textContent = past.length;
+      document.getElementById("cntWaitlist").textContent = waitlist.length;
+
+      // Show format chips only on upcoming/past tabs — not on waitlist
+      const filterEl = document.getElementById("formatFilter");
+      if (filterEl) filterEl.style.display = activeTab === "waitlist" ? "none" : "flex";
+
+      if (activeTab === "waitlist") {
+        renderWaitlistList();
+        return;
+      }
+
+      let list = activeTab === "upcoming" ? upcoming : past;
+
+      // Apply format filter
+      if (activeFormatFilter !== "ALL") {
+        list = list.filter(
+          (b) => (b.format || "GROUP").toUpperCase() === activeFormatFilter,
+        );
+      }
+
+      renderList(list, activeTab);
+    }
+
+    function renderWaitlistList() {
+      const container = document.getElementById("bookingsList");
+      if (waitlist.length === 0) {
+        container.innerHTML = `
+        <div class="sp-empty-state">
+          <div class="sp-empty-state-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="sp-empty-state-title">${t("bookings.waitlistEmptyTitle") || "You're not on any waitlist"}</div>
+          <div>${t("bookings.waitlistEmptyDescription") || "When a class is full, you can join its waitlist and we will email you the moment a spot opens up."}</div>
+          <a href="/booking" class="sp-btn sp-btn-primary sp-btn-sm sp-mt-md">${t("nav.bookClass")}</a>
+        </div>`;
+        return;
+      }
+      container.innerHTML = waitlist.map((w) => waitlistCard(w)).join("");
+      container.querySelectorAll("[data-leave-id]").forEach((btn) => {
+        btn.addEventListener("click", () => leaveWaitlist(btn.dataset.leaveId));
+      });
+    }
+
+    function waitlistCard(w) {
+      const start = w.startTime ? new Date(w.startTime) : new Date();
+      const month = start.toLocaleDateString(
+        getLocale() === "vi" ? "vi-VN" : "en-US",
+        { month: "short" },
+      );
+      const day = start.getDate();
+      const weekday = start.toLocaleDateString(
+        getLocale() === "vi" ? "vi-VN" : "en-US",
+        { weekday: "short" },
+      );
+      const time = start.toLocaleTimeString(
+        getLocale() === "vi" ? "vi-VN" : "en-US",
+        { hour: "numeric", minute: "2-digit" },
+      );
+      const className = w.className || "Pilates Class";
+
+      return `
+      <article class="sp-booking-card">
+        <div class="sp-booking-date">
+          <div class="sp-booking-date-month">${month}</div>
+          <div class="sp-booking-date-day">${day}</div>
+          <div class="sp-booking-date-weekday">${weekday}</div>
+        </div>
+        <div class="sp-booking-info">
+          <div class="sp-booking-title">
+            ${escapeHtml(className)}
+            <span class="sp-status-badge WAITLIST">${t("bookings.waitlistBadge") || "On waitlist"}</span>
+          </div>
+          <div class="sp-booking-meta">
+            <span class="sp-booking-meta-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              ${time} · ${w.durationMinutes || 60} min
+            </span>
+            ${
+              w.instructorName
+                ? `
+              <span class="sp-booking-meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                ${escapeHtml(w.instructorName)}
+              </span>`
+                : ""
+            }
+          </div>
+          <div class="sp-mt-sm">
+            <span class="sp-waitlist-position">
+              <span class="sp-waitlist-position-num">#${w.position || 1}</span>
+              <span>${t("bookings.waitlistInQueue") || "in queue"}</span>
+            </span>
+          </div>
+        </div>
+        <div class="sp-booking-actions">
+          <button class="sp-btn sp-btn-ghost sp-btn-sm" data-leave-id="${w.entryId}">${t("bookings.leaveWaitlist") || "Leave waitlist"}</button>
+        </div>
+      </article>
+    `;
+    }
+
+    async function leaveWaitlist(entryId) {
+      if (
+        !confirm(t("bookings.leaveWaitlistConfirm") || "Leave this waitlist?")
+      )
+        return;
+      try {
+        const r = await fetch(`${API}/api/booking/waitlist/${entryId}`, {
+          method: "DELETE",
+          headers: { Authorization: "Bearer " + token },
+        });
+        if (!r.ok) throw new Error("Could not leave waitlist");
+        toast.success(
+          t("bookings.waitlistLeft") || "Removed from the waitlist.",
+        );
+        await loadWaitlist();
+      } catch (e) {
+        toast.error(e.message || t("common.somethingWentWrong"));
+      }
+    }
+
+    function renderList(list, mode) {
+      const container = document.getElementById("bookingsList");
+      if (list.length === 0) {
+        const isUpcoming = mode === "upcoming";
+        container.innerHTML = `
+        <div class="sp-empty-state">
+          <div class="sp-empty-state-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+          </div>
+          <div class="sp-empty-state-title">${isUpcoming ? t("bookings.noBookings") : "No past bookings"}</div>
+          <div>${isUpcoming ? t("bookings.noBookingsDescription") : "Your booking history will appear here."}</div>
+          ${isUpcoming ? `<a href="/booking" class="sp-btn sp-btn-primary sp-btn-sm sp-mt-md">${t("nav.bookClass")}</a>` : ""}
+        </div>
+      `;
+        return;
+      }
+
+      // SPM-82 — On the Upcoming list, group bookings that belong to the
+      // same calendar session (true same-session) so a session with multiple
+      // bookings renders as one stacked card that expands on click. Singletons
+      // (and every Past row) render exactly as before.
+      if (mode === "upcoming") {
+        container.innerHTML = renderGroupedUpcoming(list);
+      } else {
+        container.innerHTML = list.map((b) => bookingCard(b, mode)).join("");
+      }
+
+      // Toggle stacked-card groups open/closed. The header (count badge area)
+      // is clickable; expanding reveals the underlying bookingCard rows whose
+      // own handlers (cancel / add-to-calendar) are still wired below.
+      container.querySelectorAll("[data-group-toggle]").forEach((header) => {
+        header.addEventListener("click", () => {
+          const group = header.closest(".sp-booking-group");
+          if (!group) return;
+          const expanded = group.classList.toggle("expanded");
+          header.setAttribute("aria-expanded", expanded ? "true" : "false");
+        });
+      });
+
+      // Wire up cancel buttons — runs across the whole container, so cards
+      // nested inside a stacked group get the same wiring as flat cards.
+      container.querySelectorAll("[data-cancel-id]").forEach((btn) => {
+        btn.addEventListener("click", () =>
+          openCancelDialog(btn.dataset.cancelId),
+        );
+      });
+    }
+
+    // SPM-82 — Group the Upcoming list by calendarSessionId, preserving order.
+    // A group with a single booking renders the plain card (identical to the
+    // pre-grouping output). A group with >1 booking renders a stacked-card
+    // container with a count badge and the individual cards nested inside.
+    function renderGroupedUpcoming(list) {
+      const groups = [];
+      const indexBySession = new Map();
+      for (const b of list) {
+        // Bookings without a calendarSessionId can never be the "same session"
+        // as another, so each gets its own (singleton) group.
+        const key =
+          b.calendarSessionId != null ? "s:" + b.calendarSessionId : null;
+        if (key != null && indexBySession.has(key)) {
+          groups[indexBySession.get(key)].push(b);
+        } else {
+          if (key != null) indexBySession.set(key, groups.length);
+          groups.push([b]);
+        }
+      }
+
+      return groups
+        .map((g) =>
+          g.length === 1 ? bookingCard(g[0], "upcoming") : groupCard(g),
+        )
+        .join("");
+    }
+
+    // SPM-82 — Stacked-card container for a session with multiple bookings.
+    function groupCard(group) {
+      const first = group[0];
+      const start = first.startTime
+        ? new Date(first.startTime)
+        : new Date(first.bookedAt);
+      const month = start.toLocaleDateString(
+        getLocale() === "vi" ? "vi-VN" : "en-US",
+        { month: "short" },
+      );
+      const day = start.getDate();
+      const weekday = start.toLocaleDateString(
+        getLocale() === "vi" ? "vi-VN" : "en-US",
+        { weekday: "short" },
+      );
+      const time = start.toLocaleTimeString(
+        getLocale() === "vi" ? "vi-VN" : "en-US",
+        { hour: "numeric", minute: "2-digit" },
+      );
+      const className =
+        first.className ||
+        (first.format === "PRIVATE" ? "Private Class" : "Group Class");
+
+      const cards = group.map((b) => bookingCard(b, "upcoming")).join("");
+
+      return `
+      <div class="sp-booking-group" data-session-id="${first.calendarSessionId}">
+        <button type="button" class="sp-booking-group-header" data-group-toggle aria-expanded="false">
+          <div class="sp-booking-group-stack">
+            <div class="sp-booking-date">
+              <div class="sp-booking-date-month">${month}</div>
+              <div class="sp-booking-date-day">${day}</div>
+              <div class="sp-booking-date-weekday">${weekday}</div>
+            </div>
+            <div class="sp-booking-info">
+              <div class="sp-booking-title">${escapeHtml(className)}</div>
+              <div class="sp-booking-meta">
+                <span class="sp-booking-meta-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  ${time} · ${first.durationMinutes || 60} min
+                </span>
+              </div>
+            </div>
+            <div class="sp-booking-group-aside">
+              <span class="sp-booking-group-count">${group.length}</span>
+              <svg class="sp-booking-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+          </div>
+        </button>
+        <div class="sp-booking-group-items">
+          ${cards}
+        </div>
+      </div>
+    `;
+    }
+
+    function bookingCard(b, mode) {
+      const start = b.startTime ? new Date(b.startTime) : new Date(b.bookedAt);
+      const month = start.toLocaleDateString(
+        getLocale() === "vi" ? "vi-VN" : "en-US",
+        { month: "short" },
+      );
+      const day = start.getDate();
+      const weekday = start.toLocaleDateString(
+        getLocale() === "vi" ? "vi-VN" : "en-US",
+        { weekday: "short" },
+      );
+      const time = start.toLocaleTimeString(
+        getLocale() === "vi" ? "vi-VN" : "en-US",
+        { hour: "numeric", minute: "2-digit" },
+      );
+
+      const className =
+        b.className ||
+        (b.format === "PRIVATE" ? "Private Class" : "Group Class");
+      const formatLabel = b.format === "PRIVATE" ? "🔒 Private" : "👥 Group";
+      const canCancel =
+        mode === "upcoming" &&
+        (b.status === "RESERVED" || b.status === "BOOKED");
+
+      return `
+      <article class="sp-booking-card">
+        <div class="sp-booking-date">
+          <div class="sp-booking-date-month">${month}</div>
+          <div class="sp-booking-date-day">${day}</div>
+          <div class="sp-booking-date-weekday">${weekday}</div>
+        </div>
+        <div class="sp-booking-info">
+          <div class="sp-booking-title">
+            ${escapeHtml(className)}
+            <span class="sp-status-badge ${b.status}">${(b.status || "").replace("_", " ")}</span>
+          </div>
+          <div class="sp-booking-meta">
+            <span class="sp-booking-meta-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              ${time} · ${b.durationMinutes || 60} min
+            </span>
+            ${
+              b.instructorName
+                ? `
+              <span class="sp-booking-meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                ${escapeHtml(b.instructorName)}
+              </span>
+            `
+                : ""
+            }
+            <span class="sp-booking-meta-item">${formatLabel}</span>
+            ${
+              Number(b.quantity) > 1
+                ? `
+              <span class="sp-booking-meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                ${Number(b.quantity)} seats
+              </span>
+            `
+                : ""
+            }
+          </div>
+          ${b.bookingReference ? `<div class="sp-booking-ref">REF: ${b.bookingReference}</div>` : ""}
+          ${
+            b.amountDueAtStudio > 0
+              ? `
+            <div class="sp-booking-meta sp-mt-sm" style="color:var(--sp-warning);">
+              <span class="sp-booking-meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                ${fmtCurrency(b.amountDueAtStudio)} due at studio
+              </span>
+            </div>`
+              : (b.paymentMethod && b.paymentMethod !== "PAY_AT_STUDIO")
+                ? `<div class="sp-mt-sm">
+                     <span class="sp-paid-badge">
+                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:10px;height:10px;"><polyline points="20 6 9 17 4 12"/></svg>
+                       Paid
+                     </span>
+                   </div>`
+                : ""
+          }
+        </div>
+        <div class="sp-booking-actions">
+          ${canCancel ? `<button class="sp-btn sp-btn-ghost sp-btn-sm" data-cancel-id="${b.id}">${t("bookings.cancelBooking")}</button>` : ""}
+          ${b.status === "BOOKED" || b.status === "RESERVED" ? `<button class="sp-btn sp-btn-outline sp-btn-sm" onclick="addToCalendar('${b.id}')">${t("bookings.addToCalendar")}</button>` : ""}
+        </div>
+      </article>
+    `;
+    }
+
+    function fmtCurrency(amount) {
+      return `₫${Math.round(amount).toLocaleString()}`;
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(
+        /[&<>"']/g,
+        (c) =>
+          ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;",
+          })[c],
+      );
+    }
+
+    // Tabs
+    document.querySelectorAll(".sp-tab").forEach((t) => {
+      t.addEventListener("click", () => {
+        document
+          .querySelectorAll(".sp-tab")
+          .forEach((x) => x.classList.remove("active"));
+        t.classList.add("active");
+        activeTab = t.dataset.tab;
+        renderTabsAndList();
+        // GA4: tab switch in my-bookings
+        if (typeof window.spTrackEvent === 'function') {
+          window.spTrackEvent('tab_switch', { tab: activeTab, page: 'my_bookings' });
+        }
+      });
+    });
+
+    // ── Format filter chips ─────────────────────────────────────────────────
+    document.getElementById("formatFilter").addEventListener("click", (e) => {
+      const chip = /** @type {HTMLElement} */ (e.target.closest(".sp-chip"));
+      if (!chip) return;
+      activeFormatFilter = /** @type {any} */ (chip.dataset.filter);
+      document.querySelectorAll("#formatFilter .sp-chip").forEach((c) => {
+        c.classList.toggle("sp-chip-active", c.dataset.filter === activeFormatFilter);
+      });
+      renderTabsAndList();
+    });
+
+    // P1-S14: cancel-policy is loaded once and cached. Includes per-payment-method
+    // windows and reschedule config. Falls back to safe defaults on fetch failure.
+    let cancelPolicy = {
+      cancelWindowHoursGroup: 12,
+      cancelWindowHoursPrivate: 24,
+      cancelWindowHoursCreditGroup: 3,
+      cancelWindowHoursCreditPrivate: 3,
+      cancelWindowHoursOnlineGroup: 3,
+      cancelWindowHoursOnlinePrivate: 3,
+      cancelWindowHoursStudioGroup: 3,
+      cancelWindowHoursStudioPrivate: 3,
+      enableLateReschedule: true,
+      lateRescheduleMaxPerMonth: 1,
+      lateRescheduleMode: "ACCOUNT",
+      lateRescheduleEligibleMethods: ["PACKAGE_CREDIT", "STRIPE_DEPOSIT", "STRIPE_FULL"],
+    };
+    fetch(`${API}/api/customer/cancel-policy`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((p) => {
+        if (p) cancelPolicy = { ...cancelPolicy, ...p };
+      })
+      .catch(() => {});
+
+    /** Resolve the cancel window (hours) for a booking's payment method + format. */
+    function resolveCancelHours(booking) {
+      const isPrivate = booking.format === "PRIVATE";
+      switch (booking.paymentMethod) {
+        case "PACKAGE_CREDIT":
+          return isPrivate
+            ? cancelPolicy.cancelWindowHoursCreditPrivate
+            : cancelPolicy.cancelWindowHoursCreditGroup;
+        case "STRIPE_DEPOSIT":
+        case "STRIPE_FULL":
+          return isPrivate
+            ? cancelPolicy.cancelWindowHoursOnlinePrivate
+            : cancelPolicy.cancelWindowHoursOnlineGroup;
+        case "PAY_AT_STUDIO":
+          return isPrivate
+            ? cancelPolicy.cancelWindowHoursStudioPrivate
+            : cancelPolicy.cancelWindowHoursStudioGroup;
+        default:
+          return isPrivate
+            ? cancelPolicy.cancelWindowHoursStudioPrivate
+            : cancelPolicy.cancelWindowHoursStudioGroup;
+      }
+    }
+
+    // Cancel flow
+    let pendingCancelId = null;
+    // SPM-110 — the seat count of the booking currently in the cancel dialog.
+    // 1 for single-seat bookings (selector hidden, full-cancel as before).
+    let pendingCancelQuantity = 1;
+
+    /** SPM-110 — show/configure the per-seat selector for a multi-seat booking. */
+    function setupSeatSelector(quantity) {
+      pendingCancelQuantity = quantity > 0 ? quantity : 1;
+      const row = document.getElementById("seatCancelRow");
+      const input = /** @type {HTMLInputElement} */ (
+        document.getElementById("seatsToCancelInput")
+      );
+      const stepUp = document.getElementById("seatStepUp");
+      const stepDown = document.getElementById("seatStepDown");
+      const totalHint = document.getElementById("seatsTotalHint");
+
+      if (pendingCancelQuantity <= 1) {
+        // Single seat — keep the original full-cancel UX, no selector.
+        row.style.display = "none";
+        input.value = "1";
+        return;
+      }
+
+      row.style.display = "block";
+      input.min = "1";
+      input.max = String(pendingCancelQuantity);
+      input.value = "1";
+      totalHint.textContent = `of ${pendingCancelQuantity} seats`;
+
+      const clamp = () => {
+        let v = parseInt(input.value, 10);
+        if (isNaN(v) || v < 1) v = 1;
+        if (v > pendingCancelQuantity) v = pendingCancelQuantity;
+        input.value = String(v);
+        stepDown.disabled = v <= 1;
+        stepUp.disabled = v >= pendingCancelQuantity;
+      };
+      input.oninput = clamp;
+      input.onchange = clamp;
+      stepUp.onclick = () => {
+        input.value = String(parseInt(input.value, 10) + 1);
+        clamp();
+      };
+      stepDown.onclick = () => {
+        input.value = String(parseInt(input.value, 10) - 1);
+        clamp();
+      };
+      clamp();
+    }
+
+    function openCancelDialog(id) {
+      pendingCancelId = id;
+      const b = bookings.find((x) => x.id === id);
+      const rescheduleBtn = document.getElementById("rescheduleBtn");
+      rescheduleBtn.style.display = "none";
+
+      // SPM-110 — configure (or hide) the per-seat selector for this booking.
+      setupSeatSelector(b ? Number(b.quantity) || 1 : 1);
+
+      if (b) {
+        const hours = resolveCancelHours(b);
+        const start = new Date(b.startTime);
+        const hoursUntilStart = (start - new Date()) / 36e5;
+        const isLate = hoursUntilStart < hours;
+        const isStripe =
+          b.paymentMethod === "STRIPE_DEPOSIT" ||
+          b.paymentMethod === "STRIPE_FULL";
+
+        let text;
+        if (isLate && isStripe) {
+          text =
+            `This is within ${hours}h of class start. Your online payment will be retained per studio policy.`;
+        } else if (isLate && b.paymentMethod === "PACKAGE_CREDIT") {
+          text = `This is within ${hours}h of class start — cancelling now will forfeit your credit.`;
+        } else if (isLate && b.paymentMethod === "PAY_AT_STUDIO") {
+          text = `This is within ${hours}h of class start — this booking will be counted as completed.`;
+        } else if (isLate) {
+          text = `This is within ${hours}h of class start — this counts as a late cancellation.`;
+        } else {
+          text = `You can cancel up to ${hours}h before class. Cancelling now is free.`;
+        }
+
+        // Show reschedule button when eligible
+        if (
+          isLate &&
+          cancelPolicy.enableLateReschedule &&
+          (cancelPolicy.lateRescheduleEligibleMethods || []).includes(
+            b.paymentMethod || "",
+          )
+        ) {
+          text += " You have a reschedule option available!";
+          rescheduleBtn.style.display = "";
+          rescheduleBtn.onclick = () => {
+            closeCancelDialog();
+            openRescheduleFlow(id, b);
+          };
+        }
+
+        document.getElementById("cancelPolicyText").textContent = text;
+      }
+      document.getElementById("cancelDialog").style.display = "flex";
+    }
+    window.closeCancelDialog = function () {
+      document.getElementById("cancelDialog").style.display = "none";
+      pendingCancelId = null;
+      // SPM-110 — reset the seat selector so the next open starts clean.
+      pendingCancelQuantity = 1;
+      const seatRow = document.getElementById("seatCancelRow");
+      if (seatRow) seatRow.style.display = "none";
+    };
+
+    document
+      .getElementById("confirmCancelBtn")
+      .addEventListener("click", async () => {
+        if (!pendingCancelId) return;
+        const btn = document.getElementById("confirmCancelBtn");
+        btn.disabled = true;
+        btn.textContent = t("common.loading");
+
+        // SPM-110 — for a multi-seat booking, read the chosen seat count. When it's
+        // fewer than the booking's total we send a partial-cancel body; selecting
+        // all seats (or a single-seat booking) sends no body = legacy full cancel.
+        const seatInput = /** @type {HTMLInputElement} */ (
+          document.getElementById("seatsToCancelInput")
+        );
+        let seatsToCancel = null;
+        if (pendingCancelQuantity > 1) {
+          let v = parseInt(seatInput.value, 10);
+          if (isNaN(v) || v < 1) v = 1;
+          if (v > pendingCancelQuantity) v = pendingCancelQuantity;
+          if (v < pendingCancelQuantity) seatsToCancel = v;
+        }
+
+        try {
+          const fetchOpts = {
+            method: "POST",
+            headers: { Authorization: "Bearer " + token },
+          };
+          if (seatsToCancel != null) {
+            fetchOpts.headers["Content-Type"] = "application/json";
+            fetchOpts.body = JSON.stringify({ seatsToCancel });
+          }
+          const r = await fetch(
+            `${API}/api/customer/cancel-booking/${pendingCancelId}`,
+            fetchOpts,
+          );
+          const result = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error(result.message || "Cancel failed");
+          closeCancelDialog();
+          toast.success(result.message || t("bookings.cancelBooking") + " ✔");
+          // GA4: booking cancelled
+          if (typeof window.spTrackEvent === 'function') {
+            window.spTrackEvent('cancel_booking', {
+              booking_id: pendingCancelId,
+              page: 'my_bookings',
+              seats_cancelled: seatsToCancel != null ? seatsToCancel : pendingCancelQuantity,
+              partial: seatsToCancel != null,
+            });
+          }
+          await loadBookings();
+        } catch (e) {
+          toast.error(e.message || t("common.somethingWentWrong"));
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Yes, Cancel Booking";
+        }
+      });
+
+    // ── Reschedule Flow ──────────────────────────────────────────────────
+    // Creates a date-range-aware session-picker dialog. The user can pick a
+    // From/To date range to browse available slots before committing.
+    async function openRescheduleFlow(attendanceId, booking) {
+      // Check eligibility first
+      try {
+        const eligR = await fetch(`${API}/api/customer/reschedule-eligibility`, {
+          headers: { Authorization: "Bearer " + token },
+        });
+        if (eligR.ok) {
+          const elig = await eligR.json();
+          if (!elig.eligible) {
+            toast.error(
+              cancelPolicy.lateRescheduleMode === "ACCOUNT"
+                ? `You've used all ${elig.max} reschedule(s) this month.`
+                : "This booking has already been rescheduled.",
+            );
+            return;
+          }
+        }
+      } catch { /* proceed optimistically */ }
+
+      const classFmt = booking.format || "GROUP";
+
+      // Build local date strings to avoid UTC-offset issues
+      function toLocalDateStr(d) {
+        const pad = (n) => String(n).padStart(2, "0");
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      }
+      const today = new Date();
+      const todayStr = toLocalDateStr(today);
+      const defaultEndStr = toLocalDateStr(new Date(today.getTime() + 30 * 86400000));
+
+      // Build and show the reschedule picker dialog
+      let existing = document.getElementById("rescheduleDialog");
+      if (existing) existing.remove();
+
+      const dialog = document.createElement("div");
+      dialog.id = "rescheduleDialog";
+      dialog.className = "sp-dialog-backdrop";
+      dialog.style.display = "flex";
+      dialog.innerHTML = `
+        <div class="sp-dialog sp-reschedule-dialog">
+          <div class="sp-reschedule-header">
+            <div>
+              <h3 class="sp-heading-section sp-mb-0">Reschedule Booking</h3>
+              <p class="sp-reschedule-subtitle">
+                Browse available classes by date and choose a new slot.<br>
+                Your original credit/payment carries over — no extra charge.
+              </p>
+            </div>
+            <button class="sp-reschedule-close" id="closeRescheduleDialog" aria-label="Close">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+
+          <div class="sp-reschedule-filters">
+            <div class="sp-reschedule-filter-group">
+              <label class="sp-reschedule-label" for="rsFromDate">From</label>
+              <input type="date" id="rsFromDate" class="sp-reschedule-date-input"
+                value="${todayStr}" min="${todayStr}" />
+            </div>
+            <div class="sp-reschedule-filter-sep">&rarr;</div>
+            <div class="sp-reschedule-filter-group">
+              <label class="sp-reschedule-label" for="rsToDate">To</label>
+              <input type="date" id="rsToDate" class="sp-reschedule-date-input"
+                value="${defaultEndStr}" min="${todayStr}" />
+            </div>
+            <button class="sp-btn sp-btn-primary sp-btn-sm" id="rsSearchBtn" style="flex-shrink:0;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                style="width:14px;height:14px;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              Find Classes
+            </button>
+          </div>
+
+          <div id="rescheduleSessionList" class="sp-reschedule-session-list">
+            <div class="sp-reschedule-loading">
+              <div class="sp-skeleton" style="height:70px;border-radius:12px;"></div>
+              <div class="sp-skeleton" style="height:70px;border-radius:12px;"></div>
+              <div class="sp-skeleton" style="height:70px;border-radius:12px;"></div>
+            </div>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(dialog);
+
+      // Close handlers
+      document.getElementById("closeRescheduleDialog").onclick = () => dialog.remove();
+      dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.remove(); });
+
+      // ── Inner: fetch sessions for selected date range and render ──
+      async function fetchAndRenderSessions() {
+        const fromVal = document.getElementById("rsFromDate").value;
+        const toVal   = document.getElementById("rsToDate").value;
+        const list    = document.getElementById("rescheduleSessionList");
+
+        if (!fromVal || !toVal || fromVal > toVal) {
+          list.innerHTML = `<div class="sp-reschedule-empty">Please select a valid date range.</div>`;
+          return;
+        }
+
+        // Show loading skeletons
+        list.innerHTML = `
+          <div class="sp-reschedule-loading">
+            <div class="sp-skeleton" style="height:70px;border-radius:12px;"></div>
+            <div class="sp-skeleton" style="height:70px;border-radius:12px;"></div>
+            <div class="sp-skeleton" style="height:70px;border-radius:12px;"></div>
+          </div>`;
+
+        let sessions = [];
+        try {
+          // Use local midnight/end-of-day so timezone shifts don't skip a day
+          const startISO = new Date(fromVal + "T00:00:00").toISOString();
+          const endISO   = new Date(toVal   + "T23:59:59").toISOString();
+          const sR = await fetch(
+            `${API}/api/booking/schedule?start=${encodeURIComponent(startISO)}&end=${encodeURIComponent(endISO)}&format=${classFmt}`,
+          );
+          if (sR.ok) sessions = await sR.json();
+        } catch {}
+
+        const now2 = new Date();
+        sessions = (sessions || []).filter(
+          (s) =>
+            new Date(s.startTime) > now2 &&
+            !s.isFull &&
+            s.id !== booking.calendarSessionId,
+        );
+
+        if (!sessions.length) {
+          list.innerHTML = `
+            <div class="sp-reschedule-empty">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                style="width:44px;height:44px;margin-bottom:12px;opacity:0.35;">
+                <rect x="3" y="4" width="18" height="18" rx="2"/>
+                <line x1="16" y1="2" x2="16" y2="6"/>
+                <line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>
+              No available classes in this date range.
+              <span style="font-size:12px;margin-top:4px;">Try a wider range or contact the studio.</span>
+            </div>`;
+          return;
+        }
+
+        // Group sessions by date label
+        const grouped = {};
+        const locale = getLocale() === "vi" ? "vi-VN" : "en-US";
+        for (const s of sessions) {
+          const dateKey = new Date(s.startTime).toLocaleDateString(locale, {
+            weekday: "long", month: "long", day: "numeric",
+          });
+          if (!grouped[dateKey]) grouped[dateKey] = [];
+          grouped[dateKey].push(s);
+        }
+
+        let html = "";
+        for (const [dateLabel, daySessions] of Object.entries(grouped)) {
+          html += `<div class="sp-reschedule-date-group">
+            <div class="sp-reschedule-date-label">${dateLabel}</div>
+            ${daySessions.map((s) => {
+              const timeStr = new Date(s.startTime).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
+              const instructorHtml = s.instructorName
+                ? `<span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                      style="width:11px;height:11px;vertical-align:middle;margin-right:2px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    ${escapeHtml(s.instructorName)}
+                  </span>`
+                : "";
+              const dateDisplay = new Date(s.startTime).toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" });
+              return `
+              <button class="sp-reschedule-session-btn"
+                data-sid="${s.id}"
+                data-name="${escapeHtml(s.className || "Class")}"
+                data-time="${timeStr}"
+                data-date="${escapeHtml(dateDisplay)}"
+                data-instructor="${escapeHtml(s.instructorName || "")}"
+                data-spots="${s.spotsLeft ?? "?"}">
+                <div class="sp-reschedule-session-time">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  ${timeStr}
+                </div>
+                <div class="sp-reschedule-session-info">
+                  <div class="sp-reschedule-session-name">${escapeHtml(s.className || "Class")}</div>
+                  <div class="sp-reschedule-session-meta">
+                    ${instructorHtml}
+                    <span class="sp-reschedule-spots">${s.spotsLeft ?? "?"} spot(s) left</span>
+                  </div>
+                </div>
+                <svg class="sp-reschedule-session-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>`;
+            }).join("")}
+          </div>`;
+        }
+        list.innerHTML = html;
+
+        // Wire up session selection — show confirm overlay first
+        list.querySelectorAll("[data-sid]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const { sid, name, time, date, instructor, spots } = btn.dataset;
+            showRescheduleConfirm(sid, name, time, date, instructor, spots);
+          });
+        });
+      }
+
+      // ── Confirmation overlay rendered inside the dialog ──────────────────
+      function showRescheduleConfirm(newSessionId, name, time, date, instructor, spots) {
+        // Remove any stale overlay
+        dialog.querySelector(".sp-reschedule-confirm-overlay")?.remove();
+
+        // The dialog root needs position:relative so the overlay can fill it
+        dialog.querySelector(".sp-dialog").style.position = "relative";
+
+        const instructorRow = instructor
+          ? `<span>
+               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+               ${escapeHtml(instructor)}
+             </span>`
+          : "";
+
+        const overlay = document.createElement("div");
+        overlay.className = "sp-reschedule-confirm-overlay";
+        overlay.innerHTML = `
+          <div class="sp-reschedule-confirm-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+          </div>
+          <div class="sp-reschedule-confirm-title">Confirm Reschedule?</div>
+          <div class="sp-reschedule-confirm-subtitle">
+            You're about to move your booking to this class.<br>
+            Your original credit/payment carries over — no extra charge.
+          </div>
+          <div class="sp-reschedule-confirm-card">
+            <div class="sp-reschedule-confirm-card-name">${escapeHtml(name)}</div>
+            <div class="sp-reschedule-confirm-card-meta">
+              <span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                ${escapeHtml(date)}
+              </span>
+              <span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                ${escapeHtml(time)}
+              </span>
+              ${instructorRow}
+              <span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                ${escapeHtml(String(spots))} spot(s) available
+              </span>
+            </div>
+          </div>
+          <div class="sp-reschedule-confirm-actions">
+            <button class="sp-btn sp-btn-outline" id="rsConfirmBack">Go Back</button>
+            <button class="sp-btn sp-btn-primary" id="rsConfirmSubmit">Confirm Reschedule</button>
+          </div>
+        `;
+
+        dialog.querySelector(".sp-dialog").appendChild(overlay);
+
+        // Back — dismiss overlay
+        overlay.querySelector("#rsConfirmBack").addEventListener("click", () => overlay.remove());
+
+        // Confirm — call the API
+        const submitBtn = overlay.querySelector("#rsConfirmSubmit");
+        submitBtn.addEventListener("click", async () => {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Rescheduling…";
+          try {
+            const r = await fetch(
+              `${API}/api/customer/reschedule-booking/${attendanceId}`,
+              {
+                method: "POST",
+                headers: {
+                  Authorization: "Bearer " + token,
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ newSessionId }),
+              },
+            );
+            const result = await r.json().catch(() => ({}));
+            if (!r.ok) throw new Error(result.message || "Reschedule failed");
+            dialog.remove();
+            toast.success(result.message || "Rescheduled successfully! ✔");
+            if (typeof window.spTrackEvent === "function") {
+              window.spTrackEvent("reschedule_booking", {
+                booking_id: attendanceId,
+                new_session_id: newSessionId,
+                page: "my_bookings",
+              });
+            }
+            await loadBookings();
+          } catch (e) {
+            toast.error(e.message || "Something went wrong.");
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Confirm Reschedule";
+          }
+        });
+      }
+
+      // Trigger search on button click or date change
+      document.getElementById("rsSearchBtn").addEventListener("click", fetchAndRenderSessions);
+      document.getElementById("rsFromDate").addEventListener("change", fetchAndRenderSessions);
+      document.getElementById("rsToDate").addEventListener("change", fetchAndRenderSessions);
+
+      // Initial load with defaults
+      await fetchAndRenderSessions();
+    }
+
+    // Add to calendar (.ics)
+    window.addToCalendar = function (id) {
+      const b = bookings.find((x) => x.id === id);
+      if (!b || !b.startTime) return;
+      const start = new Date(b.startTime);
+      const end = new Date(
+        b.endTime || start.getTime() + (b.durationMinutes || 60) * 60000,
+      );
+      const fmt = (d) =>
+        d
+          .toISOString()
+          .replace(/[-:]/g, "")
+          .replace(/\.\d{3}/, "");
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Soul Pilates//EN",
+        "BEGIN:VEVENT",
+        `UID:${b.bookingReference || b.id}@soulpilates.com.vn`,
+        `DTSTART:${fmt(start)}`,
+        `DTEND:${fmt(end)}`,
+        `SUMMARY:${b.className || "Pilates Class"}`,
+        `DESCRIPTION:Soul Pilates Da Nang${b.instructorName ? " — with " + b.instructorName : ""}`,
+        "LOCATION:Soul Pilates Da Nang",
+        "END:VEVENT",
+        "END:VCALENDAR",
+      ].join("\r\n");
+      const blob = new Blob([ics], { type: "text/calendar" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${b.bookingReference || b.id}.ics`;
+      a.click();
+      URL.revokeObjectURL(url);
+      // GA4: add to calendar
+      if (typeof window.spTrackEvent === 'function') {
+        window.spTrackEvent('add_to_calendar', { booking_id: id, class_name: b.className || '', page: 'my_bookings' });
+      }
+    };
+
+    window.addEventListener("sp-locale-change", () => {
+      translatePage();
+      renderTabsAndList();
+    });
+
+    // Expose for in-page console diagnostics; tests can stub easily.
+    window.__spReloadWaitlist = loadWaitlist;
+  </script>
+</CustomerLayout>

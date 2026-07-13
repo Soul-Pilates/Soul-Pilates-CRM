@@ -1,0 +1,837 @@
+---
+import CustomerLayout from "../layouts/CustomerLayout.astro";
+---
+
+<CustomerLayout
+  title="My Account"
+  noindex
+  activePage="account"
+  description="Manage your Soul Pilates profile and account settings."
+>
+  <div class="sp-content sp-account-page">
+    <header class="sp-page-header">
+      <div>
+        <h1 class="sp-heading-page sp-mb-0">My Account</h1>
+        <p class="sp-text-body sp-text-muted">
+          Manage your profile and preferences.
+        </p>
+      </div>
+    </header>
+
+    <!-- ── Identity Card ── -->
+    <section class="sp-identity-card" id="identityCard">
+      <div class="sp-identity-avatar" id="bigAvatar">
+        <span id="bigInitials">?</span>
+      </div>
+      <div class="sp-identity-info">
+        <div class="sp-identity-name" id="bigName">—</div>
+        <div class="sp-identity-email" id="bigEmail">—</div>
+        <div class="sp-identity-meta">
+          <span class="sp-chip" id="memberSinceChip" style="display:none;">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              ><circle cx="12" cy="12" r="10"></circle><polyline
+                points="12 6 12 12 16 14"></polyline></svg
+            >
+            Member since <span id="memberSince"></span>
+          </span>
+          <span
+            class="sp-chip sp-chip-success"
+            id="verifiedChip"
+            style="display:none;"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+              ><polyline points="20 6 9 17 4 12"></polyline></svg
+            >
+            Verified
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Quick Stats ── -->
+    <div class="sp-stats-grid">
+      <a href="/my-bookings" class="sp-stat-card">
+        <div class="sp-stat-icon">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+          >
+            <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line><line
+              x1="8"
+              y1="2"
+              x2="8"
+              y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </div>
+        <div>
+          <div class="sp-stat-value" id="statTotalBookings">—</div>
+          <div class="sp-stat-label">Total Bookings</div>
+        </div>
+      </a>
+      <a href="/my-package" class="sp-stat-card">
+        <div class="sp-stat-icon">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+          >
+            <path
+              d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
+            ></path>
+          </svg>
+        </div>
+        <div>
+          <div class="sp-stat-value" id="statTotalCredits">—</div>
+          <div class="sp-stat-label">Credits Available</div>
+        </div>
+      </a>
+      <div class="sp-stat-card">
+        <div class="sp-stat-icon">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+          >
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline
+              points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+        </div>
+        <div>
+          <div class="sp-stat-value" id="statClassesAttended">—</div>
+          <div class="sp-stat-label">Classes Attended</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Profile Form ── -->
+    <section class="sp-form-card">
+      <h2 class="sp-section-title sp-mb-md">Personal Information</h2>
+      <form id="profileForm" class="sp-form-grid">
+        <div class="sp-form-field">
+          <label class="sp-form-label" for="pName">Full Name</label>
+          <input class="sp-form-input" id="pName" type="text" />
+        </div>
+        <div class="sp-form-field">
+          <label class="sp-form-label" for="pPhone">Phone</label>
+          <div class="sp-phone-row-acct">
+            <select class="sp-form-input sp-phone-cc-acct" id="pPhoneCC" aria-label="Country code">
+              <option value="+84">🇻🇳 +84</option>
+            </select>
+            <input class="sp-form-input" id="pPhone" type="tel" placeholder="901 234 567" />
+          </div>
+        </div>
+        <div class="sp-form-field">
+          <label class="sp-form-label" for="pEmail">Email</label>
+          <input class="sp-form-input" id="pEmail" type="email" disabled />
+          <span class="sp-form-hint"
+            >Email cannot be changed. Contact us to update.</span
+          >
+        </div>
+        <div class="sp-form-field">
+          <label class="sp-form-label" for="pCountry">Country</label>
+          <select class="sp-form-input" id="pCountry">
+            <option value="">— Select country —</option>
+          </select>
+        </div>
+        <div class="sp-form-field sp-form-field-full">
+          <button type="submit" class="sp-btn sp-btn-primary">
+            <span data-i18n="common.save">Save Changes</span>
+          </button>
+          <span class="sp-form-success" id="saveOk" style="display:none;">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              ><polyline points="20 6 9 17 4 12"></polyline></svg
+            >
+            Saved
+          </span>
+        </div>
+      </form>
+    </section>
+
+    <!-- ── Preferences ── -->
+    <section class="sp-form-card">
+      <h2 class="sp-section-title sp-mb-md">Preferences</h2>
+      <div class="sp-pref-row">
+        <div>
+          <div class="sp-pref-title">Language</div>
+          <div class="sp-pref-desc">Choose your preferred language.</div>
+        </div>
+        <div class="sp-segmented">
+          <button class="sp-segmented-btn" data-lang="en">English</button>
+          <button class="sp-segmented-btn" data-lang="vi">Tiếng Việt</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Danger Zone ── -->
+    <section class="sp-danger-zone">
+      <button class="sp-btn sp-btn-ghost" id="logoutBtn">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          ><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline
+            points="16 17 21 12 16 7"></polyline><line
+            x1="21"
+            y1="12"
+            x2="9"
+            y2="12"></line></svg
+        >
+        Log Out
+      </button>
+    </section>
+  </div>
+
+  <style is:global>
+    .sp-account-page {
+      max-width: 720px;
+      padding-bottom: 80px;
+    }
+
+    /* Identity */
+    .sp-identity-card {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      background: var(--sp-white);
+      border: 1px solid var(--sp-border);
+      border-radius: var(--sp-radius-lg);
+      padding: 24px;
+      margin-bottom: 16px;
+      box-shadow: var(--sp-shadow-card);
+    }
+    .sp-identity-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(
+        135deg,
+        var(--sp-brand) 0%,
+        var(--sp-brand-dark) 100%
+      );
+      color: var(--sp-white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .sp-identity-name {
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--sp-text-primary);
+      line-height: 1.1;
+    }
+    .sp-identity-email {
+      font-size: 14px;
+      color: var(--sp-text-muted);
+      margin-top: 4px;
+    }
+    .sp-identity-meta {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .sp-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--sp-surface-raised);
+      color: var(--sp-text-secondary);
+      border-radius: var(--sp-radius-full);
+    }
+    .sp-chip svg {
+      width: 12px;
+      height: 12px;
+    }
+    .sp-chip-success {
+      background: var(--sp-success-soft);
+      color: var(--sp-success);
+    }
+
+    /* Stats */
+    .sp-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .sp-stat-card {
+      background: var(--sp-white);
+      border: 1px solid var(--sp-border);
+      border-radius: var(--sp-radius-lg);
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+      color: inherit;
+      transition: all var(--sp-transition-fast);
+    }
+    a.sp-stat-card:hover {
+      border-color: var(--sp-brand);
+      box-shadow: var(--sp-shadow-md);
+      transform: translateY(-1px);
+    }
+    .sp-stat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--sp-radius-md);
+      background: var(--sp-brand-soft);
+      color: var(--sp-brand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .sp-stat-icon svg {
+      width: 22px;
+      height: 22px;
+    }
+    .sp-stat-value {
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--sp-text-primary);
+      line-height: 1;
+    }
+    .sp-stat-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--sp-text-muted);
+      margin-top: 4px;
+    }
+
+    /* Form Card */
+    .sp-form-card {
+      background: var(--sp-white);
+      border: 1px solid var(--sp-border);
+      border-radius: var(--sp-radius-lg);
+      padding: 24px;
+      margin-bottom: 16px;
+      box-shadow: var(--sp-shadow-card);
+    }
+    .sp-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .sp-form-field {
+      display: flex;
+      flex-direction: column;
+    }
+    .sp-form-field-full {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-direction: row;
+    }
+    .sp-form-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--sp-text-secondary);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .sp-form-input {
+      padding: 10px 14px;
+      border: 1.5px solid var(--sp-border);
+      border-radius: var(--sp-radius-md);
+      font-size: 14px;
+      font-family: "Inter", sans-serif;
+      background: var(--sp-white);
+      transition: border-color var(--sp-transition-fast);
+      color: var(--sp-text-primary);
+    }
+    .sp-form-input:focus {
+      outline: none;
+      border-color: var(--sp-brand);
+      box-shadow: 0 0 0 3px var(--sp-brand-soft);
+    }
+    .sp-form-input:disabled {
+      background: var(--sp-surface-raised);
+      color: var(--sp-text-muted);
+      cursor: not-allowed;
+    }
+    .sp-form-hint {
+      font-size: 11px;
+      color: var(--sp-text-muted);
+      margin-top: 4px;
+    }
+    .sp-form-success {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--sp-success);
+      animation: sp-fade-in 0.3s ease;
+    }
+    .sp-form-success svg {
+      width: 14px;
+      height: 14px;
+    }
+    @keyframes sp-fade-in {
+      from {
+        opacity: 0;
+        transform: translateX(-6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    /* Preferences */
+    .sp-pref-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .sp-pref-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--sp-text-primary);
+    }
+    .sp-pref-desc {
+      font-size: 12px;
+      color: var(--sp-text-muted);
+      margin-top: 2px;
+    }
+    .sp-segmented {
+      display: flex;
+      border: 1.5px solid var(--sp-border);
+      border-radius: var(--sp-radius-md);
+      overflow: hidden;
+      background: var(--sp-white);
+    }
+    .sp-segmented-btn {
+      border: none;
+      background: none;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--sp-text-muted);
+      cursor: pointer;
+      font-family: "Inter", sans-serif;
+      transition: all var(--sp-transition-fast);
+    }
+    .sp-segmented-btn.active {
+      background: var(--sp-dark);
+      color: var(--sp-white);
+    }
+
+    /* Danger zone */
+    .sp-danger-zone {
+      text-align: center;
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid var(--sp-border);
+    }
+    #logoutBtn {
+      color: var(--sp-danger);
+    }
+    #logoutBtn:hover {
+      background: var(--sp-danger-soft);
+    }
+    #logoutBtn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Phone row in account form */
+    .sp-phone-row-acct {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 8px;
+    }
+    .sp-phone-cc-acct {
+      padding-left: 8px;
+      padding-right: 4px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 768px) {
+      .sp-account-page {
+        padding-bottom: calc(var(--sp-bottomnav-height) + 32px);
+      }
+      .sp-form-grid {
+        grid-template-columns: 1fr;
+      }
+      .sp-identity-card {
+        flex-direction: column;
+        text-align: center;
+      }
+      .sp-identity-meta {
+        justify-content: center;
+      }
+      .sp-phone-row-acct {
+        grid-template-columns: 160px 1fr;
+      }
+    }
+  </style>
+
+  <script>
+    import { translatePage } from "../i18n/index.js";
+    const API = import.meta.env.PUBLIC_API_URL;
+    const token = localStorage.getItem("customer_token");
+
+    if (!token) {
+      window.location.href = "/login?redirect=/account";
+    }
+
+    // ── Comprehensive country list (matches admin client form & register) ──
+    const COUNTRIES = [
+      { code: "AF", name: "Afghanistan", dial: "+93" },
+      { code: "AL", name: "Albania", dial: "+355" },
+      { code: "DZ", name: "Algeria", dial: "+213" },
+      { code: "AS", name: "American Samoa", dial: "+1684" },
+      { code: "AD", name: "Andorra", dial: "+376" },
+      { code: "AO", name: "Angola", dial: "+244" },
+      { code: "AI", name: "Anguilla", dial: "+1264" },
+      { code: "AG", name: "Antigua and Barbuda", dial: "+1268" },
+      { code: "AR", name: "Argentina", dial: "+54" },
+      { code: "AM", name: "Armenia", dial: "+374" },
+      { code: "AW", name: "Aruba", dial: "+297" },
+      { code: "AU", name: "Australia", dial: "+61" },
+      { code: "AT", name: "Austria", dial: "+43" },
+      { code: "AZ", name: "Azerbaijan", dial: "+994" },
+      { code: "BS", name: "Bahamas", dial: "+1242" },
+      { code: "BH", name: "Bahrain", dial: "+973" },
+      { code: "BD", name: "Bangladesh", dial: "+880" },
+      { code: "BB", name: "Barbados", dial: "+1246" },
+      { code: "BY", name: "Belarus", dial: "+375" },
+      { code: "BE", name: "Belgium", dial: "+32" },
+      { code: "BZ", name: "Belize", dial: "+501" },
+      { code: "BJ", name: "Benin", dial: "+229" },
+      { code: "BM", name: "Bermuda", dial: "+1441" },
+      { code: "BT", name: "Bhutan", dial: "+975" },
+      { code: "BO", name: "Bolivia", dial: "+591" },
+      { code: "BA", name: "Bosnia and Herzegovina", dial: "+387" },
+      { code: "BW", name: "Botswana", dial: "+267" },
+      { code: "BR", name: "Brazil", dial: "+55" },
+      { code: "IO", name: "British Indian Ocean Territory", dial: "+246" },
+      { code: "VG", name: "British Virgin Islands", dial: "+1284" },
+      { code: "BN", name: "Brunei", dial: "+673" },
+      { code: "BG", name: "Bulgaria", dial: "+359" },
+      { code: "BF", name: "Burkina Faso", dial: "+226" },
+      { code: "BI", name: "Burundi", dial: "+257" },
+      { code: "KH", name: "Cambodia", dial: "+855" },
+      { code: "CM", name: "Cameroon", dial: "+237" },
+      { code: "CA", name: "Canada", dial: "+1" },
+      { code: "CV", name: "Cape Verde", dial: "+238" },
+      { code: "KY", name: "Cayman Islands", dial: "+1345" },
+      { code: "CF", name: "Central African Republic", dial: "+236" },
+      { code: "TD", name: "Chad", dial: "+235" },
+      { code: "CL", name: "Chile", dial: "+56" },
+      { code: "CN", name: "China", dial: "+86" },
+      { code: "CO", name: "Colombia", dial: "+57" },
+      { code: "CR", name: "Costa Rica", dial: "+506" },
+      { code: "HR", name: "Croatia", dial: "+385" },
+      { code: "CU", name: "Cuba", dial: "+53" },
+      { code: "CY", name: "Cyprus", dial: "+357" },
+      { code: "CZ", name: "Czech Republic", dial: "+420" },
+      { code: "DK", name: "Denmark", dial: "+45" },
+      { code: "DO", name: "Dominican Republic", dial: "+1809" },
+      { code: "EC", name: "Ecuador", dial: "+593" },
+      { code: "EG", name: "Egypt", dial: "+20" },
+      { code: "SV", name: "El Salvador", dial: "+503" },
+      { code: "EE", name: "Estonia", dial: "+372" },
+      { code: "ET", name: "Ethiopia", dial: "+251" },
+      { code: "FJ", name: "Fiji", dial: "+679" },
+      { code: "FI", name: "Finland", dial: "+358" },
+      { code: "FR", name: "France", dial: "+33" },
+      { code: "GE", name: "Georgia", dial: "+995" },
+      { code: "DE", name: "Germany", dial: "+49" },
+      { code: "GH", name: "Ghana", dial: "+233" },
+      { code: "GR", name: "Greece", dial: "+30" },
+      { code: "GT", name: "Guatemala", dial: "+502" },
+      { code: "HT", name: "Haiti", dial: "+509" },
+      { code: "HN", name: "Honduras", dial: "+504" },
+      { code: "HK", name: "Hong Kong", dial: "+852" },
+      { code: "HU", name: "Hungary", dial: "+36" },
+      { code: "IS", name: "Iceland", dial: "+354" },
+      { code: "IN", name: "India", dial: "+91" },
+      { code: "ID", name: "Indonesia", dial: "+62" },
+      { code: "IR", name: "Iran", dial: "+98" },
+      { code: "IQ", name: "Iraq", dial: "+964" },
+      { code: "IE", name: "Ireland", dial: "+353" },
+      { code: "IL", name: "Israel", dial: "+972" },
+      { code: "IT", name: "Italy", dial: "+39" },
+      { code: "JM", name: "Jamaica", dial: "+1876" },
+      { code: "JP", name: "Japan", dial: "+81" },
+      { code: "JO", name: "Jordan", dial: "+962" },
+      { code: "KZ", name: "Kazakhstan", dial: "+7" },
+      { code: "KE", name: "Kenya", dial: "+254" },
+      { code: "KW", name: "Kuwait", dial: "+965" },
+      { code: "KG", name: "Kyrgyzstan", dial: "+996" },
+      { code: "LA", name: "Laos", dial: "+856" },
+      { code: "LV", name: "Latvia", dial: "+371" },
+      { code: "LB", name: "Lebanon", dial: "+961" },
+      { code: "LY", name: "Libya", dial: "+218" },
+      { code: "LT", name: "Lithuania", dial: "+370" },
+      { code: "LU", name: "Luxembourg", dial: "+352" },
+      { code: "MO", name: "Macau", dial: "+853" },
+      { code: "MY", name: "Malaysia", dial: "+60" },
+      { code: "MV", name: "Maldives", dial: "+960" },
+      { code: "MT", name: "Malta", dial: "+356" },
+      { code: "MX", name: "Mexico", dial: "+52" },
+      { code: "MD", name: "Moldova", dial: "+373" },
+      { code: "MC", name: "Monaco", dial: "+377" },
+      { code: "MN", name: "Mongolia", dial: "+976" },
+      { code: "ME", name: "Montenegro", dial: "+382" },
+      { code: "MA", name: "Morocco", dial: "+212" },
+      { code: "MZ", name: "Mozambique", dial: "+258" },
+      { code: "MM", name: "Myanmar", dial: "+95" },
+      { code: "NA", name: "Namibia", dial: "+264" },
+      { code: "NP", name: "Nepal", dial: "+977" },
+      { code: "NL", name: "Netherlands", dial: "+31" },
+      { code: "NZ", name: "New Zealand", dial: "+64" },
+      { code: "NI", name: "Nicaragua", dial: "+505" },
+      { code: "NG", name: "Nigeria", dial: "+234" },
+      { code: "KP", name: "North Korea", dial: "+850" },
+      { code: "NO", name: "Norway", dial: "+47" },
+      { code: "OM", name: "Oman", dial: "+968" },
+      { code: "PK", name: "Pakistan", dial: "+92" },
+      { code: "PS", name: "Palestine", dial: "+970" },
+      { code: "PA", name: "Panama", dial: "+507" },
+      { code: "PY", name: "Paraguay", dial: "+595" },
+      { code: "PE", name: "Peru", dial: "+51" },
+      { code: "PH", name: "Philippines", dial: "+63" },
+      { code: "PL", name: "Poland", dial: "+48" },
+      { code: "PT", name: "Portugal", dial: "+351" },
+      { code: "PR", name: "Puerto Rico", dial: "+1787" },
+      { code: "QA", name: "Qatar", dial: "+974" },
+      { code: "RO", name: "Romania", dial: "+40" },
+      { code: "RU", name: "Russia", dial: "+7" },
+      { code: "RW", name: "Rwanda", dial: "+250" },
+      { code: "SA", name: "Saudi Arabia", dial: "+966" },
+      { code: "SN", name: "Senegal", dial: "+221" },
+      { code: "RS", name: "Serbia", dial: "+381" },
+      { code: "SG", name: "Singapore", dial: "+65" },
+      { code: "SK", name: "Slovakia", dial: "+421" },
+      { code: "SI", name: "Slovenia", dial: "+386" },
+      { code: "ZA", name: "South Africa", dial: "+27" },
+      { code: "KR", name: "South Korea", dial: "+82" },
+      { code: "ES", name: "Spain", dial: "+34" },
+      { code: "LK", name: "Sri Lanka", dial: "+94" },
+      { code: "SD", name: "Sudan", dial: "+249" },
+      { code: "SE", name: "Sweden", dial: "+46" },
+      { code: "CH", name: "Switzerland", dial: "+41" },
+      { code: "SY", name: "Syria", dial: "+963" },
+      { code: "TW", name: "Taiwan", dial: "+886" },
+      { code: "TZ", name: "Tanzania", dial: "+255" },
+      { code: "TH", name: "Thailand", dial: "+66" },
+      { code: "TN", name: "Tunisia", dial: "+216" },
+      { code: "TR", name: "Turkey", dial: "+90" },
+      { code: "UA", name: "Ukraine", dial: "+380" },
+      { code: "AE", name: "United Arab Emirates", dial: "+971" },
+      { code: "GB", name: "United Kingdom", dial: "+44" },
+      { code: "US", name: "United States", dial: "+1" },
+      { code: "UY", name: "Uruguay", dial: "+598" },
+      { code: "UZ", name: "Uzbekistan", dial: "+998" },
+      { code: "VE", name: "Venezuela", dial: "+58" },
+      { code: "VN", name: "Vietnam", dial: "+84" },
+      { code: "YE", name: "Yemen", dial: "+967" },
+      { code: "ZM", name: "Zambia", dial: "+260" },
+      { code: "ZW", name: "Zimbabwe", dial: "+263" },
+    ];
+
+    const flagEmoji = (iso) =>
+      String.fromCodePoint(
+        ...[...iso.toUpperCase()].map((ch) => 127397 + ch.charCodeAt(0)),
+      );
+
+    // Populate phone country code select
+    (function populateSelects() {
+      const phoneSel = document.getElementById("pPhoneCC");
+      const countrySel = document.getElementById("pCountry");
+      const sorted = COUNTRIES.filter((c) => c.code !== "VN").sort((a, b) =>
+        a.name.localeCompare(b.name),
+      );
+
+      if (phoneSel) {
+        phoneSel.innerHTML = [
+          `<option value="+84">Vietnam (+84) ${flagEmoji("VN")}</option>`,
+          ...sorted.map(
+            (c) =>
+              `<option value="${c.dial}">${c.name} (${c.dial}) ${flagEmoji(c.code)}</option>`,
+          ),
+        ].join("");
+      }
+
+      if (countrySel) {
+        countrySel.innerHTML = [
+          `<option value="">— Select country —</option>`,
+          `<option value="VN">Vietnam ${flagEmoji("VN")}</option>`,
+          ...sorted.map(
+            (c) =>
+              `<option value="${c.code}">${c.name} ${flagEmoji(c.code)}</option>`,
+          ),
+          `<option value="OTHER">Other 🌍</option>`,
+        ].join("");
+      }
+    })();
+
+    translatePage();
+    loadAll();
+
+    async function loadAll() {
+      try {
+        const [meRes, bkRes, pkgRes] = await Promise.all([
+          fetch(`${API}/api/customer/me`, {
+            headers: { Authorization: "Bearer " + token },
+          }),
+          fetch(`${API}/api/customer/my-bookings`, {
+            headers: { Authorization: "Bearer " + token },
+          }),
+          fetch(`${API}/api/customer/my-packages`, {
+            headers: { Authorization: "Bearer " + token },
+          }),
+        ]);
+        if (meRes.status === 401) {
+          window.location.href = "/login?redirect=/account";
+          return;
+        }
+
+        const me = await meRes.json();
+        const bookings = await bkRes.json();
+        const packages = await pkgRes.json();
+
+        // Identity
+        const initials = (me.fullName || "?")
+          .split(" ")
+          .map((n) => n[0])
+          .filter(Boolean)
+          .slice(0, 2)
+          .join("")
+          .toUpperCase();
+        document.getElementById("bigInitials").textContent = initials;
+        document.getElementById("bigName").textContent = me.fullName || "—";
+        document.getElementById("bigEmail").textContent = me.email || "—";
+
+        if (me.createdAt) {
+          const since = new Date(me.createdAt).toLocaleDateString("en-US", {
+            month: "short",
+            year: "numeric",
+          });
+          document.getElementById("memberSince").textContent = since;
+          document.getElementById("memberSinceChip").style.display =
+            "inline-flex";
+        }
+        if (me.emailVerified) {
+          document.getElementById("verifiedChip").style.display = "inline-flex";
+        }
+
+        // Stats
+        document.getElementById("statTotalBookings").textContent =
+          bookings.length;
+        const totalCredits = packages.reduce(
+          (s, p) => s + (p.creditsRemaining || 0),
+          0,
+        );
+        document.getElementById("statTotalCredits").textContent = totalCredits;
+        const attended = bookings.filter(
+          (b) => b.status === "CHECKED_IN" || b.status === "BOOKED",
+        ).length;
+        document.getElementById("statClassesAttended").textContent = attended;
+
+        // Form
+        document.getElementById("pName").value = me.fullName || "";
+        document.getElementById("pEmail").value = me.email || "";
+        document.getElementById("pPhone").value = me.phoneNumber || "";
+        document.getElementById("pPhoneCC").value = me.phoneCountryCode || "+84";
+        document.getElementById("pCountry").value = me.countryOfOrigin || me.country || "";
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    document
+      .getElementById("profileForm")
+      .addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fullName = document.getElementById("pName").value.trim();
+        const phone = document.getElementById("pPhone").value.trim();
+        const phoneCountryCode = document.getElementById("pPhoneCC").value || "+84";
+        const country = document.getElementById("pCountry").value;
+        try {
+          const r = await fetch(`${API}/api/customer/profile`, {
+            method: "PUT",
+            headers: {
+              Authorization: "Bearer " + token,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ fullName, phone, phoneCountryCode, country }),
+          });
+          if (!r.ok) throw new Error("Could not save");
+          localStorage.setItem("customer_name", fullName);
+          const ok = document.getElementById("saveOk");
+          ok.style.display = "inline-flex";
+          setTimeout(() => {
+            ok.style.display = "none";
+          }, 2400);
+          // GA4: profile updated
+          if (typeof window.spTrackEvent === 'function') {
+            window.spTrackEvent('profile_update', { page: 'account', field: 'personal_info' });
+          }
+        } catch (e) {
+          alert(e.message || "Could not save profile.");
+        }
+      });
+
+    // Language preference
+    const lang = localStorage.getItem("sp_lang") || "en";
+    document.querySelectorAll(".sp-segmented-btn").forEach((b) => {
+      if (b.dataset.lang === lang) b.classList.add("active");
+      b.addEventListener("click", () => {
+        localStorage.setItem("sp_lang", b.dataset.lang);
+        // GA4: language changed
+        if (typeof window.spTrackEvent === 'function') {
+          window.spTrackEvent('language_change', { language: b.dataset.lang, page: 'account' });
+        }
+        window.location.reload();
+      });
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      // GA4: logout
+      if (typeof window.spTrackEvent === 'function') {
+        window.spTrackEvent('logout', { page: 'account' });
+      }
+      localStorage.removeItem("customer_token");
+      localStorage.removeItem("customer_name");
+      localStorage.removeItem("customer_email");
+      localStorage.removeItem("customer_clientId");
+      window.location.href = "/login";
+    });
+  </script>
+</CustomerLayout>

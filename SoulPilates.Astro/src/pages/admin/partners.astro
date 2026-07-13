@@ -1,0 +1,571 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+<AdminLayout title="Referrals" activePage="partners" accessModules="partners,promotions">
+  <div class="page-header referrals-header">
+    <div>
+      <div class="page-title">Referrals</div>
+      <div class="page-subtitle">Manage referral partners, voucher handoffs, and customer-facing promotion codes from one place.</div>
+    </div>
+    <div class="referrals-actions">
+      <a href="/admin/partner-form" class="btn btn-primary" id="addReferralPartnerBtn" style="display:none;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add referral partner
+      </a>
+      <button id="newPromoBtn" class="btn btn-primary" type="button" style="display:none;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New promo code
+      </button>
+    </div>
+  </div>
+
+  <style is:global>
+    .referrals-tabbar,
+    .team-tabbar {
+      display: inline-flex;
+      gap: 8px;
+      padding: 6px;
+      margin-bottom: 18px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      box-shadow: var(--shadow-card);
+    }
+    .referrals-tab,
+    .team-tab {
+      min-height: 38px;
+      padding: 8px 14px;
+      border: 0;
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--color-text-secondary);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .referrals-tab.active,
+    .team-tab.active {
+      background: linear-gradient(90deg, rgba(219, 125, 60, 0.18), rgba(219, 125, 60, 0.06));
+      color: var(--color-brand-accent);
+      box-shadow: inset 3px 0 0 var(--color-brand-accent);
+    }
+    .referrals-pane,
+    .team-pane {
+      display: none;
+    }
+    .referrals-pane.active,
+    .team-pane.active {
+      display: block;
+    }
+    .section-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .section-copy {
+      color: var(--color-text-secondary);
+      font-size: 13px;
+    }
+    .section-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--color-text-primary);
+    }
+    .tab-card-note {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      padding: 0 12px;
+      border-radius: var(--radius-md);
+      background: var(--color-surface-raised);
+      border: 1px solid var(--color-border-subtle);
+      color: var(--color-text-muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .filter-chip-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+  </style>
+
+  <div class="referrals-tabbar" id="referralsTabbar">
+    <button type="button" class="referrals-tab" data-tab="partners">Referral Partners</button>
+    <button type="button" class="referrals-tab" data-tab="promotions">Promotions</button>
+  </div>
+
+  <section class="referrals-pane" id="partnersPane">
+    <div class="section-toolbar">
+      <div>
+        <div class="section-title">Referral partners</div>
+        <div class="section-copy">Track external businesses and affiliates that send clients into the studio.</div>
+      </div>
+      <div class="tab-card-note">Voucher drops are managed from each partner row.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-body no-pad">
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Business Name</th>
+                <th>Referral Code</th>
+                <th class="hidden-mobile">Contact</th>
+                <th>Status</th>
+                <th>Vouchers</th>
+              </tr>
+            </thead>
+            <tbody id="partnerTableBody">
+              <tr><td colspan="5" style="text-align:center;padding:32px;color:var(--color-text-muted);">Loading referral partners...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="referrals-pane" id="promotionsPane">
+    <div class="section-toolbar">
+      <div>
+        <div class="section-title">Promotions</div>
+        <div class="section-copy">Customer-entered discount codes for campaigns, launches, and limited offers.</div>
+      </div>
+      <div class="tab-card-note">Separate from partner voucher batches used in POS.</div>
+    </div>
+
+    <div class="filter-chip-row">
+      <button class="btn btn-secondary btn-sm filter-chip" data-filter="all" style="font-size:12px;">All</button>
+      <button class="btn btn-primary btn-sm filter-chip" data-filter="true" style="font-size:12px;">Active</button>
+      <button class="btn btn-secondary btn-sm filter-chip" data-filter="false" style="font-size:12px;">Inactive</button>
+    </div>
+
+    <div id="loadingState" class="card">
+      <div class="card-body" style="text-align:center;padding:48px;color:var(--color-text-muted);">Loading promotions...</div>
+    </div>
+
+    <div id="tableContainer" style="display:none;"></div>
+  </section>
+
+  <div id="promoModal" class="modal-backdrop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;align-items:center;justify-content:center;padding:16px;">
+    <div class="card" style="width:100%;max-width:620px;display:flex;flex-direction:column;max-height:90vh;overflow-y:auto;">
+      <div class="card-body">
+        <div class="page-title" id="modalTitle" style="font-size:20px;margin-bottom:4px;">New promo code</div>
+        <div class="page-subtitle" id="modalSubtitle" style="margin-bottom:16px;">Codes are customer-entered and case-insensitive. The system normalises them to uppercase.</div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Code <span style="color:var(--color-danger);">*</span></label>
+            <input type="text" class="form-control" id="pCode" placeholder="WELCOME10" style="text-transform:uppercase;">
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Status</label>
+            <select class="form-control" id="pActive">
+              <option value="true">Active</option>
+              <option value="false">Inactive</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Type <span style="color:var(--color-danger);">*</span></label>
+            <select class="form-control" id="pType">
+              <option value="PERCENT_OFF">Percent off</option>
+              <option value="FIXED_OFF">Fixed VND off</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label" id="pValueLabel">Value <span style="color:var(--color-danger);">*</span></label>
+            <input type="number" class="form-control" id="pValue" placeholder="10">
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:14px;">
+          <label class="form-label">Description</label>
+          <input type="text" class="form-control" id="pDescription" placeholder="Optional internal note">
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Valid from</label>
+            <input type="date" class="form-control" id="pValidFrom">
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Valid until</label>
+            <input type="date" class="form-control" id="pValidUntil">
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Max redemptions <span style="color:var(--color-text-muted);font-weight:400;">(blank = unlimited)</span></label>
+            <input type="number" class="form-control" id="pMaxRedemptions" placeholder="100">
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Per-client cap <span style="color:var(--color-text-muted);font-weight:400;">(blank = unlimited)</span></label>
+            <input type="number" class="form-control" id="pPerClient" placeholder="1">
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:14px;">
+          <label class="form-label">Min cart subtotal (VND) <span style="color:var(--color-text-muted);font-weight:400;">(blank = no minimum)</span></label>
+          <input type="number" class="form-control" id="pMinSubtotal" placeholder="500000">
+        </div>
+
+        <div class="form-group" style="margin-bottom:14px;">
+          <label class="form-label">Eligible product types <span style="color:var(--color-text-muted);font-weight:400;">(blank = all)</span></label>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:13px;">
+            <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" class="ept" value="PACKAGE"> Packages</label>
+            <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" class="ept" value="CLASS"> Classes</label>
+            <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" class="ept" value="MERCHANDISE"> Merch</label>
+          </div>
+        </div>
+
+        <div id="modalError" style="display:none;background:var(--color-danger-soft);border:1px solid var(--color-danger);border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;color:var(--color-danger);margin-bottom:14px;"></div>
+
+        <div class="flex items-center" style="justify-content:space-between;gap:10px;">
+          <button id="deactivateBtn" class="btn btn-ghost" type="button" style="display:none;color:var(--color-danger);">Deactivate</button>
+          <div style="display:flex;gap:10px;margin-left:auto;">
+            <button id="cancelBtn" class="btn btn-secondary" type="button">Cancel</button>
+            <button id="saveBtn" class="btn btn-primary" type="button">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</AdminLayout>
+
+<script>
+  const API = import.meta.env.PUBLIC_API_URL;
+  const token = localStorage.getItem('token');
+  const headers = { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+  const $ = (id) => document.getElementById(id);
+
+  let promos = [];
+  let editingId = null;
+  let activeFilter = 'true';
+
+  const role = (() => {
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      return String(
+        payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] ||
+        payload.role ||
+        'admin'
+      ).toLowerCase();
+    } catch {
+      return 'admin';
+    }
+  })();
+
+  const canViewPartners = role === 'admin' || role === 'receptionist';
+  const canEditPartners = role === 'admin';
+  const canViewPromotions = role === 'admin' || role === 'receptionist';
+  let activeTab = new URLSearchParams(window.location.search).get('tab') || (canViewPartners ? 'partners' : 'promotions');
+
+  function escapeHtml(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;', "'":'&#39;' }[c]));
+  }
+
+  function syncActions() {
+    $('addReferralPartnerBtn').style.display = activeTab === 'partners' && canEditPartners ? 'inline-flex' : 'none';
+    $('newPromoBtn').style.display = activeTab === 'promotions' && canViewPromotions ? 'inline-flex' : 'none';
+  }
+
+  function setTab(tab) {
+    if (tab === 'partners' && !canViewPartners) tab = canViewPromotions ? 'promotions' : 'partners';
+    if (tab === 'promotions' && !canViewPromotions) tab = canViewPartners ? 'partners' : 'promotions';
+    activeTab = tab;
+
+    document.querySelectorAll('.referrals-tab').forEach((button) => {
+      const isActive = button.dataset.tab === activeTab;
+      button.classList.toggle('active', isActive);
+      button.style.display = (
+        (button.dataset.tab === 'partners' && canViewPartners) ||
+        (button.dataset.tab === 'promotions' && canViewPromotions)
+      ) ? '' : 'none';
+    });
+
+    $('partnersPane').classList.toggle('active', activeTab === 'partners');
+    $('promotionsPane').classList.toggle('active', activeTab === 'promotions');
+
+    const next = new URL(window.location.href);
+    next.searchParams.set('tab', activeTab);
+    window.history.replaceState({}, '', next.toString());
+    syncActions();
+  }
+
+  async function loadPartners() {
+    const tbody = $('partnerTableBody');
+    if (!canViewPartners) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--color-text-muted);">Referral partners are available to admin users.</td></tr>`;
+      return;
+    }
+
+    try {
+      const res = await fetch(`${API}/api/partner`, { headers: { 'Authorization': 'Bearer ' + token } });
+      if (!res.ok) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--color-danger);">${res.status === 403 ? 'Referral partners require admin access.' : 'Error loading referral partners.'}</td></tr>`;
+        return;
+      }
+
+      const partners = await res.json();
+      if (!Array.isArray(partners) || partners.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--color-text-muted);">No referral partners found.${canEditPartners ? ` <a href="/admin/partner-form" style="color:var(--color-brand-accent);text-decoration:none;">Add one</a>.` : ''}</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = partners.map((p) => `
+        <tr style="${canEditPartners ? 'cursor:pointer;' : ''}">
+          <td ${canEditPartners ? `onclick="location.href='/admin/partner-form?id=${encodeURIComponent(p.id)}'"` : ''}><span style="font-weight:600;">${escapeHtml(p.businessName)}</span></td>
+          <td ${canEditPartners ? `onclick="location.href='/admin/partner-form?id=${encodeURIComponent(p.id)}'"` : ''}>${p.referralCode ? `<span style="font-family:monospace;background:var(--color-surface-raised);padding:2px 6px;border-radius:4px;font-size:12px;">${escapeHtml(p.referralCode)}</span>` : '<span style="color:var(--color-text-muted);font-size:12px;">—</span>'}</td>
+          <td ${canEditPartners ? `onclick="location.href='/admin/partner-form?id=${encodeURIComponent(p.id)}'"` : ''} class="hidden-mobile" style="color:var(--color-text-muted);">${escapeHtml(p.contactPerson || '—')}</td>
+          <td ${canEditPartners ? `onclick="location.href='/admin/partner-form?id=${encodeURIComponent(p.id)}'"` : ''}><span class="badge ${p.status === 'ACTIVE' ? 'badge-success' : 'badge-danger'}">${escapeHtml(p.status)}</span></td>
+          <td><a href="/admin/voucher-batches?partnerId=${encodeURIComponent(p.id)}" class="btn btn-ghost btn-sm" style="font-size:12px;" onclick="event.stopPropagation();">View batches →</a></td>
+        </tr>
+      `).join('');
+    } catch {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--color-danger);">Error loading referral partners.</td></tr>`;
+    }
+  }
+
+  async function loadPromotions() {
+    if (!canViewPromotions) {
+      $('loadingState').innerHTML = `<div class="card-body" style="text-align:center;padding:32px;color:var(--color-text-muted);">Promotions are not available for this role.</div>`;
+      $('loadingState').style.display = 'block';
+      $('tableContainer').style.display = 'none';
+      return;
+    }
+
+    try {
+      const url = activeFilter === 'all'
+        ? `${API}/api/promotions`
+        : `${API}/api/promotions?active=${activeFilter}`;
+      const r = await fetch(url, { headers });
+      promos = r.ok ? await r.json() : [];
+      renderPromotions();
+    } catch {
+      $('loadingState').innerHTML = `<div class="card-body" style="text-align:center;padding:32px;color:var(--color-danger);">Error loading promotions.</div>`;
+    }
+  }
+
+  function renderPromotions() {
+    $('loadingState').style.display = 'none';
+    const c = $('tableContainer');
+    c.style.display = 'block';
+
+    if (!promos.length) {
+      c.innerHTML = `<div class="card"><div class="card-body" style="text-align:center;padding:48px;color:var(--color-text-muted);">No promo codes yet. Create one to start a campaign.</div></div>`;
+      return;
+    }
+
+    c.innerHTML = `
+      <div class="card"><div class="card-body">
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Type</th>
+                <th>Value</th>
+                <th>Window</th>
+                <th style="text-align:right;">Used / Cap</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${promos.map(renderPromoRow).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div></div>
+    `;
+
+    c.querySelectorAll('tr[data-id]').forEach((tr) =>
+      tr.addEventListener('click', () => openModal(tr.dataset.id)));
+  }
+
+  function renderPromoRow(p) {
+    const value = p.type === 'PERCENT_OFF' ? `${p.value}%` :
+      p.type === 'FIXED_OFF' ? `${Number(p.value).toLocaleString()} ₫` : '—';
+    const windowLabel = formatWindow(p);
+    const cap = p.maxRedemptions ?? '∞';
+    const status = p.isActive
+      ? `<span class="badge badge-success">Active</span>`
+      : `<span class="badge badge-secondary">Inactive</span>`;
+    return `
+      <tr data-id="${p.id}" style="cursor:pointer;">
+        <td style="font-family:'JetBrains Mono',monospace;font-weight:600;">${escapeHtml(p.code)}</td>
+        <td><span class="badge badge-info">${p.type === 'PERCENT_OFF' ? 'Percent' : 'Fixed'}</span></td>
+        <td style="font-weight:600;">${value}</td>
+        <td style="font-size:12px;color:var(--color-text-muted);">${windowLabel}</td>
+        <td style="text-align:right;"><span style="color:var(--color-success);font-weight:600;">${p.redeemedCount}</span> / ${cap}</td>
+        <td>${status}</td>
+      </tr>
+    `;
+  }
+
+  function formatWindow(p) {
+    const from = p.validFrom ? new Date(p.validFrom).toISOString().slice(0, 10) : null;
+    const until = p.validUntil ? new Date(p.validUntil).toISOString().slice(0, 10) : null;
+    if (!from && !until) return 'No limit';
+    if (from && !until) return `from ${from}`;
+    if (!from && until) return `until ${until}`;
+    return `${from} → ${until}`;
+  }
+
+  function openModal(id = null) {
+    if (!canViewPromotions) return;
+
+    editingId = id;
+    $('modalError').style.display = 'none';
+    document.querySelectorAll('.ept').forEach((cb) => cb.checked = false);
+
+    if (id) {
+      const p = promos.find((x) => x.id === id);
+      if (!p) return;
+      $('modalTitle').textContent = 'Edit promo code';
+      $('modalSubtitle').textContent = `${p.redeemedCount} redemption${p.redeemedCount === 1 ? '' : 's'} so far.`;
+      $('pCode').value = p.code;
+      $('pActive').value = String(!!p.isActive);
+      $('pType').value = p.type;
+      $('pValue').value = p.value;
+      $('pDescription').value = p.description || '';
+      $('pValidFrom').value = p.validFrom ? p.validFrom.slice(0, 10) : '';
+      $('pValidUntil').value = p.validUntil ? p.validUntil.slice(0, 10) : '';
+      $('pMaxRedemptions').value = p.maxRedemptions ?? '';
+      $('pPerClient').value = p.maxRedemptionsPerClient ?? '';
+      $('pMinSubtotal').value = p.minSubtotalVnd ?? '';
+      (p.eligibleProductTypes || []).forEach((t) => {
+        const cb = document.querySelector(`.ept[value="${t}"]`);
+        if (cb) cb.checked = true;
+      });
+      $('deactivateBtn').style.display = p.isActive ? 'inline-flex' : 'none';
+    } else {
+      $('modalTitle').textContent = 'New promo code';
+      $('modalSubtitle').textContent = 'Codes are customer-entered and case-insensitive.';
+      $('pCode').value = '';
+      $('pActive').value = 'true';
+      $('pType').value = 'PERCENT_OFF';
+      $('pValue').value = '';
+      $('pDescription').value = '';
+      $('pValidFrom').value = '';
+      $('pValidUntil').value = '';
+      $('pMaxRedemptions').value = '';
+      $('pPerClient').value = '';
+      $('pMinSubtotal').value = '';
+      $('deactivateBtn').style.display = 'none';
+    }
+    updateValueLabel();
+    $('promoModal').style.display = 'flex';
+  }
+
+  function closeModal() {
+    $('promoModal').style.display = 'none';
+    editingId = null;
+  }
+
+  function updateValueLabel() {
+    const t = $('pType').value;
+    $('pValueLabel').innerHTML = t === 'PERCENT_OFF'
+      ? 'Percent (0–100) <span style="color:var(--color-danger);">*</span>'
+      : 'VND off <span style="color:var(--color-danger);">*</span>';
+  }
+
+  function showErr(msg) {
+    const el = $('modalError');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  async function save() {
+    const code = $('pCode').value.trim().toUpperCase();
+    const type = $('pType').value;
+    const value = parseFloat($('pValue').value);
+    if (!code) return showErr('Code is required.');
+    if (!value || value <= 0) return showErr('Value must be a positive number.');
+    if (type === 'PERCENT_OFF' && value > 100) return showErr('Percent value cannot exceed 100.');
+
+    const ept = Array.from(document.querySelectorAll('.ept:checked')).map((cb) => cb.value);
+    const body = {
+      code,
+      type,
+      value,
+      description: $('pDescription').value.trim() || null,
+      validFrom: $('pValidFrom').value ? new Date($('pValidFrom').value).toISOString() : null,
+      validUntil: $('pValidUntil').value ? new Date($('pValidUntil').value).toISOString() : null,
+      maxRedemptions: $('pMaxRedemptions').value ? parseInt($('pMaxRedemptions').value, 10) : null,
+      maxRedemptionsPerClient: $('pPerClient').value ? parseInt($('pPerClient').value, 10) : null,
+      minSubtotalVnd: $('pMinSubtotal').value ? parseFloat($('pMinSubtotal').value) : null,
+      eligibleProductTypes: ept,
+      isActive: $('pActive').value === 'true',
+    };
+
+    try {
+      const url = editingId ? `${API}/api/promotions/${editingId}` : `${API}/api/promotions`;
+      const res = await fetch(url, {
+        method: editingId ? 'PUT' : 'POST',
+        headers,
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        return showErr(data.message || 'Save failed.');
+      }
+      closeModal();
+      await loadPromotions();
+    } catch {
+      showErr('Network error. Please try again.');
+    }
+  }
+
+  async function deactivate() {
+    if (!editingId) return;
+    if (!confirm('Deactivate this promo? Redemption history is preserved.')) return;
+    try {
+      await fetch(`${API}/api/promotions/${editingId}`, { method: 'DELETE', headers });
+      closeModal();
+      await loadPromotions();
+    } catch {
+      showErr('Deactivate failed.');
+    }
+  }
+
+  document.querySelectorAll('.referrals-tab').forEach((button) => {
+    button.addEventListener('click', () => setTab(button.dataset.tab));
+  });
+  document.querySelectorAll('.filter-chip').forEach((chip) => {
+    chip.addEventListener('click', async () => {
+      activeFilter = chip.dataset.filter;
+      document.querySelectorAll('.filter-chip').forEach((c) => {
+        c.classList.toggle('btn-primary', c.dataset.filter === activeFilter);
+        c.classList.toggle('btn-secondary', c.dataset.filter !== activeFilter);
+      });
+      $('loadingState').style.display = 'block';
+      $('tableContainer').style.display = 'none';
+      await loadPromotions();
+    });
+  });
+
+  $('newPromoBtn').addEventListener('click', () => openModal());
+  $('cancelBtn').addEventListener('click', closeModal);
+  $('saveBtn').addEventListener('click', save);
+  $('deactivateBtn').addEventListener('click', deactivate);
+  $('pType').addEventListener('change', updateValueLabel);
+  $('promoModal').addEventListener('click', (e) => {
+    if (e.target.id === 'promoModal') closeModal();
+  });
+
+  if (activeTab === 'partners' && !canViewPartners) activeTab = 'promotions';
+  if (activeTab === 'promotions' && !canViewPromotions) activeTab = 'partners';
+  setTab(activeTab);
+  loadPartners();
+  loadPromotions();
+</script>

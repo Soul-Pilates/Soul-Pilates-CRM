@@ -1,0 +1,121 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+<AdminLayout title="Class Blueprints" activePage="class-blueprints">
+
+  <div class="page-header">
+    <div>
+      <div class="page-title">Class Blueprints</div>
+      <div class="page-subtitle">Define each class's name, format, focus, and marketing imagery</div>
+    </div>
+    <button class="btn btn-primary" onclick="window.location.href='/admin/class-blueprint-form'">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      New blueprint
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="card-body no-pad">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width:80px;">Image</th>
+              <th>Class name</th>
+              <th class="hidden-mobile">Format</th>
+              <th class="hidden-mobile">Difficulty</th>
+              <th class="hidden-mobile">Duration</th>
+              <th class="hidden-mobile">Capacity</th>
+              <th style="width:60px;text-align:center;">Featured</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="bpTable">
+            <tr><td colspan="8" style="text-align:center;padding:40px;color:var(--color-text-muted);">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</AdminLayout>
+
+<script>
+  const API   = import.meta.env.PUBLIC_API_URL;
+  const token = localStorage.getItem('token');
+
+  function escapeHtml(s) {
+    return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  async function loadBlueprints() {
+    try {
+      const res = await fetch(`${API}/api/classblueprint`, { headers: { 'Authorization': 'Bearer ' + token } });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      const tbody = document.getElementById('bpTable');
+      if (!data.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--color-text-muted);">No class blueprints yet. Create your first one!</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = data.map(b => `
+        <tr>
+          <td>
+            ${b.imageUrl
+              ? `<img src="${escapeHtml(b.imageUrl)}" alt="" loading="lazy" decoding="async" style="width:64px;height:48px;object-fit:cover;border-radius:6px;">`
+              : `<div style="width:64px;height:48px;border-radius:6px;background:var(--color-surface-raised);display:flex;align-items:center;justify-content:center;color:var(--color-text-muted);font-size:11px;">—</div>`}
+          </td>
+          <td>
+            <span class="font-medium">${escapeHtml(b.className)}</span>
+            ${b.isFreelance ? `<div style="margin-top:6px;"><span class="badge" style="background:rgba(244,146,60,0.14);color:#f59e0b;">Studio Rental</span></div>` : ``}
+          </td>
+          <td><span class="badge badge-default">${escapeHtml(b.format ?? 'GROUP')}</span></td>
+          <td class="text-muted text-sm">${escapeHtml(b.difficultyLevel ?? 'ALL_LEVELS')}</td>
+          <td class="text-muted text-sm">${b.durationMinutes ?? 60} min</td>
+          <td class="text-muted text-sm">${b.defaultCapacity ?? '—'}</td>
+          <td style="text-align:center;">
+            <button class="btn btn-ghost btn-sm btn-icon" title="${b.isFeatured ? 'Remove from homepage' : 'Show on homepage'}" onclick="toggleFeatured('${b.id}', ${!b.isFeatured})" style="font-size:18px;color:${b.isFeatured ? 'var(--color-brand-accent)' : 'var(--color-text-muted)'};">${b.isFeatured ? '★' : '☆'}</button>
+          </td>
+          <td>
+            <button class="btn btn-ghost btn-sm btn-icon" title="Edit" onclick="window.location.href='/admin/class-blueprint-form?id='+encodeURIComponent('${b.id}')">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </button>
+            <button class="btn btn-ghost btn-sm btn-icon" title="Delete" style="color:var(--color-danger);" onclick="del('${b.id}', '${escapeHtml(b.className).replace(/'/g, "\\'")}')">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"/></svg>
+            </button>
+          </td>
+        </tr>`).join('');
+    } catch (e) {
+      document.getElementById('bpTable').innerHTML =
+        `<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--color-danger);">Failed to load blueprints. ${escapeHtml(e.message)}</td></tr>`;
+    }
+  }
+
+  async function del(id, name) {
+    if (!confirm(`Delete blueprint "${name}"?`)) return;
+    const res = await fetch(`${API}/api/classblueprint/${id}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': 'Bearer ' + token },
+    });
+    if (res.ok || res.status === 204) loadBlueprints();
+    else window.showToast && window.showToast('Delete failed: HTTP ' + res.status, 'error');
+  }
+
+  async function toggleFeatured(id, isFeatured) {
+    const res = await fetch(`${API}/api/classblueprint/${id}/featured`, {
+      method: 'PATCH',
+      headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ isFeatured }),
+    });
+    if (res.ok) {
+      loadBlueprints();
+      window.showToast && window.showToast(isFeatured ? 'Added to homepage' : 'Removed from homepage', 'success');
+    } else {
+      window.showToast && window.showToast('Failed: HTTP ' + res.status, 'error');
+    }
+  }
+
+  loadBlueprints();
+  window.del = del;
+  window.toggleFeatured = toggleFeatured;
+</script>

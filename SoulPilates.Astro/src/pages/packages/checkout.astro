@@ -1,0 +1,720 @@
+---
+import CustomerLayout from "../../layouts/CustomerLayout.astro";
+---
+
+<CustomerLayout
+  title="Buy Package"
+  activePage="store"
+  description="Complete your Soul Pilates package purchase securely."
+>
+  <!-- Stripe.js — only Stripe is supported online. No PAY_AT_STUDIO for digital packages. -->
+  <script is:inline src="https://js.stripe.com/v3/"></script>
+
+  <div class="sp-content sp-pkg-checkout-page">
+    <div class="sp-checkout-topbar">
+      <button
+        class="sp-btn-ghost sp-btn-sm"
+        onclick="window.location.href='/packages'"
+        aria-label="Back to packages"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+        <span data-i18n="store.checkoutBack">Back</span>
+      </button>
+      <h1 class="sp-heading-section sp-mb-0" data-i18n="store.checkoutTitle">
+        Complete Purchase
+      </h1>
+      <div style="width:60px;"></div>
+    </div>
+
+    <!-- ── VIEW 1 — Order Review ── -->
+    <section id="viewReview" class="sp-checkout-section">
+      <div class="sp-summary-card" id="reviewCard">
+        <div class="sp-skeleton" style="height:160px;"></div>
+      </div>
+
+      <button
+        id="continueBtn"
+        class="sp-btn sp-btn-primary sp-btn-lg sp-btn-full sp-mt-lg"
+        disabled
+      >
+        <span id="continueLabel" data-i18n="store.continueToPay">Continue to Payment</span>
+      </button>
+
+      <p class="sp-text-caption sp-text-center sp-mt-md">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          style="width:14px;height:14px;display:inline;vertical-align:-2px;margin-right:4px;"
+          aria-hidden="true"
+        >
+          <rect x="3" y="11" width="18" height="11" rx="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        <span data-i18n="store.secureNote">Secured by Stripe · cards encrypted end-to-end</span>
+      </p>
+    </section>
+
+    <!-- ── VIEW 2 — Stripe Card Entry ── -->
+    <section id="viewCard" class="sp-checkout-section" style="display:none;">
+      <div class="sp-summary-card" id="cardSummary"></div>
+
+      <div class="sp-card-form sp-mt-lg">
+        <div class="sp-section-title sp-mb-md" data-i18n="store.cardDetails">
+          Card Details
+        </div>
+        <div id="paymentElement" class="sp-stripe-mount"></div>
+        <div id="paymentMessage" class="sp-error-msg" style="display:none;"></div>
+      </div>
+
+      <button
+        id="payBtn"
+        class="sp-btn sp-btn-primary sp-btn-lg sp-btn-full sp-mt-lg"
+      >
+        <span id="payBtnLabel" data-i18n="store.payNow">Pay Now</span>
+      </button>
+
+      <p class="sp-text-caption sp-text-center sp-mt-md" data-i18n="store.cardFooter">
+        Your card is processed by Stripe. Soul Pilates never stores card data.
+      </p>
+    </section>
+
+    <!-- ── VIEW 3 — Success ── -->
+    <section id="viewSuccess" class="sp-checkout-section" style="display:none;">
+      <div class="sp-success-card">
+        <div class="sp-success-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </div>
+        <h2 class="sp-heading-page sp-mt-md" data-i18n="store.successTitle">
+          Package activated!
+        </h2>
+        <p class="sp-text-body sp-text-muted sp-mt-md" id="successMessage">
+          Your credits are ready to use. Time to book your first class.
+        </p>
+
+        <div class="sp-success-stats" id="successStats"></div>
+
+        <div class="sp-mt-2xl" id="successActions" style="display:flex;flex-direction:column;gap:12px;">
+          <a href="/booking" class="sp-btn sp-btn-primary sp-btn-lg sp-btn-full" data-i18n="store.successBook">
+            Book a Class
+          </a>
+          <a href="/my-package" class="sp-btn sp-btn-ghost sp-btn-lg sp-btn-full" data-i18n="store.successView">
+            View My Packages
+          </a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <style is:global>
+    .sp-pkg-checkout-page {
+      max-width: 640px;
+      padding-bottom: 80px;
+    }
+
+    .sp-checkout-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    /* ── Review summary lines ── */
+    .sp-pkg-review-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--sp-border);
+      margin-bottom: 20px;
+    }
+    .sp-pkg-review-icon {
+      width: 56px;
+      height: 56px;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, var(--sp-brand-light, #d4a574), var(--sp-brand, #9b6a4f));
+      color: var(--sp-white);
+      border-radius: var(--sp-radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sp-pkg-review-icon svg {
+      width: 28px;
+      height: 28px;
+    }
+    .sp-pkg-review-name {
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--sp-text-primary);
+      line-height: 1.2;
+      margin: 0;
+    }
+    .sp-pkg-review-desc {
+      font-size: 13px;
+      color: var(--sp-text-muted);
+      margin-top: 4px;
+    }
+
+    .sp-pkg-review-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      font-size: 14px;
+    }
+    .sp-pkg-review-line .label { color: var(--sp-text-secondary); }
+    .sp-pkg-review-line .value {
+      color: var(--sp-text-primary);
+      font-weight: 500;
+    }
+    .sp-pkg-review-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-top: 16px;
+      margin-top: 12px;
+      border-top: 1px solid var(--sp-border);
+    }
+    .sp-pkg-review-total .label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--sp-text-primary);
+    }
+    .sp-pkg-review-total .value {
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--sp-text-primary);
+    }
+
+    /* ── Success ── */
+    .sp-success-card {
+      text-align: center;
+      padding: 40px 24px;
+    }
+    .sp-success-icon {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: var(--sp-white);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: sp-pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .sp-success-icon svg {
+      width: 40px;
+      height: 40px;
+    }
+    @keyframes sp-pop-in {
+      0% { transform: scale(0); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .sp-success-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 32px;
+      padding: 20px;
+      background: var(--sp-surface-raised);
+      border-radius: var(--sp-radius-lg);
+    }
+    .sp-success-stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--sp-text-muted);
+      margin-bottom: 4px;
+    }
+    .sp-success-stat-value {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--sp-text-primary);
+    }
+
+    .sp-stripe-mount {
+      padding: 16px;
+      background: var(--sp-white);
+      border: 1px solid var(--sp-border);
+      border-radius: var(--sp-radius-md);
+      min-height: 60px;
+    }
+
+    @media (max-width: 768px) {
+      .sp-pkg-checkout-page {
+        padding-bottom: calc(var(--sp-bottomnav-height) + 32px);
+      }
+    }
+  </style>
+
+  <script>
+    import { t, getLocale, translatePage } from "../../i18n/index.js";
+    const API = import.meta.env.PUBLIC_API_URL;
+
+    // ── Auth gate ── package purchase is account-only.
+    const token = localStorage.getItem("customer_token");
+    if (!token) {
+      const here = window.location.pathname + window.location.search;
+      window.location.href = "/login?redirect=" + encodeURIComponent(here);
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const productId = params.get("product");
+    if (!productId) {
+      window.location.href = "/packages";
+    }
+
+    let product = null;
+    let intent = null; // { invoiceId, paymentIntentId, clientSecret, amount, ... }
+    let stripe = null;
+    let elements = null;
+    let paymentElement = null;
+    let embeddedCheckout = null; // Stripe Embedded Checkout instance (newer, cleaner form)
+
+    translatePage();
+    boot();
+
+    async function boot() {
+      try {
+        // The /api/products/packages endpoint returns the full list — we
+        // pick our own product from it client-side rather than adding a
+        // single-product fetch endpoint. The list is small (typically
+        // <20) so the overhead is negligible.
+        const r = await fetch(`${API}/api/products/packages`);
+        if (!r.ok) throw new Error("Bad response");
+        const list = await r.json();
+        product = list.find((p) => p.id === productId);
+        if (!product) {
+          document.getElementById("reviewCard").innerHTML =
+            `<div class="sp-store-empty">${t("store.notFound")}</div>`;
+          return;
+        }
+        renderReview();
+      } catch (e) {
+        document.getElementById("reviewCard").innerHTML =
+          `<div class="sp-store-empty">${t("common.somethingWentWrong")}</div>`;
+      }
+    }
+
+    function renderReview() {
+      const price = fmtVnd(product.basePrice);
+      const credits = product.credits || 0;
+      const validity = product.validityDays || 0;
+      // SPM-121: omit the validity line entirely when there's no expiry window
+      // (null/0); "No expiry" reads as "not valid" and confuses customers.
+      const validityLine =
+        validity > 0
+          ? `
+        <div class="sp-pkg-review-line">
+          <span class="label">${t("store.lineValidity")}</span>
+          <span class="value">${esc(`${validity} ${t("store.days")}`)}</span>
+        </div>`
+          : "";
+      const formatLabel = formatLabelOf(product.formatRestriction);
+
+      document.getElementById("reviewCard").innerHTML = `
+        <div class="sp-pkg-review-header">
+          <div class="sp-pkg-review-icon" aria-hidden="true">
+            ${productIconSvg(product.iconKey || defaultPackageIcon(product.formatRestriction))}
+          </div>
+          <div>
+            <h2 class="sp-pkg-review-name">${esc(product.name)}</h2>
+            <div class="sp-pkg-review-desc">${esc(product.description || "")}</div>
+          </div>
+        </div>
+
+        <div class="sp-pkg-review-line">
+          <span class="label">${t("store.lineFormat")}</span>
+          <span class="value">${esc(formatLabel)}</span>
+        </div>
+        <div class="sp-pkg-review-line">
+          <span class="label">${t("store.lineCredits")}</span>
+          <span class="value">${credits} ${t("store.classes")}</span>
+        </div>
+        ${validityLine}
+
+        <div class="sp-pkg-review-total">
+          <span class="label">${t("store.lineTotal")}</span>
+          <span class="value">${price} <span style="font-size:14px;font-weight:500;color:var(--sp-text-muted);">VND</span></span>
+        </div>
+      `;
+      document.getElementById("continueBtn").disabled = false;
+    }
+
+    function defaultPackageIcon(format) {
+      switch ((format || "").toUpperCase()) {
+        case "PRIVATE":
+          return "user";
+        case "MAT":
+          return "sparkles";
+        case "GROUP":
+          return "users";
+        default:
+          return "package";
+      }
+    }
+
+    function productIconSvg(icon) {
+      const map = {
+        package: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8.5L12 13 3 8.5"/><path d="M21 8.5v7L12 20l-9-4.5v-7"/><path d="M3 8.5L12 4l9 4.5"/></svg>`,
+        calendar: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+        users: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+        user: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+        "shopping-bag": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`,
+        home: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg>`,
+        gift: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>`,
+        sparkles: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.9 4.8L19 10l-5.1 2.2L12 17l-1.9-4.8L5 10l5.1-2.2L12 3z"/><path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16z"/><path d="M5 16l.9 2.1L8 19l-2.1.9L5 22l-.9-2.1L2 19l2.1-.9L5 16z"/></svg>`,
+      };
+      return map[icon] || map.package;
+    }
+
+    document
+      .getElementById("continueBtn")
+      .addEventListener("click", async () => {
+        const btn = document.getElementById("continueBtn");
+        const label = document.getElementById("continueLabel");
+        btn.disabled = true;
+        label.textContent = t("common.loading");
+
+        try {
+          // The /checkout endpoint creates the draft invoice AND the Stripe
+          // PaymentIntent in one round-trip — the backend handles all
+          // state transitions atomically so we don't need a separate
+          // "reserve" step like the class-booking flow.
+          const r = await fetch(`${API}/api/package-purchase/checkout`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + token,
+            },
+            body: JSON.stringify({ productId }),
+          });
+          if (r.status === 401) {
+            window.location.href = "/login?redirect=" +
+              encodeURIComponent(window.location.pathname + window.location.search);
+            return;
+          }
+          if (!r.ok) {
+            const err = await r.json().catch(() => ({}));
+            throw new Error(err.message || "Could not start checkout.");
+          }
+          intent = await r.json();
+          // GA4: package checkout started
+          if (typeof window.spTrackEvent === 'function') {
+            window.spTrackEvent('begin_checkout', {
+              items: [{
+                item_id: productId,
+                item_name: product?.name || '',
+                item_category: 'package',
+                price: product?.basePrice || 0,
+              }],
+              value: intent.amount || product?.basePrice || 0,
+              currency: intent.currency || 'VND',
+            });
+          }
+          await showCardView();
+        } catch (e) {
+          btn.disabled = false;
+          label.textContent = t("store.continueToPay");
+          alert(e.message || "Something went wrong.");
+        }
+      });
+
+    async function showCardView() {
+      document.getElementById("viewReview").style.display = "none";
+      document.getElementById("viewCard").style.display = "block";
+
+      const cardSummary = document.getElementById("cardSummary");
+      // SPM-121: append the validity suffix only when there's a real expiry
+      // window; null/0 validity is omitted rather than shown as "0 days".
+      const summaryValidity =
+        (intent.validityDays || 0) > 0
+          ? ` · ${intent.validityDays} ${t("store.days")}`
+          : "";
+      const feeAmount = intent.feeAmount || 0;
+      const baseAmount =
+        intent.baseAmount != null ? intent.baseAmount : intent.amount - feeAmount;
+      const feeRow =
+        feeAmount > 0
+          ? `
+        <div class="sp-pkg-review-line">
+          <span class="label">${esc(product.name)}</span>
+          <span class="value">${fmtVnd(baseAmount)}</span>
+        </div>
+        <div class="sp-pkg-review-line">
+          <span class="label">VAT (online only)${intent.feePercentage > 0 ? ` (${intent.feePercentage}%)` : ""}</span>
+          <span class="value">${fmtVnd(feeAmount)}</span>
+        </div>`
+          : `
+        <div class="sp-pkg-review-line">
+          <span class="label">${esc(product.name)}</span>
+          <span class="value">${intent.credits} ${t("store.classes")}${esc(summaryValidity)}</span>
+        </div>`;
+      cardSummary.innerHTML = `
+        ${feeRow}
+        <div class="sp-pkg-review-total">
+          <span class="label">${t("store.payNow")}</span>
+          <span class="value">${fmtVnd(intent.amount)} <span style="font-size:14px;font-weight:500;color:var(--sp-text-muted);">${intent.currency || "VND"}</span></span>
+        </div>
+      `;
+
+      if (!intent.publishableKey) {
+        // Dev-mode mock path: Stripe keys aren't configured. We still
+        // exercise the rest of the flow (confirm endpoint + wallet
+        // provisioning) so the dev can see the full UX.
+        document.getElementById("paymentElement").innerHTML = `
+          <div style="padding:16px;background:#fff8e1;border-radius:8px;color:#7a5300;font-size:13px;">
+            <strong>Development mode:</strong> Stripe keys not configured.<br>
+            Click "Pay Now" to simulate a successful payment.
+          </div>`;
+        document.getElementById("payBtn").dataset.mock = "true";
+        return;
+      }
+
+      // Embedded Stripe Checkout — Stripe's own clean, branded form mounted inline.
+      if (intent.useEmbeddedCheckout) {
+        await mountEmbeddedCheckout();
+        return;
+      }
+
+      stripe = window.Stripe(intent.publishableKey);
+      elements = stripe.elements({
+        clientSecret: intent.clientSecret,
+        appearance: {
+          theme: "stripe",
+          variables: {
+            colorPrimary: "#EA6A24",
+            colorBackground: "#ffffff",
+            colorText: "#1A1A1A",
+            fontFamily: "Inter, -apple-system, sans-serif",
+            fontSizeBase: "15px",
+            spacingUnit: "4px",
+            borderRadius: "12px",
+          },
+        },
+      });
+      paymentElement = elements.create("payment");
+      paymentElement.mount("#paymentElement");
+    }
+
+    // ── Embedded Stripe Checkout (cleaner, Stripe-designed form) ──
+    async function mountEmbeddedCheckout() {
+      stripe = window.Stripe(intent.publishableKey);
+
+      // Stripe renders its own pay button inside the embedded checkout.
+      const payBtn = document.getElementById("payBtn");
+      if (payBtn) payBtn.style.display = "none";
+
+      if (embeddedCheckout) {
+        try { embeddedCheckout.destroy(); } catch (e) {}
+        embeddedCheckout = null;
+      }
+
+      embeddedCheckout = await stripe.initEmbeddedCheckout({
+        clientSecret: intent.clientSecret,
+        onComplete: async () => {
+          // Finalise via the existing confirm hook; the webhook double-confirms
+          // idempotently so this is safe even if the request is lost.
+          try {
+            await fetch(`${API}/api/payment/confirm-session`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ checkoutSessionId: intent.checkoutSessionId }),
+            });
+          } catch (e) {
+            /* webhook remains the authoritative finaliser */
+          }
+          try { embeddedCheckout.destroy(); } catch (e) {}
+          embeddedCheckout = null;
+          showSuccess();
+        },
+      });
+      embeddedCheckout.mount("#paymentElement");
+    }
+
+    document.getElementById("payBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("payBtn");
+      const label = document.getElementById("payBtnLabel");
+      btn.disabled = true;
+      label.textContent = t("common.loading");
+
+      try {
+        if (btn.dataset.mock === "true") {
+          // Mock path — POST straight to /confirm with the mock intent id.
+          await fetch(`${API}/api/package-purchase/confirm`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + token,
+            },
+            body: JSON.stringify({
+              invoiceId: intent.invoiceId,
+              paymentIntentId: intent.paymentIntentId,
+            }),
+          });
+          showSuccess();
+          return;
+        }
+
+        const { error, paymentIntent } = await stripe.confirmPayment({
+          elements,
+          redirect: "if_required",
+        });
+        if (error) {
+          showError(error.message);
+          btn.disabled = false;
+          label.textContent = t("store.payNow");
+          return;
+        }
+        if (paymentIntent && paymentIntent.status === "succeeded") {
+          // The Stripe webhook will fire `payment_intent.succeeded` and
+          // mark the invoice paid + provision the wallet idempotently.
+          // We *also* hit /confirm here so the customer doesn't have
+          // to wait for the webhook round-trip — the second call is a
+          // no-op once the invoice is paid.
+          await fetch(`${API}/api/package-purchase/confirm`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + token,
+            },
+            body: JSON.stringify({
+              invoiceId: intent.invoiceId,
+              paymentIntentId: paymentIntent.id,
+            }),
+          });
+          showSuccess();
+        }
+      } catch (e) {
+        showError(e.message || "Payment failed.");
+        btn.disabled = false;
+        label.textContent = t("store.payNow");
+      }
+    });
+
+    function showSuccess() {
+      document.getElementById("viewCard").style.display = "none";
+      document.getElementById("viewSuccess").style.display = "block";
+
+      document.getElementById("successMessage").textContent = t("store.successBody", {
+        name: product.name,
+      });
+      // SPM-121: omit the validity stat entirely when there's no expiry
+      // window (null/0) so "0 days" / blank never surfaces as a stat.
+      const successValidityStat =
+        (intent.validityDays || 0) > 0
+          ? `
+        <div>
+          <div class="sp-success-stat-label">${t("store.lineValidity")}</div>
+          <div class="sp-success-stat-value">${esc(`${intent.validityDays} ${t("store.days")}`)}</div>
+        </div>`
+          : "";
+      document.getElementById("successStats").innerHTML = `
+        <div>
+          <div class="sp-success-stat-label">${t("store.lineCredits")}</div>
+          <div class="sp-success-stat-value">${intent.credits}</div>
+        </div>
+        ${successValidityStat}
+      `;
+
+      // ── Resume-booking handoff ───────────────────────────────────────────
+      // If the customer reached this page via the upsell card on the class
+      // checkout page, their original booking intent was stashed in
+      // sessionStorage as "sp_booking_intent_after_pkg". Now that the package
+      // has activated, we:
+      //   1. Read + clear the stashed intent so it's a one-shot consume.
+      //   2. Restore "sp_booking_intent" so /checkout can hydrate without
+      //      the customer having to re-enter any details.
+      //   3. Replace the default action buttons with a prominent
+      //      "Resume Your Booking" primary CTA.
+      const pendingBooking = (() => {
+        try {
+          const raw = sessionStorage.getItem("sp_booking_intent_after_pkg");
+          return raw ? JSON.parse(raw) : null;
+        } catch { return null; }
+      })();
+
+      if (pendingBooking?.sessionId) {
+        try {
+          if (pendingBooking.intent) {
+            sessionStorage.setItem(
+              "sp_booking_intent",
+              JSON.stringify(pendingBooking.intent),
+            );
+          }
+          sessionStorage.removeItem("sp_booking_intent_after_pkg");
+        } catch {}
+
+        const resumeUrl =
+          "/checkout?session=" + encodeURIComponent(pendingBooking.sessionId);
+
+        document.getElementById("successActions").innerHTML = `
+          <a href="${resumeUrl}" class="sp-btn sp-btn-primary sp-btn-lg sp-btn-full">
+            ${t("store.resumeBookingCta")}
+          </a>
+          <p class="sp-text-caption sp-text-center" style="margin-top:8px;">
+            ${t("store.resumeBookingHint")}
+          </p>
+          <a href="/my-package" class="sp-btn sp-btn-ghost sp-btn-lg sp-btn-full" style="margin-top:4px;">
+            ${t("store.successView")}
+          </a>
+        `;
+      }
+      // ── GA4: package purchased ───────────────────────────────────────────
+      if (typeof window.spTrackEvent === 'function') {
+        window.spTrackEvent('purchase', {
+          transaction_id: intent.invoiceId || '',
+          value: intent.amount || product?.basePrice || 0,
+          currency: intent.currency || 'VND',
+          items: [{
+            item_id: productId,
+            item_name: product?.name || '',
+            item_category: 'package',
+            quantity: 1,
+          }],
+        });
+      }
+    }
+
+    function showError(msg) {
+      const el = document.getElementById("paymentMessage");
+      el.textContent = msg;
+      el.style.display = "block";
+      el.classList.add("visible");
+    }
+
+    function formatLabelOf(f) {
+      const fmt = (f || "MIXED").toUpperCase();
+      if (fmt === "GROUP") return t("store.fmtGroup");
+      if (fmt === "PRIVATE") return t("store.fmtPrivate");
+      return t("store.fmtMixed");
+    }
+
+    function fmtVnd(n) {
+      return Math.round(n || 0).toLocaleString(
+        getLocale() === "vi" ? "vi-VN" : "en-US",
+      );
+    }
+
+    function esc(s) {
+      return String(s || "").replace(
+        /[&<>"']/g,
+        (c) =>
+          ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+      );
+    }
+  </script>
+</CustomerLayout>

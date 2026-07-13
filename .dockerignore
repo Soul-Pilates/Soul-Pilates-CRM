@@ -1,0 +1,36 @@
+# Build artefacts
+**/bin/
+**/obj/
+**/dist/
+**/.vs/
+
+# Frontend
+**/node_modules/
+**/.astro/
+
+# Local data + build outputs
+data/
+images/
+
+# Tooling
+.git/
+.github/
+.vscode/
+.idea/
+.gemini/
+.cursor/
+.agent/
+.agents/
+
+# Secrets & local env
+*.env
+*.env.*
+prod.env
+appsettings.Development.json
+
+# Misc
+*.md
+LICENSE
+**/*.log
+
+.mcp.json

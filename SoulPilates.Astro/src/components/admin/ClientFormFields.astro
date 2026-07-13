@@ -1,0 +1,1203 @@
+---
+/**
+ * Reusable client form fields.
+ *
+ * Owns the field markup, country select population, partner combobox,
+ * tag chips, and field validation. Parent pages provide the surrounding
+ * page chrome (page header, footer, save button) and decide what to do
+ * with the validated payload — `client-form.astro` POSTs and redirects,
+ * the POS quick-add modal POSTs and auto-selects the resulting client.
+ *
+ * Parent integration contract (exposed on `window.clientForm`):
+ *   reset()                  — Clear all inputs back to defaults.
+ *   populate(client)         — Fill inputs from a Client entity (edit mode).
+ *   setName(value)           — Pre-fill the name field (used by POS quick-add).
+ *   getPayload()             — Validate + return
+ *                              { ok: true,  body: {...} } or
+ *                              { ok: false, error: "message" }.
+ *   showLifecycleStats(c)    — Reveal the read-only stats strip (edit mode).
+ *   hideLifecycleStats()     — Hide the strip (used by quick-add modal).
+ *   showError(msg)           — Display the inline form-level error.
+ *   clearError()             — Hide the inline form-level error.
+ *
+ * Only one instance is expected per page. IDs use the original `c*`
+ * prefix so we keep parity with the existing client-form.astro layout.
+ */
+---
+
+<!-- Lifecycle stats — read-only, edit-mode only. Hidden by default; the
+     parent calls window.clientForm.showLifecycleStats(client) when in
+     edit mode after fetching the entity. -->
+<div id="lifecycleStats" class="lifecycle-stats" hidden>
+  <div class="lifecycle-stat">
+    <span class="lifecycle-stat-label">Created</span>
+    <span class="lifecycle-stat-value" id="statCreatedAt">—</span>
+  </div>
+  <div class="lifecycle-stat">
+    <span class="lifecycle-stat-label">First visit</span>
+    <span class="lifecycle-stat-value" id="statFirstVisit">—</span>
+  </div>
+  <div class="lifecycle-stat">
+    <span class="lifecycle-stat-label">Lifetime value</span>
+    <span class="lifecycle-stat-value lifecycle-stat-value-strong" id="statLifetimeValue">—</span>
+  </div>
+</div>
+
+<!-- Identity -->
+<div class="cff-section">
+  <div class="cff-section-title">Identity</div>
+  <div class="cff-grid-2">
+    <div class="form-group">
+      <label class="form-label">Full name <span style="color:var(--color-danger);">*</span></label>
+      <input type="text" class="form-control" id="cName" placeholder="Nguyen Thi Lan" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Date of birth</label>
+      <input type="date" class="form-control" id="cDob" />
+    </div>
+  </div>
+  <div class="cff-grid-2">
+    <div class="form-group">
+      <label class="form-label">Phone <span style="color:var(--color-danger);">*</span></label>
+      <div style="display:grid;grid-template-columns:220px 1fr;gap:8px;">
+        <div class="cc-combo" style="position:relative;">
+          <input type="text" class="form-control cc-combo-input" id="cPhoneCCInput"
+                 autocomplete="off" aria-label="Country code"
+                 placeholder="Search country / code" />
+          <input type="hidden" id="cPhoneCC" value="+84" />
+          <div class="cc-combo-menu" id="cPhoneCCMenu" role="listbox" hidden></div>
+        </div>
+        <input type="tel" class="form-control" id="cPhone" placeholder="901 234 567" />
+      </div>
+      <span style="font-size:11px;color:var(--color-text-muted);margin-top:4px;display:block;">
+        Local number only — drop the leading <code>0</code>.
+      </span>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input type="email" class="form-control" id="cEmail" placeholder="email@example.com" />
+    </div>
+  </div>
+  <div class="cff-grid-2">
+    <div class="form-group">
+      <label class="form-label">Country of Origin</label>
+      <select class="form-control" id="cCountry">
+        <option value="">— Select country —</option>
+        <option value="VN">Vietnam (Local) 🇻🇳</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Preferred Contact Platform</label>
+      <select class="form-control" id="cContactPlatform">
+        <option value="ZALO">Zalo</option>
+        <option value="WHATSAPP">WhatsApp</option>
+        <option value="INSTAGRAM">Instagram</option>
+        <option value="SMS">SMS</option>
+        <option value="EMAIL">Email</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<!-- Tags -->
+<div class="cff-section">
+  <div class="cff-section-title">Tags</div>
+  <div class="form-group">
+    <label class="form-label">Client tags</label>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;" id="tagChips"></div>
+    <div style="display:flex;gap:8px;">
+      <input type="text" class="form-control" id="tagInput"
+             placeholder="Type a tag and press Enter… e.g. VIP, Tourist, B2B"
+             style="flex:1;" />
+      <button type="button" class="btn btn-secondary btn-sm" data-cff-action="add-tag">Add</button>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
+      <button type="button" class="tag-preset" data-cff-tag="VIP">VIP</button>
+      <button type="button" class="tag-preset" data-cff-tag="Tourist">Tourist</button>
+      <button type="button" class="tag-preset" data-cff-tag="Local">Local</button>
+      <button type="button" class="tag-preset" data-cff-tag="B2B">B2B</button>
+      <button type="button" class="tag-preset" data-cff-tag="Expat">Expat</button>
+      <button type="button" class="tag-preset" data-cff-tag="Unlimited">Unlimited</button>
+    </div>
+  </div>
+</div>
+
+<!-- Health & Notes -->
+<div class="cff-section">
+  <div class="cff-section-title">Health &amp; Notes</div>
+  <div class="form-group">
+    <label class="form-label">Medical history / injuries</label>
+    <textarea class="form-control" id="cMedical" rows="3"
+              placeholder="Any relevant health conditions, injuries, or contraindications…"></textarea>
+  </div>
+  <div class="form-group">
+    <label class="form-label">Internal notes</label>
+    <textarea class="form-control" id="cNotes" rows="2"
+              placeholder="Staff notes about this client…"></textarea>
+  </div>
+</div>
+
+<!-- B2B -->
+<div class="cff-section">
+  <div class="cff-section-title">Partner / B2B</div>
+  <div class="form-group">
+    <label class="form-label" for="cPartnerSearch">Referred by partner</label>
+    <div class="partner-combo" id="partnerCombo">
+      <div class="partner-combo-control">
+        <input type="text" class="form-control partner-combo-input" id="cPartnerSearch"
+               placeholder="Search partners by name or referral code…" autocomplete="off"
+               role="combobox" aria-autocomplete="list" aria-controls="partnerComboList"
+               aria-expanded="false" />
+        <button type="button" class="partner-combo-clear" id="partnerComboClear"
+                aria-label="Clear partner selection" hidden>×</button>
+      </div>
+      <div class="partner-combo-list" id="partnerComboList" role="listbox"
+           aria-label="Matching partners" hidden></div>
+      <div class="partner-combo-selected" id="partnerComboSelected" hidden></div>
+      <input type="hidden" id="cPartner" />
+    </div>
+    <span style="font-size:11px;color:var(--color-text-muted);margin-top:4px;display:block;">
+      Optional — leave empty if this client was not referred.
+    </span>
+  </div>
+</div>
+
+<!-- Inline form error (set via window.clientForm.showError / clearError). -->
+<div id="formError"
+     style="display:none;background:var(--color-danger-soft);border:1px solid var(--color-danger);border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;color:var(--color-danger);margin-bottom:16px;">
+</div>
+
+<style is:global>
+  /* ── Section scaffolding ─────────────────────────────────────────── */
+  .cff-section { margin-bottom: 28px; }
+  .cff-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    color: var(--color-text-muted);
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+  .cff-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 640px) {
+    .cff-grid-2 { grid-template-columns: 1fr; }
+  }
+
+  /* ── Tags ─────────────────────────────────────────────────────────── */
+  .tag-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px 3px 12px;
+    background: var(--color-brand-accent-soft);
+    border: 1px solid var(--color-brand-accent);
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-brand-accent);
+  }
+  .tag-chip button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--color-brand-accent);
+    font-size: 13px;
+    line-height: 1;
+    padding: 0;
+  }
+  .tag-preset {
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--color-text-secondary);
+    font-family: "Inter", sans-serif;
+    transition: all 0.15s;
+  }
+  .tag-preset:hover {
+    border-color: var(--color-brand-accent);
+    color: var(--color-brand-accent);
+    background: var(--color-brand-accent-soft);
+  }
+
+  /* ── Lifecycle stats ─────────────────────────────────────────────── */
+  .lifecycle-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    padding: 14px 18px;
+    margin-bottom: 28px;
+    background: var(--color-surface-muted, var(--color-border-subtle));
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border-subtle);
+  }
+  @media (max-width: 560px) {
+    .lifecycle-stats { grid-template-columns: 1fr; }
+  }
+  .lifecycle-stat { display: flex; flex-direction: column; gap: 2px; }
+  .lifecycle-stat-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--color-text-muted);
+  }
+  .lifecycle-stat-value {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+  .lifecycle-stat-value-strong {
+    font-weight: 600;
+    color: var(--color-brand-accent);
+  }
+
+  /* ── Partner combobox ─────────────────────────────────────────────── */
+  .partner-combo { position: relative; }
+  .partner-combo-control { position: relative; display: flex; align-items: center; }
+  .partner-combo-input { padding-right: 36px; }
+  .partner-combo-clear {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 22px;
+    height: 22px;
+    line-height: 20px;
+    text-align: center;
+    border: none;
+    border-radius: 50%;
+    background: var(--color-border-subtle);
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 0;
+  }
+  .partner-combo-clear:hover {
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
+  }
+  .partner-combo-list {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 30;
+    max-height: 260px;
+    overflow-y: auto;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.18);
+  }
+  .partner-combo-option {
+    padding: 10px 14px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+  .partner-combo-option:last-child { border-bottom: none; }
+  .partner-combo-option:hover,
+  .partner-combo-option.is-active { background: var(--color-brand-accent-soft); }
+  .partner-combo-option-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+  }
+  .partner-combo-option-meta {
+    font-size: 11px;
+    color: var(--color-text-muted);
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .partner-combo-option-code {
+    font-family: 'Courier New', monospace;
+    background: var(--color-border-subtle);
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: var(--color-text-secondary);
+  }
+  .partner-combo-empty {
+    padding: 12px 14px;
+    font-size: 12px;
+    color: var(--color-text-muted);
+    font-style: italic;
+  }
+  /* ═══ Country-code searchable combobox ═══ */
+  .cc-combo-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 60;
+    max-height: 260px;
+    overflow-y: auto;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.18);
+  }
+  .cc-combo-menu[hidden] { display: none; }
+  .cc-combo-option {
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--color-text-primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cc-combo-option:hover,
+  .cc-combo-option.is-active { background: var(--color-brand-accent-soft); }
+  .cc-combo-option .cc-dial {
+    font-family: 'Courier New', monospace;
+    color: var(--color-text-secondary);
+    margin-left: auto;
+  }
+  .cc-combo-empty {
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--color-text-muted);
+    font-style: italic;
+  }
+  .partner-combo-selected {
+    margin-top: 8px;
+    padding: 8px 12px;
+    background: var(--color-brand-accent-soft);
+    border: 1px solid var(--color-brand-accent);
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--color-brand-accent);
+  }
+  .partner-combo-selected strong { font-weight: 600; }
+  .partner-combo-selected-code {
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    background: var(--color-surface);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+</style>
+
+<script>
+  // ─── Configuration ─────────────────────────────────────────────────
+  const API = import.meta.env.PUBLIC_API_URL;
+  const token = localStorage.getItem("token");
+
+  // Tag state — module-scoped, mutated by addTag / removeTag below.
+  let tags = [];
+
+  // ─── Country list (ISO 3166-1 + E.164 dial codes) ──────────────────
+  const COUNTRIES = [
+    { code: "AF", name: "Afghanistan", dial: "+93" },
+    { code: "AL", name: "Albania", dial: "+355" },
+    { code: "DZ", name: "Algeria", dial: "+213" },
+    { code: "AS", name: "American Samoa", dial: "+1684" },
+    { code: "AD", name: "Andorra", dial: "+376" },
+    { code: "AO", name: "Angola", dial: "+244" },
+    { code: "AI", name: "Anguilla", dial: "+1264" },
+    { code: "AG", name: "Antigua and Barbuda", dial: "+1268" },
+    { code: "AR", name: "Argentina", dial: "+54" },
+    { code: "AM", name: "Armenia", dial: "+374" },
+    { code: "AW", name: "Aruba", dial: "+297" },
+    { code: "AU", name: "Australia", dial: "+61" },
+    { code: "AT", name: "Austria", dial: "+43" },
+    { code: "AZ", name: "Azerbaijan", dial: "+994" },
+    { code: "BS", name: "Bahamas", dial: "+1242" },
+    { code: "BH", name: "Bahrain", dial: "+973" },
+    { code: "BD", name: "Bangladesh", dial: "+880" },
+    { code: "BB", name: "Barbados", dial: "+1246" },
+    { code: "BY", name: "Belarus", dial: "+375" },
+    { code: "BE", name: "Belgium", dial: "+32" },
+    { code: "BZ", name: "Belize", dial: "+501" },
+    { code: "BJ", name: "Benin", dial: "+229" },
+    { code: "BM", name: "Bermuda", dial: "+1441" },
+    { code: "BT", name: "Bhutan", dial: "+975" },
+    { code: "BO", name: "Bolivia", dial: "+591" },
+    { code: "BA", name: "Bosnia and Herzegovina", dial: "+387" },
+    { code: "BW", name: "Botswana", dial: "+267" },
+    { code: "BR", name: "Brazil", dial: "+55" },
+    { code: "IO", name: "British Indian Ocean Territory", dial: "+246" },
+    { code: "VG", name: "British Virgin Islands", dial: "+1284" },
+    { code: "BN", name: "Brunei", dial: "+673" },
+    { code: "BG", name: "Bulgaria", dial: "+359" },
+    { code: "BF", name: "Burkina Faso", dial: "+226" },
+    { code: "BI", name: "Burundi", dial: "+257" },
+    { code: "KH", name: "Cambodia", dial: "+855" },
+    { code: "CM", name: "Cameroon", dial: "+237" },
+    { code: "CA", name: "Canada", dial: "+1" },
+    { code: "CV", name: "Cape Verde", dial: "+238" },
+    { code: "KY", name: "Cayman Islands", dial: "+1345" },
+    { code: "CF", name: "Central African Republic", dial: "+236" },
+    { code: "TD", name: "Chad", dial: "+235" },
+    { code: "CL", name: "Chile", dial: "+56" },
+    { code: "CN", name: "China", dial: "+86" },
+    { code: "CX", name: "Christmas Island", dial: "+61" },
+    { code: "CC", name: "Cocos Islands", dial: "+61" },
+    { code: "CO", name: "Colombia", dial: "+57" },
+    { code: "KM", name: "Comoros", dial: "+269" },
+    { code: "CK", name: "Cook Islands", dial: "+682" },
+    { code: "CR", name: "Costa Rica", dial: "+506" },
+    { code: "HR", name: "Croatia", dial: "+385" },
+    { code: "CU", name: "Cuba", dial: "+53" },
+    { code: "CW", name: "Curaçao", dial: "+599" },
+    { code: "CY", name: "Cyprus", dial: "+357" },
+    { code: "CZ", name: "Czech Republic", dial: "+420" },
+    { code: "CD", name: "DR Congo", dial: "+243" },
+    { code: "DK", name: "Denmark", dial: "+45" },
+    { code: "DJ", name: "Djibouti", dial: "+253" },
+    { code: "DM", name: "Dominica", dial: "+1767" },
+    { code: "DO", name: "Dominican Republic", dial: "+1809" },
+    { code: "EC", name: "Ecuador", dial: "+593" },
+    { code: "EG", name: "Egypt", dial: "+20" },
+    { code: "SV", name: "El Salvador", dial: "+503" },
+    { code: "GQ", name: "Equatorial Guinea", dial: "+240" },
+    { code: "ER", name: "Eritrea", dial: "+291" },
+    { code: "EE", name: "Estonia", dial: "+372" },
+    { code: "ET", name: "Ethiopia", dial: "+251" },
+    { code: "FK", name: "Falkland Islands", dial: "+500" },
+    { code: "FO", name: "Faroe Islands", dial: "+298" },
+    { code: "FJ", name: "Fiji", dial: "+679" },
+    { code: "FI", name: "Finland", dial: "+358" },
+    { code: "FR", name: "France", dial: "+33" },
+    { code: "PF", name: "French Polynesia", dial: "+689" },
+    { code: "GA", name: "Gabon", dial: "+241" },
+    { code: "GM", name: "Gambia", dial: "+220" },
+    { code: "GE", name: "Georgia", dial: "+995" },
+    { code: "DE", name: "Germany", dial: "+49" },
+    { code: "GH", name: "Ghana", dial: "+233" },
+    { code: "GI", name: "Gibraltar", dial: "+350" },
+    { code: "GR", name: "Greece", dial: "+30" },
+    { code: "GL", name: "Greenland", dial: "+299" },
+    { code: "GD", name: "Grenada", dial: "+1473" },
+    { code: "GU", name: "Guam", dial: "+1671" },
+    { code: "GT", name: "Guatemala", dial: "+502" },
+    { code: "GG", name: "Guernsey", dial: "+44" },
+    { code: "GN", name: "Guinea", dial: "+224" },
+    { code: "GW", name: "Guinea-Bissau", dial: "+245" },
+    { code: "GY", name: "Guyana", dial: "+592" },
+    { code: "HT", name: "Haiti", dial: "+509" },
+    { code: "HN", name: "Honduras", dial: "+504" },
+    { code: "HK", name: "Hong Kong", dial: "+852" },
+    { code: "HU", name: "Hungary", dial: "+36" },
+    { code: "IS", name: "Iceland", dial: "+354" },
+    { code: "IN", name: "India", dial: "+91" },
+    { code: "ID", name: "Indonesia", dial: "+62" },
+    { code: "IR", name: "Iran", dial: "+98" },
+    { code: "IQ", name: "Iraq", dial: "+964" },
+    { code: "IE", name: "Ireland", dial: "+353" },
+    { code: "IM", name: "Isle of Man", dial: "+44" },
+    { code: "IL", name: "Israel", dial: "+972" },
+    { code: "IT", name: "Italy", dial: "+39" },
+    { code: "CI", name: "Ivory Coast", dial: "+225" },
+    { code: "JM", name: "Jamaica", dial: "+1876" },
+    { code: "JP", name: "Japan", dial: "+81" },
+    { code: "JE", name: "Jersey", dial: "+44" },
+    { code: "JO", name: "Jordan", dial: "+962" },
+    { code: "KZ", name: "Kazakhstan", dial: "+7" },
+    { code: "KE", name: "Kenya", dial: "+254" },
+    { code: "KI", name: "Kiribati", dial: "+686" },
+    { code: "XK", name: "Kosovo", dial: "+383" },
+    { code: "KW", name: "Kuwait", dial: "+965" },
+    { code: "KG", name: "Kyrgyzstan", dial: "+996" },
+    { code: "LA", name: "Laos", dial: "+856" },
+    { code: "LV", name: "Latvia", dial: "+371" },
+    { code: "LB", name: "Lebanon", dial: "+961" },
+    { code: "LS", name: "Lesotho", dial: "+266" },
+    { code: "LR", name: "Liberia", dial: "+231" },
+    { code: "LY", name: "Libya", dial: "+218" },
+    { code: "LI", name: "Liechtenstein", dial: "+423" },
+    { code: "LT", name: "Lithuania", dial: "+370" },
+    { code: "LU", name: "Luxembourg", dial: "+352" },
+    { code: "MO", name: "Macau", dial: "+853" },
+    { code: "MK", name: "Macedonia", dial: "+389" },
+    { code: "MG", name: "Madagascar", dial: "+261" },
+    { code: "MW", name: "Malawi", dial: "+265" },
+    { code: "MY", name: "Malaysia", dial: "+60" },
+    { code: "MV", name: "Maldives", dial: "+960" },
+    { code: "ML", name: "Mali", dial: "+223" },
+    { code: "MT", name: "Malta", dial: "+356" },
+    { code: "MH", name: "Marshall Islands", dial: "+692" },
+    { code: "MR", name: "Mauritania", dial: "+222" },
+    { code: "MU", name: "Mauritius", dial: "+230" },
+    { code: "YT", name: "Mayotte", dial: "+262" },
+    { code: "MX", name: "Mexico", dial: "+52" },
+    { code: "FM", name: "Micronesia", dial: "+691" },
+    { code: "MD", name: "Moldova", dial: "+373" },
+    { code: "MC", name: "Monaco", dial: "+377" },
+    { code: "MN", name: "Mongolia", dial: "+976" },
+    { code: "ME", name: "Montenegro", dial: "+382" },
+    { code: "MS", name: "Montserrat", dial: "+1664" },
+    { code: "MA", name: "Morocco", dial: "+212" },
+    { code: "MZ", name: "Mozambique", dial: "+258" },
+    { code: "MM", name: "Myanmar", dial: "+95" },
+    { code: "NA", name: "Namibia", dial: "+264" },
+    { code: "NR", name: "Nauru", dial: "+674" },
+    { code: "NP", name: "Nepal", dial: "+977" },
+    { code: "NL", name: "Netherlands", dial: "+31" },
+    { code: "NC", name: "New Caledonia", dial: "+687" },
+    { code: "NZ", name: "New Zealand", dial: "+64" },
+    { code: "NI", name: "Nicaragua", dial: "+505" },
+    { code: "NE", name: "Niger", dial: "+227" },
+    { code: "NG", name: "Nigeria", dial: "+234" },
+    { code: "NU", name: "Niue", dial: "+683" },
+    { code: "KP", name: "North Korea", dial: "+850" },
+    { code: "NO", name: "Norway", dial: "+47" },
+    { code: "OM", name: "Oman", dial: "+968" },
+    { code: "PK", name: "Pakistan", dial: "+92" },
+    { code: "PW", name: "Palau", dial: "+680" },
+    { code: "PS", name: "Palestine", dial: "+970" },
+    { code: "PA", name: "Panama", dial: "+507" },
+    { code: "PG", name: "Papua New Guinea", dial: "+675" },
+    { code: "PY", name: "Paraguay", dial: "+595" },
+    { code: "PE", name: "Peru", dial: "+51" },
+    { code: "PH", name: "Philippines", dial: "+63" },
+    { code: "PL", name: "Poland", dial: "+48" },
+    { code: "PT", name: "Portugal", dial: "+351" },
+    { code: "PR", name: "Puerto Rico", dial: "+1787" },
+    { code: "QA", name: "Qatar", dial: "+974" },
+    { code: "CG", name: "Republic of the Congo", dial: "+242" },
+    { code: "RE", name: "Réunion", dial: "+262" },
+    { code: "RO", name: "Romania", dial: "+40" },
+    { code: "RU", name: "Russia", dial: "+7" },
+    { code: "RW", name: "Rwanda", dial: "+250" },
+    { code: "BL", name: "Saint Barthélemy", dial: "+590" },
+    { code: "SH", name: "Saint Helena", dial: "+290" },
+    { code: "KN", name: "Saint Kitts and Nevis", dial: "+1869" },
+    { code: "LC", name: "Saint Lucia", dial: "+1758" },
+    { code: "MF", name: "Saint Martin", dial: "+590" },
+    { code: "PM", name: "Saint Pierre and Miquelon", dial: "+508" },
+    { code: "VC", name: "Saint Vincent and the Grenadines", dial: "+1784" },
+    { code: "WS", name: "Samoa", dial: "+685" },
+    { code: "SM", name: "San Marino", dial: "+378" },
+    { code: "ST", name: "São Tomé and Príncipe", dial: "+239" },
+    { code: "SA", name: "Saudi Arabia", dial: "+966" },
+    { code: "SN", name: "Senegal", dial: "+221" },
+    { code: "RS", name: "Serbia", dial: "+381" },
+    { code: "SC", name: "Seychelles", dial: "+248" },
+    { code: "SL", name: "Sierra Leone", dial: "+232" },
+    { code: "SG", name: "Singapore", dial: "+65" },
+    { code: "SX", name: "Sint Maarten", dial: "+1721" },
+    { code: "SK", name: "Slovakia", dial: "+421" },
+    { code: "SI", name: "Slovenia", dial: "+386" },
+    { code: "SB", name: "Solomon Islands", dial: "+677" },
+    { code: "SO", name: "Somalia", dial: "+252" },
+    { code: "ZA", name: "South Africa", dial: "+27" },
+    { code: "KR", name: "South Korea", dial: "+82" },
+    { code: "SS", name: "South Sudan", dial: "+211" },
+    { code: "ES", name: "Spain", dial: "+34" },
+    { code: "LK", name: "Sri Lanka", dial: "+94" },
+    { code: "SD", name: "Sudan", dial: "+249" },
+    { code: "SR", name: "Suriname", dial: "+597" },
+    { code: "SZ", name: "Eswatini (Swaziland)", dial: "+268" },
+    { code: "SE", name: "Sweden", dial: "+46" },
+    { code: "CH", name: "Switzerland", dial: "+41" },
+    { code: "SY", name: "Syria", dial: "+963" },
+    { code: "TW", name: "Taiwan", dial: "+886" },
+    { code: "TJ", name: "Tajikistan", dial: "+992" },
+    { code: "TZ", name: "Tanzania", dial: "+255" },
+    { code: "TH", name: "Thailand", dial: "+66" },
+    { code: "TL", name: "Timor-Leste", dial: "+670" },
+    { code: "TG", name: "Togo", dial: "+228" },
+    { code: "TK", name: "Tokelau", dial: "+690" },
+    { code: "TO", name: "Tonga", dial: "+676" },
+    { code: "TT", name: "Trinidad and Tobago", dial: "+1868" },
+    { code: "TN", name: "Tunisia", dial: "+216" },
+    { code: "TR", name: "Turkey", dial: "+90" },
+    { code: "TM", name: "Turkmenistan", dial: "+993" },
+    { code: "TC", name: "Turks and Caicos", dial: "+1649" },
+    { code: "TV", name: "Tuvalu", dial: "+688" },
+    { code: "VI", name: "U.S. Virgin Islands", dial: "+1340" },
+    { code: "UG", name: "Uganda", dial: "+256" },
+    { code: "UA", name: "Ukraine", dial: "+380" },
+    { code: "AE", name: "United Arab Emirates", dial: "+971" },
+    { code: "GB", name: "United Kingdom", dial: "+44" },
+    { code: "US", name: "United States", dial: "+1" },
+    { code: "UY", name: "Uruguay", dial: "+598" },
+    { code: "UZ", name: "Uzbekistan", dial: "+998" },
+    { code: "VU", name: "Vanuatu", dial: "+678" },
+    { code: "VA", name: "Vatican City", dial: "+39" },
+    { code: "VE", name: "Venezuela", dial: "+58" },
+    { code: "VN", name: "Vietnam", dial: "+84" },
+    { code: "WF", name: "Wallis and Futuna", dial: "+681" },
+    { code: "YE", name: "Yemen", dial: "+967" },
+    { code: "ZM", name: "Zambia", dial: "+260" },
+    { code: "ZW", name: "Zimbabwe", dial: "+263" },
+  ];
+
+  /** Convert ISO alpha-2 code to its flag emoji via regional-indicator code points. */
+  function flagEmoji(iso) {
+    return String.fromCodePoint(
+      ...[...iso.toUpperCase()].map((ch) => 127397 + ch.charCodeAt(0)),
+    );
+  }
+
+  function populateCountrySelects() {
+    const countrySel = document.getElementById("cCountry");
+
+    // Sort alphabetically by name, excluding Vietnam (pinned at top).
+    const sorted = COUNTRIES.filter((c) => c.code !== "VN").sort((a, b) =>
+      a.name.localeCompare(b.name),
+    );
+
+    if (countrySel) {
+      countrySel.innerHTML = [
+        `<option value="">— Select country —</option>`,
+        `<option value="VN">Vietnam (Local) 🇻🇳</option>`,
+        ...sorted.map(
+          (c) => `<option value="${c.code}">${c.name} ${flagEmoji(c.code)}</option>`,
+        ),
+        `<option value="OTHER">Other 🌍</option>`,
+      ].join("");
+    }
+
+    // Country-code phone field is a searchable combobox (see initCountryCodeCombo).
+    ccOrdered = [
+      COUNTRIES.find((c) => c.code === "VN") || { code: "VN", name: "Vietnam", dial: "+84" },
+      ...sorted,
+    ];
+    initCountryCodeCombo();
+    // Default display if nothing set yet.
+    const hidden = document.getElementById("cPhoneCC");
+    setPhoneCC(hidden && hidden.value ? hidden.value : "+84");
+  }
+
+  // ─── Country-code searchable combobox ──────────────────────────────
+  let ccOrdered = [];
+  let ccActiveIdx = -1;
+
+  function ccLabel(c) {
+    return `${flagEmoji(c.code)} ${c.name} (${c.dial})`;
+  }
+
+  /** Set the hidden dial-code value and sync the visible input display. */
+  function setPhoneCC(dial) {
+    const hidden = document.getElementById("cPhoneCC");
+    const input = document.getElementById("cPhoneCCInput");
+    if (hidden) hidden.value = dial || "+84";
+    if (input) {
+      const match = ccOrdered.find((c) => c.dial === (dial || "+84"));
+      input.value = match ? ccLabel(match) : (dial || "+84");
+      input.dataset.committed = input.value;
+    }
+  }
+
+  function ccCloseMenu() {
+    const menu = document.getElementById("cPhoneCCMenu");
+    if (menu) menu.hidden = true;
+    ccActiveIdx = -1;
+  }
+
+  function ccRenderMenu(query) {
+    const menu = document.getElementById("cPhoneCCMenu");
+    if (!menu) return;
+    const q = (query || "").trim().toLowerCase();
+    const matches = ccOrdered.filter((c) => {
+      if (!q) return true;
+      return (
+        c.name.toLowerCase().includes(q) ||
+        c.dial.toLowerCase().includes(q) ||
+        c.dial.replace("+", "").includes(q.replace("+", "")) ||
+        c.code.toLowerCase() === q
+      );
+    });
+    if (matches.length === 0) {
+      menu.innerHTML = `<div class="cc-combo-empty">No match</div>`;
+    } else {
+      menu.innerHTML = matches
+        .map(
+          (c, i) =>
+            `<div class="cc-combo-option${i === ccActiveIdx ? " is-active" : ""}" role="option" data-dial="${c.dial}">` +
+            `<span>${flagEmoji(c.code)} ${escapeHtml(c.name)}</span><span class="cc-dial">${c.dial}</span></div>`,
+        )
+        .join("");
+    }
+    menu.hidden = false;
+  }
+
+  function initCountryCodeCombo() {
+    const input = document.getElementById("cPhoneCCInput");
+    const menu = document.getElementById("cPhoneCCMenu");
+    if (!input || !menu || input.dataset.ccInit === "1") return;
+    input.dataset.ccInit = "1";
+
+    input.addEventListener("focus", () => {
+      input.value = ""; // let them type to search; restore on blur if nothing picked
+      ccActiveIdx = -1;
+      ccRenderMenu("");
+    });
+    input.addEventListener("input", () => {
+      ccActiveIdx = -1;
+      ccRenderMenu(input.value);
+    });
+    input.addEventListener("blur", () => {
+      // Delay so a menu click (mousedown) can commit first.
+      setTimeout(() => {
+        ccCloseMenu();
+        if (input.dataset.committed) input.value = input.dataset.committed;
+      }, 150);
+    });
+    input.addEventListener("keydown", (e) => {
+      const opts = Array.from(menu.querySelectorAll(".cc-combo-option"));
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        ccActiveIdx = Math.min(ccActiveIdx + 1, opts.length - 1);
+        ccRenderMenu(input.value);
+        menu.querySelector(".cc-combo-option.is-active")?.scrollIntoView({ block: "nearest" });
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        ccActiveIdx = Math.max(ccActiveIdx - 1, 0);
+        ccRenderMenu(input.value);
+        menu.querySelector(".cc-combo-option.is-active")?.scrollIntoView({ block: "nearest" });
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        const pick = opts[ccActiveIdx] || opts[0];
+        if (pick) { setPhoneCC(pick.getAttribute("data-dial")); ccCloseMenu(); input.blur(); }
+      } else if (e.key === "Escape") {
+        ccCloseMenu();
+        if (input.dataset.committed) input.value = input.dataset.committed;
+        input.blur();
+      }
+    });
+    // mousedown (not click) so it fires before the input's blur.
+    menu.addEventListener("mousedown", (e) => {
+      const opt = e.target.closest(".cc-combo-option");
+      if (!opt) return;
+      e.preventDefault();
+      setPhoneCC(opt.getAttribute("data-dial"));
+      ccCloseMenu();
+    });
+  }
+
+  // ─── Tag handling ──────────────────────────────────────────────────
+  function renderTags() {
+    const el = document.getElementById("tagChips");
+    if (!el) return;
+    el.innerHTML = tags
+      .map(
+        (t) => `<span class="tag-chip">${escapeHtml(t)}<button type="button" data-cff-remove-tag="${escapeHtml(t)}">×</button></span>`,
+      )
+      .join("");
+  }
+  function addTag(t) {
+    if (t && !tags.includes(t)) {
+      tags.push(t);
+      renderTags();
+    }
+  }
+  function removeTag(t) {
+    tags = tags.filter((x) => x !== t);
+    renderTags();
+  }
+  function addTagFromInput() {
+    const input = document.getElementById("tagInput");
+    if (!input) return;
+    addTag(input.value.trim());
+    input.value = "";
+  }
+
+  // ─── Partner combobox ──────────────────────────────────────────────
+  let partners = [];
+  let partnerActiveIdx = -1;
+
+  function escapeHtml(s) {
+    return String(s ?? "").replace(/[<>&"']/g, (c) =>
+      ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function partnerById(id) {
+    if (!id) return null;
+    return partners.find((p) => p.id === id) || null;
+  }
+
+  function renderPartnerSelectedChip() {
+    const idEl = document.getElementById("cPartner");
+    const chip = document.getElementById("partnerComboSelected");
+    const clear = document.getElementById("partnerComboClear");
+    if (!idEl || !chip || !clear) return;
+    const p = partnerById(idEl.value);
+    if (!p) {
+      chip.hidden = true;
+      chip.innerHTML = "";
+      clear.hidden = true;
+      return;
+    }
+    chip.hidden = false;
+    chip.innerHTML =
+      `<strong>${escapeHtml(p.businessName)}</strong>` +
+      (p.referralCode
+        ? ` <span class="partner-combo-selected-code">${escapeHtml(p.referralCode)}</span>`
+        : "");
+    clear.hidden = false;
+  }
+
+  function selectPartner(id) {
+    const idEl = document.getElementById("cPartner");
+    const search = document.getElementById("cPartnerSearch");
+    const list = document.getElementById("partnerComboList");
+    if (!idEl || !search || !list) return;
+    idEl.value = id || "";
+    search.value = "";
+    list.hidden = true;
+    search.setAttribute("aria-expanded", "false");
+    partnerActiveIdx = -1;
+    renderPartnerSelectedChip();
+  }
+
+  function filterPartners(query) {
+    const q = (query || "").trim().toLowerCase();
+    if (!q) return partners.slice(0, 20);
+    return partners
+      .filter((p) => {
+        const haystack = `${p.businessName ?? ""} ${p.referralCode ?? ""} ${p.contactPerson ?? ""}`.toLowerCase();
+        return haystack.includes(q);
+      })
+      .slice(0, 20);
+  }
+
+  function renderPartnerList(matches) {
+    const list = document.getElementById("partnerComboList");
+    const input = document.getElementById("cPartnerSearch");
+    if (!list || !input) return;
+    if (matches.length === 0) {
+      list.innerHTML = '<div class="partner-combo-empty">No partners match your search.</div>';
+    } else {
+      list.innerHTML = matches
+        .map((p, i) => {
+          const meta = [];
+          if (p.referralCode) {
+            meta.push(`<span class="partner-combo-option-code">${escapeHtml(p.referralCode)}</span>`);
+          }
+          if (p.type) meta.push(escapeHtml(p.type));
+          if (p.discountPercentage && Number(p.discountPercentage) > 0) {
+            meta.push(`${Number(p.discountPercentage).toFixed(0)}% discount`);
+          }
+          return (
+            `<div class="partner-combo-option${i === partnerActiveIdx ? " is-active" : ""}" ` +
+            `role="option" data-id="${escapeHtml(p.id)}">` +
+            `<div class="partner-combo-option-title">${escapeHtml(p.businessName)}</div>` +
+            (meta.length
+              ? `<div class="partner-combo-option-meta">${meta.join("")}</div>`
+              : "") +
+            `</div>`
+          );
+        })
+        .join("");
+    }
+    list.hidden = false;
+    input.setAttribute("aria-expanded", "true");
+  }
+
+  function openPartnerDropdown() {
+    const input = document.getElementById("cPartnerSearch");
+    if (!input) return;
+    partnerActiveIdx = -1;
+    renderPartnerList(filterPartners(input.value));
+  }
+
+  async function loadPartners() {
+    try {
+      const res = await fetch(`${API}/api/partner`, {
+        headers: { Authorization: "Bearer " + token },
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      partners = (data || [])
+        .map((p) => ({
+          id: p.id ?? p.Id ?? "",
+          businessName: p.businessName ?? p.BusinessName ?? "",
+          referralCode: p.referralCode ?? p.ReferralCode ?? "",
+          contactPerson: p.contactPerson ?? p.ContactPerson ?? "",
+          type: p.type ?? p.Type ?? "",
+          status: p.status ?? p.Status ?? "",
+          discountPercentage: p.discountPercentage ?? p.DiscountPercentage ?? 0,
+        }))
+        .filter((p) => p.id && (!p.status || p.status === "ACTIVE"))
+        .sort((a, b) => a.businessName.localeCompare(b.businessName));
+      renderPartnerSelectedChip();
+    } catch (err) {
+      console.error("[ClientFormFields] partner fetch failed", err);
+      partners = [];
+    }
+  }
+
+  function wirePartnerCombo() {
+    const input = document.getElementById("cPartnerSearch");
+    const list = document.getElementById("partnerComboList");
+    const clear = document.getElementById("partnerComboClear");
+    const combo = document.getElementById("partnerCombo");
+    if (!input || !list || !clear || !combo) return;
+
+    input.addEventListener("focus", openPartnerDropdown);
+    input.addEventListener("input", () => {
+      partnerActiveIdx = -1;
+      renderPartnerList(filterPartners(input.value));
+    });
+    input.addEventListener("keydown", (e) => {
+      const visible = !list.hidden;
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (!visible) return openPartnerDropdown();
+        const matches = filterPartners(input.value);
+        if (matches.length === 0) return;
+        partnerActiveIdx = (partnerActiveIdx + 1) % matches.length;
+        renderPartnerList(matches);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (!visible) return;
+        const matches = filterPartners(input.value);
+        if (matches.length === 0) return;
+        partnerActiveIdx =
+          partnerActiveIdx <= 0 ? matches.length - 1 : partnerActiveIdx - 1;
+        renderPartnerList(matches);
+      } else if (e.key === "Enter") {
+        if (!visible) return;
+        const matches = filterPartners(input.value);
+        if (matches.length === 0) return;
+        e.preventDefault();
+        const pick = matches[Math.max(0, partnerActiveIdx)];
+        if (pick) selectPartner(pick.id);
+      } else if (e.key === "Escape") {
+        list.hidden = true;
+        input.setAttribute("aria-expanded", "false");
+      }
+    });
+    list.addEventListener("click", (e) => {
+      const opt = e.target.closest(".partner-combo-option");
+      if (!opt) return;
+      const id = opt.getAttribute("data-id");
+      if (id) selectPartner(id);
+    });
+    clear.addEventListener("click", () => {
+      selectPartner("");
+      input.focus();
+    });
+    document.addEventListener("click", (e) => {
+      if (!combo.contains(e.target)) {
+        list.hidden = true;
+        input.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+
+  // ─── Tag DOM wiring ────────────────────────────────────────────────
+  function wireTagControls() {
+    const input = document.getElementById("tagInput");
+    if (input) {
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          addTagFromInput();
+        }
+      });
+    }
+    // Event delegation for preset / add / remove buttons.
+    document.addEventListener("click", (e) => {
+      const t = e.target.closest("[data-cff-tag]");
+      if (t) {
+        addTag(t.getAttribute("data-cff-tag"));
+        return;
+      }
+      const add = e.target.closest("[data-cff-action='add-tag']");
+      if (add) {
+        addTagFromInput();
+        return;
+      }
+      const rm = e.target.closest("[data-cff-remove-tag]");
+      if (rm) {
+        removeTag(rm.getAttribute("data-cff-remove-tag"));
+      }
+    });
+  }
+
+  // ─── Helpers ──────────────────────────────────────────────────────
+  function fmtDate(value) {
+    if (!value) return "—";
+    const d = new Date(value);
+    if (isNaN(d.getTime())) return "—";
+    return d.toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+  }
+  function fmtVnd(value) {
+    const n = Number(value);
+    if (!Number.isFinite(n) || n === 0) return "0 ₫";
+    return `${Math.round(n).toLocaleString("en-US")} ₫`;
+  }
+
+  // ─── Public API ────────────────────────────────────────────────────
+  /**
+   * Reset all inputs to defaults. Used by the POS quick-add modal before
+   * opening so the previous entry doesn't leak into the next sale.
+   */
+  function reset() {
+    const ids = [
+      "cName",
+      "cDob",
+      "cPhone",
+      "cEmail",
+      "cNotes",
+      "cMedical",
+      "cPartnerSearch",
+      "cPartner",
+      "tagInput",
+    ];
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+    setPhoneCC("+84");
+    const country = document.getElementById("cCountry");
+    if (country) country.value = "";
+    const platform = document.getElementById("cContactPlatform");
+    if (platform) platform.value = "ZALO";
+    tags = [];
+    renderTags();
+    renderPartnerSelectedChip();
+    clearError();
+    hideLifecycleStats();
+  }
+
+  /** Fill inputs from a Client entity. */
+  function populate(c) {
+    if (!c) return;
+    const set = (id, v) => {
+      const el = document.getElementById(id);
+      if (el) el.value = v ?? "";
+    };
+    set("cName", c.name);
+    setPhoneCC(c.phoneCountryCode || "+84");
+    set("cPhone", c.phone);
+    set("cEmail", c.email);
+    set("cNotes", c.notes);
+    set("cCountry", c.country);
+    set("cContactPlatform", c.preferredContactPlatform || "ZALO");
+    set("cMedical", c.medicalHistory);
+    set("cPartner", c.partnerCode);
+    // DOB hydration — trim ISO timestamp to yyyy-MM-dd for <input type="date">.
+    if (c.dateOfBirth) {
+      set("cDob", String(c.dateOfBirth).slice(0, 10));
+    } else {
+      set("cDob", "");
+    }
+    tags = Array.isArray(c.tags) ? [...c.tags] : [];
+    renderTags();
+    renderPartnerSelectedChip();
+  }
+
+  function setName(value) {
+    const el = document.getElementById("cName");
+    if (el) el.value = value ?? "";
+  }
+
+  /**
+   * Validate the inputs and return a normalised payload ready to POST/PUT
+   * against /api/client. On failure returns { ok:false, error:"..." }.
+   */
+  function getPayload() {
+    const name = (document.getElementById("cName")?.value || "").trim();
+    const phone = (document.getElementById("cPhone")?.value || "").trim();
+    if (!name || !phone) {
+      return { ok: false, error: "Name and phone are required." };
+    }
+    const partnerId = (document.getElementById("cPartner")?.value || "").trim();
+    const dobValue = document.getElementById("cDob")?.value;
+    const body = {
+      name,
+      phone,
+      phoneCountryCode: document.getElementById("cPhoneCC")?.value || "+84",
+      email: document.getElementById("cEmail")?.value || "",
+      notes: document.getElementById("cNotes")?.value || "",
+      medicalHistory: document.getElementById("cMedical")?.value || "",
+      country: document.getElementById("cCountry")?.value || "",
+      preferredContactPlatform:
+        document.getElementById("cContactPlatform")?.value || "ZALO",
+      // <input type="date"> emits an empty string when blank; send null so
+      // the server stores it cleanly rather than a parse-failing literal.
+      dateOfBirth: dobValue ? dobValue : null,
+      // Send null when no partner is linked — the API treats "" as an
+      // ObjectId and would otherwise reject the insert.
+      partnerCode: partnerId || null,
+      tags: [...tags],
+    };
+    return { ok: true, body };
+  }
+
+  function showLifecycleStats(c) {
+    const strip = document.getElementById("lifecycleStats");
+    if (!strip) return;
+    strip.hidden = false;
+    const created = document.getElementById("statCreatedAt");
+    const first = document.getElementById("statFirstVisit");
+    const ltv = document.getElementById("statLifetimeValue");
+    if (created) created.textContent = fmtDate(c?.createdAt);
+    if (first) first.textContent = c?.firstVisitDate ? fmtDate(c.firstVisitDate) : "No visits yet";
+    if (ltv) ltv.textContent = fmtVnd(c?.lifetimeValue);
+  }
+
+  function hideLifecycleStats() {
+    const strip = document.getElementById("lifecycleStats");
+    if (strip) strip.hidden = true;
+  }
+
+  function showError(msg) {
+    const el = document.getElementById("formError");
+    if (!el) return;
+    el.textContent = msg || "An error occurred.";
+    el.style.display = "block";
+  }
+  function clearError() {
+    const el = document.getElementById("formError");
+    if (!el) return;
+    el.style.display = "none";
+    el.textContent = "";
+  }
+
+  // ─── Bootstrap ─────────────────────────────────────────────────────
+  // Run after DOM is ready since the component script may execute before
+  // the markup paints in some module-loading orderings.
+  function init() {
+    populateCountrySelects();
+    wireTagControls();
+    wirePartnerCombo();
+    loadPartners();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+
+  // Expose the public API.
+  window.clientForm = {
+    reset,
+    populate,
+    setName,
+    getPayload,
+    showLifecycleStats,
+    hideLifecycleStats,
+    showError,
+    clearError,
+  };
+</script>

@@ -1,0 +1,3507 @@
+---
+// P3-S03 — Top Clients + Top Class Times.
+// Maps to SOW §15.2 ("Top group class times by hour", "Top customers — with packages",
+// "Top customers — without packages") and §15.5 (analytics UX shell).
+//
+// Replaces the P3-S01 placeholder banner with two real, live data surfaces:
+//
+//   1. **Top Clients** — two SIDE-BY-SIDE tables (with-packages / without-packages),
+//      faithful to the SOW row text "with packages / without packages". Both tables
+//      derive from a single `/api/analytics/top-clients` call and partition client-side
+//      on the `hasPackagePurchase` flag (one round-trip vs two).
+//
+//   2. **Top Class Times** — horizontal bar chart of booking-count by hour-of-day
+//      with a small ranked-table beneath it. Optional GROUP/PRIVATE/DUO filter.
+//
+// Default window: **last full calendar month** (e.g. on 2026-05-10 the page lands
+// on April 2026). This matches the calendar-month thinking already established by
+// SOW §15.1 / P3-S02 ("Monthly Revenue") and the studio's existing spreadsheet
+// reporting cadence — the operator works in completed months, not rolling windows.
+import AdminLayout from "../../layouts/AdminLayout.astro";
+---
+
+<AdminLayout title="Analytics" activePage="analytics">
+  <div class="page-header analytics-page-header">
+    <div>
+      <div class="page-title">Analytics</div>
+      <div class="page-subtitle">
+        Studio finance, customer &amp; operational performance
+      </div>
+    </div>
+    <div class="page-toolbar analytics-toolbar">
+      <div class="toolbar-field">
+        <label for="endMonthPicker" class="toolbar-label">Month</label>
+        <input
+          type="month"
+          id="endMonthPicker"
+          class="form-control"
+          title="Calendar month to analyse"
+        />
+      </div>
+      <div class="toolbar-field">
+        <label for="compareMonthPicker" class="toolbar-label">Compare to</label>
+        <input
+          type="month"
+          id="compareMonthPicker"
+          class="form-control"
+          title="Compare Month Summary against this month (optional)"
+        />
+      </div>
+    </div>
+  </div>
+  <!-- ── Tab Navigation ── -->
+  <div class="analytics-intro-panel">
+    <div>
+      <div class="card-eyebrow">Insight Console</div>
+      <div class="analytics-intro-title">Built around the questions a pilates studio actually asks every month.</div>
+      <div class="analytics-intro-copy">
+        Revenue, customer quality, and schedule health are grouped into cleaner lanes so the team can move faster.
+      </div>
+    </div>
+    <div class="analytics-intro-tags">
+      <span>Revenue</span>
+      <span>Customers</span>
+      <span>Operations</span>
+    </div>
+  </div>
+  <div class="analytics-tabs" id="analyticsTabs" role="tablist">
+    <button class="analytics-tab active" data-tab="overview" role="tab">
+      <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 14l3-3 4 4 7-7"/></svg>
+      Overview
+    </button>
+    <button class="analytics-tab" data-tab="clients" role="tab">
+      <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Customers
+    </button>
+    <button class="analytics-tab" data-tab="operations" role="tab">
+      <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Operations
+    </button>
+    <button class="analytics-tab" data-tab="visitors" role="tab">
+      <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+      Visitors
+    </button>
+  </div>
+
+  <!-- ═══ OVERVIEW TAB ═══ -->
+  <div class="analytics-grid analytics-tab-panel active" data-panel="overview">
+    <!-- ════════ REVENUE SECTION ════════ -->
+    <div class="section-head section-head--revenue grid-span-full">
+      <div class="section-head-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+      <div class="section-head-text">
+        <div class="section-head-title">Revenue &amp; Finance</div>
+        <div class="section-head-sub" id="monthSummarySubtitle">Loading&hellip;</div>
+      </div>
+    </div>
+
+    <!-- ── Month Summary KPIs ───────────────────────────────────────────── -->
+    <div class="card card--accent-revenue grid-span-full">
+      <div class="card-body kpi-card-body">
+        <div class="kpi-grid-strip" id="monthKpiStrip">
+          <!-- Revenue-themed KPIs -->
+          <div class="kpi-stat kpi-stat--revenue kpi-stat--hero">
+            <div class="kpi-label">Total Revenue</div>
+            <div class="kpi-value" id="kpi-totalRevenue">—</div>
+          </div>
+          <div class="kpi-stat kpi-stat--revenue">
+            <div class="kpi-label">Class Revenue</div>
+            <div class="kpi-value" id="kpi-singleClassRevenue">—</div>
+          </div>
+          <div class="kpi-stat kpi-stat--revenue">
+            <div class="kpi-label">Package Revenue</div>
+            <div class="kpi-value" id="kpi-packageRevenue">—</div>
+          </div>
+          <div class="kpi-stat kpi-stat--revenue">
+            <div class="kpi-label">Merchandise</div>
+            <div class="kpi-value" id="kpi-merchRevenue">—</div>
+          </div>
+          <div class="kpi-stat kpi-stat--revenue">
+            <div class="kpi-label">Daily Avg Rev</div>
+            <div class="kpi-value" id="kpi-dailyAvgRev">—</div>
+          </div>
+          <div class="kpi-stat kpi-stat--revenue">
+            <div class="kpi-label">Projection</div>
+            <div class="kpi-value" id="kpi-projection">—</div>
+          </div>
+          <!-- Operations-themed KPIs -->
+          <div class="kpi-stat kpi-stat--ops">
+            <div class="kpi-label">Total Classes</div>
+            <div class="kpi-value" id="kpi-totalClasses">—</div>
+          </div>
+          <div class="kpi-stat kpi-stat--ops">
+            <div class="kpi-label">Daily Avg Classes</div>
+            <div class="kpi-value" id="kpi-dailyAvgClasses">—</div>
+          </div>
+          <div class="kpi-stat kpi-stat--ops">
+            <div class="kpi-label">Avg Occupancy</div>
+            <div class="kpi-value" id="kpi-avgOccupancy">—</div>
+          </div>
+          <!-- Customer-themed KPIs -->
+          <div class="kpi-stat kpi-stat--customer">
+            <div class="kpi-label">Packages Sold</div>
+            <div class="kpi-value" id="kpi-packagesSold">—</div>
+          </div>
+          <div class="kpi-stat kpi-stat--customer">
+            <div class="kpi-label">New Clients</div>
+            <div class="kpi-value" id="kpi-newClients">—</div>
+          </div>
+          <div class="kpi-stat kpi-stat--customer">
+            <div class="kpi-label">Credits Owed</div>
+            <div class="kpi-value" id="kpi-creditsOwed">—</div>
+          </div>
+        </div>
+        <div class="kpi-legend" aria-hidden="true">
+          <span class="kpi-legend-item"><span class="kpi-legend-dot kpi-legend-dot--revenue"></span>Revenue</span>
+          <span class="kpi-legend-item"><span class="kpi-legend-dot kpi-legend-dot--ops"></span>Operations</span>
+          <span class="kpi-legend-item"><span class="kpi-legend-dot kpi-legend-dot--customer"></span>Customers</span>
+          <span class="kpi-legend-hint">Pick a “Compare to” month to surface month-over-month trends.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Daily Time Series Chart ──────────────────────────────────────── -->
+    <div class="card card--accent-revenue grid-span-full">
+      <div class="card-header">
+        <div>
+          <div class="card-eyebrow">Revenue</div>
+          <div class="card-title">Daily Trends</div>
+          <div class="card-subtitle" id="dailyTrendsSubtitle">
+            Loading&hellip;
+          </div>
+        </div>
+        <div class="segmented-control" id="dailyMetricToggle">
+          <button class="seg-btn is-active" data-metric="revenue"
+            >Revenue</button
+          >
+          <button class="seg-btn" data-metric="classes">Classes</button>
+          <button class="seg-btn" data-metric="profit">Profit</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="chart-container" style="height:300px;">
+          <canvas id="dailyTrendsChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════ OPERATIONS / CHANNELS SECTION ════════ -->
+    <div class="section-head section-head--ops grid-span-full">
+      <div class="section-head-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      </div>
+      <div class="section-head-text">
+        <div class="section-head-title">Team &amp; Channels</div>
+        <div class="section-head-sub">How the month was delivered and sold</div>
+      </div>
+    </div>
+
+    <!-- ── Instructor Performance ───────────────────────────────────────── -->
+    <div class="card card--accent-ops grid-span-half">
+      <div class="card-header">
+        <div>
+          <div class="card-eyebrow">Operations</div>
+          <div class="card-title">Instructor Performance</div>
+          <div class="card-subtitle" id="instructorPerfSubtitle">
+            Loading&hellip;
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Instructor</th>
+                <th class="num">Classes</th>
+                <th class="num">Bookings</th>
+                <th class="num">Checked In</th>
+              </tr>
+            </thead>
+            <tbody id="instructorPerfTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Booking Source & Payment Method Distribution ─────────────────── -->
+    <div class="card card--accent-revenue grid-span-half">
+      <div class="card-header">
+        <div>
+          <div class="card-eyebrow">Revenue mix</div>
+          <div class="card-title">Booking Sources &amp; Payment Methods</div>
+          <div class="card-subtitle" id="distSubtitle">Loading&hellip;</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="dist-grid">
+          <div class="dist-panel">
+            <div class="mini-label">Booking Source</div>
+            <div class="chart-container" style="height:210px;">
+              <canvas id="bookingSourceChart"></canvas>
+            </div>
+          </div>
+          <div class="dist-panel">
+            <div class="mini-label">Payment Method</div>
+            <div class="chart-container" style="height:210px;">
+              <canvas id="paymentMethodChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div><!-- /overview panel -->
+
+  <!-- ═══ CLIENTS TAB ═══ -->
+  <div class="analytics-grid analytics-tab-panel" data-panel="clients">
+    <!-- ════════ CUSTOMERS SECTION ════════ -->
+    <div class="section-head section-head--customer grid-span-full">
+      <div class="section-head-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <div class="section-head-text">
+        <div class="section-head-title">Customer Base</div>
+        <div class="section-head-sub">Who is spending, who is staying, and where they come from</div>
+      </div>
+    </div>
+
+    <!-- ── Top Clients (two side-by-side tables) ──────────────────────────── -->
+    <div class="card card--accent-customer grid-span-full">
+      <div class="card-header">
+        <div>
+          <div class="card-eyebrow">Customers</div>
+          <div class="card-title">Top clients by revenue</div>
+          <div class="card-subtitle" id="topClientsSubtitle">
+            Loading&hellip;
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="top-clients-grid">
+          <!-- LEFT: with packages -->
+          <div class="top-clients-col">
+            <div class="top-clients-col-title">
+              <span class="dot dot-package" aria-hidden="true"></span>
+              With packages
+            </div>
+            <div class="top-clients-col-sub">
+              Clients who bought a package in the window
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="topClientsWithPackages">
+                <thead>
+                  <tr>
+                    <th style="width:32px;">#</th>
+                    <th>Client</th>
+                    <th class="num">Revenue</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td colspan="3" class="muted">Loading&hellip;</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <!-- RIGHT: without packages -->
+          <div class="top-clients-col">
+            <div class="top-clients-col-title">
+              <span class="dot dot-single" aria-hidden="true"></span>
+              Without packages
+            </div>
+            <div class="top-clients-col-sub">
+              Clients who paid per-class only
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="topClientsWithoutPackages">
+                <thead>
+                  <tr>
+                    <th style="width:32px;">#</th>
+                    <th>Client</th>
+                    <th class="num">Revenue</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td colspan="3" class="muted">Loading&hellip;</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Top Class Times ─────────────────────────────────────────────────── -->
+    <!-- Top Class Times moved to Operations tab -->
+
+    <!-- ── Customer Mix (P3-S04) ───────────────────────────────────── -->
+    <!--
+    Recurring vs. one-time customers (SOW §15.2). Binary doughnut chart
+    + 2-row percentage table, with a muted dormant footnote underneath.
+    Cardinality + revenue-share denominator both resolved to match the
+    spreadsheet's *Repeat Clients* tab (Q3-S04-1=C, Q3-S04-2=A).
+  -->
+    <div class="card card--accent-customer grid-span-full">
+      <div class="card-header">
+        <div>
+          <div class="card-eyebrow">Customers</div>
+          <div class="card-title">Customer mix</div>
+          <div class="card-subtitle" id="customerMixSubtitle">
+            Loading&hellip;
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="customer-mix-grid">
+          <div class="chart-canvas-wrap customer-mix-chart">
+            <canvas
+              id="customerMixChart"
+              aria-label="Recurring versus one-time customer split"></canvas>
+          </div>
+          <div class="table-wrap customer-mix-table-wrap">
+            <table class="data-table" id="customerMixTable">
+              <thead>
+                <tr>
+                  <th>Segment</th>
+                  <th class="num">Clients</th>
+                  <th class="num">Revenue</th>
+                  <th class="num">Share</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td colspan="4" class="muted">Loading&hellip;</td></tr>
+              </tbody>
+            </table>
+            <div
+              class="customer-mix-footnote"
+              id="customerMixDormantNote"
+              hidden
+            >
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Client Geography (P3-S05) ────────────────────────────────── -->
+    <!--
+    Country distribution (SOW §15.3). Horizontal bar chart of top 8
+    countries + an aggregated "Other" bar, paired with a ranked table
+    and a "+ N more countries" footnote.
+
+    SNAPSHOT SEMANTICS: this card describes the all-time client roster
+    and intentionally ignores the date picker — country of origin is a
+    stable client attribute, not a transactional metric. The subtitle
+    copy reflects this ("All clients · NNN total") and the card loads
+    once on boot rather than from reload().
+  -->
+    <div class="card card--accent-customer grid-span-half">
+      <div class="card-header">
+        <div>
+          <div class="card-eyebrow">Customers</div>
+          <div class="card-title">Client geography</div>
+          <div class="card-subtitle" id="countryDistSubtitle">
+            Loading&hellip;
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="chart-canvas-wrap">
+          <canvas
+            id="countryDistChart"
+            aria-label="Horizontal bar chart of clients per country of origin"
+          ></canvas>
+        </div>
+
+        <div class="table-wrap" style="margin-top:16px;">
+          <table class="data-table" id="countryDistTable">
+            <thead>
+              <tr>
+                <th>Country</th>
+                <th class="num">Clients</th>
+                <th class="num">Share</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="3" class="muted">Loading&hellip;</td></tr>
+            </tbody>
+          </table>
+          <div class="customer-mix-footnote" id="countryDistFootnote" hidden>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Cohort retention (P4-S08) ─────────────────────────────── -->
+    <!--
+    Monthly cohort retention heat-map (SOW §15.3). Rows = signup
+    month, columns = M0…M11. Cell colour scales with retention %
+    (brand accent at 100%, near-empty at 0%); future cells render
+    as a muted dash.
+
+    SNAPSHOT SEMANTICS: the rolling 12-month window is anchored on
+    now() and intentionally ignores the page-level date picker.
+    Loaded once on boot like Country geography.
+  -->
+    <div class="card card--accent-customer grid-span-half">
+      <div class="card-header">
+        <div>
+          <div class="card-eyebrow">Customers</div>
+          <div class="card-title">Cohort retention</div>
+          <div class="card-subtitle" id="cohortRetentionSubtitle">
+            Loading&hellip;
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="cohort-scroll">
+          <div
+            class="cohort-grid"
+            id="cohortRetentionGrid"
+            aria-label="Cohort retention heat-map; rows are signup months and columns are months since signup"
+          >
+            <div class="cohort-muted">Loading&hellip;</div>
+          </div>
+        </div>
+        <div class="cohort-legend" aria-hidden="true">
+          <span class="cohort-legend-label">Less retained</span>
+          <div class="cohort-legend-gradient"></div>
+          <span class="cohort-legend-label">More retained</span>
+        </div>
+      </div>
+    </div>
+  </div><!-- /clients panel -->
+
+  <!-- ═══ OPERATIONS TAB ═══ -->
+  <div class="analytics-grid analytics-tab-panel" data-panel="operations">
+    <!-- ════════ OPERATIONS SECTION ════════ -->
+    <div class="section-head section-head--ops grid-span-full">
+      <div class="section-head-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+      <div class="section-head-text">
+        <div class="section-head-title">Studio Operations</div>
+        <div class="section-head-sub">Scheduling, attendance &amp; capacity health</div>
+      </div>
+    </div>
+
+    <!-- ── Top Class Times (moved from above) ─────────────────────────────── -->
+    <div class="card card--accent-ops grid-span-full">
+      <div class="card-header">
+        <div>
+          <div class="card-eyebrow">Operations</div>
+          <div class="card-title">Top class times</div>
+          <div class="card-subtitle" id="topClassTimesSubtitle">
+            Loading&hellip;
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="chart-canvas-wrap">
+          <canvas
+            id="topClassTimesChart"
+            aria-label="Bar chart of booking count by hour of day"></canvas>
+        </div>
+
+        <div class="table-wrap" style="margin-top:16px;">
+          <table class="data-table" id="topClassTimesTable">
+            <thead>
+              <tr>
+                <th>Hour</th>
+                <th>Format</th>
+                <th class="num">Bookings</th>
+                <th class="num">Sessions</th>
+                <th class="num">Occupancy</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="5" class="muted">Loading&hellip;</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Attendance health (P3-S06a) ───────────────────────── -->
+    <!--
+    No-show rate + late-cancel rate per group (SOW §15.4 rows). The
+    operator picks one of three groupings via the segmented control:
+
+      • Instructor   — "who's absorbing the absentees?"
+      • Blueprint    — "which class types are clients flaking on?"
+      • Time slot    — "is the 7am crowd actually showing up?"
+
+    The denominator is COMPLETED-session-only: studio cancellations
+    don't penalise the instructor's no-show rate. RESERVED attendances
+    are excluded; the customer never confirmed intent. The LATE_CANCEL
+    cutoff is settings-driven via GlobalSettings.CancelWindowHours… —
+    this card is a pure read consumer of the resulting flag.
+  -->
+    <div class="card card--accent-ops grid-span-full">
+      <div class="card-header">
+        <div>
+          <div class="card-eyebrow">Operations</div>
+          <div class="card-title">Attendance health</div>
+          <div class="card-subtitle" id="attendanceRatesSubtitle">
+            Loading&hellip;
+          </div>
+        </div>
+        <div
+          class="segmented-control"
+          role="tablist"
+          aria-label="Attendance grouping"
+        >
+          <button
+            type="button"
+            class="seg-btn is-active"
+            data-groupby="instructor"
+            id="attRatesByInstructor"
+            role="tab"
+            aria-selected="true">Instructor</button
+          >
+          <button
+            type="button"
+            class="seg-btn"
+            data-groupby="blueprint"
+            id="attRatesByBlueprint"
+            role="tab"
+            aria-selected="false">Class</button
+          >
+          <button
+            type="button"
+            class="seg-btn"
+            data-groupby="timeSlot"
+            id="attRatesByTimeSlot"
+            role="tab"
+            aria-selected="false">Time slot</button
+          >
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="chart-canvas-wrap">
+          <canvas
+            id="attendanceRatesChart"
+            aria-label="Grouped horizontal bar chart of no-show and late-cancel rates per group"
+          ></canvas>
+        </div>
+
+        <div class="table-wrap" style="margin-top:16px;">
+          <table class="data-table" id="attendanceRatesTable">
+            <thead>
+              <tr>
+                <th id="attendanceRatesGroupHeader">Instructor</th>
+                <th class="num">Sessions</th>
+                <th class="num">Attendances</th>
+                <th class="num">No-show</th>
+                <th class="num">Late-cancel</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="5" class="muted">Loading&hellip;</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Capacity utilisation (P3-S06b) ─────────────────────── -->
+    <!--
+    Per-blueprint occupancy for completed group sessions (SOW §15.4 row
+    + §15.2 "Avg Group Class Occupancy"). Group-format only — Private/Duo
+    occupancy is degenerate (1-on-1 = 0% or 100%) and the SOW row title
+    literally says "Avg Group Class Occupancy".
+
+    Two paired bars per blueprint: capacity-rate (CheckedIn / Capacity)
+    in the brand accent, and booking-fill rate (CheckedIn / Booked) in
+    the muted secondary. They answer different operator questions and
+    surfacing both is cheaper than picking one wrong (Q3-S06b-1 = both).
+  -->
+    <div class="card card--accent-ops grid-span-half">
+      <div class="card-header">
+        <div>
+          <div class="card-eyebrow">Operations</div>
+          <div class="card-title">Capacity utilisation</div>
+          <div class="card-subtitle" id="occupancySubtitle">
+            Loading&hellip;
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="chart-canvas-wrap">
+          <canvas
+            id="occupancyChart"
+            aria-label="Grouped horizontal bar chart of capacity utilisation per class blueprint"
+          ></canvas>
+        </div>
+
+        <div class="table-wrap" style="margin-top:16px;">
+          <table class="data-table" id="occupancyTable">
+            <thead>
+              <tr>
+                <th>Class</th>
+                <th class="num">Sessions</th>
+                <th class="num">Capacity</th>
+                <th class="num">Checked-in</th>
+                <th class="num">Booked</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="5" class="muted">Loading&hellip;</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Booking lead time (P3-S06b) ────────────────────────── -->
+    <!--
+    Histogram of how far ahead clients booked sessions that started in
+    the window (SOW §15.4 row "Booking-lead-time histogram"). Five
+    canonical buckets: same-day / 1–2d / 3–7d / 8–14d / 15+. The chart
+    ALWAYS renders five bars even when buckets are empty so the X-axis
+    stays consistent across months — the operator can compare shapes
+    month-over-month without bars shifting.
+
+    Population: BOOKED + CHECKED_IN only. Cancellations excluded per
+    Q3-S06b-3 = (B) — the operator's spreadsheet rolls up actual
+    attendances, not booking intent.
+  -->
+    <div class="card card--accent-ops grid-span-half">
+      <div class="card-header">
+        <div>
+          <div class="card-eyebrow">Operations</div>
+          <div class="card-title">Booking lead time</div>
+          <div class="card-subtitle" id="leadTimeSubtitle">Loading&hellip;</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="chart-canvas-wrap">
+          <canvas
+            id="leadTimeChart"
+            aria-label="Vertical histogram of booking lead time across five canonical buckets"
+          ></canvas>
+        </div>
+
+        <div class="table-wrap" style="margin-top:16px;">
+          <table class="data-table" id="leadTimeTable">
+            <thead>
+              <tr>
+                <th>Lead time</th>
+                <th class="num">Bookings</th>
+                <th class="num">Share</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="3" class="muted">Loading&hellip;</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div><!-- /operations panel -->
+  </div><!-- /operations panel wrapper -->
+
+  <!-- ═══ VISITORS TAB ═══ -->
+  <div class="analytics-grid analytics-tab-panel" data-panel="visitors">
+      <!-- Headline KPI strip -->
+      <div class="card grid-span-full">
+        <div class="card-header">
+          <div>
+            <div class="card-eyebrow">Web analytics</div>
+            <div class="card-title">Website Visitors</div>
+            <div class="card-subtitle" id="visitorsSubtitle">Loading&hellip;</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="kpi-grid-strip" id="visitorKpiStrip">
+            <div class="kpi-stat kpi-stat--live">
+              <div class="kpi-label"><span class="live-dot"></span>Live visitors</div>
+              <div class="kpi-value" id="kpi-liveVisitors">—</div>
+              <div class="kpi-sub">active in last 5 min</div>
+            </div>
+            <div class="kpi-stat">
+              <div class="kpi-label">Total visitors</div>
+              <div class="kpi-value" id="kpi-totalVisitors">—</div>
+              <div class="kpi-sub" id="kpi-totalPageviews">&nbsp;</div>
+            </div>
+            <div class="kpi-stat">
+              <div class="kpi-label">New visitors</div>
+              <div class="kpi-value" id="kpi-newVisitors">—</div>
+              <div class="kpi-sub" id="kpi-newVisitorsPct">&nbsp;</div>
+            </div>
+            <div class="kpi-stat">
+              <div class="kpi-label">Returning visitors</div>
+              <div class="kpi-value" id="kpi-returningVisitors">—</div>
+              <div class="kpi-sub" id="kpi-returningVisitorsPct">&nbsp;</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Country distribution -->
+      <div class="card grid-span-half">
+        <div class="card-header">
+          <div>
+            <div class="card-eyebrow">Audience</div>
+            <div class="card-title">By Country</div>
+            <div class="card-subtitle">Where visitors are browsing from</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Country</th><th class="num">Visitors</th><th class="num">Share</th></tr></thead>
+              <tbody id="visitorCountryTable"><tr><td colspan="3" class="muted">Loading&hellip;</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Referrer distribution -->
+      <div class="card grid-span-half">
+        <div class="card-header">
+          <div>
+            <div class="card-eyebrow">Acquisition</div>
+            <div class="card-title">By Source</div>
+            <div class="card-subtitle">How visitors found the site</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Source</th><th class="num">Visitors</th><th class="num">Share</th></tr></thead>
+              <tbody id="visitorReferrerTable"><tr><td colspan="3" class="muted">Loading&hellip;</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sign-up source (self-reported "How did you hear about us?") -->
+      <div class="card grid-span-full">
+        <div class="card-header">
+          <div>
+            <div class="card-eyebrow">Acquisition</div>
+            <div class="card-title">Sign-up Source</div>
+            <div class="card-subtitle">What new customers answered to “How did you hear about us?” during onboarding.</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Source</th><th class="num">Customers</th><th class="num">Share</th></tr></thead>
+              <tbody id="signupSourceTable"><tr><td colspan="3" class="muted">Loading&hellip;</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Booking funnel -->
+      <div class="card grid-span-full">
+        <div class="card-header">
+          <div>
+            <div class="card-eyebrow">Conversion</div>
+            <div class="card-title">Booking Funnel</div>
+            <div class="card-subtitle">Where visitors drop off on the way to a booking. Each bar is the share of booking sessions that reached that step; red is the % lost from the previous step.</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="visitorFunnel" class="sp-funnel"><div class="muted" style="padding:16px;">Loading&hellip;</div></div>
+        </div>
+      </div>
+  </div><!-- /visitors panel -->
+
+  <style is:global>
+    /* ── Visitors tab ── */
+    .kpi-cell--live .kpi-label { display: flex; align-items: center; gap: 6px; }
+    .live-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #ef4444;
+      box-shadow: 0 0 0 0 rgba(239,68,68,0.6); animation: livePulse 1.6s infinite;
+      display: inline-block; flex-shrink: 0;
+    }
+    @keyframes livePulse {
+      0%   { box-shadow: 0 0 0 0 rgba(239,68,68,0.55); }
+      70%  { box-shadow: 0 0 0 7px rgba(239,68,68,0); }
+      100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); }
+    }
+    .sp-funnel { display: flex; flex-direction: column; gap: 10px; padding: 4px 0; }
+    .sp-funnel-row { display: grid; grid-template-columns: 150px 1fr auto; align-items: center; gap: 12px; }
+    .sp-funnel-label { font-size: 13px; font-weight: 600; color: var(--color-text-primary, #1a1a1a); }
+    .sp-funnel-bar-wrap {
+      position: relative; height: 30px; border-radius: 6px;
+      background: rgba(128,128,128,0.10); overflow: hidden;
+    }
+    .sp-funnel-bar {
+      height: 100%; border-radius: 6px; transition: width 0.4s ease;
+      background: linear-gradient(90deg, #2BB7A3, #35c9b4);
+      display: flex; align-items: center; padding-left: 10px;
+      color: #fff; font-size: 12px; font-weight: 700; white-space: nowrap;
+    }
+    .sp-funnel-meta { font-size: 12px; text-align: right; min-width: 96px; }
+    .sp-funnel-meta .conv { font-weight: 700; color: var(--color-text-primary, #1a1a1a); }
+    .sp-funnel-meta .drop { color: #ef4444; font-size: 11px; }
+    .sp-funnel-meta .drop.none { color: var(--color-text-muted, #999); }
+    @media (max-width: 640px) {
+      .sp-funnel-row { grid-template-columns: 110px 1fr; }
+      .sp-funnel-meta { grid-column: 2; text-align: left; }
+    }
+  </style>
+
+  <style is:global>
+    .analytics-intro-panel {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 22px 24px;
+      margin-bottom: 18px;
+      border-radius: 22px;
+      border: 1px solid var(--color-border);
+      background:
+        radial-gradient(circle at top right, rgba(219, 125, 60, 0.16), transparent 28%),
+        linear-gradient(180deg, rgba(219, 125, 60, 0.08), transparent 42%),
+        var(--color-surface);
+      box-shadow: var(--shadow-card);
+    }
+    .analytics-intro-title {
+      font-size: 24px;
+      line-height: 1.1;
+      letter-spacing: -0.04em;
+      font-weight: 700;
+      color: var(--color-text-primary);
+    }
+    .analytics-intro-copy {
+      margin-top: 10px;
+      max-width: 720px;
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--color-text-secondary);
+    }
+    .analytics-intro-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+    .analytics-intro-tags span {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--color-border);
+      background: var(--color-surface-raised);
+      color: var(--color-text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    @media (max-width: 900px) {
+      .analytics-intro-panel {
+        flex-direction: column;
+      }
+      .analytics-intro-tags {
+        justify-content: flex-start;
+      }
+    }
+    /* ════════════════════════════════════════════════════════════════
+     * SPM-116 — Analytics redesign
+     * Thematic colour psychology used throughout:
+     *   Revenue/Finance  → brand accent (warm terracotta = money, energy)
+     *   Operations       → teal/blue (calm, systematic, reliable)
+     *   Customers        → violet (people, relationships, loyalty)
+     * These are scoped, page-local tokens so they never leak into the
+     * shared design system. They fall back gracefully in dark mode via
+     * the existing surface/border tokens.
+     * ════════════════════════════════════════════════════════════════ */
+    .analytics-tab-panel {
+      --c-revenue: var(--color-brand-accent, #c97b4b);
+      --c-revenue-soft: rgba(201, 123, 75, 0.12);
+      --c-ops: #2f8f9d;
+      --c-ops-soft: rgba(47, 143, 157, 0.12);
+      --c-customer: #7c6bb3;
+      --c-customer-soft: rgba(124, 107, 179, 0.12);
+    }
+    [data-theme="dark"] .analytics-tab-panel {
+      --c-ops: #4fb6c4;
+      --c-ops-soft: rgba(79, 182, 196, 0.18);
+      --c-customer: #a394d6;
+      --c-customer-soft: rgba(163, 148, 214, 0.18);
+      --c-revenue-soft: rgba(201, 123, 75, 0.20);
+    }
+
+    /* ── Page header / toolbar ── */
+    .analytics-toolbar {
+      gap: 14px;
+    }
+    .toolbar-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .toolbar-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--color-text-muted);
+    }
+    .analytics-toolbar .form-control {
+      width: auto;
+    }
+
+    /* ── Analytics Tab Navigation ── */
+    .analytics-tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 28px;
+      padding: 5px;
+      background: var(--color-surface-raised, #f7f5f2);
+      border: 1px solid var(--color-border-subtle, #e8e4de);
+      border-radius: 12px;
+      width: fit-content;
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .analytics-tabs::-webkit-scrollbar {
+      display: none;
+    }
+    .analytics-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: none;
+      background: transparent;
+      padding: 9px 20px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family:
+        "Inter",
+        -apple-system,
+        sans-serif;
+      color: var(--color-text-muted, #8a8a8a);
+      cursor: pointer;
+      border-radius: 8px;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+    .analytics-tab .tab-icon {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+    .analytics-tab:hover {
+      color: var(--color-text-primary, #1a1a1a);
+      background: rgba(0, 0, 0, 0.03);
+    }
+    .analytics-tab.active {
+      background: var(--color-surface, #fff);
+      color: var(--color-brand-accent, #c97b4b);
+      box-shadow:
+        0 1px 3px rgba(0, 0, 0, 0.08),
+        0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+    [data-theme="dark"] .analytics-tab.active {
+      background: var(--color-surface-raised, #50463b);
+      color: var(--color-brand-accent, #c97b4b);
+    }
+
+    /* ── Thematic section headers ── */
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 8px 0 -4px;
+    }
+    .analytics-grid > .section-head:not(:first-child) {
+      margin-top: 18px;
+      padding-top: 22px;
+      border-top: 1px solid var(--color-border-subtle);
+    }
+    .section-head-icon {
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 11px;
+    }
+    .section-head-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+    .section-head-title {
+      font-family: "Inter", -apple-system, sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      color: var(--color-text-primary);
+      line-height: 1.2;
+    }
+    .section-head-sub {
+      font-size: 12.5px;
+      color: var(--color-text-muted);
+      margin-top: 2px;
+    }
+    .section-head--revenue .section-head-icon {
+      background: var(--c-revenue-soft);
+      color: var(--c-revenue);
+    }
+    .section-head--ops .section-head-icon {
+      background: var(--c-ops-soft);
+      color: var(--c-ops);
+    }
+    .section-head--customer .section-head-icon {
+      background: var(--c-customer-soft);
+      color: var(--c-customer);
+    }
+
+    /* ── Card thematic accent rail (left border) ── */
+    .card--accent-revenue,
+    .card--accent-ops,
+    .card--accent-customer {
+      position: relative;
+    }
+    .card--accent-revenue::before,
+    .card--accent-ops::before,
+    .card--accent-customer::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+      opacity: 0.85;
+    }
+    .card--accent-revenue::before {
+      background: var(--c-revenue);
+    }
+    .card--accent-ops::before {
+      background: var(--c-ops);
+    }
+    .card--accent-customer::before {
+      background: var(--c-customer);
+    }
+    .card-eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .card--accent-revenue .card-eyebrow {
+      color: var(--c-revenue);
+    }
+    .card--accent-ops .card-eyebrow {
+      color: var(--c-ops);
+    }
+    .card--accent-customer .card-eyebrow {
+      color: var(--c-customer);
+    }
+    .card-title {
+      font-size: 16px;
+    }
+
+    /* ── Tab Panels ── */
+    /* Compound selector ensures these override .analytics-grid { display: grid } */
+    .analytics-grid.analytics-tab-panel {
+      display: none;
+    }
+    .analytics-grid.analytics-tab-panel.active {
+      display: grid;
+    }
+    /* ── KPI grid (Month Summary) ──
+       A responsive auto-fit grid replaces the old horizontal scroll strip so
+       every KPI is visible at a glance with a clear thematic colour code.
+       Each card carries a left colour rail keyed to its analytics family. */
+    .kpi-card-body {
+      padding: 22px 24px;
+    }
+    .kpi-grid-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 14px;
+    }
+    .kpi-stat {
+      position: relative;
+      background: var(--color-surface-raised);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: 12px;
+      padding: 16px 16px 16px 18px;
+      text-align: left;
+      overflow: hidden;
+      transition:
+        border-color var(--transition-base),
+        box-shadow var(--transition-base),
+        transform var(--transition-base);
+    }
+    .kpi-stat::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--color-border-strong);
+    }
+    .kpi-stat:hover {
+      border-color: var(--color-border-strong);
+      box-shadow: var(--shadow-sm);
+      transform: translateY(-1px);
+    }
+    .kpi-stat--revenue::before {
+      background: var(--c-revenue);
+    }
+    .kpi-stat--ops::before {
+      background: var(--c-ops);
+    }
+    .kpi-stat--customer::before {
+      background: var(--c-customer);
+    }
+    /* The headline KPI spans two columns where space allows and reads larger. */
+    .kpi-stat--hero {
+      grid-column: span 2;
+      background: linear-gradient(
+        135deg,
+        var(--c-revenue-soft),
+        var(--color-surface-raised) 70%
+      );
+    }
+    .kpi-stat--hero .kpi-value {
+      font-size: 26px;
+    }
+    @media (max-width: 540px) {
+      .kpi-stat--hero {
+        grid-column: span 1;
+      }
+    }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--color-text-muted);
+      margin-bottom: 6px;
+    }
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--color-text-primary);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.3px;
+      line-height: 1.15;
+    }
+    /* Comparison delta line under each KPI value (SPM-75). Hidden until a
+       "Compare to" month is selected. Restyled into a pill-style trend
+       indicator for stronger visual hierarchy. */
+    .kpi-compare {
+      font-size: 11px;
+      color: var(--color-text-muted);
+      font-variant-numeric: tabular-nums;
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+    .kpi-compare[hidden] {
+      display: none;
+    }
+    .kpi-delta {
+      display: inline-block;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: var(--radius-full);
+      margin-bottom: 2px;
+    }
+    .kpi-delta.up {
+      color: var(--color-success);
+      background: var(--color-success-soft);
+    }
+    .kpi-delta.down {
+      color: var(--color-danger);
+      background: var(--color-danger-soft);
+    }
+    .kpi-delta.flat {
+      color: var(--color-text-muted);
+      background: var(--color-surface-sunken);
+    }
+    .kpi-compare-prior {
+      display: block;
+      color: var(--color-text-muted);
+      margin-top: 2px;
+    }
+
+    /* KPI legend — explains the colour code + nudges the compare feature. */
+    .kpi-legend {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--color-border-subtle);
+      font-size: 11.5px;
+      color: var(--color-text-muted);
+    }
+    .kpi-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+    .kpi-legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+    .kpi-legend-dot--revenue {
+      background: var(--c-revenue);
+    }
+    .kpi-legend-dot--ops {
+      background: var(--c-ops);
+    }
+    .kpi-legend-dot--customer {
+      background: var(--c-customer);
+    }
+    .kpi-legend-hint {
+      margin-left: auto;
+      font-style: italic;
+      font-weight: 400;
+    }
+    @media (max-width: 700px) {
+      .kpi-legend-hint {
+        margin-left: 0;
+        flex-basis: 100%;
+      }
+    }
+
+    /* ── Distribution charts (Overview) ── */
+    .dist-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    @media (max-width: 560px) {
+      .dist-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .mini-label {
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+      color: var(--color-text-secondary);
+    }
+
+    /* Toolbar in the page header — mirrors the inline style on pnl.astro
+     but kept in a class so it's reusable across analytics pages. */
+    .page-toolbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    /* ============================================================
+   * Analytics grid — 13-column φ-based layout
+   * ============================================================
+   * The grid uses a 13-column base because 8 + 5 = 13 (Fibonacci /
+   * golden ratio). Cards declare their span via utility classes:
+   *   .grid-span-full   → 13 (full bleed)
+   *   .grid-span-wide   → 8  (φ major)
+   *   .grid-span-narrow → 5  (φ minor)
+   *   .grid-span-half   → 6.5 / 6.5 (paired equal-weight modules)
+   * On narrow viewports everything collapses to a single column so
+   * the page still scans on phones and tablets.
+   */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: repeat(13, minmax(0, 1fr));
+      gap: 22px;
+      align-items: start;
+    }
+    .analytics-grid > .card {
+      margin: 0; /* the grid owns the spacing now */
+      min-width: 0; /* lets card-body overflow handle its own scrolling */
+    }
+    /* Section headers always bleed full-width and never inherit card spacing. */
+    .analytics-grid > .section-head {
+      grid-column: span 13;
+    }
+    .grid-span-full {
+      grid-column: span 13;
+    }
+    .grid-span-wide {
+      grid-column: span 8;
+    }
+    .grid-span-narrow {
+      grid-column: span 5;
+    }
+    /* Two paired modules of equal weight. 6.5 isn't a real value in CSS
+     so we cheat with span 6 + span 7 alternation; the .card-row helper
+     below keeps the markup symmetrical. */
+    .grid-span-half {
+      grid-column: span 6;
+    }
+    .grid-span-half + .grid-span-half {
+      grid-column: span 7;
+    }
+    @media (max-width: 1080px) {
+      /* Below desktop, drop to two equal columns; below tablet, single. */
+      .grid-span-wide,
+      .grid-span-narrow,
+      .grid-span-half,
+      .grid-span-half + .grid-span-half {
+        grid-column: span 13;
+      }
+    }
+
+    /* Top-clients side-by-side tables.
+     On mobile (<720px) they collapse to stacked. */
+    .top-clients-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    @media (max-width: 720px) {
+      .top-clients-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .top-clients-col-title {
+      font-family:
+        "Inter",
+        -apple-system,
+        sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.1px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .top-clients-col-sub {
+      font-size: 12px;
+      color: var(--color-text-muted);
+      margin-bottom: 12px;
+    }
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+    .dot-package {
+      background: var(--color-brand-accent, #c97b4b);
+    }
+    .dot-single {
+      background: var(--color-text-muted, #8a8a8a);
+    }
+
+    /* Generic data-table styling. Kept tight here rather than promoted to a
+     shared CSS so the file stays self-contained for the slice; consolidate
+     when the next analytics page also needs tables. */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    .data-table th {
+      text-align: left;
+      color: var(--color-text-muted);
+      font-weight: 500;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--color-border, #e8e5e0);
+    }
+    .data-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--color-border-subtle, #f0eeea);
+      color: var(--color-text-primary);
+    }
+    .data-table td.muted {
+      color: var(--color-text-muted);
+      text-align: center;
+      font-style: italic;
+    }
+    .data-table .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .data-table tbody tr {
+      transition: background var(--transition-fast);
+    }
+    .data-table tbody tr:hover {
+      background: var(--color-surface-raised);
+    }
+    .data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    /* De-emphasise the rank column in the top-clients tables only, so the
+       client name stays the focal point. Scoped by id so label columns in
+       every other table keep full emphasis. */
+    #topClientsWithPackages tbody td:first-child,
+    #topClientsWithoutPackages tbody td:first-child {
+      color: var(--color-text-muted);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    /* Same chart canvas height as P3-S01 demo — keeps vertical rhythm with the
+     pnl.astro grid below. Half-span cards get a slightly reduced height so
+     a 2-up row reads at the same visual weight as the full-width hero rows. */
+    .chart-canvas-wrap {
+      position: relative;
+      height: 360px;
+      width: 100%;
+    }
+    .grid-span-half .chart-canvas-wrap,
+    .grid-span-narrow .chart-canvas-wrap {
+      height: 280px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    /* P3-S04 Customer Mix card layout.
+     Side-by-side chart + table on wide screens; stacked on mobile.
+     Doughnut chart caps at 280px height — it doesn't need the full 360px
+     used by the bar chart above. */
+    .customer-mix-grid {
+      display: grid;
+      grid-template-columns: minmax(260px, 1fr) 1.4fr;
+      gap: 32px;
+      align-items: center;
+    }
+    @media (max-width: 720px) {
+      .customer-mix-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+    }
+    .customer-mix-chart {
+      height: 280px;
+    }
+    .customer-mix-table-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .customer-mix-footnote {
+      font-size: 12px;
+      color: var(--color-text-muted);
+      font-style: italic;
+      padding: 0 12px;
+    }
+
+    /* Segmented control for switching view-dimensions */
+    .segmented-control {
+      display: flex;
+      background: var(--color-border-subtle, #f0eeea);
+      border-radius: 6px;
+      padding: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      border-radius: 4px;
+      color: var(--color-text-muted);
+    }
+    .seg-btn.is-active {
+      background: var(--color-white, #fff);
+      color: var(--color-text-primary, #1a1a1a);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+    [data-theme="dark"] .seg-btn.is-active {
+      background: var(--color-white, #50463b);
+      color: var(--color-text-primary, #1a1a1a);
+    }
+
+    /* P4-S08 — Cohort retention heat-map.
+     Uses CSS grid with one fixed-width label column on the left + N data
+     columns. Cell tints come from the inline `background-color` attribute
+     emitted by the renderer (HSL-based shades of the brand accent). */
+    .cohort-scroll {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .cohort-grid {
+      display: grid;
+      gap: 2px;
+      min-width: 720px;
+      font-variant-numeric: tabular-nums;
+    }
+    .cohort-muted {
+      color: var(--color-text-muted);
+      font-style: italic;
+      padding: 16px;
+    }
+    .cohort-cell {
+      padding: 6px 8px;
+      font-size: 11px;
+      border-radius: 3px;
+      text-align: center;
+      color: #000;
+    }
+    .cohort-cell-head {
+      font-weight: 500;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .cohort-cell-label {
+      text-align: left;
+      font-weight: 500;
+      white-space: nowrap;
+      padding-right: 12px;
+      color: var(--color-text-primary);
+    }
+    .cohort-cell-size {
+      color: var(--color-text-muted);
+      font-size: 10px;
+      margin-left: 4px;
+    }
+    .cohort-cell-future {
+      color: var(--color-text-muted);
+      background: transparent;
+    }
+    .cohort-cell-empty {
+      color: var(--color-text-muted);
+      background: var(--color-border-subtle, #f0eeea);
+    }
+    .cohort-cell-data {
+      cursor: default;
+    }
+    .cohort-cell-data.is-hot {
+      color: var(--color-white, #ffffff);
+    }
+    .cohort-legend {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+      font-size: 11px;
+      color: var(--color-text-muted);
+    }
+    .cohort-legend-gradient {
+      flex: 0 0 160px;
+      height: 8px;
+      border-radius: 4px;
+      background: linear-gradient(
+        90deg,
+        var(--color-border-subtle, #f0eeea) 0%,
+        var(--color-brand-accent, #c97b4b) 100%
+      );
+    }
+    .cohort-legend-label {
+      font-size: 11px;
+    }
+  </style>
+
+  <!--
+  Chart.js v4 (UMD). Loaded slice-local so the other 22 admin pages don't pay
+  the kB cost. Pinned to 4.4.7 (matches P3-S01).
+-->
+  <script
+    is:inline
+    src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"
+  ></script>
+
+  <script>
+    // ── Auth guard ─────────────────────────────────────────────────────
+    if (!localStorage.getItem("token")) window.location.href = "/login";
+
+    const token = localStorage.getItem("token");
+    const API = import.meta.env.PUBLIC_API_URL;
+
+    // ── State ──────────────────────────────────────────────────────────
+    // Default = the CURRENT calendar month. On 2026-07-04 → July 2026.
+    // (When picker is at 2026-07, range is [2026-07-01, 2026-08-01).)
+    function defaultEndMonth() {
+      const now = new Date();
+      return { year: now.getFullYear(), month: now.getMonth() + 1 }; // 1..12, current month
+    }
+
+    const initial = defaultEndMonth();
+    const state = {
+      year: initial.year,
+      month: initial.month, // 1..12 (the calendar month being analysed)
+      format: "", // '' | 'GROUP' | 'PRIVATE' | 'DUO'
+      // SPM-75 — optional "compare to" month for the Month Summary KPI strip.
+      // null when no comparison is selected (page then behaves exactly as before).
+      compareYear: null,
+      compareMonth: null, // 1..12
+    };
+
+    // Derived: half-open [start, end) ISO date strings for a given calendar
+    // month. Defaults to the primary (state) month so existing call sites are
+    // unaffected; pass an explicit year/month for the comparison range.
+    function rangeFor(year, month) {
+      const start = `${year}-${String(month).padStart(2, "0")}-01`;
+      // End-of-month exclusive = start of NEXT month.
+      const ny = month === 12 ? year + 1 : year;
+      const nm = month === 12 ? 1 : month + 1;
+      const end = `${ny}-${String(nm).padStart(2, "0")}-01`;
+      return { start, end };
+    }
+
+    function rangeFromState() {
+      return rangeFor(state.year, state.month);
+    }
+
+    function periodLabel(year, month) {
+      // "April 2026" form. Used in card subtitles for self-describing context.
+      // Defaults to the primary (state) month for existing callers.
+      const y = year ?? state.year;
+      const m = month ?? state.month;
+      const d = new Date(y, m - 1, 1);
+      return d.toLocaleString("en-US", { month: "long", year: "numeric" });
+    }
+
+    // VND formatter — same shape as admin/index.astro for visual consistency.
+    const fmtVnd = (n) =>
+      `${Math.round(Number(n) || 0).toLocaleString("en-US")} ₫`;
+
+    // Hour formatter — "6 AM" / "11 AM" / "5 PM" / "12 PM". Avoids "0 AM" pitfall.
+    function fmtHour(h) {
+      if (h === 0) return "12 AM";
+      if (h === 12) return "12 PM";
+      if (h < 12) return `${h} AM`;
+      return `${h - 12} PM`;
+    }
+
+    // ── Theme palette (same reader as P3-S01; mid-session toggle is OOS) ──
+    function readPalette() {
+      const styles = getComputedStyle(document.documentElement);
+      const isDark = document.documentElement.dataset.theme === "dark";
+      return {
+        isDark,
+        bar: (
+          styles.getPropertyValue("--color-brand-accent") || "#C97B4B"
+        ).trim(),
+        barHover: (
+          styles.getPropertyValue("--color-brand-accent-hover") || "#B06835"
+        ).trim(),
+        accent: (
+          styles.getPropertyValue("--color-brand-accent") || "#C97B4B"
+        ).trim(),
+        secondary: (
+          styles.getPropertyValue("--color-text-muted") || "#8a8a8a"
+        ).trim(),
+        text: (
+          styles.getPropertyValue("--color-text-primary") || "#1A1A1A"
+        ).trim(),
+        tick: (
+          styles.getPropertyValue("--color-text-secondary") || "#5C5C5C"
+        ).trim(),
+        grid: isDark
+          ? "rgba(255,255,255,0.08)"
+          : (
+              styles.getPropertyValue("--color-border-subtle") || "#F0EEEA"
+            ).trim(),
+        tooltipBg: isDark ? "rgba(26,20,16,0.95)" : "rgba(255,255,255,0.98)",
+        tooltipBorder: (
+          styles.getPropertyValue("--color-border") || "#E8E5E0"
+        ).trim(),
+        tooltipText: (
+          styles.getPropertyValue("--color-text-primary") || "#1A1A1A"
+        ).trim(),
+      };
+    }
+
+    // ── DOM refs ───────────────────────────────────────────────────────
+    const els = {
+      picker: document.getElementById("endMonthPicker"),
+      comparePicker: document.getElementById("compareMonthPicker"),
+      topClientsSubtitle: document.getElementById("topClientsSubtitle"),
+      topClientsWith: document
+        .getElementById("topClientsWithPackages")
+        .querySelector("tbody"),
+      topClientsWithout: document
+        .getElementById("topClientsWithoutPackages")
+        .querySelector("tbody"),
+      topClassTimesSubtitle: document.getElementById("topClassTimesSubtitle"),
+      topClassTimesTable: document
+        .getElementById("topClassTimesTable")
+        .querySelector("tbody"),
+      customerMixSubtitle: document.getElementById("customerMixSubtitle"),
+      customerMixTable: document
+        .getElementById("customerMixTable")
+        .querySelector("tbody"),
+      customerMixDormantNote: document.getElementById("customerMixDormantNote"),
+      attendanceRatesSubtitle: document.getElementById(
+        "attendanceRatesSubtitle",
+      ),
+      attendanceRatesTable: document
+        .getElementById("attendanceRatesTable")
+        .querySelector("tbody"),
+      attendanceRatesGroupHeader: document.getElementById(
+        "attendanceRatesGroupHeader",
+      ),
+      attRatesByInstructor: document.getElementById("attRatesByInstructor"),
+      attRatesByBlueprint: document.getElementById("attRatesByBlueprint"),
+      attRatesByTimeSlot: document.getElementById("attRatesByTimeSlot"),
+      occupancySubtitle: document.getElementById("occupancySubtitle"),
+      occupancyTable: document
+        .getElementById("occupancyTable")
+        .querySelector("tbody"),
+      leadTimeSubtitle: document.getElementById("leadTimeSubtitle"),
+      leadTimeTable: document
+        .getElementById("leadTimeTable")
+        .querySelector("tbody"),
+      countryDistSubtitle: document.getElementById("countryDistSubtitle"),
+      countryDistTable: document
+        .getElementById("countryDistTable")
+        .querySelector("tbody"),
+      countryDistFootnote: document.getElementById("countryDistFootnote"),
+      cohortRetentionSubtitle: document.getElementById(
+        "cohortRetentionSubtitle",
+      ),
+      cohortRetentionGrid: document.getElementById("cohortRetentionGrid"),
+    };
+
+    // ── Renderers ──────────────────────────────────────────────────────
+
+    // Renders a list of clients into the supplied tbody. Empty list => muted row.
+    function renderClientList(tbody, rows) {
+      tbody.innerHTML = "";
+      if (!rows || rows.length === 0) {
+        const tr = document.createElement("tr");
+        tr.innerHTML =
+          '<td colspan="3" class="muted">No clients in this group.</td>';
+        tbody.appendChild(tr);
+        return;
+      }
+      rows.forEach((r, idx) => {
+        const tr = document.createElement("tr");
+        const safeName = (r.fullName || "").replace(
+          /[<>&]/g,
+          (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" })[c],
+        );
+        tr.innerHTML = `
+        <td>${idx + 1}</td>
+        <td>${safeName}${r.country ? ` <span style="color:var(--color-text-muted);font-size:12px;">· ${r.country}</span>` : ""}</td>
+        <td class="num">${fmtVnd(r.revenueVnd)}</td>
+      `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderClassTimesTable(rows) {
+      els.topClassTimesTable.innerHTML = "";
+      if (!rows || rows.length === 0) {
+        const tr = document.createElement("tr");
+        tr.innerHTML =
+          '<td colspan="5" class="muted">No sessions in this window.</td>';
+        els.topClassTimesTable.appendChild(tr);
+        return;
+      }
+      rows.forEach((r) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+        <td>${fmtHour(r.hourOfDay)}</td>
+        <td>${r.format}</td>
+        <td class="num">${r.bookingCount}</td>
+        <td class="num">${r.sessionsHeld}</td>
+        <td class="num">${Number(r.occupancyPct).toFixed(1)}%</td>
+      `;
+        els.topClassTimesTable.appendChild(tr);
+      });
+    }
+
+    // ── Chart instance ─────────────────────────────────────────────────
+    let chart = null;
+
+    function renderClassTimesChart(rows) {
+      if (typeof Chart === "undefined") {
+        console.error(
+          "[analytics] Chart.js failed to load — chart will not render.",
+        );
+        return;
+      }
+      const palette = readPalette();
+      const ctx = document
+        .getElementById("topClassTimesChart")
+        .getContext("2d");
+
+      // Sort by hour ASC for the chart (the API returns by booking-count DESC,
+      // which is right for the table but reads weirdly on a time axis).
+      const chartRows = [...(rows || [])].sort(
+        (a, b) => a.hourOfDay - b.hourOfDay,
+      );
+      const labels = chartRows.map(
+        (r) =>
+          `${fmtHour(r.hourOfDay)}${r.format && r.format !== "GROUP" ? ` · ${r.format}` : ""}`,
+      );
+      const values = chartRows.map((r) => r.bookingCount);
+
+      if (chart) {
+        chart.data.labels = labels;
+        chart.data.datasets[0].data = values;
+        chart.update();
+        return;
+      }
+
+      chart = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Bookings",
+              data: values,
+              backgroundColor: palette.bar,
+              hoverBackgroundColor: palette.barHover,
+              borderRadius: 4,
+              borderSkipped: false,
+              maxBarThickness: 38,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 300 },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: palette.tooltipBg,
+              borderColor: palette.tooltipBorder,
+              borderWidth: 1,
+              titleColor: palette.tooltipText,
+              bodyColor: palette.tooltipText,
+              padding: 10,
+              displayColors: false,
+              callbacks: {
+                label: (item) =>
+                  `${item.parsed.y} booking${item.parsed.y === 1 ? "" : "s"}`,
+              },
+            },
+          },
+          scales: {
+            x: {
+              ticks: { color: palette.tick, font: { size: 11 } },
+              grid: { display: false },
+            },
+            y: {
+              ticks: { color: palette.tick, font: { size: 11 }, precision: 0 },
+              grid: { color: palette.grid, drawBorder: false },
+              beginAtZero: true,
+            },
+          },
+        },
+      });
+    }
+
+    // ── Loaders ────────────────────────────────────────────────────────
+    // Both endpoints fired in parallel — they're independent and the dashboard
+    // shouldn't wait for one before starting the other.
+
+    async function loadTopClients() {
+      const { start, end } = rangeFromState();
+      els.topClientsSubtitle.textContent = `Loading… (${periodLabel()})`;
+      try {
+        const res = await fetch(
+          `${API}/api/analytics/top-clients?startDate=${start}&endDate=${end}&top=10`,
+          { headers: { Authorization: `Bearer ${token}` } },
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = await res.json();
+        // Q3-S03-2 (B): two separate side-by-side tables of 10 each.
+        // Single endpoint returns up-to-10 by total-revenue rank. We partition
+        // client-side, then re-rank within each side so the operator sees a
+        // proper top-N within each group rather than positional gaps.
+        const withPkg = rows.filter((r) => r.hasPackagePurchase);
+        const withoutPkg = rows.filter((r) => !r.hasPackagePurchase);
+        renderClientList(els.topClientsWith, withPkg);
+        renderClientList(els.topClientsWithout, withoutPkg);
+        els.topClientsSubtitle.textContent = `${rows.length} ranked client${rows.length === 1 ? "" : "s"} for ${periodLabel()}`;
+      } catch (err) {
+        console.error("[analytics] top-clients fetch failed", err);
+        els.topClientsSubtitle.textContent = "Unable to load.";
+        els.topClientsWith.innerHTML =
+          '<tr><td colspan="3" class="muted">Unable to load.</td></tr>';
+        els.topClientsWithout.innerHTML =
+          '<tr><td colspan="3" class="muted">Unable to load.</td></tr>';
+      }
+    }
+
+    async function loadTopClassTimes() {
+      const { start, end } = rangeFromState();
+      els.topClassTimesSubtitle.textContent = `Loading… (${periodLabel()})`;
+      const formatParam = state.format
+        ? `&format=${encodeURIComponent(state.format)}`
+        : "";
+      try {
+        const res = await fetch(
+          `${API}/api/analytics/top-class-times?startDate=${start}&endDate=${end}${formatParam}`,
+          { headers: { Authorization: `Bearer ${token}` } },
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = await res.json();
+        renderClassTimesChart(rows);
+        renderClassTimesTable(rows);
+        const fmtSuffix = state.format
+          ? ` (${state.format.toLowerCase()})`
+          : "";
+        els.topClassTimesSubtitle.textContent = `${rows.length} hour-bucket${rows.length === 1 ? "" : "s"}${fmtSuffix} for ${periodLabel()}`;
+      } catch (err) {
+        console.error("[analytics] top-class-times fetch failed", err);
+        els.topClassTimesSubtitle.textContent = "Unable to load.";
+        els.topClassTimesTable.innerHTML =
+          '<tr><td colspan="5" class="muted">Unable to load.</td></tr>';
+      }
+    }
+
+    // ── Customer Mix (P3-S04) ────────────────────────────────
+    let customerMixChart = null;
+
+    // Segment label table — keeps the chart legend / table label in one place
+    // so future copy tweaks don't need to be hunted in two spots.
+    const SEGMENT_LABELS = {
+      RECURRING: "Recurring",
+      ONE_TIME: "One-time",
+      DORMANT: "Dormant",
+    };
+
+    function renderCustomerMixChart(recurring, oneTime) {
+      if (typeof Chart === "undefined") return;
+      const palette = readPalette();
+      const ctx = document.getElementById("customerMixChart").getContext("2d");
+
+      // Recurring uses brand-accent (warm); one-time uses muted secondary so the
+      // accent slice always reads as the "loyal" segment without needing a legend.
+      const recurringColor = palette.bar;
+      const oneTimeColor = palette.isDark
+        ? "rgba(255,255,255,0.18)"
+        : "#D8D2CA";
+
+      const data = {
+        labels: [SEGMENT_LABELS.RECURRING, SEGMENT_LABELS.ONE_TIME],
+        datasets: [
+          {
+            data: [recurring.clientCount, oneTime.clientCount],
+            backgroundColor: [recurringColor, oneTimeColor],
+            borderColor: palette.isDark ? "#1A1410" : "#FFFFFF",
+            borderWidth: 2,
+            hoverOffset: 6,
+          },
+        ],
+      };
+
+      if (customerMixChart) {
+        customerMixChart.data = data;
+        customerMixChart.update();
+        return;
+      }
+
+      customerMixChart = new Chart(ctx, {
+        type: "doughnut",
+        data,
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "62%",
+          animation: { duration: 300 },
+          plugins: {
+            legend: {
+              position: "bottom",
+              labels: {
+                color: palette.tick,
+                font: { size: 12 },
+                boxWidth: 10,
+                boxHeight: 10,
+                usePointStyle: true,
+              },
+            },
+            tooltip: {
+              backgroundColor: palette.tooltipBg,
+              borderColor: palette.tooltipBorder,
+              borderWidth: 1,
+              titleColor: palette.tooltipText,
+              bodyColor: palette.tooltipText,
+              padding: 10,
+              displayColors: false,
+              callbacks: {
+                label: (item) => {
+                  const total = (item.dataset.data || []).reduce(
+                    (s, v) => s + (v || 0),
+                    0,
+                  );
+                  const pct = total
+                    ? ((item.parsed / total) * 100).toFixed(1)
+                    : "0.0";
+                  return `${item.label}: ${item.parsed} client${item.parsed === 1 ? "" : "s"} (${pct}%)`;
+                },
+              },
+            },
+          },
+        },
+      });
+    }
+
+    function renderCustomerMixTable(recurring, oneTime, dormant) {
+      els.customerMixTable.innerHTML = "";
+
+      const totalClients =
+        (recurring.clientCount || 0) + (oneTime.clientCount || 0);
+      if (totalClients === 0 && dormant.clientCount === 0) {
+        const tr = document.createElement("tr");
+        tr.innerHTML =
+          '<td colspan="4" class="muted">No client activity in this window.</td>';
+        els.customerMixTable.appendChild(tr);
+      } else {
+        [recurring, oneTime].forEach((seg) => {
+          const tr = document.createElement("tr");
+          const sharePct = ((seg.revenueShare || 0) * 100).toFixed(1);
+          tr.innerHTML = `
+          <td>${SEGMENT_LABELS[seg.segment] || seg.segment}</td>
+          <td class="num">${seg.clientCount}</td>
+          <td class="num">${fmtVnd(seg.revenueVnd)}</td>
+          <td class="num">${sharePct}%</td>
+        `;
+          els.customerMixTable.appendChild(tr);
+        });
+      }
+
+      // Dormant footnote — hidden when zero so the card stays visually clean
+      // for studios with no historical lapsed clients yet.
+      if (dormant.clientCount > 0) {
+        const plural = dormant.clientCount === 1 ? "" : "s";
+        els.customerMixDormantNote.textContent = `+${dormant.clientCount} dormant client${plural} (no attendance in last 90 days; not in cohort).`;
+        els.customerMixDormantNote.hidden = false;
+      } else {
+        els.customerMixDormantNote.hidden = true;
+        els.customerMixDormantNote.textContent = "";
+      }
+    }
+
+    async function loadCustomerMix() {
+      const { start, end } = rangeFromState();
+      els.customerMixSubtitle.textContent = `Loading… (${periodLabel()})`;
+      try {
+        const res = await fetch(
+          `${API}/api/analytics/customer-segmentation?startDate=${start}&endDate=${end}`,
+          { headers: { Authorization: `Bearer ${token}` } },
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = await res.json();
+
+        // API contract: exactly 3 rows in fixed order RECURRING / ONE_TIME / DORMANT.
+        // Defensive fallback in case the contract drifts — we still want a sane render.
+        const find = (s) =>
+          rows.find((r) => r.segment === s) || {
+            segment: s,
+            clientCount: 0,
+            revenueVnd: 0,
+            revenueShare: 0,
+            attendanceCount: 0,
+          };
+        const recurring = find("RECURRING");
+        const oneTime = find("ONE_TIME");
+        const dormant = find("DORMANT");
+
+        renderCustomerMixChart(recurring, oneTime);
+        renderCustomerMixTable(recurring, oneTime, dormant);
+
+        const totalCohort = recurring.clientCount + oneTime.clientCount;
+        els.customerMixSubtitle.textContent = `${totalCohort} active client${totalCohort === 1 ? "" : "s"} · last 90 days as of end of ${periodLabel()}`;
+      } catch (err) {
+        console.error("[analytics] customer-segmentation fetch failed", err);
+        els.customerMixSubtitle.textContent = "Unable to load.";
+        els.customerMixTable.innerHTML =
+          '<tr><td colspan="4" class="muted">Unable to load.</td></tr>';
+        els.customerMixDormantNote.hidden = true;
+      }
+    }
+
+    // ── Attendance health (P3-S06a) ───────────────────────
+    // Date-windowed card (UNLIKE country geography). Refreshes both on
+    // date-picker change AND on segmented-control change. Re-uses the
+    // existing rangeFromState() helper.
+    let attendanceRatesChartInstance = null;
+    let attendanceGroupBy = "instructor";
+
+    // Maps groupBy key to the table-header label so the column makes sense
+    // when the operator switches dimension.
+    const ATTENDANCE_GROUP_HEADERS = {
+      instructor: "Instructor",
+      blueprint: "Class",
+      timeSlot: "Time slot (UTC)",
+    };
+
+    function setAttendanceGroupBy(groupBy) {
+      if (!ATTENDANCE_GROUP_HEADERS[groupBy]) return;
+      attendanceGroupBy = groupBy;
+      [
+        els.attRatesByInstructor,
+        els.attRatesByBlueprint,
+        els.attRatesByTimeSlot,
+      ].forEach((btn) => {
+        const isActive = btn.dataset.groupby === groupBy;
+        btn.classList.toggle("is-active", isActive);
+        btn.setAttribute("aria-selected", isActive ? "true" : "false");
+      });
+      els.attendanceRatesGroupHeader.textContent =
+        ATTENDANCE_GROUP_HEADERS[groupBy];
+    }
+
+    function renderAttendanceRatesChart(rows) {
+      const canvas = document.getElementById("attendanceRatesChart");
+      const palette = readPalette();
+      if (attendanceRatesChartInstance) attendanceRatesChartInstance.destroy();
+
+      if (!rows || rows.length === 0) {
+        // Render an empty canvas so the layout stays stable.
+        attendanceRatesChartInstance = null;
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
+
+      // Cap at top 10 rows to keep the chart legible — the table below shows
+      // the full set. Already sorted desc by no-show rate by the API.
+      const top = rows.slice(0, 10);
+      const labels = top.map((r) => r.groupLabel);
+      const noShowPct = top.map(
+        (r) => Math.round((r.noShowRate || 0) * 1000) / 10,
+      );
+      const lateCancelPct = top.map(
+        (r) => Math.round((r.lateCancelRate || 0) * 1000) / 10,
+      );
+
+      attendanceRatesChartInstance = new Chart(canvas, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "No-show %",
+              data: noShowPct,
+              backgroundColor: palette.accent,
+              borderRadius: 4,
+            },
+            {
+              label: "Late-cancel %",
+              data: lateCancelPct,
+              backgroundColor: palette.secondary,
+              borderRadius: 4,
+            },
+          ],
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: palette.text } },
+            tooltip: {
+              backgroundColor: palette.tooltipBg,
+              borderColor: palette.tooltipBorder,
+              borderWidth: 1,
+              titleColor: palette.tooltipText,
+              bodyColor: palette.tooltipText,
+              callbacks: {
+                label: (ctx) =>
+                  `${ctx.dataset.label}: ${ctx.parsed.x.toFixed(1)}%`,
+              },
+            },
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              ticks: { color: palette.tick, callback: (v) => `${v}%` },
+              grid: { color: palette.grid },
+            },
+            y: {
+              ticks: { color: palette.tick },
+              grid: { display: false },
+            },
+          },
+        },
+      });
+    }
+
+    function renderAttendanceRatesTable(rows) {
+      els.attendanceRatesTable.innerHTML = "";
+      if (!rows || rows.length === 0) {
+        els.attendanceRatesTable.innerHTML =
+          '<tr><td colspan="5" class="muted">No completed sessions in this window.</td></tr>';
+        return;
+      }
+      const fmtPct = (r) => `${(r * 100).toFixed(1)}%`;
+      rows.forEach((r) => {
+        const tr = document.createElement("tr");
+        const safeLabel = (r.groupLabel || "").replace(
+          /[<>&]/g,
+          (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" })[c],
+        );
+        tr.innerHTML = `
+        <td>${safeLabel}</td>
+        <td class="num">${r.completedSessions}</td>
+        <td class="num">${r.attendanceCount}</td>
+        <td class="num">${r.noShowCount} (${fmtPct(r.noShowRate)})</td>
+        <td class="num">${r.lateCancelCount} (${fmtPct(r.lateCancelRate)})</td>
+      `;
+        els.attendanceRatesTable.appendChild(tr);
+      });
+    }
+
+    async function loadAttendanceRates() {
+      const { start, end } = rangeFromState();
+      els.attendanceRatesSubtitle.textContent = `Loading… (${periodLabel()})`;
+      try {
+        const res = await fetch(
+          `${API}/api/analytics/attendance-rates?startDate=${start}&endDate=${end}&groupBy=${encodeURIComponent(attendanceGroupBy)}`,
+          { headers: { Authorization: `Bearer ${token}` } },
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = await res.json();
+
+        renderAttendanceRatesChart(rows);
+        renderAttendanceRatesTable(rows);
+
+        // Subtitle: aggregate denominator + window for context.
+        const totalSessions = rows.reduce(
+          (acc, r) => acc + (r.completedSessions || 0),
+          0,
+        );
+        const totalAttendances = rows.reduce(
+          (acc, r) => acc + (r.attendanceCount || 0),
+          0,
+        );
+        if (totalSessions === 0) {
+          els.attendanceRatesSubtitle.textContent = `No completed sessions · ${periodLabel()}`;
+        } else {
+          els.attendanceRatesSubtitle.textContent = `${totalSessions} session${totalSessions === 1 ? "" : "s"} · ${totalAttendances} attendance${totalAttendances === 1 ? "" : "s"} · ${periodLabel()}`;
+        }
+      } catch (err) {
+        console.error("[analytics] attendance-rates fetch failed", err);
+        els.attendanceRatesSubtitle.textContent = "Unable to load.";
+        els.attendanceRatesTable.innerHTML =
+          '<tr><td colspan="5" class="muted">Unable to load.</td></tr>';
+        if (attendanceRatesChartInstance) {
+          attendanceRatesChartInstance.destroy();
+          attendanceRatesChartInstance = null;
+        }
+      }
+    }
+
+    // ── Capacity utilisation (P3-S06b) ───────────────────
+    // Date-windowed card. Group-only sessions, two-series horizontal bars
+    // (capacity-rate primary, booking-fill overlay). Same renderer pattern
+    // as the attendance-health card.
+    let occupancyChartInstance = null;
+
+    function renderOccupancyChart(rows) {
+      const canvas = document.getElementById("occupancyChart");
+      const palette = readPalette();
+      if (occupancyChartInstance) occupancyChartInstance.destroy();
+
+      if (!rows || rows.length === 0) {
+        occupancyChartInstance = null;
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
+
+      // Cap at top 10 blueprints to keep the chart legible — the table
+      // shows the full set. API already orders desc by CapacityRate so the
+      // first 10 are the most operationally interesting.
+      const top = rows.slice(0, 10);
+      const labels = top.map((r) => r.blueprintName);
+      const capacityPct = top.map(
+        (r) => Math.round((r.capacityRate || 0) * 1000) / 10,
+      );
+      const fillPct = top.map(
+        (r) => Math.round((r.bookingFillRate || 0) * 1000) / 10,
+      );
+
+      occupancyChartInstance = new Chart(canvas, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Capacity (checked-in / capacity)",
+              data: capacityPct,
+              backgroundColor: palette.accent,
+              borderRadius: 4,
+            },
+            {
+              label: "Booking fill (checked-in / booked)",
+              data: fillPct,
+              backgroundColor: palette.secondary,
+              borderRadius: 4,
+            },
+          ],
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: palette.text } },
+            tooltip: {
+              backgroundColor: palette.tooltipBg,
+              borderColor: palette.tooltipBorder,
+              borderWidth: 1,
+              titleColor: palette.tooltipText,
+              bodyColor: palette.tooltipText,
+              callbacks: {
+                label: (ctx) =>
+                  `${ctx.dataset.label}: ${ctx.parsed.x.toFixed(1)}%`,
+              },
+            },
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              max: 100,
+              ticks: { color: palette.tick, callback: (v) => `${v}%` },
+              grid: { color: palette.grid },
+            },
+            y: {
+              ticks: { color: palette.tick },
+              grid: { display: false },
+            },
+          },
+        },
+      });
+    }
+
+    function renderOccupancyTable(rows) {
+      els.occupancyTable.innerHTML = "";
+      if (!rows || rows.length === 0) {
+        els.occupancyTable.innerHTML =
+          '<tr><td colspan="5" class="muted">No completed group sessions in this window.</td></tr>';
+        return;
+      }
+      const fmtPct = (r) => `${(r * 100).toFixed(1)}%`;
+      rows.forEach((r) => {
+        const tr = document.createElement("tr");
+        const safeName = (r.blueprintName || "").replace(
+          /[<>&]/g,
+          (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" })[c],
+        );
+        tr.innerHTML = `
+        <td>${safeName}</td>
+        <td class="num">${r.sessionsHeld}</td>
+        <td class="num">${r.totalCapacity}</td>
+        <td class="num">${r.checkedInCount} (${fmtPct(r.capacityRate)})</td>
+        <td class="num">${r.bookedCount} (${fmtPct(r.bookingFillRate)})</td>
+      `;
+        els.occupancyTable.appendChild(tr);
+      });
+    }
+
+    async function loadOccupancy() {
+      const { start, end } = rangeFromState();
+      els.occupancySubtitle.textContent = `Loading… (${periodLabel()})`;
+      try {
+        const res = await fetch(
+          `${API}/api/analytics/occupancy?startDate=${start}&endDate=${end}`,
+          { headers: { Authorization: `Bearer ${token}` } },
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = await res.json();
+
+        renderOccupancyChart(rows);
+        renderOccupancyTable(rows);
+
+        const totalSessions = rows.reduce(
+          (acc, r) => acc + (r.sessionsHeld || 0),
+          0,
+        );
+        // Subtitle communicates the GROUP-only scope so operators don't
+        // wonder where Private/Duo numbers went.
+        if (totalSessions === 0) {
+          els.occupancySubtitle.textContent = `No completed group sessions · ${periodLabel()}`;
+        } else {
+          els.occupancySubtitle.textContent = `Group sessions only · ${totalSessions} session${totalSessions === 1 ? "" : "s"} · ${periodLabel()}`;
+        }
+      } catch (err) {
+        console.error("[analytics] occupancy fetch failed", err);
+        els.occupancySubtitle.textContent = "Unable to load.";
+        els.occupancyTable.innerHTML =
+          '<tr><td colspan="5" class="muted">Unable to load.</td></tr>';
+        if (occupancyChartInstance) {
+          occupancyChartInstance.destroy();
+          occupancyChartInstance = null;
+        }
+      }
+    }
+
+    // ── Booking lead time (P3-S06b) ────────────────────
+    // Histogram. The API ALWAYS returns exactly five rows in canonical
+    // order (SAME_DAY → 15_PLUS_DAYS), so the chart is a fixed-axis
+    // vertical histogram — it never collapses bars even when the window
+    // is empty.
+    let leadTimeChartInstance = null;
+
+    function renderLeadTimeChart(rows) {
+      const canvas = document.getElementById("leadTimeChart");
+      const palette = readPalette();
+      if (leadTimeChartInstance) leadTimeChartInstance.destroy();
+
+      // Defensive fallback: API always returns five rows, but if it ever
+      // returns nothing we render a flat axis rather than a torn layout.
+      const safeRows = rows && rows.length > 0 ? rows : [];
+      const labels = safeRows.map((r) => r.bucketLabel);
+      const counts = safeRows.map((r) => r.bookingCount || 0);
+
+      leadTimeChartInstance = new Chart(canvas, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Bookings",
+              data: counts,
+              backgroundColor: palette.accent,
+              borderRadius: 4,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: palette.tooltipBg,
+              borderColor: palette.tooltipBorder,
+              borderWidth: 1,
+              titleColor: palette.tooltipText,
+              bodyColor: palette.tooltipText,
+              callbacks: {
+                label: (ctx) => {
+                  const row = safeRows[ctx.dataIndex];
+                  const share = row ? (row.share * 100).toFixed(1) : "0.0";
+                  return `${ctx.parsed.y} bookings · ${share}%`;
+                },
+              },
+            },
+          },
+          scales: {
+            x: {
+              ticks: { color: palette.tick },
+              grid: { display: false },
+            },
+            y: {
+              beginAtZero: true,
+              ticks: { color: palette.tick, precision: 0 },
+              grid: { color: palette.grid },
+            },
+          },
+        },
+      });
+    }
+
+    function renderLeadTimeTable(rows) {
+      els.leadTimeTable.innerHTML = "";
+      if (!rows || rows.length === 0) {
+        els.leadTimeTable.innerHTML =
+          '<tr><td colspan="3" class="muted">No bookings in this window.</td></tr>';
+        return;
+      }
+      const fmtPct = (r) => `${(r * 100).toFixed(1)}%`;
+      rows.forEach((r) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+        <td>${r.bucketLabel}</td>
+        <td class="num">${r.bookingCount}</td>
+        <td class="num">${fmtPct(r.share)}</td>
+      `;
+        els.leadTimeTable.appendChild(tr);
+      });
+    }
+
+    async function loadLeadTime() {
+      const { start, end } = rangeFromState();
+      els.leadTimeSubtitle.textContent = `Loading… (${periodLabel()})`;
+      try {
+        const res = await fetch(
+          `${API}/api/analytics/booking-lead-time?startDate=${start}&endDate=${end}`,
+          { headers: { Authorization: `Bearer ${token}` } },
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = await res.json();
+
+        renderLeadTimeChart(rows);
+        renderLeadTimeTable(rows);
+
+        const totalBookings = rows.reduce(
+          (acc, r) => acc + (r.bookingCount || 0),
+          0,
+        );
+        if (totalBookings === 0) {
+          els.leadTimeSubtitle.textContent = `No bookings · ${periodLabel()}`;
+        } else {
+          els.leadTimeSubtitle.textContent = `${totalBookings} booking${totalBookings === 1 ? "" : "s"} · ${periodLabel()}`;
+        }
+      } catch (err) {
+        console.error("[analytics] booking-lead-time fetch failed", err);
+        els.leadTimeSubtitle.textContent = "Unable to load.";
+        els.leadTimeTable.innerHTML =
+          '<tr><td colspan="3" class="muted">Unable to load.</td></tr>';
+        if (leadTimeChartInstance) {
+          leadTimeChartInstance.destroy();
+          leadTimeChartInstance = null;
+        }
+      }
+    }
+
+    // ── Client Geography (P3-S05) ────────────────────────────────
+    // Snapshot card: loads ONCE on boot, NOT from reload(). Country of
+    // origin is a stable client attribute, so binding it to the date
+    // picker would mislead the operator.
+    let countryDistChart = null;
+    const COUNTRY_TOP_N = 8; // top 8 named countries explicitly
+    const OTHER_LABEL = "Other";
+
+    /**
+     * Splits the full ranked list into a top-N "named" array and a single
+     * aggregated "Other" row. The API returns the full list; rendering top-N
+     * + Other is purely a presentation concern that lives client-side.
+     */
+    function rollupCountries(rows) {
+      if (rows.length <= COUNTRY_TOP_N + 1) {
+        // Nothing to roll up — the full list already fits within top-N + 1
+        // slots, so a synthetic "Other" row would just duplicate one real row.
+        return { display: rows, otherCount: 0, otherClients: 0 };
+      }
+      const named = rows.slice(0, COUNTRY_TOP_N);
+      const tail = rows.slice(COUNTRY_TOP_N);
+      const otherClients = tail.reduce((sum, r) => sum + r.clientCount, 0);
+      const otherShare = tail.reduce((sum, r) => sum + r.share, 0);
+      const display = [
+        ...named,
+        { country: OTHER_LABEL, clientCount: otherClients, share: otherShare },
+      ];
+      return { display, otherCount: tail.length, otherClients };
+    }
+
+    function renderCountryDistChart(displayRows) {
+      if (typeof Chart === "undefined") return;
+      const palette = readPalette();
+      const ctx = document.getElementById("countryDistChart").getContext("2d");
+
+      // Brand-accent for named countries; muted secondary for the "Other" bar so
+      // the operator's eye reads it as a different category, not just a smaller
+      // version of the named bars.
+      const otherMutedColor = palette.isDark
+        ? "rgba(255,255,255,0.18)"
+        : "#D8D2CA";
+      const colors = displayRows.map((r) =>
+        r.country === OTHER_LABEL ? otherMutedColor : palette.bar,
+      );
+
+      const data = {
+        labels: displayRows.map((r) => r.country),
+        datasets: [
+          {
+            data: displayRows.map((r) => r.clientCount),
+            backgroundColor: colors,
+            borderColor: colors,
+            borderWidth: 0,
+            borderRadius: 4,
+          },
+        ],
+      };
+
+      if (countryDistChart) {
+        countryDistChart.data = data;
+        countryDistChart.update();
+        return;
+      }
+
+      countryDistChart = new Chart(ctx, {
+        type: "bar",
+        data,
+        options: {
+          indexAxis: "y", // horizontal bars — country names are long.
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 300 },
+          scales: {
+            x: {
+              beginAtZero: true,
+              ticks: { color: palette.tick, precision: 0 },
+              grid: { color: palette.grid },
+            },
+            y: {
+              ticks: { color: palette.tick, font: { size: 12 } },
+              grid: { display: false },
+            },
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: palette.tooltipBg,
+              borderColor: palette.tooltipBorder,
+              borderWidth: 1,
+              titleColor: palette.tooltipText,
+              bodyColor: palette.tooltipText,
+              padding: 10,
+              displayColors: false,
+              callbacks: {
+                label: (item) => {
+                  const row = displayRows[item.dataIndex];
+                  const sharePct = (row.share * 100).toFixed(1);
+                  return `${row.clientCount} client${row.clientCount === 1 ? "" : "s"} (${sharePct}%)`;
+                },
+              },
+            },
+          },
+        },
+      });
+    }
+
+    function renderCountryDistTable(displayRows) {
+      els.countryDistTable.innerHTML = "";
+      if (displayRows.length === 0) {
+        const tr = document.createElement("tr");
+        tr.innerHTML =
+          '<td colspan="3" class="muted">No clients on file yet.</td>';
+        els.countryDistTable.appendChild(tr);
+        return;
+      }
+      displayRows.forEach((row) => {
+        const tr = document.createElement("tr");
+        const sharePct = (row.share * 100).toFixed(1);
+        tr.innerHTML = `
+        <td>${row.country}</td>
+        <td class="num">${row.clientCount}</td>
+        <td class="num">${sharePct}%</td>
+      `;
+        els.countryDistTable.appendChild(tr);
+      });
+    }
+
+    async function loadCountryDistribution() {
+      els.countryDistSubtitle.textContent = "Loading…";
+      try {
+        const res = await fetch(`${API}/api/analytics/country-distribution`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = await res.json();
+
+        const totalClients = rows.reduce((sum, r) => sum + r.clientCount, 0);
+        const { display, otherCount } = rollupCountries(rows);
+
+        renderCountryDistChart(display);
+        renderCountryDistTable(display);
+
+        // Footnote: "+ N more countries (M clients)" — hidden when nothing
+        // was rolled up, so the card stays clean for studios with <= 9
+        // distinct countries on file.
+        if (otherCount > 0) {
+          const otherClients = display[display.length - 1].clientCount;
+          const cs = otherCount === 1 ? "country" : "countries";
+          const cls = otherClients === 1 ? "client" : "clients";
+          els.countryDistFootnote.textContent = `+ ${otherCount} more ${cs} (${otherClients} ${cls}) rolled up into “Other”.`;
+          els.countryDistFootnote.hidden = false;
+        } else {
+          els.countryDistFootnote.hidden = true;
+          els.countryDistFootnote.textContent = "";
+        }
+
+        els.countryDistSubtitle.textContent = `All clients · ${totalClients} total across ${rows.length} ${rows.length === 1 ? "country" : "countries"}`;
+      } catch (err) {
+        console.error("[analytics] country-distribution fetch failed", err);
+        els.countryDistSubtitle.textContent = "Unable to load.";
+        els.countryDistTable.innerHTML =
+          '<tr><td colspan="3" class="muted">Unable to load.</td></tr>';
+        els.countryDistFootnote.hidden = true;
+      }
+    }
+
+    // ── Cohort retention (P4-S08) ──────────────────────────────────────
+    // Snapshot semantics — loaded once on boot. No date-picker reactivity.
+
+    // Escape a small set of HTML-special chars for safe insertion into
+    // tooltip / cell text. The cohort labels come from the API as
+    // "Apr 2026" strings, so this is precautionary rather than essential
+    // — but consistent with the rest of this file's render functions.
+    function htmlEscape(s) {
+      return String(s).replace(
+        /[<>&"']/g,
+        (c) =>
+          ({
+            "<": "&lt;",
+            ">": "&gt;",
+            "&": "&amp;",
+            '"': "&quot;",
+            "'": "&#39;",
+          })[c],
+      );
+    }
+
+    // HSL interpolation between two colour stops based on retention %.
+    // 0% → muted background (border-subtle); 100% → brand accent.
+    // We pre-compute once on first render so the dataset size doesn't
+    // recompute it per-cell.
+    function cohortCellColour(pct) {
+      // pct is 0..100 (already clamped above). The gradient interpolates
+      // a single hue at varying lightness, which is much friendlier to
+      // colour-blind operators than a multi-hue rainbow.
+      const t = Math.max(0, Math.min(100, pct)) / 100;
+      // Anchor stops: empty = #F0EEEA (warm grey), full = #C97B4B (brand accent).
+      // Lerping in sRGB is acceptable for a single-hue scale.
+      const start = { r: 0xf0, g: 0xee, b: 0xea };
+      const end = { r: 0xc9, g: 0x7b, b: 0x4b };
+      const r = Math.round(start.r + (end.r - start.r) * t);
+      const g = Math.round(start.g + (end.g - start.g) * t);
+      const b = Math.round(start.b + (end.b - start.b) * t);
+      return `rgb(${r}, ${g}, ${b})`;
+    }
+
+    function renderCohortRetention(rows) {
+      const grid = els.cohortRetentionGrid;
+      if (!rows || rows.length === 0) {
+        grid.innerHTML =
+          '<div class="cohort-muted">No cohorts in window.</div>';
+        return;
+      }
+
+      const horizon = rows[0].cells.length;
+
+      // Grid template: 1 label column + horizon data columns. Label column
+      // is wider to fit "Apr 2026 (12)" style labels comfortably.
+      grid.style.gridTemplateColumns = `minmax(120px, max-content) repeat(${horizon}, minmax(56px, 1fr))`;
+
+      const parts = [];
+
+      // Header row: blank corner + M0..M{n-1}.
+      parts.push(
+        '<div class="cohort-cell cohort-cell-head cohort-cell-label"></div>',
+      );
+      for (let i = 0; i < horizon; i++) {
+        parts.push(`<div class="cohort-cell cohort-cell-head">M${i}</div>`);
+      }
+
+      // Data rows.
+      rows.forEach((row) => {
+        const label = htmlEscape(row.cohortLabel);
+        parts.push(
+          `<div class="cohort-cell cohort-cell-label">` +
+            `${label}<span class="cohort-cell-size">(${row.cohortSize})</span>` +
+            `</div>`,
+        );
+
+        row.cells.forEach((cell) => {
+          // Future-cell sentinel: render muted dash, no tooltip noise.
+          if (cell.retentionPct < 0) {
+            parts.push(
+              '<div class="cohort-cell cohort-cell-future" aria-label="Future cell">—</div>',
+            );
+            return;
+          }
+          // Empty cohort row: render "0" in a muted-but-present cell so the
+          // operator sees the cohort existed but had no members.
+          if (row.cohortSize === 0) {
+            parts.push(
+              `<div class="cohort-cell cohort-cell-empty" title="No clients joined in ${label}">—</div>`,
+            );
+            return;
+          }
+          const pct = Number(cell.retentionPct);
+          const bg = cohortCellColour(pct);
+          // "Hot" cells (≥ 60%) flip to white text against the deeper accent
+          // background so contrast stays legible.
+          const isHot = pct >= 60 ? " is-hot" : "";
+          const tooltip = `${label} · M${cell.monthOffset}: ${cell.activeClients} of ${row.cohortSize} still active (${pct.toFixed(1)}%)`;
+          parts.push(
+            `<div class="cohort-cell cohort-cell-data${isHot}" ` +
+              `style="background-color:${bg};" ` +
+              `title="${htmlEscape(tooltip)}">` +
+              `${pct.toFixed(0)}%` +
+              `</div>`,
+          );
+        });
+      });
+
+      grid.innerHTML = parts.join("");
+    }
+
+    async function loadCohortRetention() {
+      els.cohortRetentionSubtitle.textContent = "Loading…";
+      try {
+        const res = await fetch(
+          `${API}/api/analytics/cohort-retention?cohorts=12`,
+          { headers: { Authorization: `Bearer ${token}` } },
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = await res.json();
+        renderCohortRetention(rows);
+        if (rows.length === 0) {
+          els.cohortRetentionSubtitle.textContent =
+            "No cohorts in the last 12 months.";
+        } else {
+          const oldest = rows[0].cohortLabel;
+          const newest = rows[rows.length - 1].cohortLabel;
+          const horizon = rows[0].cells.length;
+          const totalClients = rows.reduce((sum, r) => sum + r.cohortSize, 0);
+          els.cohortRetentionSubtitle.textContent = `${oldest} – ${newest} · ${rows.length} cohorts × ${horizon} months · ${totalClients} total clients`;
+        }
+      } catch (err) {
+        console.error("[analytics] cohort-retention fetch failed", err);
+        els.cohortRetentionSubtitle.textContent = "Unable to load.";
+        els.cohortRetentionGrid.innerHTML =
+          '<div class="cohort-muted">Unable to load.</div>';
+      }
+    }
+
+    // ── P6: Month Summary KPIs ──────────────────────────────────────────
+    // SPM-75 — KPI descriptor table. Drives both the value rendering and the
+    // optional month-over-month comparison. Each descriptor maps a DOM id to:
+    //   field   — the month-summary DTO field carrying the raw numeric value
+    //   value() — how to render the value for display
+    //   raw()   — the comparable numeric magnitude used for delta math
+    //   delta() — how to render the ABSOLUTE change between the two months
+    // `raw`/`delta` are split out because occupancy is stored as a 0..1
+    // fraction but shown as a whole percentage, so its delta reads as points.
+    const fmtInt = (n) => (n == null ? "—" : Number(n).toLocaleString("en-US"));
+    const MONTH_KPIS = [
+      {
+        id: "totalRevenue",
+        field: "totalRevenueVnd",
+        value: fmtVnd,
+        raw: (n) => Number(n) || 0,
+        delta: (n) => `${n >= 0 ? "+" : "−"}${fmtVnd(Math.abs(n))}`,
+      },
+      {
+        id: "singleClassRevenue",
+        field: "singleClassRevenueVnd",
+        value: fmtVnd,
+        raw: (n) => Number(n) || 0,
+        delta: (n) => `${n >= 0 ? "+" : "−"}${fmtVnd(Math.abs(n))}`,
+      },
+      {
+        id: "packageRevenue",
+        field: "packageRevenueVnd",
+        value: fmtVnd,
+        raw: (n) => Number(n) || 0,
+        delta: (n) => `${n >= 0 ? "+" : "−"}${fmtVnd(Math.abs(n))}`,
+      },
+      {
+        id: "merchRevenue",
+        field: "merchandiseRevenueVnd",
+        value: fmtVnd,
+        raw: (n) => Number(n) || 0,
+        delta: (n) => `${n >= 0 ? "+" : "−"}${fmtVnd(Math.abs(n))}`,
+      },
+      {
+        id: "packagesSold",
+        field: "packagesSold",
+        value: fmtInt,
+        raw: (n) => Number(n) || 0,
+        delta: (n) => `${n >= 0 ? "+" : "−"}${fmtInt(Math.abs(n))}`,
+      },
+      {
+        id: "newClients",
+        field: "newClients",
+        value: fmtInt,
+        raw: (n) => Number(n) || 0,
+        delta: (n) => `${n >= 0 ? "+" : "−"}${fmtInt(Math.abs(n))}`,
+      },
+      {
+        id: "dailyAvgRev",
+        field: "dailyAverageRevenueVnd",
+        value: fmtVnd,
+        raw: (n) => Number(n) || 0,
+        delta: (n) => `${n >= 0 ? "+" : "−"}${fmtVnd(Math.abs(n))}`,
+      },
+      {
+        id: "dailyAvgClasses",
+        field: "dailyAverageClasses",
+        value: (n) => (Number(n) || 0).toFixed(1),
+        raw: (n) => Number(n) || 0,
+        delta: (n) => `${n >= 0 ? "+" : "−"}${Math.abs(n).toFixed(1)}`,
+      },
+      {
+        id: "avgOccupancy",
+        field: "avgGroupClassOccupancy",
+        // Backend already returns this as a whole percentage (e.g. 56.0), so do
+        // NOT multiply by 100. Clamp to 100% defensively.
+        value: (n) => Math.min(100, Math.round(Number(n) || 0)) + "%",
+        // Compare on whole-percentage points so the delta reads "+3 pts".
+        raw: (n) => Number(n) || 0,
+        delta: (n) => `${n >= 0 ? "+" : "−"}${Math.abs(n).toFixed(0)} pts`,
+      },
+      {
+        id: "creditsOwed",
+        field: "packageClassesOwed",
+        value: fmtInt,
+        raw: (n) => Number(n) || 0,
+        delta: (n) => `${n >= 0 ? "+" : "−"}${fmtInt(Math.abs(n))}`,
+      },
+      {
+        id: "projection",
+        field: "monthlyProjectionVnd",
+        value: fmtVnd,
+        raw: (n) => Number(n) || 0,
+        delta: (n) => `${n >= 0 ? "+" : "−"}${fmtVnd(Math.abs(n))}`,
+      },
+      {
+        id: "totalClasses",
+        field: "totalClasses",
+        value: fmtInt,
+        raw: (n) => Number(n) || 0,
+        delta: (n) => `${n >= 0 ? "+" : "−"}${fmtInt(Math.abs(n))}`,
+      },
+    ];
+
+    // Lazily create (once) the per-KPI comparison line and cache it on the
+    // descriptor. Lives inside the same `.kpi-stat` as the value, right after
+    // the value element, so no markup duplication across 12 cards is needed.
+    function compareEl(kpi) {
+      if (kpi._cmpEl) return kpi._cmpEl;
+      const valueEl = document.getElementById(`kpi-${kpi.id}`);
+      const el = document.createElement("div");
+      el.className = "kpi-compare";
+      el.hidden = true;
+      valueEl.insertAdjacentElement("afterend", el);
+      kpi._cmpEl = el;
+      return el;
+    }
+
+    // Render one KPI's comparison line, or hide it when no comparison applies.
+    function renderKpiCompare(kpi, current, prior) {
+      const el = compareEl(kpi);
+      if (prior == null) {
+        el.hidden = true;
+        el.innerHTML = "";
+        return;
+      }
+      el.hidden = false;
+      const cur = kpi.raw(current);
+      const prev = kpi.raw(prior);
+      const change = cur - prev;
+      // Direction class: flat when no movement (avoids a misleading colour).
+      const dir = change > 0 ? "up" : change < 0 ? "down" : "flat";
+      const arrow = change > 0 ? "▲" : change < 0 ? "▼" : "■";
+      // % change guards divide-by-zero: prior == 0 → "—".
+      const pct =
+        prev === 0
+          ? "—"
+          : `${change >= 0 ? "+" : "−"}${Math.abs((change / prev) * 100).toFixed(1)}%`;
+      el.innerHTML =
+        `<span class="kpi-compare-prior">vs ${kpi.value(prior)}</span>` +
+        `<span class="kpi-delta ${dir}">${arrow} ${kpi.delta(change)} · ${pct}</span>`;
+    }
+
+    async function fetchMonthSummary(year, month) {
+      const { start, end } = rangeFor(year, month);
+      const res = await fetch(
+        `${API}/api/analytics/month-summary?startDate=${start}&endDate=${end}`,
+        { headers: { Authorization: `Bearer ${token}` } },
+      );
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
+    async function loadMonthSummary() {
+      const sub = document.getElementById("monthSummarySubtitle");
+      const hasCompare =
+        state.compareYear != null && state.compareMonth != null;
+      sub.textContent = hasCompare
+        ? `${periodLabel()} vs ${periodLabel(state.compareYear, state.compareMonth)}`
+        : periodLabel();
+      try {
+        // Fetch primary always; comparison only when a "Compare to" month is
+        // set. Both hit the SAME month-summary endpoint, different ranges.
+        const [primary, compare] = await Promise.all([
+          fetchMonthSummary(state.year, state.month),
+          hasCompare
+            ? fetchMonthSummary(state.compareYear, state.compareMonth)
+            : Promise.resolve(null),
+        ]);
+        MONTH_KPIS.forEach((kpi) => {
+          const cur = primary[kpi.field];
+          document.getElementById(`kpi-${kpi.id}`).textContent =
+            kpi.value(cur);
+          renderKpiCompare(kpi, cur, compare ? compare[kpi.field] : null);
+        });
+      } catch (e) {
+        console.warn("[analytics] month-summary failed:", e);
+        sub.textContent = "Unable to load";
+      }
+    }
+
+    // ── P6: Daily Time Series Chart ────────────────────────────────────
+    let dailyTrendsChart = null;
+    let currentDailyMetric = "revenue";
+
+    async function loadDailyTrends(metric) {
+      currentDailyMetric = metric || currentDailyMetric;
+      const { start, end } = rangeFromState();
+      const sub = document.getElementById("dailyTrendsSubtitle");
+      sub.textContent = `${periodLabel()} — ${currentDailyMetric}`;
+      try {
+        const res = await fetch(
+          `${API}/api/analytics/daily-time-series?startDate=${start}&endDate=${end}&metric=${currentDailyMetric}`,
+          { headers: { Authorization: `Bearer ${token}` } },
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = await res.json();
+        const labels = rows.map((r) => {
+          const d = new Date(r.date);
+          return `${d.getDate()}`;
+        });
+        const values = rows.map((r) => r.value);
+        const pal = readPalette();
+        if (dailyTrendsChart) dailyTrendsChart.destroy();
+        dailyTrendsChart = new Chart(
+          document.getElementById("dailyTrendsChart").getContext("2d"),
+          {
+            type: "line",
+            data: {
+              labels,
+              datasets: [
+                {
+                  label:
+                    currentDailyMetric.charAt(0).toUpperCase() +
+                    currentDailyMetric.slice(1),
+                  data: values,
+                  borderColor: pal.accent,
+                  backgroundColor: pal.accent + "22",
+                  fill: true,
+                  tension: 0.35,
+                  pointRadius: 2,
+                  pointHoverRadius: 5,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                y: {
+                  ticks: {
+                    font: { family: "Inter", size: 10 },
+                    color: pal.gridColor,
+                    callback: (v) => {
+                      if (currentDailyMetric === "classes") return v;
+                      if (Math.abs(v) >= 1e6)
+                        return (v / 1e6).toFixed(0) + "M ₫";
+                      return v.toLocaleString() + " ₫";
+                    },
+                  },
+                  grid: { color: pal.gridColor + "30" },
+                  border: { display: false },
+                },
+                x: {
+                  ticks: {
+                    font: { family: "Inter", size: 10 },
+                    color: pal.gridColor,
+                    maxTicksLimit: 15,
+                  },
+                  grid: { display: false },
+                },
+              },
+            },
+          },
+        );
+      } catch (e) {
+        console.warn("[analytics] daily-trends failed:", e);
+        sub.textContent = "Unable to load";
+      }
+    }
+
+    // Wire segmented control
+    document.querySelectorAll("#dailyMetricToggle .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document
+          .querySelectorAll("#dailyMetricToggle .seg-btn")
+          .forEach((b) => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        loadDailyTrends(btn.dataset.metric);
+      });
+    });
+
+    // ── P6: Instructor Performance ─────────────────────────────────────
+    async function loadInstructorPerformance() {
+      const { start, end } = rangeFromState();
+      const sub = document.getElementById("instructorPerfSubtitle");
+      sub.textContent = periodLabel();
+      try {
+        const res = await fetch(
+          `${API}/api/analytics/instructor-performance?startDate=${start}&endDate=${end}`,
+          { headers: { Authorization: `Bearer ${token}` } },
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = await res.json();
+        const tbody = document.getElementById("instructorPerfTable");
+        if (rows.length === 0) {
+          tbody.innerHTML =
+            '<tr><td colspan="4" style="text-align:center;color:var(--color-text-muted);">No data</td></tr>';
+          return;
+        }
+        tbody.innerHTML = rows
+          .map(
+            (r) => `
+        <tr>
+          <td>${r.instructorName || "—"}</td>
+          <td class="num">${r.classesHeld ?? 0}</td>
+          <td class="num">${r.totalBookings ?? 0}</td>
+          <td class="num">${r.totalCheckedIn ?? 0}</td>
+        </tr>
+      `,
+          )
+          .join("");
+      } catch (e) {
+        console.warn("[analytics] instructor-performance failed:", e);
+        sub.textContent = "Unable to load";
+      }
+    }
+
+    // ── P6: Booking Source + Payment Method Distribution ───────────────
+    let bookingSourceChart = null;
+    let paymentMethodChart = null;
+
+    async function loadDistributions() {
+      const { start, end } = rangeFromState();
+      const sub = document.getElementById("distSubtitle");
+      sub.textContent = periodLabel();
+      const pal = readPalette();
+      const colors = [
+        pal.accent,
+        "#4EA5D9",
+        "#45B68D",
+        "#E67E22",
+        "#9B59B6",
+        "#E74C3C",
+      ];
+
+      // Booking source
+      try {
+        const res = await fetch(
+          `${API}/api/analytics/booking-source-distribution?startDate=${start}&endDate=${end}`,
+          { headers: { Authorization: `Bearer ${token}` } },
+        );
+        if (res.ok) {
+          const rows = await res.json();
+          if (bookingSourceChart) bookingSourceChart.destroy();
+          bookingSourceChart = new Chart(
+            document.getElementById("bookingSourceChart").getContext("2d"),
+            {
+              type: "doughnut",
+              data: {
+                labels: rows.map((r) => r.source || r.label || "Unknown"),
+                datasets: [
+                  {
+                    data: rows.map((r) => r.bookingCount ?? r.count ?? 0),
+                    backgroundColor: colors.slice(0, rows.length),
+                    borderWidth: 0,
+                  },
+                ],
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "65%",
+                plugins: {
+                  legend: {
+                    position: "bottom",
+                    labels: {
+                      font: { family: "Inter", size: 11 },
+                      boxWidth: 10,
+                    },
+                  },
+                },
+              },
+            },
+          );
+        }
+      } catch (e) {
+        console.warn("[analytics] booking-source failed:", e);
+      }
+
+      // Payment method
+      try {
+        const res = await fetch(
+          `${API}/api/analytics/payment-method-distribution?startDate=${start}&endDate=${end}`,
+          { headers: { Authorization: `Bearer ${token}` } },
+        );
+        if (res.ok) {
+          const rows = await res.json();
+          if (paymentMethodChart) paymentMethodChart.destroy();
+          paymentMethodChart = new Chart(
+            document.getElementById("paymentMethodChart").getContext("2d"),
+            {
+              type: "doughnut",
+              data: {
+                labels: rows.map((r) => r.method || r.label || "Unknown"),
+                datasets: [
+                  {
+                    data: rows.map((r) => r.bookingCount ?? r.count ?? 0),
+                    backgroundColor: colors.slice(0, rows.length),
+                    borderWidth: 0,
+                  },
+                ],
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "65%",
+                plugins: {
+                  legend: {
+                    position: "bottom",
+                    labels: {
+                      font: { family: "Inter", size: 11 },
+                      boxWidth: 10,
+                    },
+                  },
+                },
+              },
+            },
+          );
+        }
+      } catch (e) {
+        console.warn("[analytics] payment-method failed:", e);
+      }
+    }
+
+    // ── Visitors tab ───────────────────────────────────────────────────
+    const authHeaders = { Authorization: "Bearer " + token };
+
+    async function loadVisitorSummary() {
+      const { start, end } = rangeFromState();
+      const sub = document.getElementById("visitorsSubtitle");
+      if (sub) sub.textContent = periodLabel() + " · loading…";
+      try {
+        const res = await fetch(
+          `${API}/api/track/visitors/summary?start=${start}&end=${end}`,
+          { headers: authHeaders },
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const d = await res.json();
+
+        const setTxt = (id, v) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = v;
+        };
+        setTxt("kpi-totalVisitors", (d.totalVisitors ?? 0).toLocaleString("en-US"));
+        setTxt("kpi-totalPageviews", `${(d.totalPageviews ?? 0).toLocaleString("en-US")} pageviews`);
+        setTxt("kpi-newVisitors", (d.newVisitors ?? 0).toLocaleString("en-US"));
+        setTxt("kpi-returningVisitors", (d.returningVisitors ?? 0).toLocaleString("en-US"));
+        const tv = d.totalVisitors || 0;
+        setTxt("kpi-newVisitorsPct", tv ? `${Math.round((100 * (d.newVisitors || 0)) / tv)}% of total` : " ");
+        setTxt("kpi-returningVisitorsPct", tv ? `${Math.round((100 * (d.returningVisitors || 0)) / tv)}% of total` : " ");
+        if (sub) sub.textContent = `${periodLabel()} · ${tv.toLocaleString("en-US")} unique visitors`;
+
+        renderBreakdown("visitorCountryTable", d.countries, "No visitor data yet");
+        renderBreakdown("visitorReferrerTable", d.referrers, "No referrer data yet");
+      } catch (e) {
+        if (sub) sub.textContent = "Failed to load visitor data";
+        renderBreakdown("visitorCountryTable", [], "Failed to load");
+        renderBreakdown("visitorReferrerTable", [], "Failed to load");
+      }
+    }
+
+    async function loadSignupSources() {
+      const { start, end } = rangeFromState();
+      try {
+        const res = await fetch(
+          `${API}/api/track/visitors/signup-sources?start=${start}&end=${end}`,
+          { headers: authHeaders },
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = await res.json();
+        renderBreakdown("signupSourceTable", rows, "No sign-ups in this period");
+      } catch (e) {
+        renderBreakdown("signupSourceTable", [], "Failed to load");
+      }
+    }
+
+    function renderBreakdown(tbodyId, rows, emptyMsg) {
+      const tbody = document.getElementById(tbodyId);
+      if (!tbody) return;
+      if (!rows || !rows.length) {
+        tbody.innerHTML = `<tr><td colspan="3" class="muted">${emptyMsg}</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows
+        .map((r) => {
+          const label = String(r.label ?? "")
+            .replace(/[&<>"]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
+          const pretty = label.charAt(0).toUpperCase() + label.slice(1);
+          return `<tr><td>${pretty}</td><td class="num">${(r.visitors ?? 0).toLocaleString("en-US")}</td><td class="num">${r.percentage ?? 0}%</td></tr>`;
+        })
+        .join("");
+    }
+
+    async function loadVisitorFunnel() {
+      const { start, end } = rangeFromState();
+      const wrap = document.getElementById("visitorFunnel");
+      if (!wrap) return;
+      try {
+        const res = await fetch(
+          `${API}/api/track/visitors/funnel?start=${start}&end=${end}`,
+          { headers: authHeaders },
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = await res.json();
+        if (!rows || !rows.length || (rows[0] && rows[0].sessions === 0)) {
+          wrap.innerHTML = `<div class="muted" style="padding:16px;">No booking-funnel activity in this period yet.</div>`;
+          return;
+        }
+        wrap.innerHTML = rows
+          .map((r) => {
+            const conv = r.conversionFromStart ?? 0;
+            const dropTxt =
+              r.order === 0
+                ? `<span class="drop none">entry point</span>`
+                : `<span class="drop">−${r.dropoffFromPrevious ?? 0}% drop</span>`;
+            return `
+              <div class="sp-funnel-row">
+                <div class="sp-funnel-label">${r.step}</div>
+                <div class="sp-funnel-bar-wrap">
+                  <div class="sp-funnel-bar" style="width:${Math.max(conv, 2)}%">${(r.sessions ?? 0).toLocaleString("en-US")}</div>
+                </div>
+                <div class="sp-funnel-meta"><div class="conv">${conv}%</div>${dropTxt}</div>
+              </div>`;
+          })
+          .join("");
+      } catch (e) {
+        wrap.innerHTML = `<div class="muted" style="padding:16px;">Failed to load funnel data.</div>`;
+      }
+    }
+
+    let _liveTimer = null;
+    async function loadLiveVisitors() {
+      const el = document.getElementById("kpi-liveVisitors");
+      if (!el) return;
+      try {
+        const res = await fetch(`${API}/api/track/visitors/live`, { headers: authHeaders });
+        if (!res.ok) return;
+        const d = await res.json();
+        el.textContent = (d.live ?? 0).toLocaleString("en-US");
+      } catch (e) {
+        /* leave prior value */
+      }
+    }
+
+    function startLivePolling() {
+      loadLiveVisitors();
+      if (_liveTimer) clearInterval(_liveTimer);
+      // Only poll while the tab/document is visible to avoid needless load.
+      _liveTimer = setInterval(() => {
+        if (document.visibilityState === "visible") loadLiveVisitors();
+      }, 20000);
+    }
+
+    function reload() {
+      // Parallel — neither depends on the other.
+      loadTopClients();
+      loadTopClassTimes();
+      loadCustomerMix();
+      loadAttendanceRates();
+      loadOccupancy();
+      loadLeadTime();
+      // New P6 surfaces
+      loadMonthSummary();
+      loadDailyTrends();
+      loadInstructorPerformance();
+      loadDistributions();
+      // Visitor stats + booking funnel react to the same month window.
+      loadVisitorSummary();
+      loadVisitorFunnel();
+      loadSignupSources();
+      // NOTE: loadCountryDistribution() and loadCohortRetention() are NOT
+      // called here. Both cards use snapshot semantics and are loaded once
+      // on boot.
+    }
+
+    // ── Wire controls ──────────────────────────────────────────────────
+    els.picker.value = `${state.year}-${String(state.month).padStart(2, "0")}`;
+    els.picker.addEventListener("change", () => {
+      if (!els.picker.value) return;
+      const [y, m] = els.picker.value.split("-").map(Number);
+      state.year = y;
+      state.month = m;
+      reload();
+    });
+
+    // SPM-75 — "Compare to" month. Only the Month Summary KPI strip reacts;
+    // the rest of the dashboard (charts, tables) stays single-period. Clearing
+    // the picker removes the deltas and restores the original behaviour.
+    els.comparePicker.addEventListener("change", () => {
+      if (els.comparePicker.value) {
+        const [y, m] = els.comparePicker.value.split("-").map(Number);
+        state.compareYear = y;
+        state.compareMonth = m;
+      } else {
+        state.compareYear = null;
+        state.compareMonth = null;
+      }
+      loadMonthSummary();
+    });
+
+    // Attendance-health segmented control — only this card refreshes; no
+    // need to re-fetch the rest of the dashboard when the operator pivots
+    // between instructor / blueprint / time-slot views.
+    [
+      els.attRatesByInstructor,
+      els.attRatesByBlueprint,
+      els.attRatesByTimeSlot,
+    ].forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const next = btn.dataset.groupby;
+        if (next === attendanceGroupBy) return;
+        setAttendanceGroupBy(next);
+        loadAttendanceRates();
+      });
+    });
+
+    // ── Boot ───────────────────────────────────────────────────────────
+    // Boot: reload() handles the date-window-driven cards; the country
+    // distribution and cohort retention cards are stable snapshots
+    // loaded once.
+    function boot() {
+      reload();
+      loadCountryDistribution();
+      loadCohortRetention();
+      // Live visitor count is realtime, independent of the month window.
+      startLivePolling();
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", boot, { once: true });
+    } else {
+      boot();
+    }
+
+    // ── Tab switching ─────────────────────────────────────────────────
+    document.querySelectorAll(".analytics-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const target = tab.dataset.tab;
+        // Update tab buttons
+        document
+          .querySelectorAll(".analytics-tab")
+          .forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        // Show/hide panels (multiple panels may share the same data-panel for split sections)
+        document.querySelectorAll(".analytics-tab-panel").forEach((p) => {
+          if (p.dataset.panel === target) {
+            p.classList.add("active");
+          } else {
+            p.classList.remove("active");
+          }
+        });
+      });
+    });
+  </script>
+</AdminLayout>

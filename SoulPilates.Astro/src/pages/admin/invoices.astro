@@ -1,0 +1,573 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+<AdminLayout title="Invoices" activePage="invoices">
+
+  <div class="page-header">
+    <div>
+      <div class="page-title">Invoices</div>
+      <div class="page-subtitle">All studio transactions &amp; billing records</div>
+    </div>
+    <div class="page-toolbar">
+      <a href="/admin/pos" class="btn btn-primary btn-sm">+ New in POS</a>
+      <button class="btn btn-secondary btn-sm" id="exportCsvBtn" title="Export CSV">📥 Export CSV</button>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="card" style="margin-bottom:var(--space-lg);">
+    <div class="card-body" style="padding:var(--space-md) var(--space-lg);">
+      <div class="inv-filters">
+        <input type="search" class="form-control" id="fSearch" placeholder="Search invoice #, client, notes…" style="min-width:200px;flex:1;" />
+        <select class="form-control" id="fStatus" style="width:auto;">
+          <option value="">All statuses</option>
+          <option value="PAID">Paid</option>
+          <option value="PARTIAL">Partial</option>
+          <option value="PENDING">Unpaid</option>
+          <option value="VOIDED">Voided</option>
+          <option value="REFUNDED">Refunded</option>
+        </select>
+        <input type="date" class="form-control" id="fDateFrom" style="width:auto;" title="From date" />
+        <input type="date" class="form-control" id="fDateTo" style="width:auto;" title="To date" />
+        <select class="form-control" id="fBookingLink" style="width:auto;">
+          <option value="">All invoices</option>
+          <option value="true">Linked to booking</option>
+          <option value="false">No booking link</option>
+        </select>
+        <button class="btn btn-secondary btn-sm" id="fResetBtn">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="card">
+    <div class="card-body no-pad">
+      <div class="table-responsive">
+        <table class="data-table" id="invoiceTable">
+          <thead>
+            <tr>
+              <th class="sortable" data-sort="invoiceNumber">Invoice #</th>
+              <th>Client</th>
+              <th class="sortable" data-sort="issueDate">Date</th>
+              <th>Items</th>
+              <th class="sortable num" data-sort="totalNet">Total</th>
+              <th>Paid</th>
+              <th>Balance</th>
+              <th>Status</th>
+              <th>Link</th>
+            </tr>
+          </thead>
+          <tbody id="invoiceTableBody">
+            <tr><td colspan="9" style="text-align:center;padding:48px;color:var(--color-text-muted);">Loading invoices…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card-footer" style="display:flex;justify-content:space-between;align-items:center;padding:var(--space-md) var(--space-lg);">
+      <div class="text-sm text-muted" id="invoicePagInfo">—</div>
+      <div class="pagination" id="invoicePagination"></div>
+    </div>
+  </div>
+
+  <!-- Detail Drawer -->
+  <div class="detail-overlay" id="detailOverlay"></div>
+  <aside class="detail-drawer" id="detailDrawer">
+    <div class="detail-drawer-inner" id="detailContent">
+      <div style="padding:24px;color:var(--color-text-muted);text-align:center;">Select an invoice to view details</div>
+    </div>
+  </aside>
+
+</AdminLayout>
+
+<style is:global>
+  .inv-filters {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .sortable { cursor: pointer; user-select: none; }
+  .sortable:hover { color: var(--color-brand-accent); }
+  .sortable::after { content: ' ↕'; font-size: 10px; opacity: 0.4; }
+  .sortable.asc::after { content: ' ↑'; opacity: 1; }
+  .sortable.desc::after { content: ' ↓'; opacity: 1; }
+
+  .detail-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(2px);
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .detail-overlay.open { opacity: 1; pointer-events: auto; }
+  .detail-drawer {
+    position: fixed;
+    top: 0; right: 0; bottom: 0;
+    width: 520px; max-width: 100vw;
+    background: var(--color-surface);
+    border-left: 1px solid var(--color-border-subtle);
+    box-shadow: -8px 0 32px rgba(0,0,0,0.15);
+    z-index: 1000;
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    overflow-y: auto;
+  }
+  .detail-drawer.open { transform: translateX(0); }
+
+  .detail-drawer-inner { padding: 20px; }
+  .detail-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 16px; border-bottom: 1px solid var(--color-border-subtle);
+    margin-bottom: 16px;
+  }
+  .detail-close {
+    width: 32px; height: 32px; border: none; background: var(--color-surface-raised);
+    border-radius: var(--radius-sm); cursor: pointer; color: var(--color-text-muted);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .detail-close:hover { background: var(--color-border-subtle); color: var(--color-text-primary); }
+
+  .detail-section { margin-bottom: 16px; }
+  .detail-section-title {
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.04em; color: var(--color-text-muted); margin-bottom: 8px;
+  }
+
+  .detail-summary {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    padding: 12px; background: var(--color-surface-raised);
+    border-radius: var(--radius-sm); border: 1px solid var(--color-border-subtle);
+  }
+  .detail-summary-item { font-size: 12px; }
+  .detail-summary-label { color: var(--color-text-muted); font-size: 11px; }
+  .detail-summary-value { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .pagination {
+    display: flex; gap: 4px; align-items: center;
+  }
+  .pagination button {
+    border: 1px solid var(--color-border); background: var(--color-surface);
+    color: var(--color-text-primary); padding: 4px 10px; font-size: 12px;
+    border-radius: var(--radius-sm); cursor: pointer;
+  }
+  .pagination button.active {
+    background: var(--color-brand-accent); color: #fff; border-color: var(--color-brand-accent);
+  }
+  .pagination button:disabled { opacity: 0.4; cursor: default; }
+
+  .inv-actions {
+    display: flex; gap: 8px; margin-top: 16px; padding-top: 16px;
+    border-top: 1px solid var(--color-border-subtle);
+  }
+  .inv-actions .btn { font-size: 12px; }
+
+  @media (max-width: 640px) {
+    .detail-drawer { width: 100vw; }
+  }
+</style>
+
+<script>
+  if (!localStorage.getItem('token')) window.location.href = '/admin/login';
+
+  const token = localStorage.getItem('token');
+  const API = import.meta.env.PUBLIC_API_URL;
+  const fmt = (n) => `${Math.round(Number(n) || 0).toLocaleString('en-US')} ₫`;
+  const esc = (s) => String(s || '').replace(/[<>&"']/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":"&#39;"}[c]));
+
+  // ── State ──────────────────────────────────────────────────────
+  const state = {
+    page: 1,
+    limit: 25,
+    sort: 'issueDate',
+    order: 'desc',
+    status: '',
+    search: '',
+    dateFrom: '',
+    dateTo: '',
+    hasBookingLink: '',
+  };
+
+  // ── Filters ────────────────────────────────────────────────────
+  const fSearch = document.getElementById('fSearch');
+  const fStatus = document.getElementById('fStatus');
+  const fDateFrom = document.getElementById('fDateFrom');
+  const fDateTo = document.getElementById('fDateTo');
+  const fBookingLink = document.getElementById('fBookingLink');
+
+  let searchDebounce;
+  fSearch.addEventListener('input', () => {
+    clearTimeout(searchDebounce);
+    searchDebounce = setTimeout(() => { state.search = fSearch.value; state.page = 1; loadInvoices(); }, 400);
+  });
+  fStatus.addEventListener('change', () => { state.status = fStatus.value; state.page = 1; loadInvoices(); });
+  fDateFrom.addEventListener('change', () => { state.dateFrom = fDateFrom.value; state.page = 1; loadInvoices(); });
+  fDateTo.addEventListener('change', () => { state.dateTo = fDateTo.value; state.page = 1; loadInvoices(); });
+  fBookingLink.addEventListener('change', () => { state.hasBookingLink = fBookingLink.value; state.page = 1; loadInvoices(); });
+  document.getElementById('fResetBtn').addEventListener('click', () => {
+    fSearch.value = ''; fStatus.value = ''; fDateFrom.value = ''; fDateTo.value = ''; fBookingLink.value = '';
+    Object.assign(state, { search: '', status: '', dateFrom: '', dateTo: '', hasBookingLink: '', page: 1 });
+    loadInvoices();
+  });
+
+  // ── Sort headers ───────────────────────────────────────────────
+  document.querySelectorAll('.sortable').forEach(th => {
+    th.addEventListener('click', () => {
+      const key = th.dataset.sort;
+      if (state.sort === key) state.order = state.order === 'asc' ? 'desc' : 'asc';
+      else { state.sort = key; state.order = 'desc'; }
+      document.querySelectorAll('.sortable').forEach(t => t.classList.remove('asc', 'desc'));
+      th.classList.add(state.order);
+      loadInvoices();
+    });
+  });
+
+  // ── CSV Export ──────────────────────────────────────────────────
+  document.getElementById('exportCsvBtn').addEventListener('click', async () => {
+    try {
+      const params = buildQueryParams();
+      const res = await fetch(`${API}/api/invoice/export/csv?${params}`, {
+        headers: { Authorization: 'Bearer ' + token },
+      });
+      if (!res.ok) throw new Error('Export failed');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `invoices-${new Date().toISOString().slice(0,10)}.csv`;
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    } catch (e) { window.showToast?.('CSV export failed', 'error'); }
+  });
+
+  // ── Load ────────────────────────────────────────────────────────
+  function buildQueryParams() {
+    const p = new URLSearchParams();
+    p.set('page', state.page); p.set('limit', state.limit);
+    p.set('sort', state.sort); p.set('order', state.order);
+    if (state.status) p.set('status', state.status);
+    if (state.search) p.set('search', state.search);
+    if (state.clientId) p.set('clientId', state.clientId);
+    if (state.dateFrom) p.set('dateFrom', state.dateFrom);
+    if (state.dateTo) p.set('dateTo', state.dateTo);
+    if (state.hasBookingLink) p.set('hasBookingLink', state.hasBookingLink);
+    return p.toString();
+  }
+
+  async function loadInvoices() {
+    const tbody = document.getElementById('invoiceTableBody');
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:48px;color:var(--color-text-muted);">Loading…</td></tr>`;
+
+    try {
+      const res = await fetch(`${API}/api/invoice?${buildQueryParams()}`, {
+        headers: { Authorization: 'Bearer ' + token },
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+
+      if (!data.items || data.items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:48px;color:var(--color-text-muted);">No invoices found</td></tr>`;
+        renderPagination(data);
+        return;
+      }
+
+      tbody.innerHTML = data.items.map(inv => {
+        const date = new Date(inv.issueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit' });
+        const statusCls = inv.status === 'PAID' ? 'badge-success' : inv.status === 'PARTIAL' || inv.status === 'PENDING' ? 'badge-warning' : inv.status === 'VOIDED' || inv.status === 'REFUNDED' ? 'badge-danger' : 'badge-default';
+        const link = inv.linkedAttendanceId
+          ? `<a href="/admin/bookings?search=${encodeURIComponent(inv.linkedAttendanceId)}" title="View linked booking" style="color:var(--color-brand-accent);font-size:12px;">📅 Booking</a>`
+          : '';
+        return `<tr class="inv-row" data-id="${inv.id}" style="cursor:pointer;">
+          <td class="font-medium text-sm">${esc(inv.invoiceNumber)}</td>
+          <td><a href="/admin/client-profile?id=${inv.clientId}" style="color:var(--color-brand-accent);font-weight:500;font-size:13px;" onclick="event.stopPropagation();">${esc(inv.clientName)}</a></td>
+          <td class="text-muted text-sm">${date}</td>
+          <td class="text-muted text-sm">${esc(inv.itemsSummary)}</td>
+          <td class="text-sm font-semibold" style="font-variant-numeric:tabular-nums;">${fmt(inv.totalNet)}</td>
+          <td class="text-sm" style="font-variant-numeric:tabular-nums;">${fmt(inv.totalPaid)}</td>
+          <td class="text-sm" style="font-variant-numeric:tabular-nums;${inv.balanceDue > 0 ? 'color:var(--color-warning);font-weight:600;' : ''}">${inv.balanceDue > 0 ? fmt(inv.balanceDue) : '—'}</td>
+          <td><span class="badge ${statusCls}">${inv.status}</span></td>
+          <td>${link}</td>
+        </tr>`;
+      }).join('');
+
+      // Click rows to open detail
+      document.querySelectorAll('.inv-row').forEach(row => {
+        row.addEventListener('click', () => openDetail(row.dataset.id));
+      });
+
+      renderPagination(data);
+    } catch (err) {
+      console.error(err);
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:48px;color:var(--color-text-muted);">Failed to load invoices</td></tr>`;
+    }
+  }
+
+  function renderPagination(data) {
+    const info = document.getElementById('invoicePagInfo');
+    const pag = document.getElementById('invoicePagination');
+    const start = (data.page - 1) * data.pageSize + 1;
+    const end = Math.min(data.page * data.pageSize, data.totalCount);
+    info.textContent = data.totalCount > 0 ? `${start}–${end} of ${data.totalCount}` : 'No results';
+
+    if (data.totalPages <= 1) { pag.innerHTML = ''; return; }
+    let html = `<button ${data.page <= 1 ? 'disabled' : ''} onclick="goPage(${data.page - 1})">‹</button>`;
+    const pages = [];
+    for (let i = 1; i <= data.totalPages; i++) {
+      if (i === 1 || i === data.totalPages || (i >= data.page - 2 && i <= data.page + 2)) pages.push(i);
+      else if (pages[pages.length - 1] !== '...') pages.push('...');
+    }
+    pages.forEach(p => {
+      if (p === '...') html += `<span style="padding:0 4px;color:var(--color-text-muted);">…</span>`;
+      else html += `<button class="${p === data.page ? 'active' : ''}" onclick="goPage(${p})">${p}</button>`;
+    });
+    html += `<button ${data.page >= data.totalPages ? 'disabled' : ''} onclick="goPage(${data.page + 1})">›</button>`;
+    pag.innerHTML = html;
+  }
+
+  window.goPage = function(p) { state.page = p; loadInvoices(); };
+
+  // ── Detail Drawer ───────────────────────────────────────────────
+  const detailOverlay = document.getElementById('detailOverlay');
+  const detailDrawer = document.getElementById('detailDrawer');
+  const detailContent = document.getElementById('detailContent');
+
+  function closeDetail() {
+    detailDrawer.classList.remove('open');
+    detailOverlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  detailOverlay.addEventListener('click', closeDetail);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetail(); });
+
+  async function openDetail(id) {
+    detailDrawer.classList.add('open');
+    detailOverlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    detailContent.innerHTML = `<div style="padding:48px;text-align:center;color:var(--color-text-muted);">Loading…</div>`;
+
+    try {
+      const res = await fetch(`${API}/api/invoice/${id}`, { headers: { Authorization: 'Bearer ' + token } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const inv = await res.json();
+
+      const statusCls = inv.status === 'PAID' ? 'badge-success' : inv.status === 'PARTIAL' || inv.status === 'PENDING' ? 'badge-warning' : inv.status === 'VOIDED' || inv.status === 'REFUNDED' ? 'badge-danger' : 'badge-default';
+      const date = new Date(inv.issueDate).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+
+      let linesHtml = inv.lines.map(l => `
+        <tr>
+          <td class="text-sm">${esc(l.productName)}${l.attendanceId ? ' <span title="Linked to booking" style="font-size:10px;">📅</span>' : ''}${l.productTypeSnapshot ? `<div style="font-size:10px;color:var(--color-text-muted);">${l.productTypeSnapshot}</div>` : ''}</td>
+          <td class="text-sm" style="text-align:right;">${l.quantity}</td>
+          <td class="text-sm" style="text-align:right;font-variant-numeric:tabular-nums;">${fmt(l.unitPrice)}</td>
+          <td class="text-sm" style="text-align:right;font-variant-numeric:tabular-nums;">${l.lineDiscount > 0 ? '-' + fmt(l.lineDiscount) : '—'}</td>
+          <td class="text-sm font-semibold" style="text-align:right;font-variant-numeric:tabular-nums;">${fmt(l.lineTotal)}</td>
+        </tr>`).join('');
+
+      // For credit invoices with no payment records, synthesise a descriptive row
+      const isCreditInvoice = inv.paymentMethod === 'CREDIT';
+      let paymentsHtml;
+      if (inv.payments.length > 0) {
+        paymentsHtml = inv.payments.map(p => {
+          const isStripe = (p.paymentMethod || '').toUpperCase().includes('STRIPE');
+          const feeNote = (isStripe && inv.onlineFeeAmount > 0)
+            ? ` <span style="font-size:10px;color:var(--color-text-muted);">(incl. ${fmt(inv.onlineFeeAmount)} VAT)</span>`
+            : '';
+          return `
+          <tr${p.amountPaid < 0 ? ' style="color:var(--color-danger);"' : ''}>
+            <td class="text-sm">${new Date(p.paymentDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</td>
+            <td class="text-sm">${p.paymentMethod}</td>
+            <td class="text-sm font-semibold" style="text-align:right;font-variant-numeric:tabular-nums;">${p.amountPaid < 0 ? '(' + fmt(-p.amountPaid) + ')' : fmt(p.amountPaid)}${feeNote}</td>
+          </tr>`;
+        }).join('');
+      } else if (isCreditInvoice) {
+        paymentsHtml = `<tr>
+          <td class="text-sm">${new Date(inv.issueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</td>
+          <td class="text-sm"><span style="display:inline-flex;align-items:center;gap:4px;background:rgba(99,102,241,0.15);color:#a5b4fc;border:1px solid rgba(99,102,241,0.3);border-radius:4px;padding:2px 8px;font-size:11px;font-weight:600;letter-spacing:0.03em;">🎫 PACKAGE CREDIT</span></td>
+          <td class="text-sm font-semibold" style="text-align:right;color:var(--color-text-muted);">—</td>
+        </tr>`;
+      } else {
+        paymentsHtml = `<tr><td colspan="3" class="text-muted text-sm" style="text-align:center;padding:12px;">No payments recorded</td></tr>`;
+      }
+
+      const canVoid = inv.status !== 'VOIDED' && inv.status !== 'REFUNDED';
+      const canRefund = inv.totalPaid > 0 && inv.status !== 'VOIDED';
+      const canCollectRemaining = inv.balanceDue > 0 && inv.status !== 'VOIDED' && inv.status !== 'REFUNDED';
+
+      detailContent.innerHTML = `
+        <div class="detail-header">
+          <div>
+            <div style="font-size:18px;font-weight:700;">${esc(inv.invoiceNumber)}</div>
+            <div class="text-muted text-sm">${date}</div>
+          </div>
+          <button class="detail-close" onclick="closeDetail()">✕</button>
+        </div>
+
+        <div class="detail-summary" style="margin-bottom:16px;">
+          <div class="detail-summary-item">
+            <div class="detail-summary-label">Client</div>
+            <div class="detail-summary-value"><a href="/admin/client-profile?id=${inv.clientId}" style="color:var(--color-brand-accent);">${esc(inv.clientName)}</a></div>
+          </div>
+          <div class="detail-summary-item">
+            <div class="detail-summary-label">Status</div>
+            <div class="detail-summary-value" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="badge ${statusCls}">${inv.status}</span>
+              ${isCreditInvoice ? '<span style="display:inline-flex;align-items:center;gap:3px;background:rgba(99,102,241,0.15);color:#a5b4fc;border:1px solid rgba(99,102,241,0.3);border-radius:4px;padding:2px 7px;font-size:10px;font-weight:700;letter-spacing:0.04em;">🎫 PACKAGE CREDIT</span>' : ''}
+            </div>
+          </div>
+          <div class="detail-summary-item">
+            <div class="detail-summary-label">Total</div>
+            <div class="detail-summary-value">${fmt(inv.totalNet)}</div>
+          </div>
+          <div class="detail-summary-item">
+            <div class="detail-summary-label">Paid</div>
+            <div class="detail-summary-value">${fmt(inv.totalPaid)}</div>
+          </div>
+          <div class="detail-summary-item">
+            <div class="detail-summary-label">Balance Due</div>
+            <div class="detail-summary-value" style="${inv.balanceDue > 0 ? 'color:var(--color-warning);' : ''}">${inv.balanceDue > 0 ? fmt(inv.balanceDue) : '✅ Settled'}</div>
+          </div>
+          ${inv.notes ? `<div class="detail-summary-item" style="grid-column:span 2;"><div class="detail-summary-label">Notes</div><div style="font-size:12px;white-space:pre-wrap;">${esc(inv.notes)}</div></div>` : ''}
+        </div>
+
+        <div class="detail-section">
+          <div class="detail-section-title">Line Items</div>
+          <table class="data-table" style="font-size:13px;">
+            <thead><tr><th>Product</th><th style="text-align:right;">Qty</th><th style="text-align:right;">Price</th><th style="text-align:right;">Disc.</th><th style="text-align:right;">Total</th></tr></thead>
+            <tbody>${linesHtml}</tbody>
+            <tfoot>
+              ${inv.onlineFeeAmount > 0 ? `<tr style="border-top:1px solid var(--color-border);"><td colspan="4" style="text-align:right;font-size:12px;color:var(--color-text-muted);padding:6px 12px;">VAT (online only)</td><td style="text-align:right;font-size:12px;color:var(--color-text-muted);font-variant-numeric:tabular-nums;padding:6px 12px;">${fmt(inv.onlineFeeAmount)}</td></tr>` : ''}
+              <tr style="border-top:2px solid var(--color-border);"><td colspan="4" style="text-align:right;font-weight:600;padding:8px 12px;">Net Total</td><td style="text-align:right;font-weight:700;font-variant-numeric:tabular-nums;padding:8px 12px;">${fmt(inv.totalNet)}</td></tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="detail-section">
+          <div class="detail-section-title">Payments</div>
+          <table class="data-table" style="font-size:13px;">
+            <thead><tr><th>Date</th><th>Method</th><th style="text-align:right;">Amount</th></tr></thead>
+            <tbody>${paymentsHtml}</tbody>
+          </table>
+        </div>
+
+        <div class="inv-actions" style="flex-wrap:wrap;">
+          <button class="btn btn-secondary btn-sm" onclick="downloadReceipt('${id}', '${esc(inv.invoiceNumber)}')">🖨 Receipt</button>
+          ${canCollectRemaining ? `<a href="/admin/pos?collectInvoice=1&invoiceId=${id}&clientId=${esc(inv.clientId)}&clientName=${encodeURIComponent(inv.clientName)}&balanceDue=${inv.balanceDue}&invoiceNumber=${encodeURIComponent(inv.invoiceNumber)}" class="btn btn-primary btn-sm" style="text-decoration:none;">💳 Collect ${fmt(inv.balanceDue)} at POS →</a>` : ''}
+          ${canRefund ? `<button class="btn btn-secondary btn-sm" onclick="showRefundForm('${id}', ${inv.totalPaid})">↩ Refund</button>` : ''}
+          ${canVoid ? `<button class="btn btn-secondary btn-sm" style="color:var(--color-danger);" onclick="showVoidForm('${id}')">🚫 Void</button>` : ''}
+        </div>
+
+        <div id="actionForm" style="display:none;margin-top:16px;"></div>
+      `;
+    } catch (err) {
+      detailContent.innerHTML = `<div style="padding:48px;text-align:center;color:var(--color-text-muted);">Failed to load invoice</div>`;
+    }
+  }
+  window.closeDetail = closeDetail;
+
+  // ── Receipt Download ───────────────────────────────────────────
+  window.downloadReceipt = async function(id, invNumber) {
+    try {
+      const res = await fetch(`${API}/api/invoice/${id}/receipt`, {
+        headers: { Authorization: 'Bearer ' + token },
+      });
+      if (!res.ok) throw new Error('Failed to fetch receipt');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const w = window.open(url, '_blank');
+      if (!w) {
+        // Popup blocked — fallback to download
+        const a = document.createElement('a');
+        a.href = url; a.download = `receipt-${invNumber || id}.pdf`;
+        document.body.appendChild(a); a.click(); a.remove();
+      }
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    } catch (e) { window.showToast?.('Receipt failed to load', 'error'); }
+  };
+
+  // ── Void Form ──────────────────────────────────────────────────
+  window.showVoidForm = function(id) {
+    document.getElementById('actionForm').style.display = 'block';
+    document.getElementById('actionForm').innerHTML = `
+      <div class="card" style="border:1px solid var(--color-danger);border-radius:var(--radius-sm);padding:16px;">
+        <div style="font-weight:600;color:var(--color-danger);margin-bottom:8px;">🚫 Void Invoice</div>
+        <input type="text" class="form-control" id="voidReason" placeholder="Reason for voiding (required)" style="margin-bottom:8px;" />
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-primary btn-sm" style="background:var(--color-danger);border-color:var(--color-danger);" onclick="submitVoid('${id}')">Confirm Void</button>
+          <button class="btn btn-secondary btn-sm" onclick="document.getElementById('actionForm').style.display='none'">Cancel</button>
+        </div>
+      </div>`;
+  };
+
+  window.submitVoid = async function(id) {
+    const reason = document.getElementById('voidReason').value.trim();
+    if (!reason) { alert('A reason is required.'); return; }
+    try {
+      const res = await fetch(`${API}/api/invoice/${id}/void`, {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason }),
+      });
+      if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err.error || 'Failed'); }
+      closeDetail();
+      loadInvoices();
+      window.showToast?.('Invoice voided', 'success');
+    } catch (e) { alert(e.message); }
+  };
+
+  // ── Refund Form ────────────────────────────────────────────────
+  window.showRefundForm = function(id, maxRefund) {
+    document.getElementById('actionForm').style.display = 'block';
+    document.getElementById('actionForm').innerHTML = `
+      <div class="card" style="border:1px solid var(--color-warning);border-radius:var(--radius-sm);padding:16px;">
+        <div style="font-weight:600;color:var(--color-warning);margin-bottom:8px;">↩ Refund Invoice</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+          <div>
+            <label style="font-size:11px;color:var(--color-text-muted);">Amount (max ${Math.round(maxRefund).toLocaleString()} ₫)</label>
+            <input type="number" class="form-control" id="refundAmount" value="${Math.round(maxRefund)}" max="${Math.round(maxRefund)}" />
+          </div>
+          <div>
+            <label style="font-size:11px;color:var(--color-text-muted);">Refund Method</label>
+            <select class="form-control" id="refundMethod">
+              <option value="CASH">Cash</option>
+              <option value="BANK_TRANSFER">Bank Transfer</option>
+              <option value="STRIPE_MANUAL">Stripe (manual)</option>
+            </select>
+          </div>
+        </div>
+        <input type="text" class="form-control" id="refundReason" placeholder="Reason for refund (required)" style="margin-bottom:8px;" />
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-primary btn-sm" onclick="submitRefund('${id}')">Confirm Refund</button>
+          <button class="btn btn-secondary btn-sm" onclick="document.getElementById('actionForm').style.display='none'">Cancel</button>
+        </div>
+      </div>`;
+  };
+
+  window.submitRefund = async function(id) {
+    const amount = parseFloat(document.getElementById('refundAmount').value);
+    const refundMethod = document.getElementById('refundMethod').value;
+    const reason = document.getElementById('refundReason').value.trim();
+    if (!amount || amount <= 0) { alert('Enter a valid amount.'); return; }
+    if (!reason) { alert('A reason is required.'); return; }
+    try {
+      const res = await fetch(`${API}/api/invoice/${id}/refund`, {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ amount, refundMethod, reason }),
+      });
+      if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err.error || 'Failed'); }
+      closeDetail();
+      loadInvoices();
+      window.showToast?.('Refund processed', 'success');
+    } catch (e) { alert(e.message); }
+  };
+
+  // ── Collect Remaining Payment ──────────────────────────────────
+  // Manual inline collection removed — all partial invoice payments
+  // are routed through the POS workspace for unified receipt handling.
+
+  // ── Init ────────────────────────────────────────────────────────
+  // Check for URL params (deep links from other pages)
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('clientId')) { state.search = ''; fSearch.value = ''; state.clientId = urlParams.get('clientId'); }
+  if (urlParams.get('search')) { state.search = urlParams.get('search'); fSearch.value = state.search; }
+
+  loadInvoices();
+</script>

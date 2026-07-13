@@ -1,0 +1,332 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+---
+
+<AdminLayout title="Partner Setup" activePage="partners">
+  <div style="margin-bottom:20px;">
+    <a
+      href="/admin/partners"
+      class="btn btn-ghost btn-sm"
+      style="display:inline-flex;align-items:center;gap:6px;color:var(--color-text-muted);"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg
+      >
+      Back to referrals
+    </a>
+  </div>
+
+  <div>
+    <div class="page-header" style="margin-bottom:24px;">
+      <div>
+        <div class="page-title" id="formTitle">Add Referral Partner</div>
+        <div class="page-subtitle">
+          Define business affiliate, promo discount, and referee commission
+          ladder
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <div
+          style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;"
+        >
+          <div class="form-group" style="margin:0;">
+            <label class="form-label"
+              >Business Name <span style="color:var(--color-danger);">*</span
+              ></label
+            >
+            <input
+              type="text"
+              class="form-control"
+              id="pName"
+              placeholder="e.g. Roots Cafe"
+            />
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Referral Code <span style="color:var(--color-danger);">*</span></label>
+            <input
+              type="text"
+              class="form-control"
+              id="pCode"
+              placeholder="e.g. ROOTS15"
+              style="text-transform:uppercase;"
+            />
+            <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">
+              Unique code to identify this partner.
+            </div>
+          </div>
+        </div>
+
+        <div
+          style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--color-text-muted);margin-top:24px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--color-border-subtle);"
+        >
+          Contact Person
+        </div>
+
+        <div
+          style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;"
+        >
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Name</label>
+            <input
+              type="text"
+              class="form-control"
+              id="pContact"
+              placeholder="Contact person name..."
+            />
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Phone</label>
+            <input
+              type="text"
+              class="form-control"
+              id="pPhone"
+              placeholder="Phone..."
+            />
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:24px;">
+          <label class="form-label">Email</label>
+          <input
+            type="email"
+            class="form-control"
+            id="pEmail"
+            placeholder="Email contact..."
+          />
+        </div>
+
+        <div class="form-group" style="margin-bottom:24px;">
+          <label class="form-label">Status</label>
+          <select class="form-control" id="pStatus">
+            <option value="ACTIVE">Active</option>
+            <option value="INACTIVE">Inactive</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin-bottom:24px;">
+          <label class="form-label">Active since (optional)</label>
+          <input type="date" class="form-control" id="pActiveSince" />
+        </div>
+
+        <!-- ── P2-S10: Referee commission ladder ────────────────────── -->
+        <div
+          style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--color-text-muted);margin-top:8px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--color-border-subtle);"
+        >
+          Referee Commission
+        </div>
+
+        <div class="form-group" style="margin-bottom:16px;">
+          <label class="form-label">Eligible product types</label>
+          <div id="pEligibleTypes" style="display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:6px;">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;">
+              <input type="checkbox" class="elig-cb" value="PACKAGE" checked /> Package
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;">
+              <input type="checkbox" class="elig-cb" value="CLASS" /> Class
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;">
+              <input type="checkbox" class="elig-cb" value="MERCHANDISE" /> Merchandise
+            </label>
+          </div>
+          <div style="font-size:11px;color:var(--color-text-muted);margin-top:6px;">
+            Select which product types qualify for this partner's referee commission.
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:24px;">
+          <label
+            class="form-label"
+            style="display:flex;justify-content:space-between;align-items:center;"
+          >
+            <span>Commission tiers</span>
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm"
+              id="addTierBtn"
+              style="font-size:12px;padding:4px 10px;">+ Add tier</button
+            >
+          </label>
+          <div
+            id="tiersContainer"
+            style="display:flex;flex-direction:column;gap:8px;"
+          >
+          </div>
+          <div
+            style="font-size:11px;color:var(--color-text-muted);margin-top:6px;"
+          >
+            Quantity-banded. <strong>Min Qty 1, 5%</strong> = "5% on any line of 1+
+            units". Add a higher rung (e.g. <strong>Min 10, 7%</strong>) for
+            volume-based bumps. Empty list ⇒ 0% on referrals.
+          </div>
+        </div>
+
+        <div
+          id="existingPartnerActions"
+          style="display:none;margin-bottom:16px;padding:12px 14px;background:var(--color-surface-raised);border-radius:var(--radius-sm);"
+        >
+          <a
+            href="#"
+            id="vouchersLink"
+            class="btn btn-ghost btn-sm"
+            style="font-size:13px;">View voucher batches →</a
+          >
+        </div>
+
+        <div
+          id="formError"
+          style="display:none;background:var(--color-danger-soft);border:1px solid var(--color-danger);border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;color:var(--color-danger);margin-bottom:16px;"
+        >
+        </div>
+
+        <div class="flex items-center gap-3" style="justify-content:flex-end;">
+          <a href="/admin/partners" class="btn btn-secondary">Cancel</a>
+          <button class="btn btn-primary" id="saveBtn" onclick="save()"
+            >Save Partner</button
+          >
+        </div>
+      </div>
+    </div>
+  </div>
+</AdminLayout>
+
+<script>
+  const API = import.meta.env.PUBLIC_API_URL;
+  const token = localStorage.getItem("token");
+  const params = new URLSearchParams(location.search);
+  const editId = params.get("id");
+
+  // ── Tier table helpers (P2-S10) ────────────────────────────────────
+  function tierRow(minQty = 1, pct = 0.05) {
+    const row = document.createElement("div");
+    row.className = "tier-row";
+    row.style.cssText =
+      "display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;";
+    row.innerHTML = `
+      <input type="number" min="0" class="form-control tier-min" value="${minQty}" placeholder="Min Qty">
+      <input type="number" min="0" max="100" step="0.1" class="form-control tier-pct" value="${(pct * 100).toFixed(2)}" placeholder="%">
+      <button type="button" class="btn btn-ghost btn-sm tier-remove" style="padding:6px 10px;color:var(--color-danger);">×</button>
+    `;
+    row
+      .querySelector(".tier-remove")
+      .addEventListener("click", () => row.remove());
+    return row;
+  }
+
+  function readTiers() {
+    return [...document.querySelectorAll("#tiersContainer .tier-row")]
+      .map((r) => ({
+        minPackagesQty: parseInt(r.querySelector(".tier-min").value) || 0,
+        commissionPercentage:
+          (parseFloat(r.querySelector(".tier-pct").value) || 0) / 100,
+      }))
+      .filter((t) => t.commissionPercentage > 0);
+  }
+
+  function readEligibleTypes() {
+    const checked = [...document.querySelectorAll('.elig-cb:checked')].map(cb => cb.value);
+    return checked.length > 0 ? checked : ['PACKAGE'];
+  }
+
+  document.getElementById("addTierBtn").addEventListener("click", () => {
+    document.getElementById("tiersContainer").appendChild(tierRow());
+  });
+
+  if (editId) {
+    document.getElementById("formTitle").textContent = "Edit B2B Partner";
+    document.getElementById("existingPartnerActions").style.display = "block";
+    document
+      .getElementById("vouchersLink")
+      .setAttribute("href", `/admin/voucher-batches?partnerId=${editId}`);
+    fetch(`${API}/api/partner/${editId}`, {
+      headers: { Authorization: "Bearer " + token },
+    })
+      .then((r) => r.json())
+      .then((p) => {
+        document.getElementById("pName").value = p.businessName ?? "";
+        document.getElementById("pCode").value = p.referralCode ?? "";
+        document.getElementById("pContact").value = p.contactPerson ?? "";
+        document.getElementById("pPhone").value = p.phone ?? "";
+        document.getElementById("pEmail").value = p.email ?? "";
+        document.getElementById("pStatus").value = p.status ?? "ACTIVE";
+        document.getElementById("pActiveSince").value = p.activeSince
+          ? p.activeSince.slice(0, 10)
+          : "";
+
+        // Set eligible product type checkboxes
+        const eligTypes = (p.eligibleProductTypes ?? ['PACKAGE']).map(s => s.toUpperCase());
+        document.querySelectorAll('.elig-cb').forEach(cb => {
+          cb.checked = eligTypes.includes(cb.value);
+        });
+        const tc = document.getElementById("tiersContainer");
+        tc.innerHTML = "";
+        (p.commissionTiers ?? []).forEach((t) => {
+          tc.appendChild(tierRow(t.minPackagesQty, t.commissionPercentage));
+        });
+      });
+  } else {
+    // Fresh form: prime with one example tier so the admin sees the shape.
+    document.getElementById("tiersContainer").appendChild(tierRow(1, 0.05));
+  }
+
+  async function save() {
+    const name = document.getElementById("pName").value.trim();
+    const code = document.getElementById("pCode").value.trim().toUpperCase();
+    const errEl = document.getElementById("formError");
+    const btn = document.getElementById("saveBtn");
+
+    if (!name || !code) {
+      errEl.textContent = "Business Name and Referral Code are required.";
+      errEl.style.display = "block";
+      return;
+    }
+    errEl.style.display = "none";
+    btn.disabled = true;
+
+    const body = {
+      businessName: name,
+      referralCode: code,
+      contactPerson: document.getElementById("pContact").value,
+      phone: document.getElementById("pPhone").value,
+      email: document.getElementById("pEmail").value,
+      status: document.getElementById("pStatus").value,
+      activeSince: document.getElementById("pActiveSince").value
+        ? new Date(document.getElementById("pActiveSince").value).toISOString()
+        : null,
+      commissionTiers: readTiers(),
+      eligibleProductTypes: readEligibleTypes(),
+    };
+
+    const url = editId ? `${API}/api/partner/${editId}` : `${API}/api/partner`;
+    try {
+      const r = await fetch(url, {
+        method: editId ? "PUT" : "POST",
+        headers: {
+          Authorization: "Bearer " + token,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(body),
+      });
+      if (!r.ok) {
+        const e = await r.json().catch(() => ({ message: "Save failed." }));
+        throw new Error(e.message || "Save failed.");
+      }
+      window.location.href = "/admin/partners";
+    } catch (err) {
+      errEl.textContent =
+        err?.message || "An error occurred. Please try again.";
+      errEl.style.display = "block";
+      btn.disabled = false;
+    }
+  }
+
+  window.save = save;
+</script>

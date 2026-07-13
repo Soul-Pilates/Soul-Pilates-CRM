@@ -1,0 +1,94 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+<AdminLayout title="Staff" activePage="staff">
+
+  <div class="page-header">
+    <div>
+      <div class="page-title">Staff</div>
+      <div class="page-subtitle">Manage instructors and commission tiers</div>
+    </div>
+    <button class="btn btn-primary" onclick="window.location.href='/admin/staff-form'">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add staff
+    </button>
+  </div>
+
+  <!-- Staff table -->
+  <div class="card">
+    <div class="card-body no-pad">
+      <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Role</th>
+            <th class="hidden-mobile">Commission model</th>
+            <th class="hidden-mobile">Base / Rate</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="staffTable">
+          <tr><td colspan="6" style="text-align:center;padding:40px;color:var(--color-text-muted);">Loading...</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+
+</AdminLayout>
+
+<script>
+  const API = import.meta.env.PUBLIC_API_URL;
+  const token = localStorage.getItem('token');
+
+  function describeHeadcountRates(staff) {
+    const group = Array.isArray(staff.headcountTiers) && staff.headcountTiers.length > 0
+      ? `Group ${staff.headcountTiers.length} rung${staff.headcountTiers.length === 1 ? '' : 's'}${staff.useMarginalHeadcountTiers === false ? ', flat' : ''}`
+      : `Group ${(staff.ratePerHead ?? 0).toLocaleString()} VND/head`;
+    const hasPrivateSpecific = (Array.isArray(staff.privateHeadcountTiers) && staff.privateHeadcountTiers.length > 0)
+      || (staff.privateRatePerHead ?? 0) > 0;
+    if (!hasPrivateSpecific) return group;
+
+    const privateLabel = Array.isArray(staff.privateHeadcountTiers) && staff.privateHeadcountTiers.length > 0
+      ? `Private ${staff.privateHeadcountTiers.length} rung${staff.privateHeadcountTiers.length === 1 ? '' : 's'}`
+      : `Private ${(staff.privateRatePerHead ?? 0).toLocaleString()} VND/head`;
+    return `${group} | ${privateLabel}`;
+  }
+
+  function loadStaff() {
+    fetch(`${API}/api/staff`, { headers: { Authorization: 'Bearer ' + token } })
+      .then(r => r.json()).then(data => {
+        document.getElementById('staffTable').innerHTML = data.length
+          ? data.map(s => {
+              const modelLabel = {
+                PERCENTAGE_TIERED: 'Tiered %',
+                FIXED_HEADCOUNT: 'Fixed per head',
+                FIXED_SALARY: 'Fixed salary',
+                REVENUE_SPLIT: 'Revenue split',
+              };
+              return `
+                <tr>
+                  <td><span class="font-medium">${s.name}</span></td>
+                  <td class="text-muted text-sm">${s.role ?? 'Instructor'}</td>
+                  <td><span class="badge badge-default">${modelLabel[s.commissionModel] ?? s.commissionModel}</span></td>
+                  <td class="font-semibold text-sm">${
+                    s.commissionModel === 'FIXED_HEADCOUNT'
+                      ? describeHeadcountRates(s)
+                      : s.baseRate ? `${s.baseRate}%` : '-'
+                  }</td>
+                  <td><span class="badge badge-success">Active</span></td>
+                  <td>
+                    <button class="btn btn-ghost btn-sm btn-icon" title="Edit" onclick="window.location.href='/admin/staff-form?id='+encodeURIComponent('${s.id}')">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    </button>
+                  </td>
+                </tr>`;
+            }).join('')
+          : `<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--color-text-muted);">No staff members found</td></tr>`;
+      }).catch(() => {});
+  }
+
+  loadStaff();
+</script>

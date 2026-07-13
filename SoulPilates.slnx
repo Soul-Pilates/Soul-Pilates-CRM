@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="SoulPilates.API/SoulPilates.API.csproj" />
+  <Project Path="SoulPilates.Core/SoulPilates.Core.csproj" />
+  <Project Path="SoulPilates.Infrastructure/SoulPilates.Infrastructure.csproj" />
+  <Project Path="SoulPilates.Migration/SoulPilates.Migration.csproj" />
+  <Project Path="SoulPilates.Services/SoulPilates.Services.csproj" />
+  <Project Path="SoulPilates.Tests/SoulPilates.Tests.csproj" />
+</Solution>
+

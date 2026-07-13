@@ -1,0 +1,1603 @@
+---
+import '../styles/global.css';
+import InstallPrompt from '../components/admin/InstallPrompt.astro';
+
+export interface Props {
+  title: string;
+  activePage?: string;
+  accessModules?: string;
+}
+const { title, activePage = '', accessModules = '' } = Astro.props;
+const pageGroups: Record<string, string> = {
+  dashboard: 'Studio overview',
+  calendar: 'Scheduling',
+  classes: 'Class operations',
+  clients: 'Client management',
+  products: 'Product catalog',
+  'studio-rentals': 'Freelance rentals',
+  'class-blueprints': 'Class templates',
+  pos: 'Point of sale',
+  invoices: 'Billing',
+  bookings: 'Bookings',
+  expenses: 'Finance',
+  washout: 'Payroll and washout',
+  analytics: 'Analytics',
+  'kpi-bonus': 'Reception team',
+  staff: 'Team management',
+  partners: 'Referrals',
+  promotions: 'Promotions',
+  owners: 'Ownership',
+  'audit-log': 'Audit history',
+  settings: 'System settings',
+};
+const pageGroup = pageGroups[activePage] ?? 'Workspace';
+---
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>{title} — Soul Pilates CRM</title>
+  <meta name="theme-color" content="#1A1410" />
+
+  {/* PWA — installable shell + native push notifications */}
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Soul Pilates" />
+  <meta name="mobile-web-app-capable" content="yes" />
+
+  {/* Pre-paint theme switch — runs before CSS evaluates to prevent flash */}
+  <script is:inline>
+    (function() {
+      try {
+        var saved = localStorage.getItem('admin-theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = saved || (prefersDark ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+      } catch (e) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+  {/* Flatpickr — modern date/time picker */}
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
+  <style is:inline>
+    /* ── Flatpickr admin dark theme ─────────────────────────────────── */
+    .flatpickr-calendar {
+      background: var(--color-surface-raised, #1f1814) !important;
+      border: 1px solid var(--color-border, #2a221c) !important;
+      border-radius: 10px !important;
+      box-shadow: 0 8px 32px rgba(0,0,0,.4) !important;
+      font-family: 'Inter', -apple-system, sans-serif !important;
+      color: var(--color-text-primary, #f5efe7) !important;
+    }
+    .flatpickr-months .flatpickr-month,
+    .flatpickr-current-month .flatpickr-monthDropdown-months,
+    .flatpickr-current-month input.cur-year {
+      background: transparent !important;
+      color: var(--color-text-primary, #f5efe7) !important;
+      fill: var(--color-text-primary, #f5efe7) !important;
+    }
+    .flatpickr-monthDropdown-months { background: var(--color-surface-raised, #1f1814) !important; }
+    .flatpickr-weekday { color: var(--color-text-muted, #b3a89a) !important; background: transparent !important; }
+    .flatpickr-day {
+      color: var(--color-text-primary, #f5efe7) !important;
+      border-radius: 6px !important;
+    }
+    .flatpickr-day:hover { background: var(--color-surface, #2a1f18) !important; border-color: transparent !important; }
+    .flatpickr-day.today { border-color: var(--color-brand-accent, #C97B4B) !important; color: var(--color-brand-accent, #C97B4B) !important; font-weight: 700; }
+    .flatpickr-day.selected, .flatpickr-day.selected:hover {
+      background: var(--color-brand-accent, #C97B4B) !important;
+      border-color: var(--color-brand-accent, #C97B4B) !important;
+      color: #fff !important;
+    }
+    .flatpickr-day.inRange {
+      background: rgba(201,123,75,.18) !important;
+      border-color: transparent !important;
+    }
+    .flatpickr-day.flatpickr-disabled, .flatpickr-day.flatpickr-disabled:hover {
+      color: var(--color-text-muted, #b3a89a) !important; opacity: .4;
+    }
+    .flatpickr-prev-month svg, .flatpickr-next-month svg { fill: var(--color-text-muted, #b3a89a) !important; }
+    .flatpickr-prev-month:hover svg, .flatpickr-next-month:hover svg { fill: var(--color-text-primary, #f5efe7) !important; }
+    .numInputWrapper:hover { background: rgba(255,255,255,.04) !important; }
+    .numInputWrapper span { border-color: var(--color-border, #2a221c) !important; }
+    .numInputWrapper span:hover { background: rgba(255,255,255,.06) !important; }
+    .flatpickr-time { border-top: 1px solid var(--color-border, #2a221c) !important; }
+    .flatpickr-time input { color: var(--color-text-primary, #f5efe7) !important; background: transparent !important; }
+    .flatpickr-time .flatpickr-am-pm { color: var(--color-text-primary, #f5efe7) !important; }
+    .flatpickr-time input:focus, .flatpickr-time .flatpickr-am-pm:focus { background: rgba(255,255,255,.06) !important; }
+    /* Wrap the native input so Flatpickr doesn't disturb layout */
+    .flatpickr-input { cursor: pointer !important; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr" defer is:inline></script>
+  <script is:inline>
+    /* ── Global Chart.js premium theme (visual only) ─────────────────────
+       Pages load chart.js from CDN and build their own charts. We intercept
+       the moment `window.Chart` is assigned and set library-wide DEFAULTS —
+       typography, tooltips, grid, smooth curves — so every chart on every
+       page shares the premium look without touching any page's chart code,
+       datasets, or options (page-level options still win where set). */
+    (function () {
+      function themeChart(C) {
+        try {
+          var css = getComputedStyle(document.documentElement);
+          var muted = (css.getPropertyValue('--color-text-muted') || '#8C8379').trim();
+          var grid = 'rgba(140,131,121,0.14)';
+          C.defaults.font.family = "'Inter', -apple-system, sans-serif";
+          C.defaults.font.size = 11;
+          C.defaults.color = muted;
+          C.defaults.borderColor = grid;
+          C.defaults.plugins.legend.labels.usePointStyle = true;
+          C.defaults.plugins.legend.labels.pointStyle = 'circle';
+          C.defaults.plugins.legend.labels.boxWidth = 7;
+          C.defaults.plugins.legend.labels.boxHeight = 7;
+          C.defaults.plugins.legend.labels.padding = 14;
+          C.defaults.plugins.tooltip.backgroundColor = 'rgba(17,19,26,0.94)';
+          C.defaults.plugins.tooltip.titleColor = '#F4F6FA';
+          C.defaults.plugins.tooltip.bodyColor = '#B4BAC6';
+          C.defaults.plugins.tooltip.borderColor = 'rgba(249,115,22,0.35)';
+          C.defaults.plugins.tooltip.borderWidth = 1;
+          C.defaults.plugins.tooltip.cornerRadius = 10;
+          C.defaults.plugins.tooltip.padding = 10;
+          C.defaults.plugins.tooltip.displayColors = true;
+          C.defaults.plugins.tooltip.boxPadding = 4;
+          C.defaults.elements.line.tension = 0.4;
+          C.defaults.elements.line.borderWidth = 2.5;
+          C.defaults.elements.point.radius = 0;
+          C.defaults.elements.point.hoverRadius = 5;
+          C.defaults.elements.point.hoverBorderWidth = 2;
+          C.defaults.elements.bar.borderRadius = 6;
+          C.defaults.elements.arc.borderWidth = 0;
+          C.defaults.animation.duration = 650;
+          C.defaults.animation.easing = 'easeOutQuart';
+          if (C.defaults.scales && C.defaults.scales.category) {}
+          C.defaults.scale = C.defaults.scale || {};
+        } catch (e) { /* theming is best-effort */ }
+      }
+      var existing = window.Chart;
+      if (existing) { themeChart(existing); return; }
+      Object.defineProperty(window, 'Chart', {
+        configurable: true,
+        set: function (v) {
+          Object.defineProperty(window, 'Chart', { value: v, writable: true, configurable: true });
+          if (v && v.defaults) themeChart(v);
+        },
+        get: function () { return undefined; },
+      });
+    })();
+  </script>
+  <script is:inline>
+    /* ── Auto-init Flatpickr on all date/datetime/time inputs ──────────────
+       Mobile note: `disableMobile` is TRUE so phones/tablets use the fast,
+       native OS date picker instead of flatpickr's heavy JS calendar widget.
+       Forcing the JS widget on touch devices (the old `disableMobile:false`)
+       froze the installed PWA on any admin page that has a date input.
+
+       The observer below is also scoped and debounced: it only re-inits when a
+       mutation actually adds a date-type input, and disconnects itself while
+       initialising so flatpickr's own DOM insertions don't retrigger it. The
+       old version ran three full-document querySelectorAll sweeps on EVERY DOM
+       change, which compounded the freeze on large/dynamic admin pages. */
+    document.addEventListener('DOMContentLoaded', function () {
+      var IS_TOUCH = window.matchMedia('(pointer: coarse)').matches;
+      var SELECTOR = 'input[type="date"]:not([data-fp-init]),input[type="datetime-local"]:not([data-fp-init]),input[type="time"]:not([data-fp-init])';
+
+      function initOne(el) {
+        el.setAttribute('data-fp-init', '1');
+        var t = el.getAttribute('type');
+        if (t === 'datetime-local') {
+          flatpickr(el, { enableTime: true, dateFormat: 'Y-m-dTH:i', allowInput: true, time_24hr: true, disableMobile: true });
+        } else if (t === 'time') {
+          flatpickr(el, { enableTime: true, noCalendar: true, dateFormat: 'H:i', allowInput: true, time_24hr: true, disableMobile: true });
+        } else {
+          flatpickr(el, { dateFormat: 'Y-m-d', allowInput: true, disableMobile: true });
+        }
+      }
+
+      var obs = null;
+      function initFP() {
+        if (!window.flatpickr) return;
+        var els = document.querySelectorAll(SELECTOR);
+        if (!els.length) return;
+        // Detach while we mutate the DOM so flatpickr's inserted nodes don't
+        // feed back into the observer.
+        if (obs) obs.disconnect();
+        els.forEach(initOne);
+        if (obs) obs.observe(document.body, { childList: true, subtree: true });
+      }
+
+      // Initial run
+      if (window.flatpickr) { initFP(); }
+      else {
+        var fp = document.querySelector('script[src*="flatpickr"]');
+        if (fp) fp.addEventListener('load', initFP);
+      }
+
+      // Re-run on dynamic content (modals, forms injected after load), but only
+      // when a date-type input actually appeared, and coalesced to one pass per
+      // frame instead of one per mutation.
+      var scheduled = false;
+      function schedule() {
+        if (scheduled) return;
+        scheduled = true;
+        (window.requestAnimationFrame || window.setTimeout)(function () {
+          scheduled = false;
+          initFP();
+        }, 0);
+      }
+      obs = new MutationObserver(function (mutations) {
+        for (var i = 0; i < mutations.length; i++) {
+          var added = mutations[i].addedNodes;
+          for (var j = 0; j < added.length; j++) {
+            var n = added[j];
+            if (n.nodeType !== 1) continue;
+            if ((n.matches && n.matches('input[type="date"],input[type="datetime-local"],input[type="time"]')) ||
+                (n.querySelector && n.querySelector('input[type="date"],input[type="datetime-local"],input[type="time"]'))) {
+              schedule();
+              return;
+            }
+          }
+        }
+      });
+      obs.observe(document.body, { childList: true, subtree: true });
+    });
+  </script>
+
+</head>
+<body>
+<div
+  class="app-shell"
+  data-active-page={activePage}
+  data-access-modules={accessModules || activePage}
+  data-api-base={import.meta.env.PUBLIC_API_URL}
+>
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="/admin" class="sidebar-logo">
+        <div class="sidebar-logo-icon" aria-label="Soul Pilates">
+          <img src="/logo.png" alt="Soul Pilates" class="sidebar-logo-img" />
+        </div>
+        <div>
+          <div class="sidebar-logo-text">Soul Pilates</div>
+          <div class="sidebar-logo-sub">Management</div>
+        </div>
+      </a>
+      <button class="collapse-toggle" id="collapseToggle" onclick="toggleSidebar()" title="Collapse sidebar" aria-label="Collapse sidebar">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+    </div>
+    <nav class="sidebar-nav">
+      <!-- Instructor's own portal — revealed only for instructor accounts that
+           were granted admin pages, so they can always get back to Schedule/Earnings. -->
+      <div class="nav-section-label instructor-portal-link staff-portal-link" style="display:none;">My portal</div>
+      <a href="/instructor/hours" class="nav-item staff-portal-link" style="display:none;">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+        <span class="nav-item-label">My hours</span>
+      </a>
+      <a href="/instructor/schedule" class="nav-item instructor-portal-link" style="display:none;">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span class="nav-item-label">My schedule</span>
+      </a>
+      <a href="/instructor/earnings" class="nav-item instructor-portal-link" style="display:none;">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <span class="nav-item-label">My earnings</span>
+      </a>
+
+      <!-- Core -->
+      <div class="nav-section-label">Core</div>
+      <a href="/admin" class={`nav-item ${activePage === 'dashboard' ? 'active' : ''}`} data-roles="admin,receptionist,accountant" data-module="dashboard">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        <span class="nav-item-label">Dashboard</span>
+      </a>
+      <a href="/admin/calendar" class={`nav-item ${activePage === 'calendar' ? 'active' : ''}`} data-roles="admin,receptionist,accountant" data-module="calendar">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span class="nav-item-label">Schedule</span>
+      </a>
+      <a href="/admin/classes" class={`nav-item ${activePage === 'classes' ? 'active' : ''}`} data-roles="admin,receptionist,accountant" data-module="classes">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <span class="nav-item-label">Classes</span>
+      </a>
+
+      <!-- Studio -->
+      <div class="nav-section-label">Studio</div>
+      <a href="/admin/clients" class={`nav-item ${activePage === 'clients' ? 'active' : ''}`} data-roles="admin,receptionist" data-module="clients">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="nav-item-label">Clients</span>
+      </a>
+      <a href="/admin/products" class={`nav-item ${activePage === 'products' ? 'active' : ''}`} data-roles="admin,receptionist" data-module="products">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        <span class="nav-item-label">Products</span>
+      </a>
+      <a href="/admin/studio-rentals" class={`nav-item ${activePage === 'studio-rentals' ? 'active' : ''}`} data-roles="admin,receptionist,manager,owner,superadmin" data-module="studio-rentals">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 12h-6"/><path d="M19 9v6"/></svg>
+        <span class="nav-item-label">Studio Rentals</span>
+      </a>
+      <a href="/admin/class-blueprints" class={`nav-item ${activePage === 'class-blueprints' ? 'active' : ''}`} data-roles="admin" data-module="class-blueprints">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <span class="nav-item-label">Class Blueprints</span>
+      </a>
+
+      <!-- Finance -->
+      <div class="nav-section-label">Finance</div>
+      <a href="/admin/pos" class={`nav-item ${activePage === 'pos' ? 'active' : ''}`} data-roles="admin,receptionist" data-module="pos">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        <span class="nav-item-label">Point of Sale</span>
+      </a>
+      <a href="/admin/invoices" class={`nav-item ${activePage === 'invoices' ? 'active' : ''}`} data-roles="admin,receptionist,accountant" data-module="invoices">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        <span class="nav-item-label">Invoices</span>
+      </a>
+      <a href="/admin/bookings" class={`nav-item ${activePage === 'bookings' ? 'active' : ''}`} data-roles="admin,receptionist,accountant" data-module="bookings">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+        <span class="nav-item-label">Bookings</span>
+      </a>
+      <a href="/admin/expenses" class={`nav-item ${activePage === 'expenses' ? 'active' : ''}`} data-roles="admin,accountant" data-module="expenses">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <span class="nav-item-label">Expenses & P&L</span>
+      </a>
+      <a href="/admin/washout" class={`nav-item ${activePage === 'washout' ? 'active' : ''}`} data-roles="admin,accountant" data-module="washout">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-7"/></svg>
+        <span class="nav-item-label">Washout</span>
+      </a>
+      <a href="/admin/analytics" class={`nav-item ${activePage === 'analytics' ? 'active' : ''}`} data-roles="admin,accountant" data-module="analytics">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 14l3-3 4 4 7-7"/><circle cx="7" cy="14" r="1" fill="currentColor"/><circle cx="10" cy="11" r="1" fill="currentColor"/><circle cx="14" cy="15" r="1" fill="currentColor"/><circle cx="21" cy="8" r="1" fill="currentColor"/></svg>
+        <span class="nav-item-label">Analytics</span>
+      </a>
+      <a href="/admin/kpi-bonus" class={`nav-item ${activePage === 'kpi-bonus' ? 'active' : ''}`} data-roles="admin,receptionist" data-module="kpi-bonus">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-6"/><path d="M3 20h18"/></svg>
+        <span class="nav-item-label">KPI Bonus</span>
+      </a>
+
+      <!-- People -->
+      <div class="nav-section-label">People</div>
+      <a href="/admin/staff" class={`nav-item ${activePage === 'staff' ? 'active' : ''}`} data-roles="admin,accountant" data-module="staff,owners">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span class="nav-item-label">Team</span>
+      </a>
+      <a href="/admin/staff-schedule" class={`nav-item ${activePage === 'staff-schedule' ? 'active' : ''}`} data-roles="admin,manager,receptionist" data-module="staff,owners">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="14" x2="16" y2="14"/></svg>
+        <span class="nav-item-label">Staff Schedule</span>
+      </a>
+      <a href="/admin/partners" class={`nav-item ${activePage === 'partners' ? 'active' : ''}`} data-roles="admin,receptionist" data-module="partners,promotions">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+        <span class="nav-item-label">Referrals</span>
+      </a>
+      <a href="/admin/audit-log" class={`nav-item ${activePage === 'audit-log' ? 'active' : ''}`} data-roles="admin" data-module="audit-log">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
+        <span class="nav-item-label">Audit Log</span>
+      </a>
+      <a href="/admin/email-log" class={`nav-item ${activePage === 'email-log' ? 'active' : ''}`} data-roles="admin" data-module="audit-log">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7"/></svg>
+        <span class="nav-item-label">Email Log</span>
+      </a>
+      <a href="/admin/export" class={`nav-item ${activePage === 'export' ? 'active' : ''}`} data-roles="admin" data-module="settings">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span class="nav-item-label">Data Export</span>
+      </a>
+      <a href="/admin/settings" class={`nav-item ${activePage === 'settings' ? 'active' : ''}`} data-roles="admin" data-module="settings">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span class="nav-item-label">Settings</span>
+      </a>
+      <a href="/admin/access" class={`nav-item ${activePage === 'user-access' ? 'active' : ''}`} data-roles="admin,superadmin,owner" data-module="user-access">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="nav-item-label">Users &amp; Access</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-status-card">
+        <div class="sidebar-status-indicator" aria-hidden="true"></div>
+        <div class="sidebar-status-copy">
+          <div class="sidebar-status-title">System live</div>
+          <div class="sidebar-status-sub">Ready for daily studio operations</div>
+        </div>
+      </div>
+      <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Toggle theme">
+        <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <span class="nav-item-label" id="themeToggleLabel">Dark mode</span>
+      </button>
+      <button onclick="logout()" class="theme-toggle" aria-label="Sign out">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span class="nav-item-label">Sign out</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── Main Area ── -->
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleMobileMenu()" aria-label="Open menu">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="topbar-context">
+          <span class="topbar-kicker">{pageGroup}</span>
+          <span class="topbar-breadcrumb">{title}</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="client-quick-search" id="clientQuickSearch">
+          <svg class="cqs-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="clientSearchInput" type="text" placeholder="Search clients…" autocomplete="off" aria-label="Search clients" />
+          <div class="cqs-results" id="clientSearchResults"></div>
+        </div>
+        <span class="text-sm text-muted hidden-mobile" id="topbar-date"></span>
+        <button class="topbar-avatar" id="topbarAvatar" title="My Profile" type="button" style="cursor:pointer;border:none;font-family:inherit;">
+          <span id="topbarAvatarInner">A</span>
+        </button>
+      </div>
+    </header>
+    <style is:global>
+      .client-quick-search { position: relative; width: 320px; max-width: 44vw; }
+      .client-quick-search .cqs-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--color-text-muted); pointer-events: none; }
+      #clientSearchInput { width: 100%; padding: 9px 14px 9px 36px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface); color: var(--color-text-primary); font-size: 14px; font-family: inherit; }
+      #clientSearchInput:focus { outline: none; border-color: var(--color-brand-accent); box-shadow: 0 0 0 3px rgba(200,164,93,.15); }
+
+      .cqs-results { position: absolute; top: calc(100% + 8px); right: 0; width: 640px; max-width: 88vw; background: var(--color-surface, #14110d); border: 1px solid var(--color-border); border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.4); overflow: hidden; z-index: 200; display: none; }
+      .cqs-results.open { display: block; }
+
+      .cqs-head { display: flex; align-items: center; justify-content: space-between; padding: 13px 18px 9px; }
+      .cqs-head .t { font-size: 13px; font-weight: 700; color: var(--color-text-primary); }
+      .cqs-head .n { font-size: 12px; color: var(--color-text-muted); }
+
+      .cqs-item { display: flex; align-items: center; gap: 14px; padding: 12px 18px; cursor: pointer; border-top: 1px solid var(--color-border-subtle); text-decoration: none; transition: background .12s; }
+      .cqs-item:hover { background: var(--color-surface-raised, rgba(255,255,255,.045)); }
+      .cqs-av { width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; font-size: 15px; font-weight: 700; color: #fff; letter-spacing: .3px; }
+      .cqs-main { min-width: 0; flex: 1; }
+      .cqs-name { font-size: 16px; font-weight: 700; color: var(--color-text-primary); line-height: 1.25; }
+      .cqs-contact { display: flex; align-items: center; gap: 7px; margin-top: 3px; font-size: 12.5px; color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .cqs-contact svg { opacity: .7; flex-shrink: 0; }
+      .cqs-contact .sep { opacity: .5; }
+      .cqs-pkgs { flex-shrink: 0; text-align: left; }
+      .cqs-pkgs .lbl { font-size: 11px; color: var(--color-text-muted); margin-bottom: 4px; }
+      .cqs-badges { display: flex; gap: 6px; }
+      .cqs-b { font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 7px; }
+      .cqs-b.grp { background: rgba(139,92,246,.16); color: #a78bfa; }
+      .cqs-b.pvt { background: rgba(244,146,60,.16); color: #f4923c; }
+      .cqs-b.mat { background: rgba(52,168,83,.16); color: #4ade80; }
+      .cqs-chev { color: var(--color-text-muted); flex-shrink: 0; }
+
+      .cqs-more { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 13px; font-size: 13.5px; font-weight: 600; color: var(--color-brand-accent); cursor: pointer; text-decoration: none; border-top: 1px solid var(--color-border-subtle); }
+      .cqs-more:hover { background: var(--color-surface-raised, rgba(255,255,255,.045)); }
+      .cqs-empty { display: block; padding: 22px 18px; font-size: 13px; text-align: center; color: var(--color-text-muted); }
+
+      .cqs-legend { display: flex; border-top: 1px solid var(--color-border-subtle); background: rgba(255,255,255,.02); }
+      .cqs-legend > div { flex: 1; display: flex; align-items: center; gap: 9px; padding: 11px 16px; }
+      .cqs-legend > div + div { border-left: 1px solid var(--color-border-subtle); }
+      .cqs-legend .lg-t { font-size: 12.5px; font-weight: 700; line-height: 1.2; }
+      .cqs-legend .lg-d { font-size: 10.5px; color: var(--color-text-muted); }
+      .cqs-legend .grp { color: #a78bfa; } .cqs-legend .pvt { color: #f4923c; } .cqs-legend .mat { color: #4ade80; }
+      .cqs-legend .lg-d { color: var(--color-text-muted); }
+
+      @media (max-width: 760px) {
+        .client-quick-search { width: 200px; }
+        .cqs-results { width: 340px; }
+        .cqs-pkgs, .cqs-chev, .cqs-legend { display: none; }
+      }
+    </style>
+    <script is:inline>
+      (function () {
+        const input = document.getElementById('clientSearchInput');
+        const box = document.getElementById('clientSearchResults');
+        const wrap = document.getElementById('clientQuickSearch');
+        if (!input || !box) return;
+        const apiEl = document.querySelector('[data-api-base]');
+        const API = apiEl && apiEl.dataset ? (apiEl.dataset.apiBase || '') : '';
+        const tok = () => localStorage.getItem('token') || '';
+        const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+        const colors = ['#c8a45d','#4a90d9','#5cb85c','#d9534f','#8e5bd9','#d98c3f'];
+        let timer = null, lastQ = '';
+
+        function close() { box.classList.remove('open'); box.innerHTML = ''; }
+        const ICO = {
+          phone: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+          mail: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>',
+          chev: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>',
+          search: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+          grp: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+          pvt: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+          mat: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 12h18"/></svg>',
+        };
+        function render(list, q) {
+          if (!list.length) { box.innerHTML = '<div class="cqs-empty">No clients found for “' + esc(q) + '”</div>'; box.classList.add('open'); return; }
+          const total = list.length, shown = Math.min(4, total);
+          const rows = list.slice(0, 4).map((c, i) => {
+            const initials = (c.name || '?').split(' ').filter(Boolean).map(w => w[0]).join('').substring(0, 2).toUpperCase();
+            const phone = [c.phoneCountryCode, c.phone].filter(Boolean).join(' ');
+            const bits = [];
+            if (phone) bits.push(ICO.phone + '<span>' + esc(phone) + '</span>');
+            if (c.email) bits.push('<span class="sep">•</span>' + ICO.mail + '<span>' + esc(c.email) + '</span>');
+            const contact = bits.length ? bits.join(' ') : '<span>No contact details</span>';
+            return '<a class="cqs-item" href="/admin/client-profile?id=' + encodeURIComponent(c.id) + '">'
+              + '<span class="cqs-av" style="background:' + colors[i % colors.length] + '">' + esc(initials) + '</span>'
+              + '<div class="cqs-main"><div class="cqs-name">' + esc(c.name) + '</div><div class="cqs-contact">' + contact + '</div></div>'
+              + '<div class="cqs-pkgs"><div class="lbl">Packages</div><div class="cqs-badges">'
+              + '<span class="cqs-b grp">Group ' + (c.groupCredits || 0) + '</span>'
+              + '<span class="cqs-b pvt">Private ' + (c.privateCredits || 0) + '</span>'
+              + '<span class="cqs-b mat">Mat ' + (c.matCredits || 0) + '</span>'
+              + '</div></div><span class="cqs-chev">' + ICO.chev + '</span></a>';
+          }).join('');
+          const head = '<div class="cqs-head"><span class="t">Top results</span><span class="n">Showing ' + shown + ' of ' + total + '</span></div>';
+          const more = total > 4 ? '<a class="cqs-more" href="/admin/clients?search=' + encodeURIComponent(q) + '">' + ICO.search + ' View all ' + total + ' results →</a>' : '';
+          const legend = '<div class="cqs-legend">'
+            + '<div class="grp">' + ICO.grp + '<div><div class="lg-t">Group</div><div class="lg-d">Group classes</div></div></div>'
+            + '<div class="pvt">' + ICO.pvt + '<div><div class="lg-t">Private</div><div class="lg-d">Private sessions</div></div></div>'
+            + '<div class="mat">' + ICO.mat + '<div><div class="lg-t">Mat</div><div class="lg-d">Mat classes</div></div></div>'
+            + '</div>';
+          box.innerHTML = head + rows + more + legend;
+          box.classList.add('open');
+        }
+        async function run(q) {
+          try {
+            const res = await fetch(API + '/api/client?sort=recent&search=' + encodeURIComponent(q), { headers: { Authorization: 'Bearer ' + tok() } });
+            if (!res.ok) { close(); return; }
+            const list = await res.json();
+            if (q !== lastQ) return;
+            render(Array.isArray(list) ? list : [], q);
+          } catch (e) { close(); }
+        }
+        input.addEventListener('input', function () {
+          const q = input.value.trim();
+          lastQ = q;
+          if (timer) clearTimeout(timer);
+          if (q.length < 2) { close(); return; }
+          timer = setTimeout(function () { run(q); }, 250);
+        });
+        input.addEventListener('focus', function () { if (input.value.trim().length >= 2 && box.innerHTML) box.classList.add('open'); });
+        document.addEventListener('click', function (e) { if (wrap && !wrap.contains(e.target)) close(); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { close(); input.blur(); } });
+      })();
+    </script>
+    <main class="content-area">
+      <div class="content-surface">
+        <slot />
+      </div>
+    </main>
+  </div>
+
+</div>
+
+<!-- ── Profile Modal (slide-out) ── -->
+<div class="profile-modal-overlay" id="profileOverlay"></div>
+<aside class="profile-modal" id="profileModal">
+  <div class="profile-modal-inner">
+
+    <!-- Header -->
+    <div class="profile-modal-header">
+      <span style="font-size:15px;font-weight:600;">My Profile</span>
+      <button type="button" class="profile-modal-close" id="profileClose" aria-label="Close">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <!-- User header card -->
+    <div class="profile-user-card" id="profileUserCard">
+      <div class="profile-avatar-wrap" id="profileAvatarWrap">
+        <div class="profile-avatar-circle" id="profileAvatarCircle">A</div>
+        <label class="profile-avatar-edit" id="profileAvatarEditBtn" title="Change photo" style="display:none;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <input type="file" accept="image/*" id="profilePhotoInput" style="display:none;" />
+        </label>
+      </div>
+      <div class="profile-user-info">
+        <div id="profileNameDisplay" style="font-size:15px;font-weight:600;"></div>
+        <div id="profileEmailDisplay" style="font-size:12px;color:var(--color-text-muted);"></div>
+        <div id="profileRoleBadge" class="profile-role-badge"></div>
+      </div>
+    </div>
+
+    <!-- Install App -->
+    <div id="profileInstallRow" style="margin-bottom:16px;">
+      <button type="button" id="profileInstallBtn" style="width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--color-surface-raised);border:1px solid var(--color-border-subtle);border-radius:var(--radius-md);cursor:pointer;font-family:'Inter',sans-serif;text-align:left;transition:background 0.15s ease;color:var(--color-text-primary);">
+        <span style="width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,rgba(180,140,80,.22),rgba(180,140,80,.08));display:grid;place-items:center;flex-shrink:0;color:rgb(212,170,100);">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+        </span>
+        <span style="flex:1;min-width:0;">
+          <span style="display:block;font-size:14px;font-weight:600;" id="profileInstallLabel">Install App</span>
+          <span style="display:block;font-size:11px;color:var(--color-text-muted);margin-top:1px;" id="profileInstallSub">Add Soul Pilates to your home screen</span>
+        </span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;color:var(--color-text-muted);" id="profileInstallChevron"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <!-- iOS step-by-step shown inline below the button -->
+      <div id="profileIosSteps" style="display:none;margin-top:8px;padding:12px 14px;background:var(--color-surface-raised);border:1px solid var(--color-border-subtle);border-radius:var(--radius-md);font-size:12px;color:var(--color-text-muted);line-height:1.7;">
+        <div style="font-weight:600;color:var(--color-text-primary);margin-bottom:6px;">Add to Home Screen</div>
+        <div>1. Tap the <strong style="color:var(--color-text-primary);">Share</strong> button <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg> at the bottom of Safari.</div>
+        <div>2. Scroll down and tap <strong style="color:var(--color-text-primary);">Add to Home Screen</strong>.</div>
+        <div>3. Tap <strong style="color:var(--color-text-primary);">Add</strong> to confirm.</div>
+      </div>
+    </div>
+
+    <!-- Tab bar -->
+    <div class="profile-tab-bar">
+      <button type="button" class="profile-tab active" data-ptab="profile">Profile</button>
+      <button type="button" class="profile-tab" data-ptab="notifications">Notifications</button>
+    </div>
+
+    <!-- ═══ Tab: Profile ═══ -->
+    <div class="profile-tab-panel active" id="ptabProfile">
+
+      <!-- Display Name -->
+      <div class="profile-section">
+        <div class="profile-section-title">Display Name</div>
+        <div style="display:flex;gap:8px;">
+          <input type="text" class="form-control" id="profileNameInput" placeholder="Your name" style="flex:1;" />
+          <button class="btn btn-secondary btn-sm" id="profileNameSaveBtn" type="button">Save</button>
+        </div>
+        <div id="profileNameMsg" class="profile-msg"></div>
+      </div>
+
+      <!-- Email (read-only) -->
+      <div class="profile-section">
+        <div class="profile-section-title">Email</div>
+        <input type="email" class="form-control" id="profileEmailInput" disabled style="opacity:0.6;" />
+        <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">Email cannot be changed. Contact your administrator.</div>
+      </div>
+
+      <!-- Change Password -->
+      <div class="profile-section">
+        <div class="profile-section-title">Change Password</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <input type="password" class="form-control" id="pwdCurrent" placeholder="Current password" autocomplete="current-password" />
+          <input type="password" class="form-control" id="pwdNew" placeholder="New password (min 8 chars)" autocomplete="new-password" />
+          <input type="password" class="form-control" id="pwdConfirm" placeholder="Confirm new password" autocomplete="new-password" />
+          <button class="btn btn-secondary btn-sm" id="pwdChangeBtn" type="button" style="align-self:flex-start;">Change Password</button>
+        </div>
+        <div id="pwdMsg" class="profile-msg"></div>
+      </div>
+
+    </div>
+
+    <!-- ═══ Tab: Notifications ═══ -->
+    <div class="profile-tab-panel" id="ptabNotifications" style="display:none;">
+
+      <!-- Push device management -->
+      <div class="profile-section">
+        <div class="profile-section-title">Push Notifications</div>
+        <div class="profile-section-subtitle">Enable push on this device. Works once you install Soul Pilates from your browser.</div>
+        <div id="pm_notifStatusRow" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;">
+          <div id="pm_notifStatusBadge" style="font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--color-surface-raised);border:1px solid var(--color-border-subtle);">Checking…</div>
+          <button class="btn btn-primary btn-sm" id="pm_notifEnableBtn" type="button" style="display:none;font-size:12px;">Enable</button>
+          <button class="btn btn-secondary btn-sm" id="pm_notifDisableBtn" type="button" style="display:none;font-size:12px;">Disable</button>
+          <button class="btn btn-link btn-sm" id="pm_notifTestBtn" type="button" style="display:none;font-size:12px;">Test</button>
+        </div>
+        <div id="pm_notifMsg" style="font-size:11px;margin-top:6px;color:var(--color-text-muted);"></div>
+        <div style="margin-top:12px;padding-top:8px;border-top:1px solid var(--color-border-subtle);">
+          <div style="font-size:11px;font-weight:600;color:var(--color-text-muted);margin-bottom:6px;">Your devices</div>
+          <ul id="pm_notifDeviceList" style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:4px;">
+            <li style="color:var(--color-text-muted);font-size:12px;">Loading…</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Preferences -->
+      <div class="profile-section">
+        <div class="profile-section-title">Notification Preferences</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input type="checkbox" id="pm_prefMasterToggle" checked />
+            <span style="font-size:13px;"><strong>Receive notifications</strong>
+              <div style="font-size:11px;color:var(--color-text-muted);">Turn off to pause all push and email notifications.</div>
+            </span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input type="checkbox" id="pm_prefEmailFallback" checked />
+            <span style="font-size:13px;"><strong>Email fallback</strong>
+              <div style="font-size:11px;color:var(--color-text-muted);">Receive emails when push delivery fails.</div>
+            </span>
+          </label>
+        </div>
+        <div style="margin-top:12px;padding-top:8px;border-top:1px solid var(--color-border-subtle);">
+          <div style="font-size:11px;font-weight:600;color:var(--color-text-muted);margin-bottom:6px;">Per-category overrides</div>
+          <div id="pm_prefCategoryList" style="display:flex;flex-direction:column;gap:4px;">
+            <div style="color:var(--color-text-muted);font-size:12px;">Loading…</div>
+          </div>
+        </div>
+        <div style="margin-top:10px;display:flex;align-items:center;gap:8px;">
+          <button class="btn btn-secondary btn-sm" id="pm_prefSaveBtn" type="button">Save Preferences</button>
+          <span id="pm_prefSaveMsg" style="font-size:11px;"></span>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</aside>
+
+<!-- Profile Modal Styles -->
+<style is:global>
+  .profile-modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .profile-modal-overlay.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .profile-modal {
+    position: fixed;
+    top: 0; right: 0; bottom: 0;
+    width: 420px; max-width: 100vw;
+    background: var(--color-surface);
+    border-left: 1px solid var(--color-border-subtle);
+    box-shadow: -8px 0 32px rgba(0,0,0,0.15);
+    z-index: 1000;
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    flex-direction: column;
+  }
+  .profile-modal.open {
+    transform: translateX(0);
+  }
+  .profile-modal-inner {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 20px 24px;
+  }
+  .profile-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(16px + env(safe-area-inset-top, 0px)) 0 12px;
+    position: sticky;
+    top: 0;
+    background: var(--color-surface);
+    z-index: 2;
+    border-bottom: 1px solid var(--color-border-subtle);
+    margin-bottom: 16px;
+  }
+  .profile-modal-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px; height: 32px;
+    border: none; background: var(--color-surface-raised);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    color: var(--color-text-muted);
+    transition: all var(--transition-fast);
+  }
+  .profile-modal-close:hover {
+    background: var(--color-border-subtle);
+    color: var(--color-text-primary);
+  }
+  .profile-user-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px;
+    background: var(--color-surface-raised);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-subtle);
+    margin-bottom: 16px;
+  }
+  .profile-avatar-wrap {
+    position: relative;
+    flex-shrink: 0;
+  }
+  .profile-avatar-circle {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: var(--color-brand-accent);
+    color: var(--color-surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 600;
+    overflow: hidden;
+  }
+  .profile-avatar-circle img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+  }
+  .profile-avatar-edit {
+    position: absolute;
+    bottom: -2px; right: -2px;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--color-surface);
+    border: 1.5px solid var(--color-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+  }
+  .profile-avatar-edit:hover {
+    background: var(--color-brand-accent);
+    color: var(--color-surface);
+    border-color: var(--color-brand-accent);
+  }
+  .profile-role-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--color-brand-accent);
+    color: var(--color-surface);
+    margin-top: 4px;
+  }
+  .profile-tab-bar {
+    display: flex;
+    gap: 4px;
+    padding: 3px;
+    background: var(--color-surface-raised);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border-subtle);
+    margin-bottom: 16px;
+  }
+  .profile-tab {
+    flex: 1;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    font-family: 'Inter', sans-serif;
+    color: var(--color-text-muted);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-xs, 4px);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    text-align: center;
+  }
+  .profile-tab:hover {
+    color: var(--color-text-primary);
+  }
+  .profile-tab.active {
+    color: var(--color-text-primary);
+    background: var(--color-surface);
+    border-color: var(--color-border);
+    box-shadow: var(--shadow-xs);
+    font-weight: 600;
+  }
+  .profile-section {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+  .profile-section:last-child {
+    border-bottom: none;
+  }
+  .profile-section-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+  .profile-section-subtitle {
+    font-size: 11px;
+    color: var(--color-text-muted);
+  }
+  .profile-msg {
+    font-size: 12px;
+    margin-top: 6px;
+    min-height: 16px;
+  }
+  .profile-msg.success { color: var(--color-success); }
+  .profile-msg.error   { color: var(--color-danger); }
+
+  @media (max-width: 480px) {
+    .profile-modal { width: 100vw; }
+  }
+</style>
+
+<!-- ── Mobile Bottom Navigation ── -->
+<nav class="mobile-bottom-nav" id="mobileBottomNav">
+  <div class="mobile-bottom-nav-inner">
+    <a href="/instructor/schedule" class="mobile-nav-item instructor-portal-link" style="display:none;">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      My schedule
+    </a>
+    <a href="/instructor/earnings" class="mobile-nav-item instructor-portal-link" style="display:none;">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      My earnings
+    </a>
+    <a href="/admin" class={`mobile-nav-item ${activePage === 'dashboard' ? 'active' : ''}`} data-roles="admin,receptionist,accountant" data-module="dashboard">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Home
+    </a>
+    <a href="/admin/calendar" class={`mobile-nav-item ${activePage === 'calendar' ? 'active' : ''}`} data-roles="admin,receptionist,accountant" data-module="calendar">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Schedule
+    </a>
+    <a href="/admin/pos" class={`mobile-nav-item ${activePage === 'pos' ? 'active' : ''}`} data-roles="admin,receptionist" data-module="pos">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+      POS
+    </a>
+    <a href="/admin/clients" class={`mobile-nav-item ${activePage === 'clients' ? 'active' : ''}`} data-roles="admin,receptionist" data-module="clients">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      Clients
+    </a>
+    <button class="mobile-nav-item" onclick="toggleMoreSheet()">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+      More
+    </button>
+  </div>
+</nav>
+
+<!-- ── Mobile More Sheet ── -->
+<div class="mobile-more-sheet" id="mobileMoreSheet" onclick="if(event.target===this)toggleMoreSheet()">
+  <div class="mobile-more-content">
+    <div class="mobile-more-handle"></div>
+    <a href="/admin/products" class="mobile-more-item" data-roles="admin,receptionist" data-module="products">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      Products
+    </a>
+    <a href="/admin/studio-rentals" class="mobile-more-item" data-roles="admin,receptionist,manager,owner,superadmin" data-module="studio-rentals">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 12h-6"/><path d="M19 9v6"/></svg>
+      Studio Rentals
+    </a>
+    <a href="/admin/expenses" class="mobile-more-item" data-roles="admin,accountant" data-module="expenses">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      Expenses
+    </a>
+    <a href="/admin/invoices" class="mobile-more-item" data-roles="admin,receptionist,accountant" data-module="invoices">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Invoices
+    </a>
+    <a href="/admin/bookings" class="mobile-more-item" data-roles="admin,receptionist,accountant" data-module="bookings">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+      Bookings
+    </a>
+    <a href="/admin/classes" class="mobile-more-item" data-roles="admin,receptionist,accountant" data-module="classes">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      Classes
+    </a>
+
+    <a href="/admin/analytics" class="mobile-more-item" data-roles="admin,accountant" data-module="analytics">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 14l3-3 4 4 7-7"/></svg>
+      Analytics
+    </a>
+    <a href="/admin/staff" class="mobile-more-item" data-roles="admin,accountant" data-module="staff,owners">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Team
+    </a>
+    <a href="/admin/partners" class="mobile-more-item" data-roles="admin,receptionist" data-module="partners,promotions">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+      Referrals
+    </a>
+    <a href="/admin/settings" class="mobile-more-item" data-roles="admin" data-module="settings">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Settings
+    </a>
+    <button class="mobile-more-item" onclick="toggleTheme()" style="width:100%;border:none;background:none;cursor:pointer;font-family:'Inter',sans-serif;text-align:left;">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <span id="themeToggleLabelMobile">Toggle theme</span>
+    </button>
+    <div class="divider" style="margin:var(--space-sm) var(--space-3xl);"></div>
+    <button onclick="logout()" class="mobile-more-item danger" style="width:100%;border:none;background:none;cursor:pointer;font-family:'Inter',sans-serif;text-align:left;">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Sign out
+    </button>
+  </div>
+</div>
+
+<!-- ── Toast Host ── -->
+<div class="toast-host" id="toastHost" aria-live="polite" aria-atomic="true"></div>
+
+<!-- ── PWA install banner / iOS coach card ── -->
+<InstallPrompt />
+
+<!-- ── Service worker registration (PWA shell + push) ── -->
+<script>
+  import '/src/scripts/register-sw.js';
+  // update-monitor removed
+</script>
+
+<script is:inline>
+  // ─── Auth guard ──────────────────────────────────────────────
+  // Reject unauthenticated users, redirect Instructors to their portal.
+  (function() {
+    var token = localStorage.getItem('token');
+    if (!token) { window.location.href = '/admin/login'; return; }
+    try {
+      var payload = JSON.parse(atob(token.split('.')[1]));
+      var role = (payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] || payload.role || '').toLowerCase();
+      if (role === 'customer') { window.location.href = '/'; return; }
+      // Instructors are only allowed into /admin if they hold explicit per-user
+      // page grants. We can't know that synchronously (grants live server-side),
+      // so flag them and let the management-access fetch below decide: with no
+      // granted modules they're bounced to /instructor; otherwise the nav is
+      // filtered down to just their granted pages.
+      window.__isInstructor = (role === 'instructor');
+      // Store role for sidebar filtering
+      window.__userRole = role;
+      // Give instructors a way back to their own portal (Schedule/Earnings) from
+      // any granted admin page.
+      if (window.__isInstructor) {
+        document.querySelectorAll('.instructor-portal-link').forEach(function (el) { el.style.display = ''; });
+      }
+      // Any staff member linked to a Staff row (receptionist, manager, etc.) can
+      // see their own work hours — reveal the "My hours" portal link when the
+      // token carries a staff_id claim, regardless of role.
+      if (payload.staff_id) {
+        document.querySelectorAll('.staff-portal-link').forEach(function (el) { el.style.display = ''; });
+      }
+    } catch (e) {
+      // Malformed token — stay and let API 401 handle it
+      window.__userRole = 'admin';
+    }
+  })();
+
+  // ─── Role-based sidebar filtering ─────────────────────────────
+  // Each nav-item has a data-roles attribute listing which roles can see it.
+  // Items without data-roles are visible to all authenticated management users.
+  function applySidebarSectionVisibility() {
+    document.querySelectorAll('.sidebar-nav .nav-section-label').forEach(function(label) {
+      var next = label.nextElementSibling;
+      var anyVisible = false;
+      while (next && !next.classList.contains('nav-section-label')) {
+        if (next.style.display !== 'none' && next.classList.contains('nav-item')) anyVisible = true;
+        next = next.nextElementSibling;
+      }
+      label.style.display = anyVisible ? '' : 'none';
+    });
+  }
+
+  function applyFallbackRoleAccess(role) {
+    document.querySelectorAll('.sidebar-nav [data-roles], .mobile-bottom-nav [data-roles], .mobile-more-content [data-roles]').forEach(function(el) {
+      var allowed = (el.getAttribute('data-roles') || '').toLowerCase().split(',');
+      el.style.display = allowed.indexOf(role) === -1 ? 'none' : '';
+    });
+    applySidebarSectionVisibility();
+  }
+
+  function showManagementAccessDenied() {
+    var content = document.querySelector('.content-area');
+    if (!content) return;
+    content.innerHTML = '<div class="card"><div class="card-body"><div style="font-size:22px;font-weight:700;margin-bottom:8px;">Access limited</div><div class="text-muted">This page is turned off for your role.</div></div></div>';
+  }
+
+  function findFirstVisibleManagementLink() {
+    var links = document.querySelectorAll('.sidebar-nav a[data-module], .mobile-bottom-nav a[data-module], .mobile-more-content a[data-module]');
+    for (var i = 0; i < links.length; i++) {
+      if (links[i].style.display === 'none') continue;
+      var href = links[i].getAttribute('href');
+      if (href) return href;
+    }
+    return '';
+  }
+
+  (async function() {
+    var role = (window.__userRole || 'admin').toLowerCase();
+    var appShell = document.querySelector('.app-shell');
+    var activeModuleRaw = appShell && appShell.dataset ? (appShell.dataset.accessModules || appShell.dataset.activePage || '').toLowerCase() : '';
+    var apiBase = appShell && appShell.dataset ? (appShell.dataset.apiBase || '') : '';
+
+    function parseModuleList(value) {
+      return String(value || '')
+        .toLowerCase()
+        .split(',')
+        .map(function(moduleKey) { return moduleKey.trim(); })
+        .filter(Boolean);
+    }
+
+    function hasAnyAllowed(moduleList, allowedSet) {
+      if (!moduleList.length) return true;
+      return moduleList.some(function(moduleKey) { return allowedSet.has(moduleKey); });
+    }
+
+    try {
+      var res = await fetch(apiBase + '/api/management-access', {
+        headers: { Authorization: 'Bearer ' + (localStorage.getItem('token') || '') }
+      });
+      if (!res.ok) throw new Error('role access unavailable');
+
+      var data = await res.json();
+      var roleEnabled = data && data.roleEnabled !== false;
+      var enabledModules = Array.isArray(data && data.enabledModuleKeys)
+        ? data.enabledModuleKeys.map(function(moduleKey) { return String(moduleKey || '').toLowerCase(); })
+        : [];
+      var allowedSet = new Set(enabledModules);
+
+      // Instructors with zero granted admin pages belong in their own portal.
+      if (window.__isInstructor && enabledModules.length === 0) {
+        window.location.href = '/instructor';
+        return;
+      }
+
+      document.querySelectorAll('[data-module]').forEach(function(el) {
+        var moduleKeys = parseModuleList(el.getAttribute('data-module'));
+        var visible = roleEnabled && hasAnyAllowed(moduleKeys, allowedSet);
+        el.style.display = visible ? '' : 'none';
+      });
+
+      applySidebarSectionVisibility();
+
+      if (!roleEnabled || !hasAnyAllowed(parseModuleList(activeModuleRaw), allowedSet)) {
+        var fallbackHref = findFirstVisibleManagementLink();
+        if (fallbackHref && fallbackHref !== window.location.pathname) {
+          window.location.replace(fallbackHref);
+          return;
+        }
+        showManagementAccessDenied();
+      }
+    } catch (e) {
+      // If we can't resolve access, an instructor has no safe admin surface to
+      // fall back to (nav items carry no `instructor` data-role) — send them home.
+      if (window.__isInstructor) { window.location.href = '/instructor'; return; }
+      applyFallbackRoleAccess(role);
+    }
+  })();
+
+  // ─── Date in topbar ──────────────────────────────────────────
+  const _topbarDate = document.getElementById('topbar-date');
+  if (_topbarDate) {
+    _topbarDate.textContent = new Date().toLocaleDateString('en-US', {
+      weekday: 'short', month: 'short', day: 'numeric'
+    });
+  }
+
+  // ─── Auth ────────────────────────────────────────────────────
+  function logout() { localStorage.removeItem('token'); window.location.href = '/admin/login'; }
+
+  // ─── Sidebar collapse ────────────────────────────────────────
+  function toggleSidebar() {
+    const sb = document.getElementById('sidebar');
+    sb.classList.toggle('collapsed');
+    localStorage.setItem('sidebarCollapsed', sb.classList.contains('collapsed'));
+  }
+  if (localStorage.getItem('sidebarCollapsed') === 'true') {
+    document.getElementById('sidebar').classList.add('collapsed');
+  }
+
+  // ─── Mobile more sheet ──────────────────────────────────────
+  function toggleMoreSheet() {
+    document.getElementById('mobileMoreSheet').classList.toggle('open');
+  }
+  function toggleMobileMenu() { toggleMoreSheet(); }
+
+  // ─── Theme toggle ───────────────────────────────────────────
+  function toggleTheme() {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem('admin-theme', next);
+    updateThemeLabels();
+  }
+  function updateThemeLabels() {
+    const isDark = document.documentElement.dataset.theme === 'dark';
+    const label = isDark ? 'Light mode' : 'Dark mode';
+    const a = document.getElementById('themeToggleLabel');
+    const b = document.getElementById('themeToggleLabelMobile');
+    if (a) a.textContent = label;
+    if (b) b.textContent = label;
+  }
+  updateThemeLabels();
+
+  // ─── Global toast helper ────────────────────────────────────
+  // Usage:  showToast('Saved successfully')
+  //         showToast('Failed to save', 'error')
+  //         showToast('Limit reached', 'warning')
+  window.showToast = function(message, type) {
+    const host = document.getElementById('toastHost');
+    if (!host) return;
+    const el = document.createElement('div');
+    el.className = 'toast' + (type ? ' ' + type : '');
+    const iconMap = {
+      success: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>',
+      error:   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+      warning: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+    };
+    el.innerHTML = (iconMap[type] || '') + '<span>' + String(message).replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c])) + '</span>';
+    host.appendChild(el);
+    setTimeout(() => {
+      el.classList.add('exiting');
+      setTimeout(() => el.remove(), 250);
+    }, 3000);
+  };
+</script>
+
+<!-- ── Profile Modal Logic ── -->
+<script>
+  import { isSupported, getSupportDiagnostics, getPermission, isSubscribedHere, enable, disable, listMyDevices, sendTest } from '/src/scripts/push-client.js';
+
+  const API = import.meta.env.PUBLIC_API_URL;
+  const token = localStorage.getItem('token');
+
+  const modal       = document.getElementById('profileModal');
+  const overlay     = document.getElementById('profileOverlay');
+  const avatarBtn   = document.getElementById('topbarAvatar');
+  const closeBtn    = document.getElementById('profileClose');
+
+  // ── Install App button ────────────────────────────────────────────
+  (function() {
+    const btn      = document.getElementById('profileInstallBtn');
+    const label    = document.getElementById('profileInstallLabel');
+    const sub      = document.getElementById('profileInstallSub');
+    const chevron  = document.getElementById('profileInstallChevron');
+    const iosSteps = document.getElementById('profileIosSteps');
+    if (!btn) return;
+
+    const isStandalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.matchMedia('(display-mode: window-controls-overlay)').matches ||
+      navigator.standalone === true;
+
+    if (isStandalone) {
+      label.textContent = 'App Installed';
+      sub.textContent = 'You\'re running Soul Pilates as an app.';
+      chevron.style.display = 'none';
+      btn.style.cursor = 'default';
+      btn.style.opacity = '0.7';
+      return;
+    }
+
+    const ua = navigator.userAgent;
+    const isIOS = /iPhone|iPad|iPod/.test(ua);
+    const isIOSSafari = isIOS && /Version\/[\d.]+ Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
+
+    // Android/Chrome: use deferred prompt captured by InstallPrompt component
+    btn.addEventListener('click', function() {
+      if (window.__pwaInstallPrompt) {
+        window.__pwaInstallPrompt.prompt();
+        window.__pwaInstallPrompt.userChoice.then(function() {
+          window.__pwaInstallPrompt = null;
+        });
+      } else if (isIOSSafari) {
+        // Toggle inline iOS instructions
+        const open = iosSteps.style.display !== 'none';
+        iosSteps.style.display = open ? 'none' : 'block';
+        chevron.style.transform = open ? '' : 'rotate(90deg)';
+      } else {
+        // Chrome/Android but prompt not ready yet — guide via browser UI
+        sub.textContent = 'Tap the browser menu (⋮) and choose "Add to Home Screen".';
+        sub.style.color = 'rgb(212,170,100)';
+        chevron.style.display = 'none';
+      }
+    });
+  })();
+
+  // ── Open / Close ──────────────────────────────────────────────────
+  function openProfile() {
+    modal.classList.add('open');
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    loadProfile();
+    loadPushStatus();
+    loadPreferences();
+  }
+  function closeProfile() {
+    modal.classList.remove('open');
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  avatarBtn?.addEventListener('click', openProfile);
+  closeBtn?.addEventListener('click', closeProfile);
+  overlay?.addEventListener('click', closeProfile);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) closeProfile(); });
+
+  // ── Profile tab switching ─────────────────────────────────────────
+  const ptabBtns   = document.querySelectorAll('.profile-tab');
+  const ptabPanels = {
+    profile:       document.getElementById('ptabProfile'),
+    notifications: document.getElementById('ptabNotifications'),
+  };
+  ptabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      ptabBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      Object.entries(ptabPanels).forEach(([key, panel]) => {
+        panel.style.display = key === btn.dataset.ptab ? '' : 'none';
+        if (key === btn.dataset.ptab) panel.classList.add('active');
+        else panel.classList.remove('active');
+      });
+    });
+  });
+
+  // ── Load Profile (GET /api/me) ────────────────────────────────────
+  let _profileData = null;
+
+  async function loadProfile() {
+    try {
+      const res = await fetch(`${API}/api/me`, {
+        headers: { 'Authorization': 'Bearer ' + token },
+      });
+      if (!res.ok) return;
+      const u = await res.json();
+      _profileData = u;
+
+      // Name
+      document.getElementById('profileNameDisplay').textContent = u.name || 'User';
+      document.getElementById('profileNameInput').value = u.name || '';
+
+      // Email
+      document.getElementById('profileEmailDisplay').textContent = u.email || '';
+      document.getElementById('profileEmailInput').value = u.email || '';
+
+      // Role badge
+      document.getElementById('profileRoleBadge').textContent = u.role || 'User';
+
+      // Avatar — modal
+      const circle = document.getElementById('profileAvatarCircle');
+      if (u.photoUrl) {
+        circle.innerHTML = `<img src="${u.photoUrl}" alt="${u.name}" />`;
+      } else {
+        circle.textContent = (u.name || 'U').charAt(0).toUpperCase();
+      }
+
+      // Avatar — topbar
+      const topInner = document.getElementById('topbarAvatarInner');
+      if (u.photoUrl) {
+        topInner.innerHTML = `<img src="${u.photoUrl}" alt="${u.name}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />`;
+      } else {
+        topInner.textContent = (u.name || 'A').charAt(0).toUpperCase();
+      }
+
+      // Photo upload button — only show if user has a staffId
+      const photoEditBtn = document.getElementById('profileAvatarEditBtn');
+      if (u.staffId) {
+        photoEditBtn.style.display = '';
+      }
+    } catch (err) {
+      console.error('Failed to load profile:', err);
+    }
+  }
+
+  // ── Save Name ─────────────────────────────────────────────────────
+  document.getElementById('profileNameSaveBtn')?.addEventListener('click', async () => {
+    const nameInput = document.getElementById('profileNameInput');
+    const msg = document.getElementById('profileNameMsg');
+    const name = nameInput.value.trim();
+    if (!name) { msg.className = 'profile-msg error'; msg.textContent = 'Name is required.'; return; }
+
+    msg.className = 'profile-msg'; msg.textContent = 'Saving…';
+    try {
+      const r = await fetch(`${API}/api/me/name`, {
+        method: 'PUT',
+        headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name }),
+      });
+      if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error(e.error || 'Failed'); }
+      msg.className = 'profile-msg success'; msg.textContent = '✓ Name updated';
+      document.getElementById('profileNameDisplay').textContent = name;
+      document.getElementById('topbarAvatarInner').textContent = name.charAt(0).toUpperCase();
+      setTimeout(() => { msg.textContent = ''; }, 2000);
+    } catch (err) {
+      msg.className = 'profile-msg error'; msg.textContent = '✗ ' + err.message;
+    }
+  });
+
+  // ── Change Password ───────────────────────────────────────────────
+  document.getElementById('pwdChangeBtn')?.addEventListener('click', async () => {
+    const current = document.getElementById('pwdCurrent').value;
+    const newPwd  = document.getElementById('pwdNew').value;
+    const confirm = document.getElementById('pwdConfirm').value;
+    const msg     = document.getElementById('pwdMsg');
+
+    if (!current) { msg.className = 'profile-msg error'; msg.textContent = 'Enter current password.'; return; }
+    if (newPwd.length < 8) { msg.className = 'profile-msg error'; msg.textContent = 'New password must be at least 8 characters.'; return; }
+    if (newPwd !== confirm) { msg.className = 'profile-msg error'; msg.textContent = 'Passwords do not match.'; return; }
+
+    msg.className = 'profile-msg'; msg.textContent = 'Changing…';
+    try {
+      const r = await fetch(`${API}/api/me/password`, {
+        method: 'PUT',
+        headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ currentPassword: current, newPassword: newPwd }),
+      });
+      if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error(e.error || 'Failed'); }
+      msg.className = 'profile-msg success'; msg.textContent = '✓ Password changed successfully';
+      document.getElementById('pwdCurrent').value = '';
+      document.getElementById('pwdNew').value = '';
+      document.getElementById('pwdConfirm').value = '';
+      setTimeout(() => { msg.textContent = ''; }, 3000);
+    } catch (err) {
+      msg.className = 'profile-msg error'; msg.textContent = '✗ ' + err.message;
+    }
+  });
+
+  // ── Photo Upload ──────────────────────────────────────────────────
+  document.getElementById('profilePhotoInput')?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file || !_profileData?.staffId) return;
+
+    const form = new FormData();
+    form.append('file', file);
+
+    try {
+      const r = await fetch(`${API}/api/media/instructor-photo/${_profileData.staffId}`, {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + token },
+        body: form,
+      });
+      if (!r.ok) { const err = await r.json().catch(() => ({})); throw new Error(err.error || 'Upload failed'); }
+      const data = await r.json();
+      // Update both avatars
+      const circle = document.getElementById('profileAvatarCircle');
+      circle.innerHTML = `<img src="${data.url}" alt="Photo" />`;
+      const topInner = document.getElementById('topbarAvatarInner');
+      topInner.innerHTML = `<img src="${data.url}" alt="Photo" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />`;
+      if (window.showToast) window.showToast('Photo updated', 'success');
+    } catch (err) {
+      if (window.showToast) window.showToast(err.message, 'error');
+    }
+  });
+
+  // ══════════════════════════════════════════════════════════════════
+  // NOTIFICATIONS TAB — push device management + preferences
+  // ══════════════════════════════════════════════════════════════════
+
+  const CATEGORY_LABELS = {
+    NewBooking:     'New Booking',
+    Cancellation:   'Cancellation',
+    Payment:        'Payment Received',
+    Reminder:       'Class Reminder',
+    SystemAlert:    'System Alert',
+    Test:           'Test Notification',
+  };
+
+  // ── Push status & device management ───────────────────────────────
+  async function loadPushStatus() {
+    const badge   = document.getElementById('pm_notifStatusBadge');
+    const enableB = document.getElementById('pm_notifEnableBtn');
+    const disableB= document.getElementById('pm_notifDisableBtn');
+    const testB   = document.getElementById('pm_notifTestBtn');
+    const msg     = document.getElementById('pm_notifMsg');
+    const devList = document.getElementById('pm_notifDeviceList');
+
+    if (!isSupported()) {
+      const d = getSupportDiagnostics();
+      badge.textContent = 'Not available';
+      badge.style.color = 'var(--color-text-muted)';
+      const missing = [];
+      if (!d.sw)    missing.push('Service Worker');
+      if (!d.push)  missing.push('PushManager');
+      if (!d.notif) missing.push('Notification API');
+      if (!d.https) missing.push('HTTPS');
+      if (!d.standalone) {
+        msg.innerHTML = 'Open the app from your <strong>Home Screen icon</strong> (not Safari) then try again.';
+      } else {
+        msg.textContent = `Missing: ${missing.join(', ') || 'unknown'}. Try updating iOS or using Chrome on Android.`;
+      }
+      // Show diagnostics for troubleshooting
+      if (devList) devList.innerHTML = `<li style="font-size:11px;color:var(--color-text-muted);font-family:monospace;">SW:${d.sw} Push:${d.push} Notif:${d.notif} Standalone:${d.standalone} HTTPS:${d.https}</li>`;
+      return;
+    }
+
+    const perm = getPermission();
+    const subscribed = await isSubscribedHere();
+
+    if (subscribed) {
+      badge.textContent = 'Active';
+      badge.style.background = 'var(--color-success)'; badge.style.color = '#fff'; badge.style.borderColor = 'var(--color-success)';
+      disableB.style.display = '';
+      testB.style.display = '';
+    } else if (perm === 'denied') {
+      badge.textContent = 'Blocked';
+      badge.style.color = 'var(--color-danger)';
+      msg.textContent = 'Push is blocked in your browser settings. Please reset permissions.';
+    } else {
+      badge.textContent = 'Off';
+      enableB.style.display = '';
+    }
+
+    // Enable
+    enableB.addEventListener('click', async () => {
+      enableB.disabled = true; msg.textContent = 'Requesting permission…';
+      try {
+        await enable(API, token);
+        msg.textContent = ''; loadPushStatus();
+      } catch (err) { msg.textContent = err.message; }
+      enableB.disabled = false;
+    });
+
+    // Disable
+    disableB.addEventListener('click', async () => {
+      disableB.disabled = true;
+      try {
+        await disable(API, token);
+        loadPushStatus();
+      } catch (err) { msg.textContent = err.message; }
+      disableB.disabled = false;
+    });
+
+    // Test
+    testB.addEventListener('click', async () => {
+      testB.disabled = true;
+      try { await sendTest(API, token); msg.textContent = '✓ Test sent'; setTimeout(() => msg.textContent = '', 2000); }
+      catch (err) { msg.textContent = err.message; }
+      testB.disabled = false;
+    });
+
+    // Device list
+    try {
+      const devices = await listMyDevices(API, token);
+      if (!devices || devices.length === 0) {
+        devList.innerHTML = '<li style="color:var(--color-text-muted);font-size:12px;">No devices registered yet.</li>';
+      } else {
+        devList.innerHTML = devices.map(d => `
+          <li style="font-size:12px;padding:4px 8px;background:var(--color-surface-raised);border-radius:var(--radius-sm);border:1px solid var(--color-border-subtle);display:flex;justify-content:space-between;align-items:center;">
+            <span>${d.userAgent ? d.userAgent.substring(0, 40) + '…' : 'Unknown device'}</span>
+            <span style="font-size:10px;color:var(--color-text-muted);">${d.createdAt ? new Date(d.createdAt).toLocaleDateString() : ''}</span>
+          </li>
+        `).join('');
+      }
+    } catch { devList.innerHTML = '<li style="color:var(--color-text-muted);font-size:12px;">Could not load devices.</li>'; }
+  }
+
+  // ── Notification preferences ──────────────────────────────────────
+  async function loadPreferences() {
+    const prefCatList = document.getElementById('pm_prefCategoryList');
+    try {
+      const res = await fetch(`${API}/api/push/preferences`, {
+        headers: { 'Authorization': 'Bearer ' + token },
+      });
+      if (!res.ok) { prefCatList.innerHTML = '<div style="color:var(--color-danger);font-size:12px;">Failed to load.</div>'; return; }
+      const prefs = await res.json();
+
+      document.getElementById('pm_prefMasterToggle').checked = prefs.enabled;
+      document.getElementById('pm_prefEmailFallback').checked = prefs.emailFallbackEnabled;
+
+      const overrides = prefs.categoryOverrides || {};
+      let html = '';
+      for (const [cat, label] of Object.entries(CATEGORY_LABELS)) {
+        if (cat === 'Test') continue;
+        const isOn = cat in overrides ? overrides[cat] : true;
+        html += `
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:5px 8px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);background:var(--color-surface-raised);font-size:12px;">
+            <input type="checkbox" ${isOn ? 'checked' : ''} data-pm-pref-cat="${cat}" class="pm-pref-cat-toggle" />
+            <span>${label}</span>
+          </label>
+        `;
+      }
+      prefCatList.innerHTML = html;
+    } catch (err) {
+      prefCatList.innerHTML = `<div style="color:var(--color-danger);font-size:12px;">${err.message}</div>`;
+    }
+  }
+
+  document.getElementById('pm_prefSaveBtn')?.addEventListener('click', async () => {
+    const btn = document.getElementById('pm_prefSaveBtn');
+    const msg = document.getElementById('pm_prefSaveMsg');
+    btn.disabled = true; msg.textContent = 'Saving…'; msg.style.color = 'var(--color-text-muted)';
+
+    try {
+      const categoryOverrides = {};
+      document.querySelectorAll('.pm-pref-cat-toggle').forEach(cb => {
+        categoryOverrides[cb.dataset.pmPrefCat] = cb.checked;
+      });
+
+      const r = await fetch(`${API}/api/push/preferences`, {
+        method: 'PUT',
+        headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          enabled: document.getElementById('pm_prefMasterToggle').checked,
+          emailFallbackEnabled: document.getElementById('pm_prefEmailFallback').checked,
+          categoryOverrides,
+        }),
+      });
+      if (!r.ok) throw new Error('Save failed');
+      msg.textContent = '✓ Saved'; msg.style.color = 'var(--color-success)';
+      setTimeout(() => { msg.textContent = ''; }, 2000);
+    } catch {
+      msg.textContent = '✗ Failed'; msg.style.color = 'var(--color-danger)';
+    } finally {
+      btn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

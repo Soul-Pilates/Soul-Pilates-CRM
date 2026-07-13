@@ -1,0 +1,1982 @@
+using System.Globalization;
+using MongoDB.Driver;
+using SoulPilates.Core.DTOs;
+using SoulPilates.Core.Entities;
+using SoulPilates.Core.Interfaces;
+using SoulPilates.Infrastructure.Data;
+
+namespace SoulPilates.Services;
+
+/// <summary>
+/// Mongo-backed analytics service. Owns the read-only aggregations that power
+/// the admin dashboard's KPI cards (P3-S02 / SOW §15.1) and, in later slices,
+/// the `/admin/analytics` page (P3-S03+).
+///
+/// <para>
+/// Strict contract: <strong>every method on this service is read-only and
+/// side-effect-free</strong>. Persisting from a dashboard load would corrupt
+/// the long-tail history with phantom audit rows, so we never call
+/// <c>InsertOneAsync</c> / <c>ReplaceOneAsync</c> / <c>UpdateManyAsync</c>
+/// from anywhere in this file. Domain logic that needs to mutate state lives
+/// in <see cref="IAccountingService"/> / <see cref="IPayrollService"/> instead.
+/// </para>
+/// </summary>
+public class AnalyticsService : IAnalyticsService
+{
+    private readonly IMongoCollection<Invoice> _invoices;
+    private readonly IMongoCollection<Attendance> _attendances;
+    private readonly IMongoCollection<CalendarSession> _sessions;
+    private readonly IMongoCollection<StaffPayable> _staffPayables;
+    private readonly IMongoCollection<OwnerDistribution> _ownerDistributions;
+    private readonly IMongoCollection<Client> _clients;
+    private readonly IMongoCollection<Product> _products;
+    private readonly IMongoCollection<Expense> _expenses;
+    private readonly IMongoCollection<ClientPackage> _clientPackages;
+    private readonly IMongoCollection<Payment> _payments;
+    // Optional — used only by the dashboard Business Summary to fold instructor
+    // commissions into profit. Null in unit tests that construct the service
+    // with just a Mongo context.
+    private readonly IPayrollService? _payroll;
+
+    // Sentinel for an unset Mongo ObjectId reference. P2-S05 schema treats
+    // `Invoice.ClientId` as non-nullable string, so drop-in / anonymous sales
+    // either omit the field (deserialised as empty string) or store the
+    // 24-zero ObjectId. Both are treated as "no human to rank" in Top Clients.
+    private const string EmptyObjectId = "000000000000000000000000";
+
+    public AnalyticsService(MongoDbContext dbContext, IPayrollService? payroll = null)
+    {
+        _payroll = payroll;
+        _invoices = dbContext.GetCollection<Invoice>("Invoices");
+        _attendances = dbContext.GetCollection<Attendance>("Attendances");
+        _sessions = dbContext.GetCollection<CalendarSession>("CalendarSessions");
+        _staffPayables = dbContext.GetCollection<StaffPayable>("StaffPayables");
+        _ownerDistributions = dbContext.GetCollection<OwnerDistribution>("OwnerDistributions");
+        _clients = dbContext.GetCollection<Client>("Clients");
+        _products = dbContext.GetCollection<Product>("Products");
+        _expenses = dbContext.GetCollection<Expense>("Expenses");
+        _clientPackages = dbContext.GetCollection<ClientPackage>("ClientPackages");
+        _payments = dbContext.GetCollection<Payment>("Payments");
+    }
+
+    public async Task<DashboardKpisDto> GetDashboardKpisAsync(DateTime asOfUtc)
+    {
+        // Single anchor: every "this month" / "this week" computation derives
+        // from the same instant so the four KPIs are internally consistent
+        // even if the call straddles a midnight UTC tick.
+        var monthStart = new DateTime(asOfUtc.Year, asOfUtc.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+        var nextMonthStart = monthStart.AddMonths(1);
+        var prevMonthStart = monthStart.AddMonths(-1);
+        var weekStart = StartOfIsoWeek(asOfUtc);
+        var weekEnd = weekStart.AddDays(7);          // Monday-inclusive, next-Monday-exclusive
+        var thirtyDaysAgo = asOfUtc.AddDays(-30);
+
+        var (revenueCurrent, revenuePrev, deltaPct, onlineFeesCurrent) = await ComputeRevenueAsync(monthStart, nextMonthStart, prevMonthStart);
+        var activeClients = await CountActiveClientsAsync(thirtyDaysAgo);
+        var classesThisWeek = await CountClassesThisWeekAsync(weekStart, weekEnd);
+        var (payrollVnd, payrollLabel, payrollIsLatest) = await ComputePayrollEstimateAsync(asOfUtc.Year, asOfUtc.Month);
+
+        return new DashboardKpisDto
+        {
+            MonthlyRevenueVnd = revenueCurrent,
+            MonthlyRevenueDeltaPct = deltaPct,
+            OnlineFeesReceivedVnd = onlineFeesCurrent,
+            ActiveClients30d = activeClients,
+            ClassesThisWeek = classesThisWeek,
+            PayrollEstimateVnd = payrollVnd,
+            PayrollEstimatePeriodLabel = payrollLabel,
+            PayrollEstimateIsLatestComputed = payrollIsLatest,
+            ComputedAt = DateTime.UtcNow,
+        };
+    }
+
+    // ── Helpers ──────────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// Sums <c>Invoice.TotalNet</c> for paid invoices in the current month and
+    /// the previous month, then computes the delta-vs-previous as a percentage.
+    /// Returns <c>null</c> for the delta when the previous month had zero
+    /// revenue &mdash; an &infin;% jump is meaningless on a fresh DB and would
+    /// be more misleading than a dash on the dashboard.
+    /// </summary>
+    private async Task<(decimal current, decimal previous, decimal? deltaPct, decimal feesCurrent)> ComputeRevenueAsync(
+        DateTime monthStart, DateTime nextMonthStart, DateTime prevMonthStart)
+    {
+        var (current, feesCurrent) = await SumCollectedAsync(monthStart, nextMonthStart);
+        var (previous, _) = await SumCollectedAsync(prevMonthStart, monthStart);
+
+        // Divide-by-zero guard. Previous == 0 means the dashboard's first-ever
+        // month — we can't express "infinite growth" honestly, so return null
+        // and let the frontend render a muted "— vs last month" pill.
+        decimal? deltaPct = previous == 0
+            ? (decimal?)null
+            : Math.Round((current - previous) / previous * 100m, 1, MidpointRounding.AwayFromZero);
+
+        return (current, previous, deltaPct, feesCurrent);
+    }
+
+    /// <summary>
+    /// Cash actually collected in <c>[start, end)</c>, split into studio revenue
+    /// and the "VAT (online only)" pass-through fee. Sums payments whose linked
+    /// invoice still EXISTS and is not VOIDED (guards against orphan payments
+    /// inflating the figure). The online fee is NOT studio revenue — it's a
+    /// pass-through surcharge — so each payment is apportioned by the invoice's
+    /// fee ratio: revenue gets the base share, fees get the fee share. This is
+    /// exact for fully-paid invoices and apportions correctly for partial ones.
+    /// </summary>
+    private async Task<(decimal revenue, decimal fees)> SumCollectedAsync(DateTime start, DateTime end)
+    {
+        var payments = await _payments
+            .Find(Builders<Payment>.Filter.And(
+                Builders<Payment>.Filter.Gte(p => p.PaymentDate, start),
+                Builders<Payment>.Filter.Lt(p => p.PaymentDate, end)))
+            .Project(p => new PaymentRevenueRow { InvoiceId = p.InvoiceId, AmountPaid = p.AmountPaid })
+            .ToListAsync();
+        if (payments.Count == 0) return (0m, 0m);
+
+        var invoiceIds = payments
+            .Where(p => !string.IsNullOrEmpty(p.InvoiceId))
+            .Select(p => p.InvoiceId!)
+            .Distinct()
+            .ToList();
+
+        // Fee ratio per valid (non-voided) invoice = OnlineFeeAmount / TotalNet.
+        var feeRatioByInvoice = (await _invoices
+                .Find(Builders<Invoice>.Filter.And(
+                    Builders<Invoice>.Filter.In(i => i.Id, invoiceIds),
+                    Builders<Invoice>.Filter.Ne(i => i.Status, "VOIDED")))
+                .Project(i => new { i.Id, i.OnlineFeeAmount, i.TotalNet })
+                .ToListAsync())
+            .ToDictionary(
+                i => i.Id!,
+                i => i.TotalNet > 0m ? Math.Clamp(i.OnlineFeeAmount / i.TotalNet, 0m, 1m) : 0m);
+
+        decimal revenue = 0m, fees = 0m;
+        foreach (var p in payments)
+        {
+            if (string.IsNullOrEmpty(p.InvoiceId) || !feeRatioByInvoice.TryGetValue(p.InvoiceId, out var ratio))
+                continue; // orphan / voided invoice — excluded entirely
+            var fee = p.AmountPaid * ratio;
+            fees += fee;
+            revenue += p.AmountPaid - fee;
+        }
+        return (revenue, fees);
+    }
+
+    private sealed class PaymentRevenueRow
+    {
+        public string? InvoiceId { get; set; }
+        public decimal AmountPaid { get; set; }
+    }
+
+    /// <summary>
+    /// Distinct count of <c>ClientId</c>s with at least one BOOKED or
+    /// CHECKED_IN attendance in the trailing 30 days. Cancellations,
+    /// late-cancels and no-shows are excluded so "active" reflects clients
+    /// who actually engaged with the studio rather than ones who reserved
+    /// and bailed.
+    /// </summary>
+    private async Task<int> CountActiveClientsAsync(DateTime sinceUtc)
+    {
+        var statuses = new[] { "BOOKED", "CHECKED_IN" };
+
+        // We use Distinct over a server-side projection rather than pulling
+        // the whole collection into memory. For a studio on the scale of
+        // ~100-300 attendances/month, either pattern is fine; the projection
+        // matters when traffic grows. Result is a single round-trip + a
+        // distinct list of strings.
+        var distinct = await _attendances.Distinct(
+            a => a.ClientId,
+            Builders<Attendance>.Filter.And(
+                Builders<Attendance>.Filter.Gte(a => a.BookedAt, sinceUtc),
+                Builders<Attendance>.Filter.In(a => a.Status, statuses)))
+            .ToListAsync();
+
+        return distinct.Count;
+    }
+
+    /// <summary>
+    /// Counts classes the studio actually <b>held with attendees</b> in the current
+    /// Monday&ndash;Sunday window: <c>COMPLETED</c> <see cref="CalendarSession"/> rows
+    /// that have at least one <c>CHECKED_IN</c> attendee. Scheduled-but-not-yet-held
+    /// sessions, and empty sessions (no bookings or all no-shows), are excluded.
+    /// </summary>
+    private async Task<int> CountClassesThisWeekAsync(DateTime weekStartUtc, DateTime weekEndUtc)
+    {
+        var completedSessionIds = await _sessions
+            .Find(Builders<CalendarSession>.Filter.And(
+                Builders<CalendarSession>.Filter.Gte(s => s.StartTime, weekStartUtc),
+                Builders<CalendarSession>.Filter.Lt(s => s.StartTime, weekEndUtc),
+                Builders<CalendarSession>.Filter.Eq(s => s.Status, "COMPLETED")))
+            .Project(s => s.Id)
+            .ToListAsync();
+        if (completedSessionIds.Count == 0) return 0;
+
+        // Distinct completed sessions that had at least one checked-in attendee.
+        var sessionsWithAttendees = await _attendances.Distinct(
+            a => a.CalendarSessionId,
+            Builders<Attendance>.Filter.And(
+                Builders<Attendance>.Filter.In(a => a.CalendarSessionId, completedSessionIds),
+                Builders<Attendance>.Filter.Eq(a => a.Status, "CHECKED_IN")))
+            .ToListAsync();
+
+        return sessionsWithAttendees.Count;
+    }
+
+    /// <summary>
+    /// Sums <c>StaffPayable.TotalPayable + OwnerDistribution.TotalPayable</c>
+    /// for the requested <paramref name="year"/> / <paramref name="month"/>.
+    /// When neither collection has any rows for that month (no washout has
+    /// been computed yet), falls back to the <strong>most recent prior
+    /// month</strong> with data and flags the result so the dashboard can
+    /// render a *"From {label} (current month not yet computed)"* subtitle.
+    /// </summary>
+    /// <returns>
+    /// A 3-tuple of (sum, period-label, isLatestComputed). <c>isLatestComputed</c>
+    /// is <c>true</c> only when the fallback path activated. When neither the
+    /// current month nor any prior month has data, returns <c>(0, "", false)</c>
+    /// and the dashboard handles that as the "no payroll yet computed" state.
+    /// </returns>
+    private async Task<(decimal vnd, string label, bool isLatestComputed)> ComputePayrollEstimateAsync(int year, int month)
+    {
+        // ── 1. Probe the requested month first ──────────────────────────
+        var (currentSum, hasRows) = await SumPayrollAsync(year, month);
+        if (hasRows)
+        {
+            return (currentSum, FormatPeriodLabel(year, month), false);
+        }
+
+        // ── 2. Fall back to the latest prior month with rows ────────────
+        // We use the StaffPayable + OwnerDistribution collections because
+        // those are the only two with payroll-relevant Year/Month tuples.
+        // A union find is simpler and faster than scanning the whole table:
+        // pick the lex-greatest (Year*12+Month) tuple that's strictly before
+        // the requested period.
+        var latest = await FindLatestPayrollPeriodAsync(year, month);
+        if (latest is null)
+        {
+            return (0m, string.Empty, false);
+        }
+
+        var (latestSum, _) = await SumPayrollAsync(latest.Value.year, latest.Value.month);
+        return (latestSum, FormatPeriodLabel(latest.Value.year, latest.Value.month), true);
+    }
+
+    /// <summary>
+    /// Sum of all StaffPayable + OwnerDistribution TotalPayable values for the
+    /// (year, month) tuple. Returns the sum and a flag indicating whether any
+    /// row was found at all (so the caller can distinguish "computed but
+    /// genuinely zero" from "no washout yet").
+    /// </summary>
+    private async Task<(decimal sum, bool hasRows)> SumPayrollAsync(int year, int month)
+    {
+        var staffTask = _staffPayables
+            .Find(s => s.Year == year && s.Month == month)
+            .ToListAsync();
+        var ownerTask = _ownerDistributions
+            .Find(d => d.Year == year && d.Month == month)
+            .ToListAsync();
+        await Task.WhenAll(staffTask, ownerTask);
+
+        var staffSum = staffTask.Result.Sum(s => s.TotalPayable);
+        var ownerSum = ownerTask.Result.Sum(d => d.TotalPayable);
+        var hasRows = staffTask.Result.Count > 0 || ownerTask.Result.Count > 0;
+
+        return (staffSum + ownerSum, hasRows);
+    }
+
+    /// <summary>
+    /// Returns the (year, month) tuple of the latest payroll-bearing month
+    /// strictly before the supplied (year, month). Looks at both collections
+    /// and picks the most recent. <c>null</c> when neither collection has
+    /// rows older than the supplied period.
+    /// </summary>
+    private async Task<(int year, int month)?> FindLatestPayrollPeriodAsync(int year, int month)
+    {
+        // We project Year + Month and sort descending in-memory rather than
+        // relying on a compound sort, because the collections aren't huge and
+        // this keeps the implementation independent of which compound index
+        // happens to be present (those are owned by AccountingService).
+        var staffPeriods = await _staffPayables
+            .Find(Builders<StaffPayable>.Filter.Or(
+                Builders<StaffPayable>.Filter.Lt(s => s.Year, year),
+                Builders<StaffPayable>.Filter.And(
+                    Builders<StaffPayable>.Filter.Eq(s => s.Year, year),
+                    Builders<StaffPayable>.Filter.Lt(s => s.Month, month))))
+            .Project(s => new { s.Year, s.Month })
+            .ToListAsync();
+
+        var ownerPeriods = await _ownerDistributions
+            .Find(Builders<OwnerDistribution>.Filter.Or(
+                Builders<OwnerDistribution>.Filter.Lt(d => d.Year, year),
+                Builders<OwnerDistribution>.Filter.And(
+                    Builders<OwnerDistribution>.Filter.Eq(d => d.Year, year),
+                    Builders<OwnerDistribution>.Filter.Lt(d => d.Month, month))))
+            .Project(d => new { d.Year, d.Month })
+            .ToListAsync();
+
+        var combined = staffPeriods
+            .Select(p => (p.Year, p.Month))
+            .Concat(ownerPeriods.Select(p => (p.Year, p.Month)))
+            .ToList();
+
+        if (combined.Count == 0) return null;
+
+        // Sort descending by (year * 12 + month) so the most recent prior
+        // month wins regardless of which collection it came from.
+        return combined
+            .OrderByDescending(p => p.Year * 12 + p.Month)
+            .First();
+    }
+
+    /// <summary>
+    /// Returns the UTC start-of-Monday for the ISO week containing <paramref name="utc"/>.
+    /// We anchor on Monday because Vietnam &mdash; like the rest of ISO 8601 &mdash;
+    /// treats Monday as the start of the week. Using <c>DayOfWeek.Sunday</c>
+    /// (the .NET default) would split Vietnamese weekends across two reporting buckets.
+    /// </summary>
+    private static DateTime StartOfIsoWeek(DateTime utc)
+    {
+        // DayOfWeek: Sunday=0, Monday=1, …, Saturday=6.
+        // Map to ISO: Monday=0, Tuesday=1, …, Sunday=6.
+        var diff = ((int)utc.DayOfWeek + 6) % 7;
+        var date = new DateTime(utc.Year, utc.Month, utc.Day, 0, 0, 0, DateTimeKind.Utc);
+        return date.AddDays(-diff);
+    }
+
+    /// <summary>
+    /// Renders <c>(2026, 5)</c> as <c>"May 2026"</c>. Uses invariant culture
+    /// because the dashboard is English-only this slice; localisation lands
+    /// in a future i18n slice.
+    /// </summary>
+    private static string FormatPeriodLabel(int year, int month)
+    {
+        var anchor = new DateTime(year, month, 1);
+        return anchor.ToString("MMM yyyy", CultureInfo.InvariantCulture);
+    }
+
+    // ── P3-S03 ── Top Clients ────────────────────────────────────────────────
+
+    /// <inheritdoc />
+    public async Task<List<TopClientDto>> GetTopClientsAsync(AnalyticsRangeQuery range, int top = 10)
+    {
+        // Guard: spec says the controller validates, but a defensive `top <= 0`
+        // check here keeps the service safely callable from tests / direct DI.
+        if (top <= 0) return new List<TopClientDto>();
+
+        var payments = await _payments
+            .Find(Builders<Payment>.Filter.And(
+                Builders<Payment>.Filter.Gte(p => p.PaymentDate, range.StartDate),
+                Builders<Payment>.Filter.Lt(p => p.PaymentDate, range.EndDate)))
+            .ToListAsync();
+
+        var paidByInvoiceId = payments
+            .Where(p => !string.IsNullOrWhiteSpace(p.InvoiceId))
+            .GroupBy(p => p.InvoiceId!)
+            .ToDictionary(g => g.Key, g => g.Sum(p => p.AmountPaid));
+
+        if (paidByInvoiceId.Count == 0) return new List<TopClientDto>();
+
+        var paidInvoices = await _invoices
+            .Find(Builders<Invoice>.Filter.In(i => i.Id, paidByInvoiceId.Keys))
+            .ToListAsync();
+
+        // Anonymous invoices contribute revenue to other surfaces (P2-S11 grid)
+        // but Top Clients needs a human to rank — strip them here.
+        var rankable = paidInvoices
+            .Where(i => !IsAnonymousClient(i.ClientId))
+            .Where(i => paidByInvoiceId.GetValueOrDefault(i.Id ?? string.Empty) > 0m)
+            .ToList();
+
+        if (rankable.Count == 0) return new List<TopClientDto>();
+
+        // Resolve which ProductIds in the window are PACKAGE-typed. We need
+        // this to stamp HasPackagePurchase. One round-trip for every product
+        // referenced; cheaper than a `$lookup` per invoice and still fast at
+        // studio scale (catalogue size O(50-100)).
+        var distinctProductIds = rankable
+            .SelectMany(i => i.Lines.Select(l => l.ProductId))
+            .Where(pid => !string.IsNullOrEmpty(pid))
+            .Distinct()
+            .ToList();
+
+        var packageProductIds = distinctProductIds.Count == 0
+            ? new HashSet<string>()
+            : (await _products
+                .Find(Builders<Product>.Filter.And(
+                    Builders<Product>.Filter.In(p => p.Id, distinctProductIds),
+                    Builders<Product>.Filter.Eq(p => p.Type, "PACKAGE")))
+                .Project(p => p.Id!)  // BaseEntity.Id is annotated nullable but Mongo always populates _id on read.
+                .ToListAsync())
+                .ToHashSet();
+
+        // Group by client, summing TotalNet + InvoiceCount and stamping
+        // HasPackagePurchase iff *any* line in any of that client's invoices
+        // resolves to a PACKAGE product.
+        var grouped = rankable
+            .GroupBy(i => i.ClientId)
+            .Select(g => new
+            {
+                ClientId = g.Key,
+                RevenueVnd = g.Sum(i => paidByInvoiceId.GetValueOrDefault(i.Id ?? string.Empty)),
+                InvoiceCount = g.Count(),
+                FirstInvoiceDate = g.Min(i => i.IssueDate),
+                LastInvoiceDate = g.Max(i => i.IssueDate),
+                HasPackagePurchase = g.Any(i =>
+                    i.Lines.Any(l => packageProductIds.Contains(l.ProductId))),
+            })
+            .OrderByDescending(x => x.RevenueVnd)
+            .Take(top)
+            .ToList();
+
+        if (grouped.Count == 0) return new List<TopClientDto>();
+
+        // Resolve client display names. One bulk fetch beats N individual
+        // FindOneByIdAsync calls. Missing clients (deleted, GDPR-erased, etc.)
+        // are surfaced with a placeholder name so the dashboard still ranks
+        // them; the operator can decide whether to investigate.
+        var clientIds = grouped.Select(g => g.ClientId).ToList();
+        var clients = await _clients
+            .Find(Builders<Client>.Filter.In(c => c.Id, clientIds))
+            .Project(c => new { c.Id, c.FullName, c.CountryOfOrigin })
+            .ToListAsync();
+        var clientLookup = clients.ToDictionary(c => c.Id!, c => (c.FullName, c.CountryOfOrigin));  // _id always populated on read.
+
+        return grouped.Select(g =>
+        {
+            var hasName = clientLookup.TryGetValue(g.ClientId, out var info);
+            return new TopClientDto
+            {
+                ClientId = g.ClientId,
+                FullName = hasName ? info.FullName : "(deleted client)",
+                Country = hasName ? info.CountryOfOrigin : null,
+                RevenueVnd = g.RevenueVnd,
+                InvoiceCount = g.InvoiceCount,
+                FirstInvoiceDate = g.FirstInvoiceDate,
+                LastInvoiceDate = g.LastInvoiceDate,
+                HasPackagePurchase = g.HasPackagePurchase,
+            };
+        }).ToList();
+    }
+
+    /// <summary>
+    /// True when the supplied client id should be treated as anonymous /
+    /// drop-in (excluded from Top Clients ranking). Covers the three shapes
+    /// real-world data has produced: <c>null</c>, empty string, and the
+    /// 24-zero ObjectId sentinel.
+    /// </summary>
+    private static bool IsAnonymousClient(string? clientId)
+        => string.IsNullOrWhiteSpace(clientId) || clientId == EmptyObjectId;
+
+    // ── P3-S03 ── Top Class Times ────────────────────────────────────────────
+
+    /// <inheritdoc />
+    public async Task<List<TopClassTimeDto>> GetTopClassTimesAsync(AnalyticsRangeQuery range, string? format = null)
+    {
+        // 1. Pull sessions that started in window and weren't cancelled or blocked.
+        // These define the universe of "classes held" — the denominator for
+        // OccupancyPct and the bucket source for hour-of-day.
+        var sessionFilters = new List<FilterDefinition<CalendarSession>>
+        {
+            Builders<CalendarSession>.Filter.Gte(s => s.StartTime, range.StartDate),
+            Builders<CalendarSession>.Filter.Lt(s => s.StartTime, range.EndDate),
+            Builders<CalendarSession>.Filter.In(s => s.Status, new[] { "SCHEDULED", "COMPLETED" }),
+        };
+        if (!string.IsNullOrWhiteSpace(format))
+        {
+            // Allow caller to filter to GROUP / MAT / PRIVATE / DUO. Unknown values
+            // pass through to Mongo and just yield no rows — acceptable since
+            // the controller layer is the gatekeeper.
+            sessionFilters.Add(Builders<CalendarSession>.Filter.Eq(s => s.Format, format));
+        }
+
+        var sessions = await _sessions
+            .Find(Builders<CalendarSession>.Filter.And(sessionFilters))
+            .ToListAsync();
+        if (sessions.Count == 0) return new List<TopClassTimeDto>();
+
+        var sessionIds = sessions.Select(s => s.Id).ToList();
+
+        // 2. Pull attendances that link to those sessions and counted as a
+        // booking (BOOKED) or a check-in (CHECKED_IN). Cancellations and
+        // no-shows are excluded from BookingCount per the spec.
+        var attendances = await _attendances
+            .Find(Builders<Attendance>.Filter.And(
+                Builders<Attendance>.Filter.In(a => a.CalendarSessionId, sessionIds),
+                Builders<Attendance>.Filter.In(a => a.Status, new[] { "BOOKED", "CHECKED_IN" })))
+            .ToListAsync();
+
+        // 3. Build the bucket map. Key = (HourOfDay UTC, Format).
+        // We carry the session's Format on the bucket key so a 9am hour with
+        // both GROUP and PRIVATE sessions surfaces as two rows, which is what
+        // the bar chart wants. When `format` was already filtered server-side,
+        // every bucket has the same Format anyway.
+        var sessionLookup = sessions.ToDictionary(s => s.Id!, s => s);  // _id always populated on read.
+        var buckets = new Dictionary<(int hour, string fmt), BucketAccumulator>();
+
+        foreach (var session in sessions)
+        {
+            var key = (session.StartTime.Hour, session.Format);
+            if (!buckets.TryGetValue(key, out var acc))
+            {
+                acc = new BucketAccumulator();
+                buckets[key] = acc;
+            }
+            acc.SessionsHeld += 1;
+            acc.CapacitySum += session.Capacity;
+        }
+
+        foreach (var attendance in attendances)
+        {
+            // Defensive: the attendance's session may have been filtered out
+            // by the format filter — skip it if so rather than orphan-counting.
+            if (attendance.CalendarSessionId is null) continue;
+            if (!sessionLookup.TryGetValue(attendance.CalendarSessionId, out var session)) continue;
+
+            var key = (session.StartTime.Hour, session.Format);
+            if (!buckets.TryGetValue(key, out var acc)) continue;
+
+            acc.BookingCount += 1;
+            if (attendance.Status == "CHECKED_IN") acc.AttendedCount += 1;
+        }
+
+        // 4. Materialise to DTOs sorted by BookingCount desc, then hour asc
+        // (so two equally-popular hours render in chronological order).
+        return buckets
+            .Select(kvp => new TopClassTimeDto
+            {
+                HourOfDay = kvp.Key.hour,
+                Format = kvp.Key.fmt,
+                BookingCount = kvp.Value.BookingCount,
+                AttendedCount = kvp.Value.AttendedCount,
+                SessionsHeld = kvp.Value.SessionsHeld,
+                OccupancyPct = ComputeOccupancyPct(kvp.Value),
+            })
+            .OrderByDescending(b => b.BookingCount)
+            .ThenBy(b => b.HourOfDay)
+            .ToList();
+    }
+
+    /// <summary>
+    /// Per-bucket running totals. Internal helper class — not exposed.
+    /// </summary>
+    private sealed class BucketAccumulator
+    {
+        public int BookingCount;
+        public int AttendedCount;
+        public int SessionsHeld;
+        public int CapacitySum;
+    }
+
+    /// <summary>
+    /// AttendedCount / (SessionsHeld * AvgCapacity) * 100, rounded to 1dp.
+    /// Returns 0 when no sessions held (empty bucket can't yield a percentage).
+    /// We use AvgCapacity rather than max-or-first so a bucket where one slot
+    /// was a 12-cap reformer and another was a 10-cap mat doesn't get
+    /// arithmetically punished.
+    /// </summary>
+    private static decimal ComputeOccupancyPct(BucketAccumulator acc)
+    {
+        if (acc.SessionsHeld == 0 || acc.CapacitySum == 0) return 0m;
+
+        // CapacitySum is the sum across SessionsHeld sessions, so dividing
+        // AttendedCount by CapacitySum yields the same answer as dividing by
+        // (SessionsHeld * AvgCapacity) — with one fewer rounding step.
+        var pct = (decimal)acc.AttendedCount / acc.CapacitySum * 100m;
+        return Math.Round(pct, 1, MidpointRounding.AwayFromZero);
+    }
+
+    // ── P3-S04 ── Customer mix (recurring vs one-time vs dormant) ────────────
+
+    /// <inheritdoc />
+    public async Task<List<CustomerSegmentationDto>> GetCustomerSegmentationAsync(AnalyticsRangeQuery range)
+    {
+        // 1. Cohort window: trailing 90 days from range.EndDate.
+        // Anchored on EndDate (not StartDate) per the spec — for a "March 2026"
+        // view the segmentation reflects who's recurring as of end-of-March,
+        // independent of how wide the surrounding revenue window is.
+        var cohortEnd = range.EndDate;
+        var cohortStart = cohortEnd.AddDays(-90);
+
+        // 2. Pull attendances inside the cohort window. Excludes CANCELLED /
+        // NO_SHOW / LATE_CANCEL — those don't represent the kind of client
+        // engagement we're segmenting on. BookedAt is the canonical engagement
+        // timestamp (matches GetDashboardKpisAsync's active-clients window).
+        var cohortAttendances = await _attendances
+            .Find(Builders<Attendance>.Filter.And(
+                Builders<Attendance>.Filter.Gte(a => a.BookedAt, cohortStart),
+                Builders<Attendance>.Filter.Lt(a => a.BookedAt, cohortEnd),
+                Builders<Attendance>.Filter.In(a => a.Status, new[] { "BOOKED", "CHECKED_IN" })))
+            .Project(a => new { a.ClientId, a.BookedAt })
+            .ToListAsync();
+
+        // 3. Group by client → count attendances. Drop anonymous rows (no
+        // client to bucket). At studio scale this is ~hundreds of attendances;
+        // C#-side grouping is faster than a Mongo $group + roundtrip.
+        var attendanceByClient = cohortAttendances
+            .Where(a => !IsAnonymousClient(a.ClientId))
+            .GroupBy(a => a.ClientId!)
+            .ToDictionary(g => g.Key, g => g.Count());
+
+        // 4. Bucket clients into RECURRING / ONE_TIME based on count.
+        var recurringIds = attendanceByClient
+            .Where(kv => kv.Value >= 2)
+            .Select(kv => kv.Key)
+            .ToHashSet();
+        var oneTimeIds = attendanceByClient
+            .Where(kv => kv.Value == 1)
+            .Select(kv => kv.Key)
+            .ToHashSet();
+
+        // 5. DORMANT cross-check. A dormant client has zero cohort-window
+        // attendances but ≥ 1 historical attendance ever. Strategy:
+        //   a. Pull every distinct ClientId that's ever generated an
+        //      attendance row (excluding anonymous rows).
+        //   b. Subtract recurring + one-time → remainder = dormant candidates.
+        //   c. Intersect with currently-active Client documents so soft-deleted
+        //      clients don't pad the dormant count with ghosts.
+        var allEverAttendedIds = (await _attendances
+            .Distinct(a => a.ClientId, Builders<Attendance>.Filter.Empty)
+            .ToListAsync())
+            .Where(id => !IsAnonymousClient(id))
+            .Where(id => id != null)
+            .Select(id => id!)
+            .ToHashSet();
+
+        var dormantCandidates = allEverAttendedIds
+            .Except(recurringIds)
+            .Except(oneTimeIds)
+            .ToList();
+
+        var activeDormantIds = dormantCandidates.Count == 0
+            ? new HashSet<string>()
+            : (await _clients
+                // Existence check only. Client / BaseEntity carry no IsActive
+                // / soft-delete column at this point in Phase 3, so a candidate
+                // surviving this filter just means "still has a Client document"
+                // — a hard-deleted (GDPR-erased) client drops out cleanly.
+                // Add an `IsActive` clause here if/when the schema gains one.
+                .Find(Builders<Client>.Filter.In(c => c.Id, dormantCandidates))
+                .Project(c => c.Id!)
+                .ToListAsync())
+                .ToHashSet();
+
+        // 6. Per-segment revenue. Pull every PAID invoice in the supplied
+        // range once and bucket the totals C#-side; cheaper than three
+        // separate $lookup-per-segment queries.
+        var rangePayments = await _payments
+            .Find(Builders<Payment>.Filter.And(
+                Builders<Payment>.Filter.Gte(p => p.PaymentDate, range.StartDate),
+                Builders<Payment>.Filter.Lt(p => p.PaymentDate, range.EndDate)))
+            .ToListAsync();
+
+        var paidByInvoiceId = rangePayments
+            .Where(p => !string.IsNullOrWhiteSpace(p.InvoiceId))
+            .GroupBy(p => p.InvoiceId!)
+            .ToDictionary(g => g.Key, g => g.Sum(p => p.AmountPaid));
+
+        var rangeInvoices = paidByInvoiceId.Count == 0
+            ? new List<(string? ClientId, decimal TotalNet)>()
+            : (await _invoices
+                .Find(Builders<Invoice>.Filter.In(i => i.Id, paidByInvoiceId.Keys))
+                .Project(i => new { i.Id, i.ClientId })
+                .ToListAsync())
+                .Select(i => (
+                    ClientId: i.ClientId,
+                    TotalNet: paidByInvoiceId.GetValueOrDefault(i.Id ?? string.Empty)))
+                .ToList();
+
+        decimal recurringRevenue = 0m;
+        decimal oneTimeRevenue = 0m;
+        decimal dormantRevenue = 0m;
+        foreach (var inv in rangeInvoices)
+        {
+            if (IsAnonymousClient(inv.ClientId)) continue;
+            if (recurringIds.Contains(inv.ClientId!)) recurringRevenue += inv.TotalNet;
+            else if (oneTimeIds.Contains(inv.ClientId!)) oneTimeRevenue += inv.TotalNet;
+            else if (activeDormantIds.Contains(inv.ClientId!)) dormantRevenue += inv.TotalNet;
+            // Otherwise the invoice belongs to a client with no historical
+            // attendance at all — they're outside the segmentation universe
+            // (typically a brand-new client whose first attendance hasn't been
+            // recorded yet). We drop them silently rather than introduce a
+            // fourth "Unsegmented" row that'd just confuse the operator.
+        }
+
+        // 7. RevenueShare math. Q3-S04-2 = (A): denominator excludes DORMANT.
+        // The headline ratio is a binary recurring-vs-one-time read; dormant
+        // contributes a footnote. Avoids divide-by-zero when both buckets
+        // are empty (segment-share = 0 in that case is the honest answer).
+        var binaryRevenue = recurringRevenue + oneTimeRevenue;
+        decimal Share(decimal segmentRevenue) =>
+            binaryRevenue == 0m
+                ? 0m
+                : Math.Round(segmentRevenue / binaryRevenue, 4);
+
+        return new List<CustomerSegmentationDto>
+        {
+            new()
+            {
+                Segment = "RECURRING",
+                ClientCount = recurringIds.Count,
+                RevenueVnd = recurringRevenue,
+                RevenueShare = Share(recurringRevenue),
+                AttendanceCount = recurringIds.Sum(id => attendanceByClient[id]),
+            },
+            new()
+            {
+                Segment = "ONE_TIME",
+                ClientCount = oneTimeIds.Count,
+                RevenueVnd = oneTimeRevenue,
+                RevenueShare = Share(oneTimeRevenue),
+                AttendanceCount = oneTimeIds.Count,  // by definition = 1 each
+            },
+            new()
+            {
+                Segment = "DORMANT",
+                ClientCount = activeDormantIds.Count,
+                RevenueVnd = dormantRevenue,
+                // DORMANT is excluded from the denominator. Its share is
+                // intentionally surfaced as 0; the dashboard treats it as a
+                // footnote, not a chart slice.
+                RevenueShare = 0m,
+                AttendanceCount = 0,  // by definition — no in-window engagement
+            },
+        };
+    }
+
+    // ── P3-S05 ── Country distribution (all-time snapshot, no date window) ─
+
+    private const string UnknownCountrySentinel = "Unknown";
+
+    /// <inheritdoc />
+    public async Task<List<CountryDistributionDto>> GetCountryDistributionAsync()
+    {
+        // 1. Pull every client's country-of-origin. Projection keeps the read
+        // light — we don't need any other field. At studio scale this is a
+        // few hundred rows; running this through a Mongo `$group` pipeline
+        // would be overkill and would also force us to encode the
+        // null/empty/whitespace → "Unknown" rollup as a `$cond` / `$ifNull`
+        // chain, which obscures the intent. C#-side grouping reads cleanly.
+        var countries = await _clients
+            .Find(Builders<Client>.Filter.Empty)
+            .Project(c => c.CountryOfOrigin)
+            .ToListAsync();
+
+        if (countries.Count == 0) return new List<CountryDistributionDto>();
+
+        // 2. Bucket by country. null / empty / whitespace all collapse to
+        // the "Unknown" sentinel — operators want a single row to scan, not
+        // three different flavours of missing data.
+        var grouped = countries
+            .GroupBy(c => string.IsNullOrWhiteSpace(c) ? UnknownCountrySentinel : c!.Trim())
+            .Select(g => new { Country = g.Key, Count = g.Count() })
+            .ToList();
+
+        var total = grouped.Sum(g => g.Count);
+        if (total == 0) return new List<CountryDistributionDto>();
+
+        // 3. Sort: descending by count, with "Unknown" pinned last regardless
+        // of its count. The two-level sort keeps the operator's eye on real
+        // countries first; an "Unknown" row that overshadows real data would
+        // hint at a data-quality problem the operator already knows about.
+        // Tie-break by country name ascending so the order is deterministic
+        // across runs (matters for snapshot tests + UX consistency).
+        var ordered = grouped
+            .OrderBy(g => g.Country == UnknownCountrySentinel ? 1 : 0)
+            .ThenByDescending(g => g.Count)
+            .ThenBy(g => g.Country, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        // 4. Project to DTOs with shares. Share precision matches P3-S04
+        // (4 d.p.) so the frontend percent column is consistent across cards.
+        return ordered.Select(g => new CountryDistributionDto
+        {
+            Country = g.Country,
+            ClientCount = g.Count,
+            Share = Math.Round((decimal)g.Count / total, 4),
+        }).ToList();
+    }
+
+    // ── P3-S06a ── Attendance health rates ────────────────────────────────
+
+    private static readonly HashSet<string> _validGroupBy =
+        new(StringComparer.OrdinalIgnoreCase) { "instructor", "blueprint", "timeSlot" };
+
+    /// <inheritdoc />
+    public async Task<List<AttendanceRateDto>> GetAttendanceRatesAsync(
+        AnalyticsRangeQuery range, string groupBy)
+    {
+        if (range == null) throw new ArgumentNullException(nameof(range));
+        if (string.IsNullOrWhiteSpace(groupBy) || !_validGroupBy.Contains(groupBy))
+        {
+            // Defensive — controller already validates, but a service-level
+            // guard means a future internal caller can't get a misleading
+            // empty result by passing garbage.
+            throw new ArgumentException(
+                $"groupBy must be one of: instructor, blueprint, timeSlot. Got: '{groupBy}'.",
+                nameof(groupBy));
+        }
+
+        // 1. Pull completed sessions in the window. The denominator policy
+        // (Q3-S06a-1 = A) is "only sessions the studio held" — sessions
+        // cancelled by the studio shouldn't drag down the instructor's
+        // no-show rate. We project just the fields we need to keep the
+        // read light.
+        var sessions = await _sessions
+            .Find(s =>
+                s.StartTime >= range.StartDate &&
+                s.StartTime < range.EndDate &&
+                s.Status == "COMPLETED")
+            .Project(s => new
+            {
+                s.Id,
+                s.InstructorId,
+                s.InstructorName,
+                s.ClassBlueprintId,
+                s.ClassName,
+                s.StartTime,
+            })
+            .ToListAsync();
+
+        if (sessions.Count == 0) return new List<AttendanceRateDto>();
+
+        // Lookup table keyed by session id — every grouping needs to look
+        // up session metadata for each attendance, and a dictionary keeps
+        // the inner loop O(1) instead of O(n).
+        var sessionsById = sessions.ToDictionary(s => s.Id!, s => s);
+        var sessionIds = sessionsById.Keys.ToList();
+
+        // 2. Pull attendances against those sessions. Excludes RESERVED at
+        // the Mongo layer — those clients never confirmed intent so a
+        // reserved-then-abandoned slot doesn't punish anyone. The remaining
+        // statuses (BOOKED / CHECKED_IN / NO_SHOW / LATE_CANCEL / CANCELLED)
+        // all represent a confirmed booking that resolved one way or another.
+        var attendances = await _attendances
+            .Find(Builders<Attendance>.Filter.And(
+                Builders<Attendance>.Filter.In(a => a.CalendarSessionId, sessionIds),
+                Builders<Attendance>.Filter.Ne(a => a.Status, "RESERVED")))
+            .Project(a => new { a.CalendarSessionId, a.Status })
+            .ToListAsync();
+
+        if (attendances.Count == 0)
+        {
+            // Sessions held but nobody booked — represent as one row per
+            // group with zero rates so the operator sees "we ran X sessions
+            // but had no attendance" rather than a confusing empty card.
+            return BuildEmptyAttendanceRows(sessions, groupBy);
+        }
+
+        // 3. Group on the requested dimension. The grouper produces both
+        // the stable key and the display label in one place so the three
+        // groupBy variants share the same downstream rollup logic. Local
+        // static func avoids C# 10 lambda return-type inference issues
+        // with switch expressions on tuple types.
+        var lower = groupBy.ToLowerInvariant();
+        (string key, string label) Group(string sid)
+        {
+            var s = sessionsById[sid];
+            switch (lower)
+            {
+                case "instructor":
+                    return (s.InstructorId ?? string.Empty,
+                        string.IsNullOrWhiteSpace(s.InstructorName) ? "(unassigned)" : s.InstructorName);
+                case "blueprint":
+                    return (s.ClassBlueprintId ?? string.Empty,
+                        string.IsNullOrWhiteSpace(s.ClassName) ? "(unnamed class)" : s.ClassName);
+                case "timeslot":
+                    // UTC HH bucket — folds into the existing _studioTz
+                    // follow-up; do NOT silently translate to studio-local
+                    // here without consensus on a global TZ constant first.
+                    var hh = s.StartTime.ToUniversalTime().Hour.ToString("D2");
+                    return (hh, $"{hh}:00");
+                default:
+                    throw new InvalidOperationException($"unreachable groupBy: {lower}");
+            }
+        }
+
+        // 4. Walk each attendance, attribute it to a (key, label) bucket.
+        // We track session-ids per-bucket as a HashSet so CompletedSessions
+        // counts unique sessions held for the group, not "attendance rows
+        // referencing a session" (which would over-count for popular slots).
+        var buckets = new Dictionary<string, AttendanceRateAccumulator>(StringComparer.Ordinal);
+        foreach (var att in attendances)
+        {
+            if (string.IsNullOrEmpty(att.CalendarSessionId)) continue;
+            if (!sessionsById.ContainsKey(att.CalendarSessionId)) continue;
+
+            var (key, label) = Group(att.CalendarSessionId);
+            if (!buckets.TryGetValue(key, out var acc))
+            {
+                acc = new AttendanceRateAccumulator { Key = key, Label = label };
+                buckets[key] = acc;
+            }
+            acc.SessionIds.Add(att.CalendarSessionId);
+            acc.AttendanceCount++;
+            if (att.Status == "NO_SHOW") acc.NoShowCount++;
+            else if (att.Status == "LATE_CANCEL") acc.LateCancelCount++;
+        }
+
+        // Also surface groups where sessions were held but nobody booked —
+        // they're meaningful zero-rate rows the operator should see.
+        foreach (var s in sessions)
+        {
+            var (key, label) = Group(s.Id!);
+            if (!buckets.TryGetValue(key, out var acc))
+            {
+                acc = new AttendanceRateAccumulator { Key = key, Label = label };
+                buckets[key] = acc;
+            }
+            acc.SessionIds.Add(s.Id!);
+        }
+
+        // 5. Project to DTOs. Sort: descending by no-show rate, tied buckets
+        // resolved by descending attendance count so high-traffic groups
+        // beat low-traffic ones at the same rate.
+        return buckets.Values
+            .Select(b => new AttendanceRateDto
+            {
+                GroupKey = b.Key,
+                GroupLabel = b.Label,
+                CompletedSessions = b.SessionIds.Count,
+                AttendanceCount = b.AttendanceCount,
+                NoShowCount = b.NoShowCount,
+                LateCancelCount = b.LateCancelCount,
+                NoShowRate = b.AttendanceCount == 0
+                    ? 0m
+                    : Math.Round((decimal)b.NoShowCount / b.AttendanceCount, 4),
+                LateCancelRate = b.AttendanceCount == 0
+                    ? 0m
+                    : Math.Round((decimal)b.LateCancelCount / b.AttendanceCount, 4),
+            })
+            .OrderByDescending(r => r.NoShowRate)
+            .ThenByDescending(r => r.AttendanceCount)
+            .ThenBy(r => r.GroupLabel, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    /// <summary>
+    /// Builds zero-attendance rows when the window had completed sessions
+    /// but no booked attendances. Each group gets a single row with
+    /// CompletedSessions populated and all rate fields = 0.
+    /// </summary>
+    private static List<AttendanceRateDto> BuildEmptyAttendanceRows<TSession>(
+        IEnumerable<TSession> sessions, string groupBy)
+        where TSession : class
+    {
+        // Reuses the same grouping logic by funnelling through a small
+        // local lambda. Kept private + nested-generic so the closure
+        // captures the dynamic anonymous-type fields cleanly.
+        var dict = new Dictionary<string, AttendanceRateDto>(StringComparer.Ordinal);
+        foreach (dynamic s in sessions)
+        {
+            string key, label;
+            switch (groupBy.ToLowerInvariant())
+            {
+                case "instructor":
+                    key = (string)(s.InstructorId ?? string.Empty);
+                    label = string.IsNullOrWhiteSpace((string)s.InstructorName) ? "(unassigned)" : (string)s.InstructorName;
+                    break;
+                case "blueprint":
+                    key = (string)(s.ClassBlueprintId ?? string.Empty);
+                    label = string.IsNullOrWhiteSpace((string)s.ClassName) ? "(unnamed class)" : (string)s.ClassName;
+                    break;
+                default: // timeSlot
+                    var h = ((DateTime)s.StartTime).ToUniversalTime().Hour.ToString("D2");
+                    key = h;
+                    label = $"{h}:00";
+                    break;
+            }
+            if (!dict.TryGetValue(key, out var row))
+            {
+                row = new AttendanceRateDto { GroupKey = key, GroupLabel = label };
+                dict[key] = row;
+            }
+            row.CompletedSessions++;
+        }
+        return dict.Values
+            .OrderBy(r => r.GroupLabel, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    /// <summary>Mutable accumulator used during the group-and-rollup pass.</summary>
+    private sealed class AttendanceRateAccumulator
+    {
+        public string Key { get; set; } = string.Empty;
+        public string Label { get; set; } = string.Empty;
+        public HashSet<string> SessionIds { get; } = new(StringComparer.Ordinal);
+        public int AttendanceCount { get; set; }
+        public int NoShowCount { get; set; }
+        public int LateCancelCount { get; set; }
+    }
+
+    // ── P3-S06b ── Occupancy + booking-lead-time ───────────────────────
+
+    /// <inheritdoc />
+    public async Task<List<OccupancyDto>> GetOccupancyAsync(AnalyticsRangeQuery range)
+    {
+        if (range == null) throw new ArgumentNullException(nameof(range));
+
+        // Stage 1: completed GROUP sessions in window. Format scope is the
+        // critical filter — Private/Duo occupancy is degenerate (1-on-1
+        // sessions are always 0% or 100%) and the §15.2 SOW row title is
+        // literally "Avg Group Class Occupancy". Project only what we
+        // need so the read stays cheap.
+        var sessions = await _sessions
+            .Find(s =>
+                s.StartTime >= range.StartDate &&
+                s.StartTime < range.EndDate &&
+                s.Status == "COMPLETED" &&
+                s.Format == "GROUP")
+            .Project(s => new
+            {
+                s.Id,
+                s.ClassBlueprintId,
+                s.ClassName,
+                s.Capacity,
+            })
+            .ToListAsync();
+
+        if (sessions.Count == 0) return new List<OccupancyDto>();
+
+        var sessionIds = sessions.Select(s => s.Id!).ToList();
+
+        // Stage 2: attendances against those sessions, restricted to the
+        // statuses that count toward our two numerators. We pull both
+        // BOOKED and CHECKED_IN in one query so the per-attendance loop
+        // can attribute each to the correct counter without a second
+        // round-trip.
+        var attendances = await _attendances
+            .Find(Builders<Attendance>.Filter.And(
+                Builders<Attendance>.Filter.In(a => a.CalendarSessionId, sessionIds),
+                Builders<Attendance>.Filter.In(a => a.Status, new[] { "BOOKED", "CHECKED_IN" })))
+            .Project(a => new { a.CalendarSessionId, a.Status })
+            .ToListAsync();
+
+        // Stage 3: per-blueprint rollup. Capacity comes from the session
+        // pass (one entry per session), counts come from the attendance
+        // pass (one entry per attendance). Two passes rather than a
+        // grouped LINQ join because Capacity is a session attribute, not
+        // an attendance attribute, and we want to count distinct sessions.
+        var buckets = new Dictionary<string, OccupancyAccumulator>(StringComparer.Ordinal);
+
+        foreach (var s in sessions)
+        {
+            var key = s.ClassBlueprintId ?? string.Empty;
+            if (!buckets.TryGetValue(key, out var acc))
+            {
+                acc = new OccupancyAccumulator
+                {
+                    BlueprintId = key,
+                    BlueprintName = string.IsNullOrWhiteSpace(s.ClassName) ? "(unnamed class)" : s.ClassName,
+                };
+                buckets[key] = acc;
+            }
+            acc.SessionsHeld++;
+            acc.TotalCapacity += s.Capacity;
+            acc.SessionIds.Add(s.Id!);
+        }
+
+        // Map session-id → blueprint key so the attendance pass can
+        // attribute each row in O(1). Built off the session pass so we
+        // never miss a session that had zero attendances (common at
+        // empty studio hours).
+        var sessionToBlueprint = sessions.ToDictionary(s => s.Id!, s => s.ClassBlueprintId ?? string.Empty);
+
+        foreach (var a in attendances)
+        {
+            if (string.IsNullOrEmpty(a.CalendarSessionId)) continue;
+            if (!sessionToBlueprint.TryGetValue(a.CalendarSessionId, out var key)) continue;
+            if (!buckets.TryGetValue(key, out var acc)) continue;
+
+            acc.BookedCount++; // BOOKED + CHECKED_IN both count as "confirmed seat"
+            if (a.Status == "CHECKED_IN") acc.CheckedInCount++;
+        }
+
+        // Stage 4: project to DTOs with both rates. Rounded to 4dp to
+        // match the AttendanceRates / CountryDistribution precision.
+        return buckets.Values
+            .Select(b => new OccupancyDto
+            {
+                BlueprintId = b.BlueprintId,
+                BlueprintName = b.BlueprintName,
+                SessionsHeld = b.SessionsHeld,
+                TotalCapacity = b.TotalCapacity,
+                CheckedInCount = b.CheckedInCount,
+                BookedCount = b.BookedCount,
+                CapacityRate = b.TotalCapacity == 0
+                    ? 0m
+                    : Math.Round((decimal)b.CheckedInCount / b.TotalCapacity, 4),
+                BookingFillRate = b.BookedCount == 0
+                    ? 0m
+                    : Math.Round((decimal)b.CheckedInCount / b.BookedCount, 4),
+            })
+            .OrderByDescending(r => r.CapacityRate)
+            .ThenByDescending(r => r.SessionsHeld)
+            .ThenBy(r => r.BlueprintName, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    /// <inheritdoc />
+    public async Task<List<BookingLeadTimeDto>> GetBookingLeadTimeAsync(AnalyticsRangeQuery range)
+    {
+        if (range == null) throw new ArgumentNullException(nameof(range));
+
+        // Stage 1: every session that started in the window, regardless
+        // of Format or Status. Lead-time is a booking-behaviour metric,
+        // not an attendance-quality one — we DO want to know how far
+        // ahead clients booked even for sessions that ultimately
+        // cancelled or had no-shows. Lead time is calculated against
+        // session.StartTime, which is always set, so we project that.
+        var sessions = await _sessions
+            .Find(s =>
+                s.StartTime >= range.StartDate &&
+                s.StartTime < range.EndDate)
+            .Project(s => new { s.Id, s.StartTime })
+            .ToListAsync();
+
+        // Build the empty-rows scaffold first — we always return five
+        // rows, even when the window is empty. This keeps the histogram
+        // X-axis stable across windows so the operator can compare
+        // shapes month-over-month without the bars shifting.
+        if (sessions.Count == 0) return BuildEmptyLeadTimeRows();
+
+        var startById = sessions.ToDictionary(s => s.Id!, s => s.StartTime);
+        var sessionIds = startById.Keys.ToList();
+
+        // Stage 2: attendances against those sessions, restricted to the
+        // statuses that constitute "actual bookings" per Q3-S06b-3 = (B).
+        // CANCELLED is excluded — the spreadsheet rolls up real
+        // attendances, not intentions. Project BookedAt for the lead
+        // calculation; we don't need anything else.
+        var attendances = await _attendances
+            .Find(Builders<Attendance>.Filter.And(
+                Builders<Attendance>.Filter.In(a => a.CalendarSessionId, sessionIds),
+                Builders<Attendance>.Filter.In(a => a.Status, new[] { "BOOKED", "CHECKED_IN" })))
+            .Project(a => new { a.CalendarSessionId, a.BookedAt })
+            .ToListAsync();
+
+        if (attendances.Count == 0) return BuildEmptyLeadTimeRows();
+
+        // Stage 3: bucket each attendance. The classifier helper centralises
+        // the bucket boundaries so a future tweak (e.g. splitting 15+ into
+        // 15-30 / 30+) only touches one place.
+        var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var k in BookingLeadTimeBuckets.OrderedKeys) counts[k] = 0;
+
+        var total = 0;
+        foreach (var a in attendances)
+        {
+            if (string.IsNullOrEmpty(a.CalendarSessionId)) continue;
+            if (!startById.TryGetValue(a.CalendarSessionId, out var sessionStart)) continue;
+
+            var lead = (sessionStart - a.BookedAt).TotalDays;
+            var key = BookingLeadTimeBuckets.ClassifyDays(lead);
+            counts[key]++;
+            total++;
+        }
+
+        // Stage 4: project to DTOs in the canonical order. Share rounded
+        // to 4dp — the frontend formats as "%XX.X" so 4dp is plenty.
+        return BookingLeadTimeBuckets.OrderedKeys
+            .Select(k => new BookingLeadTimeDto
+            {
+                BucketKey = k,
+                BucketLabel = BookingLeadTimeBuckets.LabelFor(k),
+                BookingCount = counts[k],
+                Share = total == 0 ? 0m : Math.Round((decimal)counts[k] / total, 4),
+            })
+            .ToList();
+    }
+
+    /// <summary>
+    /// Returns five zero-count rows in canonical order. Used when the
+    /// window has no qualifying sessions or attendances — the operator
+    /// still gets a five-bar histogram so the X-axis layout is stable
+    /// across months.
+    /// </summary>
+    private static List<BookingLeadTimeDto> BuildEmptyLeadTimeRows() =>
+        BookingLeadTimeBuckets.OrderedKeys
+            .Select(k => new BookingLeadTimeDto
+            {
+                BucketKey = k,
+                BucketLabel = BookingLeadTimeBuckets.LabelFor(k),
+                BookingCount = 0,
+                Share = 0m,
+            })
+            .ToList();
+
+    /// <summary>Mutable accumulator used during the occupancy rollup pass.</summary>
+    private sealed class OccupancyAccumulator
+    {
+        public string BlueprintId { get; set; } = string.Empty;
+        public string BlueprintName { get; set; } = string.Empty;
+        public HashSet<string> SessionIds { get; } = new(StringComparer.Ordinal);
+        public int SessionsHeld { get; set; }
+        public int TotalCapacity { get; set; }
+        public int CheckedInCount { get; set; }
+        public int BookedCount { get; set; }
+    }
+
+    // ── P4-S08 ── Cohort retention ──────────────────────────────────────────
+
+    /// <summary>
+    /// Months-elapsed delta between two UTC year-month tuples. Used to compute
+    /// both the cohort offset for an activity month and the "are we past this
+    /// cell yet?" check for the future-sentinel value.
+    /// </summary>
+    private static int MonthDelta(int fromYear, int fromMonth, int toYear, int toMonth)
+        => (toYear - fromYear) * 12 + (toMonth - fromMonth);
+
+    /// <summary>UTC start-of-month for the supplied instant.</summary>
+    private static DateTime StartOfMonthUtc(DateTime d)
+        => new DateTime(d.Year, d.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+
+    /// <inheritdoc />
+    public async Task<List<CohortRetentionDto>> GetCohortRetentionAsync(int cohorts = 12)
+    {
+        if (cohorts < 1) cohorts = 1;
+        if (cohorts > 24) cohorts = 24;
+
+        // Anchor: start of *current* month UTC. The newest cohort row is this
+        // month; rows extend back `cohorts - 1` months.
+        var now = DateTime.UtcNow;
+        var thisMonthStart = StartOfMonthUtc(now);
+        var oldestCohortStart = thisMonthStart.AddMonths(-(cohorts - 1));
+        // Activity horizon ends at start of NEXT month — the current month's
+        // partial activity does count toward M0 (etc.) for cohorts old enough.
+        var activityEnd = thisMonthStart.AddMonths(1);
+
+        // 1. Pull every BOOKED / CHECKED_IN attendance whose BookedAt is in
+        // [oldestCohortStart, activityEnd). Anything older can't influence
+        // any cohort in the window AND can't contribute to a cell either —
+        // safe to drop at the Mongo layer.
+        //
+        // We deliberately do NOT use a $group pipeline; the data set is
+        // small (~6k rows for a typical studio-year) and the C# rollup is
+        // dramatically easier to test and reason about.
+        var attendances = await _attendances
+            .Find(Builders<Attendance>.Filter.And(
+                Builders<Attendance>.Filter.Gte(a => a.BookedAt, oldestCohortStart),
+                Builders<Attendance>.Filter.Lt(a => a.BookedAt, activityEnd),
+                Builders<Attendance>.Filter.In(a => a.Status, new[] { "BOOKED", "CHECKED_IN" })))
+            .Project(a => new { a.ClientId, a.BookedAt })
+            .ToListAsync();
+
+        // 2. Pull Clients created in the same window — needed for the Q1
+        // "registered-but-never-attended" fallback. We project only the
+        // fields we need.
+        var clients = await _clients
+            .Find(Builders<Client>.Filter.And(
+                Builders<Client>.Filter.Gte(c => c.CreatedAt, oldestCohortStart),
+                Builders<Client>.Filter.Lt(c => c.CreatedAt, activityEnd)))
+            .Project(c => new { c.Id, c.CreatedAt })
+            .ToListAsync();
+
+        // 3. Derive each client's cohort month.
+        //    First pass: every client with attendances in window — cohort =
+        //    year-month of MIN(BookedAt).
+        var firstAttendanceByClient = attendances
+            .Where(a => !IsAnonymousClient(a.ClientId))
+            .GroupBy(a => a.ClientId!)
+            .ToDictionary(g => g.Key, g => g.Min(a => a.BookedAt));
+
+        var cohortByClient = new Dictionary<string, (int year, int month)>(StringComparer.Ordinal);
+        foreach (var (clientId, firstBooked) in firstAttendanceByClient)
+        {
+            cohortByClient[clientId] = (firstBooked.Year, firstBooked.Month);
+        }
+
+        // 4. Fallback pass — clients with no attendances in window but who
+        // were created in window. Cohort = year-month of CreatedAt. Skips
+        // clients whose CreatedAt predates the window AND have no
+        // attendances in it (they're outside the universe for this report).
+        foreach (var c in clients)
+        {
+            if (c.Id is null) continue;
+            if (cohortByClient.ContainsKey(c.Id)) continue;  // first-attendance wins.
+            cohortByClient[c.Id] = (c.CreatedAt.Year, c.CreatedAt.Month);
+        }
+
+        // 5. Cohort-row scaffold. Always returns exactly `cohorts` rows so
+        // the heatmap stays a stable rectangle even when older months are
+        // empty.
+        var rows = new List<CohortRetentionDto>(cohorts);
+        for (var i = 0; i < cohorts; i++)
+        {
+            var c = oldestCohortStart.AddMonths(i);
+            rows.Add(new CohortRetentionDto
+            {
+                CohortMonth = $"{c.Year:D4}-{c.Month:D2}",
+                CohortLabel = c.ToString("MMM yyyy", CultureInfo.InvariantCulture),
+                CohortSize = 0,
+                Cells = new List<CohortRetentionCellDto>(cohorts),
+            });
+        }
+        // Position-index of a (year,month) tuple in the rows[] array, or -1
+        // when out-of-window.
+        int IndexOf(int year, int month)
+        {
+            var delta = MonthDelta(oldestCohortStart.Year, oldestCohortStart.Month, year, month);
+            return delta >= 0 && delta < cohorts ? delta : -1;
+        }
+
+        // 6. Populate cohort sizes + per-cell active-client sets. Cells are
+        // accumulated into a HashSet<string> per (rowIdx, offset) so the
+        // same client booking 5 times in March doesn't get over-counted —
+        // each cell measures *distinct* active clients.
+        var activeByCell = new Dictionary<(int rowIdx, int offset), HashSet<string>>();
+        foreach (var (clientId, cohort) in cohortByClient)
+        {
+            var rowIdx = IndexOf(cohort.year, cohort.month);
+            if (rowIdx < 0) continue;  // cohort fell outside window (defensive)
+            rows[rowIdx].CohortSize++;
+        }
+
+        foreach (var a in attendances)
+        {
+            if (string.IsNullOrEmpty(a.ClientId)) continue;
+            if (!cohortByClient.TryGetValue(a.ClientId!, out var cohort)) continue;
+            var rowIdx = IndexOf(cohort.year, cohort.month);
+            if (rowIdx < 0) continue;
+
+            var offset = MonthDelta(cohort.year, cohort.month, a.BookedAt.Year, a.BookedAt.Month);
+            if (offset < 0 || offset >= cohorts) continue;  // out-of-window cell
+
+            var key = (rowIdx, offset);
+            if (!activeByCell.TryGetValue(key, out var set))
+            {
+                set = new HashSet<string>(StringComparer.Ordinal);
+                activeByCell[key] = set;
+            }
+            set.Add(a.ClientId!);
+        }
+
+        // 7. Materialise each row's `Cells` array — exactly `cohorts` cells,
+        // future cells flagged with the -1 sentinel.
+        for (var rowIdx = 0; rowIdx < cohorts; rowIdx++)
+        {
+            var cohortStart = oldestCohortStart.AddMonths(rowIdx);
+            // monthsElapsed = how many full M-offsets are completable for
+            // this cohort. Cohort born `thisMonthStart` has only M0 in
+            // play; cohort born `oldestCohortStart` has M0..M{cohorts-1}.
+            var monthsElapsed = MonthDelta(cohortStart.Year, cohortStart.Month, thisMonthStart.Year, thisMonthStart.Month);
+            var row = rows[rowIdx];
+
+            for (var offset = 0; offset < cohorts; offset++)
+            {
+                int active = 0;
+                if (activeByCell.TryGetValue((rowIdx, offset), out var set))
+                {
+                    active = set.Count;
+                }
+
+                decimal pct;
+                if (offset > monthsElapsed)
+                {
+                    // Future cell — not yet observable. Sentinel: -1.
+                    pct = -1m;
+                    active = 0;
+                }
+                else if (row.CohortSize == 0)
+                {
+                    // Empty cohort row — pct is meaningless. Use 0% (not -1)
+                    // so the UI still renders the cell as "0%" / empty, not
+                    // "muted dash". A row of zeros communicates "no clients
+                    // joined this month".
+                    pct = 0m;
+                }
+                else
+                {
+                    pct = Math.Round((decimal)active / row.CohortSize * 100m, 1, MidpointRounding.AwayFromZero);
+                }
+
+                row.Cells.Add(new CohortRetentionCellDto
+                {
+                    MonthOffset = offset,
+                    ActiveClients = active,
+                    RetentionPct = pct,
+                });
+            }
+        }
+
+        return rows;
+    }
+
+    // ── P6: Extended Analytics (CSV Sheet Parity + Industry Standard) ────────
+
+    /// <inheritdoc />
+    public async Task<MonthSummaryKpisDto> GetMonthSummaryAsync(AnalyticsRangeQuery range)
+    {
+        if (range == null) throw new ArgumentNullException(nameof(range));
+
+        // 1. Revenue by product type, recognised from actual payments in the window.
+        var payments = await _payments
+            .Find(Builders<Payment>.Filter.And(
+                Builders<Payment>.Filter.Gte(p => p.PaymentDate, range.StartDate),
+                Builders<Payment>.Filter.Lt(p => p.PaymentDate, range.EndDate)))
+            .ToListAsync();
+
+        var paidByInvoiceId = payments
+            .Where(p => !string.IsNullOrWhiteSpace(p.InvoiceId))
+            .GroupBy(p => p.InvoiceId)
+            .ToDictionary(g => g.Key, g => g.Sum(p => p.AmountPaid));
+
+        var invoiceIds = paidByInvoiceId.Keys.ToList();
+        var paidInvoices = invoiceIds.Count == 0
+            ? new List<Invoice>()
+            : await _invoices.Find(Builders<Invoice>.Filter.In(i => i.Id, invoiceIds)).ToListAsync();
+
+        var distinctProductIds = paidInvoices
+            .SelectMany(i => i.Lines.Select(l => l.ProductId))
+            .Where(pid => !string.IsNullOrEmpty(pid))
+            .Distinct()
+            .ToList();
+
+        var productsById = distinctProductIds.Count == 0
+            ? new Dictionary<string, Product>()
+            : (await _products
+                .Find(Builders<Product>.Filter.In(p => p.Id, distinctProductIds))
+                .ToListAsync())
+                .Where(p => p.Id != null)
+                .ToDictionary(p => p.Id!, p => p);
+
+        decimal totalRevenue = 0m, singleClassRevenue = 0m, packageRevenue = 0m,
+                merchandiseRevenue = 0m, rentalRevenue = 0m;
+
+        foreach (var inv in paidInvoices)
+        {
+            var paidAmount = paidByInvoiceId.GetValueOrDefault(inv.Id ?? string.Empty);
+            if (paidAmount <= 0m || inv.TotalNet <= 0m) continue;
+
+            totalRevenue += paidAmount;
+            var recognitionRatio = Math.Min(1m, paidAmount / inv.TotalNet);
+            foreach (var line in inv.Lines)
+            {
+                var productType = line.ProductTypeSnapshot;
+                if (string.IsNullOrEmpty(productType) && !string.IsNullOrEmpty(line.ProductId) && productsById.TryGetValue(line.ProductId, out var prod))
+                    productType = prod.Type;
+
+                var recognizedLineTotal = (line.LineTotal > 0m
+                    ? line.LineTotal
+                    : (line.UnitPrice * line.Quantity) - line.LineDiscount) * recognitionRatio;
+
+                switch (productType)
+                {
+                    case "PACKAGE":
+                        packageRevenue += recognizedLineTotal;
+                        break;
+                    case "MERCHANDISE":
+                        merchandiseRevenue += recognizedLineTotal;
+                        break;
+                    case "FREELANCE_PACKAGE":
+                    case "FREELANCE_SINGLE":
+                        rentalRevenue += recognizedLineTotal;
+                        break;
+                    default:
+                        // Check if line is tied to a session (class drop-in) or rental
+                        if (!string.IsNullOrEmpty(line.CalendarSessionId))
+                            singleClassRevenue += recognizedLineTotal;
+                        else
+                            singleClassRevenue += recognizedLineTotal; // Default bucket
+                        break;
+                }
+            }
+        }
+        if (rentalRevenue <= 0m)
+            rentalRevenue = Math.Max(0m, totalRevenue - singleClassRevenue - packageRevenue - merchandiseRevenue);
+        if (rentalRevenue > 0) singleClassRevenue = totalRevenue - packageRevenue - merchandiseRevenue - rentalRevenue;
+
+        // 2. Sessions actually HELD WITH ATTENDEES in the window: COMPLETED,
+        //    non-freelance sessions that had at least one checked-in attendee.
+        //    Scheduled (not yet held) and empty / all-no-show classes are excluded
+        //    so class analytics reflect classes the studio actually taught.
+        var completedSessions = await _sessions
+            .Find(Builders<CalendarSession>.Filter.And(
+                Builders<CalendarSession>.Filter.Gte(s => s.StartTime, range.StartDate),
+                Builders<CalendarSession>.Filter.Lt(s => s.StartTime, range.EndDate),
+                Builders<CalendarSession>.Filter.Eq(s => s.Status, "COMPLETED"),
+                Builders<CalendarSession>.Filter.Eq(s => s.IsFreelance, false)))
+            .ToListAsync();
+
+        var completedSessionIds = completedSessions.Select(s => s.Id).ToList();
+        var attendedSessionIds = completedSessionIds.Count == 0
+            ? new HashSet<string?>()
+            : (await _attendances.Distinct(
+                    a => a.CalendarSessionId,
+                    Builders<Attendance>.Filter.And(
+                        Builders<Attendance>.Filter.In(a => a.CalendarSessionId, completedSessionIds),
+                        Builders<Attendance>.Filter.Eq(a => a.Status, "CHECKED_IN")))
+                .ToListAsync())
+                .ToHashSet();
+
+        var sessions = completedSessions.Where(s => attendedSessionIds.Contains(s.Id)).ToList();
+
+        var totalClasses = sessions.Count;
+        var groupClasses = sessions.Count(s => s.Format == "GROUP" || s.Format == "MAT");
+        var privateClasses = sessions.Count(s => s.Format == "PRIVATE" || s.Format == "DUO");
+
+        // 3. Attendances in window
+        var bookedStatuses = new[] { "BOOKED", "CHECKED_IN" };
+        var sessionIds = sessions.Select(s => s.Id).ToList();
+        var attendances = sessionIds.Count == 0
+            ? new List<Attendance>()
+            : await _attendances
+                .Find(Builders<Attendance>.Filter.And(
+                    Builders<Attendance>.Filter.In(a => a.CalendarSessionId, sessionIds),
+                    Builders<Attendance>.Filter.In(a => a.Status, bookedStatuses)))
+                .ToListAsync();
+
+        // Single class = attendance booking for drop-in (non-package)
+        var singleGroupSold = attendances.Count(a =>
+        {
+            if (string.IsNullOrEmpty(a.CalendarSessionId)) return false;
+            var sess = sessions.FirstOrDefault(s => s.Id == a.CalendarSessionId);
+            return (sess?.Format == "GROUP" || sess?.Format == "MAT") && string.IsNullOrEmpty(a.PackageInstanceId);
+        });
+        var singlePrivateSold = attendances.Count(a =>
+        {
+            if (string.IsNullOrEmpty(a.CalendarSessionId)) return false;
+            var sess = sessions.FirstOrDefault(s => s.Id == a.CalendarSessionId);
+            return (sess?.Format == "PRIVATE" || sess?.Format == "DUO") && string.IsNullOrEmpty(a.PackageInstanceId);
+        });
+
+        // 4. New clients
+        var newClients = await _clients
+            .CountDocumentsAsync(Builders<Client>.Filter.And(
+                Builders<Client>.Filter.Gte(c => c.CreatedAt, range.StartDate),
+                Builders<Client>.Filter.Lt(c => c.CreatedAt, range.EndDate)));
+
+        // 5. Packages sold (invoice lines with PACKAGE product type)
+        var packagesSold = paidInvoices
+            .SelectMany(i => i.Lines)
+            .Count(l =>
+            {
+                var pt = l.ProductTypeSnapshot;
+                if (string.IsNullOrEmpty(pt) && !string.IsNullOrEmpty(l.ProductId) && productsById.TryGetValue(l.ProductId, out var p))
+                    pt = p.Type;
+                return pt == "PACKAGE";
+            });
+
+        // 6. Avg group class occupancy
+        var groupSessions = sessions.Where(s => s.Format == "GROUP" || s.Format == "MAT").ToList();
+        var groupSessionIds = groupSessions.Select(s => s.Id).ToHashSet();
+        var groupAttendances = attendances.Count(a =>
+            !string.IsNullOrEmpty(a.CalendarSessionId) && groupSessionIds.Contains(a.CalendarSessionId));
+        var totalGroupCapacity = groupSessions.Sum(s => s.Capacity);
+        var avgOccupancy = totalGroupCapacity > 0
+            ? Math.Round((decimal)groupAttendances / totalGroupCapacity * 100m, 1)
+            : 0m;
+
+        // Avg daily people: total bookings / days with activity
+        var datesWithActivity = sessions.Select(s => s.StartTime.Date).Distinct().ToList();
+        var daysCount = Math.Max(1, datesWithActivity.Count);
+        var totalBookingsQty = attendances.Sum(a => a.Quantity);
+
+        // 7. Recurring vs one-time
+        var cohortEnd = range.EndDate;
+        var cohortStart = cohortEnd.AddDays(-90);
+        var cohortAtts = await _attendances
+            .Find(Builders<Attendance>.Filter.And(
+                Builders<Attendance>.Filter.Gte(a => a.BookedAt, cohortStart),
+                Builders<Attendance>.Filter.Lt(a => a.BookedAt, cohortEnd),
+                Builders<Attendance>.Filter.In(a => a.Status, bookedStatuses)))
+            .Project(a => new { a.ClientId })
+            .ToListAsync();
+        var attByClient = cohortAtts
+            .Where(a => !IsAnonymousClient(a.ClientId))
+            .GroupBy(a => a.ClientId!)
+            .ToDictionary(g => g.Key, g => g.Count());
+        var recurring = attByClient.Count(kv => kv.Value >= 2);
+        var oneTime = attByClient.Count(kv => kv.Value == 1);
+
+        // 8. Outstanding package credits
+        var activePackages = await _clientPackages
+            .Find(Builders<ClientPackage>.Filter.Eq(p => p.Status, "ACTIVE"))
+            .ToListAsync();
+        var packageClassesOwed = activePackages.Sum(p => p.CreditsRemaining);
+
+        // 9. Monthly projection
+        var today = DateTime.UtcNow;
+        var daysInMonth = DateTime.DaysInMonth(range.StartDate.Year, range.StartDate.Month);
+        var daysSoFar = Math.Max(1, datesWithActivity.Count);
+        var monthlyProjection = daysSoFar > 0
+            ? Math.Round(totalRevenue / daysSoFar * daysInMonth, 0)
+            : 0m;
+
+        return new MonthSummaryKpisDto
+        {
+            TotalRevenueVnd = totalRevenue,
+            SingleClassRevenueVnd = singleClassRevenue,
+            PackageRevenueVnd = packageRevenue,
+            MerchandiseRevenueVnd = merchandiseRevenue,
+            RentalRevenueVnd = rentalRevenue,
+            DailyAverageRevenueVnd = Math.Round(totalRevenue / daysCount, 0),
+            DailyAverageNewClients = Math.Round((decimal)newClients / daysCount, 1),
+            MonthlyProjectionVnd = monthlyProjection,
+            DailyAveragePeopleInStudio = Math.Round((decimal)totalBookingsQty / daysCount, 1),
+            PackagesSold = packagesSold,
+            SingleGroupClassesSold = singleGroupSold,
+            SinglePrivateClassesSold = singlePrivateSold,
+            NewClients = (int)newClients,
+            AvgGroupClassOccupancy = avgOccupancy,
+            TotalClasses = totalClasses,
+            DailyAverageClasses = Math.Round((decimal)totalClasses / daysCount, 1),
+            TotalGroupClasses = groupClasses,
+            TotalPrivateClasses = privateClasses,
+            TotalBookings = totalBookingsQty,
+            RecurringCustomers = recurring,
+            OneTimeCustomers = oneTime,
+            PackageClassesOwed = packageClassesOwed,
+            DaysWithActivity = daysCount,
+        };
+    }
+
+    /// <inheritdoc />
+    public async Task<BusinessSummaryDto> GetBusinessSummaryAsync(AnalyticsRangeQuery range)
+    {
+        if (range == null) throw new ArgumentNullException(nameof(range));
+
+        // Reuse the month-summary aggregation for revenue / clients / classes /
+        // packages / bookings — it already handles any date window.
+        var summary = await GetMonthSummaryAsync(range);
+
+        // Operating expenses in the window (exclude CAPEX, matching the P&L /
+        // daily-profit definition).
+        var expenses = await _expenses
+            .Find(Builders<Expense>.Filter.And(
+                Builders<Expense>.Filter.Gte(e => e.DateIncurred, range.StartDate),
+                Builders<Expense>.Filter.Lt(e => e.DateIncurred, range.EndDate),
+                Builders<Expense>.Filter.Ne(e => e.Type, "CAPEX")))
+            .ToListAsync();
+        var expensesTotal = expenses.Sum(e => e.Amount);
+
+        // Instructor commissions earned in the window (group + private earnings,
+        // excluding base salary). Non-persisting payroll calc.
+        var commissions = _payroll is null
+            ? 0m
+            : await _payroll.CalculateTotalCommissionsAsync(range.StartDate, range.EndDate);
+
+        return new BusinessSummaryDto
+        {
+            RevenueVnd = summary.TotalRevenueVnd,
+            ExpensesVnd = expensesTotal,
+            CommissionsVnd = commissions,
+            ProfitVnd = summary.TotalRevenueVnd - expensesTotal - commissions,
+            NewClients = summary.NewClients,
+            ClassesHeld = summary.TotalClasses,
+            PackagesSold = summary.PackagesSold,
+            Bookings = summary.TotalBookings,
+        };
+    }
+
+    /// <inheritdoc />
+    public async Task<List<DailyTimeSeriesDto>> GetDailyTimeSeriesAsync(AnalyticsRangeQuery range, string metric)
+    {
+        if (range == null) throw new ArgumentNullException(nameof(range));
+        var lowerMetric = (metric ?? "revenue").ToLowerInvariant();
+
+        if (lowerMetric == "revenue")
+        {
+            var payments = await _payments
+                .Find(Builders<Payment>.Filter.And(
+                    Builders<Payment>.Filter.Gte(p => p.PaymentDate, range.StartDate),
+                    Builders<Payment>.Filter.Lt(p => p.PaymentDate, range.EndDate)))
+                .Project(p => new { p.PaymentDate, p.AmountPaid })
+                .ToListAsync();
+
+            return payments
+                .GroupBy(p => p.PaymentDate.Date)
+                .Select(g => new DailyTimeSeriesDto { Date = g.Key, Value = g.Sum(p => p.AmountPaid) })
+                .OrderBy(d => d.Date)
+                .ToList();
+        }
+
+        if (lowerMetric == "classes")
+        {
+            var sessions = await _sessions
+                .Find(Builders<CalendarSession>.Filter.And(
+                    Builders<CalendarSession>.Filter.Gte(s => s.StartTime, range.StartDate),
+                    Builders<CalendarSession>.Filter.Lt(s => s.StartTime, range.EndDate),
+                    Builders<CalendarSession>.Filter.In(s => s.Status, new[] { "SCHEDULED", "COMPLETED" }),
+                    Builders<CalendarSession>.Filter.Eq(s => s.IsFreelance, false)))
+                .Project(s => new { s.StartTime })
+                .ToListAsync();
+
+            return sessions
+                .GroupBy(s => s.StartTime.Date)
+                .Select(g => new DailyTimeSeriesDto { Date = g.Key, Value = g.Count() })
+                .OrderBy(d => d.Date)
+                .ToList();
+        }
+
+        if (lowerMetric == "profit")
+        {
+            // Revenue minus daily-apportioned expenses
+            var payments = await _payments
+                .Find(Builders<Payment>.Filter.And(
+                    Builders<Payment>.Filter.Gte(p => p.PaymentDate, range.StartDate),
+                    Builders<Payment>.Filter.Lt(p => p.PaymentDate, range.EndDate)))
+                .Project(p => new { p.PaymentDate, p.AmountPaid })
+                .ToListAsync();
+
+            var expenses = await _expenses
+                .Find(Builders<Expense>.Filter.And(
+                    Builders<Expense>.Filter.Gte(e => e.DateIncurred, range.StartDate),
+                    Builders<Expense>.Filter.Lt(e => e.DateIncurred, range.EndDate),
+                    Builders<Expense>.Filter.Ne(e => e.Type, "CAPEX")))
+                .Project(e => new { e.DateIncurred, e.Amount })
+                .ToListAsync();
+
+            var revenueByDay = payments
+                .GroupBy(p => p.PaymentDate.Date)
+                .ToDictionary(g => g.Key, g => g.Sum(p => p.AmountPaid));
+
+            var expenseByDay = expenses
+                .GroupBy(e => e.DateIncurred.Date)
+                .ToDictionary(g => g.Key, g => g.Sum(e => e.Amount));
+
+            var allDates = revenueByDay.Keys.Union(expenseByDay.Keys).OrderBy(d => d);
+            return allDates.Select(d => new DailyTimeSeriesDto
+            {
+                Date = d,
+                Value = (revenueByDay.TryGetValue(d, out var r) ? r : 0m)
+                      - (expenseByDay.TryGetValue(d, out var e) ? e : 0m),
+            }).ToList();
+        }
+
+        throw new ArgumentException($"metric must be one of: revenue, classes, profit. Got: '{metric}'.", nameof(metric));
+    }
+
+    /// <inheritdoc />
+    public async Task<RevenueBreakdownDto> GetRevenueBreakdownAsync(AnalyticsRangeQuery range)
+    {
+        if (range == null) throw new ArgumentNullException(nameof(range));
+
+        var paidInvoices = await _invoices
+            .Find(Builders<Invoice>.Filter.And(
+                Builders<Invoice>.Filter.Eq(i => i.Status, "PAID"),
+                Builders<Invoice>.Filter.Gte(i => i.IssueDate, range.StartDate),
+                Builders<Invoice>.Filter.Lt(i => i.IssueDate, range.EndDate)))
+            .ToListAsync();
+
+        var distinctProductIds = paidInvoices
+            .SelectMany(i => i.Lines.Select(l => l.ProductId))
+            .Where(pid => !string.IsNullOrEmpty(pid))
+            .Distinct()
+            .ToList();
+
+        var productsById = distinctProductIds.Count == 0
+            ? new Dictionary<string, Product>()
+            : (await _products
+                .Find(Builders<Product>.Filter.In(p => p.Id, distinctProductIds))
+                .ToListAsync())
+                .Where(p => p.Id != null)
+                .ToDictionary(p => p.Id!, p => p);
+
+        decimal total = 0m, singleClass = 0m, package = 0m, merch = 0m, rental = 0m;
+
+        foreach (var inv in paidInvoices)
+        {
+            total += inv.TotalNet;
+            foreach (var line in inv.Lines)
+            {
+                var pt = line.ProductTypeSnapshot;
+                if (string.IsNullOrEmpty(pt) && !string.IsNullOrEmpty(line.ProductId) && productsById.TryGetValue(line.ProductId, out var prod))
+                    pt = prod.Type;
+
+                switch (pt)
+                {
+                    case "PACKAGE": package += line.LineTotal; break;
+                    case "MERCHANDISE": merch += line.LineTotal; break;
+                    case "FREELANCE_PACKAGE":
+                    case "FREELANCE_SINGLE":
+                        rental += line.LineTotal;
+                        break;
+                    default:
+                        singleClass += line.LineTotal;
+                        break;
+                }
+            }
+        }
+        if (rental <= 0m)
+            rental = Math.Max(0m, total - singleClass - package - merch);
+
+        return new RevenueBreakdownDto
+        {
+            TotalRevenueVnd = total,
+            SingleClassRevenueVnd = singleClass,
+            PackageRevenueVnd = package,
+            MerchandiseRevenueVnd = merch,
+            RentalRevenueVnd = rental,
+        };
+    }
+
+    /// <inheritdoc />
+    public async Task<List<InstructorPerformanceDto>> GetInstructorPerformanceAsync(AnalyticsRangeQuery range)
+    {
+        if (range == null) throw new ArgumentNullException(nameof(range));
+
+        var sessions = await _sessions
+            .Find(Builders<CalendarSession>.Filter.And(
+                Builders<CalendarSession>.Filter.Gte(s => s.StartTime, range.StartDate),
+                Builders<CalendarSession>.Filter.Lt(s => s.StartTime, range.EndDate),
+                Builders<CalendarSession>.Filter.Eq(s => s.Status, "COMPLETED"),
+                Builders<CalendarSession>.Filter.Eq(s => s.IsFreelance, false)))
+            .ToListAsync();
+
+        if (sessions.Count == 0) return new List<InstructorPerformanceDto>();
+
+        var sessionIds = sessions.Select(s => s.Id).ToList();
+        var attendances = await _attendances
+            .Find(Builders<Attendance>.Filter.And(
+                Builders<Attendance>.Filter.In(a => a.CalendarSessionId, sessionIds),
+                Builders<Attendance>.Filter.In(a => a.Status, new[] { "BOOKED", "CHECKED_IN" })))
+            .Project(a => new { a.CalendarSessionId, a.Status })
+            .ToListAsync();
+
+        var attBySession = attendances
+            .Where(a => !string.IsNullOrEmpty(a.CalendarSessionId))
+            .GroupBy(a => a.CalendarSessionId!)
+            .ToDictionary(g => g.Key, g => g.ToList());
+
+        // Only classes actually held with attendees: completed sessions that had
+        // at least one checked-in attendee (matches the studio class-analytics rule).
+        sessions = sessions
+            .Where(s => s.Id != null && attBySession.TryGetValue(s.Id, out var a)
+                        && a.Any(x => x.Status == "CHECKED_IN"))
+            .ToList();
+        if (sessions.Count == 0) return new List<InstructorPerformanceDto>();
+
+        return sessions
+            .GroupBy(s => s.InstructorId ?? "")
+            .Select(g =>
+            {
+                var first = g.First();
+                var totalBookings = 0;
+                var totalCheckedIn = 0;
+                foreach (var s in g)
+                {
+                    if (s.Id != null && attBySession.TryGetValue(s.Id, out var atts))
+                    {
+                        totalBookings += atts.Count;
+                        totalCheckedIn += atts.Count(a => a.Status == "CHECKED_IN");
+                    }
+                }
+                return new InstructorPerformanceDto
+                {
+                    InstructorId = g.Key,
+                    InstructorName = string.IsNullOrWhiteSpace(first.InstructorName) ? "(unassigned)" : first.InstructorName,
+                    TotalClasses = g.Count(),
+                    GroupClasses = g.Count(s => s.Format == "GROUP" || s.Format == "MAT"),
+                    PrivateClasses = g.Count(s => s.Format == "PRIVATE" || s.Format == "DUO"),
+                    TotalBookings = totalBookings,
+                    TotalCheckedIn = totalCheckedIn,
+                };
+            })
+            .OrderByDescending(r => r.TotalClasses)
+            .ToList();
+    }
+
+    /// <inheritdoc />
+    public async Task<List<BookingSourceDistributionDto>> GetBookingSourceDistributionAsync(AnalyticsRangeQuery range)
+    {
+        if (range == null) throw new ArgumentNullException(nameof(range));
+
+        var attendances = await _attendances
+            .Find(Builders<Attendance>.Filter.And(
+                Builders<Attendance>.Filter.Gte(a => a.BookedAt, range.StartDate),
+                Builders<Attendance>.Filter.Lt(a => a.BookedAt, range.EndDate),
+                Builders<Attendance>.Filter.In(a => a.Status, new[] { "BOOKED", "CHECKED_IN" })))
+            .Project(a => new { a.BookingSource })
+            .ToListAsync();
+
+        if (attendances.Count == 0) return new List<BookingSourceDistributionDto>();
+
+        var total = attendances.Count;
+        return attendances
+            .GroupBy(a => a.BookingSource ?? "UNKNOWN")
+            .Select(g => new BookingSourceDistributionDto
+            {
+                Source = g.Key,
+                BookingCount = g.Count(),
+                Share = Math.Round((decimal)g.Count() / total, 4),
+            })
+            .OrderByDescending(r => r.BookingCount)
+            .ToList();
+    }
+
+    /// <inheritdoc />
+    public async Task<List<PaymentMethodDistributionDto>> GetPaymentMethodDistributionAsync(AnalyticsRangeQuery range)
+    {
+        if (range == null) throw new ArgumentNullException(nameof(range));
+
+        var attendances = await _attendances
+            .Find(Builders<Attendance>.Filter.And(
+                Builders<Attendance>.Filter.Gte(a => a.BookedAt, range.StartDate),
+                Builders<Attendance>.Filter.Lt(a => a.BookedAt, range.EndDate),
+                Builders<Attendance>.Filter.In(a => a.Status, new[] { "BOOKED", "CHECKED_IN" })))
+            .Project(a => new { a.PaymentMethod, a.AmountPaid })
+            .ToListAsync();
+
+        if (attendances.Count == 0) return new List<PaymentMethodDistributionDto>();
+
+        var total = attendances.Count;
+        return attendances
+            .GroupBy(a => a.PaymentMethod ?? "UNKNOWN")
+            .Select(g => new PaymentMethodDistributionDto
+            {
+                Method = g.Key,
+                BookingCount = g.Count(),
+                RevenueVnd = g.Sum(a => a.AmountPaid ?? 0m),
+                Share = Math.Round((decimal)g.Count() / total, 4),
+            })
+            .OrderByDescending(r => r.BookingCount)
+            .ToList();
+    }
+
+    /// <inheritdoc />
+    public async Task<List<MonthlyRevenueExpenseDto>> GetYearlyRevenueExpenseAsync(int year)
+    {
+        var yearStart = new DateTime(year, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        var yearEnd = new DateTime(year + 1, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+        var invoicesTask = _payments
+            .Find(Builders<Payment>.Filter.And(
+                Builders<Payment>.Filter.Gte(p => p.PaymentDate, yearStart),
+                Builders<Payment>.Filter.Lt(p => p.PaymentDate, yearEnd)))
+            .Project(p => new { p.PaymentDate, p.AmountPaid })
+            .ToListAsync();
+
+        var expensesTask = _expenses
+            .Find(Builders<Expense>.Filter.And(
+                Builders<Expense>.Filter.Gte(e => e.DateIncurred, yearStart),
+                Builders<Expense>.Filter.Lt(e => e.DateIncurred, yearEnd),
+                Builders<Expense>.Filter.Ne(e => e.Type, "CAPEX")))
+            .Project(e => new { e.DateIncurred, e.Amount })
+            .ToListAsync();
+
+        await Task.WhenAll(invoicesTask, expensesTask);
+
+        var revenueByMonth = invoicesTask.Result
+            .GroupBy(i => i.PaymentDate.Month)
+            .ToDictionary(g => g.Key, g => g.Sum(i => i.AmountPaid));
+
+        var expenseByMonth = expensesTask.Result
+            .GroupBy(e => e.DateIncurred.Month)
+            .ToDictionary(g => g.Key, g => g.Sum(e => e.Amount));
+
+        var monthNames = new[] { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
+        var result = new List<MonthlyRevenueExpenseDto>(12);
+        for (var m = 1; m <= 12; m++)
+        {
+            result.Add(new MonthlyRevenueExpenseDto
+            {
+                Month = monthNames[m - 1],
+                Year = year,
+                RevenueVnd = revenueByMonth.TryGetValue(m, out var r) ? r : 0m,
+                ExpensesVnd = expenseByMonth.TryGetValue(m, out var e) ? e : 0m,
+            });
+        }
+        return result;
+    }
+}

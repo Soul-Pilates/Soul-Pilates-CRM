@@ -1,0 +1,6 @@
+@SoulPilates.API_HostAddress = http://localhost:5111
+
+GET {{SoulPilates.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

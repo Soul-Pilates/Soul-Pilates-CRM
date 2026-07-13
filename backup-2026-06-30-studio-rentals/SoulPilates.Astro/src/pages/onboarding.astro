@@ -1,0 +1,601 @@
+---
+import '../styles/customer.css';
+// Onboarding flow — DOB, medical history, referral source, optional package selection
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Get Set Up — Soul Pilates Da Nang</title>
+    <meta
+      name="description"
+      content="A few quick questions to personalize your Soul Pilates experience."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+  </head>
+  <body class="sp-customer">
+    <div class="sp-onb-page">
+      <!-- ── Header with progress ── -->
+      <header class="sp-onb-header">
+        <a
+          href="/"
+          style="display:inline-flex;align-items:center;">
+          <img src="/logo.png" alt="Soul Pilates" style="height:28px;width:auto;filter:brightness(0) saturate(100%);" />
+        </a>
+        <button
+          class="sp-onb-skip-link"
+          id="skipLink"
+          data-i18n="auth.skipForNow">Skip for now</button
+        >
+      </header>
+
+      <!-- Progress bar -->
+      <div class="sp-onb-progress">
+        <div class="sp-onb-progress-bar" id="progressBar" style="width:25%">
+        </div>
+      </div>
+
+      <!-- ── Steps ── -->
+      <main class="sp-onb-main">
+        <!-- Step 1: Welcome -->
+        <section class="sp-onb-step active" data-step="1">
+          <div class="sp-onb-illustration">
+            <div class="sp-onb-circle">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                ><polyline points="20 6 9 17 4 12"></polyline></svg
+              >
+            </div>
+          </div>
+          <h1 class="sp-onb-title" data-i18n="auth.welcomeToSP">
+            Welcome to Soul Pilates!
+          </h1>
+          <p class="sp-onb-subtitle">
+            A few quick questions to personalize your experience.
+          </p>
+          <div class="sp-onb-actions">
+            <button
+              class="sp-btn sp-btn-primary sp-btn-lg sp-btn-full"
+              data-next
+            >
+              <span>Let's go</span>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                ><line x1="5" y1="12" x2="19" y2="12"></line><polyline
+                  points="12 5 19 12 12 19"></polyline></svg
+              >
+            </button>
+            <span class="sp-text-tiny sp-text-muted sp-text-center sp-mt-sm"
+              >Takes about 1 minute · all fields optional</span
+            >
+          </div>
+        </section>
+
+        <!-- Step 2: DOB -->
+        <section class="sp-onb-step" data-step="2">
+          <div class="sp-onb-step-num">2 / 4</div>
+          <h2 class="sp-onb-title" data-i18n="auth.dateOfBirth">
+            Date of Birth
+          </h2>
+          <p class="sp-onb-subtitle">
+            Helps us tailor classes for your age group.
+          </p>
+
+          <div class="sp-form-group sp-onb-input">
+            <input type="date" class="sp-form-input" id="dobInput" max="" />
+          </div>
+
+          <div class="sp-onb-actions">
+            <button
+              class="sp-btn sp-btn-primary sp-btn-lg sp-btn-full"
+              data-next
+            >
+              <span>Continue</span>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                ><line x1="5" y1="12" x2="19" y2="12"></line><polyline
+                  points="12 5 19 12 12 19"></polyline></svg
+              >
+            </button>
+            <button
+              class="sp-btn sp-btn-ghost sp-btn-sm"
+              data-skip
+              data-i18n="auth.skipForNow">Skip for now</button
+            >
+          </div>
+        </section>
+
+        <!-- Step 3: Medical -->
+        <section class="sp-onb-step" data-step="3">
+          <div class="sp-onb-step-num">3 / 4</div>
+          <h2 class="sp-onb-title" data-i18n="auth.medicalConditions">
+            Medical conditions or injuries
+          </h2>
+          <p class="sp-onb-subtitle">
+            Anything we should know? Your instructors will use this to keep you
+            safe.
+          </p>
+
+          <div class="sp-form-group sp-onb-input">
+            <textarea
+              class="sp-form-input"
+              id="medicalInput"
+              rows="4"
+              placeholder="e.g. Lower back pain, recent knee surgery, pregnant (3rd trimester)..."
+            ></textarea>
+            <span class="sp-form-hint"
+              >This stays private between you and your instructor.</span
+            >
+          </div>
+
+          <div class="sp-onb-actions">
+            <button
+              class="sp-btn sp-btn-primary sp-btn-lg sp-btn-full"
+              data-next
+            >
+              <span>Continue</span>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                ><line x1="5" y1="12" x2="19" y2="12"></line><polyline
+                  points="12 5 19 12 12 19"></polyline></svg
+              >
+            </button>
+            <button
+              class="sp-btn sp-btn-ghost sp-btn-sm"
+              data-skip
+              data-i18n="auth.skipForNow">Skip for now</button
+            >
+          </div>
+        </section>
+
+        <!-- Step 4: Referral -->
+        <section class="sp-onb-step" data-step="4">
+          <div class="sp-onb-step-num">4 / 4</div>
+          <h2 class="sp-onb-title" data-i18n="auth.howDidYouHear">
+            How did you hear about us?
+          </h2>
+          <p class="sp-onb-subtitle">
+            Just curious — helps us know what's working.
+          </p>
+
+          <div class="sp-onb-options">
+            <label class="sp-onb-option">
+              <input type="radio" name="referral" value="Instagram" />
+              <span class="sp-onb-option-icon">📷</span>
+              <span>Instagram</span>
+            </label>
+            <label class="sp-onb-option">
+              <input type="radio" name="referral" value="Friend" />
+              <span class="sp-onb-option-icon">👯</span>
+              <span>Friend / Family</span>
+            </label>
+            <label class="sp-onb-option">
+              <input type="radio" name="referral" value="Google" />
+              <span class="sp-onb-option-icon">🔍</span>
+              <span>Google Search</span>
+            </label>
+            <label class="sp-onb-option">
+              <input type="radio" name="referral" value="Walk-in" />
+              <span class="sp-onb-option-icon">🚶</span>
+              <span>Walked by the studio</span>
+            </label>
+            <label class="sp-onb-option">
+              <input type="radio" name="referral" value="Other" />
+              <span class="sp-onb-option-icon">✨</span>
+              <span>Other</span>
+            </label>
+          </div>
+
+          <div class="sp-onb-actions">
+            <button
+              class="sp-btn sp-btn-primary sp-btn-lg sp-btn-full"
+              id="finishBtn"
+            >
+              <span>Finish Setup</span>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                ><polyline points="20 6 9 17 4 12"></polyline></svg
+              >
+            </button>
+            <button
+              class="sp-btn sp-btn-ghost sp-btn-sm"
+              data-skip
+              data-i18n="auth.skipForNow">Skip for now</button
+            >
+          </div>
+        </section>
+
+        <!-- Step 5: Done -->
+        <section class="sp-onb-step" data-step="5">
+          <div class="sp-onb-illustration">
+            <div class="sp-onb-circle sp-onb-circle-success">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                ><polyline points="20 6 9 17 4 12"></polyline></svg
+              >
+            </div>
+          </div>
+          <h1 class="sp-onb-title" data-i18n="auth.accountCreated">All set!</h1>
+          <p class="sp-onb-subtitle">
+            Your profile is ready. Time to find your first class.
+          </p>
+          <div class="sp-onb-actions">
+            <a
+              href="/booking"
+              class="sp-btn sp-btn-primary sp-btn-lg sp-btn-full"
+              data-i18n="auth.startBooking">Start Booking</a
+            >
+            <a
+              href="/onboarding/package"
+              class="sp-btn sp-btn-outline sp-btn-full">Browse Packages</a
+            >
+            <a href="/account" class="sp-btn sp-btn-ghost sp-btn-sm"
+              >Go to Account</a
+            >
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <style is:global>
+      body.sp-customer {
+        background: var(--sp-bg);
+        min-height: 100vh;
+      }
+
+      .sp-onb-page {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .sp-onb-header {
+        width: 100%;
+        max-width: 520px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 24px;
+      }
+      .sp-onb-skip-link {
+        background: none;
+        border: none;
+        color: var(--sp-text-muted);
+        font-size: 13px;
+        cursor: pointer;
+        font-family: "Inter", sans-serif;
+        padding: 4px 8px;
+        border-radius: var(--sp-radius-sm);
+      }
+      .sp-onb-skip-link:hover {
+        color: var(--sp-text-primary);
+      }
+
+      .sp-onb-progress {
+        width: 100%;
+        max-width: 520px;
+        height: 3px;
+        background: var(--sp-border);
+        border-radius: var(--sp-radius-full);
+        margin: 0 24px 32px;
+        overflow: hidden;
+      }
+      .sp-onb-progress-bar {
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          var(--sp-brand),
+          var(--sp-brand-dark)
+        );
+        border-radius: var(--sp-radius-full);
+        transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .sp-onb-main {
+        flex: 1;
+        width: 100%;
+        max-width: 480px;
+        padding: 16px 24px 48px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      /* Steps */
+      .sp-onb-step {
+        display: none;
+        animation: sp-onb-slide 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .sp-onb-step.active {
+        display: block;
+      }
+      @keyframes sp-onb-slide {
+        from {
+          opacity: 0;
+          transform: translateX(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      .sp-onb-step-num {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 1.5px;
+        color: var(--sp-brand);
+        text-transform: uppercase;
+        margin-bottom: 12px;
+      }
+      .sp-onb-title {
+        font-family: 'Inter', -apple-system, sans-serif;
+        font-size: 36px;
+        font-weight: 600;
+        line-height: 1.15;
+        letter-spacing: -0.5px;
+        color: var(--sp-text-primary);
+        margin-bottom: 12px;
+      }
+      .sp-onb-subtitle {
+        font-size: 15px;
+        color: var(--sp-text-muted);
+        line-height: 1.6;
+        margin-bottom: 32px;
+      }
+
+      /* Illustration */
+      .sp-onb-illustration {
+        text-align: center;
+        margin-bottom: 32px;
+      }
+      .sp-onb-circle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 88px;
+        height: 88px;
+        border-radius: 50%;
+        background: var(--sp-brand-soft);
+        color: var(--sp-brand);
+        animation: sp-onb-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      .sp-onb-circle-success {
+        background: var(--sp-success-soft);
+        color: var(--sp-success);
+      }
+      .sp-onb-circle svg {
+        width: 36px;
+        height: 36px;
+      }
+      @keyframes sp-onb-pop {
+        from {
+          transform: scale(0.6);
+          opacity: 0;
+        }
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      .sp-onb-input {
+        margin-bottom: 24px;
+      }
+
+      /* Referral options */
+      .sp-onb-options {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 24px;
+      }
+      .sp-onb-option {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 16px 18px;
+        border: 1.5px solid var(--sp-border);
+        border-radius: var(--sp-radius-md);
+        background: var(--sp-white);
+        cursor: pointer;
+        transition: all var(--sp-transition-fast);
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--sp-text-primary);
+      }
+      .sp-onb-option:hover {
+        border-color: var(--sp-brand);
+        background: var(--sp-brand-soft);
+      }
+      .sp-onb-option input {
+        accent-color: var(--sp-brand);
+      }
+      .sp-onb-option:has(input:checked) {
+        border-color: var(--sp-brand);
+        background: var(--sp-brand-soft);
+      }
+      .sp-onb-option-icon {
+        font-size: 20px;
+        width: 32px;
+        text-align: center;
+      }
+
+      /* Actions */
+      .sp-onb-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 24px;
+      }
+
+      .sp-form-hint {
+        font-size: 12px;
+        color: var(--sp-text-muted);
+        margin-top: 6px;
+        display: block;
+      }
+      .sp-text-tiny {
+        font-size: 12px;
+      }
+      .sp-text-center {
+        text-align: center;
+      }
+
+      @media (max-width: 480px) {
+        .sp-onb-title {
+          font-size: 28px;
+        }
+      }
+    </style>
+
+    <script>
+      import { translatePage, t } from "../i18n/index.js";
+      const API = import.meta.env.PUBLIC_API_URL;
+      const token = localStorage.getItem("customer_token");
+
+      if (!token) {
+        window.location.href = "/login?redirect=/onboarding";
+      }
+
+      translatePage();
+
+      // Set max DOB to today (no future births)
+      const dobInput = document.getElementById("dobInput");
+      if (dobInput) dobInput.max = new Date().toISOString().split("T")[0];
+
+      const steps = document.querySelectorAll(".sp-onb-step");
+      let current = 1;
+      const total = 4; // step 5 is done state
+
+      function showStep(n) {
+        steps.forEach((s) =>
+          s.classList.toggle("active", Number(s.dataset.step) === n),
+        );
+        const pct = n === 5 ? 100 : (n / total) * 100;
+        document.getElementById("progressBar").style.width = pct + "%";
+        // Hide skip-all link on done step
+        document.getElementById("skipLink").style.display =
+          n === 5 ? "none" : "block";
+        current = n;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        // GA4: track onboarding step progression
+        if (typeof window.spTrackEvent === 'function') {
+          window.spTrackEvent('onboarding_step', { step: n, page: 'onboarding' });
+        }
+      }
+
+      document.querySelectorAll("[data-next]").forEach((b) => {
+        b.addEventListener("click", () => {
+          if (current < total) showStep(current + 1);
+        });
+      });
+      document.querySelectorAll("[data-skip]").forEach((b) => {
+        b.addEventListener("click", () => {
+          if (current < total) showStep(current + 1);
+          else completeOnboarding();
+        });
+      });
+
+      document.getElementById("skipLink").addEventListener("click", () => {
+        completeOnboarding(); // skip-all submits whatever's filled in so far
+      });
+
+      document
+        .getElementById("finishBtn")
+        .addEventListener("click", completeOnboarding);
+
+      async function completeOnboarding() {
+        const dob = document.getElementById("dobInput")?.value || null;
+        const medical =
+          document.getElementById("medicalInput")?.value.trim() || null;
+        const referralEl = document.querySelector(
+          'input[name="referral"]:checked',
+        );
+        const referral = referralEl ? referralEl.value : null;
+
+        const finishBtn = document.getElementById("finishBtn");
+        if (finishBtn) finishBtn.disabled = true;
+
+        try {
+          await fetch(API + "/api/customer/onboarding", {
+            method: "POST",
+            headers: {
+              Authorization: "Bearer " + token,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              dateOfBirth: dob ? new Date(dob).toISOString() : null,
+              medicalHistory: medical,
+              referralSource: referral,
+            }),
+          });
+        } catch (e) {
+          console.error("Onboarding submit failed", e);
+        }
+        // GA4: onboarding completed
+        if (typeof window.spTrackEvent === 'function') {
+          window.spTrackEvent('onboarding_complete', {
+            referral: referral || 'skipped',
+            filled_dob: !!dob,
+            filled_medical: !!medical,
+            page: 'onboarding',
+          });
+        }
+        showStep(5);
+      }
+    </script>
+
+    <!-- GA4 Loader (standalone page) -->
+    <script is:inline>
+      (function() {
+        fetch('/api/analytics/ga-config')
+          .then(function(r) { return r.ok ? r.json() : null; })
+          .then(function(cfg) {
+            if (!cfg || !cfg.measurementId) return;
+            var s = document.createElement('script');
+            s.async = true;
+            s.src = 'https://www.googletagmanager.com/gtag/js?id=' + cfg.measurementId;
+            document.head.appendChild(s);
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { window.dataLayer.push(arguments); }
+            window.gtag = gtag;
+            gtag('js', new Date());
+            gtag('config', cfg.measurementId, { page_path: '/onboarding', send_page_view: true });
+            window.spTrackEvent = function(e, p) {
+              if (cfg.enableEventTracking !== false) gtag('event', e, p || {});
+            };
+          }).catch(function() {});
+        if (!window.spTrackEvent) window.spTrackEvent = function() {};
+      })();
+    </script>
+  </body>
+</html>

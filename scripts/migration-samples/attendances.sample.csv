@@ -1,0 +1,14 @@
+receipt_id,class_id,class_date,client_sheet_id,package_sheet_id,format,instructor_name,is_free_class,count_as_class
+R-1001,C-001,2025-03-20,0001,P-A,Group,Santino,N,Y
+R-1001,C-002,2025-03-22,0001,P-A,Group,Tuan,N,Y
+R-1001,C-003,2025-03-25,0001,P-A,Group,Santino,N,Y
+R-1002,C-101,2025-02-05,0002,P-A,Group,Nhi,N,Y
+R-1003,C-201,2025-02-10,0003,P-A,Group,Phong,N,Y
+R-1005,C-301,2025-01-15,0007,P-A,Group,Linna,N,Y
+R-9990,C-F01,2025-04-01,9998,,Group,Santino,Y,N
+R-9990,C-F02,2025-04-02,9999,,Private,Tuan,Y,N
+R-2000,C-501,2025-04-15,0001,,Group,Monty,N,Y
+R-2001,C-601,2025-04-20,0001,P-Z,Group,Santino,N,Y
+R-1001,C-001,2025-03-20,0001,P-A,Group,Santino,N,Y
+R-3000,C-701,2025-04-25,7777,,Group,Santino,N,Y
+,C-801,2025-04-30,0001,,Group,Santino,N,Y

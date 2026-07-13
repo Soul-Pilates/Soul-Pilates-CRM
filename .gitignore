@@ -1,0 +1,48 @@
+# ---- .NET build artifacts ----
+**/bin/
+**/obj/
+*.user
+[Dd]ebug/
+[Rr]elease/
+artifacts/
+
+# ---- Node / Astro ----
+**/node_modules/
+SoulPilates.Astro/dist/
+**/.astro/
+.vite/
+
+# ---- IDE ----
+.vs/
+.idea/
+*.suo
+
+# ---- Logs ----
+**/logs/
+*.log
+
+# ---- Runtime data volumes (Mongo/Redis/RustFS) ----
+data/
+
+# ---- Deployment image tarballs (large; pushed to registry, not git) ----
+images/
+
+# ---- Secrets / environment ----
+*.env
+!*.env.sample
+**/appsettings.Production.json
+.mcp.json
+
+# ---- Local agent/editor settings ----
+**/settings.local.json
+
+# ---- Backups & one-off snapshots (kept outside git) ----
+backups/
+*.bak
+*.bak-*
+*.backup
+*-backup-*
+*.bak-????-??-??-*
+
+# ---- Generated docs (regenerable) ----
+SYSTEM_DOCUMENTATION.pdf

@@ -1,0 +1,361 @@
+---
+/*
+ * P3-S11 — Public instructor landing page.
+ *
+ * Lists all active instructors with photo, bio, years-experience, and
+ * specialty pills. Each card links to /instructors/{id} for the full
+ * profile + schedule.
+ *
+ * Data: GET /api/booking/instructors → redacted public DTO
+ *       (Id, Name, Bio, PhotoUrl, YearsExperience, Specialties).
+ *       The redaction is enforced server-side (BookingController) so
+ *       this page can render the raw payload without further filtering.
+ *
+ * SEO: dedicated <title>, <meta description>, single <h1>.
+ */
+import CustomerLayout from "../../layouts/CustomerLayout.astro";
+---
+
+<CustomerLayout
+  title="Our Instructors - Soul Pilates Da Nang"
+  description="Meet the certified Pilates instructors at Soul Pilates Da Nang. Trained for every body, patient with every level."
+  activePage="instructors"
+>
+  <section class="sp-instr-hero">
+    <div class="sp-instr-container">
+      <span class="sp-eyebrow" data-i18n="instructorsPage.heroEyebrow"
+        >OUR TEAM</span
+      >
+      <h1 class="sp-instr-hero-title" data-i18n="instructorsPage.heroTitle">
+        The teachers behind every class.
+      </h1>
+      <p class="sp-instr-hero-sub" data-i18n="instructorsPage.heroSub">
+        Each instructor brings deep training, patience, and a method that meets
+        you exactly where you are.
+      </p>
+    </div>
+  </section>
+
+  <section class="sp-instr-section">
+    <div class="sp-instr-container">
+      <!-- Loading skeletons -->
+      <div id="loadingGrid" class="sp-instr-grid" aria-busy="true">
+        <div class="sp-instr-card sp-instr-skel"></div>
+        <div class="sp-instr-card sp-instr-skel"></div>
+        <div class="sp-instr-card sp-instr-skel"></div>
+        <div class="sp-instr-card sp-instr-skel"></div>
+      </div>
+
+      <!-- Populated grid -->
+      <div id="grid" class="sp-instr-grid" hidden></div>
+
+      <!-- Empty state -->
+      <div id="emptyState" class="sp-instr-empty" hidden>
+        <p data-i18n="instructorsPage.empty">No instructors listed yet.</p>
+      </div>
+
+      <!-- Error state -->
+      <div id="errorState" class="sp-instr-error" hidden>
+        <p data-i18n="common.couldNotLoad">
+          We couldn't load this right now. Please try again.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sp-instr-cta">
+    <div class="sp-instr-container sp-instr-cta-inner">
+      <h2 class="sp-instr-cta-title" data-i18n="home.cta.title">
+        Your next session is waiting.
+      </h2>
+      <a
+        href="/booking"
+        class="sp-btn sp-btn-brand sp-btn-lg"
+        data-i18n="instructorsPage.fullSchedule">View the full schedule</a
+      >
+    </div>
+  </section>
+</CustomerLayout>
+
+<script>
+  import { translatePage, t } from "../../i18n/index.js";
+  const API = import.meta.env.PUBLIC_API_URL;
+
+  translatePage();
+
+  function escapeHtml(s) {
+    return String(s ?? "").replace(
+      /[&<>"']/g,
+      (c) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[c],
+    );
+  }
+
+  function initials(name) {
+    return String(name || "?")
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((n) => n[0])
+      .slice(0, 2)
+      .join("")
+      .toUpperCase();
+  }
+
+  async function loadInstructors() {
+    const loading = document.getElementById("loadingGrid");
+    const grid = document.getElementById("grid");
+    const empty = document.getElementById("emptyState");
+    const error = document.getElementById("errorState");
+
+    try {
+      const res = await fetch(`${API}/api/booking/instructors`);
+      if (!res.ok) throw new Error("bad-response");
+      const list = await res.json();
+
+      loading.hidden = true;
+
+      if (!Array.isArray(list) || list.length === 0) {
+        empty.hidden = false;
+        return;
+      }
+
+      grid.innerHTML = list
+        .map((i) => {
+          const specialtyPills = (i.specialties || [])
+            .slice(0, 3)
+            .map(
+              (s) => `<span class="sp-instr-specialty">${escapeHtml(s)}</span>`,
+            )
+            .join("");
+          const bioClamped = i.bio ? escapeHtml(i.bio) : "";
+          const yearsText = i.yearsExperience
+            ? t("instructorsPage.yearsExp", { years: i.yearsExperience })
+            : "";
+          const photo = i.photoUrl
+            ? `<img class="sp-instr-photo" src="${escapeHtml(i.photoUrl)}" alt="${escapeHtml(i.name)}" loading="lazy" />`
+            : `<div class="sp-instr-photo-placeholder" aria-hidden="true">${initials(i.name)}</div>`;
+          return `
+          <a href="/instructors/profile?id=${encodeURIComponent(i.id)}" class="sp-instr-card">
+            ${photo}
+            <h2 class="sp-instr-name">${escapeHtml(i.name)}</h2>
+            ${yearsText ? `<p class="sp-instr-years">${escapeHtml(yearsText)}</p>` : ""}
+            ${specialtyPills ? `<div class="sp-instr-specialties">${specialtyPills}</div>` : ""}
+            ${bioClamped ? `<p class="sp-instr-bio">${bioClamped}</p>` : ""}
+            <span class="sp-instr-view">${escapeHtml(t("instructorsPage.viewProfile") || "View profile")} →</span>
+          </a>
+        `;
+        })
+        .join("");
+      grid.hidden = false;
+    } catch {
+      loading.hidden = true;
+      error.hidden = false;
+    }
+  }
+
+  loadInstructors();
+</script>
+
+<style is:global>
+  .sp-instr-container {
+    max-width: var(--sp-content-max-width, 1200px);
+    margin: 0 auto;
+    padding: 0 var(--sp-space-3xl);
+    width: 100%;
+  }
+  @media (max-width: 768px) {
+    .sp-instr-container {
+      padding: 0 var(--sp-space-lg);
+    }
+  }
+
+  /* ── Hero band ─────────────────────────────────────────────── */
+  .sp-instr-hero {
+    background:
+      radial-gradient(
+        circle at 30% 40%,
+        rgba(201, 123, 75, 0.1) 0%,
+        transparent 60%
+      ),
+      var(--sp-bg);
+    padding: clamp(64px, 9vw, 112px) 0 clamp(40px, 5vw, 64px);
+    text-align: center;
+  }
+  .sp-instr-hero-title {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: clamp(34px, 5vw, 56px);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -1.5px;
+    color: var(--sp-text-primary);
+    margin: var(--sp-space-md) 0;
+  }
+  .sp-instr-hero-sub {
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--sp-text-secondary);
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  /* ── Grid section ─────────────────────────────────────────── */
+  .sp-instr-section {
+    background: var(--sp-surface-raised);
+    padding: clamp(48px, 7vw, 96px) 0;
+  }
+  .sp-instr-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--sp-space-xl);
+  }
+  .sp-instr-card {
+    background: var(--sp-white);
+    border: 1px solid var(--sp-border);
+    border-radius: var(--sp-radius-lg);
+    padding: var(--sp-space-xl);
+    text-align: center;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition:
+      transform var(--sp-transition-fast),
+      box-shadow var(--sp-transition-fast),
+      border-color var(--sp-transition-fast);
+  }
+  .sp-instr-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--sp-shadow-md);
+    border-color: var(--sp-brand-soft, rgba(201, 123, 75, 0.32));
+  }
+  .sp-instr-photo,
+  .sp-instr-photo-placeholder {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    margin-bottom: var(--sp-space-md);
+    object-fit: cover;
+    display: block;
+  }
+  .sp-instr-photo-placeholder {
+    background: linear-gradient(
+      135deg,
+      var(--sp-brand) 0%,
+      var(--sp-brand-dark, #8b4f2f) 100%
+    );
+    color: var(--sp-white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 36px;
+    font-weight: 500;
+    letter-spacing: 2px;
+  }
+  .sp-instr-name {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 26px;
+    font-weight: 500;
+    color: var(--sp-text-primary);
+    margin: 0 0 4px;
+    letter-spacing: -0.3px;
+  }
+  .sp-instr-years {
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    color: var(--sp-text-muted);
+    margin: 0 0 var(--sp-space-sm);
+    text-transform: uppercase;
+  }
+  .sp-instr-specialties {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: center;
+    margin-bottom: var(--sp-space-md);
+  }
+  .sp-instr-specialty {
+    font-size: 11px;
+    padding: 3px 10px;
+    background: var(--sp-brand-soft, rgba(201, 123, 75, 0.08));
+    color: var(--sp-brand-dark, #8b4f2f);
+    border-radius: var(--sp-radius-full, 999px);
+    font-weight: 500;
+  }
+  .sp-instr-bio {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--sp-text-secondary);
+    margin: 0 0 var(--sp-space-md);
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .sp-instr-view {
+    margin-top: auto;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    color: var(--sp-brand);
+  }
+
+  /* ── Skeleton ─────────────────────────────────────────────── */
+  .sp-instr-skel {
+    min-height: 320px;
+    background: linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.04) 25%,
+      rgba(0, 0, 0, 0.08) 50%,
+      rgba(0, 0, 0, 0.04) 75%
+    );
+    background-size: 200% 100%;
+    animation: sp-instr-pulse 1.4s ease infinite;
+  }
+  @keyframes sp-instr-pulse {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+
+  /* ── Empty / error ───────────────────────────────────────── */
+  .sp-instr-empty,
+  .sp-instr-error {
+    text-align: center;
+    padding: var(--sp-space-2xl) var(--sp-space-lg);
+    color: var(--sp-text-muted);
+    font-size: 15px;
+  }
+
+  /* ── CTA band ─────────────────────────────────────────────── */
+  .sp-instr-cta {
+    background: var(--sp-bg);
+    padding: clamp(48px, 7vw, 96px) 0;
+    text-align: center;
+  }
+  .sp-instr-cta-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-space-lg);
+  }
+  .sp-instr-cta-title {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 500;
+    color: var(--sp-text-primary);
+    margin: 0;
+    letter-spacing: -0.5px;
+  }
+</style>

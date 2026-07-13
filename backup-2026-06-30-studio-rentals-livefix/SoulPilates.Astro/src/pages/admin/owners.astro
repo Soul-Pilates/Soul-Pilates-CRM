@@ -1,0 +1,265 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+<AdminLayout title="Owners" activePage="owners">
+
+  <div class="page-header" style="margin-bottom:24px;">
+    <div>
+      <div class="page-title">Owner Roster</div>
+      <div class="page-subtitle">Equity holders who participate in the monthly Owners pool. Active owners' equity must total exactly <strong>100%</strong>.</div>
+    </div>
+    <button class="btn btn-primary" id="addOwnerBtn">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add owner
+    </button>
+  </div>
+
+  <!-- Equity sum indicator -->
+  <div id="equitySummary" class="card" style="margin-bottom:16px;">
+    <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <div>
+        <div style="font-size:12px;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.5px;">Active equity total</div>
+        <div id="equitySumValue" style="font-size:24px;font-weight:600;font-family:'Inter', -apple-system, sans-serif;">—</div>
+      </div>
+      <div id="equityBadge" class="badge badge-default" style="font-size:13px;padding:6px 14px;">Loading…</div>
+    </div>
+  </div>
+
+  <!-- Owners table -->
+  <div class="card">
+    <div class="card-body no-pad">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th class="hidden-mobile">Bank</th>
+              <th style="text-align:right;">Equity</th>
+              <th>Stripe</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="ownersTable">
+            <tr><td colspan="6" style="text-align:center;padding:40px;color:var(--color-text-muted);">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Edit modal ───────────────────────────────────────────── -->
+  <div id="ownerModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1000;align-items:center;justify-content:center;padding:20px;">
+    <div class="card" style="max-width:520px;width:100%;max-height:90vh;overflow-y:auto;">
+      <div class="card-header">
+        <div>
+          <div class="card-title" id="modalTitle">Add Owner</div>
+          <div class="card-subtitle">Equity changes are validated against the active-pool sum.</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="form-group" style="grid-column:span 2;margin-bottom:0;">
+            <label class="form-label">Name</label>
+            <input type="text" class="form-control" id="fName" placeholder="e.g. Santino">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" id="fEmail">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Phone</label>
+            <input type="text" class="form-control" id="fPhone">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Bank Name</label>
+            <input type="text" class="form-control" id="fBankName">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Account Number</label>
+            <input type="text" class="form-control" id="fBankAcct">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Equity Share (%)</label>
+            <input type="number" step="0.01" min="0" max="100" class="form-control" id="fEquity">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" style="display:flex;align-items:center;gap:8px;height:38px;">
+              <input type="checkbox" id="fStripe">
+              Receives Stripe payouts
+            </label>
+          </div>
+          <div class="form-group" style="grid-column:span 2;margin-bottom:0;">
+            <label class="form-label" style="display:flex;align-items:center;gap:8px;">
+              <input type="checkbox" id="fActive" checked>
+              Active owner (participates in equity pool)
+            </label>
+          </div>
+          <div class="form-group" style="grid-column:span 2;margin-bottom:0;">
+            <label class="form-label">Note</label>
+            <input type="text" class="form-control" id="fNote" placeholder="Optional note">
+          </div>
+        </div>
+        <div id="modalError" style="display:none;color:var(--color-danger);font-size:12px;margin-top:12px;"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;">
+          <button class="btn btn-secondary" id="cancelModalBtn">Cancel</button>
+          <button class="btn btn-primary" id="saveOwnerBtn">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</AdminLayout>
+
+<script>
+  /**
+   * Owner roster — manages the (Staff, OwnerProfile) pair via /api/owners.
+   * The equity-sum-to-100 invariant lives server-side; this page simply
+   * surfaces the live total and renders inline errors when the API rejects.
+   */
+  const API = import.meta.env.PUBLIC_API_URL;
+  const token = localStorage.getItem('token');
+
+  let owners = [];
+  /** Currently-edited row (null when adding a new one). */
+  let editing = null;
+
+  function escapeHtml(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById('ownersTable');
+    if (!owners.length) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--color-text-muted);">No owners yet — click <strong>Add owner</strong> to get started.</td></tr>';
+    } else {
+      tbody.innerHTML = owners.map(o => `
+        <tr>
+          <td>
+            <div style="font-weight:600;">${escapeHtml(o.name)}</div>
+            <div style="font-size:12px;color:var(--color-text-muted);">${escapeHtml(o.email || '')}</div>
+          </td>
+          <td class="hidden-mobile">
+            <div style="font-size:13px;">${escapeHtml(o.bankName || '—')}</div>
+            <div style="font-size:12px;color:var(--color-text-muted);">${escapeHtml(o.bankAccountNumber || '')}</div>
+          </td>
+          <td style="text-align:right;font-weight:600;font-family:'Inter', -apple-system, sans-serif;font-size:18px;">${o.equitySharePercentage}%</td>
+          <td>${o.receivesStripePayouts ? '<span class="badge badge-success">Routed</span>' : '<span class="badge badge-default">—</span>'}</td>
+          <td>${o.isActiveOwner ? '<span class="badge badge-success">Active</span>' : '<span class="badge badge-default">Inactive</span>'}</td>
+          <td style="text-align:right;">
+            <button class="btn btn-ghost btn-sm" data-edit="${o.profileId}">Edit</button>
+            <button class="btn btn-ghost btn-sm" data-del="${o.profileId}" style="color:var(--color-danger);">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+      tbody.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => openEdit(b.getAttribute('data-edit'))));
+      tbody.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => deleteOwner(b.getAttribute('data-del'))));
+    }
+
+    // Equity-sum indicator.
+    const activeSum = owners
+      .filter(o => o.isActiveOwner)
+      .reduce((s, o) => s + (parseFloat(o.equitySharePercentage) || 0), 0);
+    document.getElementById('equitySumValue').textContent = `${activeSum.toFixed(2)}%`;
+    const badge = document.getElementById('equityBadge');
+    if (Math.abs(activeSum - 100) < 0.01) {
+      badge.className = 'badge badge-success';
+      badge.textContent = 'Balanced ✓';
+    } else if (activeSum === 0) {
+      badge.className = 'badge badge-default';
+      badge.textContent = 'No active owners';
+    } else {
+      badge.className = 'badge badge-danger';
+      badge.textContent = `Off by ${(100 - activeSum).toFixed(2)}%`;
+    }
+  }
+
+  async function load() {
+    const r = await fetch(`${API}/api/owners`, { headers: { 'Authorization': 'Bearer ' + token } });
+    owners = await r.json();
+    renderTable();
+  }
+
+  // ── Modal handling ──────────────────────────────────────────────────────
+  function openModal() {
+    document.getElementById('ownerModal').style.display = 'flex';
+    document.getElementById('modalError').style.display = 'none';
+  }
+  function closeModal() {
+    document.getElementById('ownerModal').style.display = 'none';
+    editing = null;
+  }
+  function clearForm() {
+    ['fName','fEmail','fPhone','fBankName','fBankAcct','fEquity','fNote'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('fStripe').checked = false;
+    document.getElementById('fActive').checked = true;
+  }
+
+  function openEdit(profileId) {
+    const o = owners.find(x => x.profileId === profileId);
+    if (!o) return;
+    editing = o;
+    document.getElementById('modalTitle').textContent = 'Edit Owner';
+    document.getElementById('fName').value = o.name || '';
+    document.getElementById('fEmail').value = o.email || '';
+    document.getElementById('fPhone').value = o.phone || '';
+    document.getElementById('fBankName').value = o.bankName || '';
+    document.getElementById('fBankAcct').value = o.bankAccountNumber || '';
+    document.getElementById('fEquity').value = o.equitySharePercentage;
+    document.getElementById('fStripe').checked = !!o.receivesStripePayouts;
+    document.getElementById('fActive').checked = !!o.isActiveOwner;
+    document.getElementById('fNote').value = o.note || '';
+    openModal();
+  }
+
+  document.getElementById('addOwnerBtn').addEventListener('click', () => {
+    editing = null;
+    document.getElementById('modalTitle').textContent = 'Add Owner';
+    clearForm();
+    openModal();
+  });
+  document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+
+  document.getElementById('saveOwnerBtn').addEventListener('click', async () => {
+    const errEl = document.getElementById('modalError');
+    errEl.style.display = 'none';
+    const payload = {
+      profileId: editing?.profileId || null,
+      staffId: editing?.staffId || null,
+      name: document.getElementById('fName').value.trim(),
+      email: document.getElementById('fEmail').value.trim() || null,
+      phone: document.getElementById('fPhone').value.trim() || null,
+      bankName: document.getElementById('fBankName').value.trim() || null,
+      bankAccountNumber: document.getElementById('fBankAcct').value.trim() || null,
+      equitySharePercentage: parseFloat(document.getElementById('fEquity').value) || 0,
+      receivesStripePayouts: document.getElementById('fStripe').checked,
+      isActiveOwner: document.getElementById('fActive').checked,
+      note: document.getElementById('fNote').value.trim() || '',
+    };
+    const r = await fetch(`${API}/api/owners`, {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!r.ok) {
+      const body = await r.json().catch(() => ({ message: 'Save failed' }));
+      errEl.textContent = body.message || 'Save failed';
+      errEl.style.display = 'block';
+      return;
+    }
+    closeModal();
+    await load();
+    window.showToast && window.showToast('Owner saved');
+  });
+
+  async function deleteOwner(profileId) {
+    if (!confirm('Delete this owner profile? The underlying staff record will be preserved.')) return;
+    await fetch(`${API}/api/owners/${profileId}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': 'Bearer ' + token },
+    });
+    await load();
+  }
+
+  load();
+</script>

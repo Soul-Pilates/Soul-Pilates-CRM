@@ -1,0 +1,15 @@
+date,category,description,amount,frequency,payment_method,paid_status,outstanding_amount,is_capex,is_cogs,payee,vendor
+2025-04-01,Rent,Monthly rent — Da Nang studio,15000000,Monthly,Bank Transfer,Paid,0,N,N,,Da Nang Properties LLC
+2025-04-03,Utilities,Electricity bill April,2400000,Monthly,Bank Transfer,Paid,0,N,N,,EVN
+4/5/2025,Software Subscriptions,Notion workspace renewal,1200000,Yearly,Card,Paid,0,N,N,,Notion Labs
+2025-04-08,Marketing & Advertising,Facebook ads — April push,3000000,One-Time,Card,Paid,0,N,N,,Meta
+2025-04-10,Equipment Purchase,New reformer machine,42000000,One-Time,Bank Transfer,Not Paid,42000000,Y,N,,Balanced Body
+2025-04-15,Supplies,Towels and water bottles,500000,One-Time,Cash,Paid,0,N,N,Tuan,
+2025-04-18,Cleaning & Maintenance,Deep cleaning service,800000,Monthly,Cash,Paid,0,N,N,Phong,Sparkle Co
+2025-04-20,Other,Tea and snacks for staff,150000,One-Time,Cash,Paid,0,N,Y,Nhi,
+2025-04-22,Other,Mystery refund hold,1000000,One-Time,Cash,Paid,500000,N,N,,Vendor X
+2025-04-25,Other,Returning client special — coffee voucher,200000,One-Time,Cash,Paid,0,N,N,Santino,
+,Other,Missing date row,500000,One-Time,Cash,Paid,0,N,N,,
+2025-04-30,Other,Missing amount row,,One-Time,Cash,Paid,0,N,N,,
+2025-04-01,Rent,Monthly rent — Da Nang studio,15000000,Monthly,Bank Transfer,Paid,0,N,N,,Da Nang Properties LLC
+not-a-date,Other,Bad date row,100000,One-Time,Cash,Paid,0,N,N,,
