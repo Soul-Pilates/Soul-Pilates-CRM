@@ -23,6 +23,7 @@ SoulPilates.Astro/dist/
 
 # ---- Runtime data volumes (Mongo/Redis/RustFS) ----
 data/
+data-staging/
 
 # ---- Deployment image tarballs (large; pushed to registry, not git) ----
 images/

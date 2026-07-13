@@ -1,0 +1,176 @@
+# Soul Pilates — STAGING Stack
+#
+#  A full, ISOLATED copy of the production stack for testing. Nothing here
+#  shares state with production:
+#    • container names  → soulpilates-staging-*   (prod uses soulpilates-prod-*)
+#    • host ports       → +100 offset             (prod 8391 → staging 8491, etc.)
+#    • data volumes     → ./data-staging/*        (prod uses ./data/*)
+#    • images           → soulpilates/backend:staging, soulpilates/frontend:staging
+#    • env file         → staging.env             (test-mode Stripe + email)
+#
+#  Run from the STAGING working dir (/opt/soulpilates-staging), never prod:
+#    docker compose -f docker-compose.staging.yml --env-file staging.env up -d
+#
+#  GlitchTip is intentionally omitted from staging (set SENTRY_DSN empty → no-op).
+# ────────────────────────────────────────────────────────────────────────────
+
+services:
+
+  mongo:
+    image: mongo:8
+    container_name: soulpilates-staging-mongo
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MONGO_PUBLIC_PORT:-27217}:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+    volumes:
+      - ./data-staging/mongo:/data/db
+    command: ["mongod", "--bind_ip_all"]
+    networks: [internal]
+
+  redis:
+    image: redis:7-alpine
+    container_name: soulpilates-staging-redis
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${REDIS_PUBLIC_PORT:-6579}:6379"
+    volumes:
+      - ./data-staging/redis:/data
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD}"]
+    networks: [internal]
+
+  rustfs-volume-init:
+    image: alpine:3.20
+    container_name: soulpilates-staging-rustfs-init
+    volumes:
+      - ./data-staging/rustfs:/data
+    command: sh -c "chown -R 10001:10001 /data"
+    restart: "no"
+
+  rustfs:
+    image: rustfs/rustfs:latest
+    container_name: soulpilates-staging-rustfs
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6424:9000"
+      - "127.0.0.1:6425:9001"
+    environment:
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY}
+      RUSTFS_CONSOLE_ENABLE: "true"
+    volumes:
+      - ./data-staging/rustfs:/data
+    depends_on:
+      rustfs-volume-init:
+        condition: service_completed_successfully
+    networks: [internal, public]
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:9000/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  rustfs-bucket-init:
+    image: minio/mc:latest
+    container_name: soulpilates-staging-rustfs-bucket-init
+    restart: "no"
+    environment:
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY}
+    entrypoint: >
+      /bin/sh -c "
+        mc alias set rustfs http://rustfs:9000 $$RUSTFS_ACCESS_KEY $$RUSTFS_SECRET_KEY &&
+        mc mb --ignore-existing rustfs/soulpilates-public &&
+        mc anonymous set download rustfs/soulpilates-public &&
+        echo 'Bucket soulpilates-public ready.'
+      "
+    depends_on:
+      rustfs:
+        condition: service_healthy
+    networks: [internal]
+
+  backend:
+    image: soulpilates/backend:staging
+    container_name: soulpilates-staging-backend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8491:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      MongoDbSettings__ConnectionString: "mongodb://${MONGO_USER}:${MONGO_PASSWORD}@mongo:27017/?authSource=admin"
+      MongoDbSettings__DatabaseName: soulpilates
+      JwtSettings__Secret: ${JWT_SECRET}
+      JwtSettings__PreviousSecret: ${JWT_PREVIOUS_SECRET:-}
+      StorageSettings__Endpoint: "http://rustfs:9000"
+      StorageSettings__AccessKey: ${RUSTFS_ACCESS_KEY}
+      StorageSettings__SecretKey: ${RUSTFS_SECRET_KEY}
+      StorageSettings__PublicBucket: soulpilates-public
+      StorageSettings__PublicUrlBase: ${PUBLIC_MEDIA_URL_BASE}
+      StorageSettings__ForcePathStyle: "true"
+      StripeSettings__SecretKey: ${STRIPE_SECRET_KEY}
+      StripeSettings__PublishableKey: ${STRIPE_PUBLISHABLE_KEY}
+      StripeSettings__WebhookSecret: ${STRIPE_WEBHOOK_SECRET}
+      StripeSettings__Enabled: ${STRIPE_ENABLED:-false}
+      SmtpSettings__Host: ${SMTP_HOST}
+      SmtpSettings__Port: ${SMTP_PORT:-587}
+      SmtpSettings__Username: ${SMTP_USERNAME}
+      SmtpSettings__Password: ${SMTP_PASSWORD}
+      SmtpSettings__FromEmail: ${SMTP_FROM_EMAIL}
+      SmtpSettings__FromName: ${SMTP_FROM_NAME:-Soul Pilates STAGING}
+      SmtpSettings__Enabled: ${SMTP_ENABLED:-true}
+      SmtpSettings__EmailRegisterVerificationEnabled: ${SMTP_EMAIL_VERIFICATION_ENABLED:-true}
+      # SAFETY: staging forces email test-mode ON by default → real customers
+      # never receive mail; everything redirects to SMTP_TEST_REDIRECT_TO.
+      SmtpSettings__TestMode: ${SMTP_TEST_MODE:-true}
+      SmtpSettings__TestRedirectTo: ${SMTP_TEST_REDIRECT_TO:-}
+      SmtpSettings__TestAllowlist: ${SMTP_TEST_ALLOWLIST:-}
+      # Marketing pixels default OFF in staging so test traffic isn't reported.
+      MetaTracking__PixelId: ${META_PIXEL_ID:-}
+      MetaTracking__AccessToken: ${META_CAPI_TOKEN:-}
+      MetaTracking__TestEventCode: ${META_CAPI_TEST_CODE:-}
+      MetaTracking__Enabled: ${META_TRACKING_ENABLED:-false}
+      TiktokTracking__PixelCode: ${TIKTOK_PIXEL_CODE:-}
+      TiktokTracking__AccessToken: ${TIKTOK_EVENTS_TOKEN:-}
+      TiktokTracking__TestEventCode: ${TIKTOK_TEST_EVENT_CODE:-}
+      TiktokTracking__Enabled: ${TIKTOK_TRACKING_ENABLED:-false}
+      WebPush__Enabled: ${WEBPUSH_ENABLED:-true}
+      WebPush__Subject: ${WEBPUSH_SUBJECT:-mailto:admin@soulpilates.com.vn}
+      WebPush__PublicKey: ${WEBPUSH_PUBLIC_KEY}
+      WebPush__PrivateKey: ${WEBPUSH_PRIVATE_KEY}
+      AdminSeed__Enabled: "true"
+      AdminSeed__Email: ${ADMIN_SEED_EMAIL}
+      AdminSeed__Password: ${ADMIN_SEED_PASSWORD}
+      AdminSeed__Name: "Soul Pilates Admin (staging)"
+      CorsSettings__AllowedOrigins__0: ${PUBLIC_APP_URL}
+      PublicSite__BaseUrl: ${PUBLIC_APP_URL}
+      TZ: Asia/Ho_Chi_Minh
+      # Staging has no GlitchTip → empty DSN makes Sentry a no-op.
+      SentrySettings__Dsn: ${SENTRY_DSN:-}
+    volumes:
+      - ./data-staging/soulpilates-api-logs:/var/log/soulpilates-api
+    depends_on:
+      mongo:
+        condition: service_started
+      redis:
+        condition: service_started
+      rustfs-bucket-init:
+        condition: service_completed_successfully
+    networks: [internal, public]
+
+  frontend:
+    image: soulpilates/frontend:staging
+    container_name: soulpilates-staging-frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3819:80"
+    networks: [public]
+
+networks:
+  internal:
+    driver: bridge
+  public:
+    driver: bridge
