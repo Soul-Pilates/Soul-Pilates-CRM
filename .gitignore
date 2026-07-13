@@ -22,8 +22,9 @@ SoulPilates.Astro/dist/
 *.log
 
 # ---- Runtime data volumes (Mongo/Redis/RustFS) ----
-data/
-data-staging/
+# Anchored to repo root so source folders named "data" (e.g. MuscleMapJS) are NOT excluded.
+/data/
+/data-staging/
 
 # ---- Deployment image tarballs (large; pushed to registry, not git) ----
 images/
