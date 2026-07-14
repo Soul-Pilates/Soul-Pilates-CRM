@@ -74,6 +74,18 @@ public class Product : BaseEntity
     public int ValidityDays { get; set; }
     public int MaxFreezeDays { get; set; }
 
+    /// <summary>
+    /// Bundle ("multi-pack") support for a MERCHANDISE product. When
+    /// <see cref="PackSize"/> &gt; 1 and <see cref="PackPrice"/> &gt; 0, the POS
+    /// offers a "pack" sale type alongside the single: the customer picks
+    /// <see cref="PackSize"/> individual variants (any colour/size) that all
+    /// deduct from this product's shared per-variant SKU stock, charged once at
+    /// <see cref="PackPrice"/>. 0 → no pack option (single-only). Currently used
+    /// for the grip-sock 3-pack; generic enough to reuse for future bundles.
+    /// </summary>
+    public decimal PackPrice { get; set; } = 0;
+    public int PackSize { get; set; } = 0;
+
     // Merchandise-specific (flattened from MerchandiseSku).
     // Post-P3-S14 these three fields are LEGACY: the authoritative inventory
     // unit is now <see cref="MerchandiseSku"/> (one row per Colour/Size variant

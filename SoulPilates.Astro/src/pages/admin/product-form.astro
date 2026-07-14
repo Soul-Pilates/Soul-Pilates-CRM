@@ -226,6 +226,29 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <div
             style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--color-text-muted);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--color-border-subtle);"
           >
+            Multi-pack (optional)
+          </div>
+          <div
+            style="font-size:12px;color:var(--color-text-muted);margin-bottom:12px;line-height:1.5;"
+          >
+            Sell a bundle of this item at a single price (e.g. a 3-pack of grip
+            socks). The POS lets staff pick each pair's colour &amp; size; all
+            pairs deduct from the shared variant stock below. Leave pack size at
+            0 to sell singles only.
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;">
+            <div class="form-group" style="margin:0;">
+              <label class="form-label" for="pPackSize">Pack size (units)</label>
+              <input type="number" min="0" step="1" class="form-control" id="pPackSize" placeholder="0" />
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label class="form-label" for="pPackPrice">Pack price (VND)</label>
+              <input type="number" min="0" step="1000" class="form-control" id="pPackPrice" placeholder="150000" />
+            </div>
+          </div>
+          <div
+            style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--color-text-muted);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--color-border-subtle);"
+          >
             Merchandise Variants
           </div>
           <div
@@ -402,6 +425,11 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   let skus = [];
   const _deletedSkuIds = [];
 
+  // Studio grip-sock catalogue: fixed colour palette + sizes. Used to render
+  // the variant editor as dropdowns instead of free text.
+  const SOCK_COLOURS = ["Brown", "Pink", "Blue", "White", "Black", "Grey", "Purple", "Green"];
+  const SOCK_SIZES = ["Small", "Medium"];
+
   // Tier rendering is intentionally absent from this form.
 
   // ── SKU editor (P3-S14) ───────────────────────────────────────────
@@ -417,8 +445,18 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <button style="background:none;border:none;color:var(--color-danger);cursor:pointer;font-size:12px;" onclick="removeSku(${i})">Remove</button>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:10px;">
-          <div class="form-group" style="margin:0;"><label class="form-label">Colour</label><input type="text" class="form-control s-color" data-idx="${i}" value="${s.variantColor ?? ""}" placeholder="Black"></div>
-          <div class="form-group" style="margin:0;"><label class="form-label">Size</label><input type="text" class="form-control s-size" data-idx="${i}" value="${s.variantSize ?? ""}" placeholder="M"></div>
+          <div class="form-group" style="margin:0;"><label class="form-label">Colour</label>
+            <select class="form-control s-color" data-idx="${i}">
+              ${SOCK_COLOURS.map((c) => `<option value="${c}" ${(s.variantColor ?? "") === c ? "selected" : ""}>${c}</option>`).join("")}
+              ${s.variantColor && !SOCK_COLOURS.includes(s.variantColor) ? `<option value="${s.variantColor}" selected>${s.variantColor}</option>` : ""}
+            </select>
+          </div>
+          <div class="form-group" style="margin:0;"><label class="form-label">Size</label>
+            <select class="form-control s-size" data-idx="${i}">
+              ${SOCK_SIZES.map((z) => `<option value="${z}" ${(s.variantSize ?? "") === z ? "selected" : ""}>${z}</option>`).join("")}
+              ${s.variantSize && !SOCK_SIZES.includes(s.variantSize) ? `<option value="${s.variantSize}" selected>${s.variantSize}</option>` : ""}
+            </select>
+          </div>
           <div class="form-group" style="margin:0;"><label class="form-label">SKU code</label><input type="text" class="form-control s-sku" data-idx="${i}" value="${s.sku ?? ""}" placeholder="SP-SOCKS-BLK-M"></div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
@@ -433,8 +471,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
   function addSku() {
     skus.push({
-      variantColor: "",
-      variantSize: "",
+      variantColor: SOCK_COLOURS[0],
+      variantSize: SOCK_SIZES[0],
       sku: "",
       stockQuantity: 0,
       reorderThreshold: 0,
@@ -448,7 +486,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     renderSkus();
   }
 
-  document.getElementById("skuRows").addEventListener("input", (e) => {
+  function _onSkuFieldChange(e) {
     const idx = parseInt(e.target.dataset.idx);
     if (isNaN(idx) || !skus[idx]) return;
     if (e.target.classList.contains("s-color"))
@@ -460,7 +498,10 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       skus[idx].stockQuantity = parseInt(e.target.value) || 0;
     if (e.target.classList.contains("s-reorder"))
       skus[idx].reorderThreshold = parseInt(e.target.value) || 0;
-  });
+  }
+  // Text inputs fire "input"; <select> dropdowns fire "change".
+  document.getElementById("skuRows").addEventListener("input", _onSkuFieldChange);
+  document.getElementById("skuRows").addEventListener("change", _onSkuFieldChange);
   renderSkus();
 
   /**
@@ -554,6 +595,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         document.getElementById("pFreeze").value = p.maxFreezeDays ?? "";
         document.getElementById("pFeatured").checked = !!p.isFeatured;
         document.getElementById("pFreeSocks").value = p.freeSocks ?? 0;
+        document.getElementById("pPackSize").value = p.packSize ?? 0;
+        document.getElementById("pPackPrice").value = p.packPrice ?? "";
         document.getElementById("pIncludesFreePrivateClass").checked = !!p.includesFreePrivateClass;
         document.getElementById("pDisplayOrder").value = p.displayOrder ?? 0;
         document.getElementById("pHiddenFromPos").checked = !!p.hiddenFromPos;
@@ -656,6 +699,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       isFeatured:
         type === "PACKAGE" && document.getElementById("pFeatured").checked,
       freeSocks: parseInt(document.getElementById("pFreeSocks").value) || 0,
+      packSize: isMerch ? parseInt(document.getElementById("pPackSize").value) || 0 : 0,
+      packPrice: isMerch ? parseInt(document.getElementById("pPackPrice").value) || 0 : 0,
       includesFreePrivateClass: document.getElementById("pIncludesFreePrivateClass").checked,
       displayOrder: parseInt(document.getElementById("pDisplayOrder").value) || 0,
       hiddenFromPos:
