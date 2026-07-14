@@ -113,6 +113,16 @@ const fullTitle = `${title} — Soul Pilates Da Nang`;
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Soul Pilates" />
     <meta name="mobile-web-app-capable" content="yes" />
+    <!-- Google tag (gtag.js) — static so Google/crawlers reliably detect it -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-TH5BYJFNSP"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){ window.dataLayer.push(arguments); }
+      window.gtag = gtag;
+      gtag('js', new Date());
+      gtag('config', 'G-TH5BYJFNSP');
+      window.spTrackEvent = function(n, p){ try { gtag('event', n, p || {}); } catch(e){} };
+    </script>
   </head>
   <body class="sp-customer">
     <a class="sp-skip-link" href="#mainContent" data-i18n="common.skipToContent"
@@ -422,6 +432,7 @@ const fullTitle = `${title} — Soul Pilates Da Nang`;
         fetch(API_URL + '/api/analytics/ga-config')
           .then(function(res) { return res.ok ? res.json() : null; })
           .then(function(cfg) {
+            if (window.gtag) return; // static Google tag already loaded in <head>
             if (!cfg || !cfg.measurementId) return;
             var gaId = cfg.measurementId;
             var enableEvents = cfg.enableEventTracking !== false;

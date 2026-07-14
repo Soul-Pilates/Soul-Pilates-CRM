@@ -101,6 +101,16 @@ const localBusinessSchema = {
       href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Syne:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&display=swap"
       rel="stylesheet"
     />
+    <!-- Google tag (gtag.js) — static so Google/crawlers reliably detect it -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-TH5BYJFNSP"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){ window.dataLayer.push(arguments); }
+      window.gtag = gtag;
+      gtag('js', new Date());
+      gtag('config', 'G-TH5BYJFNSP');
+      window.spTrackEvent = function(n, p){ try { gtag('event', n, p || {}); } catch(e){} };
+    </script>
   </head>
   <body class="sp-customer sp-home-page">
     <!-- ════════════════════════════════════════════════════════════════
@@ -3001,6 +3011,7 @@ const localBusinessSchema = {
         fetch((API_URL || '') + '/api/analytics/ga-config')
           .then(function(res) { return res.ok ? res.json() : null; })
           .then(function(cfg) {
+            if (window.gtag) return; // static Google tag already loaded in <head>
             if (!cfg || !cfg.measurementId) return;
             var gaId = cfg.measurementId;
             var enableEvents = cfg.enableEventTracking !== false;
