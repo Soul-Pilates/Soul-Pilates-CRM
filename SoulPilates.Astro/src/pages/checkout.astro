@@ -2873,6 +2873,17 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
           ],
         });
       }
+
+      // Google Ads destination-goal signal — fire a virtual pageview for a
+      // confirmation URL. Booking success is shown inline (no real route), so
+      // this lets a URL/destination-based conversion fire only on real bookings.
+      if (typeof window.gtag === "function") {
+        window.gtag("event", "page_view", {
+          page_location: window.location.origin + "/booking-confirmed",
+          page_path: "/booking-confirmed",
+          page_title: "Booking Confirmed",
+        });
+      }
     }
   </script>
 </CustomerLayout>
