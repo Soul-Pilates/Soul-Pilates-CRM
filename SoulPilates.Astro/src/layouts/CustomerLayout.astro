@@ -73,10 +73,16 @@ const fullTitle = `${title} — Soul Pilates Da Nang`;
           var p = new URLSearchParams(location.search);
           var source = null, detail = null;
           var utm = p.get('utm_source');
-          if (utm) { source = utm.toLowerCase(); detail = p.get('utm_campaign') || p.get('utm_medium') || null; }
+          var gAds = p.get('gclid') || p.get('gad_source') || p.get('gbraid') || p.get('wbraid');
+          if (gAds) { source = 'google_ads'; detail = p.get('utm_campaign') || p.get('campaignid') || null; }
+          else if (utm) {
+            source = utm.toLowerCase();
+            detail = p.get('utm_campaign') || p.get('utm_medium') || null;
+            var med = (p.get('utm_medium') || '').toLowerCase();
+            if (source === 'google' && (med === 'cpc' || med === 'ppc' || med === 'paid')) source = 'google_ads';
+          }
           else if (p.get('ttclid')) source = 'tiktok';
           else if (p.get('fbclid')) source = 'facebook';
-          else if (p.get('gclid') || p.get('gad_source')) source = 'google';
           else {
             var host = '';
             try { host = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : ''; } catch (e) {}

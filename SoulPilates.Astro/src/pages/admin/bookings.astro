@@ -251,7 +251,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   const fmt = (n) => `${Math.round(Number(n) || 0).toLocaleString('en-US')} ₫`;
 
   // ── Booking sources (marketing attribution) ──
-  const SRC_LABEL = { instagram:'📸 Instagram', facebook:'👍 Facebook', tiktok:'🎵 TikTok', google:'🔍 Google', youtube:'▶️ YouTube', zalo:'💬 Zalo', bing:'🔍 Bing', referral:'🤝 Referral', walk_by:'🚶 Walked by', direct:'🌐 Direct / Unknown', other:'❓ Other' };
+  const SRC_LABEL = { google_ads:'🎯 Google Ads', instagram:'📸 Instagram', facebook:'👍 Facebook', tiktok:'🎵 TikTok', google:'🔍 Google (organic)', youtube:'▶️ YouTube', zalo:'💬 Zalo', bing:'🔍 Bing', referral:'🤝 Referral', walk_by:'🚶 Walked by', direct:'🌐 Direct / Unknown', other:'❓ Other' };
   async function loadSources() {
     const days = Number(document.getElementById('srcRange').value || 30);
     const to = new Date(); const from = new Date(); from.setDate(from.getDate() - days);
