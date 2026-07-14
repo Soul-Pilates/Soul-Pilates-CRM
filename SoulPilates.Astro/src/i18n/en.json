@@ -57,6 +57,7 @@
   },
   "booking": {
     "pageTitle": "Book a Class",
+    "timezoneNote": "All class times are shown in Da Nang, Vietnam time (GMT+7).",
     "allClasses": "All Classes",
     "beginner": "Beginner",
     "intermediate": "Intermediate",

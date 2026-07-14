@@ -63,6 +63,7 @@
   },
   "booking": {
     "pageTitle": "Đặt Lớp Tập",
+    "timezoneNote": "Tất cả giờ lớp học hiển thị theo giờ Đà Nẵng, Việt Nam (GMT+7).",
     "allClasses": "Tất Cả",
     "beginner": "Cơ Bản",
     "intermediate": "Trung Bình",
