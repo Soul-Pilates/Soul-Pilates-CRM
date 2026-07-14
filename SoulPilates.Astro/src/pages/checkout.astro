@@ -1269,8 +1269,8 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
       height: 40px;
       flex-shrink: 0;
       border-radius: 50%;
-      background: var(--sp-success-soft);
-      color: var(--sp-success);
+      background: var(--sp-brand-soft);
+      color: var(--sp-brand);
     }
     .sp-conf-chip svg { width: 19px; height: 19px; }
     .sp-conf-chip-brand {
@@ -1317,11 +1317,11 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
     .sp-conf-btn:active { transform: scale(0.985); }
     .sp-conf-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
     .sp-conf-btn-primary {
-      background: #3f5540;
+      background: var(--sp-brand);
       color: #fff;
       position: relative;
     }
-    .sp-conf-btn-primary:hover { background: #35472f; }
+    .sp-conf-btn-primary:hover { background: var(--sp-brand-dark); }
     .sp-conf-btn-primary .sp-conf-btn-arrow {
       position: absolute;
       right: 18px;
