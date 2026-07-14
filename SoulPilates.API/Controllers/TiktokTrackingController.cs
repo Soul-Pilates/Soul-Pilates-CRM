@@ -34,6 +34,7 @@ public class TiktokTrackingController : ControllerBase
         public string? EventSourceUrl { get; set; }
         public string? Email { get; set; }
         public string? Phone { get; set; }
+        public string? ExternalId { get; set; }
         public string? Ttp { get; set; }
         public string? Ttclid { get; set; }
         public decimal? Value { get; set; }
@@ -56,6 +57,7 @@ public class TiktokTrackingController : ControllerBase
             EventSourceUrl = req.EventSourceUrl,
             Email = req.Email,
             Phone = req.Phone,
+            ExternalId = req.ExternalId,
             Ttp = req.Ttp,
             Ttclid = req.Ttclid,
             Value = req.Value,

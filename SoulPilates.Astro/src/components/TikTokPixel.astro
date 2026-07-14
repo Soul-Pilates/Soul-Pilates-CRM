@@ -42,6 +42,36 @@
       return 'e-' + Date.now() + '-' + Math.random().toString(16).slice(2);
     }
 
+    // Stable per-visitor id, sent as external_id on EVERY event. Anonymous
+    // top-of-funnel traffic has no email/phone, so this is the only identifier
+    // that can reach ~100% coverage — TikTok's biggest match-quality lever.
+    function getExternalId() {
+      try {
+        // A logged-in customer's client id is stable across devices/browsers, so
+        // prefer it. Guests fall back to a random id persisted for this browser.
+        var clientId = localStorage.getItem('customer_clientId');
+        if (clientId) return clientId;
+        var id = localStorage.getItem('sp_ext_id');
+        if (!id) { id = uuid(); localStorage.setItem('sp_ext_id', id); }
+        return id;
+      } catch (e) { return null; }
+    }
+
+    // ttclid arrives once, as a query param on the ad landing page. Persist it so
+    // every later event (ViewContent on /booking, Purchase on /checkout) still
+    // carries the click id instead of dropping it after the first page.
+    function getTtclid() {
+      var fromUrl = null;
+      try { fromUrl = new URLSearchParams(window.location.search).get('ttclid'); } catch (e) {}
+      if (fromUrl) {
+        try { localStorage.setItem('sp_ttclid', fromUrl); } catch (e) {}
+        return fromUrl;
+      }
+      var cookie = getCookie('ttclid');
+      if (cookie) return cookie;
+      try { return localStorage.getItem('sp_ttclid'); } catch (e) { return null; }
+    }
+
     fetch(API_URL + '/api/tiktok/config')
       .then(function (res) { return res.ok ? res.json() : null; })
       .then(function (cfg) {
@@ -104,23 +134,22 @@
           if (customData.content_category) props.content_category = customData.content_category;
           if (contents) props.contents = contents;
 
-          // Advanced matching — TikTok's pixel hashes these client-side.
+          var externalId = getExternalId();
+
+          // Advanced matching — TikTok's pixel hashes these client-side. external_id
+          // is always present, so identify() fires on every event, not just when a
+          // customer has given us an email/phone.
           try {
-            if (userData.email || userData.phone) {
-              ttq.identify({ email: userData.email || undefined, phone_number: userData.phone || undefined });
-            }
+            ttq.identify({
+              email: userData.email || undefined,
+              phone_number: userData.phone || undefined,
+              external_id: externalId || undefined,
+            });
           } catch (e) {}
 
           try { ttq.track(ttEvent, props, { event_id: eventId }); } catch (e) {}
 
-          // Synthesize ttclid from a ?ttclid= param for click attribution.
-          var ttclid = getCookie('ttclid');
-          if (!ttclid) {
-            try {
-              var p = new URLSearchParams(window.location.search).get('ttclid');
-              if (p) ttclid = p;
-            } catch (e) {}
-          }
+          var ttclid = getTtclid();
 
           var payload = {
             eventName: ttEvent,
@@ -128,6 +157,7 @@
             eventSourceUrl: window.location.href,
             email: userData.email || null,
             phone: userData.phone || null,
+            externalId: externalId,
             ttp: getCookie('_ttp'),
             ttclid: ttclid,
             value: (customData.value != null) ? customData.value : null,

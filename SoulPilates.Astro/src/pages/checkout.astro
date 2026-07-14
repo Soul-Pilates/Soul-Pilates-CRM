@@ -3100,7 +3100,18 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
       {
         const q = window._spQuotes?.[selectedMethod];
         const email = (document.getElementById("guestEmail")?.value || "").trim() || null;
-        const phone = (document.getElementById("guestPhone")?.value || "").trim() || null;
+        // E.164 (country code + national number, leading zeros stripped) — the ad
+        // platforms only match phones in this format; the bare field value won't.
+        const _cc = document.getElementById("guestPhoneCc")?.value || "+84";
+        const _num = (document.getElementById("guestPhone")?.value || "").trim();
+        const phone = _num ? `${_cc}${_num.replace(/^0+/, "")}` : null;
+        // Remember the identifiers so EVERY later event (ViewContent, PageView on a
+        // return visit) can be matched, not just this one purchase. Guest bookers
+        // are most of our traffic and previously left no identity behind at all.
+        try {
+          if (email) localStorage.setItem("customer_email", email);
+          if (phone) localStorage.setItem("customer_phone", phone);
+        } catch (e) {}
         const _pur = {
           // Full class value (price × seats) — not amountDueNow, which is 0 for
           // package-credit / pay-at-studio bookings. The ad platforms need the

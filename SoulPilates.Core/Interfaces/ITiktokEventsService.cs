@@ -40,6 +40,15 @@ public class TiktokConversionEvent
     public string? Email { get; set; }
     public string? Phone { get; set; }
 
+    /// <summary>
+    /// Stable per-visitor identifier (raw; hashed before send). Sent on every event
+    /// so TikTok can stitch a visitor's journey even while they're anonymous —
+    /// this is the single biggest Event Match Quality lever, since email/phone are
+    /// genuinely unavailable top-of-funnel. Falls back to a persisted random id for
+    /// guests, and is the customer id once they're known.
+    /// </summary>
+    public string? ExternalId { get; set; }
+
     // TikTok browser cookies/click id, forwarded from the client for attribution.
     public string? Ttp { get; set; }
     public string? Ttclid { get; set; }

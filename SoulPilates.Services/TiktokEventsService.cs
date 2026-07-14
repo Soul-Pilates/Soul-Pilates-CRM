@@ -57,6 +57,8 @@ public class TiktokEventsService : ITiktokEventsService
             if (hashedEmail != null) user["email"] = hashedEmail;
             var hashedPhone = HashPhone(evt.Phone);
             if (hashedPhone != null) user["phone"] = hashedPhone;
+            var hashedExternalId = HashNormalized(evt.ExternalId);
+            if (hashedExternalId != null) user["external_id"] = hashedExternalId;
             if (!string.IsNullOrWhiteSpace(evt.Ttp)) user["ttp"] = evt.Ttp;
             if (!string.IsNullOrWhiteSpace(evt.Ttclid)) user["ttclid"] = evt.Ttclid;
             if (!string.IsNullOrWhiteSpace(evt.ClientIpAddress)) user["ip"] = evt.ClientIpAddress;
