@@ -1727,14 +1727,15 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
       const end = new Date(session.endTime || intent.endTime);
       const dateStr = start.toLocaleDateString(
         getLocale() === "vi" ? "vi-VN" : "en-US",
-        { weekday: "long", month: "long", day: "numeric" },
+        { weekday: "long", month: "long", day: "numeric", timeZone: "Asia/Ho_Chi_Minh" },
       );
       const timeStr = `${start.toLocaleTimeString(
         getLocale() === "vi" ? "vi-VN" : "en-US",
-        { hour: "numeric", minute: "2-digit" },
+        { hour: "numeric", minute: "2-digit", timeZone: "Asia/Ho_Chi_Minh" },
       )} – ${end.toLocaleTimeString(getLocale() === "vi" ? "vi-VN" : "en-US", {
         hour: "numeric",
         minute: "2-digit",
+        timeZone: "Asia/Ho_Chi_Minh",
       })}`;
 
       document.getElementById("sumClass").textContent =
@@ -2519,7 +2520,7 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
       const cvStart = new Date(session?.startTime || intent?.startTime);
       const cvEnd = new Date(session?.endTime || intent?.endTime);
       const cvTime = (dt) =>
-        dt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+        dt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", timeZone: "Asia/Ho_Chi_Minh" });
       document.getElementById("cardHeroDate").textContent = isNaN(cvStart)
         ? "—"
         : cvStart.toLocaleDateString(undefined, {
@@ -2527,6 +2528,7 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
             year: "numeric",
             month: "long",
             day: "numeric",
+            timeZone: "Asia/Ho_Chi_Minh",
           });
       document.getElementById("cardHeroTime").textContent = isNaN(cvStart)
         ? "—"

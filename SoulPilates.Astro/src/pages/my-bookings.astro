@@ -1126,16 +1126,16 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
       const start = w.startTime ? new Date(w.startTime) : new Date();
       const month = start.toLocaleDateString(
         getLocale() === "vi" ? "vi-VN" : "en-US",
-        { month: "short" },
+        { month: "short", timeZone: "Asia/Ho_Chi_Minh" },
       );
       const day = start.getDate();
       const weekday = start.toLocaleDateString(
         getLocale() === "vi" ? "vi-VN" : "en-US",
-        { weekday: "short" },
+        { weekday: "short", timeZone: "Asia/Ho_Chi_Minh" },
       );
       const time = start.toLocaleTimeString(
         getLocale() === "vi" ? "vi-VN" : "en-US",
-        { hour: "numeric", minute: "2-digit" },
+        { hour: "numeric", minute: "2-digit", timeZone: "Asia/Ho_Chi_Minh" },
       );
       const className = w.className || "Pilates Class";
 
@@ -1288,16 +1288,16 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
         : new Date(first.bookedAt);
       const month = start.toLocaleDateString(
         getLocale() === "vi" ? "vi-VN" : "en-US",
-        { month: "short" },
+        { month: "short", timeZone: "Asia/Ho_Chi_Minh" },
       );
       const day = start.getDate();
       const weekday = start.toLocaleDateString(
         getLocale() === "vi" ? "vi-VN" : "en-US",
-        { weekday: "short" },
+        { weekday: "short", timeZone: "Asia/Ho_Chi_Minh" },
       );
       const time = start.toLocaleTimeString(
         getLocale() === "vi" ? "vi-VN" : "en-US",
-        { hour: "numeric", minute: "2-digit" },
+        { hour: "numeric", minute: "2-digit", timeZone: "Asia/Ho_Chi_Minh" },
       );
       const className =
         first.className ||
@@ -1340,16 +1340,16 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
       const start = b.startTime ? new Date(b.startTime) : new Date(b.bookedAt);
       const month = start.toLocaleDateString(
         getLocale() === "vi" ? "vi-VN" : "en-US",
-        { month: "short" },
+        { month: "short", timeZone: "Asia/Ho_Chi_Minh" },
       );
       const day = start.getDate();
       const weekday = start.toLocaleDateString(
         getLocale() === "vi" ? "vi-VN" : "en-US",
-        { weekday: "short" },
+        { weekday: "short", timeZone: "Asia/Ho_Chi_Minh" },
       );
       const time = start.toLocaleTimeString(
         getLocale() === "vi" ? "vi-VN" : "en-US",
-        { hour: "numeric", minute: "2-digit" },
+        { hour: "numeric", minute: "2-digit", timeZone: "Asia/Ho_Chi_Minh" },
       );
 
       const className =
@@ -1837,7 +1837,7 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
         const locale = getLocale() === "vi" ? "vi-VN" : "en-US";
         for (const s of sessions) {
           const dateKey = new Date(s.startTime).toLocaleDateString(locale, {
-            weekday: "long", month: "long", day: "numeric",
+            weekday: "long", month: "long", day: "numeric", timeZone: "Asia/Ho_Chi_Minh",
           });
           if (!grouped[dateKey]) grouped[dateKey] = [];
           grouped[dateKey].push(s);
@@ -1848,7 +1848,7 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
           html += `<div class="sp-reschedule-date-group">
             <div class="sp-reschedule-date-label">${dateLabel}</div>
             ${daySessions.map((s) => {
-              const timeStr = new Date(s.startTime).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
+              const timeStr = new Date(s.startTime).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Ho_Chi_Minh" });
               const instructorHtml = s.instructorName
                 ? `<span>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -1856,7 +1856,7 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
                     ${escapeHtml(s.instructorName)}
                   </span>`
                 : "";
-              const dateDisplay = new Date(s.startTime).toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" });
+              const dateDisplay = new Date(s.startTime).toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric", timeZone: "Asia/Ho_Chi_Minh" });
               return `
               <button class="sp-reschedule-session-btn"
                 data-sid="${s.id}"

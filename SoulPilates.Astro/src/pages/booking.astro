@@ -1061,6 +1061,7 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
         hour: "numeric",
         minute: "2-digit",
         hour12: true,
+        timeZone: "Asia/Ho_Chi_Minh",
       });
       const lastSpace = timeStr.lastIndexOf(" ");
       const hourPart =
@@ -1318,11 +1319,13 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
       const time = start.toLocaleTimeString(loc, {
         hour: "numeric",
         minute: "2-digit",
+        timeZone: "Asia/Ho_Chi_Minh",
       });
       const dateLabel = start.toLocaleDateString(loc, {
         weekday: "long",
         month: "long",
         day: "numeric",
+        timeZone: "Asia/Ho_Chi_Minh",
       });
       const duration =
         session.durationMinutes || Math.round((end - start) / 60000);
