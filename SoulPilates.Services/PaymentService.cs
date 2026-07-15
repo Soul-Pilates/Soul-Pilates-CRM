@@ -451,7 +451,12 @@ public class PaymentService : IPaymentService
             await _attendances.UpdateOneAsync(a => a.Id == attendanceId,
                 Builders<Attendance>.Update.Set(a => a.Status, "BOOKED"));
 
-            await GrantBogoCreditIfEligibleAsync(attendance);
+            // NOTE: BOGO free credit is deliberately NOT granted here. This path is
+            // the zero-online-amount confirm (PACKAGE_CREDIT / PAY_AT_STUDIO) — no
+            // money has changed hands for a pay-at-studio booking yet. The reward
+            // is issued only once the first class is actually PAID: on Stripe
+            // success (MarkSucceededAsync) or when reception collects the
+            // at-studio payment (SchedulingService.CollectStudioPaymentAsync).
 
             // P4-S04 — non-Stripe payment path (PACKAGE_CREDIT / PAY_AT_STUDIO).
             await _audit.LogAsync(
