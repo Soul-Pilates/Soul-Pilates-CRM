@@ -37,8 +37,9 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
       <div class="sp-claim-banner" id="claimBanner" style="display:none;">
         <img class="sp-claim-img" id="claimImg" alt="" style="display:none;" />
         <div class="sp-claim-text">
-          <div class="sp-claim-label">🎉 Offer applied</div>
+          <div class="sp-claim-label" id="claimLabel">🎉 Offer applied</div>
           <div class="sp-claim-headline" id="claimHeadline"></div>
+          <div class="sp-claim-detail" id="claimDetail"></div>
         </div>
       </div>
       <!-- Booking Summary -->
@@ -3181,6 +3182,7 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
       color: var(--sp-brand, #EA6A24); text-transform: uppercase;
     }
     .sp-claim-headline { font-size: 14px; font-weight: 700; color: var(--sp-text-primary); margin-top: 2px; }
+    .sp-claim-detail { font-size: 12px; color: var(--sp-text-muted); margin-top: 2px; }
   </style>
 
   <script is:inline>
@@ -3190,8 +3192,24 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
       var banner = document.getElementById('claimBanner');
       if (!banner || !raw) return;
       var o; try { o = JSON.parse(raw); } catch (e) { return; }
+      var TYPE_HEAD = {
+        BRING_A_FRIEND: 'Bring a Friend — their class is free',
+        BOGO: 'Buy 1, Get 1 Free',
+        FREE_SOCKS: 'Free grip socks with your class',
+        DISCOUNT: 'Discount applied',
+      };
+      var TYPE_DETAIL = {
+        BRING_A_FRIEND: "We'll book 2 seats and your friend's spot is free.",
+        BOGO: "You'll receive a free class credit for your next visit.",
+        FREE_SOCKS: 'Collect your free grip socks at the studio.',
+        DISCOUNT: 'Your discount will be applied at checkout.',
+      };
+      var lbl = document.getElementById('claimLabel');
+      if (lbl) lbl.textContent = '🎉 ' + (o.badge || 'Offer applied');
       var h = document.getElementById('claimHeadline');
-      if (h) h.textContent = o.headline || 'Your offer is applied';
+      if (h) h.textContent = o.headline || TYPE_HEAD[o.type] || 'Your offer is applied';
+      var d = document.getElementById('claimDetail');
+      if (d) d.textContent = TYPE_DETAIL[o.type] || (o.code ? ('Code: ' + o.code) : '');
       var img = document.getElementById('claimImg');
       if (img && o.image) { img.src = o.image; img.style.display = ''; }
       banner.style.display = 'flex';

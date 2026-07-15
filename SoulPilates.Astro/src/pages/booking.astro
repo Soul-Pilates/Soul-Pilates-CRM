@@ -21,8 +21,9 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
     <div class="sp-claim-banner" id="claimBanner" style="display:none;">
       <img class="sp-claim-img" id="claimImg" alt="" style="display:none;" />
       <div class="sp-claim-text">
-        <div class="sp-claim-label">🎉 Offer applied</div>
+        <div class="sp-claim-label" id="claimLabel">🎉 Offer applied</div>
         <div class="sp-claim-headline" id="claimHeadline"></div>
+        <div class="sp-claim-detail" id="claimDetail"></div>
       </div>
       <button class="sp-claim-remove" id="claimRemove" aria-label="Remove offer">Remove</button>
     </div>
@@ -2039,6 +2040,7 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
       color: var(--sp-brand, #EA6A24); text-transform: uppercase;
     }
     .sp-claim-headline { font-size: 14px; font-weight: 700; color: var(--sp-text-primary); margin-top: 2px; }
+    .sp-claim-detail { font-size: 12px; color: var(--sp-text-muted); margin-top: 2px; }
     .sp-claim-remove {
       background: none; border: none; cursor: pointer;
       color: var(--sp-text-muted); font-size: 12px; font-weight: 600;
@@ -3292,7 +3294,21 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
         try { raw = sessionStorage.getItem('sp_claimed_offer'); } catch (e) {}
         if (!raw) { banner.style.display = 'none'; return; }
         var o; try { o = JSON.parse(raw); } catch (e) { banner.style.display = 'none'; return; }
-        document.getElementById('claimHeadline').textContent = o.headline || 'Your offer is applied';
+        var TYPE_HEAD = {
+          BRING_A_FRIEND: 'Bring a Friend — their class is free',
+          BOGO: 'Buy 1, Get 1 Free',
+          FREE_SOCKS: 'Free grip socks with your class',
+          DISCOUNT: 'Discount applied',
+        };
+        var TYPE_DETAIL = {
+          BRING_A_FRIEND: "We'll book 2 seats and your friend's spot is free.",
+          BOGO: "You'll receive a free class credit for your next visit.",
+          FREE_SOCKS: 'Collect your free grip socks at the studio.',
+          DISCOUNT: 'Your discount will be applied at checkout.',
+        };
+        document.getElementById('claimLabel').textContent = '🎉 ' + (o.badge || 'Offer applied');
+        document.getElementById('claimHeadline').textContent = o.headline || TYPE_HEAD[o.type] || 'Your offer is applied';
+        document.getElementById('claimDetail').textContent = TYPE_DETAIL[o.type] || (o.code ? ('Code: ' + o.code) : '');
         var img = document.getElementById('claimImg');
         if (o.image) { img.src = o.image; img.style.display = ''; } else { img.style.display = 'none'; }
         banner.style.display = 'flex';
@@ -3343,12 +3359,14 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
           btn.addEventListener('click', function () {
             var card = btn.closest('.sp-fto-card');
             var headEl = card && card.querySelector('.sp-fto-headline');
+            var badgeEl = card && card.querySelector('.sp-fto-badge');
             var imgEl = card && card.querySelector('.sp-fto-img');
             // Stick the claimed offer to the session so it carries through booking + checkout.
             try {
               sessionStorage.setItem('sp_claimed_offer', JSON.stringify({
                 id: btn.dataset.offer, type: btn.dataset.type, code: btn.dataset.code,
                 headline: headEl ? headEl.textContent : '',
+                badge: badgeEl ? badgeEl.textContent.replace(/^🎉\s*/, '') : '',
                 image: imgEl ? imgEl.getAttribute('src') : '',
               }));
             } catch (e) {}
