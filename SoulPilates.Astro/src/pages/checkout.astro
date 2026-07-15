@@ -33,6 +33,14 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
        VIEW 1: Method Selection
        ════════════════════════════════════ -->
     <section id="viewMethod" class="sp-checkout-section">
+      <!-- Claimed-offer banner (carried from the booking page) -->
+      <div class="sp-claim-banner" id="claimBanner" style="display:none;">
+        <img class="sp-claim-img" id="claimImg" alt="" style="display:none;" />
+        <div class="sp-claim-text">
+          <div class="sp-claim-label">🎉 Offer applied</div>
+          <div class="sp-claim-headline" id="claimHeadline"></div>
+        </div>
+      </div>
       <!-- Booking Summary -->
       <div class="sp-summary-card">
         <div
@@ -3157,5 +3165,36 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
         });
       }
     }
+  </script>
+
+  <style is:global>
+    .sp-claim-banner {
+      display: flex; align-items: center; gap: 12px;
+      background: linear-gradient(100deg, rgba(234,106,36,0.16), rgba(234,106,36,0.06));
+      border: 1px solid rgba(234,106,36,0.5);
+      border-radius: 14px; padding: 12px 14px; margin-bottom: 18px;
+    }
+    .sp-claim-img { width: 44px; height: 44px; object-fit: cover; border-radius: 10px; flex-shrink: 0; }
+    .sp-claim-text { flex: 1; min-width: 0; }
+    .sp-claim-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.3px;
+      color: var(--sp-brand, #EA6A24); text-transform: uppercase;
+    }
+    .sp-claim-headline { font-size: 14px; font-weight: 700; color: var(--sp-text-primary); margin-top: 2px; }
+  </style>
+
+  <script is:inline>
+    (function () {
+      var raw = null;
+      try { raw = sessionStorage.getItem('sp_claimed_offer'); } catch (e) {}
+      var banner = document.getElementById('claimBanner');
+      if (!banner || !raw) return;
+      var o; try { o = JSON.parse(raw); } catch (e) { return; }
+      var h = document.getElementById('claimHeadline');
+      if (h) h.textContent = o.headline || 'Your offer is applied';
+      var img = document.getElementById('claimImg');
+      if (img && o.image) { img.src = o.image; img.style.display = ''; }
+      banner.style.display = 'flex';
+    })();
   </script>
 </CustomerLayout>
