@@ -40,6 +40,7 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
           <div class="sp-claim-label" id="claimLabel">🎉 Offer applied</div>
           <div class="sp-claim-headline" id="claimHeadline"></div>
           <div class="sp-claim-detail" id="claimDetail"></div>
+          <a class="sp-claim-signup" id="claimSignup" style="display:none;" href="#">Sign up to claim your free credit →</a>
         </div>
       </div>
       <!-- Booking Summary -->
@@ -3210,6 +3211,11 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
     }
     .sp-claim-headline { font-size: 14px; font-weight: 700; color: var(--sp-text-primary); margin-top: 2px; }
     .sp-claim-detail { font-size: 12px; color: var(--sp-text-muted); margin-top: 2px; }
+    .sp-claim-signup {
+      display: inline-block; margin-top: 6px;
+      font-size: 12.5px; font-weight: 700;
+      color: var(--sp-brand, #EA6A24); text-decoration: underline;
+    }
   </style>
 
   <script is:inline>
@@ -3219,6 +3225,19 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
       var banner = document.getElementById('claimBanner');
       if (!banner || !raw) return;
       var o; try { o = JSON.parse(raw); } catch (e) { return; }
+      // BOGO's free class credit attaches to an account — a guest must sign up to
+      // keep/use it. Surface a prompt (and a soft nudge before they book as guest).
+      var isBogo = o.type === 'BOGO';
+      var loggedIn = false;
+      try { loggedIn = !!localStorage.getItem('customer_token'); } catch (e) {}
+      if (isBogo && !loggedIn) {
+        var su = document.getElementById('claimSignup');
+        if (su) {
+          var here = window.location.pathname + window.location.search;
+          su.href = '/register?redirect=' + encodeURIComponent(here);
+          su.style.display = 'inline-block';
+        }
+      }
       var TYPE_HEAD = {
         BRING_A_FRIEND: 'Bring a Friend — their class is free',
         BOGO: 'Buy 1, Get 1 Free',
