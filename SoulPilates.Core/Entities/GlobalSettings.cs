@@ -246,7 +246,7 @@ public class GlobalSettings : BaseEntity
     {
         new PromoOffer
         {
-            Id = "bring-a-friend", Type = OfferTypes.BringAFriend, PromoCode = "FRIENDFREE",
+            Key = "bring-a-friend", Type = OfferTypes.BringAFriend, PromoCode = "FRIENDFREE",
             DisplayOrder = 0,
             BadgeEn = "First-Time Client Offer", BadgeVi = "Ưu Đãi Khách Hàng Mới",
             HeadlineEn = "Bring a Friend — Their Class is FREE", HeadlineVi = "Rủ Bạn Cùng Tập — Lớp Của Bạn Ấy Miễn Phí",
@@ -255,7 +255,7 @@ public class GlobalSettings : BaseEntity
         },
         new PromoOffer
         {
-            Id = "bogo", Type = OfferTypes.Bogo, PromoCode = "BOGO",
+            Key = "bogo", Type = OfferTypes.Bogo, PromoCode = "BOGO",
             DisplayOrder = 1,
             BadgeEn = "Limited Offer", BadgeVi = "Ưu Đãi Có Hạn",
             HeadlineEn = "Buy 1, Get 1 FREE", HeadlineVi = "Mua 1 Tặng 1",
@@ -264,7 +264,7 @@ public class GlobalSettings : BaseEntity
         },
         new PromoOffer
         {
-            Id = "free-socks", Type = OfferTypes.FreeSocks, PromoCode = "FREESOCKS",
+            Key = "free-socks", Type = OfferTypes.FreeSocks, PromoCode = "FREESOCKS",
             DisplayOrder = 2, ImageUrl = "/grip-socks.jpg",
             BadgeEn = "New Client Gift", BadgeVi = "Quà Cho Khách Mới",
             HeadlineEn = "FREE Grip Socks with Your Class", HeadlineVi = "Tặng Tất Chống Trượt Khi Đặt Lớp",

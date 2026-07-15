@@ -6,10 +6,12 @@ namespace SoulPilates.Core.Entities;
 /// <see cref="GlobalSettings.Offers"/> (not its own collection) so the whole set
 /// saves/loads with settings and can be reordered/toggled freely.
 /// </summary>
+[MongoDB.Bson.Serialization.Attributes.BsonIgnoreExtraElements]
 public class PromoOffer
 {
-    /// <summary>Stable slug id (e.g. "bring-a-friend"). Used by the client + reporting.</summary>
-    public string Id { get; set; } = "";
+    /// <summary>Stable slug key (e.g. "bring-a-friend"). Named Key (not Id) so the
+    /// Mongo driver doesn't map it to the reserved <c>_id</c> element.</summary>
+    public string Key { get; set; } = "";
 
     /// <summary>Per-offer on/off toggle.</summary>
     public bool Enabled { get; set; } = false;

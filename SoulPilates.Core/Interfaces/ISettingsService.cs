@@ -36,6 +36,9 @@ public interface ISettingsService
     /// <summary>Targeted partial-update for the VIP-program settings.</summary>
     Task<GlobalSettings> UpdateVipAsync(VipSettingsPatch patch, CancellationToken ct = default);
 
+    /// <summary>Save the booking-page offers set + popup master switch (Settings → Offers).</summary>
+    Task<GlobalSettings> UpdateOffersAsync(bool popupEnabled, System.Collections.Generic.List<SoulPilates.Core.Entities.PromoOffer> offers, CancellationToken ct = default);
+
     // ── P2-S01: per-month allocation overrides ──────────────────────────────
 
     /// <summary>

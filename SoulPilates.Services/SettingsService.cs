@@ -268,6 +268,13 @@ public class SettingsService : ISettingsService
         // the DB copy here.
         PreserveEmailTemplatesAlways(update, current);
 
+        // Offers are managed exclusively via the dedicated /api/offers endpoint.
+        // A general settings save deserialises Offers to the seeded code defaults
+        // (not the DB state), so always carry the DB values forward here to avoid
+        // clobbering the admin's toggles/edits — same lesson as the KPI reset bug.
+        update.Offers = current.Offers ?? new();
+        update.OffersPopupEnabled = current.OffersPopupEnabled;
+
         // Stripe keys/enabled are edited exclusively via /settings/stripe-keys.
         // A general settings save sends empty encrypted fields + StripeEnabled=false,
         // which would silently WIPE the live keys and disable payments — always
@@ -284,6 +291,15 @@ public class SettingsService : ISettingsService
 
         await _settings.ReplaceOneAsync(s => s.Id == current.Id, update, cancellationToken: ct);
         return update;
+    }
+
+    public async Task<GlobalSettings> UpdateOffersAsync(bool popupEnabled, List<PromoOffer> offers, CancellationToken ct = default)
+    {
+        var current = await GetAsync(ct);
+        current.OffersPopupEnabled = popupEnabled;
+        current.Offers = offers ?? new();
+        await _settings.ReplaceOneAsync(s => s.Id == current.Id, current, cancellationToken: ct);
+        return current;
     }
 
     /// <summary>

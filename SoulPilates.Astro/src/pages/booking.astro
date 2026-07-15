@@ -8,22 +8,11 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
   description="Browse and book Pilates classes at Soul Pilates Da Nang. Reformer, Wunda Chair, and Ladder Barrel sessions for all levels."
 >
   <div class="sp-content">
-    <!-- ── First-Time Client Offer (shown once to first-time visitors) ── -->
+    <!-- ── Booking Offers popup (rendered from /api/offers) ── -->
     <div class="sp-fto-overlay" id="ftoOverlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="ftoTitle">
       <div class="sp-fto-modal">
         <button class="sp-fto-close" id="ftoClose" aria-label="Close">&times;</button>
-        <div class="sp-fto-badge">🎉 First-Time Client Offer</div>
-        <div class="sp-fto-headline" id="ftoTitle">
-          Bring a Friend —<br /><span class="sp-fto-free">Their Class is FREE</span>
-        </div>
-        <div class="sp-fto-sub">
-          New to Soul Pilates? Book your first class and bring a friend along — we'll cover their spot. 💛
-        </div>
-        <div class="sp-fto-sub sp-fto-vi">
-          Lần đầu đến Soul Pilates? Đặt buổi tập đầu tiên và rủ một người bạn — lớp của bạn ấy hoàn toàn miễn phí! 💛
-        </div>
-        <div class="sp-fto-urgency">⏳ Limited time · Act now</div>
-        <button class="sp-fto-cta" id="ftoCta">Book My First Class →</button>
+        <div id="ftoCards"></div>
         <button class="sp-fto-dismiss" id="ftoDismiss">Maybe later</button>
       </div>
     </div>
@@ -1942,6 +1931,8 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
       position: relative;
       width: 100%;
       max-width: 380px;
+      max-height: 88vh;
+      overflow-y: auto;
       background: linear-gradient(160deg, #2a1a10 0%, #1a1410 100%);
       border: 1px solid rgba(234, 106, 36, 0.45);
       border-radius: 20px;
@@ -1949,6 +1940,16 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
       text-align: center;
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(234, 106, 36, 0.15);
       animation: sp-fto-pop 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+    .sp-fto-card + .sp-fto-card {
+      margin-top: 18px; padding-top: 22px;
+      border-top: 1px solid rgba(255,255,255,0.10);
+    }
+    .sp-fto-img {
+      display: block; width: 120px; height: 120px;
+      object-fit: cover; border-radius: 14px;
+      margin: 4px auto 14px;
+      border: 1px solid rgba(255,255,255,0.12);
     }
     @keyframes sp-fto-pop { from { transform: scale(0.9) translateY(10px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
     .sp-fto-close {
@@ -3225,63 +3226,80 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
   </style>
 
   <script is:inline>
-    // First-Time Client Offer — show once to genuine first-time visitors only.
-    // Skipped for known customers (logged in / has booked before) and for anyone
-    // who has already seen it. Uses a cookie in addition to localStorage so the
-    // "seen" flag survives in-app browsers that wipe localStorage between visits.
+    // Booking Offers popup — rendered from the admin-controlled /api/offers set.
+    // Shown once per visitor; each offer may be first-time-only. Claiming an offer
+    // stores it in sessionStorage so it "sticks" through the booking/checkout flow.
     (function () {
-      function getCookie(n) {
-        var m = document.cookie.match('(?:^|; )' + n + '=([^;]*)');
-        return m ? decodeURIComponent(m[1]) : null;
-      }
+      function getCookie(n) { var m = document.cookie.match('(?:^|; )' + n + '=([^;]*)'); return m ? decodeURIComponent(m[1]) : null; }
       function setCookie(n, v, days) {
-        try {
-          var d = new Date(); d.setTime(d.getTime() + days * 864e5);
-          document.cookie = n + '=' + encodeURIComponent(v) + ';expires=' + d.toUTCString() + ';path=/;SameSite=Lax';
-        } catch (e) {}
+        try { var d = new Date(); d.setTime(d.getTime() + days * 864e5);
+          document.cookie = n + '=' + encodeURIComponent(v) + ';expires=' + d.toUTCString() + ';path=/;SameSite=Lax'; } catch (e) {}
       }
-      function seen() {
-        try { if (localStorage.getItem('sp_fto_seen')) return true; } catch (e) {}
-        return !!getCookie('sp_fto_seen');
-      }
-      function markSeen() {
-        try { localStorage.setItem('sp_fto_seen', '1'); } catch (e) {}
-        setCookie('sp_fto_seen', '1', 60);
-      }
+      function seen() { try { if (localStorage.getItem('sp_offers_seen')) return true; } catch (e) {} return !!getCookie('sp_offers_seen'); }
+      function markSeen() { try { localStorage.setItem('sp_offers_seen', '1'); } catch (e) {} setCookie('sp_offers_seen', '1', 30); }
       function isKnownCustomer() {
-        try {
-          return !!(localStorage.getItem('customer_token') || localStorage.getItem('customer_clientId'));
-        } catch (e) { return false; }
+        try { return !!(localStorage.getItem('customer_token') || localStorage.getItem('customer_clientId')); } catch (e) { return false; }
       }
-
-      if (seen() || isKnownCustomer()) return;
+      function isVi() {
+        try { var l = (localStorage.getItem('lang') || localStorage.getItem('sp_locale') || navigator.language || '').toLowerCase(); return l.indexOf('vi') === 0; } catch (e) { return false; }
+      }
+      function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
 
       var overlay = document.getElementById('ftoOverlay');
-      if (!overlay) return;
+      var cardsEl = document.getElementById('ftoCards');
+      if (!overlay || !cardsEl || seen()) return;
 
       function close() { overlay.style.display = 'none'; markSeen(); }
 
-      // Small delay so it doesn't fight the initial page paint.
-      setTimeout(function () {
-        if (seen() || isKnownCustomer()) return;
-        overlay.style.display = 'flex';
-        if (typeof window.spTrackEvent === 'function') {
-          try { window.spTrackEvent('view_promotion', { promotion_name: 'first_time_bring_a_friend' }); } catch (e) {}
-        }
-      }, 1200);
+      fetch('/api/offers').then(function (r) { return r.ok ? r.json() : null; }).then(function (cfg) {
+        if (!cfg || !cfg.popupEnabled || !cfg.offers || !cfg.offers.length) return;
+        var known = isKnownCustomer();
+        var vi = isVi();
+        // First-time-only offers are hidden from returning/logged-in customers.
+        var show = cfg.offers.filter(function (o) { return known ? !o.firstTimeOnly : true; });
+        if (!show.length) return;
+
+        cardsEl.innerHTML = show.map(function (o) {
+          var badge = vi ? (o.badgeVi || o.badgeEn) : (o.badgeEn || o.badgeVi);
+          var head = vi ? (o.headlineVi || o.headlineEn) : (o.headlineEn || o.headlineVi);
+          var sub = vi ? (o.subVi || o.subEn) : (o.subEn || o.subVi);
+          var img = o.imageUrl ? '<img class="sp-fto-img" src="' + esc(o.imageUrl) + '" alt="" />' : '';
+          return '<div class="sp-fto-card">' +
+            (badge ? '<div class="sp-fto-badge">🎉 ' + esc(badge) + '</div>' : '') +
+            img +
+            '<div class="sp-fto-headline">' + esc(head) + '</div>' +
+            (sub ? '<div class="sp-fto-sub">' + esc(sub) + '</div>' : '') +
+            '<div class="sp-fto-urgency">⏳ ' + (vi ? 'Ưu đãi có hạn · Đặt ngay' : 'Limited time · Act now') + '</div>' +
+            '<button class="sp-fto-cta" data-offer="' + esc(o.id) + '" data-type="' + esc(o.type) + '" data-code="' + esc(o.promoCode || '') + '">' +
+            (vi ? 'Nhận ưu đãi & đặt lớp →' : 'Claim & Book →') + '</button>' +
+            '</div>';
+        }).join('');
+
+        setTimeout(function () {
+          if (seen()) return;
+          overlay.style.display = 'flex';
+          if (typeof window.spTrackEvent === 'function') { try { window.spTrackEvent('view_promotion', { promotion_name: 'booking_offers' }); } catch (e) {} }
+        }, 1200);
+
+        cardsEl.querySelectorAll('.sp-fto-cta').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            // Stick the claimed offer to the session so it carries through booking + checkout.
+            try {
+              sessionStorage.setItem('sp_claimed_offer', JSON.stringify({
+                id: btn.dataset.offer, type: btn.dataset.type, code: btn.dataset.code,
+              }));
+            } catch (e) {}
+            if (typeof window.spTrackEvent === 'function') { try { window.spTrackEvent('select_promotion', { promotion_name: btn.dataset.offer }); } catch (e) {} }
+            close();
+            var grid = document.querySelector('.sp-day-strip, .sp-schedule, #scheduleList, .sp-booking-header');
+            if (grid && grid.scrollIntoView) grid.scrollIntoView({ behavior: 'smooth' });
+          });
+        });
+      }).catch(function () {});
 
       document.getElementById('ftoClose').addEventListener('click', close);
       document.getElementById('ftoDismiss').addEventListener('click', close);
       overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
-      document.getElementById('ftoCta').addEventListener('click', function () {
-        if (typeof window.spTrackEvent === 'function') {
-          try { window.spTrackEvent('select_promotion', { promotion_name: 'first_time_bring_a_friend' }); } catch (e) {}
-        }
-        close();
-        // Send them into the schedule to book.
-        var grid = document.querySelector('.sp-day-strip, .sp-schedule, #scheduleList, .sp-booking-header');
-        if (grid && grid.scrollIntoView) grid.scrollIntoView({ behavior: 'smooth' });
-      });
     })();
   </script>
 </CustomerLayout>
