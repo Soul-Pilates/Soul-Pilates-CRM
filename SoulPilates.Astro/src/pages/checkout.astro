@@ -43,6 +43,19 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
           <a class="sp-claim-signup" id="claimSignup" style="display:none;" href="#">Sign up to claim your free credit →</a>
         </div>
       </div>
+
+      <!-- BOGO guest gate — blocks completion for a claimed Buy-1-Get-1 offer -->
+      <div class="sp-bogo-overlay" id="bogoGate" style="display:none;">
+        <div class="sp-bogo-modal">
+          <div class="sp-bogo-emoji">🎁</div>
+          <div class="sp-bogo-title">Claim your free class credit</div>
+          <div class="sp-bogo-body">
+            Your <strong>Buy 1 Get 1 Free</strong> credit is saved to an account — create a free account (or log in) to claim it. Book as a guest and your free class won't be saved.
+          </div>
+          <button class="sp-bogo-primary" id="bogoSignup">Sign up &amp; claim my free class</button>
+          <button class="sp-bogo-secondary" id="bogoSkip">Book without the offer</button>
+        </div>
+      </div>
       <!-- Booking Summary -->
       <div class="sp-summary-card">
         <div
@@ -2414,11 +2427,49 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
       btn.querySelector("span").textContent = getContinueBtnLabel();
     }
 
+    // BOGO requires an account for the free credit. If a guest tries to complete
+    // the booking with a claimed Buy-1-Get-1 offer, stop and prompt them to sign
+    // up first — otherwise the free credit lands on an account they can't reach.
+    let _bogoGatePassed = false;
+    function _isBogoGuestBlocked() {
+      if (_bogoGatePassed) return false;
+      let claimed = null;
+      try { claimed = JSON.parse(sessionStorage.getItem("sp_claimed_offer") || "null"); } catch (e) {}
+      if (!claimed || claimed.type !== "BOGO") return false;
+      let loggedIn = false;
+      try { loggedIn = !!localStorage.getItem("customer_token"); } catch (e) {}
+      return !loggedIn;
+    }
+    (function wireBogoGate() {
+      const gate = document.getElementById("bogoGate");
+      const signup = document.getElementById("bogoSignup");
+      const skip = document.getElementById("bogoSkip");
+      if (signup) signup.addEventListener("click", () => {
+        const here = window.location.pathname + window.location.search;
+        window.location.href = "/register?redirect=" + encodeURIComponent(here);
+      });
+      if (skip) skip.addEventListener("click", () => {
+        // Drop the offer so nothing misleads them, then continue as a normal guest.
+        try { sessionStorage.removeItem("sp_claimed_offer"); } catch (e) {}
+        _bogoGatePassed = true;
+        if (gate) gate.style.display = "none";
+        const cb = document.getElementById("claimBanner");
+        if (cb) cb.style.display = "none";
+        document.getElementById("continueBtn").click();
+      });
+      if (gate) gate.addEventListener("click", (e) => { if (e.target === gate) gate.style.display = "none"; });
+    })();
+
     // ── Continue from method selection ──
     document
       .getElementById("continueBtn")
       .addEventListener("click", async () => {
         if (!selectedMethod) return;
+        // Guard: BOGO free credit needs an account — prompt guests to sign up.
+        if (_isBogoGuestBlocked()) {
+          document.getElementById("bogoGate").style.display = "flex";
+          return;
+        }
         const btn = document.getElementById("continueBtn");
         btn.disabled = true;
         btn.querySelector("span").textContent = t("common.loading");
@@ -3224,6 +3275,32 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
       font-size: 12.5px; font-weight: 700;
       color: var(--sp-brand, #EA6A24); text-decoration: underline;
     }
+    .sp-bogo-overlay {
+      position: fixed; inset: 0; z-index: 9999;
+      background: rgba(10,8,6,0.72); backdrop-filter: blur(3px);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .sp-bogo-modal {
+      width: 100%; max-width: 360px; text-align: center;
+      background: linear-gradient(160deg, #2a1a10 0%, #1a1410 100%);
+      border: 1px solid rgba(234,106,36,0.5); border-radius: 20px;
+      padding: 28px 22px 22px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.55);
+    }
+    .sp-bogo-emoji { font-size: 34px; }
+    .sp-bogo-title { font-size: 19px; font-weight: 800; color: #fff; margin-top: 8px; }
+    .sp-bogo-body { font-size: 13.5px; line-height: 1.5; color: rgba(255,255,255,0.78); margin: 10px 0 18px; }
+    .sp-bogo-body strong { color: var(--sp-brand, #EA6A24); }
+    .sp-bogo-primary {
+      width: 100%; background: var(--sp-brand, #EA6A24); color: #fff; border: none;
+      border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+    .sp-bogo-primary:hover { background: var(--sp-brand-dark, #CC551A); }
+    .sp-bogo-secondary {
+      width: 100%; background: none; border: none; cursor: pointer;
+      color: rgba(255,255,255,0.55); font-size: 12.5px; margin-top: 12px; text-decoration: underline;
+    }
+    .sp-bogo-secondary:hover { color: rgba(255,255,255,0.8); }
   </style>
 
   <script is:inline>
