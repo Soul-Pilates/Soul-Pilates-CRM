@@ -3349,10 +3349,28 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
             '</div>';
         }).join('');
 
+        // First-party offer tracking → /api/track (powers the admin analytics
+        // offer funnel: shown → claimed → booked).
+        function _trackOffer(type, key) {
+          try {
+            var vid = localStorage.getItem('sp_vid') || '';
+            var sid = sessionStorage.getItem('sp_sid') || vid;
+            if (!vid) return;
+            var body = JSON.stringify({ type: type, visitorId: vid, sessionId: sid, path: '/booking', offerKey: key });
+            if (navigator.sendBeacon) {
+              navigator.sendBeacon('/api/track', new Blob([body], { type: 'application/json' }));
+            } else {
+              fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true });
+            }
+          } catch (e) {}
+        }
+
         setTimeout(function () {
           if (seen()) return;
           overlay.style.display = 'flex';
           if (typeof window.spTrackEvent === 'function') { try { window.spTrackEvent('view_promotion', { promotion_name: 'booking_offers' }); } catch (e) {} }
+          // Record an impression per offer shown.
+          show.forEach(function (o) { _trackOffer('offer_shown', o.id); });
         }, 1200);
 
         cardsEl.querySelectorAll('.sp-fto-cta').forEach(function (btn) {
@@ -3371,6 +3389,7 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
               }));
             } catch (e) {}
             if (typeof window.spTrackEvent === 'function') { try { window.spTrackEvent('select_promotion', { promotion_name: btn.dataset.offer }); } catch (e) {} }
+            _trackOffer('offer_claimed', btn.dataset.offer);
             close();
             renderClaimedBanner();
             var grid = document.querySelector('.sp-day-strip, .sp-schedule, #scheduleList, .sp-booking-header');

@@ -5,13 +5,26 @@ namespace SoulPilates.Core.DTOs;
 /// <summary>Payload accepted by the anonymous POST /api/track beacon.</summary>
 public class TrackEventRequest
 {
-    public string Type { get; set; } = "pageview";   // "pageview" | "funnel_step"
+    public string Type { get; set; } = "pageview";   // "pageview" | "funnel_step" | "offer_shown" | "offer_claimed"
     public string VisitorId { get; set; } = null!;
     public string SessionId { get; set; } = null!;
     public string? Path { get; set; }
     public string? Referrer { get; set; }
     public string? FunnelStep { get; set; }           // enum name for funnel_step events
+    public string? OfferKey { get; set; }             // offer slug for offer_shown / offer_claimed events
     public long? OccurredAtMs { get; set; }           // client epoch millis (optional)
+}
+
+/// <summary>One row of the booking-offer funnel: shown → claimed → booked.</summary>
+public class OfferFunnelRow
+{
+    public string OfferKey { get; set; } = "";
+    public string Label { get; set; } = "";
+    public int Shown { get; set; }      // distinct visitors who saw the offer in the popup
+    public int Claimed { get; set; }    // distinct visitors who clicked "claim"
+    public int Booked { get; set; }     // completed bookings carrying this offer's promo code (non-cancelled)
+    public double ClaimRate { get; set; }
+    public double BookRate { get; set; }
 }
 
 /// <summary>Roll-up powering the Visitors tab headline stats + breakdowns.</summary>

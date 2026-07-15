@@ -63,6 +63,11 @@ public class TrackingController : ControllerBase
     public async Task<IActionResult> SignupSources([FromQuery] DateTime start, [FromQuery] DateTime end, CancellationToken ct)
         => Ok(await _visitors.GetSignupSourcesAsync(start.ToUniversalTime(), end.ToUniversalTime(), ct));
 
+    [HttpGet("offers/funnel")]
+    [Authorize(Roles = "Admin,Accountant")]
+    public async Task<IActionResult> OfferFunnel([FromQuery] DateTime start, [FromQuery] DateTime end, CancellationToken ct)
+        => Ok(await _visitors.GetOfferFunnelAsync(start.ToUniversalTime(), end.ToUniversalTime(), ct));
+
     /// <summary>
     /// The API runs behind nginx, so the real client IP is the first hop of
     /// X-Forwarded-For; fall back to the socket address for direct hits.

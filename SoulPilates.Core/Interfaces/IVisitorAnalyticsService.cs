@@ -26,6 +26,9 @@ public interface IVisitorAnalyticsService
     /// <summary>Booking-funnel stage counts with drop-off over [startUtc, endUtc).</summary>
     Task<List<FunnelStepRow>> GetBookingFunnelAsync(DateTime startUtc, DateTime endUtc, CancellationToken ct = default);
 
+    /// <summary>Booking-offer funnel (shown → claimed → booked) per offer over [startUtc, endUtc).</summary>
+    Task<List<OfferFunnelRow>> GetOfferFunnelAsync(DateTime startUtc, DateTime endUtc, CancellationToken ct = default);
+
     /// <summary>
     /// Self-reported "How did you hear about us?" distribution from customer
     /// onboarding, over customers created in [startUtc, endUtc).

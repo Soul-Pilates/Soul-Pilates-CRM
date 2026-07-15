@@ -59,6 +59,9 @@ public class VisitorEvent : BaseEntity
     [BsonRepresentation(BsonType.String)]
     public BookingFunnelStep? FunnelStep { get; set; }
 
+    /// <summary>Offer slug for Type "offer_shown" / "offer_claimed". Null otherwise.</summary>
+    public string? OfferKey { get; set; }
+
     /// <summary>When the event occurred (client-reported, server-stamped fallback = CreatedAt).</summary>
     public DateTime OccurredAt { get; set; } = DateTime.UtcNow;
 }

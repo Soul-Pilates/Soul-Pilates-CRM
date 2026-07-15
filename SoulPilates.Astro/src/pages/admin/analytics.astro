@@ -807,6 +807,20 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <div id="visitorFunnel" class="sp-funnel"><div class="muted" style="padding:16px;">Loading&hellip;</div></div>
         </div>
       </div>
+
+      <!-- Offer funnel -->
+      <div class="card grid-span-full">
+        <div class="card-header">
+          <div>
+            <div class="card-eyebrow">Offers</div>
+            <div class="card-title">Offer Funnel</div>
+            <div class="card-subtitle">For each booking-page offer: how many people were shown it, clicked Claim, and completed a booking with it.</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="offerFunnel" style="overflow-x:auto;"><div class="muted" style="padding:16px;">Loading&hellip;</div></div>
+        </div>
+      </div>
   </div><!-- /visitors panel -->
 
   <style is:global>
@@ -3381,6 +3395,49 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       }
     }
 
+    async function loadOfferFunnel() {
+      const { start, end } = rangeFromState();
+      const wrap = document.getElementById("offerFunnel");
+      if (!wrap) return;
+      const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
+      const n = (v) => (v ?? 0).toLocaleString("en-US");
+      try {
+        const res = await fetch(`${API}/api/track/offers/funnel?start=${start}&end=${end}`, { headers: authHeaders });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = await res.json();
+        if (!rows || !rows.length) {
+          wrap.innerHTML = `<div class="muted" style="padding:16px;">No offers configured, or no offer activity in this period yet.</div>`;
+          return;
+        }
+        wrap.innerHTML = `
+          <table style="width:100%;border-collapse:collapse;font-size:13px;min-width:560px;">
+            <thead>
+              <tr style="text-align:left;color:var(--color-text-muted);border-bottom:1px solid var(--color-border-subtle);">
+                <th style="padding:8px 10px;">Offer</th>
+                <th style="padding:8px 10px;text-align:right;">👀 Shown</th>
+                <th style="padding:8px 10px;text-align:right;">🖱 Claimed</th>
+                <th style="padding:8px 10px;text-align:right;">✅ Booked</th>
+                <th style="padding:8px 10px;text-align:right;">Claim&nbsp;rate</th>
+                <th style="padding:8px 10px;text-align:right;">Book&nbsp;rate</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map((r) => `
+                <tr style="border-bottom:1px solid var(--color-border-subtle);">
+                  <td style="padding:9px 10px;font-weight:600;">${esc(r.label || r.offerKey)}</td>
+                  <td style="padding:9px 10px;text-align:right;">${n(r.shown)}</td>
+                  <td style="padding:9px 10px;text-align:right;">${n(r.claimed)}</td>
+                  <td style="padding:9px 10px;text-align:right;font-weight:700;color:var(--color-brand-accent);">${n(r.booked)}</td>
+                  <td style="padding:9px 10px;text-align:right;">${r.claimRate ?? 0}%</td>
+                  <td style="padding:9px 10px;text-align:right;">${r.bookRate ?? 0}%</td>
+                </tr>`).join("")}
+            </tbody>
+          </table>`;
+      } catch (e) {
+        wrap.innerHTML = `<div class="muted" style="padding:16px;">Failed to load offer funnel.</div>`;
+      }
+    }
+
     let _liveTimer = null;
     async function loadLiveVisitors() {
       const el = document.getElementById("kpi-liveVisitors");
@@ -3420,6 +3477,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       // Visitor stats + booking funnel react to the same month window.
       loadVisitorSummary();
       loadVisitorFunnel();
+      loadOfferFunnel();
       loadSignupSources();
       // NOTE: loadCountryDistribution() and loadCohortRetention() are NOT
       // called here. Both cards use snapshot semantics and are loaded once
