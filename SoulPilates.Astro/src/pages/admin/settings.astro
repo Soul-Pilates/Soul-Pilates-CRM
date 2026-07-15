@@ -185,6 +185,10 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       >
       Roles &amp; Access
     </button>
+    <button type="button" class="settings-tab" data-tab="offers">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v10H4V12"></path><path d="M2 7h20v5H2z"></path><path d="M12 22V7"></path><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg>
+      Offers
+    </button>
       </div>
 
       <div class="settings-active-card">
@@ -1841,6 +1845,32 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
   </div>
 
+  <!--  TAB: OFFERS (booking-page popup promotions)  -->
+  <div id="tabPanelOffers" class="settings-tab-panel" style="display:none;">
+    <div style="display:grid;grid-template-columns:1fr;gap:16px;">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Booking-page Offers</div>
+          <div class="card-subtitle" style="font-size:12.5px;color:var(--color-text-muted);margin-top:4px;">
+            Promotions shown in the popup on the public booking page. Each offer's promo code must match an active code in
+            <a href="/admin/partners" style="color:var(--color-brand-accent);">Promotions</a>.
+          </div>
+        </div>
+        <div class="card-body">
+          <label style="display:flex;align-items:center;gap:10px;margin-bottom:16px;cursor:pointer;">
+            <input type="checkbox" id="offersPopupEnabled" style="width:18px;height:18px;accent-color:var(--color-brand-accent);" />
+            <span style="font-size:14px;font-weight:600;">Show the offers popup on the booking page</span>
+          </label>
+          <div id="offersList" style="display:flex;flex-direction:column;gap:14px;"></div>
+          <div style="margin-top:18px;display:flex;justify-content:flex-end;">
+            <button type="button" class="btn btn-primary" id="offersSaveBtn" onclick="saveOffers()">Save offers</button>
+          </div>
+          <div id="offersSaveMsg" style="font-size:12.5px;margin-top:8px;text-align:right;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!--
        TAB: KPI & BONUSES (per-month receptionist KPI config)
         -->
@@ -2156,6 +2186,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     equipment: document.getElementById("tabPanelEquipment"),
     emails: document.getElementById("tabPanelEmails"),
     roles: document.getElementById("tabPanelRoles"),
+    offers: document.getElementById("tabPanelOffers"),
   };
   const tabMeta = {
     financial: {
@@ -2207,6 +2238,11 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       title: "Roles & Access",
       description:
         "Choose which admin pages each staff role can access. Saved with Operations settings.",
+    },
+    offers: {
+      title: "Offers",
+      description:
+        "The promotional offers shown in the booking-page popup. Toggle each on/off, edit the copy, and set which promo code applies.",
     },
   };
 
@@ -4719,6 +4755,97 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         btn.textContent = orig;
       }
     });
+  })();
+
+  // ── Offers tab (booking-page popup promotions) ──────────────────────────────
+  (function () {
+    let _offers = [];
+    const TYPE_LABELS = {
+      BRING_A_FRIEND: "Bring a friend (2 seats, friend free)",
+      BOGO: "Buy 1 Get 1 (free class credit)",
+      FREE_SOCKS: "Free grip socks (given at studio)",
+      DISCOUNT: "Discount code (% or fixed off)",
+    };
+    function esc(s) { const d = document.createElement("div"); d.textContent = s == null ? "" : String(s); return d.innerHTML; }
+
+    function renderOffers() {
+      const host = document.getElementById("offersList");
+      if (!host) return;
+      host.innerHTML = _offers.map((o, i) => `
+        <div style="border:1px solid var(--color-border-subtle);border-radius:10px;padding:14px 16px;background:var(--color-surface-raised);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+              <input type="checkbox" class="of-enabled" data-i="${i}" ${o.enabled ? "checked" : ""} style="width:17px;height:17px;accent-color:var(--color-brand-accent);" />
+              <span style="font-weight:700;font-size:13.5px;">${esc(TYPE_LABELS[o.type] || o.type)}</span>
+            </label>
+            ${o.imageUrl ? `<img src="${esc(o.imageUrl)}" alt="" style="width:34px;height:34px;object-fit:cover;border-radius:6px;" />` : ""}
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div><label class="form-label" style="font-size:11px;">Promo code</label><input type="text" class="form-control of-code" data-i="${i}" value="${esc(o.promoCode || "")}" /></div>
+            <div><label class="form-label" style="font-size:11px;">Image URL (optional)</label><input type="text" class="form-control of-img" data-i="${i}" value="${esc(o.imageUrl || "")}" placeholder="/grip-socks.jpg" /></div>
+            <div><label class="form-label" style="font-size:11px;">Headline (EN)</label><input type="text" class="form-control of-hen" data-i="${i}" value="${esc(o.headlineEn || "")}" /></div>
+            <div><label class="form-label" style="font-size:11px;">Headline (VI)</label><input type="text" class="form-control of-hvi" data-i="${i}" value="${esc(o.headlineVi || "")}" /></div>
+            <div><label class="form-label" style="font-size:11px;">Subtext (EN)</label><input type="text" class="form-control of-sen" data-i="${i}" value="${esc(o.subEn || "")}" /></div>
+            <div><label class="form-label" style="font-size:11px;">Subtext (VI)</label><input type="text" class="form-control of-svi" data-i="${i}" value="${esc(o.subVi || "")}" /></div>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:7px;margin-top:10px;cursor:pointer;font-size:12px;color:var(--color-text-muted);">
+            <input type="checkbox" class="of-fto" data-i="${i}" ${o.firstTimeOnly ? "checked" : ""} style="accent-color:var(--color-brand-accent);" />
+            Show to first-time visitors only
+          </label>
+        </div>`).join("");
+    }
+
+    function collect() {
+      const g = (cls, i) => document.querySelector(`.${cls}[data-i="${i}"]`);
+      _offers.forEach((o, i) => {
+        o.enabled = g("of-enabled", i)?.checked ?? false;
+        o.promoCode = g("of-code", i)?.value?.trim() ?? "";
+        o.imageUrl = g("of-img", i)?.value?.trim() ?? "";
+        o.headlineEn = g("of-hen", i)?.value ?? "";
+        o.headlineVi = g("of-hvi", i)?.value ?? "";
+        o.subEn = g("of-sen", i)?.value ?? "";
+        o.subVi = g("of-svi", i)?.value ?? "";
+        o.firstTimeOnly = g("of-fto", i)?.checked ?? false;
+      });
+    }
+
+    async function loadOffers() {
+      try {
+        const r = await fetch(API + "/api/offers/admin", { headers: { Authorization: "Bearer " + token } });
+        if (!r.ok) return;
+        const data = await r.json();
+        document.getElementById("offersPopupEnabled").checked = !!data.popupEnabled;
+        _offers = Array.isArray(data.offers) ? data.offers : [];
+        renderOffers();
+      } catch (e) {}
+    }
+
+    window.saveOffers = async function () {
+      collect();
+      const btn = document.getElementById("offersSaveBtn");
+      const msg = document.getElementById("offersSaveMsg");
+      btn.disabled = true; msg.textContent = "Saving…"; msg.style.color = "var(--color-text-muted)";
+      try {
+        const body = { popupEnabled: document.getElementById("offersPopupEnabled").checked, offers: _offers };
+        const r = await fetch(API + "/api/offers", {
+          method: "PUT",
+          headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        if (!r.ok) throw new Error("Save failed (" + r.status + ")");
+        const data = await r.json();
+        _offers = data.offers || _offers;
+        msg.textContent = "Saved ✓"; msg.style.color = "var(--color-success)";
+        setTimeout(() => (msg.textContent = ""), 2500);
+      } catch (e) {
+        msg.textContent = e.message; msg.style.color = "var(--color-danger)";
+      } finally { btn.disabled = false; }
+    };
+
+    // Lazy-load when the Offers tab is first opened.
+    let _loaded = false;
+    document.querySelectorAll('.settings-tab[data-tab="offers"]').forEach((b) =>
+      b.addEventListener("click", () => { if (!_loaded) { _loaded = true; loadOffers(); } }));
   })();
 
 </script>
