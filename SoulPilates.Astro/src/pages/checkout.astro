@@ -2254,7 +2254,10 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
         window._spInitiateCheckoutFired = true;
         const anyQuote = Object.values(quotes || {}).find((q) => q && q.sessionFee != null);
         const _ic = {
-          value: (anyQuote?.sessionFee || 0) * (anyQuote?.quantity || 1),
+          value: Math.max(
+            0,
+            (anyQuote?.sessionFee || 0) * (anyQuote?.quantity || 1) - (anyQuote?.promoDiscount || 0),
+          ),
           currency: anyQuote?.currency || "VND",
           content_name: session?.className || "",
           content_category: session?.format || "",
@@ -3152,8 +3155,13 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
         const _pur = {
           // Full class value (price × seats) — not amountDueNow, which is 0 for
           // package-credit / pay-at-studio bookings. The ad platforms need the
-          // economic value of the booking for value/ROAS optimization.
-          value: (q?.sessionFee || 0) * (q?.quantity || quantity || 1),
+          // economic value of the booking for value/ROAS optimization. Net off any
+          // booking-page promo discount (e.g. the free bring-a-friend seat) so we
+          // don't over-report conversion value to Meta/TikTok.
+          value: Math.max(
+            0,
+            (q?.sessionFee || 0) * (q?.quantity || quantity || 1) - (q?.promoDiscount || 0),
+          ),
           currency: q?.currency || "VND",
           content_name: session?.className || "",
           content_category: session?.format || "",
