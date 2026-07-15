@@ -7,7 +7,7 @@ namespace SoulPilates.API.Controllers;
 
 [ApiController]
 [Route("api/voucher-batches")]
-[Authorize(Roles = "Admin,Receptionist")]
+[Authorize(Roles = "Admin,Receptionist,HeadInstructor")]
 public class VoucherController : ControllerBase
 {
     private readonly IVoucherService _vouchers;

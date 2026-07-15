@@ -12,7 +12,7 @@ namespace SoulPilates.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize(Roles = "Admin,Receptionist,Accountant")]
+[Authorize(Roles = "Admin,Receptionist,HeadInstructor,Accountant")]
 public class InvoiceController : ControllerBase
 {
     private readonly IInvoiceService _invoiceService;

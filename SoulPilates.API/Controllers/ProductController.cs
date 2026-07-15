@@ -8,7 +8,7 @@ namespace SoulPilates.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize(Roles = "Admin,Receptionist,Accountant")]
+[Authorize(Roles = "Admin,Receptionist,HeadInstructor,Accountant")]
 public class ProductController : ControllerBase
 {
     private readonly IProductService _productService;

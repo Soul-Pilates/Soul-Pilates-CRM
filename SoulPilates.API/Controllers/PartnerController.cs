@@ -8,7 +8,7 @@ namespace SoulPilates.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize(Roles = "Admin,Receptionist")]
+[Authorize(Roles = "Admin,Receptionist,HeadInstructor")]
 public class PartnerController : ControllerBase
 {
     private readonly IPartnerService _partnerService;

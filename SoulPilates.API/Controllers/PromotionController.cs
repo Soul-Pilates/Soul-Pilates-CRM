@@ -38,7 +38,7 @@ public class PromotionController : ControllerBase
     // ── Admin (auth) ───────────────────────────────────────────────────
 
     [HttpGet]
-    [Authorize(Roles = "Admin,Receptionist")]
+    [Authorize(Roles = "Admin,Receptionist,HeadInstructor")]
     public async Task<IActionResult> List([FromQuery] bool? active)
     {
         var list = await _promotions.ListAsync(active);
@@ -46,7 +46,7 @@ public class PromotionController : ControllerBase
     }
 
     [HttpGet("{id}")]
-    [Authorize(Roles = "Admin,Receptionist")]
+    [Authorize(Roles = "Admin,Receptionist,HeadInstructor")]
     public async Task<IActionResult> Get(string id)
     {
         var promo = await _promotions.GetAsync(id);
@@ -166,7 +166,7 @@ public class PromotionController : ControllerBase
     /// </para>
     /// </summary>
     [HttpPost("redeem")]
-    [Authorize(Roles = "Admin,Receptionist")]
+    [Authorize(Roles = "Admin,Receptionist,HeadInstructor")]
     public async Task<IActionResult> Redeem([FromBody] RedeemRequest req)
     {
         try

@@ -8,7 +8,7 @@ namespace SoulPilates.API.Controllers;
 
 [ApiController]
 [Route("api/studio-rentals")]
-[Authorize(Roles = "Admin,Receptionist,Manager,Owner,SuperAdmin")]
+[Authorize(Roles = "Admin,Receptionist,HeadInstructor,Manager,Owner,SuperAdmin")]
 public class StudioRentalsController : ControllerBase
 {
     private readonly IStudioRentalService _studioRentalService;

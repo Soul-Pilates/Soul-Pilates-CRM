@@ -30,7 +30,7 @@ public class ClassBlueprintController : ControllerBase
         _logger = logger;
     }
 
-    [Authorize(Roles = "Admin,Receptionist,Instructor,Accountant")]
+    [Authorize(Roles = "Admin,Receptionist,HeadInstructor,Instructor,Accountant")]
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
@@ -38,7 +38,7 @@ public class ClassBlueprintController : ControllerBase
         return Ok(items);
     }
 
-    [Authorize(Roles = "Admin,Receptionist,Instructor,Accountant")]
+    [Authorize(Roles = "Admin,Receptionist,HeadInstructor,Instructor,Accountant")]
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(string id)
     {

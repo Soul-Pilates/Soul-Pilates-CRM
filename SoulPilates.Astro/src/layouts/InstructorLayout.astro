@@ -358,7 +358,7 @@ const { title, activePage = '' } = Astro.props;
     try {
       var payload = JSON.parse(atob(token.split('.')[1]));
       var role = (payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] || payload.role || '').toLowerCase();
-      var allowed = ['instructor', 'admin', 'superadmin', 'manager', 'receptionist'];
+      var allowed = ['instructor', 'headinstructor', 'admin', 'superadmin', 'manager', 'receptionist'];
       if (role && allowed.indexOf(role) === -1) { window.location.href = '/admin'; return; }
     } catch (e) { /* malformed token → let the API 401 handle it */ }
   })();

@@ -74,7 +74,7 @@ public class MerchandiseSkuController : ControllerBase
     /// variant is out of stock. Available to POS staff (Admin + Receptionist).
     /// </summary>
     [HttpPost("skus/{id}/giveaway")]
-    [Authorize(Roles = "Admin,Receptionist,Manager")]
+    [Authorize(Roles = "Admin,Receptionist,HeadInstructor,Manager")]
     public async Task<IActionResult> GiveAway(string id, [FromQuery] int qty = 1, [FromQuery] string? reason = null)
     {
         if (qty <= 0) return BadRequest(new { error = "Quantity must be greater than zero." });

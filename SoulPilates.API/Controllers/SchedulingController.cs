@@ -33,7 +33,7 @@ public class SchedulingController : ControllerBase
     /// front-desk roles so receptionists can assign/see instructors on classes.
     /// </summary>
     [HttpGet("instructors")]
-    [Authorize(Roles = "Admin,Manager,Receptionist,Instructor")]
+    [Authorize(Roles = "Admin,Manager,Receptionist,HeadInstructor,Instructor")]
     public async Task<IActionResult> GetInstructorDirectory()
     {
         var staff = await _staffService.GetAllStaffAsync();
@@ -42,7 +42,7 @@ public class SchedulingController : ControllerBase
 
     /// <summary>Paginated, filterable booking list for the admin bookings table.</summary>
     [HttpGet("bookings")]
-    [Authorize(Roles = "Admin,Receptionist,Accountant")]
+    [Authorize(Roles = "Admin,Receptionist,HeadInstructor,Accountant")]
     public async Task<IActionResult> ListBookings([FromQuery] BookingListQuery query)
     {
         var result = await _schedulingService.ListBookingsAsync(query);
@@ -51,7 +51,7 @@ public class SchedulingController : ControllerBase
 
     /// <summary>Paginated, filterable class/session list for the admin classes table.</summary>
     [HttpGet("classes")]
-    [Authorize(Roles = "Admin,Receptionist,Accountant")]
+    [Authorize(Roles = "Admin,Receptionist,HeadInstructor,Accountant")]
     public async Task<IActionResult> ListClasses([FromQuery] ClassListQuery query)
     {
         var result = await _schedulingService.ListClassesAsync(query);
@@ -60,7 +60,7 @@ public class SchedulingController : ControllerBase
 
     /// <summary>Full class detail including attendee roster and instructor commission snapshot.</summary>
     [HttpGet("class/{sessionId}")]
-    [Authorize(Roles = "Admin,Receptionist,Accountant")]
+    [Authorize(Roles = "Admin,Receptionist,HeadInstructor,Accountant")]
     public async Task<IActionResult> GetClassDetail(string sessionId)
     {
         var detail = await _schedulingService.GetClassDetailAsync(sessionId);
@@ -74,7 +74,7 @@ public class SchedulingController : ControllerBase
     /// exclusive of the day after `to`).
     /// </summary>
     [HttpGet("bookings/sources")]
-    [Authorize(Roles = "Admin,Receptionist,Accountant,Manager")]
+    [Authorize(Roles = "Admin,Receptionist,HeadInstructor,Accountant,Manager")]
     public async Task<IActionResult> GetBookingSources([FromQuery] string? from, [FromQuery] string? to)
     {
         var f = DateTime.TryParse(from, out var pf) ? pf.Date : DateTime.UtcNow.Date.AddDays(-30);
@@ -90,7 +90,7 @@ public class SchedulingController : ControllerBase
 
     /// <summary>CSV export of bookings matching the same filters.</summary>
     [HttpGet("bookings/export/csv")]
-    [Authorize(Roles = "Admin,Receptionist,Accountant")]
+    [Authorize(Roles = "Admin,Receptionist,HeadInstructor,Accountant")]
     public async Task<IActionResult> ExportBookingsCsv([FromQuery] BookingListQuery query)
     {
         query.Limit = 10000;
@@ -124,7 +124,7 @@ public class SchedulingController : ControllerBase
     }
     
     [HttpPost("session")]
-    [Authorize(Roles = "Admin,Receptionist")]
+    [Authorize(Roles = "Admin,Receptionist,HeadInstructor")]
     public async Task<IActionResult> CreateSession([FromBody] CalendarSession session)
     {
         var created = await _schedulingService.CreateSessionAsync(session);
@@ -147,7 +147,7 @@ public class SchedulingController : ControllerBase
     }
 
     [HttpPut("check-in/{attendanceId}")]
-    [Authorize(Roles = "Admin,Receptionist,Instructor")]
+    [Authorize(Roles = "Admin,Receptionist,HeadInstructor,Instructor")]
     public async Task<IActionResult> CheckIn(string attendanceId)
     {
         var success = await _schedulingService.CheckInClientAsync(attendanceId);
@@ -156,7 +156,7 @@ public class SchedulingController : ControllerBase
     }
 
     [HttpGet("session/{sessionId}/bookings")]
-    [Authorize(Roles = "Admin,Receptionist,Instructor")]
+    [Authorize(Roles = "Admin,Receptionist,HeadInstructor,Instructor")]
     public async Task<IActionResult> GetSessionBookings(string sessionId)
     {
         var bookings = await _schedulingService.GetBookingsForSessionAsync(sessionId);
@@ -169,7 +169,7 @@ public class SchedulingController : ControllerBase
     /// the admin client-profile page's session-history table.
     /// </summary>
     [HttpGet("client/{clientId}/bookings")]
-    [Authorize(Roles = "Admin,Receptionist,Instructor")]
+    [Authorize(Roles = "Admin,Receptionist,HeadInstructor,Instructor")]
     public async Task<IActionResult> GetClientBookings(
         string clientId,
         [FromQuery] int limit = 50,
@@ -202,7 +202,7 @@ public class SchedulingController : ControllerBase
     }
 
     [HttpPatch("booking/{bookingId}/status")]
-    [Authorize(Roles = "Admin,Receptionist,Instructor")]
+    [Authorize(Roles = "Admin,Receptionist,HeadInstructor,Instructor")]
     public async Task<IActionResult> UpdateBookingStatus(string bookingId, [FromBody] StatusUpdateRequest request)
     {
         var success = await _schedulingService.UpdateAttendanceStatusAsync(bookingId, request.Status);
@@ -215,7 +215,7 @@ public class SchedulingController : ControllerBase
     /// credit, deletes the attendance, and frees the seat. Admin/Receptionist only.
     /// </summary>
     [HttpDelete("booking/{bookingId}")]
-    [Authorize(Roles = "Admin,Receptionist")]
+    [Authorize(Roles = "Admin,Receptionist,HeadInstructor")]
     public async Task<IActionResult> RemoveBooking(string bookingId)
     {
         var success = await _schedulingService.RemoveAttendanceAsync(bookingId);
@@ -224,7 +224,7 @@ public class SchedulingController : ControllerBase
     }
 
     [HttpPatch("booking/{bookingId}/flags")]
-    [Authorize(Roles = "Admin,Receptionist,Instructor")]
+    [Authorize(Roles = "Admin,Receptionist,HeadInstructor,Instructor")]
     public async Task<IActionResult> UpdateBookingFlags(string bookingId, [FromBody] FlagUpdateRequest request)
     {
         var success = await _schedulingService.UpdateAttendanceFlagsAsync(bookingId, request.IsFreeClass, request.CountsTowardsCommission);
@@ -238,7 +238,7 @@ public class SchedulingController : ControllerBase
     /// Used by the calendar roster and client-profile "Collect" buttons.
     /// </summary>
     [HttpPost("booking/{attendanceId}/collect-payment")]
-    [Authorize(Roles = "Admin,Receptionist")]
+    [Authorize(Roles = "Admin,Receptionist,HeadInstructor")]
     public async Task<IActionResult> CollectBookingPayment(
         string attendanceId, [FromBody] CollectBookingPaymentRequest request)
     {
@@ -262,7 +262,7 @@ public class SchedulingController : ControllerBase
     /// Bypasses the customer cancellation/reschedule policy caps.
     /// </summary>
     [HttpPost("booking/{attendanceId}/reschedule")]
-    [Authorize(Roles = "Admin,Receptionist")]
+    [Authorize(Roles = "Admin,Receptionist,HeadInstructor")]
     public async Task<IActionResult> RescheduleBooking(
         string attendanceId, [FromBody] AdminRescheduleBookingRequest request)
     {
@@ -282,7 +282,7 @@ public class SchedulingController : ControllerBase
     /// Used by the POS session picker modal when a CLASS tile is clicked.
     /// </summary>
     [HttpGet("sessions-for-blueprint/{blueprintId}")]
-    [Authorize(Roles = "Admin,Receptionist")]
+    [Authorize(Roles = "Admin,Receptionist,HeadInstructor")]
     public async Task<IActionResult> GetSessionsForBlueprint(string blueprintId)
     {
         var now = DateTime.UtcNow;
@@ -316,7 +316,7 @@ public class SchedulingController : ControllerBase
     /// bookings. Used when a receptionist sells a class at POS.
     /// </summary>
     [HttpPost("walk-in-checkout")]
-    [Authorize(Roles = "Admin,Receptionist")]
+    [Authorize(Roles = "Admin,Receptionist,HeadInstructor")]
     public async Task<IActionResult> WalkInCheckout([FromBody] WalkInCheckoutRequest request)
     {
         try
@@ -343,7 +343,7 @@ public class SchedulingController : ControllerBase
     }
 
     [HttpPost("session/{id}/add-student")]
-    [Authorize(Roles = "Admin,Receptionist")]
+    [Authorize(Roles = "Admin,Receptionist,HeadInstructor")]
     public async Task<IActionResult> AddStudent(string id, [FromBody] AddStudentRequest request)
     {
         try
@@ -364,7 +364,7 @@ public class SchedulingController : ControllerBase
     /// each additional person to a real client first (search or quick walk-in add).
     /// </summary>
     [HttpPost("booking/{attendanceId}/split")]
-    [Authorize(Roles = "Admin,Receptionist")]
+    [Authorize(Roles = "Admin,Receptionist,HeadInstructor")]
     public async Task<IActionResult> SplitBooking(string attendanceId, [FromBody] SplitBookingRequest request)
     {
         try
@@ -379,7 +379,7 @@ public class SchedulingController : ControllerBase
     }
 
     [HttpPut("session/{id}")]
-    [Authorize(Roles = "Admin,Manager,Receptionist")]
+    [Authorize(Roles = "Admin,Manager,Receptionist,HeadInstructor")]
     public async Task<IActionResult> UpdateSession(string id, [FromBody] CalendarSession session)
     {
         var success = await _schedulingService.UpdateSessionAsync(id, session);
@@ -401,7 +401,7 @@ public class SchedulingController : ControllerBase
     /// or credits to refund — they are purely visual calendar markers.
     /// </summary>
     [HttpDelete("session/{id}/unblock")]
-    [Authorize(Roles = "Admin,Manager,Receptionist")]
+    [Authorize(Roles = "Admin,Manager,Receptionist,HeadInstructor")]
     public async Task<IActionResult> UnblockTimeSlot(string id)
     {
         var success = await _schedulingService.UnblockTimeSlotAsync(id);
@@ -416,7 +416,7 @@ public class SchedulingController : ControllerBase
     /// non-cancelled bookings; those bookings are left untouched.
     /// </summary>
     [HttpPatch("session/{id}/block-status")]
-    [Authorize(Roles = "Admin,Manager,Receptionist")]
+    [Authorize(Roles = "Admin,Manager,Receptionist,HeadInstructor")]
     public async Task<IActionResult> SetSessionBlockStatus(string id, [FromBody] SessionBlockStatusRequest request)
     {
         var success = await _schedulingService.SetSessionBlockedAsync(id, request.Blocked);
@@ -430,7 +430,7 @@ public class SchedulingController : ControllerBase
     /// Admin creates an ad-hoc (non-blueprint) session. Sets Origin = MANUAL.
     /// </summary>
     [HttpPost("session/manual")]
-    [Authorize(Roles = "Admin,Manager,Receptionist")]
+    [Authorize(Roles = "Admin,Manager,Receptionist,HeadInstructor")]
     public async Task<IActionResult> CreateManualSession([FromBody] CalendarSession session)
     {
         try
@@ -449,7 +449,7 @@ public class SchedulingController : ControllerBase
     /// The original session is mutated in-place with IsOverride = true.
     /// </summary>
     [HttpPatch("session/{id}/override")]
-    [Authorize(Roles = "Admin,Manager,Receptionist,Instructor")]
+    [Authorize(Roles = "Admin,Manager,Receptionist,HeadInstructor,Instructor")]
     public async Task<IActionResult> OverrideSession(string id, [FromBody] OverrideSessionRequest request)
     {
         // SPM-91 — resolve the public-visibility intent. When the request omits
@@ -481,7 +481,7 @@ public class SchedulingController : ControllerBase
     /// admin day-view calendar.
     /// </summary>
     [HttpGet("day/{date}")]
-    [Authorize(Roles = "Admin,Manager,Receptionist,Instructor")]
+    [Authorize(Roles = "Admin,Manager,Receptionist,HeadInstructor,Instructor")]
     public async Task<IActionResult> GetDayView(DateTime date)
     {
         var sessions = await _schedulingService.GetSessionsByDateAsync(date);

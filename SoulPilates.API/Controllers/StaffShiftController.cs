@@ -21,13 +21,13 @@ public class StaffShiftController : ControllerBase
 
     /// <summary>Raw shift definitions (for editing). Optionally filter by staffId.</summary>
     [HttpGet("raw")]
-    [Authorize(Roles = "Admin,Manager,Receptionist")]
+    [Authorize(Roles = "Admin,Manager,Receptionist,HeadInstructor")]
     public async Task<IActionResult> GetRaw([FromQuery] string? staffId)
         => Ok(await _shifts.GetShiftsAsync(staffId));
 
     /// <summary>Expanded dated occurrences for a calendar view, [from, to] inclusive (yyyy-MM-dd).</summary>
     [HttpGet("occurrences")]
-    [Authorize(Roles = "Admin,Manager,Receptionist")]
+    [Authorize(Roles = "Admin,Manager,Receptionist,HeadInstructor")]
     public async Task<IActionResult> GetOccurrences(
         [FromQuery] string from, [FromQuery] string to, [FromQuery] string? staffId)
     {
@@ -37,7 +37,7 @@ public class StaffShiftController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles = "Admin,Manager,Receptionist")]
+    [Authorize(Roles = "Admin,Manager,Receptionist,HeadInstructor")]
     public async Task<IActionResult> Create([FromBody] StaffShift shift)
     {
         try { return Ok(await _shifts.CreateAsync(shift)); }
@@ -45,7 +45,7 @@ public class StaffShiftController : ControllerBase
     }
 
     [HttpPut("{id}")]
-    [Authorize(Roles = "Admin,Manager,Receptionist")]
+    [Authorize(Roles = "Admin,Manager,Receptionist,HeadInstructor")]
     public async Task<IActionResult> Update(string id, [FromBody] StaffShift shift)
     {
         try
@@ -57,13 +57,13 @@ public class StaffShiftController : ControllerBase
     }
 
     [HttpDelete("{id}")]
-    [Authorize(Roles = "Admin,Manager,Receptionist")]
+    [Authorize(Roles = "Admin,Manager,Receptionist,HeadInstructor")]
     public async Task<IActionResult> Delete(string id)
         => (await _shifts.DeleteAsync(id)) ? Ok(new { success = true }) : NotFound();
 
     /// <summary>Skip/remove a single occurrence of a recurring shift ("delete this event").</summary>
     [HttpPost("{id}/skip")]
-    [Authorize(Roles = "Admin,Manager,Receptionist")]
+    [Authorize(Roles = "Admin,Manager,Receptionist,HeadInstructor")]
     public async Task<IActionResult> Skip(string id, [FromBody] SkipRequest req)
         => (await _shifts.SkipOccurrenceAsync(id, req?.Date ?? ""))
             ? Ok(new { success = true }) : NotFound();

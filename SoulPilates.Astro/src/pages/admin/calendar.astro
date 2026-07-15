@@ -855,7 +855,7 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
 
   // Hide block button for non-admin
   const blockBtn = document.getElementById('blockTimeBtn');
-  if (blockBtn && myRole !== 'ADMIN' && myRole !== 'MANAGER' && myRole !== 'OWNER' && myRole !== 'RECEPTIONIST') blockBtn.style.display = 'none';
+  if (blockBtn && myRole !== 'ADMIN' && myRole !== 'MANAGER' && myRole !== 'OWNER' && myRole !== 'RECEPTIONIST' && myRole !== 'HEADINSTRUCTOR') blockBtn.style.display = 'none';
 
   const HOURS = Array.from({ length: 16 }, (_, i) => i + 6); // 6am–9pm
 
@@ -1427,7 +1427,7 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
         <div class="ev-block-label">${isStandaloneBlock ? 'Studio Blocked' : 'Class Blocked'}</div>
         <div class="ev-block-reason">${esc(headline)}</div>${scopeHtml}
         <div class="ev-block-unblock" style="font-size:9px;margin-top:4px;opacity:0.7;">${hint}</div>`;
-      if (myRole === 'ADMIN' || myRole === 'MANAGER' || myRole === 'OWNER' || myRole === 'RECEPTIONIST') {
+      if (myRole === 'ADMIN' || myRole === 'MANAGER' || myRole === 'OWNER' || myRole === 'RECEPTIONIST' || myRole === 'HEADINSTRUCTOR') {
         ev.style.cursor = 'pointer';
         if (isStandaloneBlock)
           ev.addEventListener('click', e => { e.stopPropagation(); showUnblockPopover(e, s); });
@@ -1491,7 +1491,7 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
 
     ev.addEventListener('click', e => { e.stopPropagation(); openDetailPanel(s); });
     // SPM-70 — right-click a real class to "Block this class" (admins only).
-    if (myRole === 'ADMIN' || myRole === 'MANAGER' || myRole === 'OWNER' || myRole === 'RECEPTIONIST') {
+    if (myRole === 'ADMIN' || myRole === 'MANAGER' || myRole === 'OWNER' || myRole === 'RECEPTIONIST' || myRole === 'HEADINSTRUCTOR') {
       ev.addEventListener('contextmenu', e => {
         e.preventDefault(); e.stopPropagation();
         showClassBlockPopover(e, s, true);
@@ -1562,7 +1562,7 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
     const hourStr = fmtHour(date.getHours());
     document.getElementById('slotPopoverLabel').textContent = `${dayStr} · ${hourStr}`;
     const sb = document.getElementById('slotBlockBtn');
-    if (sb) sb.style.display = (myRole === 'ADMIN' || myRole === 'MANAGER' || myRole === 'OWNER' || myRole === 'RECEPTIONIST') ? '' : 'none';
+    if (sb) sb.style.display = (myRole === 'ADMIN' || myRole === 'MANAGER' || myRole === 'OWNER' || myRole === 'RECEPTIONIST' || myRole === 'HEADINSTRUCTOR') ? '' : 'none';
     let top = e.clientY + 4, left = e.clientX + 4;
     pop.classList.add('open');
     requestAnimationFrame(() => {
@@ -1643,7 +1643,7 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
     if (s.status !== 'BLOCKED') { openDetailPanel(s); return; }
     // SPM-70 — a blocked REAL class (origin !== 'BLOCK') can be reverted from
     // here; standalone blocks (origin === 'BLOCK') are removed via their own card.
-    if (s.origin !== 'BLOCK' && (myRole === 'ADMIN' || myRole === 'MANAGER' || myRole === 'OWNER' || myRole === 'RECEPTIONIST'))
+    if (s.origin !== 'BLOCK' && (myRole === 'ADMIN' || myRole === 'MANAGER' || myRole === 'OWNER' || myRole === 'RECEPTIONIST' || myRole === 'HEADINSTRUCTOR'))
       showClassBlockPopover(e, s, false);
   });
 

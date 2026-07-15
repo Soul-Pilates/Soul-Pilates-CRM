@@ -10,7 +10,7 @@ namespace SoulPilates.API.Controllers;
 
 [ApiController]
 [Route("api/management-access")]
-[Authorize(Roles = "Admin,SuperAdmin,Owner,Manager,Receptionist,Accountant,Instructor")]
+[Authorize(Roles = "Admin,SuperAdmin,Owner,Manager,Receptionist,HeadInstructor,Accountant,Instructor")]
 public class ManagementAccessController : ControllerBase
 {
     private readonly ISettingsService _settingsService;

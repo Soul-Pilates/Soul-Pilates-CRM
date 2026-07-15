@@ -1953,7 +1953,7 @@ public class SchedulingService : ISchedulingService
 
     public async Task<IEnumerable<Staff>> GetActiveInstructorsAsync()
     {
-        return await _staff.Find(s => s.IsActive && s.Role == "INSTRUCTOR")
+        return await _staff.Find(s => s.IsActive && (s.Role == "INSTRUCTOR" || s.Role == "HEADINSTRUCTOR"))
             .SortBy(s => s.Name)
             .ToListAsync();
     }

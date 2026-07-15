@@ -156,6 +156,7 @@ public class AuthService : IAuthService
         {
             "RECEPTIONIST" => "Receptionist",
             "INSTRUCTOR" => "Instructor",
+            "HEADINSTRUCTOR" => "HeadInstructor",
             "MANAGER" => "Manager",
             "OWNER" => "Owner",
             "ACCOUNTANT" => "Accountant",

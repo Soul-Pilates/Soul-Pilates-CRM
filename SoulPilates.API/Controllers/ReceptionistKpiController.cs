@@ -7,7 +7,7 @@ namespace SoulPilates.API.Controllers;
 
 [ApiController]
 [Route("api/receptionist-kpi")]
-[Authorize(Roles = "Admin,Receptionist")]
+[Authorize(Roles = "Admin,Receptionist,HeadInstructor")]
 public class ReceptionistKpiController : ControllerBase
 {
     private readonly IReceptionistKpiService _kpi;
