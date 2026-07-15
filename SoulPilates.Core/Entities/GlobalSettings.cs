@@ -230,33 +230,48 @@ public class GlobalSettings : BaseEntity
     /// <summary>Pinned product ID shown as the upsell suggestion for MIXED/DUO sessions. Empty = no upsell for MIXED.</summary>
     public string UpsellPackageIdMixed { get; set; } = "";
 
-    // ── First-Time Client Offer (booking-page popup) ─────────────────────────────
-    // A promotional popup shown once to first-time visitors on /booking. When
-    // claimed it attaches FirstTimeOfferPromoCode to the booking. Managed from
-    // admin Settings → Offers; exposed to the public site via a lean config endpoint.
+    // ── Booking-page Offers (popup promotions) ───────────────────────────────────
+    // A toggleable set of promotional offers shown in the /booking popup. Managed
+    // from admin Settings → Offers; the public site reads the enabled ones via a
+    // lean config endpoint. Each offer's Type drives its checkout mechanic.
 
-    /// <summary>Master switch for the first-time offer popup. Default off — enable in Settings → Offers.</summary>
-    public bool FirstTimeOfferEnabled { get; set; } = false;
-
-    /// <summary>
-    /// Promotion code auto-applied when the visitor claims the offer. Must match an
-    /// active <c>Promotion.Code</c>. For the "bring a friend" offer this points at a
-    /// promo whose Type is BRING_A_FRIEND (one free guest seat).
-    /// </summary>
-    public string FirstTimeOfferPromoCode { get; set; } = "";
+    /// <summary>Master switch — show the offers popup at all. Individual offers also have their own Enabled flag.</summary>
+    public bool OffersPopupEnabled { get; set; } = false;
 
     /// <summary>
-    /// When true the offer books two seats charging for one (bring-a-friend). When
-    /// false it's an ordinary discount code applied to a normal booking.
+    /// The configurable offers. Seeded (disabled) with the three launch offers so
+    /// they appear ready-to-toggle in Settings → Offers without manual creation.
     /// </summary>
-    public bool FirstTimeOfferBringAFriend { get; set; } = true;
-
-    public string FirstTimeOfferBadgeEn { get; set; } = "First-Time Client Offer";
-    public string FirstTimeOfferBadgeVi { get; set; } = "Ưu Đãi Khách Hàng Mới";
-    public string FirstTimeOfferHeadlineEn { get; set; } = "Bring a Friend — Their Class is FREE";
-    public string FirstTimeOfferHeadlineVi { get; set; } = "Rủ Bạn Cùng Tập — Lớp Của Bạn Ấy Miễn Phí";
-    public string FirstTimeOfferSubEn { get; set; } = "New to Soul Pilates? Book your first class and bring a friend along — we'll cover their spot.";
-    public string FirstTimeOfferSubVi { get; set; } = "Lần đầu đến Soul Pilates? Đặt buổi tập đầu tiên và rủ một người bạn — lớp của bạn ấy hoàn toàn miễn phí!";
+    public List<PromoOffer> Offers { get; set; } = new()
+    {
+        new PromoOffer
+        {
+            Id = "bring-a-friend", Type = OfferTypes.BringAFriend, PromoCode = "FRIENDFREE",
+            DisplayOrder = 0,
+            BadgeEn = "First-Time Client Offer", BadgeVi = "Ưu Đãi Khách Hàng Mới",
+            HeadlineEn = "Bring a Friend — Their Class is FREE", HeadlineVi = "Rủ Bạn Cùng Tập — Lớp Của Bạn Ấy Miễn Phí",
+            SubEn = "Book your first class and bring a friend — we'll cover their spot.",
+            SubVi = "Đặt buổi tập đầu tiên và rủ một người bạn — lớp của bạn ấy miễn phí!",
+        },
+        new PromoOffer
+        {
+            Id = "bogo", Type = OfferTypes.Bogo, PromoCode = "BOGO",
+            DisplayOrder = 1,
+            BadgeEn = "Limited Offer", BadgeVi = "Ưu Đãi Có Hạn",
+            HeadlineEn = "Buy 1, Get 1 FREE", HeadlineVi = "Mua 1 Tặng 1",
+            SubEn = "Book a class and a second seat is on us.",
+            SubVi = "Đặt một lớp và nhận ngay một suất thứ hai miễn phí.",
+        },
+        new PromoOffer
+        {
+            Id = "free-socks", Type = OfferTypes.FreeSocks, PromoCode = "FREESOCKS",
+            DisplayOrder = 2, ImageUrl = "/grip-socks.jpg",
+            BadgeEn = "New Client Gift", BadgeVi = "Quà Cho Khách Mới",
+            HeadlineEn = "FREE Grip Socks with Your Class", HeadlineVi = "Tặng Tất Chống Trượt Khi Đặt Lớp",
+            SubEn = "Book your first class and get a free pair of grip socks at the studio.",
+            SubVi = "Đặt buổi tập đầu tiên và nhận một đôi tất chống trượt miễn phí tại studio.",
+        },
+    };
 
     // ── Issue 5: Retention Check-In Reminders ────────────────────────────────────
     // Nudges customers with unused credits to come back. Background-driven via
