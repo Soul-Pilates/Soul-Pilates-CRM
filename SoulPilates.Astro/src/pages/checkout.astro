@@ -606,6 +606,17 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
         </div>
       </div>
 
+      <!-- Claimed-offer note (shown only when an offer was claimed) -->
+      <div class="sp-conf-offer" id="confOffer" style="display:none;">
+        <div class="sp-conf-offer-head">
+          <span class="sp-conf-offer-emoji">🎁</span>
+          <span id="confOfferName">Your offer</span>
+        </div>
+        <div class="sp-conf-offer-msg" id="confOfferMsg">
+          Show this to reception to claim your offer when you arrive at the studio.
+        </div>
+      </div>
+
       <!-- Grip socks notice -->
       <div class="sp-info-card sp-mt-2xl">
         <div class="sp-info-card-icon">
@@ -1149,6 +1160,24 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
       font-size: 14px;
       letter-spacing: 1px;
       color: var(--sp-text-primary);
+    }
+
+    /* Claimed-offer note on the confirmation screen */
+    .sp-conf-offer {
+      margin-top: 16px;
+      padding: 16px 18px;
+      border-radius: var(--sp-radius-lg, 16px);
+      background: var(--sp-brand-soft, rgba(234,106,36,0.08));
+      border: 1px solid var(--sp-brand, #EA6A24);
+    }
+    .sp-conf-offer-head {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 15px; font-weight: 700; color: var(--sp-text-primary);
+    }
+    .sp-conf-offer-emoji { font-size: 18px; }
+    .sp-conf-offer-msg {
+      font-size: 13px; line-height: 1.5;
+      color: var(--sp-text-secondary, var(--sp-text-muted)); margin-top: 6px;
     }
 
     /* Info card */
@@ -3182,9 +3211,35 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
         document.getElementById("confSumDuoRow").style.display = "flex";
       }
 
+      // Claimed-offer note on the confirmation: show what they claimed + tell
+      // them to see reception to claim it at the studio.
+      try {
+        const co = JSON.parse(sessionStorage.getItem("sp_claimed_offer") || "null");
+        if (co && co.type) {
+          const OFFER_NAME = {
+            BRING_A_FRIEND: "Bring a Friend — their class is free",
+            BOGO: "Buy 1, Get 1 Free",
+            FREE_SOCKS: "Free grip socks with your class",
+            DISCOUNT: "Discount offer",
+          };
+          const OFFER_MSG = {
+            BRING_A_FRIEND: "Bring your friend along — just see reception when you arrive at the studio and we'll get them checked in free.",
+            BOGO: "Your free class credit will be added to your account once your class is paid. See reception if you need a hand.",
+            FREE_SOCKS: "Show this to reception when you arrive at the studio to collect your free pair of grip socks.",
+            DISCOUNT: "Show this to reception at the studio to claim your offer.",
+          };
+          document.getElementById("confOfferName").textContent =
+            co.headline || OFFER_NAME[co.type] || "Your offer";
+          document.getElementById("confOfferMsg").textContent =
+            OFFER_MSG[co.type] || "See reception to claim your offer when you arrive at the studio.";
+          document.getElementById("confOffer").style.display = "block";
+        }
+      } catch (e) {}
+
       // Clean up state
       sessionStorage.removeItem("sp_booking_intent");
       sessionStorage.removeItem("sp_attendance_id");
+      sessionStorage.removeItem("sp_claimed_offer");
 
       // Meta Pixel + CAPI / TikTok Pixel + Events API: Purchase / CompletePayment
       // (primary booking conversion).
