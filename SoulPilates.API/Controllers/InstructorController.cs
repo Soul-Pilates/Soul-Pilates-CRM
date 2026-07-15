@@ -131,6 +131,14 @@ public class InstructorController : ControllerBase
     }
 
     /// <summary>
+    /// Head Instructor — a senior instructor who oversees the whole studio's
+    /// schedule. Grants read access to EVERY instructor's classes (calendar +
+    /// class detail), but NOT financial impersonation: earnings stay their own,
+    /// so this is intentionally separate from <see cref="IsAdminRole"/>.
+    /// </summary>
+    private bool IsHeadInstructor() => User.IsInRole("HeadInstructor");
+
+    /// <summary>
     /// Returns the redacted <c>InstructorProfileDto</c> for the
     /// authenticated user (or the impersonated instructor when
     /// <c>?viewAs={staffId}</c> is supplied by an admin).
@@ -200,7 +208,7 @@ public class InstructorController : ControllerBase
         if (detail is null)
             return NotFound(new { message = "Class session not found." });
 
-        if (!IsAdminRole())
+        if (!IsAdminRole() && !IsHeadInstructor())
         {
             var staffId = ResolveStaffId();
             if (string.IsNullOrWhiteSpace(staffId))
@@ -222,7 +230,7 @@ public class InstructorController : ControllerBase
         if (session == null)
             return NotFound(new { message = "Session not found." });
 
-        if (!IsAdminRole())
+        if (!IsAdminRole() && !IsHeadInstructor())
         {
             var staffId = ResolveStaffId();
             if (string.IsNullOrWhiteSpace(staffId))
@@ -349,8 +357,9 @@ public class InstructorController : ControllerBase
         var allSessions = await _schedulingService.GetSessionsAsync(start, end);
 
         // SPM-103 — "All instructors" aggregate: return every
-        // instructor's sessions, unfiltered.
-        if (IsAllInstructorsMode())
+        // instructor's sessions, unfiltered. Head Instructors always see the
+        // whole studio's schedule on their own portal.
+        if (IsAllInstructorsMode() || IsHeadInstructor())
             return Ok(allSessions);
 
         var staffId = ResolveStaffId();
