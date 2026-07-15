@@ -315,6 +315,8 @@ public class SchedulingService : ISchedulingService
                 IsUnpaid = isUnpaid,
                 LinkedInvoiceId = invLink.invoiceId,
                 LinkedInvoiceNumber = invLink.invoiceNumber,
+                PromoCode = att.PromoCode,
+                IsBringAFriend = att.IsBringAFriend,
             };
 
         }).ToList();
@@ -509,7 +511,12 @@ public class SchedulingService : ISchedulingService
                         var discountPct = att.ReferralDiscountPct.HasValue
                             ? Math.Clamp(att.ReferralDiscountPct.Value, 0m, 1m)
                             : 0m;
-                        classRevenue += revBase * (1m - discountPct);
+                        var seatRev = revBase * (1m - discountPct);
+                        // Booking-page promo (e.g. bring-a-friend one free seat) nets
+                        // the discount off recorded revenue so commission follows real intake.
+                        if (att.PromoDiscountAmount is > 0m)
+                            seatRev = Math.Max(0m, seatRev - att.PromoDiscountAmount.Value);
+                        classRevenue += seatRev;
                     }
 
                     commissionEarned = classRevenue * commissionRate;
@@ -1642,7 +1649,9 @@ public class SchedulingService : ISchedulingService
         string? equipmentType = null,
         int quantity = 1,
         string? marketingSource = null,
-        string? marketingDetail = null)
+        string? marketingDetail = null,
+        string? promoCode = null,
+        string? offerType = null)
     {
         var session = await _sessions.Find(s => s.Id == sessionId).FirstOrDefaultAsync();
         if (session == null) throw new NotFoundException("BOOKING.SESSION_NOT_FOUND", "Session not found.");
@@ -1780,6 +1789,18 @@ public class SchedulingService : ISchedulingService
 
         // Multiple bookings per session allowed (guests, rebooking, etc.).
 
+        // ── Booking-page offer attach ────────────────────────────────────
+        // The claimed offer (if any) is recorded on the booking so reception
+        // sees it, reporting can count it, and the revenue pipeline can net the
+        // discount. BRING_A_FRIEND books 2 seats but charges 1 — the free seat's
+        // fee is stored as the promo discount so class revenue reflects one seat.
+        var offer = (offerType ?? "").Trim().ToUpperInvariant();
+        var isBringAFriend = offer == "BRING_A_FRIEND" && quantity >= 2;
+        decimal? promoDiscount = null;
+        if (isBringAFriend)
+            promoDiscount = session.DropInPrice; // one seat free
+        var normalisedPromo = string.IsNullOrWhiteSpace(promoCode) ? null : promoCode.Trim().ToUpperInvariant();
+
         var attendance = new Attendance
         {
             CalendarSessionId = sessionId,
@@ -1798,6 +1819,9 @@ public class SchedulingService : ISchedulingService
             Quantity = quantity,
             MarketingSource = string.IsNullOrWhiteSpace(marketingSource) ? null : marketingSource.Trim().ToLowerInvariant(),
             MarketingDetail = string.IsNullOrWhiteSpace(marketingDetail) ? null : marketingDetail.Trim(),
+            PromoCode = normalisedPromo,
+            IsBringAFriend = isBringAFriend,
+            PromoDiscountAmount = promoDiscount,
         };
         // Seat(s) already claimed atomically above — just persist the attendance,
         // rolling the claim back if the insert fails so capacity never drifts.

@@ -344,7 +344,9 @@ public class BookingController : ControllerBase
                 request.Goals, request.EquipmentType,
                 quantity: request.Quantity,
                 marketingSource: request.MarketingSource,
-                marketingDetail: request.MarketingDetail);
+                marketingDetail: request.MarketingDetail,
+                promoCode: request.PromoCode,
+                offerType: request.OfferType);
 
             // ── No email / push here ──
             // The attendance is still RESERVED at this point — the customer
@@ -697,6 +699,10 @@ public class ReserveRequest
 
     /// <summary>Optional extra attribution detail (UTM medium/campaign or referrer host).</summary>
     public string? MarketingDetail { get; set; }
+
+    /// <summary>Claimed booking-page offer, if any — its promo code + type (BRING_A_FRIEND / BOGO / FREE_SOCKS / DISCOUNT).</summary>
+    public string? PromoCode { get; set; }
+    public string? OfferType { get; set; }
 }
 
 public class ReleaseReservationRequest

@@ -77,7 +77,7 @@ public interface ISchedulingService
     /// Throws <c>BOOKING.INSUFFICIENT_CAPACITY</c> when the requested quantity
     /// exceeds remaining spots.
     /// </summary>
-    Task<Attendance> ReserveSpotAsync(string sessionId, string clientId, string clientName, string clientPhone, string? clientEmail, string? packageInstanceId, string? goals = null, string? equipmentType = null, int quantity = 1, string? marketingSource = null, string? marketingDetail = null);
+    Task<Attendance> ReserveSpotAsync(string sessionId, string clientId, string clientName, string clientPhone, string? clientEmail, string? packageInstanceId, string? goals = null, string? equipmentType = null, int quantity = 1, string? marketingSource = null, string? marketingDetail = null, string? promoCode = null, string? offerType = null);
 
     /// <summary>
     /// Marketing-attribution breakdown of ONLINE bookings booked within [from, to):

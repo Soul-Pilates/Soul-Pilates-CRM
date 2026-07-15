@@ -1079,6 +1079,13 @@ const { mode = 'panel' } = Astro.props;
               ${a.isNew ? `<span title="First-ever visit to the studio" style="display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;background:rgba(74,222,128,0.18);color:var(--color-success,#4ade80);border:1px solid rgba(74,222,128,0.35);border-radius:999px;padding:1px 6px;margin-left:4px;letter-spacing:0.04em;">NEW</span>` : `<span style="font-size:9px;font-weight:600;color:var(--color-text-muted);margin-left:4px;">Recurring</span>`}
               ${a.isGuest ? `<span title="Booked as a guest — has not created an account yet" style="display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;background:rgba(96,165,250,0.18);color:#3b82f6;border:1px solid rgba(96,165,250,0.4);border-radius:999px;padding:1px 6px;margin-left:4px;letter-spacing:0.04em;">GUEST</span>` : ''}
               ${(a.quantity ?? 1) > 1 ? `<span title="${a.quantity} seats" style="display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;background:rgba(var(--brand-accent-rgb,212,150,60),0.18);color:var(--color-brand-accent);border:1px solid rgba(var(--brand-accent-rgb,212,150,60),0.35);border-radius:999px;padding:1px 6px;margin-left:4px;">×${a.quantity}</span>` : ''}
+              ${(function(){
+                if (a.isBringAFriend) return `<span title="Bring-a-friend offer — one seat is free" style="display:inline-flex;align-items:center;font-size:9px;font-weight:700;background:rgba(234,106,36,0.18);color:var(--color-brand-accent);border:1px solid rgba(234,106,36,0.4);border-radius:999px;padding:1px 7px;margin-left:4px;">🎉 Bring-a-friend</span>`;
+                if (!a.promoCode) return '';
+                var code = String(a.promoCode).toUpperCase();
+                var label = code === 'FREESOCKS' ? '🧦 Free socks' : code === 'BOGO' ? '🎁 Buy 1 Get 1' : ('🏷️ ' + esc(code));
+                return `<span title="Offer applied: ${esc(code)}" style="display:inline-flex;align-items:center;font-size:9px;font-weight:700;background:rgba(234,106,36,0.18);color:var(--color-brand-accent);border:1px solid rgba(234,106,36,0.4);border-radius:999px;padding:1px 7px;margin-left:4px;">${label}</span>`;
+              })()}
               ${commNote}
             </div>
             <div class="dp-att-sub">

@@ -412,7 +412,11 @@ public class PayrollService : IPayrollService
                         var discountPct = att.ReferralDiscountPct.HasValue
                             ? Math.Clamp(att.ReferralDiscountPct.Value, 0m, 1m)
                             : 0m;
-                        groupRawRevenue += revenueBase * (1m - discountPct);
+                        var seatRev = revenueBase * (1m - discountPct);
+                        // Net any booking-page promo discount (e.g. bring-a-friend free seat).
+                        if (att.PromoDiscountAmount is > 0m)
+                            seatRev = Math.Max(0m, seatRev - att.PromoDiscountAmount.Value);
+                        groupRawRevenue += seatRev;
                     }
 
                     // Also add flat rate + per-head if configured (hybrid model).
@@ -451,7 +455,10 @@ public class PayrollService : IPayrollService
                         var discountPct = att.ReferralDiscountPct.HasValue
                             ? Math.Clamp(att.ReferralDiscountPct.Value, 0m, 1m)
                             : 0m;
-                        privateRawRevenue += revenueBase * (1m - discountPct);
+                        var seatRev = revenueBase * (1m - discountPct);
+                        if (att.PromoDiscountAmount is > 0m)
+                            seatRev = Math.Max(0m, seatRev - att.PromoDiscountAmount.Value);
+                        privateRawRevenue += seatRev;
                     }
                 }
             }

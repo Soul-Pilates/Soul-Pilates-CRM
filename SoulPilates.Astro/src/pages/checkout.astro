@@ -2456,6 +2456,10 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
 
             // Marketing attribution: fully automatic — the first-touch source
             // captured on landing (ad click-id / UTM / referrer). No customer prompt.
+            // Claimed booking-page offer (bring-a-friend / BOGO / free-socks / discount)
+            // stuck to the session on the booking page — attach it to the reservation.
+            let _claimedOffer = null;
+            try { _claimedOffer = JSON.parse(sessionStorage.getItem("sp_claimed_offer") || "null"); } catch (e) {}
             const resBody = {
               sessionId,
               name,
@@ -2466,6 +2470,8 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
               quantity,
               marketingSource: localStorage.getItem("sp_mkt_source") || null,
               marketingDetail: localStorage.getItem("sp_mkt_detail") || null,
+              promoCode: _claimedOffer ? _claimedOffer.code || null : null,
+              offerType: _claimedOffer ? _claimedOffer.type || null : null,
             };
 
             const _rsvToken = localStorage.getItem("customer_token");

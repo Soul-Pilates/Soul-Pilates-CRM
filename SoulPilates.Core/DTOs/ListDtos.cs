@@ -295,6 +295,10 @@ public class ClassAttendeeDto
     /// creating an account. Drives the "GUEST" tag on the calendar roster.
     /// </summary>
     public bool IsGuest { get; set; } = false;
+    /// <summary>Booking-page promo code attached to this booking (null = none). Drives the reception offer badge.</summary>
+    public string? PromoCode { get; set; }
+    /// <summary>True when this is a bring-a-friend booking (2 seats, one free).</summary>
+    public bool IsBringAFriend { get; set; } = false;
     /// <summary>
     /// SPM-85 — true when this attendee still owes money for the session,
     /// using the same rule the POS uses: excludes PACKAGE_CREDIT and free
