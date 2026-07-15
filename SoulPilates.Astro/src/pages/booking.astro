@@ -8,6 +8,26 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
   description="Browse and book Pilates classes at Soul Pilates Da Nang. Reformer, Wunda Chair, and Ladder Barrel sessions for all levels."
 >
   <div class="sp-content">
+    <!-- ── First-Time Client Offer (shown once to first-time visitors) ── -->
+    <div class="sp-fto-overlay" id="ftoOverlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="ftoTitle">
+      <div class="sp-fto-modal">
+        <button class="sp-fto-close" id="ftoClose" aria-label="Close">&times;</button>
+        <div class="sp-fto-badge">🎉 First-Time Client Offer</div>
+        <div class="sp-fto-headline" id="ftoTitle">
+          Bring a Friend —<br /><span class="sp-fto-free">Their Class is FREE</span>
+        </div>
+        <div class="sp-fto-sub">
+          New to Soul Pilates? Book your first class and bring a friend along — we'll cover their spot. 💛
+        </div>
+        <div class="sp-fto-sub sp-fto-vi">
+          Lần đầu đến Soul Pilates? Đặt buổi tập đầu tiên và rủ một người bạn — lớp của bạn ấy hoàn toàn miễn phí! 💛
+        </div>
+        <div class="sp-fto-urgency">⏳ Limited time · Act now</div>
+        <button class="sp-fto-cta" id="ftoCta">Book My First Class →</button>
+        <button class="sp-fto-dismiss" id="ftoDismiss">Maybe later</button>
+      </div>
+    </div>
+
     <!-- ── Page Header ── -->
     <div class="sp-booking-header">
       <h1 class="sp-heading-page" data-i18n="booking.pageTitle">
@@ -1904,6 +1924,92 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
       opacity: 0.85;
     }
 
+    /* ── First-Time Client Offer ── */
+    .sp-fto-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 8, 6, 0.72);
+      backdrop-filter: blur(3px);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      animation: sp-fto-fade 0.25s ease;
+    }
+    @keyframes sp-fto-fade { from { opacity: 0; } to { opacity: 1; } }
+    .sp-fto-modal {
+      position: relative;
+      width: 100%;
+      max-width: 380px;
+      background: linear-gradient(160deg, #2a1a10 0%, #1a1410 100%);
+      border: 1px solid rgba(234, 106, 36, 0.45);
+      border-radius: 20px;
+      padding: 30px 24px 22px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(234, 106, 36, 0.15);
+      animation: sp-fto-pop 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+    @keyframes sp-fto-pop { from { transform: scale(0.9) translateY(10px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+    .sp-fto-close {
+      position: absolute; top: 10px; right: 14px;
+      background: none; border: none; color: rgba(255,255,255,0.5);
+      font-size: 26px; line-height: 1; cursor: pointer;
+    }
+    .sp-fto-close:hover { color: #fff; }
+    .sp-fto-badge {
+      display: inline-block;
+      background: rgba(234, 106, 36, 0.16);
+      color: #EA6A24;
+      font-size: 12px; font-weight: 700;
+      letter-spacing: 0.4px;
+      padding: 5px 14px; border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    .sp-fto-headline {
+      font-size: 26px; font-weight: 800; line-height: 1.2;
+      color: #fff; margin-bottom: 12px;
+    }
+    .sp-fto-free {
+      color: #EA6A24;
+      text-shadow: 0 0 22px rgba(234, 106, 36, 0.5);
+    }
+    .sp-fto-sub {
+      font-size: 13.5px; line-height: 1.5;
+      color: rgba(255, 255, 255, 0.78);
+      margin-bottom: 8px;
+    }
+    .sp-fto-vi { color: rgba(255, 255, 255, 0.55); font-size: 12.5px; margin-bottom: 16px; }
+    .sp-fto-urgency {
+      font-size: 12px; font-weight: 700; color: #F5A623;
+      margin-bottom: 16px;
+    }
+    .sp-fto-cta {
+      width: 100%;
+      background: #EA6A24; color: #fff;
+      border: none; border-radius: 12px;
+      padding: 15px; font-size: 16px; font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(234, 106, 36, 0.4);
+      transition: transform 0.12s ease, background 0.15s ease;
+      animation: sp-fto-pulse 1.8s ease-in-out infinite;
+    }
+    .sp-fto-cta:hover { background: #CC551A; }
+    .sp-fto-cta:active { transform: scale(0.98); }
+    @keyframes sp-fto-pulse {
+      0%, 100% { box-shadow: 0 8px 24px rgba(234,106,36,0.4); }
+      50% { box-shadow: 0 8px 30px rgba(234,106,36,0.7); }
+    }
+    .sp-fto-dismiss {
+      background: none; border: none;
+      color: rgba(255,255,255,0.45);
+      font-size: 12.5px; margin-top: 12px; cursor: pointer;
+    }
+    .sp-fto-dismiss:hover { color: rgba(255,255,255,0.7); }
+    @media (prefers-reduced-motion: reduce) {
+      .sp-fto-overlay, .sp-fto-modal, .sp-fto-cta { animation: none; }
+    }
+
     /* ── Format row: toggle left, credits right ── */
     .sp-format-row {
       display: flex;
@@ -3117,4 +3223,65 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
     }
     .sp-blg-back:hover { color: var(--sp-text-primary); }
   </style>
+
+  <script is:inline>
+    // First-Time Client Offer — show once to genuine first-time visitors only.
+    // Skipped for known customers (logged in / has booked before) and for anyone
+    // who has already seen it. Uses a cookie in addition to localStorage so the
+    // "seen" flag survives in-app browsers that wipe localStorage between visits.
+    (function () {
+      function getCookie(n) {
+        var m = document.cookie.match('(?:^|; )' + n + '=([^;]*)');
+        return m ? decodeURIComponent(m[1]) : null;
+      }
+      function setCookie(n, v, days) {
+        try {
+          var d = new Date(); d.setTime(d.getTime() + days * 864e5);
+          document.cookie = n + '=' + encodeURIComponent(v) + ';expires=' + d.toUTCString() + ';path=/;SameSite=Lax';
+        } catch (e) {}
+      }
+      function seen() {
+        try { if (localStorage.getItem('sp_fto_seen')) return true; } catch (e) {}
+        return !!getCookie('sp_fto_seen');
+      }
+      function markSeen() {
+        try { localStorage.setItem('sp_fto_seen', '1'); } catch (e) {}
+        setCookie('sp_fto_seen', '1', 60);
+      }
+      function isKnownCustomer() {
+        try {
+          return !!(localStorage.getItem('customer_token') || localStorage.getItem('customer_clientId'));
+        } catch (e) { return false; }
+      }
+
+      if (seen() || isKnownCustomer()) return;
+
+      var overlay = document.getElementById('ftoOverlay');
+      if (!overlay) return;
+
+      function close() { overlay.style.display = 'none'; markSeen(); }
+
+      // Small delay so it doesn't fight the initial page paint.
+      setTimeout(function () {
+        if (seen() || isKnownCustomer()) return;
+        overlay.style.display = 'flex';
+        if (typeof window.spTrackEvent === 'function') {
+          try { window.spTrackEvent('view_promotion', { promotion_name: 'first_time_bring_a_friend' }); } catch (e) {}
+        }
+      }, 1200);
+
+      document.getElementById('ftoClose').addEventListener('click', close);
+      document.getElementById('ftoDismiss').addEventListener('click', close);
+      overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
+      document.getElementById('ftoCta').addEventListener('click', function () {
+        if (typeof window.spTrackEvent === 'function') {
+          try { window.spTrackEvent('select_promotion', { promotion_name: 'first_time_bring_a_friend' }); } catch (e) {}
+        }
+        close();
+        // Send them into the schedule to book.
+        var grid = document.querySelector('.sp-day-strip, .sp-schedule, #scheduleList, .sp-booking-header');
+        if (grid && grid.scrollIntoView) grid.scrollIntoView({ behavior: 'smooth' });
+      });
+    })();
+  </script>
 </CustomerLayout>
