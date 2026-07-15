@@ -300,19 +300,32 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
     background: rgba(192,57,43,0.16);
     border-left-color: #C0392B;
   }
-  /* Finished class with attendees, not yet marked completed — pulse to nag. */
-  .ev.needs-completion {
-    --ev-accent: #F5A623;
-    background: rgba(245,166,35,0.22);
-    border-left-color: #F5A623;
-    animation: evNeedsPulse 1.6s ease-in-out infinite;
+  /* Finished class with attendees, not yet marked completed — loud neon nag so
+     reception doesn't forget to check people out (credit/revenue/commission). */
+  .ev.needs-completion,
+  .ev-multi-pill.needs-completion {
+    --ev-accent: #EEFF00;
+    background: rgba(238,255,0,0.20) !important;
+    border: 2px solid #EEFF00 !important;
+    border-left: 4px solid #EEFF00 !important;
+    animation: evNeedsPulse 1.15s ease-in-out infinite;
+    z-index: 2;
   }
   @keyframes evNeedsPulse {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(245,166,35,0.55); }
-    50%      { box-shadow: 0 0 0 4px rgba(245,166,35,0.12); }
+    0%, 100% { box-shadow: 0 0 0 0 rgba(238,255,0,0.85), 0 0 6px 1px rgba(238,255,0,0.5); }
+    50%      { box-shadow: 0 0 0 5px rgba(238,255,0,0.15), 0 0 14px 3px rgba(238,255,0,0.75); }
   }
+  .ev-multi-pill.needs-completion .pill-label { color: #7a8000; font-weight: 700; }
+  .pill-need-badge {
+    font-size: 9px; font-weight: 800; line-height: 1;
+    background: #EEFF00; color: #3a3d00;
+    padding: 2px 5px; border-radius: 4px; margin-left: 4px;
+  }
+  /* Neon nag reads on the light theme too. */
+  :root:not([data-theme="dark"]) .ev.needs-completion { color: var(--color-text-primary); }
   @media (prefers-reduced-motion: reduce) {
-    .ev.needs-completion { animation: none; box-shadow: 0 0 0 2px rgba(245,166,35,0.45); }
+    .ev.needs-completion,
+    .ev-multi-pill.needs-completion { animation: none; box-shadow: 0 0 0 3px rgba(238,255,0,0.6); }
   }
 
   /* Light mode readability — the per-format --ev-text values are pale pastels
@@ -1384,6 +1397,15 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
   }
 
   /* ═══ Build Event Card ═══ */
+  // A finished class that still has attendees and is not explicitly COMPLETED
+  // (SCHEDULED or a mistaken NO_SHOW-with-people). Blocked slots never qualify.
+  function sessionNeedsCompletion(s) {
+    if (!s || s.status === 'BLOCKED' || s.status === 'COMPLETED') return false;
+    if ((s.currentBookings ?? 0) <= 0) return false;
+    const end = new Date(s.endTime).getTime();
+    return !isNaN(end) && end < Date.now();
+  }
+
   function buildEventCard(s) {
     const ev = document.createElement('div');
     const st = new Date(s.startTime);
@@ -1429,13 +1451,12 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
     if (s.status === 'COMPLETED') statusCls = ' status-completed';
     else if (s.status === 'NO_SHOW') statusCls = ' status-noshow';
 
-    // Needs-attention: the class has finished and has attendees but was never
-    // marked completed (or no-show). Pulse + yellow highlight so staff don't
-    // forget to close it out. Excludes future/empty/already-finalised sessions.
-    let needsCls = '';
-    if (!statusCls && et.getTime() < Date.now() && (s.currentBookings ?? 0) > 0) {
-      needsCls = ' needs-completion';
-    }
+    // Needs-attention: a finished class that still has attendees to check out.
+    // If reception forgets to complete it, the package credit isn't spent,
+    // revenue isn't booked and instructor commission isn't paid — so this is a
+    // loud neon nudge for ANYTHING not explicitly COMPLETED (incl. a stray
+    // NO_SHOW that actually had people in it).
+    const needsCls = sessionNeedsCompletion(s) ? ' needs-completion' : '';
 
     ev.className = `ev${isSelected ? ' selected' : ''}${originCls}${statusCls}${needsCls}`;
     // Let the status CSS class own --ev-bg/--ev-accent so the status colour wins;
@@ -1482,13 +1503,20 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
   /* ═══ Multi-event pill ═══ */
   function buildMultiPill(sessions, date) {
     const pill = document.createElement('div');
-    pill.className = 'ev-multi-pill';
+    // A collapsed stack is exactly where a forgotten class hides, so if ANY
+    // session inside it needs completing, pulse the whole pill neon too.
+    const needsCount = sessions.filter(sessionNeedsCompletion).length;
+    pill.className = 'ev-multi-pill' + (needsCount ? ' needs-completion' : '');
     const dots = sessions.slice(0,3).map(s => {
       const c = s.status === 'BLOCKED' ? { accent: '#6E2B2B' } : getEventColor(s);
       return `<span class="pill-dot" style="background:${c.accent};"></span>`;
     }).join('');
+    const needBadge = needsCount
+      ? `<span class="pill-need-badge" title="${needsCount} class${needsCount !== 1 ? 'es' : ''} to complete">⚠ ${needsCount}</span>`
+      : '';
     pill.innerHTML = `<span class="pill-dots">${dots}</span>
       <span class="pill-label">${sessions.length} class${sessions.length !== 1 ? 'es' : ''}</span>
+      ${needBadge}
       <span class="pill-arrow">▼</span>`;
     pill.addEventListener('click', e => { e.stopPropagation(); showMultiDropdown(e, sessions, date); });
     return pill;
@@ -1576,11 +1604,16 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
       const timeRange = `${fmtTime(st)} – ${fmtTime(et)}`;
       const spotsLeft = isBlocked ? '' : Math.max(0, (s.capacity||0) - (s.currentBookings||0));
       const capacityHtml = isBlocked ? '' : `<span style="font-size:9px;padding:1px 5px;border-radius:3px;background:rgba(255,255,255,0.08);color:${color.text};">${s.currentBookings??0}/${s.capacity??'?'} · ${spotsLeft} left</span>`;
-      return `<button class="mdi-item" data-idx="${i}" style="border-left-color:${color.accent};background:${color.bg};">
+      const needs = sessionNeedsCompletion(s);
+      const needBadge = needs ? `<span style="font-size:9px;font-weight:800;background:#EEFF00;color:#3a3d00;padding:1px 5px;border-radius:3px;margin-left:6px;">⚠ COMPLETE</span>` : '';
+      const rowStyle = needs
+        ? `border:2px solid #EEFF00;background:rgba(238,255,0,0.14);`
+        : `border-left-color:${color.accent};background:${color.bg};`;
+      return `<button class="mdi-item" data-idx="${i}" style="${rowStyle}">
         <div style="display:flex;align-items:center;gap:8px;">
           <span style="width:26px;height:26px;border-radius:50%;background:${color.accent};display:inline-flex;align-items:center;justify-content:center;font-size:${isBlocked?'13':'10'}px;font-weight:700;color:#fff;flex-shrink:0;">${esc(initials)}</span>
           <div style="flex:1;min-width:0;">
-            <div style="font-size:12px;font-weight:700;color:var(--color-text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(isBlocked ? (s.blockedReason||'Blocked') : (s.className||'Class'))}</div>
+            <div style="font-size:12px;font-weight:700;color:var(--color-text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(isBlocked ? (s.blockedReason||'Blocked') : (s.className||'Class'))}${needBadge}</div>
             <div style="font-size:10.5px;color:var(--color-text-muted);margin-top:1px;">${isBlocked ? '🔒 Studio Blocked' : esc(s.instructorName||'—')}</div>
           </div>
         </div>
