@@ -38,4 +38,11 @@ public class ClientPackage : BaseEntity
     /// deserialisation reads as an empty list, so legacy rows need no migration.
     /// </summary>
     public List<string> RetentionRemindersSent { get; set; } = new();
+
+    /// <summary>
+    /// Optional provenance note for non-purchased credits — e.g. "BOGO:{attendanceId}"
+    /// for a Buy-1-Get-1 reward credit. Doubles as an idempotency key so a reward is
+    /// granted only once. Null for ordinary purchased packages.
+    /// </summary>
+    public string? SourceNote { get; set; }
 }

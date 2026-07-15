@@ -38,7 +38,8 @@ public class PaymentController : ControllerBase
         [FromQuery] string sessionId,
         [FromQuery] string paymentMethod,
         [FromQuery] int quantity = 1,
-        [FromQuery] string? clientId = null)
+        [FromQuery] string? clientId = null,
+        [FromQuery] string? offerType = null)
     {
         var session = await _schedulingService.GetSessionByIdAsync(sessionId);
         if (session == null) return NotFound(new { message = "Session not found." });
@@ -61,12 +62,20 @@ public class PaymentController : ControllerBase
                 if (bp != null) sessionFee = bp.DropInPrice;
             }
 
+            // Bring-a-friend: one seat is free — discount = one session fee when
+            // 2+ seats are booked. (Other offer types don't discount the class price.)
+            var promoDiscount = 0m;
+            if (string.Equals(offerType, "BRING_A_FRIEND", StringComparison.OrdinalIgnoreCase)
+                && quantity >= 2 && sessionFee is > 0m)
+                promoDiscount = sessionFee.Value;
+
             var q = await _paymentService.QuotePriceAsync(
                 session.Format,
                 paymentMethod,
                 customSessionFee: sessionFee,
                 quantity: quantity,
-                clientId: resolvedClientId);
+                clientId: resolvedClientId,
+                promoDiscount: promoDiscount);
             return Ok(new
             {
                 sessionFee = q.SessionFee,
@@ -77,6 +86,7 @@ public class PaymentController : ControllerBase
                 feePercentage = q.FeePercentage,
                 currency = q.Currency,
                 quantity = q.Quantity,
+                promoDiscount = q.PromoDiscount,
                 upsells = q.Upsells.Select(u => new
                 {
                     productId = u.ProductId,

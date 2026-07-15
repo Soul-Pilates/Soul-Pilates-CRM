@@ -22,7 +22,8 @@ public interface IPaymentService
         string paymentMethod,
         decimal? customSessionFee = null,
         int quantity = 1,
-        string? clientId = null);
+        string? clientId = null,
+        decimal promoDiscount = 0m);
 
     /// <summary>
     /// Create a Stripe PaymentIntent for an attendance booking.
@@ -115,6 +116,9 @@ public class PriceQuote
 
     /// <summary>Number of seats this quote covers — multiplies the session fee for STRIPE_FULL / STRIPE_DEPOSIT / PAY_AT_STUDIO. Default 1.</summary>
     public int Quantity { get; set; } = 1;
+
+    /// <summary>Booking-page promo discount (VND) subtracted from the billable total — e.g. a bring-a-friend free seat. 0 = none.</summary>
+    public decimal PromoDiscount { get; set; } = 0m;
 
     /// <summary>
     /// Upsell suggestions surfaced by the checkout card when the customer would

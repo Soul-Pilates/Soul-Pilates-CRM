@@ -116,7 +116,8 @@ public class PaymentService : IPaymentService
         string paymentMethod,
         decimal? customSessionFee = null,
         int quantity = 1,
-        string? clientId = null)
+        string? clientId = null,
+        decimal promoDiscount = 0m)
     {
         // Defensive clamps:
         //   • Private classes are 1-seat, EXCEPT a "Duo Class" (SPM-98) which seats 2
@@ -148,6 +149,11 @@ public class PaymentService : IPaymentService
         // collected at the studio. PACKAGE_CREDIT pays zero today and deducts N credits at check-in.
         var billableTotal = sessionFee * quantity;
 
+        // Booking-page promo (e.g. bring-a-friend one free seat) — subtract the
+        // discount from the billable total, clamped so it can never go negative.
+        var appliedDiscount = Math.Clamp(promoDiscount, 0m, billableTotal);
+        billableTotal -= appliedDiscount;
+
         var quote = new PriceQuote
         {
             SessionFee = sessionFee,
@@ -155,6 +161,7 @@ public class PaymentService : IPaymentService
             FeePercentage = feePct,
             Currency = Currency,
             Quantity = quantity,
+            PromoDiscount = appliedDiscount,
         };
 
         switch (paymentMethod)
@@ -267,6 +274,42 @@ public class PaymentService : IPaymentService
                 SavingsPercentage = savingsPct,
             }
         };
+    }
+
+    /// <summary>
+    /// BOGO ("Buy 1 Get 1 Free") reward: when a booking made with the BOGO offer
+    /// is confirmed, grant the client one free GROUP class credit valid 7 days.
+    /// Idempotent-ish — fires once at the RESERVED→BOOKED transition. Best-effort:
+    /// never throws into the booking flow.
+    /// </summary>
+    private async Task GrantBogoCreditIfEligibleAsync(Attendance? attendance)
+    {
+        try
+        {
+            if (attendance is null) return;
+            if (!string.Equals(attendance.PromoCode, "BOGO", StringComparison.OrdinalIgnoreCase)) return;
+            if (string.IsNullOrWhiteSpace(attendance.ClientId)) return;
+            // Guard against a duplicate grant if this transition runs twice.
+            var already = await _clientPackages
+                .Find(p => p.ClientId == attendance.ClientId && p.SourceNote == "BOGO:" + attendance.Id)
+                .AnyAsync();
+            if (already) return;
+
+            await _clientPackages.InsertOneAsync(new ClientPackage
+            {
+                ClientId = attendance.ClientId,
+                Format = "GROUP",
+                TotalCredits = 1,
+                CreditsUsed = 0,
+                CreditsRemaining = 1,
+                ActivationDate = DateTime.UtcNow,
+                ExpiryDate = DateTime.UtcNow.AddDays(7),
+                Status = "ACTIVE",
+                FractionalValuePerClass = 0m,
+                SourceNote = "BOGO:" + attendance.Id,
+            });
+        }
+        catch { /* analytics/reward must never break a booking */ }
     }
 
     public async Task<PaymentIntentResult> CreateIntentAsync(string attendanceId, string paymentMethod)
@@ -407,6 +450,8 @@ public class PaymentService : IPaymentService
             // Promote RESERVED → BOOKED
             await _attendances.UpdateOneAsync(a => a.Id == attendanceId,
                 Builders<Attendance>.Update.Set(a => a.Status, "BOOKED"));
+
+            await GrantBogoCreditIfEligibleAsync(attendance);
 
             // P4-S04 — non-Stripe payment path (PACKAGE_CREDIT / PAY_AT_STUDIO).
             await _audit.LogAsync(
@@ -598,6 +643,7 @@ public class PaymentService : IPaymentService
         try
         {
             var attendance = await _attendances.Find(a => a.Id == record.AttendanceId).FirstOrDefaultAsync();
+            await GrantBogoCreditIfEligibleAsync(attendance);
             if (attendance is not null && !string.IsNullOrWhiteSpace(attendance.CalendarSessionId))
             {
                 var session = await _sessions.Find(s => s.Id == attendance.CalendarSessionId).FirstOrDefaultAsync();

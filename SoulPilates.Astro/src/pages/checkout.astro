@@ -2000,7 +2000,23 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
           intent.equipmentName;
       }
 
-      if (session.format !== "PRIVATE") {
+      // Bring-a-friend: force 2 seats (friend's is free) and skip the stepper.
+      let _isBringAFriend = false;
+      try {
+        const _co = JSON.parse(sessionStorage.getItem("sp_claimed_offer") || "null");
+        _isBringAFriend = _co && _co.type === "BRING_A_FRIEND";
+      } catch (e) {}
+
+      if (session.format !== "PRIVATE" && _isBringAFriend) {
+        // Two seats booked, one free — locked, no stepper.
+        quantity = 2;
+        const baf = document.getElementById("sumDuoRow");
+        if (baf) {
+          baf.style.display = "flex";
+          const lbl = baf.querySelector(".sp-summary-value");
+          if (lbl) lbl.textContent = "Bring a Friend · 2 people (1 free)";
+        }
+      } else if (session.format !== "PRIVATE") {
         // GROUP — the multi-seat quantity stepper drives quantity.
         const block = document.getElementById("qtyBlock");
         block.style.display = "flex";
@@ -2114,8 +2130,13 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
           const clientParam = resolvedClientId
             ? `&clientId=${encodeURIComponent(resolvedClientId)}`
             : "";
+          let _offerParam = "";
+          try {
+            const _co = JSON.parse(sessionStorage.getItem("sp_claimed_offer") || "null");
+            if (_co && _co.type) _offerParam = `&offerType=${encodeURIComponent(_co.type)}`;
+          } catch (e) {}
           const r = await fetch(
-            `${API}/api/payment/quote?sessionId=${sessionId}&paymentMethod=${m}&quantity=${quantity}${clientParam}`,
+            `${API}/api/payment/quote?sessionId=${sessionId}&paymentMethod=${m}&quantity=${quantity}${clientParam}${_offerParam}`,
           );
           if (!r.ok) continue; // skip methods the server can't price (e.g. missing drop-in price)
           const q = await r.json();
