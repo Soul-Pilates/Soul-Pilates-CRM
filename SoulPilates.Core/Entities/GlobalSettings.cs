@@ -265,7 +265,7 @@ public class GlobalSettings : BaseEntity
         new PromoOffer
         {
             Key = "free-socks", Type = OfferTypes.FreeSocks, PromoCode = "FREESOCKS",
-            DisplayOrder = 2, ImageUrl = "/grip-socks.jpg",
+            DisplayOrder = 2, ImageUrl = "/grip-socks-pink.jpg",
             BadgeEn = "New Client Gift", BadgeVi = "Quà Cho Khách Mới",
             HeadlineEn = "FREE Grip Socks with Your Class", HeadlineVi = "Tặng Tất Chống Trượt Khi Đặt Lớp",
             SubEn = "Book your first class and get a free pair of grip socks at the studio.",
