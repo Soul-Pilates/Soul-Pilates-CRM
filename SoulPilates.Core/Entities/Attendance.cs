@@ -136,4 +136,30 @@ public class Attendance : BaseEntity
     /// commission display. <c>null</c> for in-app bookings.
     /// </summary>
     public decimal? ImportedClassRevenue { get; set; }
+
+    /// <summary>
+    /// Promotion applied to this booking at checkout (customer-entered code or an
+    /// auto-attached offer like the first-time "bring a friend"). Null when no
+    /// promo was used. <see cref="PromoCode"/> is the human code for reporting;
+    /// <see cref="PromotionId"/> links the <c>Promotion</c> that was redeemed.
+    /// </summary>
+    public string? PromoCode { get; set; }
+
+    [MongoDB.Bson.Serialization.Attributes.BsonRepresentation(MongoDB.Bson.BsonType.ObjectId)]
+    public string? PromotionId { get; set; }
+
+    /// <summary>
+    /// VND value of the promo discount applied to this booking's class fee. The
+    /// revenue/commission pipeline subtracts this from the class revenue (same
+    /// principle as <see cref="ReferralDiscountPct"/>) so a discounted booking
+    /// never books more revenue than the customer actually paid. Null/0 = none.
+    /// </summary>
+    public decimal? PromoDiscountAmount { get; set; }
+
+    /// <summary>
+    /// Marks a first-time "bring a friend" booking: <see cref="Quantity"/> is 2
+    /// but only one seat was charged (the friend is free). Kept as an explicit
+    /// flag so reporting can distinguish it from an ordinary multi-seat booking.
+    /// </summary>
+    public bool IsBringAFriend { get; set; } = false;
 }

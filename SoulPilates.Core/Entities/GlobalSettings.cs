@@ -230,6 +230,34 @@ public class GlobalSettings : BaseEntity
     /// <summary>Pinned product ID shown as the upsell suggestion for MIXED/DUO sessions. Empty = no upsell for MIXED.</summary>
     public string UpsellPackageIdMixed { get; set; } = "";
 
+    // ── First-Time Client Offer (booking-page popup) ─────────────────────────────
+    // A promotional popup shown once to first-time visitors on /booking. When
+    // claimed it attaches FirstTimeOfferPromoCode to the booking. Managed from
+    // admin Settings → Offers; exposed to the public site via a lean config endpoint.
+
+    /// <summary>Master switch for the first-time offer popup. Default off — enable in Settings → Offers.</summary>
+    public bool FirstTimeOfferEnabled { get; set; } = false;
+
+    /// <summary>
+    /// Promotion code auto-applied when the visitor claims the offer. Must match an
+    /// active <c>Promotion.Code</c>. For the "bring a friend" offer this points at a
+    /// promo whose Type is BRING_A_FRIEND (one free guest seat).
+    /// </summary>
+    public string FirstTimeOfferPromoCode { get; set; } = "";
+
+    /// <summary>
+    /// When true the offer books two seats charging for one (bring-a-friend). When
+    /// false it's an ordinary discount code applied to a normal booking.
+    /// </summary>
+    public bool FirstTimeOfferBringAFriend { get; set; } = true;
+
+    public string FirstTimeOfferBadgeEn { get; set; } = "First-Time Client Offer";
+    public string FirstTimeOfferBadgeVi { get; set; } = "Ưu Đãi Khách Hàng Mới";
+    public string FirstTimeOfferHeadlineEn { get; set; } = "Bring a Friend — Their Class is FREE";
+    public string FirstTimeOfferHeadlineVi { get; set; } = "Rủ Bạn Cùng Tập — Lớp Của Bạn Ấy Miễn Phí";
+    public string FirstTimeOfferSubEn { get; set; } = "New to Soul Pilates? Book your first class and bring a friend along — we'll cover their spot.";
+    public string FirstTimeOfferSubVi { get; set; } = "Lần đầu đến Soul Pilates? Đặt buổi tập đầu tiên và rủ một người bạn — lớp của bạn ấy hoàn toàn miễn phí!";
+
     // ── Issue 5: Retention Check-In Reminders ────────────────────────────────────
     // Nudges customers with unused credits to come back. Background-driven via
     // RetentionReminderBackgroundService; idempotency lives on
