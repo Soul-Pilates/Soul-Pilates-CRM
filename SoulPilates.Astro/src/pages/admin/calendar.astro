@@ -300,6 +300,20 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
     background: rgba(192,57,43,0.16);
     border-left-color: #C0392B;
   }
+  /* Finished class with attendees, not yet marked completed — pulse to nag. */
+  .ev.needs-completion {
+    --ev-accent: #F5A623;
+    background: rgba(245,166,35,0.22);
+    border-left-color: #F5A623;
+    animation: evNeedsPulse 1.6s ease-in-out infinite;
+  }
+  @keyframes evNeedsPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(245,166,35,0.55); }
+    50%      { box-shadow: 0 0 0 4px rgba(245,166,35,0.12); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ev.needs-completion { animation: none; box-shadow: 0 0 0 2px rgba(245,166,35,0.45); }
+  }
 
   /* Light mode readability — the per-format --ev-text values are pale pastels
      tuned for a dark canvas, so on the light theme they wash out against the
@@ -317,7 +331,7 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
   }
   /* Only firm up the tint for plain scheduled cards — leave status colours
      (completed / no-show) and blocked slots to own their own background. */
-  :root:not([data-theme="dark"]) .ev:not(.status-completed):not(.status-noshow):not(.blocked) {
+  :root:not([data-theme="dark"]) .ev:not(.status-completed):not(.status-noshow):not(.blocked):not(.needs-completion) {
     background: var(--ev-bg-strong, var(--ev-bg, rgba(200,164,93,0.28)));
   }
   :root:not([data-theme="dark"]) .ev .ev-time,
@@ -1415,7 +1429,15 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
     if (s.status === 'COMPLETED') statusCls = ' status-completed';
     else if (s.status === 'NO_SHOW') statusCls = ' status-noshow';
 
-    ev.className = `ev${isSelected ? ' selected' : ''}${originCls}${statusCls}`;
+    // Needs-attention: the class has finished and has attendees but was never
+    // marked completed (or no-show). Pulse + yellow highlight so staff don't
+    // forget to close it out. Excludes future/empty/already-finalised sessions.
+    let needsCls = '';
+    if (!statusCls && et.getTime() < Date.now() && (s.currentBookings ?? 0) > 0) {
+      needsCls = ' needs-completion';
+    }
+
+    ev.className = `ev${isSelected ? ' selected' : ''}${originCls}${statusCls}${needsCls}`;
     // Let the status CSS class own --ev-bg/--ev-accent so the status colour wins;
     // only the format colour applies for SCHEDULED (no status class) sessions.
     if (!statusCls) {
