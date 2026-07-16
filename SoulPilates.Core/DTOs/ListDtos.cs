@@ -169,6 +169,11 @@ public class BookingListDto
     public DateTime BookedAt { get; set; }
     public string Status { get; set; } = "BOOKED";
     public string? BookingSource { get; set; }
+    /// <summary>Marketing attribution — where the customer came from (google_ads, google, instagram, facebook, tiktok, direct, …).</summary>
+    public string? MarketingSource { get; set; }
+    /// <summary>Booking-page offer/promo code attached to this booking (null = none).</summary>
+    public string? PromoCode { get; set; }
+    public bool IsBringAFriend { get; set; }
     // Session info (denormalised)
     public DateTime? SessionStartTime { get; set; }
     public string? ClassName { get; set; }

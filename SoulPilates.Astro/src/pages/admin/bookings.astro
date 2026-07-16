@@ -364,6 +364,24 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     return '—';
   }
 
+  // Marketing attribution shown under the channel icon (where the customer came
+  // from). Only meaningful for ONLINE bookings; walk-in/admin have no ad source.
+  function marketingBadge(b) {
+    if (b.bookingSource !== 'ONLINE') return '';
+    const key = (b.marketingSource || 'direct').toLowerCase();
+    const label = SRC_LABEL[key] || SRC_LABEL.direct;
+    return `<div style="font-size:10px;color:var(--color-text-muted);white-space:nowrap;margin-top:2px;">${label}</div>`;
+  }
+
+  // Offer/promo attached to the booking.
+  function offerBadge(b) {
+    if (b.isBringAFriend) return `<div style="font-size:9px;font-weight:700;color:var(--color-brand-accent);white-space:nowrap;margin-top:2px;">🎉 Bring-a-friend</div>`;
+    if (!b.promoCode) return '';
+    const c = String(b.promoCode).toUpperCase();
+    const lbl = c === 'FREESOCKS' ? '🧦 Free socks' : c === 'BOGO' ? '🎁 Buy 1 Get 1' : ('🏷️ ' + esc(c));
+    return `<div style="font-size:9px;font-weight:700;color:var(--color-brand-accent);white-space:nowrap;margin-top:2px;">${lbl}</div>`;
+  }
+
   async function loadBookings() {
     const tbody = document.getElementById('bookingTableBody');
     tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:48px;color:var(--color-text-muted);">Loading…</td></tr>`;
@@ -397,7 +415,11 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           <td class="text-sm">${sessDate}</td>
           <td><span class="badge ${statusCls}">${b.status}</span></td>
           <td>${paymentBadge(b)}</td>
-          <td style="text-align:center;font-size:14px;" title="${b.bookingSource}">${sourceBadge(b.bookingSource)}</td>
+          <td style="text-align:center;font-size:14px;" title="${b.bookingSource}${b.marketingSource ? ' · ' + b.marketingSource : ''}">
+            <div>${sourceBadge(b.bookingSource)}</div>
+            ${marketingBadge(b)}
+            ${offerBadge(b)}
+          </td>
           <td>${invLink}</td>
         </tr>`;
       }).join('');
@@ -499,8 +521,12 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         </div>
         <div class="detail-summary-item">
           <div class="detail-summary-label">Source</div>
-          <div class="detail-summary-value">${sourceBadge(b.bookingSource)} ${b.bookingSource}</div>
+          <div class="detail-summary-value">${sourceBadge(b.bookingSource)} ${b.bookingSource}${b.bookingSource === 'ONLINE' ? ` · ${SRC_LABEL[(b.marketingSource || 'direct').toLowerCase()] || SRC_LABEL.direct}` : ''}</div>
         </div>
+        ${(b.isBringAFriend || b.promoCode) ? `<div class="detail-summary-item">
+          <div class="detail-summary-label">Offer</div>
+          <div class="detail-summary-value">${b.isBringAFriend ? '🎉 Bring-a-friend' : (String(b.promoCode).toUpperCase() === 'FREESOCKS' ? '🧦 Free socks' : String(b.promoCode).toUpperCase() === 'BOGO' ? '🎁 Buy 1 Get 1' : '🏷️ ' + esc(b.promoCode))}</div>
+        </div>` : ''}
         <div class="detail-summary-item">
           <div class="detail-summary-label">Phone</div>
           <div class="detail-summary-value">${esc(b.clientPhone || '—')}</div>
