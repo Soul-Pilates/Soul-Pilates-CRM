@@ -56,5 +56,8 @@ public class ClientDto
 
     /// <summary>Derived VIP tier: "" (none), "VIP", or "SUPER_VIP".</summary>
     public string vipTier { get; set; } = "";
+
+    /// <summary>Customer-portal account status: "none" (guest — no account), "pending" (invited, not activated), or "active".</summary>
+    public string accountStatus { get; set; } = "none";
 }
 

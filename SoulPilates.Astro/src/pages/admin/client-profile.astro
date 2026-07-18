@@ -413,6 +413,32 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   document.getElementById("editClientBtn").href =
     `/admin/client-form?id=${clientId}`;
 
+  // Send (or resend) the account-setup email to a guest client.
+  window.sendAccountInvite = async function () {
+    const btn = document.getElementById("accountInviteBtn");
+    if (!btn || btn.disabled) return;
+    const orig = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = "Sending…";
+    try {
+      const res = await fetch(`${API}/api/client/${clientId}/account-invite`, {
+        method: "POST",
+        headers: { Authorization: "Bearer " + token },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Failed (${res.status})`);
+      btn.innerHTML = "✓ Email sent";
+      (window.showToast || ((m) => alert(m)))("Account setup email sent to " + (data.email || "the client") + ".", "success");
+      const statusEl = btn.previousElementSibling?.querySelector?.('.text-muted');
+      // Reflect the new pending state without a full reload.
+      setTimeout(() => { btn.innerHTML = "Resend account setup email"; btn.disabled = false; }, 1800);
+    } catch (e) {
+      btn.disabled = false;
+      btn.innerHTML = orig;
+      (window.showToast || ((m) => alert(m)))(e.message || "Could not send the email.", "error");
+    }
+  };
+
   // Load client
   fetch(`${API}/api/client/${clientId}`, {
     headers: { Authorization: "Bearer " + token },
@@ -475,7 +501,14 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;">
             <div class="flex justify-between"><span class="text-muted">Member since</span><span>${c.createdAt ? new Date(c.createdAt).toLocaleDateString("en-US", { month: "short", year: "numeric" }) : "—"}</span></div>
             <div class="flex justify-between"><span class="text-muted">Partner code</span><span>${c.partnerCode || "—"}</span></div>
+            <div class="flex justify-between"><span class="text-muted">Portal account</span><span>${c.accountStatus === 'active' ? '<span style="color:var(--color-success);">✓ Active</span>' : c.accountStatus === 'pending' ? '<span style="color:var(--color-warning);">⏳ Invite sent</span>' : '<span style="color:var(--color-text-muted);">Guest — no account</span>'}</span></div>
           </div>
+          ${c.accountStatus !== 'active' ? `
+            <button id="accountInviteBtn" class="btn btn-secondary btn-sm" style="width:100%;margin-top:14px;font-weight:600;" ${!c.email ? 'disabled title="Add an email to this client first"' : ''} onclick="sendAccountInvite()">
+              ✉️ ${c.accountStatus === 'pending' ? 'Resend account setup email' : 'Send account setup email'}
+            </button>
+            ${!c.email ? '<div style="font-size:11px;color:var(--color-text-muted);margin-top:6px;text-align:center;">No email on file — add one to invite this client.</div>' : `<div style="font-size:11px;color:var(--color-text-muted);margin-top:6px;text-align:center;">Emails a setup link to ${c.email} — their name &amp; phone are already saved.</div>`}
+          ` : ''}
         </div></div>
       `;
     })

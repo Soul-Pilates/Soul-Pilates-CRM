@@ -17,11 +17,13 @@ public class ClientController : ControllerBase
 {
     private readonly IClientService _clientService;
     private readonly ISettingsService _settingsService;
+    private readonly ICustomerAuthService _customerAuth;
 
-    public ClientController(IClientService clientService, ISettingsService settingsService)
+    public ClientController(IClientService clientService, ISettingsService settingsService, ICustomerAuthService customerAuth)
     {
         _clientService = clientService;
         _settingsService = settingsService;
+        _customerAuth = customerAuth;
     }
 
     /// <summary>Derive a client's VIP tier from the admin-configured thresholds.</summary>
@@ -113,7 +115,39 @@ public class ClientController : ControllerBase
             attendedClasses = attended,
             vipTier = ComputeVipTier(settings, c.LifetimeValue, attended),
         };
+        // Portal account status drives the "send account setup email" button on the profile.
+        var acct = await _customerAuth.GetAccountByClientIdAsync(id);
+        dto.accountStatus = acct == null ? "none" : (acct.EmailVerified ? "active" : "pending");
         return Ok(dto);
+    }
+
+    /// <summary>
+    /// Send (or re-send) an account-setup email to a guest client. Pre-creates a
+    /// portal account from the client's name/email (phone stays on the client) and
+    /// emails an activation link. Refused if the client already has an active
+    /// account, or has no email on file.
+    /// </summary>
+    [HttpPost("{id}/account-invite")]
+    [Authorize(Roles = "Admin,Receptionist,HeadInstructor,Manager")]
+    public async Task<IActionResult> SendAccountInvite(string id)
+    {
+        var c = await _clientService.GetClientByIdAsync(id);
+        if (c == null) return NotFound();
+        if (string.IsNullOrWhiteSpace(c.Email))
+            return BadRequest(new { error = "This client has no email on file — add one before sending an invite." });
+
+        var acct = await _customerAuth.GetAccountByClientIdAsync(id);
+        if (acct is { EmailVerified: true })
+            return Conflict(new { error = "This client already has an active account." });
+
+        // resend:true so a pending (invited-but-not-activated) account gets a fresh link.
+        var result = await _customerAuth.SendActivationInvitesAsync(id, null, resend: true);
+        if (result.NoEmail > 0)
+            return BadRequest(new { error = "This client has no email on file." });
+        if (result.Created == 0 && result.Resent == 0)
+            return Conflict(new { error = "Nothing sent — the account may already be active." });
+
+        return Ok(new { sent = true, email = c.Email, created = result.Created, resent = result.Resent });
     }
 
     /// <summary>
