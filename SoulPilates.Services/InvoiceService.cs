@@ -535,6 +535,26 @@ public class InvoiceService : IInvoiceService
                 };
 
                 await _clientPackages.InsertOneAsync(newWallet);
+
+                // A package with "includes one free private class" grants a separate
+                // PRIVATE-format credit (value 0 — it's a free inclusion, not sold),
+                // one per package unit, with the same validity window.
+                if (product.IncludesFreePrivateClass)
+                {
+                    await _clientPackages.InsertOneAsync(new ClientPackage
+                    {
+                        ClientId = invoice.ClientId,
+                        InvoiceLineId = line.Id,
+                        Format = "PRIVATE",
+                        TotalCredits = 1,
+                        CreditsRemaining = 1,
+                        ActivationDate = DateTime.UtcNow,
+                        ExpiryDate = validityDays > 0 ? (DateTime?)DateTime.UtcNow.AddDays(validityDays) : null,
+                        Status = "ACTIVE",
+                        FractionalValuePerClass = 0m,
+                        SourceNote = "FREE_PRIVATE:" + line.Id,
+                    });
+                }
             }
         }
     }

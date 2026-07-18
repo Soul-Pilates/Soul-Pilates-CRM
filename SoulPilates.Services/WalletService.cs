@@ -604,6 +604,25 @@ public class WalletService : IWalletService
 
         await _clientPackages.InsertOneAsync(newWallet);
 
+        // Mirror ProvisionPackagesFromInvoiceAsync: a package that includes one
+        // free private class grants a separate PRIVATE credit (value 0).
+        if (product.IncludesFreePrivateClass)
+        {
+            await _clientPackages.InsertOneAsync(new ClientPackage
+            {
+                ClientId = clientId,
+                InvoiceLineId = null,
+                Format = "PRIVATE",
+                TotalCredits = 1,
+                CreditsRemaining = 1,
+                ActivationDate = DateTime.UtcNow,
+                ExpiryDate = validityDays > 0 ? (DateTime?)DateTime.UtcNow.AddDays(validityDays) : null,
+                Status = "ACTIVE",
+                FractionalValuePerClass = 0,
+                SourceNote = "FREE_PRIVATE:grant:" + (newWallet.Id ?? clientId),
+            });
+        }
+
         // ── Governance audit row ──────────────────────────────────────────
         // Same IAuditLogger pattern as AdjustCreditAsync. Non-throwing: a failure
         // to persist the audit row must never roll back the granted package.

@@ -523,8 +523,8 @@ public class EmailService : IEmailService
         var safeName = EmailTemplateHelper.EncodeText(fullName);
 
         var inner = $@"<p>Hi {safeName},</p>
-<p>We've <strong>upgraded to a brand-new, better booking system</strong> &mdash; and we're so excited to share it with you. We've already set up your account with your existing details; just choose a password to activate it.</p>
-<p>Once you're in, you can now <strong>see all of your package credits in real time</strong>, book classes online in seconds, and view your full booking history &mdash; all in one place.</p>
+<p>Welcome to <strong>Soul Pilates</strong>! We've set up your account with your details &mdash; just choose a password to activate it.</p>
+<p>Once you're in, you can <strong>book classes online in seconds</strong>, see your package credits in real time, and view your full booking history &mdash; all in one place.</p>
 <p style=""text-align:center;margin:28px 0;""><a href=""{activateUrl}"" style=""background:#EA6A24;color:#ffffff;padding:14px 30px;border-radius:8px;text-decoration:none;font-weight:600;display:inline-block;font-family:Arial,sans-serif;"">Activate my account</a></p>
 <p style=""font-size:13px;color:#777777;"">Or paste this link into your browser:<br><a href=""{activateUrl}"" style=""color:#EA6A24;"">{activateUrl}</a></p>
 <p style=""font-size:13px;color:#777777;"">This link is valid for 30 days. If you weren't expecting this, you can safely ignore this email.</p>";
