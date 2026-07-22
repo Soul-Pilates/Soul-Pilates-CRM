@@ -821,6 +821,20 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <div id="offerFunnel" style="overflow-x:auto;"><div class="muted" style="padding:16px;">Loading&hellip;</div></div>
         </div>
       </div>
+
+      <!-- Voucher traffic by location -->
+      <div class="card grid-span-full">
+        <div class="card-header">
+          <div>
+            <div class="card-eyebrow">Vouchers</div>
+            <div class="card-title">Voucher Traffic by Location</div>
+            <div class="card-subtitle">Redemptions of the physical vouchers you leave at partner shops/cafes — which location sends the most customers.</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="voucherTraffic" style="overflow-x:auto;"><div class="muted" style="padding:16px;">Loading&hellip;</div></div>
+        </div>
+      </div>
   </div><!-- /visitors panel -->
 
   <style is:global>
@@ -3438,6 +3452,46 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       }
     }
 
+    async function loadVoucherTraffic() {
+      const { start, end } = rangeFromState();
+      const wrap = document.getElementById("voucherTraffic");
+      if (!wrap) return;
+      const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
+      const n = (v) => (v ?? 0).toLocaleString("en-US");
+      try {
+        const res = await fetch(`${API}/api/voucher-traffic/analytics?start=${start}&end=${end}`, { headers: authHeaders });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = await res.json();
+        if (!rows || !rows.length) {
+          wrap.innerHTML = `<div class="muted" style="padding:16px;">No voucher redemptions recorded in this period yet.</div>`;
+          return;
+        }
+        const total = rows.reduce((a, r) => a + (r.count || 0), 0);
+        wrap.innerHTML = `
+          <table style="width:100%;border-collapse:collapse;font-size:13px;min-width:420px;">
+            <thead>
+              <tr style="text-align:left;color:var(--color-text-muted);border-bottom:1px solid var(--color-border-subtle);">
+                <th style="padding:8px 10px;">Location</th>
+                <th style="padding:8px 10px;text-align:right;">🎟 Redemptions</th>
+                <th style="padding:8px 10px;text-align:right;">Share</th>
+                <th style="padding:8px 10px;text-align:right;">🧦 Socks given</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map((r) => `
+                <tr style="border-bottom:1px solid var(--color-border-subtle);">
+                  <td style="padding:9px 10px;font-weight:600;">${esc(r.location)}</td>
+                  <td style="padding:9px 10px;text-align:right;font-weight:700;color:var(--color-brand-accent);">${n(r.count)}</td>
+                  <td style="padding:9px 10px;text-align:right;">${total > 0 ? Math.round((100 * r.count) / total) : 0}%</td>
+                  <td style="padding:9px 10px;text-align:right;">${n(r.socksGiven)}</td>
+                </tr>`).join("")}
+            </tbody>
+          </table>`;
+      } catch (e) {
+        wrap.innerHTML = `<div class="muted" style="padding:16px;">Failed to load voucher traffic.</div>`;
+      }
+    }
+
     let _liveTimer = null;
     async function loadLiveVisitors() {
       const el = document.getElementById("kpi-liveVisitors");
@@ -3478,6 +3532,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       loadVisitorSummary();
       loadVisitorFunnel();
       loadOfferFunnel();
+      loadVoucherTraffic();
       loadSignupSources();
       // NOTE: loadCountryDistribution() and loadCohortRetention() are NOT
       // called here. Both cards use snapshot semantics and are loaded once
