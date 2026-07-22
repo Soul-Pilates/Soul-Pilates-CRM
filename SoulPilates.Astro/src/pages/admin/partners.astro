@@ -98,6 +98,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   <div class="referrals-tabbar" id="referralsTabbar">
     <button type="button" class="referrals-tab" data-tab="partners">Referral Partners</button>
     <button type="button" class="referrals-tab" data-tab="promotions">Promotions</button>
+    <button type="button" class="referrals-tab" data-tab="vouchers">Vouchers</button>
   </div>
 
   <section class="referrals-pane" id="partnersPane">
@@ -151,6 +152,39 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     </div>
 
     <div id="tableContainer" style="display:none;"></div>
+  </section>
+
+  <section class="referrals-pane" id="vouchersPane">
+    <div class="section-toolbar">
+      <div>
+        <div class="section-title">Voucher locations &amp; promotions</div>
+        <div class="section-copy">Physical vouchers you leave at shops/cafes. Reception tags a POS sale with the location + promotion so you can see which spot drives the most traffic.</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <div class="card"><div class="card-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div style="font-weight:700;font-size:14px;">Locations</div>
+          <button class="btn btn-secondary btn-sm" type="button" onclick="addVoucherLocation()">+ Add location</button>
+        </div>
+        <div id="voucherLocationList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div></div>
+
+      <div class="card"><div class="card-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div style="font-weight:700;font-size:14px;">Promotions</div>
+          <button class="btn btn-secondary btn-sm" type="button" onclick="addVoucherPromotion()">+ Add promotion</button>
+        </div>
+        <div id="voucherPromotionList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <div style="font-size:11px;color:var(--color-text-muted);margin-top:10px;">Tick "gives socks" so POS asks for the sock size &amp; colour and deducts stock.</div>
+      </div></div>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;align-items:center;">
+      <span id="voucherSaveMsg" style="font-size:12.5px;"></span>
+      <button class="btn btn-primary" type="button" id="voucherSaveBtn" onclick="saveVoucherConfig()">Save vouchers</button>
+    </div>
   </section>
 
   <div id="promoModal" class="modal-backdrop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;align-items:center;justify-content:center;padding:16px;">
@@ -289,12 +323,15 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       button.classList.toggle('active', isActive);
       button.style.display = (
         (button.dataset.tab === 'partners' && canViewPartners) ||
-        (button.dataset.tab === 'promotions' && canViewPromotions)
+        (button.dataset.tab === 'promotions' && canViewPromotions) ||
+        (button.dataset.tab === 'vouchers' && canViewPromotions)
       ) ? '' : 'none';
     });
 
     $('partnersPane').classList.toggle('active', activeTab === 'partners');
     $('promotionsPane').classList.toggle('active', activeTab === 'promotions');
+    $('vouchersPane').classList.toggle('active', activeTab === 'vouchers');
+    if (activeTab === 'vouchers') loadVoucherConfig();
 
     const next = new URL(window.location.href);
     next.searchParams.set('tab', activeTab);
@@ -568,4 +605,76 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   setTab(activeTab);
   loadPartners();
   loadPromotions();
+
+  // ── Vouchers (locations + promotions) ──────────────────────────────────────
+  let _vLocations = [];
+  let _vPromotions = [];
+  let _voucherLoaded = false;
+  const _slug = (s) => String(s || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || ('x-' + Date.now());
+  const _vEsc = (s) => { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; };
+
+  function renderVoucherLists() {
+    document.getElementById('voucherLocationList').innerHTML = _vLocations.map((l, i) => `
+      <div style="display:flex;align-items:center;gap:8px;">
+        <input type="checkbox" class="vl-active" data-i="${i}" ${l.active !== false ? 'checked' : ''} title="Active" style="width:16px;height:16px;accent-color:var(--color-brand-accent);" />
+        <input type="text" class="form-control vl-name" data-i="${i}" value="${_vEsc(l.name)}" placeholder="Roots Cafe" style="flex:1;" />
+        <button class="btn btn-ghost btn-sm" type="button" style="color:var(--color-danger);" onclick="removeVoucherLocation(${i})">×</button>
+      </div>`).join('') || '<div style="font-size:12px;color:var(--color-text-muted);">No locations yet.</div>';
+    document.getElementById('voucherPromotionList').innerHTML = _vPromotions.map((p, i) => `
+      <div style="display:flex;align-items:center;gap:8px;">
+        <input type="checkbox" class="vp-active" data-i="${i}" ${p.active !== false ? 'checked' : ''} title="Active" style="width:16px;height:16px;accent-color:var(--color-brand-accent);" />
+        <input type="text" class="form-control vp-name" data-i="${i}" value="${_vEsc(p.name)}" placeholder="Free Socks Promotion" style="flex:1;" />
+        <label style="display:flex;align-items:center;gap:5px;font-size:11.5px;white-space:nowrap;cursor:pointer;">
+          <input type="checkbox" class="vp-socks" data-i="${i}" ${p.givesSocks ? 'checked' : ''} style="accent-color:var(--color-brand-accent);" /> gives socks
+        </label>
+        <button class="btn btn-ghost btn-sm" type="button" style="color:var(--color-danger);" onclick="removeVoucherPromotion(${i})">×</button>
+      </div>`).join('') || '<div style="font-size:12px;color:var(--color-text-muted);">No promotions yet.</div>';
+  }
+  function _collectVouchers() {
+    const g = (cls, i) => document.querySelector(`.${cls}[data-i="${i}"]`);
+    _vLocations.forEach((l, i) => { l.name = g('vl-name', i)?.value?.trim() || ''; l.active = g('vl-active', i)?.checked ?? true; if (!l.key) l.key = _slug(l.name); });
+    _vPromotions.forEach((p, i) => { p.name = g('vp-name', i)?.value?.trim() || ''; p.givesSocks = g('vp-socks', i)?.checked ?? false; p.active = g('vp-active', i)?.checked ?? true; if (!p.key) p.key = _slug(p.name); });
+    _vLocations = _vLocations.filter((l) => l.name);
+    _vPromotions = _vPromotions.filter((p) => p.name);
+  }
+  window.addVoucherLocation = () => { _collectVouchers(); _vLocations.push({ key: '', name: '', active: true }); renderVoucherLists(); };
+  window.removeVoucherLocation = (i) => { _collectVouchers(); _vLocations.splice(i, 1); renderVoucherLists(); };
+  window.addVoucherPromotion = () => { _collectVouchers(); _vPromotions.push({ key: '', name: '', givesSocks: false, active: true }); renderVoucherLists(); };
+  window.removeVoucherPromotion = (i) => { _collectVouchers(); _vPromotions.splice(i, 1); renderVoucherLists(); };
+
+  async function loadVoucherConfig() {
+    if (_voucherLoaded) return;
+    _voucherLoaded = true;
+    try {
+      const r = await fetch(API + '/api/voucher-traffic/config', { headers: { Authorization: 'Bearer ' + token } });
+      if (!r.ok) return;
+      const d = await r.json();
+      _vLocations = Array.isArray(d.locations) ? d.locations : [];
+      _vPromotions = Array.isArray(d.promotions) ? d.promotions : [];
+      renderVoucherLists();
+    } catch (e) {}
+  }
+  window.saveVoucherConfig = async () => {
+    _collectVouchers();
+    // Ensure keys are stable slugs.
+    _vLocations.forEach((l) => { if (!l.key) l.key = _slug(l.name); });
+    _vPromotions.forEach((p) => { if (!p.key) p.key = _slug(p.name); });
+    const btn = document.getElementById('voucherSaveBtn');
+    const msg = document.getElementById('voucherSaveMsg');
+    btn.disabled = true; msg.textContent = 'Saving…'; msg.style.color = 'var(--color-text-muted)';
+    try {
+      const r = await fetch(API + '/api/voucher-traffic/config', {
+        method: 'PUT',
+        headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ locations: _vLocations, promotions: _vPromotions }),
+      });
+      if (!r.ok) throw new Error('Save failed (' + r.status + ')');
+      const d = await r.json();
+      _vLocations = d.locations || _vLocations; _vPromotions = d.promotions || _vPromotions;
+      renderVoucherLists();
+      msg.textContent = 'Saved ✓'; msg.style.color = 'var(--color-success)';
+      setTimeout(() => (msg.textContent = ''), 2500);
+    } catch (e) { msg.textContent = e.message; msg.style.color = 'var(--color-danger)'; }
+    finally { btn.disabled = false; }
+  };
 </script>

@@ -88,6 +88,7 @@ try
     builder.Services.AddScoped<IProductService, ProductService>();
     builder.Services.AddScoped<IClientService, ClientService>();
     builder.Services.AddScoped<IMerchandiseSkuService, MerchandiseSkuService>();
+    builder.Services.AddScoped<IVoucherTrafficService, VoucherTrafficService>();
     builder.Services.AddScoped<IStockReceiptService, StockReceiptService>();
     builder.Services.AddScoped<IInvoiceService, InvoiceService>();
     builder.Services.AddScoped<IWalletService, WalletService>();

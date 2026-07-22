@@ -230,6 +230,16 @@ public class GlobalSettings : BaseEntity
     /// <summary>Pinned product ID shown as the upsell suggestion for MIXED/DUO sessions. Empty = no upsell for MIXED.</summary>
     public string UpsellPackageIdMixed { get; set; } = "";
 
+    // ── Voucher promotions (physical vouchers in shops/cafes) ────────────────────
+    // The studio leaves promotional vouchers at local businesses. Reception tags a
+    // POS sale with the voucher's Location + Promotion so analytics can show which
+    // location drives the most traffic. Managed from Referrals & Promotions → Vouchers.
+    public List<VoucherLocation> VoucherLocations { get; set; } = new();
+    public List<VoucherPromotion> VoucherPromotions { get; set; } = new()
+    {
+        new VoucherPromotion { Key = "free-socks", Name = "Free Socks Promotion", GivesSocks = true, Active = true },
+    };
+
     // ── Booking-page Offers (popup promotions) ───────────────────────────────────
     // A toggleable set of promotional offers shown in the /booking popup. Managed
     // from admin Settings → Offers; the public site reads the enabled ones via a

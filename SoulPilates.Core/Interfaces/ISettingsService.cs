@@ -39,6 +39,9 @@ public interface ISettingsService
     /// <summary>Save the booking-page offers set + popup master switch (Settings → Offers).</summary>
     Task<GlobalSettings> UpdateOffersAsync(bool popupEnabled, System.Collections.Generic.List<SoulPilates.Core.Entities.PromoOffer> offers, CancellationToken ct = default);
 
+    /// <summary>Save the voucher location + promotion lists (Referrals & Promotions → Vouchers).</summary>
+    Task<GlobalSettings> UpdateVoucherConfigAsync(System.Collections.Generic.List<SoulPilates.Core.Entities.VoucherLocation> locations, System.Collections.Generic.List<SoulPilates.Core.Entities.VoucherPromotion> promotions, CancellationToken ct = default);
+
     // ── P2-S01: per-month allocation overrides ──────────────────────────────
 
     /// <summary>

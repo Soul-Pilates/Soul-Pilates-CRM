@@ -275,6 +275,11 @@ public class SettingsService : ISettingsService
         update.Offers = current.Offers ?? new();
         update.OffersPopupEnabled = current.OffersPopupEnabled;
 
+        // Voucher location/promotion lists are managed via the dedicated voucher
+        // config endpoint — always carry the DB values forward on a general save.
+        update.VoucherLocations = current.VoucherLocations ?? new();
+        update.VoucherPromotions = current.VoucherPromotions ?? new();
+
         // Stripe keys/enabled are edited exclusively via /settings/stripe-keys.
         // A general settings save sends empty encrypted fields + StripeEnabled=false,
         // which would silently WIPE the live keys and disable payments — always
@@ -298,6 +303,15 @@ public class SettingsService : ISettingsService
         var current = await GetAsync(ct);
         current.OffersPopupEnabled = popupEnabled;
         current.Offers = offers ?? new();
+        await _settings.ReplaceOneAsync(s => s.Id == current.Id, current, cancellationToken: ct);
+        return current;
+    }
+
+    public async Task<GlobalSettings> UpdateVoucherConfigAsync(List<VoucherLocation> locations, List<VoucherPromotion> promotions, CancellationToken ct = default)
+    {
+        var current = await GetAsync(ct);
+        current.VoucherLocations = locations ?? new();
+        current.VoucherPromotions = promotions ?? new();
         await _settings.ReplaceOneAsync(s => s.Id == current.Id, current, cancellationToken: ct);
         return current;
     }
