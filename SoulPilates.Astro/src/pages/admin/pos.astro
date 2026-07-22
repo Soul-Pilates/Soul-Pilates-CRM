@@ -21,6 +21,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
           <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
             <button type="button" class="btn btn-secondary btn-sm" id="saleModeClientBtn" onclick="setSaleMode('CLIENT')">Client Sale</button>
             <button type="button" class="btn btn-ghost btn-sm" id="saleModeRentalBtn" onclick="setSaleMode('STUDIO_RENTAL')">Studio Rental Sale</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="voucherBtn" style="margin-left:auto;" onclick="openVoucherModal()">🎟 Record Voucher</button>
           </div>
           <div class="pos-client-row">
             <div class="search-input-wrap" style="flex:1;">
@@ -3045,6 +3046,84 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
   window.selectFreelance = selectFreelance;
   window.clearClient = clearClient;
   window.checkout = checkout;
+  // ── Voucher redemption ──────────────────────────────────────────────────
+  let _voucherCfg = null;
+  let _voucherSocksSkus = [];
+
+  async function openVoucherModal() {
+    document.getElementById("voucherError").style.display = "none";
+    document.getElementById("voucherSocksWrap").style.display = "none";
+    document.getElementById("voucherClientNote").textContent = selectedClient
+      ? `Will be linked to ${selectedClient.name}.`
+      : "No client selected — will be recorded anonymously for traffic tracking.";
+    if (!_voucherCfg) {
+      try { _voucherCfg = await fetch(`${API}/api/voucher-traffic/config`, { headers: { Authorization: "Bearer " + token } }).then(r => r.json()); }
+      catch (e) { _voucherCfg = { locations: [], promotions: [] }; }
+    }
+    const locs = (_voucherCfg.locations || []).filter(l => l.active !== false);
+    const promos = (_voucherCfg.promotions || []).filter(p => p.active !== false);
+    if (!locs.length || !promos.length) {
+      window.showToast && window.showToast("Set up voucher locations & promotions first (Referrals → Vouchers).", "warning");
+      return;
+    }
+    document.getElementById("voucherLocation").innerHTML = '<option value="">Select location…</option>' +
+      locs.map(l => `<option value="${_posEsc(l.key)}">${_posEsc(l.name)}</option>`).join("");
+    document.getElementById("voucherPromotion").innerHTML = '<option value="">Select promotion…</option>' +
+      promos.map(p => `<option value="${_posEsc(p.key)}" data-socks="${p.givesSocks ? 1 : 0}">${_posEsc(p.name)}</option>`).join("");
+    document.getElementById("voucherOverlay").style.display = "flex";
+  }
+  function closeVoucherModal() { document.getElementById("voucherOverlay").style.display = "none"; }
+
+  async function onVoucherPromotionChange() {
+    const sel = document.getElementById("voucherPromotion");
+    const givesSocks = sel.options[sel.selectedIndex]?.dataset?.socks === "1";
+    const wrap = document.getElementById("voucherSocksWrap");
+    if (!givesSocks) { wrap.style.display = "none"; return; }
+    wrap.style.display = "block";
+    if (!_voucherSocksSkus.length) {
+      const sockProd = (allProducts || []).find(p => p.type === "MERCHANDISE" && ((p.packSize || 0) > 0 || /grip\s*sock/i.test(p.name || "")));
+      if (sockProd) {
+        try { _voucherSocksSkus = await fetch(`${API}/api/merchandise/${sockProd.id}/skus`, { headers: { Authorization: "Bearer " + token } }).then(r => r.json()); }
+        catch (e) { _voucherSocksSkus = []; }
+      }
+    }
+    const opts = (_voucherSocksSkus || []).map(s => {
+      const oos = (s.stockQuantity ?? 0) <= 0;
+      return `<option value="${s.id}" ${oos ? "disabled" : ""}>${_posEsc(s.variantColor)}/${_posEsc(s.variantSize)} — ${oos ? "out of stock" : s.stockQuantity + " left"}</option>`;
+    }).join("");
+    document.getElementById("voucherSocksPicker").innerHTML = `<select class="form-control" id="voucherSocksSku"><option value="">Select socks…</option>${opts}</select>`;
+  }
+
+  async function submitVoucher() {
+    const err = document.getElementById("voucherError"); err.style.display = "none";
+    const locKey = document.getElementById("voucherLocation").value;
+    const promoSel = document.getElementById("voucherPromotion");
+    const promoKey = promoSel.value;
+    if (!locKey || !promoKey) { err.textContent = "Pick a location and a promotion."; err.style.display = "block"; return; }
+    const givesSocks = promoSel.options[promoSel.selectedIndex]?.dataset?.socks === "1";
+    let socksSkuId = null;
+    if (givesSocks) {
+      socksSkuId = document.getElementById("voucherSocksSku")?.value || "";
+      if (!socksSkuId) { err.textContent = "Pick the socks size & colour handed over."; err.style.display = "block"; return; }
+    }
+    const btn = document.getElementById("voucherSubmitBtn"); btn.disabled = true; btn.textContent = "Recording…";
+    try {
+      const body = { locationKey: locKey, promotionKey: promoKey, socksSkuId, clientId: selectedClient?.id || null, clientName: selectedClient?.name || null };
+      const r = await fetch(`${API}/api/voucher-traffic/record`, { method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || "Failed to record.");
+      window.showToast && window.showToast("Voucher recorded" + (d.gaveSocks ? " — socks deducted from stock" : "") + ".", "success");
+      _voucherSocksSkus = []; // refresh stock next open
+      closeVoucherModal();
+    } catch (e) {
+      err.textContent = e.message || "Could not record the voucher."; err.style.display = "block";
+    } finally { btn.disabled = false; btn.textContent = "Record voucher"; }
+  }
+  window.openVoucherModal = openVoucherModal;
+  window.closeVoucherModal = closeVoucherModal;
+  window.onVoucherPromotionChange = onVoucherPromotionChange;
+  window.submitVoucher = submitVoucher;
+
   window.closeVariantPicker = closeVariantPicker;
   window.sockCfgSetType = sockCfgSetType;
   window.sockCfgSetSize = sockCfgSetSize;
@@ -3135,6 +3214,33 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
 
 <!-- P3-S14: Variant-picker modal. Sits at the bottom of the page so its z-index
      beats any tile hover effects. Hidden by default. -->
+<!-- Voucher redemption modal -->
+<div id="voucherOverlay" style="display:none;position:fixed;inset:0;background:rgba(15,15,15,0.55);z-index:1000;align-items:center;justify-content:center;padding:16px;" onclick="if(event.target===this)closeVoucherModal()">
+  <div style="background:var(--color-surface);border-radius:var(--radius-md);max-width:420px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:0 30px 80px rgba(0,0,0,0.35);">
+    <div style="padding:16px 18px;border-bottom:1px solid var(--color-border-subtle);display:flex;justify-content:space-between;align-items:center;">
+      <div style="font-weight:700;font-size:15px;">🎟 Record a voucher</div>
+      <button class="btn btn-ghost btn-sm btn-icon" onclick="closeVoucherModal()" aria-label="Close">✕</button>
+    </div>
+    <div style="padding:16px 18px;display:flex;flex-direction:column;gap:14px;">
+      <div>
+        <label class="form-label" style="font-size:12px;">Where is the voucher from?</label>
+        <select class="form-control" id="voucherLocation"><option value="">Select location…</option></select>
+      </div>
+      <div>
+        <label class="form-label" style="font-size:12px;">Which promotion?</label>
+        <select class="form-control" id="voucherPromotion" onchange="onVoucherPromotionChange()"><option value="">Select promotion…</option></select>
+      </div>
+      <div id="voucherSocksWrap" style="display:none;">
+        <label class="form-label" style="font-size:12px;">Socks handed over — size &amp; colour</label>
+        <div id="voucherSocksPicker"></div>
+      </div>
+      <div id="voucherClientNote" style="font-size:12px;color:var(--color-text-muted);"></div>
+      <div id="voucherError" style="display:none;font-size:12.5px;color:var(--color-danger);"></div>
+      <button class="btn btn-primary" id="voucherSubmitBtn" style="width:100%;font-weight:600;" onclick="submitVoucher()">Record voucher</button>
+    </div>
+  </div>
+</div>
+
 <div
   id="variantPickerOverlay"
   style="display:none;position:fixed;inset:0;background:rgba(15,15,15,0.55);z-index:1000;align-items:center;justify-content:center;"
