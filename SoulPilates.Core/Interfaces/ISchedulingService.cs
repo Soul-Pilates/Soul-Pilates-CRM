@@ -26,6 +26,13 @@ public interface ISchedulingService
     Task<IEnumerable<Attendance>> GetBookingsForSessionAsync(string sessionId);
 
     /// <summary>
+    /// Lightweight roster for the admin calendar: attendee names/status plus an
+    /// invoice-reconciled <c>StillOwes</c> flag, used to glow a finished class
+    /// that still has an un-checked-out / unpaid attendee.
+    /// </summary>
+    Task<IEnumerable<SessionRosterDto>> GetSessionRosterAsync(string sessionId);
+
+    /// <summary>
     /// Returns the full booking history for a single client, newest first,
     /// already enriched with session + instructor display data so the
     /// client-profile UI doesn't have to round-trip per row.

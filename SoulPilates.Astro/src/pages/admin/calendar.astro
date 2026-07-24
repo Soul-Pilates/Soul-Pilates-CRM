@@ -1400,26 +1400,21 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
   /* ═══ Build Event Card ═══ */
   // A finished class that still has attendees and is not explicitly COMPLETED
   // (SCHEDULED or a mistaken NO_SHOW-with-people). Blocked slots never qualify.
-  // Terminal per-attendee states — money/credit is settled (or intentionally not
-  // owed). Anything else on a finished class still needs reception to act.
-  const RESOLVED_ATTENDEE_STATUS = new Set(['COMPLETED','NO_SHOW','LATE_CANCEL','RESCHEDULED','CANCELLED']);
-  function sessionHasUnresolvedAttendees(sid) {
+  // A finished class glows only when someone on it still hasn't been checked
+  // out / paid — i.e. an active attendee with an outstanding balance. The
+  // stillOwes flag is computed (invoice-reconciled) by the /roster endpoint.
+  function sessionHasUnpaidAttendee(sid) {
     const roster = attendeeCache.get(sid);
     if (!roster || !roster.length) return false; // roster not loaded yet — can't tell
-    return roster.some(b => !RESOLVED_ATTENDEE_STATUS.has(String(b.status || '').toUpperCase()));
+    return roster.some(b => b && b.stillOwes === true);
   }
 
   function sessionNeedsCompletion(s) {
     if (!s || s.status === 'BLOCKED') return false;
-    if ((s.currentBookings ?? 0) <= 0) return false;
+    if ((s.currentBookings ?? 0) <= 0) return false;      // must have attendees
     const end = new Date(s.endTime).getTime();
-    if (isNaN(end) || end >= Date.now()) return false; // not finished yet
-    // Not marked completed at all → nag (original behaviour).
-    if (s.status !== 'COMPLETED') return true;
-    // Marked COMPLETED but an attendee was left un-checked-out (still ARRIVED/
-    // BOOKED): that person's credit/revenue/commission is stranded, so keep
-    // nagging until every attendee is resolved. Needs the roster (loads async).
-    return sessionHasUnresolvedAttendees(s.id);
+    if (isNaN(end) || end >= Date.now()) return false;    // must have finished
+    return sessionHasUnpaidAttendee(s.id);                // must still owe money
   }
 
   function buildEventCard(s) {
@@ -1548,7 +1543,7 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
     for (let i = 0; i < ids.length; i += batchSize) {
       await Promise.all(ids.slice(i, i+batchSize).map(async sid => {
         try {
-          const bookings = await fetch(`${API}/api/scheduling/session/${sid}/bookings`,
+          const bookings = await fetch(`${API}/api/scheduling/session/${sid}/roster`,
             { headers: { Authorization: 'Bearer ' + token } }).then(r => r.json());
           attendeeCache.set(sid, bookings);
           patchClientNames(sid, bookings);

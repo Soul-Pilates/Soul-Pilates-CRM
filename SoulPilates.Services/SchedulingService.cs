@@ -874,6 +874,66 @@ public class SchedulingService : ISchedulingService
             .ToListAsync();
     }
 
+    public async Task<IEnumerable<SessionRosterDto>> GetSessionRosterAsync(string sessionId)
+    {
+        var attendances = await _attendances
+            .Find(a => a.CalendarSessionId == sessionId && a.Status != "CANCELLED")
+            .SortBy(a => a.BookedAt)
+            .ToListAsync();
+        if (attendances.Count == 0) return new List<SessionRosterDto>();
+
+        // Invoice reconciliation — Attendance payment fields can be stale when the
+        // balance was settled through the POS invoice-payment flow, so a PAID
+        // linked invoice is the source of truth (mirrors GetSessionBookings above).
+        var attIds = attendances.Select(a => a.Id!).ToList();
+        var invoiceStatusMap = new Dictionary<string, (string status, decimal totalNet)>();
+        var linkedInvoices = await _invoices.Find(
+            Builders<Invoice>.Filter.ElemMatch(i => i.Lines,
+                Builders<InvoiceLine>.Filter.In(l => l.AttendanceId, attIds))
+        ).ToListAsync();
+        foreach (var inv in linkedInvoices)
+            foreach (var line in inv.Lines.Where(l => !string.IsNullOrWhiteSpace(l.AttendanceId)))
+                if (!invoiceStatusMap.ContainsKey(line.AttendanceId!))
+                    invoiceStatusMap[line.AttendanceId!] = (inv.Status, inv.TotalNet);
+
+        return attendances.Select(att =>
+        {
+            var paid = att.AmountPaid ?? 0m;
+            var due = att.AmountDueAtStudio ?? 0m;
+            if (invoiceStatusMap.TryGetValue(att.Id!, out var invStatus) && invStatus.status == "PAID")
+            {
+                paid = invStatus.totalNet;
+                due = 0m;
+            }
+
+            string payStatus;
+            if (att.IsFreeClass) payStatus = "free";
+            else if (att.PaymentMethod == "PACKAGE_CREDIT") payStatus = "package";
+            else if (due <= 0) payStatus = "paid";
+            else if (paid > 0 && due > 0) payStatus = "partial";
+            else payStatus = "unpaid";
+
+            // Only an ACTIVE attendee with an outstanding balance still owes; free
+            // and PACKAGE_CREDIT are settled, and NO_SHOW / LATE_CANCEL aren't
+            // collectable (CANCELLED is already excluded from the roster query).
+            var isActive = att.Status != "NO_SHOW" && att.Status != "LATE_CANCEL";
+            var stillOwes = isActive && (payStatus == "unpaid" || payStatus == "partial");
+
+            return new SessionRosterDto
+            {
+                Id = att.Id!,
+                ClientId = att.ClientId,
+                ClientName = att.ClientName,
+                ClientPhone = att.ClientPhone,
+                Status = att.Status,
+                Quantity = att.Quantity,
+                BookingSource = att.BookingSource,
+                PaymentStatus = payStatus,
+                StillOwes = stillOwes,
+            };
+        }).ToList();
+    }
+
     /// <summary>
     /// Hard-removes a single attendee from a class (for booking mistakes). Refunds
     /// any package credit that was consumed, deletes the attendance row entirely,

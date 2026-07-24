@@ -267,6 +267,26 @@ public class ClassDetailDto
     public ClassCommissionSnapshotDto? CommissionSnapshot { get; set; }
 }
 
+/// <summary>
+/// Lightweight roster row for the admin calendar — attendee chips plus the
+/// invoice-reconciled "still owes money" flag that drives the neon
+/// needs-checkout glow on a finished class.
+/// </summary>
+public class SessionRosterDto
+{
+    public string Id { get; set; } = null!;
+    public string ClientId { get; set; } = "";
+    public string? ClientName { get; set; }
+    public string? ClientPhone { get; set; }
+    public string Status { get; set; } = "BOOKED";
+    public int Quantity { get; set; } = 1;
+    public string BookingSource { get; set; } = "ONLINE";
+    /// <summary>"paid" | "partial" | "unpaid" | "free" | "package"</summary>
+    public string PaymentStatus { get; set; } = "unpaid";
+    /// <summary>True when this active attendee still owes money (unpaid/partial), invoice-reconciled.</summary>
+    public bool StillOwes { get; set; }
+}
+
 /// <summary>One attendee row in the class detail roster.</summary>
 public class ClassAttendeeDto
 {

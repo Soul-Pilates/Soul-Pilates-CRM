@@ -164,6 +164,19 @@ public class SchedulingController : ControllerBase
     }
 
     /// <summary>
+    /// Lightweight roster for the admin calendar — attendee chips plus an
+    /// invoice-reconciled <c>stillOwes</c> flag driving the finished-class
+    /// "needs checkout" glow.
+    /// </summary>
+    [HttpGet("session/{sessionId}/roster")]
+    [Authorize(Roles = "Admin,Receptionist,HeadInstructor,Instructor")]
+    public async Task<IActionResult> GetSessionRoster(string sessionId)
+    {
+        var roster = await _schedulingService.GetSessionRosterAsync(sessionId);
+        return Ok(roster);
+    }
+
+    /// <summary>
     /// Returns the most recent <paramref name="limit"/> attendances for a
     /// client, joined with session + instructor data, newest first. Used by
     /// the admin client-profile page's session-history table.
