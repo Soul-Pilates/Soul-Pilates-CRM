@@ -25,7 +25,7 @@ namespace SoulPilates.API.Controllers;
 /// </para>
 /// </summary>
 [ApiController]
-[Authorize(Roles = "Instructor,Admin,SuperAdmin,Owner")]
+[Authorize(Roles = "Instructor,HeadInstructor,Admin,SuperAdmin,Owner")]
 [Route("api/instructor")]
 public class InstructorController : ControllerBase
 {
