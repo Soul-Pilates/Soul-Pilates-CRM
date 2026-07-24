@@ -75,13 +75,13 @@ public class ReceptionistKpiService : IReceptionistKpiService
         var selectedDate = parsedDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         var monthMetrics = await ComputeMonthMetricsAsync(year, month, monthConfig, participants, ct);
         var taskStatus = await BuildTaskStatusAsync(selectedStaff, monthConfig, selectedDate, ct);
-        var (completedTaskDays, workingDayCount, taskPercent) =
-            await ComputeDailyTaskRewardAsync(selectedStaff.Id!, year, month, monthConfig, ct);
+        var completedTaskDays = await CountCompletedTaskDaysAsync(selectedStaff.Id!, year, month, monthConfig, ct);
 
         var bonusPool = monthConfig.BonusPoolAmount;
         var revenuePercent = ComputeTierReward(monthMetrics.GrossRevenue, monthConfig.RevenueTiers);
         var packagePercent = ComputeTierReward(monthMetrics.PackageSalesCount, monthConfig.PackageSalesTiers);
         var reviewPercent = ComputeTierReward(monthConfig.GoogleReviewCount, monthConfig.GoogleReviewTiers);
+        var taskPercent = completedTaskDays * Math.Max(0m, monthConfig.DailyTaskCompletionPercent);
         var rewardsEnabled = monthConfig.KpiEnabled;
         var effectiveRevenuePercent = rewardsEnabled ? revenuePercent : 0m;
         var effectivePackagePercent = rewardsEnabled ? packagePercent : 0m;
@@ -128,7 +128,6 @@ public class ReceptionistKpiService : IReceptionistKpiService
                 monthConfig,
                 monthMetrics,
                 completedTaskDays,
-                workingDayCount,
                 bonusPool,
                 effectiveRevenuePercent,
                 effectivePackagePercent,
@@ -319,7 +318,8 @@ public class ReceptionistKpiService : IReceptionistKpiService
 
         foreach (var receptionist in participants)
         {
-            var (_, _, taskPercent) = await ComputeDailyTaskRewardAsync(receptionist.Id!, year, month, monthConfig, ct);
+            var completedTaskDays = await CountCompletedTaskDaysAsync(receptionist.Id!, year, month, monthConfig, ct);
+            var taskPercent = completedTaskDays * Math.Max(0m, monthConfig.DailyTaskCompletionPercent);
             var unlockedPercent = monthConfig.KpiEnabled
                 ? Math.Min(100m, revenuePercent + packagePercent + reviewPercent + taskPercent)
                 : 0m;
@@ -598,7 +598,6 @@ public class ReceptionistKpiService : IReceptionistKpiService
         int year,
         int month,
         ReceptionistKpiMonthOverride monthConfig,
-        HashSet<string>? workingDays,
         CancellationToken ct)
     {
         var defaultTaskIds = monthConfig.DailyTasks
@@ -622,11 +621,6 @@ public class ReceptionistKpiService : IReceptionistKpiService
         var completedDays = 0;
         foreach (var log in logs)
         {
-            // Only working days (days the receptionist has a shift) earn the daily-task
-            // reward — the pot is distributed across their scheduled working days.
-            if (workingDays != null && !workingDays.Contains(log.DateKey))
-                continue;
-
             var required = new HashSet<string>(defaultTaskIds, StringComparer.OrdinalIgnoreCase);
             if (customsByDate.TryGetValue(log.DateKey, out var customIds))
                 foreach (var cid in customIds) required.Add(cid);
@@ -640,35 +634,6 @@ public class ReceptionistKpiService : IReceptionistKpiService
         }
 
         return completedDays;
-    }
-
-    /// <summary>Distinct studio-local dates ("yyyy-MM-dd") the receptionist is scheduled to work this month.</summary>
-    private async Task<HashSet<string>> GetWorkingDayKeysAsync(string staffId, int year, int month, CancellationToken ct)
-    {
-        var from = new DateOnly(year, month, 1);
-        var to = from.AddMonths(1).AddDays(-1);
-        var occ = await _shifts.GetScheduleAsync(from, to, staffId);
-        return occ
-            .Where(o => o.StaffId == staffId && !string.IsNullOrWhiteSpace(o.Date))
-            .Select(o => o.Date)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
-    }
-
-    /// <summary>
-    /// Daily-task reward. <c>DailyTaskCompletionPercent</c> is the TOTAL allocation for
-    /// daily tasks for the month; it is spread across the receptionist's scheduled
-    /// working days, so each completed working day is worth total ÷ working-days.
-    /// Returns (completed working days, total working days, earned percent).
-    /// </summary>
-    private async Task<(int completed, int workingDays, decimal taskPercent)> ComputeDailyTaskRewardAsync(
-        string staffId, int year, int month, ReceptionistKpiMonthOverride cfg, CancellationToken ct)
-    {
-        var workingDays = await GetWorkingDayKeysAsync(staffId, year, month, ct);
-        var completed = await CountCompletedTaskDaysAsync(staffId, year, month, cfg, workingDays, ct);
-        var total = workingDays.Count;
-        var allocation = Math.Max(0m, cfg.DailyTaskCompletionPercent);
-        var taskPercent = total > 0 ? (completed / (decimal)total) * allocation : 0m;
-        return (completed, total, taskPercent);
     }
 
     // ── Metrics ──────────────────────────────────────────────────
@@ -823,7 +788,6 @@ public class ReceptionistKpiService : IReceptionistKpiService
         ReceptionistKpiMonthOverride monthConfig,
         ReceptionistMonthMetrics metrics,
         int completedTaskDays,
-        int workingDayCount,
         decimal bonusPool,
         decimal revenuePercent,
         decimal packagePercent,
@@ -837,15 +801,13 @@ public class ReceptionistKpiService : IReceptionistKpiService
             {
                 Key = "dailyTasks",
                 Label = "Daily Tasks",
-                Description = "Complete your daily checklist on the days you work to unlock your share of the daily-task reward.",
+                Description = "Complete every daily checklist item to unlock each day's reward.",
                 UnlockedPercent = taskPercent,
                 UnlockedAmount = RoundVnd(bonusPool * taskPercent / 100m),
-                ProgressLabel = $"{completedTaskDays} of {workingDayCount} working day{(workingDayCount == 1 ? string.Empty : "s")} completed",
-                AdminDetail = workingDayCount > 0
-                    ? $"{monthConfig.DailyTaskCompletionPercent:N0}% total split across {workingDayCount} working day{(workingDayCount == 1 ? string.Empty : "s")} ({monthConfig.DailyTaskCompletionPercent / workingDayCount:N2}% per day)"
-                    : $"{monthConfig.DailyTaskCompletionPercent:N0}% total — no scheduled working days this month yet",
-                ProgressToNextPercent = workingDayCount > 0 ? Math.Min(100m, 100m * completedTaskDays / workingDayCount) : 0m,
-                NextTierLabel = $"{completedTaskDays} of {workingDayCount} working day{(workingDayCount == 1 ? string.Empty : "s")} completed",
+                ProgressLabel = $"{completedTaskDays} full day{(completedTaskDays == 1 ? string.Empty : "s")} completed",
+                AdminDetail = $"{monthConfig.DailyTaskCompletionPercent:N0}% reward for each fully completed day",
+                ProgressToNextPercent = Math.Min(100m, taskPercent),
+                NextTierLabel = $"{completedTaskDays} full day{(completedTaskDays == 1 ? string.Empty : "s")} completed",
             },
             BuildTierCategory(
                 key: "revenue",
