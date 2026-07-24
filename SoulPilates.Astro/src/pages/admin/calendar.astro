@@ -300,8 +300,9 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
     background: rgba(192,57,43,0.16);
     border-left-color: #C0392B;
   }
-  /* Finished class with attendees, not yet marked completed — loud neon nag so
-     reception doesn't forget to check people out (credit/revenue/commission). */
+  /* Finished class with attendees still to check out — either not marked
+     completed, or marked completed but an attendee was left un-checked-out.
+     Loud neon nag so reception doesn't forget (credit/revenue/commission). */
   .ev.needs-completion,
   .ev-multi-pill.needs-completion {
     --ev-accent: #EEFF00;
@@ -1399,11 +1400,26 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
   /* ═══ Build Event Card ═══ */
   // A finished class that still has attendees and is not explicitly COMPLETED
   // (SCHEDULED or a mistaken NO_SHOW-with-people). Blocked slots never qualify.
+  // Terminal per-attendee states — money/credit is settled (or intentionally not
+  // owed). Anything else on a finished class still needs reception to act.
+  const RESOLVED_ATTENDEE_STATUS = new Set(['COMPLETED','NO_SHOW','LATE_CANCEL','RESCHEDULED','CANCELLED']);
+  function sessionHasUnresolvedAttendees(sid) {
+    const roster = attendeeCache.get(sid);
+    if (!roster || !roster.length) return false; // roster not loaded yet — can't tell
+    return roster.some(b => !RESOLVED_ATTENDEE_STATUS.has(String(b.status || '').toUpperCase()));
+  }
+
   function sessionNeedsCompletion(s) {
-    if (!s || s.status === 'BLOCKED' || s.status === 'COMPLETED') return false;
+    if (!s || s.status === 'BLOCKED') return false;
     if ((s.currentBookings ?? 0) <= 0) return false;
     const end = new Date(s.endTime).getTime();
-    return !isNaN(end) && end < Date.now();
+    if (isNaN(end) || end >= Date.now()) return false; // not finished yet
+    // Not marked completed at all → nag (original behaviour).
+    if (s.status !== 'COMPLETED') return true;
+    // Marked COMPLETED but an attendee was left un-checked-out (still ARRIVED/
+    // BOOKED): that person's credit/revenue/commission is stranded, so keep
+    // nagging until every attendee is resolved. Needs the roster (loads async).
+    return sessionHasUnresolvedAttendees(s.id);
   }
 
   function buildEventCard(s) {
@@ -1507,6 +1523,9 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
     // session inside it needs completing, pulse the whole pill neon too.
     const needsCount = sessions.filter(sessionNeedsCompletion).length;
     pill.className = 'ev-multi-pill' + (needsCount ? ' needs-completion' : '');
+    // Session ids so the glow can be recomputed once rosters load (a COMPLETED
+    // session with a stranded attendee only surfaces after its roster arrives).
+    pill.dataset.sids = sessions.map(s => s.id).join(',');
     const dots = sessions.slice(0,3).map(s => {
       const c = s.status === 'BLOCKED' ? { accent: '#6E2B2B' } : getEventColor(s);
       return `<span class="pill-dot" style="background:${c.accent};"></span>`;
@@ -1536,6 +1555,39 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
         } catch {}
       }));
     }
+    // Rosters are in — re-flag any finished class left with un-checked-out
+    // attendees (incl. ones already marked COMPLETED, which don't glow at render).
+    refreshNeedsCompletion();
+  }
+
+  // Recompute the neon "needs completion" glow on cards + collapsed pills once
+  // attendee rosters have loaded. Safe to call repeatedly.
+  function refreshNeedsCompletion() {
+    document.querySelectorAll('.ev-clients[data-sid]').forEach(el => {
+      const card = el.closest('.ev');
+      if (!card) return;
+      const s = allSessions.find(x => x.id === el.getAttribute('data-sid'));
+      if (!s) return;
+      card.classList.toggle('needs-completion', sessionNeedsCompletion(s));
+    });
+    document.querySelectorAll('.ev-multi-pill[data-sids]').forEach(pill => {
+      const sess = (pill.getAttribute('data-sids') || '').split(',').filter(Boolean)
+        .map(id => allSessions.find(x => x.id === id)).filter(Boolean);
+      const needsCount = sess.filter(sessionNeedsCompletion).length;
+      pill.classList.toggle('needs-completion', needsCount > 0);
+      let badge = pill.querySelector('.pill-need-badge');
+      if (needsCount > 0) {
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.className = 'pill-need-badge';
+          pill.insertBefore(badge, pill.querySelector('.pill-arrow'));
+        }
+        badge.textContent = `⚠ ${needsCount}`;
+        badge.title = `${needsCount} class${needsCount !== 1 ? 'es' : ''} to complete`;
+      } else if (badge) {
+        badge.remove();
+      }
+    });
   }
 
   function patchClientNames(sid, bookings) {
