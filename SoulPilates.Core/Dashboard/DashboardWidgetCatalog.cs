@@ -28,27 +28,37 @@ public static class DashboardWidgetCatalog
     private static readonly string[] Operational = { "Admin", "Owner", "Accountant", "Manager", "Receptionist", "SuperAdmin" };
     private static readonly string[] Everyone = { "Admin", "Owner", "Accountant", "Manager", "Receptionist", "Instructor", "Freelance", "SuperAdmin" };
 
-    /// <summary>The full catalog. Order here is the default placement order.</summary>
+    /// <summary>
+    /// The full catalog. Order here IS the default placement order, so it's
+    /// arranged in priority lanes — Today's operations first, then Class &amp;
+    /// attendance volume, then Money, then Customers, then Web — matching how the
+    /// studio actually reads the board day to day.
+    /// </summary>
     public static readonly IReadOnlyList<Widget> All = new List<Widget>
     {
-        // ── Financial (Admin / Owner / Accountant) ──
-        new("business-summary",   "Business Summary",     "Financial",   "Revenue, profit, clients, classes, packages, bookings & visitors — toggle Today / Week / Month.", 8, 4, 5, 3, Financial),
-        new("revenue-kpi",        "Monthly Revenue",      "Financial",   "Revenue this month with month-over-month delta.", 4, 2, 3, 2, Financial),
-        new("payroll-estimate",   "Payroll Estimate",     "Financial",   "Estimated payroll for the current period.",       4, 2, 3, 2, Financial),
-        new("revenue-vs-expenses","Revenue vs Expenses",  "Financial",   "Yearly revenue against expenses.",                8, 4, 4, 3, Financial),
-        new("revenue-breakdown",  "What's Driving Revenue","Financial",  "Revenue split by source (classes / packages / merch).", 4, 4, 3, 3, Financial),
-        new("recent-invoices",    "Recent Invoices",      "Financial",   "The latest invoices raised.",                     6, 4, 4, 3, Financial),
-        new("signup-source",      "Sign-up Source",       "Financial",   "How new customers heard about the studio.",       6, 3, 4, 2, Financial),
+        // ── Today — run-the-studio-now snapshot (top of the board) ──
+        new("studio-pulse",       "Studio Pulse",         "Today",       "This month's at-a-glance activity snapshot.",      6, 4, 4, 3, Operational),
+        new("classes-week",       "Classes This Week",    "Today",       "Scheduled classes for the current week.",         4, 2, 3, 2, Everyone),
+        new("active-clients",     "Active Clients (30d)", "Today",       "Distinct clients with activity in the last 30 days.", 4, 2, 3, 2, Operational),
 
-        // ── Operational (Admin / Owner / Accountant / Manager / Receptionist) ──
-        new("active-clients",     "Active Clients (30d)", "Operational", "Distinct clients with activity in the last 30 days.", 4, 2, 3, 2, Operational),
-        new("classes-week",       "Classes This Week",    "Operational", "Scheduled classes for the current week.",         4, 2, 3, 2, Everyone),
-        new("occupancy",          "Class Occupancy",      "Operational", "Average class fill rate for the period.",          4, 2, 3, 2, Operational),
-        new("occupancy-times",    "Occupancy by Time",    "Operational", "Best-attended time slots, split by Group/Mat vs Private.", 8, 4, 4, 3, Operational),
-        new("studio-pulse",       "Studio Pulse",         "Operational", "Today's at-a-glance activity snapshot.",           6, 4, 4, 3, Operational),
-        new("top-clients",        "Top Clients",          "Operational", "Highest-value clients for the period.",            6, 4, 4, 3, Operational),
+        // ── Classes & attendance volume ──
+        new("classes-month",      "Classes This Month",   "Classes",     "Group, private & total classes actually taught this month.", 4, 2, 3, 2, Everyone),
+        new("occupancy",          "Class Occupancy",      "Classes",     "Average class fill rate this month.",             4, 2, 3, 2, Operational),
+        new("occupancy-times",    "Occupancy by Time",    "Classes",     "Best-attended time slots, split by Group/Mat vs Private.", 8, 4, 4, 3, Operational),
 
-        // ── Web analytics (Admin / Owner / Accountant / Manager / Receptionist) ──
+        // ── Money (Admin / Owner / Accountant) ──
+        new("revenue-kpi",        "Monthly Revenue",      "Money",       "Revenue this month with month-over-month delta.", 4, 2, 3, 2, Financial),
+        new("business-summary",   "Business Summary",     "Money",       "Revenue, profit, clients, classes, packages, bookings & visitors — toggle Today / Week / Month.", 8, 4, 5, 3, Financial),
+        new("revenue-breakdown",  "What's Driving Revenue","Money",      "Revenue split by source (classes / packages / merch).", 4, 4, 3, 3, Financial),
+        new("revenue-vs-expenses","Revenue vs Expenses",  "Money",       "Yearly revenue against expenses.",                8, 4, 4, 3, Financial),
+        new("payroll-estimate",   "Payroll Estimate",     "Money",       "Estimated payroll for the current period.",       4, 2, 3, 2, Financial),
+        new("recent-invoices",    "Recent Invoices",      "Money",       "The latest invoices raised.",                     6, 4, 4, 3, Financial),
+
+        // ── Customers ──
+        new("top-clients",        "Top Clients",          "Customers",   "Highest-value clients for the period.",            6, 4, 4, 3, Operational),
+        new("signup-source",      "Sign-up Source",       "Customers",   "How new customers heard about the studio.",        6, 3, 4, 2, Financial),
+
+        // ── Web analytics ──
         new("live-visitors",      "Live Visitors",        "Web",         "Visitors active on the site right now.",           3, 2, 3, 2, Operational),
         new("booking-funnel",     "Booking Funnel",       "Web",         "Where visitors drop off on the way to a booking.", 8, 4, 4, 3, Operational),
     };

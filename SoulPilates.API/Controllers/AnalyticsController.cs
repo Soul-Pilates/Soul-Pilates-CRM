@@ -321,6 +321,27 @@ public class AnalyticsController : ControllerBase
     }
 
     /// <summary>
+    /// Per-month class tally over <c>[startDate, endDate)</c>: group, private and
+    /// total classes the studio actually taught each studio-local month.
+    /// </summary>
+    [HttpGet("monthly-class-counts")]
+    public async Task<IActionResult> GetMonthlyClassCounts(
+        [FromQuery] DateTime startDate,
+        [FromQuery] DateTime endDate)
+    {
+        var range = new AnalyticsRangeQuery
+        {
+            StartDate = DateTime.SpecifyKind(startDate, DateTimeKind.Utc),
+            EndDate = DateTime.SpecifyKind(endDate, DateTimeKind.Utc),
+        };
+        var (ok, reason) = range.Validate();
+        if (!ok) return BadRequest(new { error = reason });
+
+        var dto = await _analyticsService.GetMonthlyClassCountsAsync(range);
+        return Ok(dto);
+    }
+
+    /// <summary>
     /// Compact business snapshot (revenue, profit, new clients, classes,
     /// packages, bookings) for any window — Today / This Week / This Month.
     /// </summary>

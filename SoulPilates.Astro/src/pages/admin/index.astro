@@ -143,7 +143,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         <button class="dash-btn" id="btnCloseCustomize" style="padding:4px 8px;">✕</button>
       </div>
       <div class="dash-modal-body" id="customizeList"></div>
-      <div class="dash-modal-foot">
+      <div class="dash-modal-foot" style="display:flex;justify-content:space-between;gap:8px;">
+        <button class="dash-btn" id="btnResetLayout" title="Restore the recommended widgets and order">↺ Reset to default</button>
         <button class="dash-btn primary" id="btnCloseCustomize2">Done</button>
       </div>
     </div>
@@ -324,6 +325,13 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         render: () => `<div class="wg-eyebrow">Operations</div><div class="wg-title">Class Occupancy</div><div class="wg-big" data-f="v">--</div><div class="wg-sub">Average fill rate this month</div>`,
         load: async (el) => { const d = await getSummary(); if (d) el.querySelector('[data-f=v]').textContent = fmtPctRaw(d.avgGroupClassOccupancy ?? 0); },
       },
+      'classes-month': {
+        render: () => `<div class="wg-eyebrow">Classes</div><div class="wg-title">Classes This Month</div><div class="wg-body"><div class="wg-pulse-grid">
+          ${['Group|g','Private|p','Total|t'].map(x=>{const[l,k]=x.split('|');return `<div class="wg-pulse-cell"><div class="l">${l}</div><div class="v" data-k="${k}">--</div></div>`}).join('')}
+        </div><div class="wg-sub">Classes actually taught (arrived / checked-in) this month</div></div>`,
+        load: async (el) => { const d = await getSummary(); if(!d) return; const s=(k,v)=>{const e=el.querySelector(`[data-k=${k}]`); if(e)e.textContent=v;};
+          s('g',fmtInt(d.totalGroupClasses??0)); s('p',fmtInt(d.totalPrivateClasses??0)); s('t',fmtInt(d.totalClasses??0)); },
+      },
       'live-visitors': {
         render: () => `<div class="wg-eyebrow">Web</div><div class="wg-title"><span class="wg-live-dot"></span>Live Visitors</div><div class="wg-big" data-f="v">--</div><div class="wg-sub">Active on the site in the last 5 min</div>`,
         load: async (el) => {
@@ -474,6 +482,29 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       });
     }
 
+    // ── reset to recommended default ──
+    // Re-flows every widget the role may see onto the 12-col grid in the catalog's
+    // (priority-lane) order — the same algorithm the server uses for a brand-new
+    // dashboard. Lets anyone adopt the restructured layout in one click.
+    function defaultLayoutFromCatalog() {
+      const out = []; let x = 0, y = 0, rowH = 0;
+      catalog.forEach(c => {
+        const w = c.defaultW || 4, h = c.defaultH || 2;
+        if (x + w > 12) { x = 0; y += rowH; rowH = 0; }
+        out.push({ widgetId: c.id, x, y, w, h });
+        x += w; rowH = Math.max(rowH, h);
+      });
+      return out;
+    }
+    async function resetLayout() {
+      grid.removeAll();
+      placements = defaultLayoutFromCatalog();
+      placements.forEach(addWidgetToGrid);
+      refreshEmptyState();
+      buildCustomizeList();
+      await persist();
+    }
+
     // ── persist ──
     function collectLayout() {
       return grid.engine.nodes.map(n => ({
@@ -504,6 +535,10 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
     // ── wire toolbar ──
     document.getElementById('btnCustomize').addEventListener('click', () => document.getElementById('customizeModal').classList.add('open'));
+    document.getElementById('btnResetLayout').addEventListener('click', async (e) => {
+      const b = e.currentTarget; b.disabled = true; const t = b.textContent; b.textContent = 'Resetting…';
+      try { await resetLayout(); } finally { b.disabled = false; b.textContent = t; }
+    });
     document.getElementById('btnCloseCustomize').addEventListener('click', () => document.getElementById('customizeModal').classList.remove('open'));
     document.getElementById('btnCloseCustomize2').addEventListener('click', () => document.getElementById('customizeModal').classList.remove('open'));
     document.getElementById('customizeModal').addEventListener('click', (e) => { if (e.target.id === 'customizeModal') e.currentTarget.classList.remove('open'); });

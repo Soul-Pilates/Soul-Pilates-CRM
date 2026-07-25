@@ -44,3 +44,21 @@ public class MonthSummaryKpisDto
     // Days used for averages
     public int DaysWithActivity { get; set; }
 }
+
+/// <summary>
+/// One studio-month's class tally: how many group, private and total classes the
+/// studio actually taught that month. "Taught" = a non-freelance session that was
+/// COMPLETED and had at least one attendee who arrived / checked in — so empty or
+/// all-no-show slots and not-yet-held classes are excluded. Months are bucketed by
+/// studio-local (Asia/Ho_Chi_Minh) calendar month.
+/// </summary>
+public class MonthlyClassCountDto
+{
+    /// <summary>Studio-local month key, "yyyy-MM" (e.g. "2026-07").</summary>
+    public string Month { get; set; } = "";
+    /// <summary>Human label, e.g. "Jul 2026".</summary>
+    public string MonthLabel { get; set; } = "";
+    public int GroupClasses { get; set; }
+    public int PrivateClasses { get; set; }
+    public int TotalClasses { get; set; }
+}

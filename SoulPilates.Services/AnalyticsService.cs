@@ -44,6 +44,16 @@ public class AnalyticsService : IAnalyticsService
     // 24-zero ObjectId. Both are treated as "no human to rank" in Top Clients.
     private const string EmptyObjectId = "000000000000000000000000";
 
+    // Attendance-status vocabularies, kept in one place so analytics agrees with
+    // the rest of the domain. "ARRIVED" is a live synonym for "CHECKED_IN" (see
+    // SessionCompletionBackgroundService + ReceptionistKpiService) — a session is
+    // marked COMPLETED when it has at least one CHECKED_IN or ARRIVED attendee, so
+    // analytics must treat both as "attended" or it undercounts every check-in,
+    // occupancy and "class actually ran" metric.
+    private static readonly string[] AttendedStatuses = { "CHECKED_IN", "ARRIVED" };
+    // Active (non-cancelled, non-no-show) bookings: booked, or showed up.
+    private static readonly string[] ActiveBookedStatuses = { "BOOKED", "CHECKED_IN", "ARRIVED" };
+
     public AnalyticsService(MongoDbContext dbContext, IPayrollService? payroll = null)
     {
         _payroll = payroll;
@@ -178,7 +188,7 @@ public class AnalyticsService : IAnalyticsService
     /// </summary>
     private async Task<int> CountActiveClientsAsync(DateTime sinceUtc)
     {
-        var statuses = new[] { "BOOKED", "CHECKED_IN" };
+        var statuses = ActiveBookedStatuses;
 
         // We use Distinct over a server-side projection rather than pulling
         // the whole collection into memory. For a studio on the scale of
@@ -217,7 +227,7 @@ public class AnalyticsService : IAnalyticsService
             a => a.CalendarSessionId,
             Builders<Attendance>.Filter.And(
                 Builders<Attendance>.Filter.In(a => a.CalendarSessionId, completedSessionIds),
-                Builders<Attendance>.Filter.Eq(a => a.Status, "CHECKED_IN")))
+                Builders<Attendance>.Filter.In(a => a.Status, AttendedStatuses)))
             .ToListAsync();
 
         return sessionsWithAttendees.Count;
@@ -480,7 +490,10 @@ public class AnalyticsService : IAnalyticsService
         {
             Builders<CalendarSession>.Filter.Gte(s => s.StartTime, range.StartDate),
             Builders<CalendarSession>.Filter.Lt(s => s.StartTime, range.EndDate),
-            Builders<CalendarSession>.Filter.In(s => s.Status, new[] { "SCHEDULED", "COMPLETED" }),
+            // Only classes that actually happened form the occupancy denominator;
+            // including future SCHEDULED sessions added empty capacity and
+            // understated occupancy for any window containing upcoming dates.
+            Builders<CalendarSession>.Filter.Eq(s => s.Status, "COMPLETED"),
         };
         if (!string.IsNullOrWhiteSpace(format))
         {
@@ -503,7 +516,7 @@ public class AnalyticsService : IAnalyticsService
         var attendances = await _attendances
             .Find(Builders<Attendance>.Filter.And(
                 Builders<Attendance>.Filter.In(a => a.CalendarSessionId, sessionIds),
-                Builders<Attendance>.Filter.In(a => a.Status, new[] { "BOOKED", "CHECKED_IN" })))
+                Builders<Attendance>.Filter.In(a => a.Status, ActiveBookedStatuses)))
             .ToListAsync();
 
         // 3. Build the bucket map. Key = (HourOfDay UTC, Format).
@@ -537,7 +550,7 @@ public class AnalyticsService : IAnalyticsService
             if (!buckets.TryGetValue(key, out var acc)) continue;
 
             acc.BookingCount += 1;
-            if (attendance.Status == "CHECKED_IN") acc.AttendedCount += 1;
+            if (AttendedStatuses.Contains(attendance.Status)) acc.AttendedCount += 1;
         }
 
         // 4. Materialise to DTOs sorted by BookingCount desc, then hour asc
@@ -606,7 +619,7 @@ public class AnalyticsService : IAnalyticsService
             .Find(Builders<Attendance>.Filter.And(
                 Builders<Attendance>.Filter.Gte(a => a.BookedAt, cohortStart),
                 Builders<Attendance>.Filter.Lt(a => a.BookedAt, cohortEnd),
-                Builders<Attendance>.Filter.In(a => a.Status, new[] { "BOOKED", "CHECKED_IN" })))
+                Builders<Attendance>.Filter.In(a => a.Status, ActiveBookedStatuses)))
             .Project(a => new { a.ClientId, a.BookedAt })
             .ToListAsync();
 
@@ -846,15 +859,18 @@ public class AnalyticsService : IAnalyticsService
         var sessionsById = sessions.ToDictionary(s => s.Id!, s => s);
         var sessionIds = sessionsById.Keys.ToList();
 
-        // 2. Pull attendances against those sessions. Excludes RESERVED at
-        // the Mongo layer — those clients never confirmed intent so a
-        // reserved-then-abandoned slot doesn't punish anyone. The remaining
-        // statuses (BOOKED / CHECKED_IN / NO_SHOW / LATE_CANCEL / CANCELLED)
-        // all represent a confirmed booking that resolved one way or another.
+        // 2. Pull attendances against those sessions. Excludes RESERVED (never
+        // confirmed intent) and RESCHEDULED (the booking — its seat and payment —
+        // was moved to another session, so the moved-away original must not count
+        // against this session's rates or it inflates the denominator). The
+        // remaining statuses (BOOKED / CHECKED_IN / ARRIVED / NO_SHOW /
+        // LATE_CANCEL / CANCELLED) each represent a confirmed booking that
+        // resolved one way or another.
         var attendances = await _attendances
             .Find(Builders<Attendance>.Filter.And(
                 Builders<Attendance>.Filter.In(a => a.CalendarSessionId, sessionIds),
-                Builders<Attendance>.Filter.Ne(a => a.Status, "RESERVED")))
+                Builders<Attendance>.Filter.Ne(a => a.Status, "RESERVED"),
+                Builders<Attendance>.Filter.Ne(a => a.Status, "RESCHEDULED")))
             .Project(a => new { a.CalendarSessionId, a.Status })
             .ToListAsync();
 
@@ -1048,7 +1064,7 @@ public class AnalyticsService : IAnalyticsService
         var attendances = await _attendances
             .Find(Builders<Attendance>.Filter.And(
                 Builders<Attendance>.Filter.In(a => a.CalendarSessionId, sessionIds),
-                Builders<Attendance>.Filter.In(a => a.Status, new[] { "BOOKED", "CHECKED_IN" })))
+                Builders<Attendance>.Filter.In(a => a.Status, ActiveBookedStatuses)))
             .Project(a => new { a.CalendarSessionId, a.Status })
             .ToListAsync();
 
@@ -1089,7 +1105,7 @@ public class AnalyticsService : IAnalyticsService
             if (!buckets.TryGetValue(key, out var acc)) continue;
 
             acc.BookedCount++; // BOOKED + CHECKED_IN both count as "confirmed seat"
-            if (a.Status == "CHECKED_IN") acc.CheckedInCount++;
+            if (AttendedStatuses.Contains(a.Status)) acc.CheckedInCount++;
         }
 
         // Stage 4: project to DTOs with both rates. Rounded to 4dp to
@@ -1151,7 +1167,7 @@ public class AnalyticsService : IAnalyticsService
         var attendances = await _attendances
             .Find(Builders<Attendance>.Filter.And(
                 Builders<Attendance>.Filter.In(a => a.CalendarSessionId, sessionIds),
-                Builders<Attendance>.Filter.In(a => a.Status, new[] { "BOOKED", "CHECKED_IN" })))
+                Builders<Attendance>.Filter.In(a => a.Status, ActiveBookedStatuses)))
             .Project(a => new { a.CalendarSessionId, a.BookedAt })
             .ToListAsync();
 
@@ -1258,7 +1274,7 @@ public class AnalyticsService : IAnalyticsService
             .Find(Builders<Attendance>.Filter.And(
                 Builders<Attendance>.Filter.Gte(a => a.BookedAt, oldestCohortStart),
                 Builders<Attendance>.Filter.Lt(a => a.BookedAt, activityEnd),
-                Builders<Attendance>.Filter.In(a => a.Status, new[] { "BOOKED", "CHECKED_IN" })))
+                Builders<Attendance>.Filter.In(a => a.Status, ActiveBookedStatuses)))
             .Project(a => new { a.ClientId, a.BookedAt })
             .ToListAsync();
 
@@ -1505,7 +1521,7 @@ public class AnalyticsService : IAnalyticsService
                     a => a.CalendarSessionId,
                     Builders<Attendance>.Filter.And(
                         Builders<Attendance>.Filter.In(a => a.CalendarSessionId, completedSessionIds),
-                        Builders<Attendance>.Filter.Eq(a => a.Status, "CHECKED_IN")))
+                        Builders<Attendance>.Filter.In(a => a.Status, AttendedStatuses)))
                 .ToListAsync())
                 .ToHashSet();
 
@@ -1516,7 +1532,7 @@ public class AnalyticsService : IAnalyticsService
         var privateClasses = sessions.Count(s => s.Format == "PRIVATE" || s.Format == "DUO");
 
         // 3. Attendances in window
-        var bookedStatuses = new[] { "BOOKED", "CHECKED_IN" };
+        var bookedStatuses = ActiveBookedStatuses;
         var sessionIds = sessions.Select(s => s.Id).ToList();
         var attendances = sessionIds.Count == 0
             ? new List<Attendance>()
@@ -1629,6 +1645,54 @@ public class AnalyticsService : IAnalyticsService
             PackageClassesOwed = packageClassesOwed,
             DaysWithActivity = daysCount,
         };
+    }
+
+    /// <inheritdoc />
+    public async Task<List<MonthlyClassCountDto>> GetMonthlyClassCountsAsync(AnalyticsRangeQuery range)
+    {
+        // Classes the studio ACTUALLY taught: non-freelance, COMPLETED sessions
+        // that started in the window and had at least one attendee who arrived /
+        // checked in. Same "actually ran" rule as GetMonthSummaryAsync, but
+        // bucketed per studio-local calendar month instead of one flat total.
+        var completedSessions = await _sessions
+            .Find(Builders<CalendarSession>.Filter.And(
+                Builders<CalendarSession>.Filter.Gte(s => s.StartTime, range.StartDate),
+                Builders<CalendarSession>.Filter.Lt(s => s.StartTime, range.EndDate),
+                Builders<CalendarSession>.Filter.Eq(s => s.Status, "COMPLETED"),
+                Builders<CalendarSession>.Filter.Eq(s => s.IsFreelance, false)))
+            .ToListAsync();
+
+        if (completedSessions.Count == 0) return new List<MonthlyClassCountDto>();
+
+        var completedSessionIds = completedSessions.Select(s => s.Id).ToList();
+        var attendedSessionIds = (await _attendances.Distinct(
+                a => a.CalendarSessionId,
+                Builders<Attendance>.Filter.And(
+                    Builders<Attendance>.Filter.In(a => a.CalendarSessionId, completedSessionIds),
+                    Builders<Attendance>.Filter.In(a => a.Status, AttendedStatuses)))
+            .ToListAsync())
+            .ToHashSet();
+
+        var sessions = completedSessions.Where(s => attendedSessionIds.Contains(s.Id));
+
+        // Bucket by studio-local month so a late-evening VN class doesn't roll
+        // into the next month at the UTC boundary.
+        var buckets = sessions
+            .GroupBy(s => new DateTime(
+                StudioTime.Local(s.StartTime).Year,
+                StudioTime.Local(s.StartTime).Month, 1))
+            .OrderBy(g => g.Key)
+            .Select(g => new MonthlyClassCountDto
+            {
+                Month = g.Key.ToString("yyyy-MM", CultureInfo.InvariantCulture),
+                MonthLabel = g.Key.ToString("MMM yyyy", CultureInfo.InvariantCulture),
+                GroupClasses = g.Count(s => s.Format == "GROUP" || s.Format == "MAT"),
+                PrivateClasses = g.Count(s => s.Format == "PRIVATE" || s.Format == "DUO"),
+                TotalClasses = g.Count(),
+            })
+            .ToList();
+
+        return buckets;
     }
 
     /// <inheritdoc />
@@ -1830,7 +1894,7 @@ public class AnalyticsService : IAnalyticsService
         var attendances = await _attendances
             .Find(Builders<Attendance>.Filter.And(
                 Builders<Attendance>.Filter.In(a => a.CalendarSessionId, sessionIds),
-                Builders<Attendance>.Filter.In(a => a.Status, new[] { "BOOKED", "CHECKED_IN" })))
+                Builders<Attendance>.Filter.In(a => a.Status, ActiveBookedStatuses)))
             .Project(a => new { a.CalendarSessionId, a.Status })
             .ToListAsync();
 
@@ -1843,7 +1907,7 @@ public class AnalyticsService : IAnalyticsService
         // at least one checked-in attendee (matches the studio class-analytics rule).
         sessions = sessions
             .Where(s => s.Id != null && attBySession.TryGetValue(s.Id, out var a)
-                        && a.Any(x => x.Status == "CHECKED_IN"))
+                        && a.Any(x => AttendedStatuses.Contains(x.Status)))
             .ToList();
         if (sessions.Count == 0) return new List<InstructorPerformanceDto>();
 
@@ -1859,7 +1923,7 @@ public class AnalyticsService : IAnalyticsService
                     if (s.Id != null && attBySession.TryGetValue(s.Id, out var atts))
                     {
                         totalBookings += atts.Count;
-                        totalCheckedIn += atts.Count(a => a.Status == "CHECKED_IN");
+                        totalCheckedIn += atts.Count(a => AttendedStatuses.Contains(a.Status));
                     }
                 }
                 return new InstructorPerformanceDto
@@ -1886,7 +1950,7 @@ public class AnalyticsService : IAnalyticsService
             .Find(Builders<Attendance>.Filter.And(
                 Builders<Attendance>.Filter.Gte(a => a.BookedAt, range.StartDate),
                 Builders<Attendance>.Filter.Lt(a => a.BookedAt, range.EndDate),
-                Builders<Attendance>.Filter.In(a => a.Status, new[] { "BOOKED", "CHECKED_IN" })))
+                Builders<Attendance>.Filter.In(a => a.Status, ActiveBookedStatuses)))
             .Project(a => new { a.BookingSource })
             .ToListAsync();
 
@@ -1914,7 +1978,7 @@ public class AnalyticsService : IAnalyticsService
             .Find(Builders<Attendance>.Filter.And(
                 Builders<Attendance>.Filter.Gte(a => a.BookedAt, range.StartDate),
                 Builders<Attendance>.Filter.Lt(a => a.BookedAt, range.EndDate),
-                Builders<Attendance>.Filter.In(a => a.Status, new[] { "BOOKED", "CHECKED_IN" })))
+                Builders<Attendance>.Filter.In(a => a.Status, ActiveBookedStatuses)))
             .Project(a => new { a.PaymentMethod, a.AmountPaid })
             .ToListAsync();
 

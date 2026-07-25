@@ -250,6 +250,14 @@ public interface IAnalyticsService
     Task<MonthSummaryKpisDto> GetMonthSummaryAsync(AnalyticsRangeQuery range);
 
     /// <summary>
+    /// Per-month class tally over the window: group, private and total classes
+    /// the studio actually taught each studio-local calendar month (COMPLETED,
+    /// non-freelance sessions with at least one arrived/checked-in attendee).
+    /// Ordered oldest → newest; months with no classes are omitted.
+    /// </summary>
+    Task<List<MonthlyClassCountDto>> GetMonthlyClassCountsAsync(AnalyticsRangeQuery range);
+
+    /// <summary>
     /// Compact business snapshot (revenue, profit, new clients, classes,
     /// packages, bookings) for any window — powers the dashboard Business
     /// Summary widget's Today / Week / Month toggle. Profit is
