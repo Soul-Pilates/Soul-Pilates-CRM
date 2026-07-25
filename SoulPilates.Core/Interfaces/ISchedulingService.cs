@@ -45,7 +45,7 @@ public interface ISchedulingService
     /// </para>
     /// </summary>
     Task<IReadOnlyList<ClientBookingHistoryRow>> GetBookingHistoryForClientAsync(
-        string clientId, int limit = 50, bool includeCancelled = false);
+        string clientId, int limit = 50, bool includeCancelled = false, int offset = 0);
 
     Task<bool> UpdateAttendanceStatusAsync(string attendanceId, string status);
 

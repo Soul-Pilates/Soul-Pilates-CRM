@@ -2991,12 +2991,13 @@ public class SchedulingService : ISchedulingService
     /// </para>
     /// </summary>
     public async Task<IReadOnlyList<ClientBookingHistoryRow>> GetBookingHistoryForClientAsync(
-        string clientId, int limit = 50, bool includeCancelled = false)
+        string clientId, int limit = 50, bool includeCancelled = false, int offset = 0)
     {
         if (string.IsNullOrWhiteSpace(clientId))
             return Array.Empty<ClientBookingHistoryRow>();
         if (limit <= 0) limit = 50;
         if (limit > 200) limit = 200;
+        if (offset < 0) offset = 0;
 
         // Newest-first lookup on the client's attendances.
         // SPM-79 — RESCHEDULED bookings are always excluded: the seat/payment was moved
@@ -3011,6 +3012,7 @@ public class SchedulingService : ISchedulingService
         var attendances = await _attendances
             .Find(attendanceFilter)
             .SortByDescending(a => a.BookedAt)
+            .Skip(offset)
             .Limit(limit)
             .ToListAsync();
 

@@ -186,9 +186,10 @@ public class SchedulingController : ControllerBase
     public async Task<IActionResult> GetClientBookings(
         string clientId,
         [FromQuery] int limit = 50,
-        [FromQuery] bool includeCancelled = false)
+        [FromQuery] bool includeCancelled = false,
+        [FromQuery] int offset = 0)
     {
-        var rows = await _schedulingService.GetBookingHistoryForClientAsync(clientId, limit, includeCancelled);
+        var rows = await _schedulingService.GetBookingHistoryForClientAsync(clientId, limit, includeCancelled, offset);
         // Project to camelCase wire shape that matches the Astro client-profile
         // page's existing template (className / instructorName / sessionStartTime).
         return Ok(rows.Select(r => new
