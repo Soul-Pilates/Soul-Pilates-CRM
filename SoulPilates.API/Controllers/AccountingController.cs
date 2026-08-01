@@ -36,6 +36,25 @@ public class AccountingController : ControllerBase
         }
     }
 
+    /// <summary>Edit an existing expense, including moving its date (late-logged expenses).</summary>
+    [HttpPut("expense/{id}")]
+    public async Task<IActionResult> UpdateExpense(string id, [FromBody] Expense expense)
+    {
+        try
+        {
+            var result = await _accountingService.UpdateExpenseAsync(id, expense);
+            return Ok(result);
+        }
+        catch (LockedWashoutException ex)
+        {
+            return Conflict(new { message = ex.Message, year = ex.Year, month = ex.Month });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+    }
+
     [HttpGet("expense")]
     public async Task<IActionResult> GetExpenses([FromQuery] int month, [FromQuery] int year)
     {

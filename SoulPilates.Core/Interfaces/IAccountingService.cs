@@ -21,6 +21,14 @@ public interface IAccountingService
     /// </summary>
     Task<Expense> MarkExpensePaidAsync(string expenseId);
 
+    /// <summary>
+    /// Edits an existing expense, including changing its <c>DateIncurred</c>
+    /// (late-logged expenses). Rejects the edit if either the original month or
+    /// the target month is a locked washout. Throws
+    /// <see cref="InvalidOperationException"/> when the id is unknown (404).
+    /// </summary>
+    Task<Expense> UpdateExpenseAsync(string expenseId, Expense updated);
+
     Task<CapitalInvestment> LogCapitalInvestmentAsync(CapitalInvestment investment);
 
     /// <summary>

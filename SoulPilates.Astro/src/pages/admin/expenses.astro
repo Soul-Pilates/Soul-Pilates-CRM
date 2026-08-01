@@ -302,7 +302,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   <div class="modal-overlay" id="expenseModal">
     <div class="modal">
       <div class="modal-header">
-        <span class="modal-title">Log expense</span>
+        <span class="modal-title" id="expenseModalTitle">Log expense</span>
         <button class="modal-close" onclick="closeModal()">
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
@@ -368,6 +368,12 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         <div class="form-group">
           <label class="form-label">Amount (VND)</label>
           <input type="number" class="form-control" id="exAmt" placeholder="0" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Date incurred</label>
+          <input type="date" class="form-control" id="exDate" />
+          <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">Set this if the expense happened on a different day than today (e.g. logged late).</div>
         </div>
 
         <div class="form-group" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
@@ -843,7 +849,52 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   // ══════════════════════════════════════════════════════════════════
   //  EXPENSE LOG
   // ══════════════════════════════════════════════════════════════════
-  function openModal() { document.getElementById("expenseModal").classList.add("open"); }
+  // Tracks whether the modal is creating (null) or editing an existing expense.
+  let editingExpenseId = null;
+  const _todayISO = () => new Date().toISOString().slice(0, 10);
+  // Convert a stored (UTC) dateIncurred to the yyyy-MM-dd the date input needs,
+  // using UTC parts so the shown day matches how the backend buckets the month.
+  function _dateInputValue(iso) {
+    const d = new Date(iso);
+    if (isNaN(d)) return _todayISO();
+    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
+  }
+
+  function showExpenseModal() { document.getElementById("expenseModal").classList.add("open"); }
+
+  function openModal() {
+    // Fresh "Log expense": clear edit state and default the date to today.
+    editingExpenseId = null;
+    document.getElementById("expenseModalTitle").textContent = "Log expense";
+    resetModal();
+    document.getElementById("exDate").value = _todayISO();
+    showExpenseModal();
+  }
+
+  function openEditExpense(id) {
+    const e = (allExpenses || []).find(x => x.id === id);
+    if (!e) return;
+    editingExpenseId = id;
+    document.getElementById("expenseModalTitle").textContent = "Edit expense";
+    setExpenseType(e.expenseType || "OPEX");
+    setFundSource(e.fundSource || "OPERATIONS");
+    setPayBy(e.paidBy || "COMPANY");
+    document.getElementById("exCat").value = e.category || "";
+    document.getElementById("exDesc").value = e.description || "";
+    document.getElementById("exAmt").value = e.amount ?? "";
+    document.getElementById("exDate").value = _dateInputValue(e.dateIncurred);
+    document.getElementById("exFreq").value = e.frequency || "ONE_TIME";
+    document.getElementById("exMethod").value = e.paymentMethod || "CASH";
+    document.getElementById("exPaidStatus").value = e.paidStatus || "PAID";
+    document.getElementById("exOutstanding").value = Number(e.outstandingAmount ?? 0);
+    document.getElementById("exVendor").value = e.vendorName || "";
+    if ((e.paidBy || "COMPANY") === "STAFF") {
+      const staffSel = document.getElementById("exStaffName");
+      if (staffSel) staffSel.value = e.staffName || "";
+    }
+    showExpenseModal();
+  }
+
   function closeModal() { document.getElementById("expenseModal").classList.remove("open"); }
   document.getElementById("expenseModal").addEventListener("click", (e) => {
     if (e.target === document.getElementById("expenseModal")) closeModal();
@@ -996,7 +1047,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
       return `
         <tr>
-          <td class="text-muted text-sm">${new Date(e.dateIncurred).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</td>
+          <td class="text-muted text-sm" style="white-space:nowrap;">${new Date(e.dateIncurred).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+            <button class="btn btn-secondary btn-sm" style="margin-left:4px;font-size:10px;padding:2px 6px;" data-edit-expense="${e.id}" title="Edit this expense (amount, category, date…)">✎</button>
+          </td>
           <td><span class="badge ${e.expenseType === "CAPEX" ? "badge-warning" : e.expenseType === "COGS" ? "badge-danger" : "badge-default"}" style="font-size:10px;">${e.expenseType ?? "OPEX"}</span></td>
           <td><span class="badge badge-default">${escapeHtml(e.category ?? "")}</span></td>
           <td>
@@ -1012,6 +1065,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
     tbody.querySelectorAll("[data-mark-paid]").forEach(b =>
       b.addEventListener("click", () => markExpensePaid(b.getAttribute("data-mark-paid"))));
+    tbody.querySelectorAll("[data-edit-expense]").forEach(b =>
+      b.addEventListener("click", () => openEditExpense(b.getAttribute("data-edit-expense"))));
 
     const totalOutstanding = filtered.reduce((sum, e) => sum + Number(e.outstandingAmount ?? 0), 0);
     totalEl.textContent = `${totalOutstanding.toLocaleString()} ₫`;
@@ -1072,9 +1127,17 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       return;
     }
 
+    // Date incurred → UTC midnight of the picked day (stable across timezones).
+    const dateVal = document.getElementById("exDate").value;
+    const dateIncurred = new Date((dateVal || _todayISO()) + "T00:00:00Z").toISOString();
+
     try {
-      const res = await fetch(`${API}/api/accounting/expense`, {
-        method: "POST",
+      const isEdit = !!editingExpenseId;
+      const url = isEdit
+        ? `${API}/api/accounting/expense/${editingExpenseId}`
+        : `${API}/api/accounting/expense`;
+      const res = await fetch(url, {
+        method: isEdit ? "PUT" : "POST",
         headers: {
           Authorization: "Bearer " + token,
           "Content-Type": "application/json",
@@ -1083,6 +1146,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           category,
           description: document.getElementById("exDesc").value,
           amount,
+          dateIncurred,
           expenseType,
           paidBy: payBy,
           staffName,
@@ -1101,11 +1165,13 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         window.showToast ? window.showToast(msg, "error") : alert(msg);
         return;
       }
+      const wasEdit = isEdit;
+      editingExpenseId = null;
       closeModal();
       resetModal();
       loadExpenses();
       loadPoolBalances();
-      window.showToast && window.showToast("Expense saved.", "success");
+      window.showToast && window.showToast(wasEdit ? "Expense updated." : "Expense saved.", "success");
     } catch (err) {
       const msg = "Could not reach server — check your connection.";
       window.showToast ? window.showToast(msg, "error") : alert(msg);
