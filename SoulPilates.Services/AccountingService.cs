@@ -748,7 +748,13 @@ public class AccountingService : IAccountingService
                 receptionistNames.Contains(row.StaffName.Trim()) ||
                 row.ReceptionistAttendanceCommissionAmount != 0m ||
                 row.ReceptionistKpiBonusAmount != 0m)
-            .Sum(row => row.SalaryAmount + row.CommissionAmount + row.BonusAmount);
+            // Only the receptionist's commission + bonus belong to "payroll" here.
+            // Their SALARY is already captured in totalSalaries (the salary-tagged
+            // expense from the Monthly Salaries editor, which also populates
+            // row.SalaryAmount). Including SalaryAmount again would double-count the
+            // receptionist's salary — inflating payroll and dropping Net by that
+            // amount on any recompute where the payable already carries the salary.
+            .Sum(row => row.CommissionAmount + row.BonusAmount);
     }
 
     // ── Helpers ─────────────────────────────────────────────────────────────

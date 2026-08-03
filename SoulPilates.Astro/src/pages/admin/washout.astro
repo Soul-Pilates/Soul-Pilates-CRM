@@ -330,6 +330,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     const fixed = Number(w.totalFixedExpenses || 0);
     const capital = Number(w.totalCapitalDepreciation || 0);
     const payroll = Number(w.totalPayroll || 0);
+    const salaries = Number(w.totalSalaries || 0);
     const net = Number(w.totalNetBeforeAllocations || 0);
     const mkt = Number(w.marketingAllocation || 0);
     const sav = Number(w.savingsAllocation || 0);
@@ -348,7 +349,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       ${node("income", "Revenue", "Total earned this month", `${fmt(revenue)} ₫`)}
       ${node("expense", "− Fixed Expenses", "Rent, utilities, supplies", `−${fmt(fixed)} ₫`)}
       ${node("expense", "− Capital Depreciation", "Equipment write-off this month", `−${fmt(capital)} ₫`)}
-      ${node("expense", "− Payroll", "Staff salaries", `−${fmt(payroll)} ₫`)}
+      ${node("expense", "− Payroll", "Commissions, bonuses & receptionist pay", `−${fmt(payroll)} ₫`)}
+      ${node("expense", "− Salaries", "Monthly staff & owner salaries", `−${fmt(salaries)} ₫`)}
       ${node("net", "Total Net", "Distributable amount", `${fmt(net)} ₫`)}
       <div class="flow-split">
         ${node("", `Marketing (${Number(w.marketingPercentageApplied || 0)}%)`, "Brand/ads fund", `${fmt(mkt)} ₫`)}
