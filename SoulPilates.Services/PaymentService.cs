@@ -43,6 +43,8 @@ public class PaymentService : IPaymentService
     private readonly IMongoCollection<ClientPackage> _clientPackages;
     private readonly IMongoCollection<CustomerAccount> _accounts;
     private readonly IMongoCollection<SoulPilates.Core.Entities.Invoice> _invoices;
+    // SPM — win-back throttle reset on a genuine (Stripe-confirmed) online booking.
+    private readonly IMongoCollection<Client> _clients;
     private readonly ISettingsService _settingsService;
     private readonly ILogger<PaymentService> _logger;
     private readonly IAuditLogger _audit;
@@ -71,6 +73,7 @@ public class PaymentService : IPaymentService
         _clientPackages = db.GetCollection<ClientPackage>("ClientPackages");
         _invoices = db.GetCollection<SoulPilates.Core.Entities.Invoice>("Invoices");
         _accounts = db.GetCollection<CustomerAccount>("CustomerAccounts");
+        _clients = db.GetCollection<Client>("Clients");
         _settingsService = settingsService;
         _logger = logger;
         _audit = audit;
@@ -91,6 +94,27 @@ public class PaymentService : IPaymentService
             // Non-fatal: a transient connection problem at startup shouldn't crash the service container.
             // Dedup still works at the application layer; this just removes a defence-in-depth safety net for the duration.
             _logger.LogWarning(ex, "Could not ensure unique index on StripeProcessedEvents.EventId. Dedup races will be handled in code.");
+        }
+    }
+
+    /// <summary>
+    /// SPM — win-back throttle reset. A confirmed online booking is a genuine new
+    /// booking, so clear <see cref="Client.WinBackEmailSentAt"/> to re-arm a future
+    /// win-back if the client lapses again. Best-effort — never breaks the payment
+    /// or webhook path.
+    /// </summary>
+    private async Task ClearWinBackThrottleAsync(string? clientId)
+    {
+        if (string.IsNullOrWhiteSpace(clientId)) return;
+        try
+        {
+            await _clients.UpdateOneAsync(
+                c => c.Id == clientId,
+                Builders<Client>.Update.Set(c => c.WinBackEmailSentAt, (DateTime?)null));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to clear win-back throttle for client of attendance {ClientId}", clientId);
         }
     }
 
@@ -691,6 +715,10 @@ public class PaymentService : IPaymentService
         {
             var attendance = await _attendances.Find(a => a.Id == record.AttendanceId).FirstOrDefaultAsync();
             FireAndForgetPaymentPush(record, attendance, "STRIPE");
+
+            // A confirmed Stripe booking is a genuine new booking — clear the
+            // client's win-back throttle so a future lapse can be nudged again.
+            await ClearWinBackThrottleAsync(attendance?.ClientId);
 
             // RESERVED → BOOKED transition is now real (Stripe confirmed) — emit
             // the "New booking" push to the instructor + admins.

@@ -84,6 +84,19 @@ public class Client : BaseEntity
     /// <summary>Year the birthday email was last sent — so the daily job sends it at most once per year.</summary>
     public int? LastBirthdayEmailSentYear { get; set; }
 
+    /// <summary>
+    /// SPM — per-client win-back throttle. UTC timestamp of the last retention
+    /// "win-back" email we sent this client. Non-null means the client has already
+    /// been emailed for the CURRENT lapse and is suppressed across ALL their active
+    /// packages/windows in <see cref="SoulPilates.Services.RetentionReminderService"/>,
+    /// replacing the old per-package x per-window de-dupe that over-sent. Reset to
+    /// null on a GENUINE new booking (WALK_IN/ONLINE create paths in
+    /// SchedulingService/PaymentService) so a future lapse can be nudged again.
+    /// Additive + nullable — deployable without a data migration; see the pre-prod
+    /// backfill note in RetentionReminderService before enabling on production.
+    /// </summary>
+    public DateTime? WinBackEmailSentAt { get; set; }
+
     /// <summary>Highest VIP tier we've already emailed this client about ("VIP" / "SUPER_VIP").
     /// Null/empty = none sent yet. Prevents re-sending the achievement email each scan.</summary>
     public string? VipTierNotified { get; set; }

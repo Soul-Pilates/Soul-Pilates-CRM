@@ -25,6 +25,18 @@ namespace SoulPilates.Services;
 /// $push-appended. If the SMTP call throws, we leave the tag off so the next
 /// tick retries.
 /// </para>
+///
+/// <para>
+/// SPM — PER-CLIENT win-back throttle. The per-package x per-window
+/// <see cref="ClientPackage.RetentionRemindersSent"/> tag over-sent: a client
+/// with several active packages got one email per package per window, and the
+/// tag never cleared on a return booking. The authoritative gate is now
+/// <see cref="Client.WinBackEmailSentAt"/> — at most ONE win-back per lapse per
+/// CLIENT. On a successful send we stamp the client (NOT the package). A genuine
+/// new booking (WALK_IN/ONLINE create paths in SchedulingService/PaymentService)
+/// resets the stamp to null, re-arming a future win-back. The package tag is now
+/// used only to stop re-querying packages whose client has no email / opted out.
+/// </para>
 /// </summary>
 public class RetentionReminderService : IRetentionReminderService
 {
@@ -113,6 +125,19 @@ public class RetentionReminderService : IRetentionReminderService
                         continue;
                     }
 
+                    // ── Per-client win-back throttle (SPM) ─────────────────────
+                    // At most ONE win-back per lapse per CLIENT — regardless of how
+                    // many active packages or windows match. If we've already
+                    // stamped WinBackEmailSentAt for the current lapse, suppress the
+                    // send for every remaining package/window. A GENUINE new booking
+                    // clears the stamp (SchedulingService/PaymentService WALK_IN/
+                    // ONLINE create paths), re-arming a future win-back. We do NOT
+                    // tag the package here: the per-client stamp is the authoritative
+                    // gate, and a package tag would wrongly survive a booking reset.
+                    // (An already-throttled client's packages simply re-match the
+                    // filter each tick and short-circuit here on a cheap _id lookup.)
+                    if (client.WinBackEmailSentAt.HasValue) continue;
+
                     try
                     {
                         // Ensure a stable, unguessable token for the one-click unsubscribe link.
@@ -145,7 +170,9 @@ public class RetentionReminderService : IRetentionReminderService
                             ctaUrl: $"{_publicBaseUrl}/schedule",
                             ctaLabel: "Book a class");
 
-                        await TagSentAsync(pkg.Id, tag, ct);
+                        // Stamp the per-CLIENT throttle (not the package) so this
+                        // lapse is now covered across all of the client's packages.
+                        await MarkWinBackSentAsync(client.Id, nowUtc, ct);
                         sent++;
                     }
                     catch (Exception ex)
@@ -180,6 +207,17 @@ public class RetentionReminderService : IRetentionReminderService
         _packages.UpdateOneAsync(
             p => p.Id == packageId,
             Builders<ClientPackage>.Update.Push(p => p.RetentionRemindersSent, tag),
+            cancellationToken: ct);
+
+    /// <summary>
+    /// Stamp the per-client win-back throttle. Set once per lapse when a win-back
+    /// actually goes out; cleared to null on a genuine new booking (see
+    /// SchedulingService/PaymentService).
+    /// </summary>
+    private Task MarkWinBackSentAsync(string clientId, DateTime nowUtc, CancellationToken ct) =>
+        _clients.UpdateOneAsync(
+            c => c.Id == clientId,
+            Builders<Client>.Update.Set(c => c.WinBackEmailSentAt, nowUtc),
             cancellationToken: ct);
 
     /// <summary>

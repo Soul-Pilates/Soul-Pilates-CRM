@@ -1974,24 +1974,32 @@ public class AnalyticsService : IAnalyticsService
     {
         if (range == null) throw new ArgumentNullException(nameof(range));
 
-        var attendances = await _attendances
-            .Find(Builders<Attendance>.Filter.And(
-                Builders<Attendance>.Filter.Gte(a => a.BookedAt, range.StartDate),
-                Builders<Attendance>.Filter.Lt(a => a.BookedAt, range.EndDate),
-                Builders<Attendance>.Filter.In(a => a.Status, ActiveBookedStatuses)))
-            .Project(a => new { a.PaymentMethod, a.AmountPaid })
+        // SPM — aggregate from the Payments collection (real per-invoice
+        // {method, amount} tender splits) rather than the single
+        // Attendance.PaymentMethod stamp. That stamp collapses a multi-tender
+        // invoice (e.g. part CARD + part CASH, or a Stripe deposit + at-studio
+        // balance) to ONE method and misattributes the whole booking's value to
+        // it. Each Payment row is one real tender line, so both the counts and the
+        // revenue now reflect how money actually came in. Return shape is
+        // unchanged (Method / BookingCount / RevenueVnd / Share) — BookingCount is
+        // now the number of payment lines for that method.
+        var payments = await _payments
+            .Find(Builders<Payment>.Filter.And(
+                Builders<Payment>.Filter.Gte(p => p.PaymentDate, range.StartDate),
+                Builders<Payment>.Filter.Lt(p => p.PaymentDate, range.EndDate)))
+            .Project(p => new { p.PaymentMethod, p.AmountPaid })
             .ToListAsync();
 
-        if (attendances.Count == 0) return new List<PaymentMethodDistributionDto>();
+        if (payments.Count == 0) return new List<PaymentMethodDistributionDto>();
 
-        var total = attendances.Count;
-        return attendances
-            .GroupBy(a => a.PaymentMethod ?? "UNKNOWN")
+        var total = payments.Count;
+        return payments
+            .GroupBy(p => string.IsNullOrWhiteSpace(p.PaymentMethod) ? "UNKNOWN" : p.PaymentMethod)
             .Select(g => new PaymentMethodDistributionDto
             {
                 Method = g.Key,
                 BookingCount = g.Count(),
-                RevenueVnd = g.Sum(a => a.AmountPaid ?? 0m),
+                RevenueVnd = g.Sum(p => p.AmountPaid),
                 Share = Math.Round((decimal)g.Count() / total, 4),
             })
             .OrderByDescending(r => r.BookingCount)

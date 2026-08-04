@@ -1538,6 +1538,8 @@ public class SchedulingService : ISchedulingService
         }
 
         // P5-PWA — a POS walk-in sale is a real booking; notify like any booking.
+        // A genuine walk-in booking ends the client's lapse — clear the win-back throttle.
+        await ClearWinBackThrottleAsync(clientId);
         FireAndForgetManualBookingPush(attendance, session);
 
         // 8. Create linked Invoice + Payment via InvoiceService
@@ -1937,6 +1939,10 @@ public class SchedulingService : ISchedulingService
             await ReleaseSessionCapacityAsync(sessionId, quantity);
             throw;
         }
+
+        // A genuine ONLINE reservation ends the client's lapse — clear the win-back
+        // throttle (also cleared on Stripe confirmation in PaymentService).
+        await ClearWinBackThrottleAsync(clientId);
 
         return attendance;
     }
@@ -2476,9 +2482,29 @@ public class SchedulingService : ISchedulingService
         // P5-PWA — a manual desk booking (admin / receptionist / instructor add)
         // is a real booking too, so fire the same "New booking" push the customer
         // self-service path fires. Fire-and-forget: never fails the booking.
+        // A genuine desk booking ends the client's lapse — clear the win-back throttle.
+        await ClearWinBackThrottleAsync(clientId);
         FireAndForgetManualBookingPush(attendance, session);
 
         return attendance;
+    }
+
+    /// <summary>
+    /// SPM — win-back throttle reset. A genuine new booking ends a client's
+    /// "lapse", so clear <see cref="Client.WinBackEmailSentAt"/> to re-arm a
+    /// future win-back email if they lapse again (RetentionReminderService).
+    /// Best-effort: a failure here must never fail the booking that triggered it.
+    /// </summary>
+    private async Task ClearWinBackThrottleAsync(string? clientId)
+    {
+        if (string.IsNullOrWhiteSpace(clientId)) return;
+        try
+        {
+            await _clients.UpdateOneAsync(
+                c => c.Id == clientId,
+                Builders<Client>.Update.Set(c => c.WinBackEmailSentAt, (DateTime?)null));
+        }
+        catch { /* throttle reset is best-effort; never break a booking */ }
     }
 
     /// <summary>
