@@ -856,6 +856,8 @@ public class SchedulingService : ISchedulingService
 
         // P5-PWA — staff booked a client in (credit book); notify like any booking.
         FireAndForgetManualBookingPush(attendance, session);
+        // Manual booking confirmation email (board: "Manual booking confirmation email").
+        FireAndForgetManualBookingEmail(attendance, session);
 
         return attendance;
     }
@@ -1539,6 +1541,8 @@ public class SchedulingService : ISchedulingService
 
         // P5-PWA — a POS walk-in sale is a real booking; notify like any booking.
         FireAndForgetManualBookingPush(attendance, session);
+        // Manual booking confirmation email (board: "Manual booking confirmation email").
+        FireAndForgetManualBookingEmail(attendance, session);
 
         // 8. Create linked Invoice + Payment via InvoiceService
         string? invoiceId = null;
@@ -2477,8 +2481,63 @@ public class SchedulingService : ISchedulingService
         // is a real booking too, so fire the same "New booking" push the customer
         // self-service path fires. Fire-and-forget: never fails the booking.
         FireAndForgetManualBookingPush(attendance, session);
+        // Manual booking confirmation email (board: "Manual booking confirmation email").
+        FireAndForgetManualBookingEmail(attendance, session);
 
         return attendance;
+    }
+
+    /// <summary>
+    /// Board card "Manual booking confirmation email" — send the customer the same
+    /// booking-confirmation email the online flow sends, but for MANUAL desk bookings
+    /// (staff/receptionist: credit book via BookClientAsync, POS walk-in via
+    /// WalkInCheckoutAsync, and admin/instructor add-to-session via AdminAddStudentAsync).
+    /// These paths create a BOOKED Attendance directly and never pass through
+    /// PaymentService, so they were the only booking-create routes that never emailed
+    /// the client.
+    ///
+    /// No double-send: ONLINE bookings are created RESERVED by ReserveSpotAsync and are
+    /// emailed by PaymentService.FireAndForgetBookingEmail at the RESERVED→BOOKED
+    /// transition — they never reach these manual methods. Mirrors the exact
+    /// SendBookingConfirmationAsync arguments used by CustomerAuthService.
+    ///
+    /// The manual create paths don't all denormalise the client's email/name onto the
+    /// Attendance (BookClientAsync/AdminAddStudentAsync only carry the ClientId), so the
+    /// email/name is resolved from the Client record when missing. Guarded on a non-empty
+    /// email; fire-and-forget so a mail failure never fails the booking.
+    /// </summary>
+    private void FireAndForgetManualBookingEmail(Attendance attendance, CalendarSession session)
+    {
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                var email = attendance.ClientEmail;
+                var name = attendance.ClientName;
+                if (string.IsNullOrWhiteSpace(email) && !string.IsNullOrWhiteSpace(attendance.ClientId))
+                {
+                    var client = await _clients.Find(c => c.Id == attendance.ClientId).FirstOrDefaultAsync();
+                    if (client is not null)
+                    {
+                        if (string.IsNullOrWhiteSpace(email)) email = client.Email;
+                        if (string.IsNullOrWhiteSpace(name)) name = client.FullName;
+                    }
+                }
+
+                if (string.IsNullOrWhiteSpace(email)) return; // no address on file — nothing to send
+
+                await _emailService.SendBookingConfirmationAsync(
+                    email,
+                    string.IsNullOrWhiteSpace(name) ? "Customer" : name,
+                    attendance.BookingReference,
+                    session.ClassName,
+                    session.InstructorName,
+                    session.StartTime,
+                    session.Format,
+                    session.EndTime);
+            }
+            catch { /* email service already logs; never fail the booking over a mail error */ }
+        });
     }
 
     /// <summary>
