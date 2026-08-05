@@ -59,5 +59,13 @@ public class ClientDto
 
     /// <summary>Customer-portal account status: "none" (guest — no account), "pending" (invited, not activated), or "active".</summary>
     public string accountStatus { get; set; } = "none";
+
+    /// <summary>
+    /// Whether the client receives retention / marketing check-in emails.
+    /// This is the inverse of the entity's <c>RetentionRemindersOptedOut</c> flag —
+    /// a client is "subscribed" unless they've opted out — surfaced as a toggle on
+    /// the admin client-profile page. Defaults to subscribed (ON).
+    /// </summary>
+    public bool emailSubscribed { get; set; } = true;
 }
 

@@ -145,6 +145,15 @@ public class ClientService : IClientService
         return client;
     }
 
+    public async Task SetEmailSubscribedAsync(string id, bool subscribed)
+    {
+        // Targeted single-field update — never a full ReplaceOne — so the client's
+        // other state is untouched. "Subscribed" is the inverse of the opt-out flag.
+        await _clients.UpdateOneAsync(
+            c => c.Id == id,
+            Builders<Client>.Update.Set(c => c.RetentionRemindersOptedOut, !subscribed));
+    }
+
     public async Task UpdateClientAsync(string id, Client client)
     {
         var existing = await _clients.Find(c => c.Id == id).FirstOrDefaultAsync();

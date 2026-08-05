@@ -217,6 +217,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
                 <th class="num">Classes</th>
                 <th class="num">Bookings</th>
                 <th class="num">Checked In</th>
+                <th class="num" title="Packages purchased in this period attributed to the instructor whose class the buyer most recently attended before buying (last-touch).">Pkgs Sold</th>
+                <th class="num" title="Classes taught ÷ packages converted. Lower = better at turning attendees into package buyers.">Classes / Pkg</th>
               </tr>
             </thead>
             <tbody id="instructorPerfTable"></tbody>
@@ -3314,7 +3316,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         const tbody = document.getElementById("instructorPerfTable");
         if (rows.length === 0) {
           tbody.innerHTML =
-            '<tr><td colspan="4" style="text-align:center;color:var(--color-text-muted);">No data</td></tr>';
+            '<tr><td colspan="6" style="text-align:center;color:var(--color-text-muted);">No data</td></tr>';
           return;
         }
         tbody.innerHTML = rows
@@ -3322,9 +3324,11 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             (r) => `
         <tr>
           <td>${r.instructorName || "—"}</td>
-          <td class="num">${r.classesHeld ?? 0}</td>
+          <td class="num">${r.totalClasses ?? r.classesHeld ?? 0}</td>
           <td class="num">${r.totalBookings ?? 0}</td>
           <td class="num">${r.totalCheckedIn ?? 0}</td>
+          <td class="num"><strong>${r.packagesSold ?? 0}</strong></td>
+          <td class="num">${r.classesPerPackage != null ? r.classesPerPackage.toFixed(2) : "—"}</td>
         </tr>
       `,
           )

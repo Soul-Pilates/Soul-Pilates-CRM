@@ -114,6 +114,7 @@ public class ClientController : ControllerBase
             lifetimeValue = c.LifetimeValue,
             attendedClasses = attended,
             vipTier = ComputeVipTier(settings, c.LifetimeValue, attended),
+            emailSubscribed = !c.RetentionRemindersOptedOut,
         };
         // Portal account status drives the "send account setup email" button on the profile.
         var acct = await _customerAuth.GetAccountByClientIdAsync(id);
@@ -253,9 +254,41 @@ public class ClientController : ControllerBase
             FirstVisitDate = existing.FirstVisitDate,
             LifetimeValue = existing.LifetimeValue,
             CreatedAt = existing.CreatedAt,
+            // ── Preserve server-managed state across a profile save ──
+            // UpdateClientAsync does a full document REPLACE, so any field not
+            // copied here is silently reset to its default. Before this, saving
+            // a client from the edit form wiped their retention opt-out (re-
+            // subscribing an unsubscribed client), their unsubscribe token, and
+            // the win-back / birthday / VIP-notified throttles. The email-
+            // subscription toggle is edited through its own dedicated endpoint
+            // (SetEmailSubscription), never via this generic PUT.
+            RetentionRemindersOptedOut = existing.RetentionRemindersOptedOut,
+            UnsubscribeToken = existing.UnsubscribeToken,
+            WinBackEmailSentAt = existing.WinBackEmailSentAt,
+            LastBirthdayEmailSentYear = existing.LastBirthdayEmailSentYear,
+            VipTierNotified = existing.VipTierNotified,
+            IsStudioRentalProfile = existing.IsStudioRentalProfile,
+            StudioRentalStaffId = existing.StudioRentalStaffId,
         };
         await _clientService.UpdateClientAsync(id, client);
         return Ok();
+    }
+
+    /// <summary>
+    /// Toggle a client's email subscription (retention / marketing check-in
+    /// emails) from the admin profile page. Sets the entity's
+    /// <c>RetentionRemindersOptedOut</c> to the inverse of <c>subscribed</c> via a
+    /// targeted single-field update — it does NOT replace the rest of the
+    /// document, so it is safe to call independently of the full profile save.
+    /// </summary>
+    [HttpPut("{id}/email-subscription")]
+    public async Task<IActionResult> SetEmailSubscription(string id, [FromBody] EmailSubscriptionUpdateDto body)
+    {
+        if (body == null) return BadRequest(new { error = "Missing body." });
+        var existing = await _clientService.GetClientByIdAsync(id);
+        if (existing == null) return NotFound();
+        await _clientService.SetEmailSubscribedAsync(id, body.subscribed);
+        return Ok(new { id, emailSubscribed = body.subscribed });
     }
 
     /// <summary>
@@ -271,4 +304,11 @@ public class ClientController : ControllerBase
     /// </summary>
     private static string? NormalisePartnerId(string? raw)
         => string.IsNullOrWhiteSpace(raw) ? null : raw.Trim();
+}
+
+/// <summary>Request body for <c>PUT api/client/{id}/email-subscription</c>.</summary>
+public class EmailSubscriptionUpdateDto
+{
+    /// <summary>True to (re)subscribe the client to check-in emails, false to opt out.</summary>
+    public bool subscribed { get; set; } = true;
 }

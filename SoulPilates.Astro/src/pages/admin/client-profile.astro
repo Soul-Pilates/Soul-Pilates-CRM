@@ -380,6 +380,50 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 </AdminLayout>
 
 <style is:global>
+  /* Email-subscription toggle on the client profile Account Info card. */
+  .sp-switch {
+    position: relative;
+    display: inline-block;
+    width: 40px;
+    height: 22px;
+    flex: 0 0 auto;
+    cursor: pointer;
+  }
+  .sp-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    position: absolute;
+  }
+  .sp-switch-slider {
+    position: absolute;
+    inset: 0;
+    background: var(--color-border);
+    border-radius: 22px;
+    transition: background 0.15s ease;
+  }
+  .sp-switch-slider::before {
+    content: "";
+    position: absolute;
+    height: 16px;
+    width: 16px;
+    left: 3px;
+    top: 3px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.15s ease;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  }
+  .sp-switch input:checked + .sp-switch-slider {
+    background: var(--color-success, #45b68d);
+  }
+  .sp-switch input:checked + .sp-switch-slider::before {
+    transform: translateX(18px);
+  }
+  .sp-switch input:disabled + .sp-switch-slider {
+    opacity: 0.5;
+    cursor: default;
+  }
   .wallet-card {
     background: var(--color-surface);
     border: 1px solid var(--color-border);
@@ -427,6 +471,39 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
   document.getElementById("editClientBtn").href =
     `/admin/client-form?id=${clientId}`;
+
+  // Toggle the client's email subscription (retention / marketing check-in
+  // emails). Persists via a dedicated single-field endpoint so it never
+  // clobbers the rest of the profile. Reverts the checkbox on failure.
+  window.setEmailSubscribed = async function (el) {
+    const subscribed = !!el.checked;
+    el.disabled = true;
+    try {
+      const res = await fetch(`${API}/api/client/${clientId}/email-subscription`, {
+        method: "PUT",
+        headers: {
+          Authorization: "Bearer " + token,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ subscribed }),
+      });
+      if (!res.ok) throw new Error(`Failed (${res.status})`);
+      const lbl = el.closest(".sp-switch");
+      if (lbl) lbl.title = subscribed ? "Subscribed — click to unsubscribe" : "Unsubscribed — click to re-subscribe";
+      (window.showToast || (() => {}))(
+        subscribed ? "Client re-subscribed to check-in emails." : "Client unsubscribed from check-in emails.",
+        "success",
+      );
+    } catch (e) {
+      el.checked = !subscribed; // revert
+      (window.showToast || ((m) => alert(m)))(
+        "Could not update email subscription — " + (e.message || "please try again."),
+        "error",
+      );
+    } finally {
+      el.disabled = false;
+    }
+  };
 
   // Send (or resend) the account-setup email to a guest client.
   window.sendAccountInvite = async function () {
@@ -517,6 +594,13 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             <div class="flex justify-between"><span class="text-muted">Member since</span><span>${c.createdAt ? new Date(c.createdAt).toLocaleDateString("en-US", { month: "short", year: "numeric" }) : "—"}</span></div>
             <div class="flex justify-between"><span class="text-muted">Partner code</span><span>${c.partnerCode || "—"}</span></div>
             <div class="flex justify-between"><span class="text-muted">Portal account</span><span>${c.accountStatus === 'active' ? '<span style="color:var(--color-success);">✓ Active</span>' : c.accountStatus === 'pending' ? '<span style="color:var(--color-warning);">⏳ Invite sent</span>' : '<span style="color:var(--color-text-muted);">Guest — no account</span>'}</span></div>
+            <div class="flex justify-between" style="align-items:center;">
+              <span class="text-muted" title="Retention & marketing check-in emails. Unchecks automatically when the client uses the one-click unsubscribe link.">Email subscribed</span>
+              <label class="sp-switch" title="${c.emailSubscribed !== false ? 'Subscribed — click to unsubscribe' : 'Unsubscribed — click to re-subscribe'}">
+                <input type="checkbox" id="emailSubscribedToggle" ${c.emailSubscribed !== false ? 'checked' : ''} onchange="setEmailSubscribed(this)" />
+                <span class="sp-switch-slider"></span>
+              </label>
+            </div>
           </div>
           ${c.accountStatus !== 'active' ? `
             <button id="accountInviteBtn" class="btn btn-secondary btn-sm" style="width:100%;margin-top:14px;font-weight:600;" ${!c.email ? 'disabled title="Add an email to this client first"' : ''} onclick="sendAccountInvite()">
