@@ -17,6 +17,24 @@ public class CustomerAccount : BaseEntity
     [BsonRepresentation(BsonType.ObjectId)]
     public string? ClientId { get; set; }
 
+    // ── Federated identity (Google Sign-in / Sign-up) ──
+    /// <summary>
+    /// Google's stable subject identifier (the id_token <c>sub</c> claim) once
+    /// this account has been linked to a Google identity. Null for pure
+    /// password accounts. Matched first on Google sign-in so a later email
+    /// change on the Google side still resolves to the same account.
+    /// </summary>
+    public string? GoogleId { get; set; }
+
+    /// <summary>
+    /// How the account can authenticate: <c>"password"</c> (default),
+    /// <c>"google"</c> (created via Google, no usable password), or
+    /// <c>"password,google"</c> once a password account links Google. Purely
+    /// informational — login paths key off <see cref="PasswordHash"/> and
+    /// <see cref="GoogleId"/> — but handy for the UI and audits.
+    /// </summary>
+    public string? AuthProvider { get; set; } = "password";
+
     // Email verification
     public bool EmailVerified { get; set; } = false;
     public string? EmailVerificationToken { get; set; }

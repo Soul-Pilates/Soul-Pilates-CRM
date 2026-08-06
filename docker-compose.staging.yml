@@ -105,6 +105,11 @@ services:
       MongoDbSettings__DatabaseName: soulpilates
       JwtSettings__Secret: ${JWT_SECRET}
       JwtSettings__PreviousSecret: ${JWT_PREVIOUS_SECRET:-}
+      # Google Sign-in / Sign-up. Empty by default → feature self-gates OFF
+      # (routes 404, button hidden). Set these to light it up.
+      GoogleAuth__ClientId: ${GOOGLE_CLIENT_ID:-}
+      GoogleAuth__ClientSecret: ${GOOGLE_CLIENT_SECRET:-}
+      GoogleAuth__RedirectUri: ${GOOGLE_REDIRECT_URI:-}
       StorageSettings__Endpoint: "http://rustfs:9000"
       StorageSettings__AccessKey: ${RUSTFS_ACCESS_KEY}
       StorageSettings__SecretKey: ${RUSTFS_SECRET_KEY}

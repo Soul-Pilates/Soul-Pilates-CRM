@@ -118,6 +118,13 @@ try
     builder.Services.AddScoped<IExportService, ExportService>();
     builder.Services.AddScoped<IEmailService, EmailService>();
     builder.Services.AddScoped<ICustomerAuthService, CustomerAuthService>();
+    // ── Google Sign-in / Sign-up (authorization-code flow) ────────────────
+    // Bound from the "GoogleAuth" section (GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET
+    // / GOOGLE_REDIRECT_URI via the container's GoogleAuth__* env). Self-gates:
+    // with no client id/secret the endpoints 404 and the frontend hides the button.
+    builder.Services.Configure<GoogleAuthSettings>(builder.Configuration.GetSection("GoogleAuth"));
+    builder.Services.AddHttpClient("google-oauth");
+    builder.Services.AddScoped<IGoogleOAuthService, GoogleOAuthService>();
     builder.Services.AddScoped<IPaymentService, PaymentService>();
     builder.Services.AddSingleton<IMediaStorage, MediaStorageService>();
     builder.Services.AddSingleton<IDocumentRenderer, QuestPdfDocumentRenderer>();

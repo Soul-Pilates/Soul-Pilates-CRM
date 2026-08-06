@@ -119,6 +119,12 @@ services:
       # P4-S12 — optional previous-key slot for the rotation grace window.
       # Empty string is interpreted by Program.cs as "no previous key" (single-key mode).
       JwtSettings__PreviousSecret: ${JWT_PREVIOUS_SECRET:-}
+      # Google Sign-in / Sign-up. Empty by default → feature self-gates OFF
+      # (routes 404, button hidden). Populate GOOGLE_CLIENT_ID /
+      # GOOGLE_CLIENT_SECRET / GOOGLE_REDIRECT_URI in prod.env to enable.
+      GoogleAuth__ClientId: ${GOOGLE_CLIENT_ID:-}
+      GoogleAuth__ClientSecret: ${GOOGLE_CLIENT_SECRET:-}
+      GoogleAuth__RedirectUri: ${GOOGLE_REDIRECT_URI:-}
       StorageSettings__Endpoint: "http://rustfs:9000"
       StorageSettings__AccessKey: ${RUSTFS_ACCESS_KEY}
       StorageSettings__SecretKey: ${RUSTFS_SECRET_KEY}

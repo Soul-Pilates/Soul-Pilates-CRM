@@ -15,6 +15,20 @@ public interface ICustomerAuthService
     /// </summary>
     Task<string?> MatchExistingAccountAsync(string? email, string? phone);
     Task<(string token, CustomerAccount account)?> LoginAsync(string email, string password);
+
+    /// <summary>
+    /// Sign in — or, for a first-time email, sign UP — a customer via a verified
+    /// Google identity, then mint the SAME JWT the password flow issues.
+    /// Resolution order: (1) match by <paramref name="googleId"/>; (2) match by
+    /// verified email and link Google to that existing (possibly password)
+    /// account; (3) create a brand-new Google-provisioned account auto-linked to
+    /// any matching CRM Client. <paramref name="emailVerified"/> MUST be true —
+    /// callers pass Google's <c>email_verified</c> — so an unverified Google
+    /// email can never hijack a password account. Returns the token, the
+    /// account, and whether a new account was created.
+    /// </summary>
+    Task<(string token, CustomerAccount account, bool isNewUser)> SignInWithGoogleAsync(
+        string googleId, string email, bool emailVerified, string? fullName);
     Task<bool> VerifyEmailAsync(string token);
     Task<CustomerAccount?> GetAccountByIdAsync(string accountId);
     Task<CustomerAccount?> GetAccountByClientIdAsync(string clientId);
