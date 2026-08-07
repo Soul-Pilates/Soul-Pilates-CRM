@@ -1016,6 +1016,11 @@ const localBusinessSchema = {
           </div>
         </div>
 
+        <div class="hp-footer-legal">
+          <a href="/privacy">Privacy Policy</a>
+          <span class="hp-footer-legal-sep" aria-hidden="true">·</span>
+          <a href="/terms">Terms &amp; Conditions</a>
+        </div>
         <div class="hp-footer-copyright">
           Soul Pilates ©2026 All Rights Reserved
         </div>
@@ -2644,6 +2649,30 @@ const localBusinessSchema = {
       }
 
       /* Copyright */
+      .hp-footer-legal {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding-top: 24px;
+        font-family: "Inter", sans-serif;
+        font-size: 13px;
+      }
+      .hp-footer-legal a {
+        color: var(--hp-text2, inherit);
+        text-decoration: none;
+        font-weight: 500;
+        transition: opacity 0.2s ease;
+      }
+      .hp-footer-legal a:hover {
+        text-decoration: underline;
+        opacity: 0.75;
+      }
+      .hp-footer-legal-sep {
+        color: var(--hp-text3);
+        opacity: 0.6;
+      }
       .hp-footer-copyright {
         padding: 24px 0;
         border-top: 1px solid rgba(0, 0, 0, 0.08);

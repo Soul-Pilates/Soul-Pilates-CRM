@@ -1,0 +1,316 @@
+---
+import CustomerLayout from "../layouts/CustomerLayout.astro";
+
+const lastUpdated = "7 August 2026";
+const contactEmail = "contact@soulpilates.com.vn";
+---
+
+<CustomerLayout
+  title="Terms & Conditions"
+  activePage=""
+  description="The terms and conditions for using Soul Pilates services and booking classes."
+>
+  <div class="sp-content sp-legal">
+    <header class="sp-legal-header">
+      <h1 class="sp-heading-page">Terms &amp; Conditions</h1>
+      <p class="sp-legal-updated">Last updated {lastUpdated}</p>
+      <p class="sp-text-body sp-text-muted">
+        These Terms &amp; Conditions govern your use of the Soul Pilates website,
+        booking portal, and studio services. Please read them carefully. By
+        creating an account, booking a class, or otherwise using our services you
+        agree to these terms.
+      </p>
+    </header>
+
+    <section class="sp-legal-card">
+      <h2 class="sp-heading-section">1. Acceptance of terms</h2>
+      <p class="sp-text-body">
+        By accessing or using Soul Pilates services, you confirm that you accept
+        these Terms &amp; Conditions and agree to comply with them. If you do not
+        agree, please do not use our services. These terms should be read
+        together with our
+        <a href="/privacy">Privacy Policy</a>.
+      </p>
+    </section>
+
+    <section class="sp-legal-card">
+      <h2 class="sp-heading-section">2. Your account</h2>
+      <ul class="sp-legal-list">
+        <li>
+          You must provide accurate, current, and complete information when
+          creating your account and keep it up to date.
+        </li>
+        <li>
+          You are responsible for keeping your login credentials confidential and
+          for all activity that occurs under your account.
+        </li>
+        <li>
+          You must notify us promptly at
+          <a href={`mailto:${contactEmail}`}>{contactEmail}</a> if you suspect any
+          unauthorised use of your account.
+        </li>
+        <li>
+          You may sign in using a password or, if you choose, with Google. You are
+          responsible for the security of any third-party account you use to sign
+          in.
+        </li>
+      </ul>
+    </section>
+
+    <section class="sp-legal-card">
+      <h2 class="sp-heading-section">3. Bookings, credits, and packages</h2>
+      <ul class="sp-legal-list">
+        <li>
+          Classes may be booked through your account, subject to availability.
+        </li>
+        <li>
+          Class packages provide a number of credits that can be redeemed for
+          eligible classes. Credits and packages are personal to you and are not
+          transferable or exchangeable for cash unless stated otherwise.
+        </li>
+        <li>
+          Certain classes may require a specific class format or credit type
+          (for example, Group or Private).
+        </li>
+        <li>
+          We may set reasonable limits on bookings, rescheduling, and
+          cancellations to keep spots fair and available for all members.
+        </li>
+      </ul>
+    </section>
+
+    <section class="sp-legal-card">
+      <h2 class="sp-heading-section">4. Cancellation and no-show policy</h2>
+      <p class="sp-text-body">
+        To keep classes available for everyone, you must cancel a booked class at
+        least <strong>12 hours</strong> before its scheduled start time.
+      </p>
+      <ul class="sp-legal-list">
+        <li>
+          Cancellations made within the required window free up your class credit
+          for future use.
+        </li>
+        <li>
+          Late cancellations (after the cancellation window) and no-shows forfeit
+          the class credit or payment for that booking.
+        </li>
+        <li>
+          Repeated late cancellations or no-shows may affect your ability to book
+          in future.
+        </li>
+      </ul>
+      <p class="sp-text-body">
+        Specific cancellation windows for different class types and payment
+        methods, along with any reschedule options, are described in our
+        <a href="/booking-policy">Booking Policy</a>, which forms part of these
+        terms.
+      </p>
+    </section>
+
+    <section class="sp-legal-card">
+      <h2 class="sp-heading-section">5. Payments, pricing, and refunds</h2>
+      <ul class="sp-legal-list">
+        <li>
+          Prices for classes and packages are shown at the time of purchase and
+          may change from time to time.
+        </li>
+        <li>
+          Online payments are processed securely by Stripe. Soul Pilates does not
+          store your full card details.
+        </li>
+        <li>
+          Except where required by law or expressly stated, payments and package
+          purchases are non-refundable. Credits forfeited under the cancellation
+          and no-show policy are not refundable.
+        </li>
+        <li>
+          If you believe you have been charged in error, contact us at
+          <a href={`mailto:${contactEmail}`}>{contactEmail}</a> and we will review
+          the matter.
+        </li>
+      </ul>
+    </section>
+
+    <section class="sp-legal-card">
+      <h2 class="sp-heading-section">6. Package expiry</h2>
+      <p class="sp-text-body">
+        Class packages and credits are valid for the term stated at the time of
+        purchase. Unless otherwise stated, credits that are not used within their
+        stated validity period expire and cannot be redeemed or refunded. Please
+        check the validity of your package before purchase.
+      </p>
+    </section>
+
+    <section class="sp-legal-card">
+      <h2 class="sp-heading-section">7. Studio rules, health, and safety</h2>
+      <p class="sp-text-body">
+        Pilates and related physical exercise involve inherent risks. Your health
+        and safety matter to us, so please read the following carefully:
+      </p>
+      <ul class="sp-legal-list">
+        <li>
+          You participate in classes and use our facilities voluntarily and at
+          your own risk.
+        </li>
+        <li>
+          You should consult a physician or qualified healthcare professional
+          before beginning any exercise programme, particularly if you are
+          pregnant, recovering from injury or surgery, or have any medical
+          condition.
+        </li>
+        <li>
+          You are responsible for informing us of any relevant health conditions,
+          injuries, or limitations and for exercising within your own limits. You
+          should stop and seek assistance if you feel unwell or experience pain.
+        </li>
+        <li>
+          You agree to follow the instructions of our instructors and any studio
+          rules, and to use equipment safely and as directed.
+        </li>
+        <li>
+          By participating, you acknowledge and assume the risks associated with
+          physical exercise, including the risk of injury.
+        </li>
+      </ul>
+    </section>
+
+    <section class="sp-legal-card">
+      <h2 class="sp-heading-section">8. Limitation of liability</h2>
+      <p class="sp-text-body">
+        To the fullest extent permitted by law, Soul Pilates and its instructors,
+        staff, and affiliates will not be liable for any injury, loss, or damage
+        arising from your voluntary participation in classes or use of our
+        facilities, except where such liability cannot be excluded under
+        applicable law. Nothing in these terms limits liability for death or
+        personal injury caused by our negligence to the extent that it cannot be
+        excluded by law.
+      </p>
+    </section>
+
+    <section class="sp-legal-card">
+      <h2 class="sp-heading-section">9. Intellectual property</h2>
+      <p class="sp-text-body">
+        All content on our website and in our services — including text, graphics,
+        logos, images, class descriptions, and software — is owned by or licensed
+        to Soul Pilates and is protected by intellectual property laws. You may
+        not copy, reproduce, distribute, or create derivative works from our
+        content without our prior written permission.
+      </p>
+    </section>
+
+    <section class="sp-legal-card">
+      <h2 class="sp-heading-section">10. Governing law</h2>
+      <p class="sp-text-body">
+        These Terms &amp; Conditions are governed by and construed in accordance
+        with the laws of Vietnam. Any disputes arising out of or in connection
+        with these terms will be subject to the jurisdiction of the competent
+        courts of Vietnam.
+      </p>
+    </section>
+
+    <section class="sp-legal-card">
+      <h2 class="sp-heading-section">11. Changes to these terms</h2>
+      <p class="sp-text-body">
+        We may update these Terms &amp; Conditions from time to time. When we do,
+        we will revise the "Last updated" date above. Your continued use of our
+        services after an update means you accept the revised terms.
+      </p>
+    </section>
+
+    <section class="sp-legal-card">
+      <h2 class="sp-heading-section">12. Contact us</h2>
+      <p class="sp-text-body">
+        If you have any questions about these Terms &amp; Conditions, contact us
+        at <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.
+      </p>
+      <p class="sp-legal-effective">Effective date: {lastUpdated}</p>
+    </section>
+  </div>
+
+  <style is:global>
+    .sp-legal {
+      max-width: 760px;
+      padding-bottom: 80px;
+    }
+    .sp-legal-header {
+      margin-bottom: 24px;
+    }
+    .sp-legal-header h1 {
+      margin-bottom: 4px;
+    }
+    .sp-legal-updated {
+      font-family: "Inter", sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--sp-primary, #8b5cf6);
+      margin: 0 0 12px;
+    }
+    .sp-legal-card {
+      background: var(--sp-surface, #fff);
+      border: 1px solid var(--sp-border, #e5e7eb);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+    [data-theme="dark"] .sp-legal-card {
+      background: var(--sp-surface-raised, #1e1e2e);
+      border-color: var(--sp-border, #2e2e3e);
+    }
+    .sp-legal-card h2 {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .sp-legal-card p.sp-text-body {
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--sp-text-secondary, #4b5563);
+      margin-bottom: 12px;
+    }
+    .sp-legal-card p.sp-text-body:last-child {
+      margin-bottom: 0;
+    }
+    [data-theme="dark"] .sp-legal-card p.sp-text-body {
+      color: var(--sp-text-secondary, #c7c7d1);
+    }
+    .sp-legal-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sp-legal-list li {
+      position: relative;
+      padding-left: 20px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--sp-text-secondary, #4b5563);
+    }
+    [data-theme="dark"] .sp-legal-list li {
+      color: var(--sp-text-secondary, #c7c7d1);
+    }
+    .sp-legal-list li::before {
+      content: "•";
+      position: absolute;
+      left: 6px;
+      color: var(--sp-primary, #8b5cf6);
+      font-weight: 700;
+    }
+    .sp-legal-card a {
+      color: var(--sp-primary, #8b5cf6);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .sp-legal-card a:hover {
+      text-decoration: underline;
+    }
+    .sp-legal-effective {
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--sp-text-muted, #9ca3af);
+    }
+  </style>
+</CustomerLayout>

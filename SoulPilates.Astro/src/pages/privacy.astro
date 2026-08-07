@@ -1,0 +1,348 @@
+---
+import CustomerLayout from "../layouts/CustomerLayout.astro";
+
+const lastUpdated = "7 August 2026";
+const contactEmail = "contact@soulpilates.com.vn";
+---
+
+<CustomerLayout
+  title="Privacy Policy"
+  activePage=""
+  description="How Soul Pilates collects, uses, and protects your personal information."
+>
+  <div class="sp-content sp-legal">
+    <header class="sp-legal-header">
+      <h1 class="sp-heading-page">Privacy Policy</h1>
+      <p class="sp-legal-updated">Last updated {lastUpdated}</p>
+      <p class="sp-text-body sp-text-muted">
+        This Privacy Policy explains what personal information Soul Pilates
+        collects, why we collect it, how we use and protect it, and the choices
+        you have. It applies to our website, booking portal, and related
+        services.
+      </p>
+    </header>
+
+    <section class="sp-legal-card">
+      <h2 class="sp-heading-section">1. Who we are</h2>
+      <p class="sp-text-body">
+        Soul Pilates ("Soul Pilates", "we", "us", or "our") is a boutique
+        Pilates studio based in Da Nang, Vietnam. We are the controller
+        responsible for the personal information described in this policy.
+      </p>
+      <p class="sp-text-body">
+        If you have any questions about this policy or how we handle your
+        information, contact us at
+        <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.
+      </p>
+    </section>
+
+    <section class="sp-legal-card">
+      <h2 class="sp-heading-section">2. Information we collect</h2>
+      <p class="sp-text-body">We collect the following categories of information:</p>
+      <ul class="sp-legal-list">
+        <li>
+          <strong>Account information.</strong> When you create an account we
+          collect your name, email address, phone number, and a securely hashed
+          password. We never store your password in plain text.
+        </li>
+        <li>
+          <strong>Google sign-in data.</strong> If you choose to sign in or
+          register with Google, we receive your Google account's email address
+          and basic profile information (such as your name) together with a
+          stable Google identifier. We use this only to create or sign you in to
+          your Soul Pilates account.
+        </li>
+        <li>
+          <strong>Profile and onboarding details.</strong> You may provide
+          additional details such as your date of birth, country, how you heard
+          about us, and any health or medical information you choose to share so
+          that we can help you participate safely.
+        </li>
+        <li>
+          <strong>Bookings and attendance.</strong> Records of the classes you
+          book, reschedule, cancel, attend, or miss, and any related notes.
+        </li>
+        <li>
+          <strong>Packages and purchases.</strong> The class packages, credits,
+          and other products you buy, along with their validity and usage.
+        </li>
+        <li>
+          <strong>Payment information.</strong> Payments are processed by our
+          payment provider, Stripe. Soul Pilates does not receive or store your
+          full card number. We keep a reference (such as a Stripe customer
+          identifier) and a record of the transaction so we can manage your
+          purchases and refunds.
+        </li>
+        <li>
+          <strong>Communications.</strong> Transactional messages (for example,
+          booking confirmations, account and password emails, and receipts) and,
+          where you have not opted out, occasional marketing or retention emails.
+          You can unsubscribe from marketing messages at any time.
+        </li>
+        <li>
+          <strong>Cookies and usage data.</strong> Cookies, local storage, and
+          similar technologies used to keep you signed in (authentication
+          tokens), remember preferences, and understand how the site is used.
+        </li>
+      </ul>
+    </section>
+
+    <section class="sp-legal-card">
+      <h2 class="sp-heading-section">3. How we use your information</h2>
+      <ul class="sp-legal-list">
+        <li>To create and manage your account and keep you signed in.</li>
+        <li>To take and manage bookings, class credits, and packages.</li>
+        <li>To process payments and issue receipts and refunds through Stripe.</li>
+        <li>
+          To send you service messages such as booking confirmations, reminders,
+          and account notifications.
+        </li>
+        <li>
+          To send you marketing, retention, or win-back messages where permitted,
+          which you can opt out of at any time.
+        </li>
+        <li>
+          To help you participate safely, taking into account any health
+          information you have chosen to share.
+        </li>
+        <li>To operate, secure, improve, and troubleshoot our services.</li>
+        <li>To comply with our legal obligations and enforce our terms.</li>
+      </ul>
+    </section>
+
+    <section class="sp-legal-card">
+      <h2 class="sp-heading-section">4. Lawful basis and consent</h2>
+      <p class="sp-text-body">
+        We process your personal information where it is necessary to provide the
+        services you request (for example, to manage your bookings and payments),
+        where we have a legitimate interest in operating and improving our
+        studio, where we need to comply with the law, and, where required, on the
+        basis of your consent. Where processing relies on consent — such as
+        optional health information or marketing communications — you may withdraw
+        that consent at any time.
+      </p>
+    </section>
+
+    <section class="sp-legal-card">
+      <h2 class="sp-heading-section">5. How we share information</h2>
+      <p class="sp-text-body">
+        We do not sell your personal information. We share it only with the
+        service providers that help us run Soul Pilates, and only as needed:
+      </p>
+      <ul class="sp-legal-list">
+        <li>
+          <strong>Stripe</strong> — to process payments securely. Your card
+          details are handled directly by Stripe under its own privacy policy.
+        </li>
+        <li>
+          <strong>Google</strong> — when you choose to sign in with Google, to
+          authenticate your identity.
+        </li>
+        <li>
+          <strong>Our email service provider</strong> — to deliver transactional
+          and, where applicable, marketing emails.
+        </li>
+      </ul>
+      <p class="sp-text-body">
+        We may also disclose information where required by law, to protect our
+        rights, or in connection with a business transfer. We require our
+        providers to protect your information and to use it only for the services
+        they provide to us.
+      </p>
+    </section>
+
+    <section class="sp-legal-card">
+      <h2 class="sp-heading-section">6. Google user data</h2>
+      <p class="sp-text-body">
+        When you use Google sign-in, we only access your email address and basic
+        profile information, and we use it solely to create your account or sign
+        you in to Soul Pilates. Our use of information received from Google APIs
+        adheres to the
+        <a
+          href="https://developers.google.com/terms/api-services-user-data-policy"
+          target="_blank"
+          rel="noopener">Google API Services User Data Policy</a
+        >, including its Limited Use requirements. We do not use Google user data
+        for advertising, and we do not sell it. For more information about how
+        Google handles your data, see the
+        <a
+          href="https://policies.google.com/privacy"
+          target="_blank"
+          rel="noopener">Google Privacy Policy</a
+        >.
+      </p>
+    </section>
+
+    <section class="sp-legal-card">
+      <h2 class="sp-heading-section">7. Cookies and similar technologies</h2>
+      <p class="sp-text-body">
+        We use cookies and browser local storage to keep you signed in
+        (authentication tokens), remember your preferences, and measure how our
+        site is used so we can improve it. You can control cookies through your
+        browser settings; disabling some cookies may affect how the site works,
+        including your ability to stay signed in.
+      </p>
+    </section>
+
+    <section class="sp-legal-card">
+      <h2 class="sp-heading-section">8. Data retention</h2>
+      <p class="sp-text-body">
+        We keep your personal information for as long as your account is active
+        and as needed to provide our services, and afterwards only for as long as
+        necessary to meet legal, accounting, tax, or reporting requirements, to
+        resolve disputes, and to enforce our agreements. When information is no
+        longer needed, we delete or anonymise it.
+      </p>
+    </section>
+
+    <section class="sp-legal-card">
+      <h2 class="sp-heading-section">9. Security</h2>
+      <p class="sp-text-body">
+        We take reasonable technical and organisational measures to protect your
+        information, including hashing passwords, restricting access, and using
+        reputable providers such as Stripe for payments. No method of
+        transmission or storage is completely secure, but we work to protect your
+        information and to respond promptly to any issues.
+      </p>
+    </section>
+
+    <section class="sp-legal-card">
+      <h2 class="sp-heading-section">10. Your rights and choices</h2>
+      <p class="sp-text-body">
+        Subject to applicable law, you may:
+      </p>
+      <ul class="sp-legal-list">
+        <li>Access the personal information we hold about you.</li>
+        <li>Correct information that is inaccurate or incomplete.</li>
+        <li>Request deletion of your account and associated personal data.</li>
+        <li>
+          Unsubscribe from marketing emails using the link in any such message or
+          the preference in your account.
+        </li>
+        <li>Withdraw consent where processing is based on consent.</li>
+      </ul>
+      <p class="sp-text-body">
+        To exercise any of these rights, contact us at
+        <a href={`mailto:${contactEmail}`}>{contactEmail}</a>. We may need to
+        verify your identity before acting on your request.
+      </p>
+    </section>
+
+    <section class="sp-legal-card">
+      <h2 class="sp-heading-section">11. Children</h2>
+      <p class="sp-text-body">
+        Our services are intended for adults. We do not knowingly collect
+        personal information from children without appropriate consent from a
+        parent or guardian. If you believe a child has provided us with personal
+        information, please contact us and we will take appropriate steps.
+      </p>
+    </section>
+
+    <section class="sp-legal-card">
+      <h2 class="sp-heading-section">12. Changes to this policy</h2>
+      <p class="sp-text-body">
+        We may update this Privacy Policy from time to time. When we do, we will
+        revise the "Last updated" date above and, where appropriate, notify you.
+        Your continued use of our services after an update means you accept the
+        revised policy.
+      </p>
+    </section>
+
+    <section class="sp-legal-card">
+      <h2 class="sp-heading-section">13. Contact us</h2>
+      <p class="sp-text-body">
+        If you have any questions or requests regarding this Privacy Policy or
+        your personal information, contact us at
+        <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.
+      </p>
+      <p class="sp-legal-effective">Effective date: {lastUpdated}</p>
+    </section>
+  </div>
+
+  <style is:global>
+    .sp-legal {
+      max-width: 760px;
+      padding-bottom: 80px;
+    }
+    .sp-legal-header {
+      margin-bottom: 24px;
+    }
+    .sp-legal-header h1 {
+      margin-bottom: 4px;
+    }
+    .sp-legal-updated {
+      font-family: "Inter", sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--sp-primary, #8b5cf6);
+      margin: 0 0 12px;
+    }
+    .sp-legal-card {
+      background: var(--sp-surface, #fff);
+      border: 1px solid var(--sp-border, #e5e7eb);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+    [data-theme="dark"] .sp-legal-card {
+      background: var(--sp-surface-raised, #1e1e2e);
+      border-color: var(--sp-border, #2e2e3e);
+    }
+    .sp-legal-card h2 {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .sp-legal-card p.sp-text-body {
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--sp-text-secondary, #4b5563);
+      margin-bottom: 12px;
+    }
+    .sp-legal-card p.sp-text-body:last-child {
+      margin-bottom: 0;
+    }
+    [data-theme="dark"] .sp-legal-card p.sp-text-body {
+      color: var(--sp-text-secondary, #c7c7d1);
+    }
+    .sp-legal-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sp-legal-list li {
+      position: relative;
+      padding-left: 20px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--sp-text-secondary, #4b5563);
+    }
+    [data-theme="dark"] .sp-legal-list li {
+      color: var(--sp-text-secondary, #c7c7d1);
+    }
+    .sp-legal-list li::before {
+      content: "•";
+      position: absolute;
+      left: 6px;
+      color: var(--sp-primary, #8b5cf6);
+      font-weight: 700;
+    }
+    .sp-legal-card a {
+      color: var(--sp-primary, #8b5cf6);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .sp-legal-card a:hover {
+      text-decoration: underline;
+    }
+    .sp-legal-effective {
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--sp-text-muted, #9ca3af);
+    }
+  </style>
+</CustomerLayout>
