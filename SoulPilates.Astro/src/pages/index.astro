@@ -202,8 +202,9 @@ const localBusinessSchema = {
       </div>
       <div class="hp-hero-overlay"></div>
       <div class="hp-hero-content">
-        <p class="hp-hero-eyebrow">Soul Pilates · Da Nang</p>
-        <h1 class="hp-hero-heading">Therapy for<br /><em>your Soul</em></h1>
+        <h1 class="hp-hero-eyebrow">Soul Pilates · Da Nang</h1>
+        <p class="hp-hero-heading">Therapy for<br /><em>your Soul</em></p>
+        <p class="hp-hero-lede">Soul Pilates is a boutique Pilates studio in Da Nang, Vietnam — book Reformer, Cadillac and private classes, manage your packages, and sign in to your account online.</p>
         <a href="/booking" class="hp-hero-cta">BOOK NOW</a>
       </div>
       <div class="hp-scroll-cue"><span></span></div>
@@ -1387,6 +1388,17 @@ const localBusinessSchema = {
         font-style: italic;
         color: var(--hp-amber);
         font-weight: 800;
+      }
+      .hp-hero-lede {
+        font-family: "Inter", sans-serif;
+        font-size: clamp(15px, 1.6vw, 19px);
+        font-weight: 400;
+        line-height: 1.55;
+        color: rgba(255, 255, 255, 0.9);
+        max-width: 640px;
+        margin: 0;
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+        animation: hp-fade-up 0.8s 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
       }
       .hp-hero-cta {
         animation: hp-fade-up 0.8s 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
