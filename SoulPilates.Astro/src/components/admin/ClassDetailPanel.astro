@@ -635,6 +635,20 @@ const { mode = 'panel' } = Astro.props;
     background: var(--color-surface); color: var(--color-text-primary); outline: none;
   }
   .dp-add-student input:focus { border-color: var(--color-brand-accent); }
+  /* Inline per-attendee seat stepper */
+  .dp-qty-stepper {
+    display: inline-flex; align-items: center; gap: 4px;
+    border: 1px solid var(--color-border); border-radius: 999px;
+    padding: 1px 3px; background: var(--color-surface);
+  }
+  .dp-qty-btn {
+    width: 22px; height: 22px; padding: 0; border: none; border-radius: 999px;
+    background: transparent; color: var(--color-text-primary);
+    font-size: 15px; line-height: 1; cursor: pointer; display: grid; place-items: center;
+  }
+  .dp-qty-btn:hover:not(:disabled) { background: var(--color-surface-raised); color: var(--color-brand-accent); }
+  .dp-qty-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .dp-qty-num { font-size: 10px; font-weight: 700; color: var(--color-text-muted); min-width: 42px; text-align: center; }
   #cdpAddResults { max-height: 140px; overflow-y: auto; }
   .asr-item {
     padding: 8px 20px; font-size: 12.5px; cursor: pointer;
@@ -1053,6 +1067,14 @@ const { mode = 'panel' } = Astro.props;
 
       const avatarColors = ['#2BB7A3','#8B5CF6','#F4923C','#3B82F6','#EC4899','#F59E0B','#10B981','#6366F1'];
 
+      // Seat-adjuster context: a PRIVATE session is capped at 2 (duo); other formats
+      // are bounded by the session capacity. seatCount is the class-wide booked total
+      // computed above — used to decide whether "+" still has room across the class.
+      const isPrivateSess = (detail?.format || '') === 'PRIVATE';
+      const sessCapacity = detail?.capacity || 0;
+      const maxSeats = isPrivateSess ? 2 : (sessCapacity > 0 ? sessCapacity : Infinity);
+      const classSeatTotal = seatCount;
+
       roster.innerHTML = attendees.map((a, idx) => {
         const initials = (a.clientName || 'U').split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
         const ac = avatarColors[idx % avatarColors.length];
@@ -1090,6 +1112,26 @@ const { mode = 'panel' } = Astro.props;
           onclick="ClassDetailPanel.removeAttendee('${a.attendanceId}','${safeName}')"
           style="color:var(--color-danger);border-color:var(--color-danger);font-size:10px;padding:3px 8px;">🗑 Remove</button>`;
 
+        /* Inline seat-quantity stepper — adjust an existing attendee's seats without
+           the remove-and-re-add dance. "−" is disabled at 1 seat; "+" is disabled when
+           the class has no room left (PRIVATE duo cap of 2, else session capacity).
+           No stepper on freelance rows (headcount is tracked separately) or on
+           inactive (no-show / late-cancel) rows. */
+        const rowSeats = Math.max(1, a.quantity ?? 1);
+        const rowActive = a.status !== 'NO_SHOW' && a.status !== 'LATE_CANCEL' && a.status !== 'CANCELLED' && a.status !== 'RESCHEDULED';
+        const roomLeft = maxSeats - classSeatTotal; // seats still addable across the class
+        const canDec = rowSeats > 1;
+        const canInc = rowActive && roomLeft > 0;
+        const qtyStepper = (detail?.isFreelance || !rowActive)
+          ? ''
+          : `<span class="dp-qty-stepper" title="Adjust seats for this attendee">
+              <button type="button" class="dp-qty-btn" ${canDec ? '' : 'disabled'} aria-label="Remove a seat"
+                onclick="ClassDetailPanel.adjustAttendeeQty('${a.attendanceId}',${rowSeats - 1})">−</button>
+              <span class="dp-qty-num">${rowSeats} seat${rowSeats === 1 ? '' : 's'}</span>
+              <button type="button" class="dp-qty-btn" ${canInc ? '' : 'disabled'} aria-label="Add a seat"
+                onclick="ClassDetailPanel.adjustAttendeeQty('${a.attendanceId}',${rowSeats + 1})">+</button>
+            </span>`;
+
         const collectBtn = (a.paymentStatus === 'unpaid' || a.paymentStatus === 'partial') && !a.isFreeClass
           ? (a.linkedInvoiceId
             ? `<button class="btn btn-ghost btn-sm" onclick="ClassDetailPanel.showCollectInvoicePayment('${this._esc(a.linkedInvoiceId)}','${this._esc(a.linkedInvoiceNumber || '')}',${a.amountDueAtStudio || 0},'${this._esc(a.clientId)}','${this._esc(a.clientName || 'Client')}')"
@@ -1125,6 +1167,7 @@ const { mode = 'panel' } = Astro.props;
             </div>
             <div style="margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               ${statusSelect}
+              ${qtyStepper}
               ${collectBtn}
               ${removeBtn}
             </div>
@@ -1216,6 +1259,31 @@ const { mode = 'panel' } = Astro.props;
         if (this._sessionId) await this._refreshRoster(this._sessionId);
       } catch {
         window.showToast?.('Could not remove attendee', 'error');
+      }
+    },
+
+    /* ── adjustAttendeeQty ───────────────────────────────────────
+       Change an existing attendee's seat count in place (card cmskphkyx…).
+       The backend guards the minimum of 1, the PRIVATE duo cap, and remaining
+       capacity, and keeps the booked count + the attendee's credit / amount-due
+       in lock-step — so a rejection surfaces the API's real message. */
+    async adjustAttendeeQty(attendanceId, newQty) {
+      if (!this._sessionId) return;
+      const n = Math.max(1, parseInt(newQty, 10) || 1);
+      try {
+        const r = await fetch(`${_CDP_API}/api/scheduling/session/${this._sessionId}/attendee/${attendanceId}/quantity`, {
+          method: 'PATCH',
+          headers: { Authorization: 'Bearer ' + this._getToken(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ quantity: n }),
+        });
+        if (!r.ok) throw new Error(await this._readApiError(r));
+        window.showToast?.(`Seats updated to ×${n}`, 'success');
+        // Full refresh so the "X/Y booked" header + spots-remaining update too,
+        // then sync any external calendar view (mirrors _addStudent).
+        if (this._afterAttendanceUpdate && this._sessionId) await this._afterAttendanceUpdate(this._sessionId);
+        this.refresh();
+      } catch (err) {
+        window.showToast?.(err.message || 'Failed to update seats', 'error');
       }
     },
 

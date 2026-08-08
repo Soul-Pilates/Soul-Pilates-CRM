@@ -966,6 +966,10 @@ public class SchedulingService : ISchedulingService
             await _sessions.UpdateOneAsync(
                 s => s.Id == att.CalendarSessionId && s.CurrentBookings < 0,
                 Builders<CalendarSession>.Update.Set(s => s.CurrentBookings, 0));
+            // SPM-98 — if this was a duo PRIVATE whose Capacity was bumped 1→2 and no
+            // active seats remain, restore Capacity to 1 so the freed 1-on-1 slot
+            // can't later be double-booked by two unrelated single bookers.
+            await RestorePrivateCapacityIfEmptyAsync(att.CalendarSessionId);
         }
         return true;
     }
@@ -2475,7 +2479,28 @@ public class SchedulingService : ISchedulingService
         // quantity so a 2-seat add against 1 remaining spot is rejected.
         var requestedSeats = Math.Max(1, quantity);
         if (string.Equals(session.Format, "PRIVATE", StringComparison.OrdinalIgnoreCase))
+        {
+            // SPM-98 — Duo private. A PRIVATE session is created with Capacity=1 (a
+            // 1-on-1 slot). The studio may instead run it as a DUO — two clients in
+            // the same private session. Mirror ReserveSpotAsync's duo rule for the
+            // admin/desk add path: clamp any private add to at most 2 seats, ensure
+            // the class stays within the duo cap of 2 total, then lift the session's
+            // Capacity 1→2 so the second seat (one booker taking ×2, OR a distinct
+            // second client taking ×1) fits the atomic capacity guard below. Only ever
+            // raise it — never shrink an admin-configured larger capacity.
             requestedSeats = Math.Min(requestedSeats, 2);
+            var wouldHold = session.CurrentBookings + requestedSeats;
+            if (wouldHold > 2)
+                throw new BusinessRuleException("BOOKING.PRIVATE_DUO_MAX",
+                    "A private session can hold at most 2 people (duo). Remove a seat before adding another.");
+            if (session.Capacity < wouldHold)
+            {
+                await _sessions.UpdateOneAsync(
+                    s => s.Id == sessionId,
+                    Builders<CalendarSession>.Update.Set(s => s.Capacity, 2));
+                session.Capacity = 2;
+            }
+        }
         var spotsLeft = session.Capacity - session.CurrentBookings;
         if (spotsLeft <= 0)
             throw new BusinessRuleException("BOOKING.CAPACITY_REACHED", "This class is at full capacity.");
@@ -2711,6 +2736,116 @@ public class SchedulingService : ISchedulingService
         }
 
         return created;
+    }
+
+    /// <inheritdoc />
+    public async Task<Attendance> AdjustAttendeeQuantityAsync(string sessionId, string attendanceId, int newQuantity)
+    {
+        var att = await _attendances.Find(a => a.Id == attendanceId).FirstOrDefaultAsync();
+        if (att == null || att.CalendarSessionId != sessionId)
+            throw new NotFoundException("BOOKING.NOT_FOUND", "Booking not found on this session.");
+        if (att.Status is "CANCELLED" or "LATE_CANCEL" or "RESCHEDULED")
+            throw new BusinessRuleException("BOOKING.INACTIVE", "This booking is no longer active.");
+        // A bring-a-friend booking is Quantity=2 with one seat free — resizing it would
+        // break the promo accounting. Refuse (same spirit as the SplitBooking guards).
+        if (att.IsBringAFriend)
+            throw new BusinessRuleException("BOOKING.BRING_A_FRIEND",
+                "A bring-a-friend booking has a free seat and can't be resized. Remove and re-add to change it.");
+
+        var session = await _sessions.Find(s => s.Id == sessionId).FirstOrDefaultAsync();
+        if (session == null) throw new NotFoundException("BOOKING.SESSION_NOT_FOUND", "Session not found.");
+
+        if (newQuantity < 1)
+            throw new BusinessRuleException("BOOKING.MIN_ONE_SEAT",
+                "A booking must keep at least one seat. Use Remove to cancel it entirely.");
+
+        var isPrivate = string.Equals(session.Format, "PRIVATE", StringComparison.OrdinalIgnoreCase);
+        if (isPrivate && newQuantity > 2)
+            throw new BusinessRuleException("BOOKING.PRIVATE_DUO_MAX",
+                "A private session can hold at most 2 people (duo).");
+
+        var current = Math.Max(1, att.Quantity);
+        var delta = newQuantity - current;
+        if (delta == 0) return att;
+
+        var isCredit = string.Equals(att.PaymentMethod, "PACKAGE_CREDIT", StringComparison.OrdinalIgnoreCase);
+        // A cash/card-paid booking carries an invoice/payment that an in-place resize
+        // would desync — refuse it (mirrors SplitBookingAsync's ALREADY_PAID guard).
+        // Package-credit and unpaid pay-at-studio bookings are handled below.
+        if (!isCredit && (att.AmountPaid ?? 0m) > 0m)
+            throw new BusinessRuleException("BOOKING.ALREADY_PAID",
+                "This booking has already been paid and can't be resized here. Remove and re-add instead.");
+
+        if (delta > 0)
+        {
+            // SPM-98 duo bump — lift a 1-on-1 PRIVATE slot's Capacity to 2 so the extra
+            // seat fits the atomic guard, but only when the new total is within the duo
+            // cap and no OTHER attendee already holds the second seat.
+            if (isPrivate && newQuantity == 2 && session.Capacity < 2)
+            {
+                var othersSeats = session.CurrentBookings - current;
+                if (othersSeats > 0)
+                    throw new BusinessRuleException("BOOKING.PRIVATE_DUO_MAX",
+                        "This private session is already shared with another client (duo is full).");
+                await _sessions.UpdateOneAsync(
+                    s => s.Id == sessionId,
+                    Builders<CalendarSession>.Update.Set(s => s.Capacity, 2));
+                session.Capacity = 2;
+            }
+
+            // Atomically claim the extra seats — guards the last-spot race exactly like
+            // a fresh add. A failed claim means the class is full for the requested grow.
+            if (!await TryClaimSessionCapacityAsync(sessionId, delta))
+            {
+                var spotsLeft = Math.Max(0, session.Capacity - session.CurrentBookings);
+                throw new BusinessRuleException("BOOKING.INSUFFICIENT_CAPACITY",
+                    $"Only {spotsLeft} spot{(spotsLeft == 1 ? "" : "s")} remaining — cannot grow this booking to {newQuantity}.");
+            }
+
+            if (isCredit)
+            {
+                // Debit the additional credits for the extra seats. DeductCreditAsync is
+                // atomic: it returns false with NO partial deduction when the wallet
+                // can't cover `delta`, so we roll the seat claim back and abort.
+                var ok = await _walletService.DeductCreditAsync(
+                    att.ClientId, session.Format, "qty-adjust-" + att.Id, delta);
+                if (!ok)
+                {
+                    await ReleaseSessionCapacityAsync(sessionId, delta);
+                    throw new BusinessRuleException("BOOKING.CREDIT_DEDUCTION_FAILED",
+                        "Not enough package credits to add the extra seat(s). Collect the difference another way.");
+                }
+            }
+        }
+        else // delta < 0 — releasing seats
+        {
+            await _sessions.UpdateOneAsync(s => s.Id == sessionId,
+                Builders<CalendarSession>.Update.Inc(s => s.CurrentBookings, delta));
+            await _sessions.UpdateOneAsync(
+                s => s.Id == sessionId && s.CurrentBookings < 0,
+                Builders<CalendarSession>.Update.Set(s => s.CurrentBookings, 0));
+            // Refund the freed seats' credits (ledger-driven partial refund).
+            if (isCredit)
+                await _walletService.RefundPartialCreditByAttendanceWithTrailAsync(att.Id!, -delta);
+        }
+
+        // Persist the new seat count. For a pay-at-studio / unpaid booking, re-snapshot
+        // the amount due to DropInPrice × newQuantity (mirrors AdminAddStudentAsync /
+        // SplitBookingAsync). Credit bookings stay 0đ due — the wallet already absorbed it.
+        var update = Builders<Attendance>.Update.Set(a => a.Quantity, newQuantity);
+        if (!isCredit)
+        {
+            var perSeat = session.DropInPrice ?? 0m;
+            update = update.Set(a => a.AmountDueAtStudio, perSeat * newQuantity);
+        }
+        await _attendances.UpdateOneAsync(a => a.Id == att.Id, update);
+
+        // SPM-98 — a decrease that empties a bumped duo PRIVATE restores Capacity to 1.
+        if (delta < 0)
+            await RestorePrivateCapacityIfEmptyAsync(sessionId);
+
+        att.Quantity = newQuantity;
+        return att;
     }
 
     /// <inheritdoc />

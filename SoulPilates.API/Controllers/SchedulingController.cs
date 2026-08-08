@@ -394,6 +394,28 @@ public class SchedulingController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Adjust the seat quantity of an existing attendee on a session in place — the
+    /// class-detail panel's inline seat stepper (card cmskphkyx…). Grows/shrinks the
+    /// booking, updating the "X/Y booked" count and the attendee's credit / pay-at-studio
+    /// charge together. Bounded by remaining capacity (PRIVATE = duo cap of 2) and a
+    /// minimum of one seat.
+    /// </summary>
+    [HttpPatch("session/{id}/attendee/{attendanceId}/quantity")]
+    [Authorize(Roles = "Admin,Receptionist,HeadInstructor")]
+    public async Task<IActionResult> AdjustAttendeeQuantity(string id, string attendanceId, [FromBody] AdjustQuantityRequest request)
+    {
+        try
+        {
+            var attendance = await _schedulingService.AdjustAttendeeQuantityAsync(id, attendanceId, request.Quantity);
+            return Ok(attendance);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
     [HttpPut("session/{id}")]
     [Authorize(Roles = "Admin,Manager,Receptionist,HeadInstructor")]
     public async Task<IActionResult> UpdateSession(string id, [FromBody] CalendarSession session)
@@ -549,6 +571,13 @@ public class AddStudentRequest
     public string ClientId { get; set; } = null!;
     public string ClientName { get; set; } = null!;
     public string? ClientPhone { get; set; }
+    public int Quantity { get; set; } = 1;
+}
+
+/// <summary>Request DTO for the inline attendee seat-quantity adjuster (card cmskphkyx…).</summary>
+public class AdjustQuantityRequest
+{
+    /// <summary>The new total number of seats for this attendee (minimum 1).</summary>
     public int Quantity { get; set; } = 1;
 }
 

@@ -146,6 +146,19 @@ public interface ISchedulingService
     Task<List<Attendance>> SplitBookingAsync(string attendanceId, List<SplitSeatDto> extraPeople);
 
     /// <summary>
+    /// Adjust the seat quantity of an EXISTING attendee on a session in place — the
+    /// class-detail panel's inline seat stepper (card cmskphkyx…). Grows/shrinks the
+    /// booking while keeping the session's <c>CurrentBookings</c> ("X/Y booked") and the
+    /// attendee's credit / pay-at-studio charge in lock-step. Guards a minimum of one
+    /// seat, the PRIVATE duo cap (2 — lifting a 1-on-1 slot's Capacity 1→2 when needed),
+    /// and remaining capacity; refuses cash/card-paid and bring-a-friend rows. On a
+    /// package-credit booking it debits (grow) or partially refunds (shrink) the seat
+    /// delta; on a pay-at-studio booking it re-snapshots the amount due. Returns the
+    /// updated attendance.
+    /// </summary>
+    Task<Attendance> AdjustAttendeeQuantityAsync(string sessionId, string attendanceId, int newQuantity);
+
+    /// <summary>
     /// Instructor-safe, read-only client profile (contact / health / visit history,
     /// NO financial data) for the instructor PWA roster.
     /// </summary>
