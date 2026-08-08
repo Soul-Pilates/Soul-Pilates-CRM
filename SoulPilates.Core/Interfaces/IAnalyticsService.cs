@@ -300,4 +300,42 @@ public interface IAnalyticsService
     /// dashboard chart (replaces the hardcoded placeholder data).
     /// </summary>
     Task<List<MonthlyRevenueExpenseDto>> GetYearlyRevenueExpenseAsync(int year);
+
+    /// <summary>
+    /// Forecasted revenue from UPCOMING bookings for four studio-local windows —
+    /// today, tomorrow, this week (ISO/Mon-anchored) and this month — anchored on
+    /// <paramref name="asOfUtc"/>. Each window counts only what is still to come
+    /// (its lower bound is <c>max(windowStart, asOfUtc)</c>).
+    ///
+    /// <para>
+    /// <b>Credit-covered = 0 rule.</b> A booking by a client who will pay with a
+    /// package credit for that class type contributes <b>zero</b> forecast revenue
+    /// (already paid). "Will pay with a credit" means either the booking is flagged
+    /// <c>PACKAGE_CREDIT</c> / carries a <c>PackageInstanceId</c>, or the client
+    /// still holds an active, unexpired package credit covering that class's format
+    /// bucket (GROUP/MAT → GROUP credits, PRIVATE/DUO → PRIVATE credits). Balances
+    /// are consumed chronologically, so a client with N credits and more than N
+    /// upcoming bookings only zeroes N of them; the remainder are charged at the
+    /// session's drop-in price (its snapshot, else the live blueprint price).
+    /// </para>
+    /// </summary>
+    Task<RevenueForecastDto> GetRevenueForecastAsync(DateTime asOfUtc);
+
+    /// <summary>
+    /// Show-rate (attended ÷ booked) for NEW vs RECURRING clients over the window.
+    ///
+    /// <para>
+    /// <b>Booked</b> = finalized attendances whose session started in the window
+    /// (CHECKED_IN / ARRIVED / NO_SHOW); still-future and cancelled/late-cancel/
+    /// rescheduled rows are excluded. <b>Attended</b> = CHECKED_IN / ARRIVED.
+    /// </para>
+    ///
+    /// <para>
+    /// <b>NEW</b> = the client had no prior attended class before that session's
+    /// start (first-ever visit); <b>RECURRING</b> = they had ≥1 prior attended
+    /// class. Classified per attendance from the client's history at class time.
+    /// Anonymous rows are excluded.
+    /// </para>
+    /// </summary>
+    Task<ShowRateDto> GetShowRateAsync(AnalyticsRangeQuery range);
 }

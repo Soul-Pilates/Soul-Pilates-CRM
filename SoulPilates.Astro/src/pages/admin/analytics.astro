@@ -253,6 +253,83 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         </div>
       </div>
     </div>
+    <!-- ── Forecast & Show Rate ─────────────────────────────────────────── -->
+    <div class="section-head section-head--revenue grid-span-full">
+      <div class="section-head-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><polyline points="19 9 13 15 9 11 5 15"/></svg>
+      </div>
+      <div class="section-head-text">
+        <div class="section-head-title">Forecast &amp; Show Rate</div>
+        <div class="section-head-sub">What is booked ahead, and how reliably clients turn up</div>
+      </div>
+    </div>
+
+    <!-- ── Revenue Forecast (upcoming bookings) — card cmsj1j4ai0016hlja7ikbdbec ── -->
+    <div class="card card--accent-revenue grid-span-half">
+      <div class="card-header">
+        <div>
+          <div class="card-eyebrow">Revenue</div>
+          <div class="card-title">Revenue Forecast</div>
+          <div class="card-subtitle" id="forecastSubtitle">
+            Expected revenue from upcoming bookings. Bookings covered by a package
+            credit count as 0 (already paid); only chargeable drop-ins count.
+          </div>
+        </div>
+      </div>
+      <div class="card-body kpi-card-body">
+        <div class="kpi-grid-strip" id="forecastStrip">
+          <div class="kpi-stat kpi-stat--revenue kpi-stat--hero">
+            <div class="kpi-label">Today</div>
+            <div class="kpi-value" id="forecast-today">—</div>
+            <div class="kpi-sub" id="forecast-today-sub">&nbsp;</div>
+          </div>
+          <div class="kpi-stat kpi-stat--revenue">
+            <div class="kpi-label">Tomorrow</div>
+            <div class="kpi-value" id="forecast-tomorrow">—</div>
+            <div class="kpi-sub" id="forecast-tomorrow-sub">&nbsp;</div>
+          </div>
+          <div class="kpi-stat kpi-stat--revenue">
+            <div class="kpi-label">This Week</div>
+            <div class="kpi-value" id="forecast-week">—</div>
+            <div class="kpi-sub" id="forecast-week-sub">&nbsp;</div>
+          </div>
+          <div class="kpi-stat kpi-stat--revenue">
+            <div class="kpi-label">This Month</div>
+            <div class="kpi-value" id="forecast-month">—</div>
+            <div class="kpi-sub" id="forecast-month-sub">&nbsp;</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Show Rate: New vs Recurring — card cmsj1mpq00018hljajup3qtb3 ── -->
+    <div class="card card--accent-ops grid-span-half">
+      <div class="card-header">
+        <div>
+          <div class="card-eyebrow">Operations</div>
+          <div class="card-title">Show Rate — New vs Recurring</div>
+          <div class="card-subtitle" id="showRateSubtitle">Loading&hellip;</div>
+        </div>
+      </div>
+      <div class="card-body kpi-card-body">
+        <div class="kpi-grid-strip">
+          <div class="kpi-stat kpi-stat--ops kpi-stat--hero">
+            <div class="kpi-label" title="Client's first-ever visit (no prior attended class before this session).">New clients</div>
+            <div class="kpi-value" id="showrate-new">—</div>
+            <div class="kpi-sub" id="showrate-new-sub">&nbsp;</div>
+          </div>
+          <div class="kpi-stat kpi-stat--ops kpi-stat--hero">
+            <div class="kpi-label" title="Client had at least one prior attended class before this session.">Recurring clients</div>
+            <div class="kpi-value" id="showrate-recurring">—</div>
+            <div class="kpi-sub" id="showrate-recurring-sub">&nbsp;</div>
+          </div>
+        </div>
+        <div class="card-subtitle" style="margin-top:.75rem;">
+          Show rate = attended ÷ booked (checked-in vs no-show) for classes that
+          ran in the selected period.
+        </div>
+      </div>
+    </div>
   </div><!-- /overview panel -->
 
   <!-- ═══ CLIENTS TAB ═══ -->
@@ -3446,6 +3523,67 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       }
     }
 
+    // ── Revenue Forecast (card cmsj1j4ai0016hlja7ikbdbec) ──────────────
+    // Anchored on "now" (server UtcNow), NOT the month picker — this forecasts
+    // still-to-come bookings. Bookings a client will pay for with a package
+    // credit for that class type contribute 0 (already paid); only chargeable
+    // drop-ins count, at the session's drop-in price.
+    async function loadRevenueForecast() {
+      try {
+        const res = await fetch(`${API}/api/analytics/revenue-forecast`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const d = await res.json();
+        const set = (id, p) => {
+          const v = document.getElementById(id);
+          const s = document.getElementById(id + "-sub");
+          if (v) v.textContent = fmtVnd(p?.forecastVnd ?? 0);
+          if (s) {
+            const charge = p?.chargeableBookings ?? 0;
+            const credit = p?.creditCoveredBookings ?? 0;
+            s.textContent = `${charge} to charge · ${credit} on credit`;
+          }
+        };
+        set("forecast-today", d.today);
+        set("forecast-tomorrow", d.tomorrow);
+        set("forecast-week", d.thisWeek);
+        set("forecast-month", d.thisMonth);
+      } catch (e) {
+        console.warn("[analytics] revenue-forecast failed:", e);
+      }
+    }
+
+    // ── Show Rate: new vs recurring (card cmsj1mpq00018hljajup3qtb3) ────
+    // NEW = client's first-ever visit (no prior attended class before the
+    // session). RECURRING = had a prior attended class. Show rate =
+    // attended (checked-in) ÷ booked (checked-in + no-show) for the period.
+    async function loadShowRate() {
+      const { start, end } = rangeFromState();
+      const sub = document.getElementById("showRateSubtitle");
+      if (sub) sub.textContent = periodLabel();
+      try {
+        const res = await fetch(
+          `${API}/api/analytics/show-rate?startDate=${start}&endDate=${end}`,
+          { headers: { Authorization: `Bearer ${token}` } },
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const d = await res.json();
+        const pct = (n) => `${(Number(n) || 0).toFixed(1)}%`;
+        const set = (id, c) => {
+          const v = document.getElementById(id);
+          const s = document.getElementById(id + "-sub");
+          if (v) v.textContent = pct(c?.showRatePct ?? 0);
+          if (s) s.textContent = `${c?.attended ?? 0} / ${c?.booked ?? 0} showed up`;
+        };
+        set("showrate-new", d.new);
+        set("showrate-recurring", d.recurring);
+      } catch (e) {
+        console.warn("[analytics] show-rate failed:", e);
+        if (sub) sub.textContent = "Unable to load";
+      }
+    }
+
     // ── Visitors tab ───────────────────────────────────────────────────
     const authHeaders = { Authorization: "Bearer " + token };
 
@@ -3672,6 +3810,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       loadDailyTrends();
       loadInstructorPerformance();
       loadDistributions();
+      loadRevenueForecast();
+      loadShowRate();
       // Visitor stats + booking funnel react to the same month window.
       loadVisitorSummary();
       loadVisitorFunnel();
