@@ -59,10 +59,19 @@ public interface ISchedulingService
     /// updates the Attendance's AmountPaid / AmountDueAtStudio, and returns a
     /// summary object for the frontend. Allows custom amounts with a mandatory
     /// reason when the amount differs from the snapshot price.
+    /// <para>
+    /// When <paramref name="paymentSplits"/> is supplied (≥1 line), the collected
+    /// <paramref name="amount"/> is recorded as several Payment ledger entries —
+    /// one per {method, amount} tender line, validated to sum to
+    /// <paramref name="amount"/> — so each income stream is credited its real
+    /// share. When it is null/empty the whole amount is recorded once against
+    /// <paramref name="paymentMethod"/> exactly as before (back-compat).
+    /// </para>
     /// </summary>
     Task<object> CollectStudioPaymentAsync(
         string attendanceId, decimal amount, string paymentMethod,
-        string? notes, IInvoiceService invoiceService, int? attendingSeats = null);
+        string? notes, IInvoiceService invoiceService, int? attendingSeats = null,
+        IReadOnlyList<PaymentSplitLine>? paymentSplits = null);
 
     /// <summary>
     /// Atomic POS walk-in class checkout: validates capacity, creates Attendance

@@ -5,6 +5,7 @@ using SoulPilates.Core.Entities;
 using SoulPilates.Core.Exceptions;
 using SoulPilates.Core.Interfaces;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -260,7 +261,8 @@ public class SchedulingController : ControllerBase
         {
             var result = await _schedulingService.CollectStudioPaymentAsync(
                 attendanceId, request.Amount, request.PaymentMethod,
-                request.Notes, _invoiceService, request.AttendingSeats);
+                request.Notes, _invoiceService, request.AttendingSeats,
+                request.PaymentSplits);
             return Ok(result);
         }
         catch (Exception ex)
@@ -620,6 +622,15 @@ public class CollectBookingPaymentRequest
     /// <summary>Number of people who actually attended (≤ booked seats). Shrinks the
     /// booking and charges/deducts only for the attendees. Null = charge all seats.</summary>
     public int? AttendingSeats { get; set; }
+
+    /// <summary>
+    /// Optional split-tender lines. When supplied (≥1 line), the collected
+    /// <see cref="Amount"/> is recorded as one Payment ledger row per line —
+    /// validated to sum to <see cref="Amount"/> — so a single order paid across
+    /// multiple methods credits each income stream its real share. Null/empty =
+    /// the whole amount is recorded once via <see cref="PaymentMethod"/>.
+    /// </summary>
+    public List<PaymentSplitLine>? PaymentSplits { get; set; }
 }
 
 /// <summary>Request DTO for the atomic POS walk-in class checkout.</summary>

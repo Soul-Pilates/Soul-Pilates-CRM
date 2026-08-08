@@ -161,6 +161,16 @@ const { mode = 'panel' } = Astro.props;
   .mpos-totals { padding: 13px 15px; }
   .mpos-trow { display: flex; justify-content: space-between; font-size: 13.5px; color: var(--color-text-muted); }
   .mpos-trow.grand { font-size: 17px; font-weight: 800; color: var(--color-text-primary); margin-top: 8px; }
+
+  /* Split-payment tender lines */
+  .mpos-pay-add { background: none; border: none; padding: 0; font-size: 11.5px; font-weight: 600; color: var(--color-brand-accent); cursor: pointer; }
+  .mpos-pay-line { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .mpos-pay-line .mpos-pay-method { flex: 1; min-width: 0; }
+  .mpos-pay-amt { width: 150px; text-align: right; }
+  .mpos-pay-x { background: none; border: none; color: var(--color-danger); cursor: pointer; font-size: 20px; line-height: 1; padding: 0 4px; }
+  .mpos-pay-split { font-size: 11.5px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .mpos-pay-split.ok { color: var(--color-success); }
+  .mpos-pay-split.bad { color: var(--color-danger); }
 </style>
 <div class="modal-overlay" id="cdpCollectModal">
   <div class="modal">
@@ -253,16 +263,34 @@ const { mode = 'panel' } = Astro.props;
       </div>
 
       <div class="form-group" id="mposPayRow">
-        <label class="form-label" style="font-size:11px;">Payment method</label>
-        <select class="form-control" id="cdpCpMethod">
-          <option value="CASH">Cash</option>
-          <option value="BANK_TRANSFER">Bank Transfer</option>
-          <option value="MOMO">MoMo</option>
-          <option value="ZALO_PAY">ZaloPay</option>
-          <option value="CREDIT_CARD">Credit Card</option>
-          <option value="WISE">Wise</option>
-          <option value="STRIPE">Stripe</option>
-        </select>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <label class="form-label" style="font-size:11px;margin:0;">Payment method</label>
+          <button type="button" class="mpos-pay-add" id="mposPayAddBtn"
+                  onclick="ClassDetailPanel.mposAddPayLine()">+ Split payment</button>
+        </div>
+        <!-- First tender line. In single-method mode (default) only the method
+             dropdown shows and the whole total is paid via it — unchanged UX.
+             In split mode the amount input + remove button appear and extra
+             lines are added below. -->
+        <div class="mpos-pay-line" data-idx="0" style="margin-top:6px;">
+          <select class="form-control mpos-pay-method" id="cdpCpMethod"
+                  onchange="ClassDetailPanel.mposPayRecalc()">
+            <option value="CASH">Cash</option>
+            <option value="BANK_TRANSFER">Bank Transfer</option>
+            <option value="MOMO">MoMo</option>
+            <option value="ZALO_PAY">ZaloPay</option>
+            <option value="CREDIT_CARD">Credit Card</option>
+            <option value="WISE">Wise</option>
+            <option value="STRIPE">Stripe</option>
+          </select>
+          <input type="number" min="0" step="1000" class="form-control mpos-pay-amt" id="mposPayAmt0"
+                 style="display:none;" oninput="ClassDetailPanel.mposPayRecalc()" />
+          <button type="button" class="mpos-pay-x" id="mposPayX0" style="display:none;"
+                  onclick="ClassDetailPanel.mposRemovePayLine(0)" aria-label="Remove">×</button>
+        </div>
+        <!-- Additional tender lines (idx ≥ 1) rendered here in split mode. -->
+        <div id="mposPayExtra"></div>
+        <div id="mposPaySplit" class="mpos-pay-split" style="display:none;"></div>
       </div>
 
       <div class="form-group" style="margin-top:14px;">
@@ -1637,6 +1665,8 @@ const { mode = 'panel' } = Astro.props;
         lines: [],              // product lines (merch/packages)
         promo: null,
         products: null,
+        paySplit: false,        // true → operator is splitting the total across ≥2 methods
+        _paySeq: 0,             // monotonic id for extra tender line inputs
         _pickList: [],
       };
       document.getElementById('cdpCpAttendanceId').value = attendanceId;
@@ -1673,6 +1703,7 @@ const { mode = 'panel' } = Astro.props;
       }
       document.getElementById('mposPicker').style.display = 'none';
       document.getElementById('mposCredits').style.display = 'none';
+      this._mposResetPay();
       this._mposRenderCart();
       document.getElementById('cdpCollectModal').classList.add('open');
       this._mposLoadCredits(clientId);
@@ -2007,6 +2038,164 @@ const { mode = 'panel' } = Astro.props;
       return Math.min(base, Math.max(0, disc));
     },
 
+    /* ── Split payment (multiple tender methods on one order) ────────────
+       The operator can split the order total across ≥1 payment lines, each a
+       {method, amount}. Default is a single line = the whole total via one
+       method (unchanged UX). Adding a line reveals per-line amounts; the lines
+       must sum EXACTLY to the amount actually charged before checkout is
+       allowed. On submit each line becomes its own Payment ledger row so every
+       income stream is credited its real share. */
+
+    /** The real money that will be tendered = product net + class amount. This
+     *  mirrors exactly what mposComplete charges (product invoice payment +
+     *  class collect), so tenders are validated against what hits the ledger. */
+    _mposPayTotal() {
+      const b = this._mposBills();
+      return b.reduce((s, x) => s + x.amount, 0);
+    },
+
+    /** The ordered bills money is actually collected against — the product
+     *  invoice net, then the class amount — each rounded to whole đồng. Shared
+     *  by the split total, the allocation, and mposComplete so they reconcile. */
+    _mposBills() {
+      const m = this._mpos; if (!m) return [];
+      const prodSub = m.lines.reduce((s, l) => s + l.unitPrice * l.qty, 0);
+      const productNet = Math.round(Math.max(0, prodSub - this._mposDiscount(prodSub)));
+      const classAmount = Math.round(m.chargeDropIn ? m.dropInPrice : 0);
+      const bills = [];
+      if (m.lines.length > 0 && productNet > 0) bills.push({ key: 'product', amount: productNet });
+      if (classAmount > 0) bills.push({ key: 'class', amount: classAmount });
+      return bills;
+    },
+
+    /** Reset the payment area to single-method mode (called on modal open). */
+    _mposResetPay() {
+      const m = this._mpos; if (m) { m.paySplit = false; m._paySeq = 0; }
+      const extra = document.getElementById('mposPayExtra'); if (extra) extra.innerHTML = '';
+      const amt0 = document.getElementById('mposPayAmt0'); if (amt0) { amt0.style.display = 'none'; amt0.value = ''; }
+      const x0 = document.getElementById('mposPayX0'); if (x0) x0.style.display = 'none';
+      const addBtn = document.getElementById('mposPayAddBtn'); if (addBtn) addBtn.textContent = '+ Split payment';
+      const info = document.getElementById('mposPaySplit'); if (info) info.style.display = 'none';
+    },
+
+    /** Enter split mode (first click) or append another tender line. */
+    mposAddPayLine() {
+      const m = this._mpos; if (!m) return;
+      if (!m.paySplit) {
+        // Transition into split mode: line 0 keeps the full total, reveal its
+        // amount box + remove control, and relabel the action button.
+        m.paySplit = true;
+        const amt0 = document.getElementById('mposPayAmt0');
+        const x0 = document.getElementById('mposPayX0');
+        if (amt0) { amt0.style.display = ''; amt0.value = String(this._mposPayTotal()); }
+        if (x0) x0.style.display = '';
+        const addBtn = document.getElementById('mposPayAddBtn');
+        if (addBtn) addBtn.textContent = '+ Add method';
+      }
+      // Append a new line prefilled with the current remaining amount so a
+      // 2-way split "just works": line 0 = total, new line = 0 remaining.
+      const seq = ++m._paySeq;
+      const remaining = Math.max(0, this._mposPayTotal() - this._mposGatherTenders(false).reduce((s, t) => s + t.amount, 0));
+      const wrap = document.createElement('div');
+      wrap.className = 'mpos-pay-line';
+      wrap.dataset.seq = String(seq);
+      wrap.innerHTML =
+        `<select class="form-control mpos-pay-method" onchange="ClassDetailPanel.mposPayRecalc()">
+           <option value="CASH">Cash</option>
+           <option value="BANK_TRANSFER">Bank Transfer</option>
+           <option value="MOMO">MoMo</option>
+           <option value="ZALO_PAY">ZaloPay</option>
+           <option value="CREDIT_CARD">Credit Card</option>
+           <option value="WISE">Wise</option>
+           <option value="STRIPE">Stripe</option>
+         </select>
+         <input type="number" min="0" step="1000" class="form-control mpos-pay-amt" value="${remaining}"
+                oninput="ClassDetailPanel.mposPayRecalc()" />
+         <button type="button" class="mpos-pay-x" onclick="ClassDetailPanel.mposRemovePayLine(${seq})" aria-label="Remove">×</button>`;
+      document.getElementById('mposPayExtra').appendChild(wrap);
+      this.mposPayRecalc();
+    },
+
+    /** Remove a tender line. seq 0 = the fixed primary line → exit split mode
+     *  entirely; a positive seq removes that extra line (and if it was the last
+     *  extra, collapse back to single-method mode). */
+    mposRemovePayLine(seq) {
+      if (seq === 0) { this._mposResetPay(); this.mposPayRecalc(); return; }
+      const extra = document.getElementById('mposPayExtra');
+      if (extra) {
+        const el = extra.querySelector(`.mpos-pay-line[data-seq="${seq}"]`);
+        if (el) el.remove();
+        if (extra.children.length === 0) this._mposResetPay();
+      }
+      this.mposPayRecalc();
+    },
+
+    /** Read the current tender lines. When not in split mode returns a single
+     *  synthetic line for the whole total. `dropZero` filters out 0/blank lines. */
+    _mposGatherTenders(dropZero = true) {
+      const m = this._mpos;
+      if (!m || !m.paySplit) {
+        const method = document.getElementById('cdpCpMethod')?.value || 'CASH';
+        return [{ method, amount: this._mposPayTotal() }];
+      }
+      const rows = [];
+      const method0 = document.getElementById('cdpCpMethod')?.value || 'CASH';
+      const amt0 = Math.round(parseFloat(document.getElementById('mposPayAmt0')?.value) || 0);
+      rows.push({ method: method0, amount: amt0 });
+      document.querySelectorAll('#mposPayExtra .mpos-pay-line').forEach(el => {
+        const method = el.querySelector('.mpos-pay-method')?.value || 'CASH';
+        const amount = Math.round(parseFloat(el.querySelector('.mpos-pay-amt')?.value) || 0);
+        rows.push({ method, amount });
+      });
+      return dropZero ? rows.filter(r => r.amount > 0) : rows;
+    },
+
+    /** Validate the split against the amount due, update the remaining/over
+     *  indicator, and enable/disable the Complete button accordingly. */
+    mposPayRecalc() {
+      const m = this._mpos; if (!m) return;
+      const info = document.getElementById('mposPaySplit');
+      const btn = document.getElementById('mposCompleteBtn');
+      const payRow = document.getElementById('mposPayRow');
+      // Split only applies when money is actually owed and split mode is on.
+      const active = m.paySplit && payRow && payRow.style.display !== 'none';
+      if (!active) { if (info) info.style.display = 'none'; if (btn) btn.disabled = false; return; }
+      const target = this._mposPayTotal();
+      const sum = this._mposGatherTenders(false).reduce((s, t) => s + t.amount, 0);
+      const diff = Math.round(target - sum); // >0 remaining, <0 over
+      if (info) {
+        info.style.display = 'flex';
+        if (diff === 0) {
+          info.className = 'mpos-pay-split ok';
+          info.innerHTML = `<span>Split of ${this._mposFmt(target)}</span><span>✓ Balanced</span>`;
+        } else {
+          info.className = 'mpos-pay-split bad';
+          const label = diff > 0 ? `${this._mposFmt(diff)} remaining` : `${this._mposFmt(-diff)} over`;
+          info.innerHTML = `<span>Of ${this._mposFmt(target)}</span><span>${label}</span>`;
+        }
+      }
+      if (btn && !/Processing/.test(btn.textContent)) btn.disabled = diff !== 0;
+    },
+
+    /** Waterfall-allocate tender lines across ordered bills (product, class),
+     *  splitting a tender across a bill boundary when it straddles. Preserves
+     *  each method's total exactly, so no rounding drift between invoices.
+     *  Requires sum(tenders) === sum(bills). Returns { [billKey]: [{method,amount}] }. */
+    _mposAllocate(bills, tenders) {
+      const out = {}; bills.forEach(b => { out[b.key] = []; });
+      let ti = 0, remain = tenders.length ? tenders[0].amount : 0;
+      for (const b of bills) {
+        let need = b.amount;
+        while (need > 0 && ti < tenders.length) {
+          const take = Math.min(need, remain);
+          if (take > 0) out[b.key].push({ method: tenders[ti].method, amount: take });
+          need -= take; remain -= take;
+          if (remain <= 0) { ti++; remain = ti < tenders.length ? tenders[ti].amount : 0; }
+        }
+      }
+      return out;
+    },
+
     mposRecalc() {
       const m = this._mpos; if (!m) return;
       const classAmt = m.chargeDropIn ? m.dropInPrice : 0;
@@ -2026,6 +2215,14 @@ const { mode = 'panel' } = Astro.props;
       if (payRow) payRow.style.display = total > 0 ? '' : 'none';
       const cbtn = document.getElementById('mposCompleteBtn');
       if (cbtn && !cbtn.disabled) cbtn.textContent = total > 0 ? '✅ Complete & check in' : '✅ Check in (credit)';
+      // Keep any active split in sync (default single-line amount tracks the total).
+      if (this._mpos && this._mpos.paySplit) {
+        const amt0 = document.getElementById('mposPayAmt0');
+        // On a fresh split with only line 0, keep it pinned to the full total.
+        const extra = document.getElementById('mposPayExtra');
+        if (amt0 && extra && extra.children.length === 0) amt0.value = String(this._mposPayTotal());
+      }
+      this.mposPayRecalc();
     },
 
     async mposComplete() {
@@ -2037,8 +2234,28 @@ const { mode = 'panel' } = Astro.props;
         document.getElementById('mposNote').focus();
         return;
       }
+      // Resolve split tenders. `split` stays null in single-method mode, so the
+      // request payloads below are byte-for-byte the original single-method ones.
+      // With ≥2 tender lines we waterfall-allocate them across the product-invoice
+      // and class bills so each backend call records its exact per-method rows.
+      let split = null;
+      let method = document.getElementById('cdpCpMethod').value;
+      if (m.paySplit) {
+        const tenders = this._mposGatherTenders(true);
+        const payTotal = this._mposPayTotal();
+        const sum = tenders.reduce((s, t) => s + t.amount, 0);
+        if (tenders.length === 0 || Math.abs(sum - payTotal) > 0.5) {
+          window.showToast?.('The payment split must add up to the total before completing.', 'error');
+          return;
+        }
+        if (tenders.length >= 2) {
+          split = this._mposAllocate(this._mposBills(), tenders);
+          method = tenders[0].method; // dominant method for the top-level stamp
+        } else {
+          method = tenders[0].method; // effectively single method
+        }
+      }
       const btn = document.getElementById('mposCompleteBtn'); btn.disabled = true; btn.textContent = 'Processing…';
-      const method = document.getElementById('cdpCpMethod').value;
       const tok = this._getToken();
       try {
         // 1) Product invoice (merch/packages) — manual + promo discount apportioned to products.
@@ -2051,10 +2268,14 @@ const { mode = 'panel' } = Astro.props;
           }).then(r => r.json());
           if (inv?.id) {
             const net = Math.max(0, m._prodSub - prodDisc);
-            if (net > 0) await fetch(`${_CDP_API}/api/invoice/${inv.id}/payment`, {
-              method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
-              body: JSON.stringify({ amountPaid: net, paymentMethod: method, paymentDate: new Date().toISOString() }),
-            });
+            if (net > 0) {
+              const payBody = { amountPaid: net, paymentMethod: method, paymentDate: new Date().toISOString() };
+              if (split && split.product && split.product.length) payBody.paymentSplits = split.product;
+              await fetch(`${_CDP_API}/api/invoice/${inv.id}/payment`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
+                body: JSON.stringify(payBody),
+              });
+            }
           }
         }
         // 2) Settle the class — package credit or drop-in money. A note is
@@ -2067,6 +2288,8 @@ const { mode = 'panel' } = Astro.props;
         const classBody = m.chargeDropIn
           ? { amount: m.dropInPrice, paymentMethod: method, notes: note, attendingSeats: attending }
           : { amount: 0, paymentMethod: 'PACKAGE_CREDIT', notes: note, attendingSeats: attending };
+        // Attach the class's share of the split tenders (drop-in money only).
+        if (split && m.chargeDropIn && split.class && split.class.length) classBody.paymentSplits = split.class;
         const cr = await fetch(`${_CDP_API}/api/scheduling/booking/${m.attendanceId}/collect-payment`, {
           method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
           body: JSON.stringify(classBody),

@@ -1101,7 +1101,8 @@ public class SchedulingService : ISchedulingService
 
     public async Task<object> CollectStudioPaymentAsync(
         string attendanceId, decimal amount, string paymentMethod,
-        string? notes, IInvoiceService invoiceService, int? attendingSeats = null)
+        string? notes, IInvoiceService invoiceService, int? attendingSeats = null,
+        IReadOnlyList<PaymentSplitLine>? paymentSplits = null)
     {
         // SPM-124 — PACKAGE_CREDIT settles the booking against the client's prepaid
         // wallet, so amount is irrelevant (no money changes hands). Only the cash /
@@ -1184,6 +1185,37 @@ public class SchedulingService : ISchedulingService
             throw new InvalidOperationException(
                 $"Amount ({amount:N0}) differs from expected ({remainingDue:N0}). A note/reason is required for custom amounts.");
 
+        // ── Resolve the tender lines ──────────────────────────────────────────
+        // A split payment (part cash + part card, …) is recorded as several
+        // Payment ledger rows — one per {method, amount} — validated to sum to
+        // the collected `amount`, so each income stream is credited its real
+        // share and the analytics payment-method distribution stays accurate.
+        // With no split supplied the whole amount is one row via `paymentMethod`,
+        // byte-for-byte the original single-method behaviour (back-compat).
+        List<PaymentSplitLine> tenders;
+        if (paymentSplits != null && paymentSplits.Count > 0)
+        {
+            try
+            {
+                tenders = PaymentSplit.Validate(paymentSplits, amount);
+            }
+            catch (ArgumentException ex)
+            {
+                throw new InvalidOperationException(ex.Message);
+            }
+        }
+        else
+        {
+            tenders = new List<PaymentSplitLine>
+            {
+                new PaymentSplitLine
+                {
+                    Method = string.IsNullOrWhiteSpace(paymentMethod) ? "CASH" : paymentMethod,
+                    Amount = amount,
+                },
+            };
+        }
+
         // ── Check for existing linked invoice (e.g. from online partial payment) ──
         // If an invoice already exists for this attendance (created by STRIPE_DEPOSIT),
         // add the payment to it rather than creating a new one.
@@ -1199,17 +1231,20 @@ public class SchedulingService : ISchedulingService
 
         if (existingInvoice != null && existingInvoice.Status != "PAID" && existingInvoice.Status != "VOIDED")
         {
-            // Add payment to existing invoice (partial → paid)
+            // Add payment to existing invoice (partial → paid) — one ledger row
+            // per tender line so a split credits each income stream separately.
             invoiceId = existingInvoice.Id;
             invoiceNumber = existingInvoice.InvoiceNumber;
 
-            var payment = new Payment
+            foreach (var t in tenders)
             {
-                AmountPaid = amount,
-                PaymentDate = DateTime.UtcNow,
-                PaymentMethod = string.IsNullOrWhiteSpace(paymentMethod) ? "CASH" : paymentMethod,
-            };
-            await invoiceService.AddPaymentAsync(existingInvoice.Id!, payment);
+                await invoiceService.AddPaymentAsync(existingInvoice.Id!, new Payment
+                {
+                    AmountPaid = t.Amount,
+                    PaymentDate = DateTime.UtcNow,
+                    PaymentMethod = t.Method,
+                });
+            }
         }
         else
         {
@@ -1245,14 +1280,17 @@ public class SchedulingService : ISchedulingService
             invoiceId = created.Id;
             invoiceNumber = created.InvoiceNumber;
 
-            // Add full payment immediately
-            var payment = new Payment
+            // Add the full payment immediately — one ledger row per tender line so
+            // a split payment credits each income stream its real share.
+            foreach (var t in tenders)
             {
-                AmountPaid = amount,
-                PaymentDate = DateTime.UtcNow,
-                PaymentMethod = string.IsNullOrWhiteSpace(paymentMethod) ? "CASH" : paymentMethod,
-            };
-            await invoiceService.AddPaymentAsync(created.Id!, payment);
+                await invoiceService.AddPaymentAsync(created.Id!, new Payment
+                {
+                    AmountPaid = t.Amount,
+                    PaymentDate = DateTime.UtcNow,
+                    PaymentMethod = t.Method,
+                });
+            }
         }
 
         // Update the Attendance's payment tracking fields atomically
