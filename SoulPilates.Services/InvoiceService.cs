@@ -537,8 +537,13 @@ public class InvoiceService : IInvoiceService
                 await _clientPackages.InsertOneAsync(newWallet);
 
                 // A package with "includes one free private class" grants a separate
-                // PRIVATE-format credit (value 0 — it's a free inclusion, not sold),
-                // one per package unit, with the same validity window.
+                // PRIVATE-format credit, one per package unit, with the same validity
+                // window. The instructor who later teaches this private class is paid
+                // the SAME per-class commission base as the package's group credits
+                // (owner rule): value it at the parent package's per-class value
+                // (perUnitTotal / credits), NOT 0 and NOT the private drop-in. A 0
+                // here would fall through to the drop-in in PayrollService's commission
+                // resolution, over-paying the instructor.
                 if (product.IncludesFreePrivateClass)
                 {
                     await _clientPackages.InsertOneAsync(new ClientPackage
@@ -551,7 +556,7 @@ public class InvoiceService : IInvoiceService
                         ActivationDate = DateTime.UtcNow,
                         ExpiryDate = validityDays > 0 ? (DateTime?)DateTime.UtcNow.AddDays(validityDays) : null,
                         Status = "ACTIVE",
-                        FractionalValuePerClass = 0m,
+                        FractionalValuePerClass = credits > 0 ? (perUnitTotal / credits) : 0m,
                         SourceNote = "FREE_PRIVATE:" + line.Id,
                     });
                 }
