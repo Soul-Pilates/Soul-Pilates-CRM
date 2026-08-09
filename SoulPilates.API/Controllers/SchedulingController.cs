@@ -5,6 +5,7 @@ using SoulPilates.Core.Entities;
 using SoulPilates.Core.Exceptions;
 using SoulPilates.Core.Interfaces;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -260,7 +261,8 @@ public class SchedulingController : ControllerBase
         {
             var result = await _schedulingService.CollectStudioPaymentAsync(
                 attendanceId, request.Amount, request.PaymentMethod,
-                request.Notes, _invoiceService, request.AttendingSeats);
+                request.Notes, _invoiceService, request.AttendingSeats,
+                request.PaymentSplits);
             return Ok(result);
         }
         catch (Exception ex)
@@ -385,6 +387,28 @@ public class SchedulingController : ControllerBase
         {
             var created = await _schedulingService.SplitBookingAsync(attendanceId, request.People ?? new());
             return Ok(new { message = "Booking split into individual bookings.", createdIds = created.Select(a => a.Id) });
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Adjust the seat quantity of an existing attendee on a session in place — the
+    /// class-detail panel's inline seat stepper (card cmskphkyx…). Grows/shrinks the
+    /// booking, updating the "X/Y booked" count and the attendee's credit / pay-at-studio
+    /// charge together. Bounded by remaining capacity (PRIVATE = duo cap of 2) and a
+    /// minimum of one seat.
+    /// </summary>
+    [HttpPatch("session/{id}/attendee/{attendanceId}/quantity")]
+    [Authorize(Roles = "Admin,Receptionist,HeadInstructor")]
+    public async Task<IActionResult> AdjustAttendeeQuantity(string id, string attendanceId, [FromBody] AdjustQuantityRequest request)
+    {
+        try
+        {
+            var attendance = await _schedulingService.AdjustAttendeeQuantityAsync(id, attendanceId, request.Quantity);
+            return Ok(attendance);
         }
         catch (Exception ex)
         {
@@ -550,6 +574,13 @@ public class AddStudentRequest
     public int Quantity { get; set; } = 1;
 }
 
+/// <summary>Request DTO for the inline attendee seat-quantity adjuster (card cmskphkyx…).</summary>
+public class AdjustQuantityRequest
+{
+    /// <summary>The new total number of seats for this attendee (minimum 1).</summary>
+    public int Quantity { get; set; } = 1;
+}
+
 /// <summary>Request DTO for splitting a multi-seat booking into individual bookings.</summary>
 public class SplitBookingRequest
 {
@@ -620,6 +651,15 @@ public class CollectBookingPaymentRequest
     /// <summary>Number of people who actually attended (≤ booked seats). Shrinks the
     /// booking and charges/deducts only for the attendees. Null = charge all seats.</summary>
     public int? AttendingSeats { get; set; }
+
+    /// <summary>
+    /// Optional split-tender lines. When supplied (≥1 line), the collected
+    /// <see cref="Amount"/> is recorded as one Payment ledger row per line —
+    /// validated to sum to <see cref="Amount"/> — so a single order paid across
+    /// multiple methods credits each income stream its real share. Null/empty =
+    /// the whole amount is recorded once via <see cref="PaymentMethod"/>.
+    /// </summary>
+    public List<PaymentSplitLine>? PaymentSplits { get; set; }
 }
 
 /// <summary>Request DTO for the atomic POS walk-in class checkout.</summary>

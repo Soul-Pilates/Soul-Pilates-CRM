@@ -86,17 +86,47 @@ public class InvoiceController : ControllerBase
         if (req is null) return BadRequest(new { error = "Body is required." });
         if (req.AmountPaid <= 0m) return BadRequest(new { error = "amountPaid must be greater than zero." });
 
-        var payment = new Payment
+        // Split tender: record one Payment ledger row per {method, amount} line,
+        // validated to sum to AmountPaid, so a single order paid across multiple
+        // methods credits each income stream its real share. When no split is
+        // supplied the payment is recorded once via PaymentMethod as before.
+        List<PaymentSplitLine> tenders;
+        if (req.PaymentSplits != null && req.PaymentSplits.Count > 0)
         {
-            AmountPaid = req.AmountPaid,
-            PaymentDate = req.PaymentDate ?? DateTime.UtcNow,
-            PaymentMethod = string.IsNullOrWhiteSpace(req.PaymentMethod) ? "CASH" : req.PaymentMethod,
-        };
+            try
+            {
+                tenders = PaymentSplit.Validate(req.PaymentSplits, req.AmountPaid);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+        else
+        {
+            tenders = new List<PaymentSplitLine>
+            {
+                new PaymentSplitLine
+                {
+                    Method = string.IsNullOrWhiteSpace(req.PaymentMethod) ? "CASH" : req.PaymentMethod,
+                    Amount = req.AmountPaid,
+                },
+            };
+        }
 
         try
         {
-            var result = await _invoiceService.AddPaymentAsync(id, payment);
-            return Ok(result);
+            Payment? last = null;
+            foreach (var t in tenders)
+            {
+                last = await _invoiceService.AddPaymentAsync(id, new Payment
+                {
+                    AmountPaid = t.Amount,
+                    PaymentDate = req.PaymentDate ?? DateTime.UtcNow,
+                    PaymentMethod = t.Method,
+                });
+            }
+            return Ok(last);
         }
         catch (SoulPilates.Core.Exceptions.InsufficientStockException ex)
         {
@@ -237,6 +267,15 @@ public class AddPaymentRequest
     public decimal AmountPaid { get; set; }
     public DateTime? PaymentDate { get; set; }
     public string? PaymentMethod { get; set; }
+
+    /// <summary>
+    /// Optional split-tender lines. When supplied (≥1 line), <see cref="AmountPaid"/>
+    /// is recorded as one Payment ledger row per line — validated to sum to
+    /// <see cref="AmountPaid"/> — so an order paid across multiple methods credits
+    /// each income stream its real share. Null/empty = a single payment via
+    /// <see cref="PaymentMethod"/> (unchanged behaviour).
+    /// </summary>
+    public List<PaymentSplitLine>? PaymentSplits { get; set; }
 }
 
 public class VoidInvoiceRequest

@@ -33,6 +33,7 @@ public class AnalyticsService : IAnalyticsService
     private readonly IMongoCollection<Expense> _expenses;
     private readonly IMongoCollection<ClientPackage> _clientPackages;
     private readonly IMongoCollection<Payment> _payments;
+    private readonly IMongoCollection<ClassBlueprint> _blueprints;
     // Optional — used only by the dashboard Business Summary to fold instructor
     // commissions into profit. Null in unit tests that construct the service
     // with just a Mongo context.
@@ -53,6 +54,20 @@ public class AnalyticsService : IAnalyticsService
     private static readonly string[] AttendedStatuses = { "CHECKED_IN", "ARRIVED" };
     // Active (non-cancelled, non-no-show) bookings: booked, or showed up.
     private static readonly string[] ActiveBookedStatuses = { "BOOKED", "CHECKED_IN", "ARRIVED" };
+    // Upcoming, still-billable bookings for the revenue forecast: a seat is held
+    // (RESERVED) or confirmed (BOOKED) on a future session. CANCELLED / LATE_CANCEL /
+    // NO_SHOW / RESCHEDULED never bill, so they are excluded from the forecast.
+    private static readonly string[] UpcomingBookedStatuses = { "RESERVED", "BOOKED" };
+    // Finalized attendance outcomes used by the show-rate denominator: the class
+    // ran and the client either showed up (attended) or did not (NO_SHOW).
+    private static readonly string[] FinalizedShowStatuses = { "CHECKED_IN", "ARRIVED", "NO_SHOW" };
+
+    // Soul Pilates operates in Vietnam (Asia/Ho_Chi_Minh — UTC+7, no DST). The
+    // revenue-forecast windows ("today", "tomorrow", "this week", "this month")
+    // are studio-LOCAL calendar windows, so we shift into local time to find the
+    // day/week/month boundaries and shift them back to UTC for the query — every
+    // timestamp in Mongo is stored in UTC.
+    private static readonly TimeSpan StudioUtcOffset = TimeSpan.FromHours(7);
 
     public AnalyticsService(MongoDbContext dbContext, IPayrollService? payroll = null)
     {
@@ -67,6 +82,7 @@ public class AnalyticsService : IAnalyticsService
         _expenses = dbContext.GetCollection<Expense>("Expenses");
         _clientPackages = dbContext.GetCollection<ClientPackage>("ClientPackages");
         _payments = dbContext.GetCollection<Payment>("Payments");
+        _blueprints = dbContext.GetCollection<ClassBlueprint>("ClassBlueprints");
     }
 
     public async Task<DashboardKpisDto> GetDashboardKpisAsync(DateTime asOfUtc)
@@ -2146,6 +2162,387 @@ public class AnalyticsService : IAnalyticsService
                 ExpensesVnd = expenseByMonth.TryGetValue(m, out var e) ? e : 0m,
             });
         }
+        return result;
+    }
+
+    // ── Revenue Forecast (card cmsj1j4ai0016hlja7ikbdbec) ────────────────────
+
+    /// <summary>
+    /// Maps a session Format onto the ClientPackage credit "bucket" that pays for
+    /// it. Package credits are held per format family: PRIVATE/DUO sessions draw
+    /// on PRIVATE credits; every group-style session (GROUP/MAT) draws on GROUP
+    /// credits. Anything unknown falls back to GROUP.
+    /// </summary>
+    private static string CreditBucketForFormat(string? format) =>
+        (format ?? "GROUP").ToUpperInvariant() switch
+        {
+            "PRIVATE" => "PRIVATE",
+            "DUO" => "PRIVATE",
+            _ => "GROUP",
+        };
+
+    public async Task<RevenueForecastDto> GetRevenueForecastAsync(DateTime asOfUtc)
+    {
+        asOfUtc = DateTime.SpecifyKind(asOfUtc, DateTimeKind.Utc);
+        var nowLocal = asOfUtc + StudioUtcOffset;
+
+        // Local calendar boundary → back to a UTC instant for the Mongo query.
+        DateTime ToUtc(DateTime local) =>
+            DateTime.SpecifyKind(local - StudioUtcOffset, DateTimeKind.Utc);
+
+        var todayLocal = nowLocal.Date;
+        var todayStart = ToUtc(todayLocal);
+        var todayEnd = ToUtc(todayLocal.AddDays(1));
+        var tomorrowStart = todayEnd;
+        var tomorrowEnd = ToUtc(todayLocal.AddDays(2));
+
+        // ISO week (Monday-anchored) containing the local "today".
+        var dow = ((int)todayLocal.DayOfWeek + 6) % 7; // Mon=0 … Sun=6
+        var weekMondayLocal = todayLocal.AddDays(-dow);
+        var weekStart = ToUtc(weekMondayLocal);
+        var weekEnd = ToUtc(weekMondayLocal.AddDays(7));
+
+        var monthFirstLocal = new DateTime(todayLocal.Year, todayLocal.Month, 1, 0, 0, 0);
+        var monthStart = ToUtc(monthFirstLocal);
+        var monthEnd = ToUtc(monthFirstLocal.AddMonths(1));
+
+        var windows = new (string Period, DateTime Start, DateTime End)[]
+        {
+            ("TODAY", todayStart, todayEnd),
+            ("TOMORROW", tomorrowStart, tomorrowEnd),
+            ("THIS_WEEK", weekStart, weekEnd),
+            ("THIS_MONTH", monthStart, monthEnd),
+        };
+
+        RevenueForecastDto Empty()
+        {
+            RevenueForecastPeriodDto P(string name, DateTime s, DateTime e) =>
+                new() { Period = name, WindowStartUtc = s, WindowEndUtc = e };
+            return new RevenueForecastDto
+            {
+                Today = P("TODAY", todayStart, todayEnd),
+                Tomorrow = P("TOMORROW", tomorrowStart, tomorrowEnd),
+                ThisWeek = P("THIS_WEEK", weekStart, weekEnd),
+                ThisMonth = P("THIS_MONTH", monthStart, monthEnd),
+                ComputedAtUtc = DateTime.UtcNow,
+            };
+        }
+
+        // We forecast only what is STILL TO COME: every window's effective lower
+        // bound is max(windowStart, now). Load upcoming sessions from now until the
+        // furthest window end so the week bucket stays complete even when it spills
+        // past month-end.
+        var loadUntil = windows.Max(w => w.End);
+        if (loadUntil <= asOfUtc) return Empty();
+
+        var sessions = await _sessions
+            .Find(Builders<CalendarSession>.Filter.And(
+                Builders<CalendarSession>.Filter.Gte(s => s.StartTime, asOfUtc),
+                Builders<CalendarSession>.Filter.Lt(s => s.StartTime, loadUntil),
+                Builders<CalendarSession>.Filter.Eq(s => s.Status, "SCHEDULED"),
+                Builders<CalendarSession>.Filter.Eq(s => s.IsFreelance, false)))
+            .Project(s => new
+            {
+                s.Id,
+                s.StartTime,
+                s.Format,
+                s.ClassBlueprintId,
+                s.DropInPrice,
+                s.Origin,
+                s.BlockedReason,
+            })
+            .ToListAsync();
+
+        // Drop admin blocks / non-class holds — they carry no bookable revenue.
+        var classSessions = sessions
+            .Where(s => !string.IsNullOrEmpty(s.Id)
+                        && s.Origin != "BLOCK"
+                        && string.IsNullOrEmpty(s.BlockedReason))
+            .ToList();
+        if (classSessions.Count == 0) return Empty();
+
+        var sessionById = classSessions.ToDictionary(s => s.Id!);
+        var sessionIds = classSessions.Select(s => s.Id!).ToList();
+
+        // Per-session drop-in price = the session's price snapshot, else the live
+        // blueprint price (historical-integrity fallback, mirrors POS behaviour).
+        var needBlueprintPrice = classSessions
+            .Where(s => (s.DropInPrice ?? 0m) <= 0m && !string.IsNullOrEmpty(s.ClassBlueprintId))
+            .Select(s => s.ClassBlueprintId!)
+            .Distinct()
+            .ToList();
+        var blueprintPrice = new Dictionary<string, decimal>();
+        if (needBlueprintPrice.Count > 0)
+        {
+            var bps = await _blueprints
+                .Find(Builders<ClassBlueprint>.Filter.In(b => b.Id, needBlueprintPrice))
+                .Project(b => new { b.Id, b.DropInPrice })
+                .ToListAsync();
+            foreach (var b in bps)
+                if (!string.IsNullOrEmpty(b.Id)) blueprintPrice[b.Id!] = b.DropInPrice;
+        }
+
+        decimal PriceOfSession(string sessionId)
+        {
+            var s = sessionById[sessionId];
+            if ((s.DropInPrice ?? 0m) > 0m) return s.DropInPrice!.Value;
+            if (!string.IsNullOrEmpty(s.ClassBlueprintId)
+                && blueprintPrice.TryGetValue(s.ClassBlueprintId!, out var bp)) return bp;
+            return 0m;
+        }
+
+        // Active UPCOMING bookings on those sessions (a held or confirmed seat).
+        var bookings = await _attendances
+            .Find(Builders<Attendance>.Filter.And(
+                Builders<Attendance>.Filter.In(a => a.CalendarSessionId, sessionIds),
+                Builders<Attendance>.Filter.In(a => a.Status, UpcomingBookedStatuses)))
+            .Project(a => new
+            {
+                a.CalendarSessionId,
+                a.ClientId,
+                a.Quantity,
+                a.PaymentMethod,
+                a.PackageInstanceId,
+            })
+            .ToListAsync();
+        if (bookings.Count == 0) return Empty();
+
+        // Client credit balances by format bucket. A booking by a client who
+        // already holds credits covering that class type is treated as ALREADY
+        // PAID → 0 forecast revenue. We consume the balance chronologically so a
+        // client with N credits and >N future bookings only zeroes out N of them;
+        // the rest fall back to their drop-in price.
+        var clientIds = bookings
+            .Where(b => !string.IsNullOrEmpty(b.ClientId) && b.ClientId != EmptyObjectId)
+            .Select(b => b.ClientId)
+            .Distinct()
+            .ToList();
+
+        // (clientId → (bucket → remaining credits)). Only ACTIVE / LOW_BALANCE
+        // packages with credits left and not already expired as of now count.
+        var creditBalance = new Dictionary<string, Dictionary<string, int>>();
+        if (clientIds.Count > 0)
+        {
+            var pkgs = await _clientPackages
+                .Find(Builders<ClientPackage>.Filter.And(
+                    Builders<ClientPackage>.Filter.In(p => p.ClientId, clientIds),
+                    Builders<ClientPackage>.Filter.In(p => p.Status, new[] { "ACTIVE", "LOW_BALANCE" }),
+                    Builders<ClientPackage>.Filter.Gt(p => p.CreditsRemaining, 0)))
+                .Project(p => new { p.ClientId, p.Format, p.CreditsRemaining, p.ExpiryDate })
+                .ToListAsync();
+            foreach (var p in pkgs)
+            {
+                if (string.IsNullOrEmpty(p.ClientId)) continue;
+                if (p.ExpiryDate.HasValue && p.ExpiryDate.Value <= asOfUtc) continue; // already lapsed
+                var bucket = CreditBucketForFormat(p.Format);
+                if (!creditBalance.TryGetValue(p.ClientId, out var byBucket))
+                    creditBalance[p.ClientId] = byBucket = new Dictionary<string, int>();
+                byBucket[bucket] = byBucket.GetValueOrDefault(bucket, 0) + p.CreditsRemaining;
+            }
+        }
+
+        // Walk every upcoming booking in start-time order so credit consumption is
+        // chronologically honest, then bucket each into the windows it falls in.
+        var ordered = bookings
+            .Where(b => !string.IsNullOrEmpty(b.CalendarSessionId)
+                        && sessionById.ContainsKey(b.CalendarSessionId!))
+            .OrderBy(b => sessionById[b.CalendarSessionId!].StartTime)
+            .ToList();
+
+        var acc = windows.ToDictionary(w => w.Period, _ => new RevenueForecastPeriodDto());
+        foreach (var (period, _, _) in windows)
+        {
+            acc[period].Period = period;
+        }
+
+        foreach (var b in ordered)
+        {
+            var session = sessionById[b.CalendarSessionId!];
+            var startUtc = session.StartTime;
+            var qty = b.Quantity <= 0 ? 1 : b.Quantity;
+            var price = PriceOfSession(b.CalendarSessionId!);
+            var bucket = CreditBucketForFormat(session.Format);
+
+            // How many of this booking's seats are covered by a package credit.
+            var explicitCredit = string.Equals(b.PaymentMethod, "PACKAGE_CREDIT", StringComparison.OrdinalIgnoreCase)
+                                  || !string.IsNullOrEmpty(b.PackageInstanceId);
+
+            int coveredSeats;
+            var hasClient = !string.IsNullOrEmpty(b.ClientId)
+                            && creditBalance.TryGetValue(b.ClientId!, out _);
+            var available = 0;
+            if (hasClient) creditBalance[b.ClientId!].TryGetValue(bucket, out available);
+
+            if (explicitCredit)
+            {
+                // Already flagged to pay by credit → fully covered (already paid).
+                coveredSeats = qty;
+                if (hasClient) creditBalance[b.ClientId!][bucket] = Math.Max(0, available - qty);
+            }
+            else
+            {
+                coveredSeats = Math.Min(available, qty);
+                if (coveredSeats > 0) creditBalance[b.ClientId!][bucket] = available - coveredSeats;
+            }
+
+            var chargedSeats = qty - coveredSeats;
+            var revenue = chargedSeats * price;
+            var isChargeable = chargedSeats > 0 && price > 0m;
+
+            foreach (var (period, wStart, wEnd) in windows)
+            {
+                // Only count what is still to come inside the window.
+                var lower = wStart > asOfUtc ? wStart : asOfUtc;
+                if (startUtc < lower || startUtc >= wEnd) continue;
+                var slot = acc[period];
+                slot.TotalBookings += 1;
+                slot.ForecastVnd += revenue;
+                if (isChargeable) slot.ChargeableBookings += 1;
+                else slot.CreditCoveredBookings += 1;
+            }
+        }
+
+        foreach (var (period, wStart, wEnd) in windows)
+        {
+            acc[period].WindowStartUtc = wStart;
+            acc[period].WindowEndUtc = wEnd;
+        }
+
+        return new RevenueForecastDto
+        {
+            Today = acc["TODAY"],
+            Tomorrow = acc["TOMORROW"],
+            ThisWeek = acc["THIS_WEEK"],
+            ThisMonth = acc["THIS_MONTH"],
+            ComputedAtUtc = DateTime.UtcNow,
+        };
+    }
+
+    // ── Show Rate: new vs recurring (card cmsj1mpq00018hljajup3qtb3) ──────────
+    //
+    // Show rate = attended ÷ booked over the selected period, where:
+    //   • "booked"   = FINALIZED attendances whose session started in the window —
+    //                  i.e. the class ran and the outcome is known: CHECKED_IN /
+    //                  ARRIVED (attended) or NO_SHOW (booked-but-absent).
+    //                  RESERVED / BOOKED (still in the future), CANCELLED,
+    //                  LATE_CANCEL and RESCHEDULED are excluded — they never
+    //                  reached a show/no-show verdict.
+    //   • "attended" = CHECKED_IN / ARRIVED.
+    //
+    // NEW vs RECURRING is decided PER attendance from the client's history at the
+    // time of that class:
+    //   • NEW       = the client had NO prior attended (CHECKED_IN/ARRIVED) class
+    //                 before this session's start — this is (among) their first
+    //                 ever visit(s).
+    //   • RECURRING = the client had ≥1 prior attended class before this session.
+    // Anonymous rows (no ClientId / 24-zero id) are excluded — they can't be
+    // attributed to a person's history.
+
+    public async Task<ShowRateDto> GetShowRateAsync(AnalyticsRangeQuery range)
+    {
+        if (range == null) throw new ArgumentNullException(nameof(range));
+
+        var result = new ShowRateDto
+        {
+            New = new ShowRateCohortDto { Cohort = "NEW" },
+            Recurring = new ShowRateCohortDto { Cohort = "RECURRING" },
+            RangeStartUtc = range.StartDate,
+            RangeEndUtc = range.EndDate,
+        };
+
+        // Sessions that ran in the window (any non-cancelled/blocked session that
+        // has a start-time inside the range). We key attendances to these to get a
+        // reliable class start-time for both the window filter and the "prior
+        // attendance" comparison.
+        var windowSessions = await _sessions
+            .Find(Builders<CalendarSession>.Filter.And(
+                Builders<CalendarSession>.Filter.Gte(s => s.StartTime, range.StartDate),
+                Builders<CalendarSession>.Filter.Lt(s => s.StartTime, range.EndDate)))
+            .Project(s => new { s.Id, s.StartTime })
+            .ToListAsync();
+        if (windowSessions.Count == 0) return result;
+
+        var windowStartById = windowSessions
+            .Where(s => !string.IsNullOrEmpty(s.Id))
+            .ToDictionary(s => s.Id!, s => s.StartTime);
+        var windowSessionIds = windowStartById.Keys.ToList();
+
+        // Finalized attendances (attended or no-show) on those sessions.
+        var finalized = await _attendances
+            .Find(Builders<Attendance>.Filter.And(
+                Builders<Attendance>.Filter.In(a => a.CalendarSessionId, windowSessionIds),
+                Builders<Attendance>.Filter.In(a => a.Status, FinalizedShowStatuses)))
+            .Project(a => new { a.CalendarSessionId, a.ClientId, a.Status })
+            .ToListAsync();
+        if (finalized.Count == 0) return result;
+
+        var cohortClientIds = finalized
+            .Where(a => !string.IsNullOrEmpty(a.ClientId) && a.ClientId != EmptyObjectId)
+            .Select(a => a.ClientId)
+            .Distinct()
+            .ToList();
+        if (cohortClientIds.Count == 0) return result;
+
+        // Every attended class (any time) for the cohort clients, so we can tell
+        // whether a given class was preceded by an earlier visit. Attendances have
+        // no class time of their own, so we resolve it via their session.
+        var attended = await _attendances
+            .Find(Builders<Attendance>.Filter.And(
+                Builders<Attendance>.Filter.In(a => a.ClientId, cohortClientIds),
+                Builders<Attendance>.Filter.In(a => a.Status, AttendedStatuses)))
+            .Project(a => new { a.CalendarSessionId, a.ClientId })
+            .ToListAsync();
+
+        var attendedSessionIds = attended
+            .Where(a => !string.IsNullOrEmpty(a.CalendarSessionId))
+            .Select(a => a.CalendarSessionId!)
+            .Distinct()
+            .ToList();
+
+        // Resolve start-times for attended sessions not already in the window map.
+        var startTimeById = new Dictionary<string, DateTime>(windowStartById);
+        var missingStartIds = attendedSessionIds.Where(id => !startTimeById.ContainsKey(id)).ToList();
+        if (missingStartIds.Count > 0)
+        {
+            var extra = await _sessions
+                .Find(Builders<CalendarSession>.Filter.In(s => s.Id, missingStartIds))
+                .Project(s => new { s.Id, s.StartTime })
+                .ToListAsync();
+            foreach (var s in extra)
+                if (!string.IsNullOrEmpty(s.Id)) startTimeById[s.Id!] = s.StartTime;
+        }
+
+        // Per-client sorted list of attended class times.
+        var attendedTimesByClient = attended
+            .Where(a => !string.IsNullOrEmpty(a.ClientId)
+                        && !string.IsNullOrEmpty(a.CalendarSessionId)
+                        && startTimeById.ContainsKey(a.CalendarSessionId!))
+            .GroupBy(a => a.ClientId!)
+            .ToDictionary(
+                g => g.Key,
+                g => g.Select(a => startTimeById[a.CalendarSessionId!]).OrderBy(t => t).ToList());
+
+        foreach (var a in finalized)
+        {
+            if (string.IsNullOrEmpty(a.ClientId) || a.ClientId == EmptyObjectId) continue;
+            if (string.IsNullOrEmpty(a.CalendarSessionId)
+                || !windowStartById.TryGetValue(a.CalendarSessionId!, out var thisStart)) continue;
+
+            var hasPrior = attendedTimesByClient.TryGetValue(a.ClientId!, out var times)
+                           && times.Any(t => t < thisStart);
+            var cohort = hasPrior ? result.Recurring : result.New;
+
+            cohort.Booked += 1;
+            if (AttendedStatuses.Contains(a.Status)) cohort.Attended += 1;
+        }
+
+        result.New.ShowRatePct = result.New.Booked > 0
+            ? Math.Round((decimal)result.New.Attended / result.New.Booked * 100m, 1)
+            : 0m;
+        result.Recurring.ShowRatePct = result.Recurring.Booked > 0
+            ? Math.Round((decimal)result.Recurring.Attended / result.Recurring.Booked * 100m, 1)
+            : 0m;
+
         return result;
     }
 }

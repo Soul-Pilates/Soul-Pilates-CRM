@@ -59,10 +59,19 @@ public interface ISchedulingService
     /// updates the Attendance's AmountPaid / AmountDueAtStudio, and returns a
     /// summary object for the frontend. Allows custom amounts with a mandatory
     /// reason when the amount differs from the snapshot price.
+    /// <para>
+    /// When <paramref name="paymentSplits"/> is supplied (≥1 line), the collected
+    /// <paramref name="amount"/> is recorded as several Payment ledger entries —
+    /// one per {method, amount} tender line, validated to sum to
+    /// <paramref name="amount"/> — so each income stream is credited its real
+    /// share. When it is null/empty the whole amount is recorded once against
+    /// <paramref name="paymentMethod"/> exactly as before (back-compat).
+    /// </para>
     /// </summary>
     Task<object> CollectStudioPaymentAsync(
         string attendanceId, decimal amount, string paymentMethod,
-        string? notes, IInvoiceService invoiceService, int? attendingSeats = null);
+        string? notes, IInvoiceService invoiceService, int? attendingSeats = null,
+        IReadOnlyList<PaymentSplitLine>? paymentSplits = null);
 
     /// <summary>
     /// Atomic POS walk-in class checkout: validates capacity, creates Attendance
@@ -135,6 +144,19 @@ public interface ISchedulingService
     /// valid for unpaid, pay-at-studio bookings; capacity is unchanged.
     /// </summary>
     Task<List<Attendance>> SplitBookingAsync(string attendanceId, List<SplitSeatDto> extraPeople);
+
+    /// <summary>
+    /// Adjust the seat quantity of an EXISTING attendee on a session in place — the
+    /// class-detail panel's inline seat stepper (card cmskphkyx…). Grows/shrinks the
+    /// booking while keeping the session's <c>CurrentBookings</c> ("X/Y booked") and the
+    /// attendee's credit / pay-at-studio charge in lock-step. Guards a minimum of one
+    /// seat, the PRIVATE duo cap (2 — lifting a 1-on-1 slot's Capacity 1→2 when needed),
+    /// and remaining capacity; refuses cash/card-paid and bring-a-friend rows. On a
+    /// package-credit booking it debits (grow) or partially refunds (shrink) the seat
+    /// delta; on a pay-at-studio booking it re-snapshots the amount due. Returns the
+    /// updated attendance.
+    /// </summary>
+    Task<Attendance> AdjustAttendeeQuantityAsync(string sessionId, string attendanceId, int newQuantity);
 
     /// <summary>
     /// Instructor-safe, read-only client profile (contact / health / visit history,

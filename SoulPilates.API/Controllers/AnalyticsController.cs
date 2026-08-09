@@ -430,6 +430,43 @@ public class AnalyticsController : ControllerBase
     }
 
     /// <summary>
+    /// Forecasted revenue from upcoming bookings for today / tomorrow / this week /
+    /// this month (studio-local windows), anchored on server <c>UtcNow</c>.
+    /// Bookings the client will pay for with a package credit contribute 0 (already
+    /// paid); only chargeable (drop-in / no covering credit) bookings count, at the
+    /// session's drop-in price. Snapshot semantics — independent of the month picker.
+    /// </summary>
+    [HttpGet("revenue-forecast")]
+    public async Task<IActionResult> GetRevenueForecast()
+    {
+        var dto = await _analyticsService.GetRevenueForecastAsync(DateTime.UtcNow);
+        return Ok(dto);
+    }
+
+    /// <summary>
+    /// Show-rate (attended ÷ booked) split into NEW vs RECURRING clients for
+    /// <c>[startDate, endDate)</c>. See
+    /// <see cref="IAnalyticsService.GetShowRateAsync"/> for the cohort + booked
+    /// definitions.
+    /// </summary>
+    [HttpGet("show-rate")]
+    public async Task<IActionResult> GetShowRate(
+        [FromQuery] DateTime startDate,
+        [FromQuery] DateTime endDate)
+    {
+        var range = new AnalyticsRangeQuery
+        {
+            StartDate = DateTime.SpecifyKind(startDate, DateTimeKind.Utc),
+            EndDate = DateTime.SpecifyKind(endDate, DateTimeKind.Utc),
+        };
+        var (ok, reason) = range.Validate();
+        if (!ok) return BadRequest(new { error = reason });
+
+        var dto = await _analyticsService.GetShowRateAsync(range);
+        return Ok(dto);
+    }
+
+    /// <summary>
     /// Monthly revenue vs expenses for the given year. Powers the admin
     /// dashboard chart with live data (replaces hardcoded placeholders).
     /// </summary>
