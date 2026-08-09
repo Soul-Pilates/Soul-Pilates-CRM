@@ -21,4 +21,29 @@ public interface IClientService
     /// </summary>
     Task SetEmailSubscribedAsync(string id, bool subscribed);
     Task<Client?> FindByPhoneOrEmailAsync(string phone, string? email);
+
+    /// <summary>
+    /// Append a dated staff note to a client's notes log via a targeted
+    /// <c>$push</c> (never a full document replace, so no other field is touched).
+    /// Returns the created note, or <c>null</c> if the client does not exist.
+    /// </summary>
+    Task<ClientNote?> AddNoteAsync(string clientId, string text, string? authorId, string? authorName);
+
+    /// <summary>
+    /// Delete one staff note. Permitted when the requester is the note's author
+    /// OR an admin-tier user. Returns a result distinguishing not-found from a
+    /// permission refusal so the controller can map it to 404 vs 403.
+    /// </summary>
+    Task<NoteDeleteResult> DeleteNoteAsync(string clientId, string noteId, string? requesterId, bool isAdmin);
+}
+
+/// <summary>Outcome of a staff-note delete attempt.</summary>
+public enum NoteDeleteResult
+{
+    /// <summary>The client or the note id was not found.</summary>
+    NotFound,
+    /// <summary>The requester is neither the author nor an admin.</summary>
+    Forbidden,
+    /// <summary>The note was removed.</summary>
+    Deleted,
 }

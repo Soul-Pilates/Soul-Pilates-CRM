@@ -1,9 +1,13 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using MongoDB.Driver;
 using SoulPilates.Core.DTOs;
 using SoulPilates.Core.Entities;
 using SoulPilates.Core.Interfaces;
+using SoulPilates.Infrastructure.Data;
+using System.Collections.Generic;
 using System.Linq;
+using System.Security.Claims;
 using System.Threading.Tasks;
 
 namespace SoulPilates.API.Controllers;
@@ -18,12 +22,14 @@ public class ClientController : ControllerBase
     private readonly IClientService _clientService;
     private readonly ISettingsService _settingsService;
     private readonly ICustomerAuthService _customerAuth;
+    private readonly MongoDbContext _db;
 
-    public ClientController(IClientService clientService, ISettingsService settingsService, ICustomerAuthService customerAuth)
+    public ClientController(IClientService clientService, ISettingsService settingsService, ICustomerAuthService customerAuth, MongoDbContext db)
     {
         _clientService = clientService;
         _settingsService = settingsService;
         _customerAuth = customerAuth;
+        _db = db;
     }
 
     /// <summary>Derive a client's VIP tier from the admin-configured thresholds.</summary>
@@ -291,6 +297,98 @@ public class ClientController : ControllerBase
         return Ok(new { id, emailSubscribed = body.subscribed });
     }
 
+    // ─────────────────────────────────────────────────────────────────────
+    //  Dated staff notes — an internal comments feed on the client profile.
+    //  Not visible to the customer. A note records the authoring staff user's
+    //  id + name and a server UTC timestamp. Delete is limited to the note's
+    //  author or an admin-tier user.
+    // ─────────────────────────────────────────────────────────────────────
+
+    /// <summary>List a client's staff notes, newest first. Each note carries a
+    /// <c>canDelete</c> flag computed for the current caller.</summary>
+    [HttpGet("{id}/notes")]
+    public async Task<IActionResult> GetNotes(string id)
+    {
+        var c = await _clientService.GetClientByIdAsync(id);
+        if (c == null) return NotFound();
+
+        var me = CurrentStaffUserId();
+        var admin = IsAdminTier();
+        var notes = (c.Notes ?? new List<ClientNote>())
+            .OrderByDescending(n => n.CreatedAt)
+            .Select(n => ToNoteDto(n, me, admin))
+            .ToList();
+        return Ok(notes);
+    }
+
+    /// <summary>Append a note to a client's log. Records the current staff user's
+    /// id/name + a server timestamp. Validates non-empty and caps length.</summary>
+    [HttpPost("{id}/notes")]
+    public async Task<IActionResult> AddNote(string id, [FromBody] AddClientNoteDto body)
+    {
+        var text = body?.text?.Trim();
+        if (string.IsNullOrEmpty(text))
+            return BadRequest(new { error = "Note text is required." });
+        if (text.Length > 4000)
+            return BadRequest(new { error = "Note is too long (maximum 4000 characters)." });
+
+        var userId = CurrentStaffUserId();
+        if (userId is null) return Unauthorized();
+
+        var authorName = await ResolveUserNameAsync(userId) ?? "Staff";
+        var note = await _clientService.AddNoteAsync(id, text, userId, authorName);
+        if (note == null) return NotFound();
+
+        // The author can always delete a note they just created.
+        return Ok(ToNoteDto(note, userId, IsAdminTier()));
+    }
+
+    /// <summary>Delete a note. Allowed for the note's author OR an admin-tier
+    /// user; 403 otherwise, 404 if the client/note is unknown.</summary>
+    [HttpDelete("{id}/notes/{noteId}")]
+    public async Task<IActionResult> DeleteNote(string id, string noteId)
+    {
+        var userId = CurrentStaffUserId();
+        if (userId is null) return Unauthorized();
+
+        var result = await _clientService.DeleteNoteAsync(id, noteId, userId, IsAdminTier());
+        return result switch
+        {
+            NoteDeleteResult.Deleted => NoContent(),
+            NoteDeleteResult.Forbidden => StatusCode(403, new { error = "You can only delete your own notes." }),
+            _ => NotFound(),
+        };
+    }
+
+    /// <summary>Current authenticated staff user's id, or null.</summary>
+    private string? CurrentStaffUserId()
+    {
+        var sub = User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? User.FindFirst("sub")?.Value;
+        return string.IsNullOrWhiteSpace(sub) ? null : sub;
+    }
+
+    /// <summary>Admin-tier roles that may moderate (delete) any staff note.</summary>
+    private bool IsAdminTier()
+        => User.IsInRole("Admin") || User.IsInRole("Owner") || User.IsInRole("SuperAdmin");
+
+    /// <summary>Resolve a staff user's display name from the Users collection.</summary>
+    private async Task<string?> ResolveUserNameAsync(string userId)
+    {
+        var users = _db.GetCollection<User>("Users");
+        var u = await users.Find(x => x.Id == userId).FirstOrDefaultAsync();
+        return string.IsNullOrWhiteSpace(u?.Name) ? null : u.Name;
+    }
+
+    private static ClientNoteDto ToNoteDto(ClientNote n, string? me, bool isAdmin) => new()
+    {
+        id = n.Id,
+        text = n.Text,
+        authorId = n.AuthorId,
+        authorName = n.AuthorName,
+        createdAt = n.CreatedAt,
+        canDelete = isAdmin || (!string.IsNullOrEmpty(n.AuthorId) && n.AuthorId == me),
+    };
+
     /// <summary>
     /// Coerces an inbound partner-id string into a value safe for the Mongo
     /// <c>ObjectId</c> serializer:
@@ -311,4 +409,23 @@ public class EmailSubscriptionUpdateDto
 {
     /// <summary>True to (re)subscribe the client to check-in emails, false to opt out.</summary>
     public bool subscribed { get; set; } = true;
+}
+
+/// <summary>Request body for <c>POST api/client/{id}/notes</c>.</summary>
+public class AddClientNoteDto
+{
+    /// <summary>The note text (required, trimmed, max 4000 chars).</summary>
+    public string? text { get; set; }
+}
+
+/// <summary>A staff note as returned to the client-profile notes feed.</summary>
+public class ClientNoteDto
+{
+    public string? id { get; set; }
+    public string? text { get; set; }
+    public string? authorId { get; set; }
+    public string? authorName { get; set; }
+    public System.DateTime createdAt { get; set; }
+    /// <summary>Whether the current caller may delete this note (author or admin).</summary>
+    public bool canDelete { get; set; }
 }

@@ -56,7 +56,20 @@ public class Client : BaseEntity
 
     public string ContactPlatform { get; set; } = "NONE"; // "WHATSAPP", "ZALO", "INSTAGRAM", "FACEBOOK", "SMS", "EMAIL", "NONE"
     public string? CountryOfOrigin { get; set; } = "Vietnam";
+
+    /// <summary>
+    /// Legacy single free-text notes field edited from the client form. Distinct
+    /// from <see cref="Notes"/>, which is the dated, authored staff-comments log.
+    /// </summary>
     public string? InternalNotes { get; set; }
+
+    /// <summary>
+    /// Dated internal staff-notes log — a comments feed on the client profile.
+    /// Each entry records who wrote it and a server UTC timestamp. Additive +
+    /// schemaless: existing client documents without this field deserialize to an
+    /// empty list, so no data migration is required. Not exposed to the customer.
+    /// </summary>
+    public List<ClientNote> Notes { get; set; } = new();
 
     // New fields from frontend audit
     public string? MedicalHistory { get; set; }

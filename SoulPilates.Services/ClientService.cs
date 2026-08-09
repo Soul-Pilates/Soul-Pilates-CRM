@@ -227,6 +227,47 @@ public class ClientService : IClientService
                 .Set(a => a.UpdatedAt, DateTime.UtcNow));
     }
 
+    public async Task<ClientNote?> AddNoteAsync(string clientId, string text, string? authorId, string? authorName)
+    {
+        var note = new ClientNote
+        {
+            Id = MongoDB.Bson.ObjectId.GenerateNewId().ToString(),
+            Text = text,
+            AuthorId = string.IsNullOrWhiteSpace(authorId) ? null : authorId,
+            AuthorName = string.IsNullOrWhiteSpace(authorName) ? null : authorName,
+            CreatedAt = DateTime.UtcNow,
+        };
+
+        // Targeted $push — never a full ReplaceOne — so appending a note can't
+        // clobber any server-managed client state.
+        var result = await _clients.UpdateOneAsync(
+            c => c.Id == clientId,
+            Builders<Client>.Update.Push(c => c.Notes, note));
+
+        return result.MatchedCount == 0 ? null : note;
+    }
+
+    public async Task<NoteDeleteResult> DeleteNoteAsync(string clientId, string noteId, string? requesterId, bool isAdmin)
+    {
+        var client = await _clients.Find(c => c.Id == clientId).FirstOrDefaultAsync();
+        if (client == null) return NoteDeleteResult.NotFound;
+
+        var note = client.Notes?.FirstOrDefault(n => n.Id == noteId);
+        if (note == null) return NoteDeleteResult.NotFound;
+
+        var isAuthor = !string.IsNullOrEmpty(note.AuthorId)
+            && !string.IsNullOrEmpty(requesterId)
+            && note.AuthorId == requesterId;
+        if (!isAuthor && !isAdmin) return NoteDeleteResult.Forbidden;
+
+        // Targeted $pull by note id — leaves every other note and field intact.
+        await _clients.UpdateOneAsync(
+            c => c.Id == clientId,
+            Builders<Client>.Update.PullFilter(c => c.Notes, n => n.Id == noteId));
+
+        return NoteDeleteResult.Deleted;
+    }
+
     public async Task<Client?> FindByPhoneOrEmailAsync(string phone, string? email)
     {
         if (!string.IsNullOrWhiteSpace(phone))
