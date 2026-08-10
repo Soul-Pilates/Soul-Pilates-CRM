@@ -167,15 +167,7 @@ public class AnalyticsService : IAnalyticsService
             .ToList();
 
         // Fee ratio per valid (non-voided) invoice = OnlineFeeAmount / TotalNet.
-        var feeRatioByInvoice = (await _invoices
-                .Find(Builders<Invoice>.Filter.And(
-                    Builders<Invoice>.Filter.In(i => i.Id, invoiceIds),
-                    Builders<Invoice>.Filter.Ne(i => i.Status, "VOIDED")))
-                .Project(i => new { i.Id, i.OnlineFeeAmount, i.TotalNet })
-                .ToListAsync())
-            .ToDictionary(
-                i => i.Id!,
-                i => i.TotalNet > 0m ? Math.Clamp(i.OnlineFeeAmount / i.TotalNet, 0m, 1m) : 0m);
+        var feeRatioByInvoice = await FeeRatioByInvoiceAsync(invoiceIds);
 
         decimal revenue = 0m, fees = 0m;
         foreach (var p in payments)
@@ -193,6 +185,41 @@ public class AnalyticsService : IAnalyticsService
     {
         public string? InvoiceId { get; set; }
         public decimal AmountPaid { get; set; }
+    }
+
+    /// <summary>
+    /// The share of a paid amount that is the online (Stripe) pass-through fee, NOT
+    /// studio revenue: <c>OnlineFeeAmount / TotalNet</c>, clamped to <c>[0,1]</c>.
+    /// This is the ONE definition of "how much of a payment is the online fee"; every
+    /// revenue surface multiplies a collected amount by <c>(1 - ratio)</c> so the fee
+    /// is excluded from revenue identically. The fee itself is still stored on and
+    /// printed on the invoice — only the REVENUE metric nets it out.
+    /// </summary>
+    private static decimal OnlineFeeRatio(decimal onlineFeeAmount, decimal totalNet) =>
+        totalNet > 0m ? Math.Clamp(onlineFeeAmount / totalNet, 0m, 1m) : 0m;
+
+    /// <summary>
+    /// Map of invoice id → online-fee ratio (see <see cref="OnlineFeeRatio"/>) for the
+    /// given ids, excluding VOIDED invoices. Revenue surfaces that only have Payment
+    /// rows (no loaded invoices) use this to net the fee out of each payment, staying
+    /// consistent with <see cref="SumCollectedAsync"/>. An id absent from the map (a
+    /// voided or orphaned invoice) is left to the caller's existing inclusion rule.
+    /// </summary>
+    private async Task<Dictionary<string, decimal>> FeeRatioByInvoiceAsync(IEnumerable<string?> invoiceIds)
+    {
+        var ids = invoiceIds
+            .Where(id => !string.IsNullOrEmpty(id))
+            .Select(id => id!)
+            .Distinct()
+            .ToList();
+        if (ids.Count == 0) return new Dictionary<string, decimal>();
+        return (await _invoices
+                .Find(Builders<Invoice>.Filter.And(
+                    Builders<Invoice>.Filter.In(i => i.Id, ids),
+                    Builders<Invoice>.Filter.Ne(i => i.Status, "VOIDED")))
+                .Project(i => new { i.Id, i.OnlineFeeAmount, i.TotalNet })
+                .ToListAsync())
+            .ToDictionary(i => i.Id!, i => OnlineFeeRatio(i.OnlineFeeAmount, i.TotalNet));
     }
 
     /// <summary>
@@ -407,6 +434,15 @@ public class AnalyticsService : IAnalyticsService
             .Find(Builders<Invoice>.Filter.In(i => i.Id, paidByInvoiceId.Keys))
             .ToListAsync();
 
+        // Net each invoice's collected amount of its online (Stripe) pass-through
+        // fee before it counts as revenue — the fee is not studio earnings
+        // (mirrors SumCollectedAsync). The gross paidByInvoiceId is still used for
+        // the "paid anything at all?" presence checks below.
+        var netPaidByInvoiceId = paidInvoices.ToDictionary(
+            i => i.Id!,
+            i => paidByInvoiceId.GetValueOrDefault(i.Id ?? string.Empty)
+                 * (1m - OnlineFeeRatio(i.OnlineFeeAmount, i.TotalNet)));
+
         // Anonymous invoices contribute revenue to other surfaces (P2-S11 grid)
         // but Top Clients needs a human to rank — strip them here.
         var rankable = paidInvoices
@@ -444,7 +480,7 @@ public class AnalyticsService : IAnalyticsService
             .Select(g => new
             {
                 ClientId = g.Key,
-                RevenueVnd = g.Sum(i => paidByInvoiceId.GetValueOrDefault(i.Id ?? string.Empty)),
+                RevenueVnd = g.Sum(i => netPaidByInvoiceId.GetValueOrDefault(i.Id ?? string.Empty)),
                 InvoiceCount = g.Count(),
                 FirstInvoiceDate = g.Min(i => i.IssueDate),
                 LastInvoiceDate = g.Max(i => i.IssueDate),
@@ -704,15 +740,19 @@ public class AnalyticsService : IAnalyticsService
             .GroupBy(p => p.InvoiceId!)
             .ToDictionary(g => g.Key, g => g.Sum(p => p.AmountPaid));
 
+        // Each invoice's collected amount, netted of its online (Stripe)
+        // pass-through fee — the fee is not studio revenue (mirrors
+        // SumCollectedAsync).
         var rangeInvoices = paidByInvoiceId.Count == 0
-            ? new List<(string? ClientId, decimal TotalNet)>()
+            ? new List<(string? ClientId, decimal Revenue)>()
             : (await _invoices
                 .Find(Builders<Invoice>.Filter.In(i => i.Id, paidByInvoiceId.Keys))
-                .Project(i => new { i.Id, i.ClientId })
+                .Project(i => new { i.Id, i.ClientId, i.OnlineFeeAmount, i.TotalNet })
                 .ToListAsync())
                 .Select(i => (
                     ClientId: i.ClientId,
-                    TotalNet: paidByInvoiceId.GetValueOrDefault(i.Id ?? string.Empty)))
+                    Revenue: paidByInvoiceId.GetValueOrDefault(i.Id ?? string.Empty)
+                             * (1m - OnlineFeeRatio(i.OnlineFeeAmount, i.TotalNet))))
                 .ToList();
 
         decimal recurringRevenue = 0m;
@@ -721,9 +761,9 @@ public class AnalyticsService : IAnalyticsService
         foreach (var inv in rangeInvoices)
         {
             if (IsAnonymousClient(inv.ClientId)) continue;
-            if (recurringIds.Contains(inv.ClientId!)) recurringRevenue += inv.TotalNet;
-            else if (oneTimeIds.Contains(inv.ClientId!)) oneTimeRevenue += inv.TotalNet;
-            else if (activeDormantIds.Contains(inv.ClientId!)) dormantRevenue += inv.TotalNet;
+            if (recurringIds.Contains(inv.ClientId!)) recurringRevenue += inv.Revenue;
+            else if (oneTimeIds.Contains(inv.ClientId!)) oneTimeRevenue += inv.Revenue;
+            else if (activeDormantIds.Contains(inv.ClientId!)) dormantRevenue += inv.Revenue;
             // Otherwise the invoice belongs to a client with no historical
             // attendance at all — they're outside the segmentation universe
             // (typically a brand-new client whose first attendance hasn't been
@@ -1480,7 +1520,13 @@ public class AnalyticsService : IAnalyticsService
             var paidAmount = paidByInvoiceId.GetValueOrDefault(inv.Id ?? string.Empty);
             if (paidAmount <= 0m || inv.TotalNet <= 0m) continue;
 
-            totalRevenue += paidAmount;
+            // Headline revenue excludes the online (Stripe) pass-through fee — it
+            // is not studio earnings (mirrors SumCollectedAsync). The per-line
+            // product buckets already exclude it (the fee lives on the invoice,
+            // never inside a line), and the residual reconciliation below balances
+            // the buckets against this now-net total. recognitionRatio stays on the
+            // GROSS paid/TotalNet so partial-payment line recognition is unchanged.
+            totalRevenue += paidAmount * (1m - OnlineFeeRatio(inv.OnlineFeeAmount, inv.TotalNet));
             var recognitionRatio = Math.Min(1m, paidAmount / inv.TotalNet);
             foreach (var line in inv.Lines)
             {
@@ -1761,12 +1807,21 @@ public class AnalyticsService : IAnalyticsService
                 .Find(Builders<Payment>.Filter.And(
                     Builders<Payment>.Filter.Gte(p => p.PaymentDate, range.StartDate),
                     Builders<Payment>.Filter.Lt(p => p.PaymentDate, range.EndDate)))
-                .Project(p => new { p.PaymentDate, p.AmountPaid })
+                .Project(p => new { p.PaymentDate, p.AmountPaid, p.InvoiceId })
                 .ToListAsync();
+
+            // Net the online (Stripe) pass-through fee out of each payment — it is
+            // not studio revenue (mirrors SumCollectedAsync).
+            var feeRatio = await FeeRatioByInvoiceAsync(payments.Select(p => p.InvoiceId));
 
             return payments
                 .GroupBy(p => p.PaymentDate.Date)
-                .Select(g => new DailyTimeSeriesDto { Date = g.Key, Value = g.Sum(p => p.AmountPaid) })
+                .Select(g => new DailyTimeSeriesDto
+                {
+                    Date = g.Key,
+                    Value = g.Sum(p => p.AmountPaid * (1m - (p.InvoiceId != null
+                        && feeRatio.TryGetValue(p.InvoiceId, out var r) ? r : 0m))),
+                })
                 .OrderBy(d => d.Date)
                 .ToList();
         }
@@ -1796,7 +1851,7 @@ public class AnalyticsService : IAnalyticsService
                 .Find(Builders<Payment>.Filter.And(
                     Builders<Payment>.Filter.Gte(p => p.PaymentDate, range.StartDate),
                     Builders<Payment>.Filter.Lt(p => p.PaymentDate, range.EndDate)))
-                .Project(p => new { p.PaymentDate, p.AmountPaid })
+                .Project(p => new { p.PaymentDate, p.AmountPaid, p.InvoiceId })
                 .ToListAsync();
 
             var expenses = await _expenses
@@ -1807,9 +1862,14 @@ public class AnalyticsService : IAnalyticsService
                 .Project(e => new { e.DateIncurred, e.Amount })
                 .ToListAsync();
 
+            // Net the online (Stripe) pass-through fee out of revenue before
+            // subtracting expenses — the fee is not studio revenue.
+            var feeRatio = await FeeRatioByInvoiceAsync(payments.Select(p => p.InvoiceId));
+
             var revenueByDay = payments
                 .GroupBy(p => p.PaymentDate.Date)
-                .ToDictionary(g => g.Key, g => g.Sum(p => p.AmountPaid));
+                .ToDictionary(g => g.Key, g => g.Sum(p => p.AmountPaid * (1m - (p.InvoiceId != null
+                    && feeRatio.TryGetValue(p.InvoiceId, out var r) ? r : 0m))));
 
             var expenseByDay = expenses
                 .GroupBy(e => e.DateIncurred.Date)
@@ -1857,7 +1917,10 @@ public class AnalyticsService : IAnalyticsService
 
         foreach (var inv in paidInvoices)
         {
-            total += inv.TotalNet;
+            // Exclude the online (Stripe) pass-through fee from revenue — it is not
+            // studio earnings (mirrors SumCollectedAsync). The per-line buckets
+            // already exclude it (the fee lives on the invoice, never in a line).
+            total += inv.TotalNet - inv.OnlineFeeAmount;
             foreach (var line in inv.Lines)
             {
                 var pt = line.ProductTypeSnapshot;
@@ -2100,10 +2163,14 @@ public class AnalyticsService : IAnalyticsService
             .Find(Builders<Payment>.Filter.And(
                 Builders<Payment>.Filter.Gte(p => p.PaymentDate, range.StartDate),
                 Builders<Payment>.Filter.Lt(p => p.PaymentDate, range.EndDate)))
-            .Project(p => new { p.PaymentMethod, p.AmountPaid })
+            .Project(p => new { p.PaymentMethod, p.AmountPaid, p.InvoiceId })
             .ToListAsync();
 
         if (payments.Count == 0) return new List<PaymentMethodDistributionDto>();
+
+        // Net the online (Stripe) pass-through fee out of each payment's revenue —
+        // it is not studio earnings (mirrors SumCollectedAsync).
+        var feeRatio = await FeeRatioByInvoiceAsync(payments.Select(p => p.InvoiceId));
 
         var total = payments.Count;
         return payments
@@ -2112,7 +2179,8 @@ public class AnalyticsService : IAnalyticsService
             {
                 Method = g.Key,
                 BookingCount = g.Count(),
-                RevenueVnd = g.Sum(p => p.AmountPaid),
+                RevenueVnd = g.Sum(p => p.AmountPaid * (1m - (p.InvoiceId != null
+                    && feeRatio.TryGetValue(p.InvoiceId, out var r) ? r : 0m))),
                 Share = Math.Round((decimal)g.Count() / total, 4),
             })
             .OrderByDescending(r => r.BookingCount)
@@ -2129,7 +2197,7 @@ public class AnalyticsService : IAnalyticsService
             .Find(Builders<Payment>.Filter.And(
                 Builders<Payment>.Filter.Gte(p => p.PaymentDate, yearStart),
                 Builders<Payment>.Filter.Lt(p => p.PaymentDate, yearEnd)))
-            .Project(p => new { p.PaymentDate, p.AmountPaid })
+            .Project(p => new { p.PaymentDate, p.AmountPaid, p.InvoiceId })
             .ToListAsync();
 
         var expensesTask = _expenses
@@ -2142,9 +2210,14 @@ public class AnalyticsService : IAnalyticsService
 
         await Task.WhenAll(invoicesTask, expensesTask);
 
+        // Net the online (Stripe) pass-through fee out of each payment — it is not
+        // studio revenue (mirrors SumCollectedAsync).
+        var feeRatio = await FeeRatioByInvoiceAsync(invoicesTask.Result.Select(p => p.InvoiceId));
+
         var revenueByMonth = invoicesTask.Result
             .GroupBy(i => i.PaymentDate.Month)
-            .ToDictionary(g => g.Key, g => g.Sum(i => i.AmountPaid));
+            .ToDictionary(g => g.Key, g => g.Sum(i => i.AmountPaid * (1m - (i.InvoiceId != null
+                && feeRatio.TryGetValue(i.InvoiceId, out var r) ? r : 0m))));
 
         var expenseByMonth = expensesTask.Result
             .GroupBy(e => e.DateIncurred.Month)
