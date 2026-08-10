@@ -553,11 +553,24 @@ public class AccountingService : IAccountingService
                 .Find(p => invoiceIds.Contains(p.InvoiceId) && p.PaymentDate >= start && p.PaymentDate <= end)
                 .ToListAsync();
 
-        var totalSales = monthPayments.Sum(p => p.AmountPaid);
+        // The online (Stripe) pass-through fee is a cost the customer reimburses,
+        // NOT studio revenue. Net it out of every revenue surface here EXACTLY as
+        // AnalyticsService does (per-invoice OnlineFeeAmount / TotalNet ratio applied
+        // to each collected amount) so the washout / P&L agrees with the dashboard.
+        // The fee is still stored + printed on the invoice — only revenue nets it out.
+        var feeRatioByInvoice = invoices
+            .Where(i => i.Id != null)
+            .ToDictionary(i => i.Id!, i => OnlineFeeRatio(i.OnlineFeeAmount, i.TotalNet));
+        decimal RevenueOf(Payment p) =>
+            !string.IsNullOrEmpty(p.InvoiceId) && feeRatioByInvoice.TryGetValue(p.InvoiceId, out var ratio)
+                ? p.AmountPaid * (1m - ratio)
+                : p.AmountPaid;
+
+        var totalSales = monthPayments.Sum(RevenueOf);
         var revenueByMethod = monthPayments
             .GroupBy(p => string.IsNullOrEmpty(p.PaymentMethod) ? "UNKNOWN" : p.PaymentMethod)
-            .ToDictionary(g => g.Key, g => g.Sum(p => p.AmountPaid));
-        var revenueByCategory = await ComputeRevenueByCategoryAsync(invoices, monthPayments);
+            .ToDictionary(g => g.Key, g => g.Sum(RevenueOf));
+        var revenueByCategory = await ComputeRevenueByCategoryAsync(invoices, monthPayments, feeRatioByInvoice);
 
         // ── Costs ────────────────────────────────────────────────────────────
         var monthExpenses = await GetExpensesAsync(month, year);
@@ -760,19 +773,36 @@ public class AccountingService : IAccountingService
     // ── Helpers ─────────────────────────────────────────────────────────────
 
     /// <summary>
+    /// The share of a collected amount that is the online (Stripe) pass-through fee,
+    /// NOT studio revenue: <c>OnlineFeeAmount / TotalNet</c>, clamped to <c>[0,1]</c>.
+    /// Mirrors <c>AnalyticsService.OnlineFeeRatio</c> exactly (that copy is private) so
+    /// the washout / P&L nets the fee out of revenue identically to the dashboard. The
+    /// fee itself is still stored + printed on the invoice — only revenue excludes it.
+    /// </summary>
+    private static decimal OnlineFeeRatio(decimal onlineFeeAmount, decimal totalNet) =>
+        totalNet > 0m ? Math.Clamp(onlineFeeAmount / totalNet, 0m, 1m) : 0m;
+
+    /// <summary>
     /// Groups invoice-line totals by the line's product Type (e.g. <c>"PACKAGE"</c>).
     /// Lines with no resolvable product roll up under <c>"UNCATEGORISED"</c> rather
     /// than silently disappearing — visibility wins over neatness here.
     /// </summary>
     private async Task<Dictionary<string, decimal>> ComputeRevenueByCategoryAsync(
-        IEnumerable<Invoice> invoices, List<Payment> monthPayments)
+        IEnumerable<Invoice> invoices, List<Payment> monthPayments,
+        IReadOnlyDictionary<string, decimal> feeRatioByInvoice)
     {
         // Cash-basis: attribute each invoice's ACTUALLY-PAID amount (this period) to
         // its product categories, in proportion to each line's share of the invoice.
         // Invoices with no payment in the period contribute nothing.
+        // Net the online (Stripe) fee out of each invoice's paid total before it is
+        // apportioned across product categories, so category revenue matches
+        // TotalSalesRevenue and the dashboard — identical netting to the caller.
         var paidByInvoice = monthPayments
             .GroupBy(p => p.InvoiceId)
-            .ToDictionary(g => g.Key, g => g.Sum(p => p.AmountPaid));
+            .ToDictionary(
+                g => g.Key,
+                g => g.Sum(p => p.AmountPaid)
+                     * (1m - (!string.IsNullOrEmpty(g.Key) && feeRatioByInvoice.TryGetValue(g.Key, out var ratio) ? ratio : 0m)));
         if (paidByInvoice.Count == 0) return new();
 
         var paidInvoices = invoices
