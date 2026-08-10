@@ -134,6 +134,13 @@ public interface ISchedulingService
     /// session has non-cancelled bookings; those bookings are left untouched.
     /// </summary>
     Task<bool> SetSessionBlockedAsync(string sessionId, bool blocked);
+
+    /// <summary>
+    /// SPM — set or clear the per-session instructor commission override.
+    /// A non-null <paramref name="amount"/> pins the instructor's commission for
+    /// this class to that exact VND value; null clears it (revert to computed).
+    /// </summary>
+    Task<bool> SetSessionCommissionOverrideAsync(string sessionId, decimal? amount);
     Task<bool> UpdateSessionAsync(string sessionId, CalendarSession updated);
     Task<Attendance> AdminAddStudentAsync(string sessionId, string clientId, string clientName, string? clientPhone, int quantity = 1);
 

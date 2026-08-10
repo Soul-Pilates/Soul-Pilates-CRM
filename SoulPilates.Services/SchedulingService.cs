@@ -582,6 +582,7 @@ public class SchedulingService : ISchedulingService
             Tags = session.Tags,
             Attendees = attendeeDtos,
             CommissionSnapshot = commissionSnapshot,
+            CommissionOverride = session.CommissionOverride,
         };
     }
 
@@ -2432,6 +2433,33 @@ public class SchedulingService : ISchedulingService
             .Set(s => s.UpdatedAt, DateTime.UtcNow);
         var revertResult = await _sessions.UpdateOneAsync(s => s.Id == sessionId, revertDef);
         return revertResult.ModifiedCount > 0;
+    }
+
+    public async Task<bool> SetSessionCommissionOverrideAsync(string sessionId, decimal? amount)
+    {
+        var session = await _sessions.Find(s => s.Id == sessionId).FirstOrDefaultAsync();
+        if (session == null)
+            throw new NotFoundException("BOOKING.SESSION_NOT_FOUND", "Session not found.");
+
+        // A standalone BLOCK marker is not a real class and pays no commission.
+        if (session.Origin == "BLOCK")
+            throw new BusinessRuleException(
+                "BUSINESS.NOT_A_REAL_CLASS",
+                "This is a standalone block, not a class. It cannot carry a commission override.");
+
+        // Non-negative only; clearing (null) reverts to the computed rate/tier.
+        if (amount is < 0m)
+            throw new BusinessRuleException(
+                "BUSINESS.NEGATIVE_COMMISSION",
+                "Commission override cannot be negative.");
+
+        var def = Builders<CalendarSession>.Update
+            .Set(s => s.CommissionOverride, amount)
+            .Set(s => s.UpdatedAt, DateTime.UtcNow);
+        var result = await _sessions.UpdateOneAsync(s => s.Id == sessionId, def);
+        // The session was found above, so a no-op write (same value / clearing an
+        // already-clear override) is still a success — key off MatchedCount.
+        return result.MatchedCount > 0;
     }
 
     public async Task<bool> UpdateSessionAsync(string sessionId, CalendarSession updated)

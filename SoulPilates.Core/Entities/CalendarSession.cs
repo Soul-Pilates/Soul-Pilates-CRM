@@ -150,4 +150,17 @@ public class CalendarSession : BaseEntity
     /// blueprint price changes later.
     /// </summary>
     public decimal? DropInPrice { get; set; }
+
+    // ── SPM: Per-class instructor commission override ──
+
+    /// <summary>
+    /// Optional flat commission (VND) the session's instructor earns for teaching
+    /// THIS class, replacing the normal rate/tier computation for this one session.
+    /// Set by an admin on the class-detail panel; null = commission is computed
+    /// normally. Payroll only honours it when the class actually ran (>=1 arrived
+    /// AND paid attendee), so an empty/no-show class never pays the override.
+    /// Mongo is schemaless, so this field is simply absent on existing documents
+    /// and deserialises as null.
+    /// </summary>
+    public decimal? CommissionOverride { get; set; }
 }

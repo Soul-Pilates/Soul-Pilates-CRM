@@ -462,6 +462,36 @@ public class SchedulingController : ControllerBase
         return Ok(new { message = request.Blocked ? "Class blocked." : "Class unblocked." });
     }
 
+    /// <summary>
+    /// SPM — set or clear a per-class instructor commission override. When
+    /// <see cref="SessionCommissionOverrideRequest.Amount"/> is non-null, the
+    /// session's instructor earns exactly that VND amount for teaching this class
+    /// (replacing the normal rate/tier computation); null clears it and reverts to
+    /// the computed rate/tier. Admin/owner only — commission is sensitive payroll
+    /// data.
+    /// </summary>
+    [HttpPatch("session/{id}/commission-override")]
+    [Authorize(Roles = "Admin,Manager")]
+    public async Task<IActionResult> SetSessionCommissionOverride(string id, [FromBody] SessionCommissionOverrideRequest request)
+    {
+        if (request.Amount is < 0m)
+            return BadRequest(new { message = "Commission override cannot be negative." });
+        try
+        {
+            var success = await _schedulingService.SetSessionCommissionOverrideAsync(id, request.Amount);
+            if (!success) return NotFound(new { message = "Session not found." });
+            return Ok(new
+            {
+                message = request.Amount.HasValue ? "Commission override saved." : "Commission override cleared.",
+                commissionOverride = request.Amount,
+            });
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
     // ── V2: Calendar Operations ──────────────────────────────────────────
 
     /// <summary>
@@ -605,6 +635,16 @@ public class SessionBlockStatusRequest
 {
     /// <summary>True to block the class (Status → BLOCKED); false to revert it.</summary>
     public bool Blocked { get; set; }
+}
+
+/// <summary>SPM — Request DTO for the per-class instructor commission override control.</summary>
+public class SessionCommissionOverrideRequest
+{
+    /// <summary>
+    /// Flat instructor commission (VND) for this class, or null to clear the
+    /// override and revert to the computed rate/tier. Must be non-negative.
+    /// </summary>
+    public decimal? Amount { get; set; }
 }
 
 public class FlagUpdateRequest

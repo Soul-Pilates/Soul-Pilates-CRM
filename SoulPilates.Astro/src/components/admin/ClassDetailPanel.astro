@@ -881,6 +881,7 @@ const { mode = 'panel' } = Astro.props;
             ${(c.status === 'BLOCKED' || isFreelance) ? '' :
               `<button class="dp-inst-change" onclick="ClassDetailPanel.startReassign()">Change</button>`}
           </div>
+          ${this._renderCommissionOverride(c)}
           <div class="dp-meta-row">
             <span class="dp-icon">👥</span>
             <span style="font-weight:600;">${c.currentBookings || 0} / ${c.capacity || '?'} booked</span>
@@ -969,6 +970,70 @@ const { mode = 'panel' } = Astro.props;
     },
 
     /* ── _renderFinancials ───────────────────────────────────── */
+    /* ── _renderCommissionOverride ────────────────
+     * Admin-only per-class instructor commission override. Sits under the
+     * instructor row; lets an operator pin THIS class's instructor commission to
+     * a flat VND amount (e.g. a Sunday private at 250,000) or clear back to the
+     * computed rate/tier. Hidden for non-admins, blocks, and freelance rentals
+     * (freelance uses credit math, not instructor commission).
+     */
+    _renderCommissionOverride(c) {
+      const role = (this._getRole() || '').toUpperCase();
+      const isAdmin = role === 'ADMIN' || role === 'MANAGER' || role === 'OWNER';
+      if (!isAdmin || !c || c.origin === 'BLOCK' || c.isFreelance) return '';
+      const has = c.commissionOverride !== null && c.commissionOverride !== undefined;
+      const state = has
+        ? `<span style="font-size:11px;font-weight:600;color:var(--color-warning,#d97706);">Overridden: ${this._fmtMoney(c.commissionOverride)}</span>`
+        : `<span style="font-size:11px;color:var(--color-text-muted);">Commission: computed (rate/tier)</span>`;
+      const inputVal = has ? Number(c.commissionOverride) : '';
+      return `
+        <div id="cdpCommOverride" style="margin-top:8px;padding:10px 12px;border:1px dashed var(--color-border,#e5e7eb);border-radius:8px;background:var(--color-surface-subtle,rgba(0,0,0,0.02));">
+          <div style="display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;">
+            <span style="font-size:11px;font-weight:600;color:var(--color-text-secondary);">💰 Override commission</span>
+            ${state}
+          </div>
+          <div style="display:flex;gap:6px;margin-top:8px;align-items:center;flex-wrap:wrap;">
+            <input type="number" min="0" step="1000" inputmode="numeric" id="cdpOvrAmount"
+              class="form-control" style="max-width:170px;font-size:12px;" placeholder="Amount (VND)" value="${inputVal}" />
+            <button type="button" class="btn btn-secondary btn-sm" style="font-size:11px;" onclick="ClassDetailPanel.saveCommissionOverride()">Save</button>
+            ${has ? `<button type="button" class="btn btn-ghost btn-sm" style="font-size:11px;" onclick="ClassDetailPanel.clearCommissionOverride()">Clear</button>` : ''}
+          </div>
+          <div style="font-size:10px;color:var(--color-text-muted);margin-top:6px;">Pins this instructor's pay for this class to a flat amount, replacing the computed rate/tier. Only paid when at least one attendee arrives.</div>
+        </div>`;
+    },
+
+    async _submitCommissionOverride(amount, successMsg) {
+      if (!this._sessionDetail) return;
+      const sid = this._sessionDetail.id;
+      try {
+        const r = await fetch(`${_CDP_API}/api/scheduling/session/${sid}/commission-override`, {
+          method: 'PATCH',
+          headers: { Authorization: 'Bearer ' + this._getToken(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ amount }),
+        });
+        if (!r.ok) { const err = await r.text(); throw new Error(err); }
+        window.showToast?.(successMsg, 'success');
+        if (this._afterSessionEdit) await this._afterSessionEdit(sid);
+        else this.refresh();
+      } catch (err) {
+        window.showToast?.(`Failed to update commission: ${err.message}`, 'error');
+      }
+    },
+
+    saveCommissionOverride() {
+      const el = /** @type {HTMLInputElement|null} */ (document.getElementById('cdpOvrAmount'));
+      if (!el) return;
+      const raw = (el.value || '').trim();
+      if (raw === '') { window.showToast?.('Enter an amount, or use Clear to reset to computed.', 'error'); return; }
+      const amount = Number(raw);
+      if (!Number.isFinite(amount) || amount < 0) { window.showToast?.('Amount must be a non-negative number.', 'error'); return; }
+      this._submitCommissionOverride(amount, 'Commission override saved');
+    },
+
+    clearCommissionOverride() {
+      this._submitCommissionOverride(null, 'Commission override cleared');
+    },
+
     _renderFinancials(c) {
       if (!c.commissionSnapshot) {
         return `<div class="dp-fin-card"><div style="font-size:12px;color:var(--color-text-muted);">Financial data not available</div></div>`;

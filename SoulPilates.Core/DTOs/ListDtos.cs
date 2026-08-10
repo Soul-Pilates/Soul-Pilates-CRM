@@ -265,6 +265,8 @@ public class ClassDetailDto
     public List<string> Tags { get; set; } = new();
     public List<ClassAttendeeDto> Attendees { get; set; } = new();
     public ClassCommissionSnapshotDto? CommissionSnapshot { get; set; }
+    /// <summary>SPM — per-class instructor commission override (VND); null = computed normally.</summary>
+    public decimal? CommissionOverride { get; set; }
 }
 
 /// <summary>

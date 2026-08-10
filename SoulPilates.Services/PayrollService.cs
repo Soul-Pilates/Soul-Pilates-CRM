@@ -326,6 +326,11 @@ public class PayrollService : IPayrollService
         // otherwise overwrite PrivateClassEarnings for PERCENTAGE_TIERED).
         decimal importedGroupComm = 0;
         decimal importedPrivateComm = 0;
+        // Per-session admin commission overrides. Like imported commissions these
+        // are verbatim amounts folded in AFTER the tier math (below) so the
+        // PERCENTAGE_TIERED pass can't overwrite them.
+        decimal overrideGroupComm = 0;
+        decimal overridePrivateComm = 0;
         foreach (var session in sessions)
         {
             // Load attendances that actually showed up (CHECKED_IN or ARRIVED)
@@ -357,6 +362,25 @@ public class PayrollService : IPayrollService
             if (arrivedAttendances.Count == 0) continue;
 
             var isPrivateFmt = session.Capacity == 1 || session.Format == "PRIVATE" || session.Format == "DUO";
+
+            // ── Per-session admin commission override short-circuit ──
+            // An admin pinned this session's instructor commission to an exact
+            // amount on the class-detail panel, replacing the normal rate/tier
+            // computation for this ONE session's instructor. We only reach here
+            // once the class actually ran — the `arrivedAttendances.Count == 0`
+            // guard above already rejected empty / no-show classes — so the
+            // override is never paid for a class nobody attended. Like the imported
+            // short-circuit, the amount is folded in AFTER the tier math (see the
+            // fold-in below) so PERCENTAGE_TIERED can't overwrite it. Non-negativity
+            // is enforced at the API; clamp defensively.
+            if (session.CommissionOverride is { } overrideAmount)
+            {
+                var amount = Math.Max(0m, overrideAmount);
+                totalClassesWithAttendees++;
+                if (isPrivateFmt) { result.TotalPrivateClasses++; overridePrivateComm += amount; }
+                else { result.TotalGroupClasses++; overrideGroupComm += amount; }
+                continue;
+            }
 
             // ── Imported historical commission short-circuit ──
             // If any attendee in this session carries a spreadsheet-imported
@@ -493,8 +517,8 @@ public class PayrollService : IPayrollService
 
         // Fold in the verbatim spreadsheet-imported commissions AFTER the tier
         // logic (which overwrites PrivateClassEarnings for PERCENTAGE_TIERED).
-        result.GroupClassEarnings += importedGroupComm;
-        result.PrivateClassEarnings += importedPrivateComm;
+        result.GroupClassEarnings += importedGroupComm + overrideGroupComm;
+        result.PrivateClassEarnings += importedPrivateComm + overridePrivateComm;
 
         result.TotalPay = result.BaseSalaryAmount + result.GroupClassEarnings + result.PrivateClassEarnings;
         return result;
