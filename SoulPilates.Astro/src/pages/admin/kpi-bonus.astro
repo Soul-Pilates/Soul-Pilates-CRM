@@ -245,6 +245,106 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       </section>
     </div>
 
+    <!-- ── Google Reviews (uploads + gallery, admin approvals) ─────────────────
+         Moved here from the old standalone Review Uploads / Review Approvals
+         pages. Tracks the same month (and admin staff pick) as the rest of the
+         page; approved uploads feed the Google Reviews KPI above. -->
+    <div class="kpi-reviews-stack">
+      <div id="revBanner" class="card kpi-banner-card rev-banner-card" style="display:none;">
+        <div class="card-body" id="revBannerText"></div>
+      </div>
+
+      <section class="card kpi-reviews-card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Google Reviews</div>
+            <div class="card-subtitle">
+              Upload a screenshot of each Google review. Approved uploads count toward this month's Google Reviews KPI.
+            </div>
+          </div>
+          <div class="rev-count-pill"><span id="galleryCount">0</span> uploaded</div>
+        </div>
+        <div class="card-body">
+          <div class="rev-grid">
+            <div class="rev-upload-col">
+              <div class="rev-dropzone" id="dropzone">
+                <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+                <img id="previewImg" class="rev-preview" alt="Preview" style="display:none;" />
+                <div id="dropPrompt" class="rev-drop-prompt">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                  </svg>
+                  <span>Tap to choose a screenshot</span>
+                  <small>PNG, JPEG, WebP or GIF — up to 10 MB</small>
+                </div>
+              </div>
+
+              <div class="rev-upload-hint">Assigned to <strong id="uploadMonthLabel">this month</strong>.</div>
+
+              <div class="form-group">
+                <label class="form-label" for="reviewerNameInput">Reviewer name <span class="rev-optional">(optional)</span></label>
+                <input type="text" id="reviewerNameInput" class="form-control" placeholder="e.g. Linh Nguyen" maxlength="120" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="ratingInput">Rating <span class="rev-optional">(optional)</span></label>
+                <select id="ratingInput" class="form-control">
+                  <option value="">No rating</option>
+                  <option value="5">★★★★★ (5)</option>
+                  <option value="4">★★★★ (4)</option>
+                  <option value="3">★★★ (3)</option>
+                  <option value="2">★★ (2)</option>
+                  <option value="1">★ (1)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="notesInput">Notes <span class="rev-optional">(optional)</span></label>
+                <textarea id="notesInput" class="form-control" rows="2" maxlength="500" placeholder="Optional note"></textarea>
+              </div>
+
+              <div class="rev-upload-footer">
+                <button class="btn btn-primary" type="button" id="uploadBtn" disabled>Upload Review</button>
+                <span id="uploadMsg" class="rev-inline-msg success" style="display:none;">Uploaded</span>
+                <span id="uploadErr" class="rev-inline-msg error" style="display:none;"></span>
+              </div>
+            </div>
+
+            <div class="rev-gallery-col">
+              <div class="rev-gallery-subhead">
+                <span id="galleryMonthLabel">Loading</span>
+              </div>
+              <div id="galleryGrid" class="rev-gallery-grid"></div>
+              <div id="galleryEmpty" class="rev-empty" style="display:none;">
+                No reviews uploaded for this month yet.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card kpi-approvals-card" id="reviewApprovalsSection" style="display:none;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Review Approvals</div>
+            <div class="card-subtitle">
+              Admin only. Approve or reject pending uploads — only approved uploads count toward the Google Reviews KPI.
+            </div>
+          </div>
+          <div class="rev-count-pill pending"><span id="queueCount">0</span> pending</div>
+        </div>
+        <div class="card-body">
+          <div class="rev-gallery-subhead"><span id="queueLabel">Loading</span></div>
+          <div id="queueGrid" class="rev-gallery-grid"></div>
+          <div id="queueEmpty" class="rev-empty" style="display:none;">
+            No pending review uploads to approve.
+          </div>
+        </div>
+      </section>
+    </div>
+
     <div class="kpi-support-grid">
       <div class="kpi-support-column">
       <section class="card kpi-profile-card">
@@ -375,6 +475,10 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         </div>
       </div>
     </div>
+  </div>
+
+  <div id="lightbox" class="rev-lightbox" style="display:none;">
+    <img id="lightboxImg" src="" alt="Review" />
   </div>
 </AdminLayout>
 
@@ -1397,6 +1501,164 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     .kpi-ring { width: 140px; }
     .kpi-progress-layout { grid-template-columns: 140px minmax(0,1fr); }
   }
+
+  /* ── Google Reviews section (uploads + gallery + admin approvals) ─────────── */
+  .kpi-reviews-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .rev-banner-card { border-left: 4px solid var(--color-brand-accent, #C97B4B); }
+
+  .kpi-reviews-card .card-header,
+  .kpi-approvals-card .card-header { padding: 12px 16px 10px; }
+  .kpi-reviews-card .card-body,
+  .kpi-approvals-card .card-body { padding: 14px 16px 16px; }
+
+  .rev-count-pill {
+    align-self: center;
+    background: var(--color-brand-soft, rgba(201,123,75,0.14));
+    color: var(--color-brand-accent, #C97B4B);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .rev-count-pill.pending {
+    background: rgba(245,158,11,0.16);
+    color: #f0a739;
+  }
+
+  .rev-grid {
+    display: grid;
+    grid-template-columns: minmax(280px, 360px) 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 880px) { .rev-grid { grid-template-columns: 1fr; } }
+
+  .rev-dropzone {
+    border: 2px dashed var(--color-border, #2a221c);
+    border-radius: 14px;
+    min-height: 170px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    padding: 16px;
+    margin-bottom: 12px;
+    transition: border-color .15s, background .15s;
+  }
+  .rev-dropzone:hover, .rev-dropzone.dragover {
+    border-color: var(--color-brand-accent, #C97B4B);
+    background: var(--color-brand-soft, rgba(201,123,75,0.08));
+  }
+  .rev-drop-prompt {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-text-muted);
+  }
+  .rev-drop-prompt small { font-size: .78rem; opacity: .8; }
+  .rev-preview { max-width: 100%; max-height: 240px; border-radius: 10px; object-fit: contain; }
+
+  .rev-upload-hint {
+    font-size: 12px;
+    color: var(--color-text-muted);
+    margin-bottom: 12px;
+  }
+  .rev-upload-hint strong { color: var(--color-text-secondary); }
+
+  .rev-optional { color: var(--color-text-muted); font-weight: 400; font-size: .82em; }
+  .rev-upload-footer { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+  .rev-inline-msg { font-size: 12px; font-weight: 700; }
+  .rev-inline-msg.success { color: var(--color-success, #16a34a); }
+  .rev-inline-msg.error { color: var(--color-danger, #dc2626); }
+
+  .rev-gallery-subhead {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    margin-bottom: 10px;
+  }
+
+  .rev-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+  }
+  .rev-tile {
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background: rgba(255,255,255,0.02);
+  }
+  .rev-tile-img {
+    width: 100%;
+    aspect-ratio: 1/1;
+    object-fit: cover;
+    cursor: zoom-in;
+    background: rgba(255,255,255,0.03);
+  }
+  .rev-tile-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+  .rev-tile-date { font-size: .78rem; color: var(--color-text-muted); }
+  .rev-tile-staff { font-size: .85rem; font-weight: 600; color: var(--color-brand-accent, #C97B4B); }
+  .rev-tile-reviewer { font-size: .85rem; font-weight: 600; color: var(--color-text-primary); }
+  .rev-tile-stars { font-size: .8rem; color: #f0a739; letter-spacing: 1px; }
+  .rev-tile-notes { font-size: .78rem; color: var(--color-text-muted); }
+  .rev-status-badge {
+    align-self: flex-start;
+    display: inline-block;
+    border-radius: 999px;
+    padding: 2px 9px;
+    font-size: .72rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .rev-status-badge.pending { background: rgba(245,158,11,0.16); color: #f0a739; }
+  .rev-status-badge.approved { background: rgba(72,199,116,0.16); color: #6dd88c; }
+  .rev-status-badge.rejected { background: rgba(220,38,38,0.16); color: #f0716f; }
+  .rev-tile-actions { margin-top: 6px; }
+  .rev-tile-delete {
+    border: none;
+    background: transparent;
+    color: var(--color-danger, #dc2626);
+    font-size: .78rem;
+    cursor: pointer;
+    padding: 0;
+  }
+  .rev-tile-delete:hover { text-decoration: underline; }
+
+  .rev-approve-actions { display: flex; gap: 8px; margin-top: 8px; }
+  .rev-approve-actions .btn { flex: 1; padding: 6px 10px; font-size: .82rem; }
+  .rev-btn-approve { background: var(--color-success, #16a34a); color: #fff; border: none; }
+  .rev-btn-approve:hover { filter: brightness(.95); }
+  .rev-btn-reject {
+    background: transparent;
+    color: var(--color-danger, #dc2626);
+    border: 1px solid var(--color-danger, #dc2626);
+  }
+  .rev-btn-reject:hover { background: rgba(220,38,38,0.08); }
+
+  .rev-empty { text-align: center; color: var(--color-text-muted); padding: 30px 10px; }
+
+  .rev-lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.82);
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    cursor: zoom-out;
+  }
+  .rev-lightbox img { max-width: min(92vw, 900px); max-height: 90vh; border-radius: 10px; }
 </style>
 
 <script>
@@ -2166,10 +2428,326 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   syncDayToMonth();
   wireHelpModal();
 
+  /* ── Google Reviews: uploads + gallery + admin approvals ────────────────────
+     Reuses this page's month (monthPicker) and admin staff pick (staffPicker),
+     plus the shared isAdmin / escapeHtml / selectedYearMonth helpers, so the
+     review controls track the exact period being viewed. Hits the same backend
+     as the old standalone pages: /api/review-uploads (+ /pending, /approve,
+     /reject). All review-only identifiers are `rev`-prefixed to avoid clashes
+     with the KPI dashboard code above. */
+  const revFileInput = document.getElementById("fileInput");
+  const revDropzone = document.getElementById("dropzone");
+  const revPreviewImg = document.getElementById("previewImg");
+  const revDropPrompt = document.getElementById("dropPrompt");
+  const revUploadBtn = document.getElementById("uploadBtn");
+  let revSelectedFile = null;
+
+  function revMonthLabel() {
+    const { year, month } = selectedYearMonth();
+    if (!year || !month) return "this month";
+    return new Date(year, month - 1, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  }
+
+  function revFormatDate(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  }
+
+  function revShowBanner(message) {
+    const banner = document.getElementById("revBanner");
+    if (!banner) return;
+    document.getElementById("revBannerText").textContent = message || "";
+    banner.style.display = message ? "" : "none";
+  }
+
+  function revStatusBadge(status) {
+    const s = status || "Pending";
+    const cls = s === "Approved" ? "approved" : s === "Rejected" ? "rejected" : "pending";
+    return `<span class="rev-status-badge ${cls}">${escapeHtml(s)}</span>`;
+  }
+
+  // Admin uploads/views on behalf of the picked receptionist; reception acts as self.
+  function revCurrentStaffId() {
+    return isAdmin && staffPicker.value ? staffPicker.value : null;
+  }
+
+  function revSetSelectedFile(file) {
+    revSelectedFile = file || null;
+    if (revSelectedFile) {
+      revPreviewImg.src = URL.createObjectURL(revSelectedFile);
+      revPreviewImg.style.display = "";
+      revDropPrompt.style.display = "none";
+    } else {
+      revPreviewImg.removeAttribute("src");
+      revPreviewImg.style.display = "none";
+      revDropPrompt.style.display = "";
+    }
+    revUploadBtn.disabled = !revSelectedFile;
+  }
+
+  function revWireDropzone() {
+    revDropzone.addEventListener("click", () => revFileInput.click());
+    revFileInput.addEventListener("change", () => revSetSelectedFile(revFileInput.files?.[0] || null));
+    ["dragenter", "dragover"].forEach((evt) =>
+      revDropzone.addEventListener(evt, (e) => { e.preventDefault(); revDropzone.classList.add("dragover"); }));
+    ["dragleave", "drop"].forEach((evt) =>
+      revDropzone.addEventListener(evt, (e) => { e.preventDefault(); revDropzone.classList.remove("dragover"); }));
+    revDropzone.addEventListener("drop", (e) => {
+      const file = e.dataTransfer?.files?.[0];
+      if (file) revSetSelectedFile(file);
+    });
+  }
+
+  async function revUploadReview() {
+    if (!revSelectedFile) return;
+    const ok = document.getElementById("uploadMsg");
+    const err = document.getElementById("uploadErr");
+    ok.style.display = "none";
+    err.style.display = "none";
+    revUploadBtn.disabled = true;
+    try {
+      const { year, month } = selectedYearMonth();
+      if (!year || !month) throw new Error("Pick a month first.");
+
+      const fd = new FormData();
+      fd.append("file", revSelectedFile, revSelectedFile.name);
+      fd.append("year", String(year));
+      fd.append("month", String(month));
+      const staffId = revCurrentStaffId();
+      if (staffId) fd.append("staffId", staffId);
+      const reviewerName = document.getElementById("reviewerNameInput").value.trim();
+      if (reviewerName) fd.append("reviewerName", reviewerName);
+      const rating = document.getElementById("ratingInput").value;
+      if (rating) fd.append("rating", rating);
+      const notes = document.getElementById("notesInput").value.trim();
+      if (notes) fd.append("notes", notes);
+
+      const res = await fetch(`${API}/api/review-uploads`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: fd,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || `Upload failed (HTTP ${res.status})`);
+
+      ok.style.display = "";
+      setTimeout(() => { ok.style.display = "none"; }, 2000);
+      revSetSelectedFile(null);
+      revFileInput.value = "";
+      document.getElementById("reviewerNameInput").value = "";
+      document.getElementById("ratingInput").value = "";
+      document.getElementById("notesInput").value = "";
+      await revLoadGallery();
+      if (isAdmin) await revLoadQueue();
+    } catch (error) {
+      err.textContent = error.message || "Upload failed.";
+      err.style.display = "";
+    } finally {
+      revUploadBtn.disabled = !revSelectedFile;
+    }
+  }
+
+  async function revLoadGallery() {
+    const { year, month } = selectedYearMonth();
+    if (!year || !month) return;
+    document.getElementById("galleryMonthLabel").textContent = revMonthLabel();
+    document.getElementById("uploadMonthLabel").textContent = revMonthLabel();
+
+    const params = new URLSearchParams({ year: String(year), month: String(month) });
+    const staffId = revCurrentStaffId();
+    if (staffId) params.set("staffId", staffId);
+
+    try {
+      const res = await fetch(`${API}/api/review-uploads?${params.toString()}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || `Failed to load reviews (${res.status})`);
+      revRenderGallery(data);
+    } catch (error) {
+      revShowBanner(error.message || "Failed to load reviews.");
+    }
+  }
+
+  function revRenderGallery(data) {
+    const grid = document.getElementById("galleryGrid");
+    const empty = document.getElementById("galleryEmpty");
+    const items = data.items || [];
+    document.getElementById("galleryCount").textContent = String(data.count ?? items.length);
+
+    if (items.length === 0) {
+      grid.innerHTML = "";
+      empty.style.display = "";
+      return;
+    }
+    empty.style.display = "none";
+
+    grid.innerHTML = items.map((item) => {
+      const stars = item.rating ? "★".repeat(item.rating) + "☆".repeat(5 - item.rating) : "";
+      return `
+        <div class="rev-tile">
+          <img class="rev-tile-img" src="${escapeHtml(item.imageUrl)}" alt="Review" loading="lazy" data-full="${escapeHtml(item.imageUrl)}" />
+          <div class="rev-tile-body">
+            <div class="rev-tile-date">Added ${escapeHtml(revFormatDate(item.uploadedAt))}</div>
+            ${revStatusBadge(item.status)}
+            ${item.reviewerName ? `<div class="rev-tile-reviewer">${escapeHtml(item.reviewerName)}</div>` : ""}
+            ${stars ? `<div class="rev-tile-stars">${stars}</div>` : ""}
+            ${item.notes ? `<div class="rev-tile-notes">${escapeHtml(item.notes)}</div>` : ""}
+            ${item.status === "Rejected" && item.rejectionReason ? `<div class="rev-tile-notes">Reason: ${escapeHtml(item.rejectionReason)}</div>` : ""}
+            <div class="rev-tile-actions">
+              <button type="button" class="rev-tile-delete" data-delete-id="${escapeHtml(item.id)}">Delete</button>
+            </div>
+          </div>
+        </div>`;
+    }).join("");
+
+    grid.querySelectorAll("[data-full]").forEach((img) =>
+      img.addEventListener("click", () => revOpenLightbox(img.dataset.full)));
+    grid.querySelectorAll("[data-delete-id]").forEach((btn) =>
+      btn.addEventListener("click", () => revDeleteReview(btn.dataset.deleteId)));
+  }
+
+  async function revDeleteReview(id) {
+    if (!id) return;
+    if (!confirm("Delete this review upload? This cannot be undone.")) return;
+    try {
+      const res = await fetch(`${API}/api/review-uploads/${id}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok && res.status !== 204) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.message || `Delete failed (${res.status})`);
+      }
+      await revLoadGallery();
+      if (isAdmin) await revLoadQueue();
+    } catch (error) {
+      revShowBanner(error.message || "Delete failed.");
+    }
+  }
+
+  // Admin-only approvals queue for the selected month.
+  async function revLoadQueue() {
+    if (!isAdmin) return;
+    const { year, month } = selectedYearMonth();
+    document.getElementById("queueLabel").textContent = revMonthLabel();
+    const params = new URLSearchParams();
+    if (year && month) { params.set("year", String(year)); params.set("month", String(month)); }
+    try {
+      const res = await fetch(`${API}/api/review-uploads/pending?${params.toString()}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || `Failed to load pending reviews (${res.status})`);
+      revRenderQueue(data);
+    } catch (error) {
+      revShowBanner(error.message || "Failed to load pending reviews.");
+    }
+  }
+
+  function revRenderQueue(data) {
+    const grid = document.getElementById("queueGrid");
+    const empty = document.getElementById("queueEmpty");
+    const items = data.items || [];
+    document.getElementById("queueCount").textContent = String(data.count ?? items.length);
+
+    if (items.length === 0) {
+      grid.innerHTML = "";
+      empty.style.display = "";
+      return;
+    }
+    empty.style.display = "none";
+
+    grid.innerHTML = items.map((item) => {
+      const stars = item.rating ? "★".repeat(item.rating) + "☆".repeat(5 - item.rating) : "";
+      const period = new Date(item.year, item.month - 1, 1)
+        .toLocaleDateString(undefined, { month: "short", year: "numeric" });
+      return `
+        <div class="rev-tile">
+          <img class="rev-tile-img" src="${escapeHtml(item.imageUrl)}" alt="Review" loading="lazy" data-full="${escapeHtml(item.imageUrl)}" />
+          <div class="rev-tile-body">
+            <div class="rev-tile-staff">${escapeHtml(item.staffName || "Receptionist")}</div>
+            <div class="rev-tile-date">Added ${escapeHtml(revFormatDate(item.uploadedAt))} · ${escapeHtml(period)}</div>
+            ${item.reviewerName ? `<div class="rev-tile-reviewer">${escapeHtml(item.reviewerName)}</div>` : ""}
+            ${stars ? `<div class="rev-tile-stars">${stars}</div>` : ""}
+            ${item.notes ? `<div class="rev-tile-notes">${escapeHtml(item.notes)}</div>` : ""}
+            <div class="rev-approve-actions">
+              <button type="button" class="btn rev-btn-approve" data-approve-id="${escapeHtml(item.id)}">Approve</button>
+              <button type="button" class="btn rev-btn-reject" data-reject-id="${escapeHtml(item.id)}">Reject</button>
+            </div>
+          </div>
+        </div>`;
+    }).join("");
+
+    grid.querySelectorAll("[data-full]").forEach((img) =>
+      img.addEventListener("click", () => revOpenLightbox(img.dataset.full)));
+    grid.querySelectorAll("[data-approve-id]").forEach((btn) =>
+      btn.addEventListener("click", () => revDecide(btn.dataset.approveId, "approve")));
+    grid.querySelectorAll("[data-reject-id]").forEach((btn) =>
+      btn.addEventListener("click", () => revDecide(btn.dataset.rejectId, "reject")));
+  }
+
+  async function revDecide(id, action) {
+    if (!id) return;
+    let body;
+    if (action === "reject") {
+      const reason = prompt("Optional reason for rejecting this review:", "");
+      if (reason === null) return; // cancelled
+      body = JSON.stringify({ reason });
+    }
+    try {
+      const res = await fetch(`${API}/api/review-uploads/${id}/${action}`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: body ?? "{}",
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.message || `${action} failed (${res.status})`);
+      }
+      await revLoadQueue();
+      await revLoadGallery();
+      // Approving/rejecting changes the effective Google-review count, so refresh
+      // the KPI dashboard to keep the breakdown in sync.
+      await loadDashboard();
+    } catch (error) {
+      revShowBanner(error.message || `${action} failed.`);
+    }
+  }
+
+  function revOpenLightbox(url) {
+    const box = document.getElementById("lightbox");
+    document.getElementById("lightboxImg").src = url;
+    box.style.display = "grid";
+  }
+  document.getElementById("lightbox").addEventListener("click", (e) => {
+    e.currentTarget.style.display = "none";
+    document.getElementById("lightboxImg").removeAttribute("src");
+  });
+
+  document.getElementById("uploadBtn").addEventListener("click", revUploadReview);
+  // Keep the review controls in step with the month / staff being viewed.
+  monthPicker.addEventListener("change", () => { revLoadGallery(); if (isAdmin) revLoadQueue(); });
+  staffPicker.addEventListener("change", () => { revLoadGallery(); });
+  revWireDropzone();
+
+  async function revInit() {
+    const approvals = document.getElementById("reviewApprovalsSection");
+    if (approvals) approvals.style.display = isAdmin ? "" : "none";
+    await revLoadGallery();
+    if (isAdmin) await revLoadQueue();
+  }
+
   (async function init() {
     try {
       await loadRole();
       await loadDashboard();
+      await revInit();
     } catch (error) {
       const banner = document.getElementById("kpiBanner");
       const text = document.getElementById("kpiBannerText");
