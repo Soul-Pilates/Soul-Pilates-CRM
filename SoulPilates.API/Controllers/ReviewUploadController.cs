@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Security.Claims;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
@@ -7,6 +8,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using SoulPilates.Core.Configuration;
+using SoulPilates.Core.DTOs;
 using SoulPilates.Core.Interfaces;
 
 namespace SoulPilates.API.Controllers;
@@ -103,7 +105,52 @@ public class ReviewUploadController : ControllerBase
         return deleted ? NoContent() : NotFound(new { message = "Review upload not found." });
     }
 
+    // ── Manager approval gate (Admin only) ──────────────────────
+
+    /// <summary>The manager's review queue: pending uploads across all receptionists, optionally by month.</summary>
+    [HttpGet("pending")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Pending(
+        [FromQuery] int? year,
+        [FromQuery] int? month,
+        CancellationToken ct)
+    {
+        try
+        {
+            var dto = await _reviews.ListPendingAsync(year, month, ct);
+            return Ok(dto);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    /// <summary>Approve a pending upload so it counts toward the KPI.</summary>
+    [HttpPost("{id}/approve")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Approve(string id, CancellationToken ct)
+    {
+        var dto = await _reviews.ApproveAsync(id, ResolveApproverId(), ct);
+        return dto is null ? NotFound(new { message = "Review upload not found." }) : Ok(dto);
+    }
+
+    /// <summary>Reject an upload (with an optional reason) so it does not count toward the KPI.</summary>
+    [HttpPost("{id}/reject")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Reject(string id, [FromBody] ReviewRejectRequestDto? body, CancellationToken ct)
+    {
+        var dto = await _reviews.RejectAsync(id, ResolveApproverId(), body?.Reason, ct);
+        return dto is null ? NotFound(new { message = "Review upload not found." }) : Ok(dto);
+    }
+
     // ── Helpers ─────────────────────────────────────────────────
+
+    /// <summary>The approving manager's id from the JWT: their linked staff_id if present, else the user id.</summary>
+    private string ResolveApproverId() =>
+        User.FindFirst("staff_id")?.Value
+        ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value
+        ?? string.Empty;
 
     /// <summary>Admins may act on an explicit staffId; everyone else is pinned to their own staff profile.</summary>
     private string? ResolveStaffId(string? requestedStaffId)

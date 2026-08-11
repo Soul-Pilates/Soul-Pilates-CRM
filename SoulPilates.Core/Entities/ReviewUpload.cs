@@ -4,6 +4,17 @@ using MongoDB.Bson.Serialization.Attributes;
 namespace SoulPilates.Core.Entities;
 
 /// <summary>
+/// Manager-approval state of a receptionist review upload. New uploads start
+/// <see cref="Pending"/>; only <see cref="Approved"/> uploads count toward the KPI.
+/// </summary>
+public enum ReviewApprovalStatus
+{
+    Pending = 0,
+    Approved = 1,
+    Rejected = 2,
+}
+
+/// <summary>
 /// A screenshot of a Google review that a receptionist received and uploaded,
 /// attributed to that receptionist and assigned to a calendar month. The month's
 /// total upload count feeds the receptionist-KPI "Google reviews" metric additively
@@ -38,4 +49,24 @@ public class ReviewUpload : BaseEntity
 
     /// <summary>The date/time the image was added (the "added-date" shown in the gallery).</summary>
     public DateTime UploadedAt { get; set; } = DateTime.UtcNow;
+
+    // ── Manager-approval gate ────────────────────────────────────
+    /// <summary>
+    /// Approval state. New uploads are created <see cref="ReviewApprovalStatus.Pending"/>.
+    /// Only <see cref="ReviewApprovalStatus.Approved"/> uploads are counted toward the KPI
+    /// (see <c>ReceptionistKpiService.EffectiveGoogleReviewCount</c>). Additive by design —
+    /// the manager's manual GoogleReviewCount path is unchanged.
+    /// </summary>
+    [BsonRepresentation(BsonType.String)]
+    public ReviewApprovalStatus Status { get; set; } = ReviewApprovalStatus.Pending;
+
+    /// <summary>Staff/admin id that approved or rejected this upload (from the JWT).</summary>
+    [BsonRepresentation(BsonType.ObjectId)]
+    public string? ApprovedByStaffId { get; set; }
+
+    /// <summary>When the upload was approved or rejected.</summary>
+    public DateTime? ApprovedAt { get; set; }
+
+    /// <summary>Optional reason recorded when an upload is rejected.</summary>
+    public string? RejectionReason { get; set; }
 }

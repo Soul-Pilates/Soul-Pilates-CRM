@@ -34,6 +34,29 @@ public interface IReviewUploadService
     /// </summary>
     Task<bool> DeleteAsync(string id, string? requireStaffId, CancellationToken ct = default);
 
-    /// <summary>Total number of uploaded reviews for a month across all receptionists (for the KPI metric).</summary>
+    /// <summary>
+    /// Number of APPROVED uploaded reviews for a month across all receptionists (the value
+    /// that feeds the KPI metric additively). Pending/Rejected uploads are excluded.
+    /// </summary>
     Task<int> CountForMonthAsync(int year, int month, CancellationToken ct = default);
+
+    // ── Manager-approval gate ────────────────────────────────────
+
+    /// <summary>
+    /// The manager review queue: pending uploads across all receptionists, newest first,
+    /// optionally filtered to a single (year, month).
+    /// </summary>
+    Task<ReviewPendingListDto> ListPendingAsync(int? year, int? month, CancellationToken ct = default);
+
+    /// <summary>
+    /// Approve a pending upload so it counts toward the KPI. Records the approver and time.
+    /// Returns null if the upload is not found.
+    /// </summary>
+    Task<ReviewUploadDto?> ApproveAsync(string id, string approverStaffId, CancellationToken ct = default);
+
+    /// <summary>
+    /// Reject an upload (with an optional reason) so it does not count toward the KPI.
+    /// Records the approver and time. Returns null if the upload is not found.
+    /// </summary>
+    Task<ReviewUploadDto?> RejectAsync(string id, string approverStaffId, string? reason, CancellationToken ct = default);
 }

@@ -178,6 +178,19 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   .rev-tile-reviewer { font-size:.85rem; font-weight:600; color:var(--color-text, #0f172a); }
   .rev-tile-stars { font-size:.8rem; color:#f59e0b; letter-spacing:1px; }
   .rev-tile-notes { font-size:.78rem; color:var(--color-text-muted, #64748b); }
+  .rev-status-badge {
+    align-self:flex-start; display:inline-block; border-radius:999px;
+    padding:2px 9px; font-size:.72rem; font-weight:600; line-height:1.4;
+  }
+  .rev-status-badge.pending {
+    background:var(--color-warning-soft, rgba(245,158,11,.14)); color:var(--color-warning, #b45309);
+  }
+  .rev-status-badge.approved {
+    background:var(--color-success-soft, rgba(22,163,74,.14)); color:var(--color-success, #16a34a);
+  }
+  .rev-status-badge.rejected {
+    background:var(--color-danger-soft, rgba(220,38,38,.12)); color:var(--color-danger, #dc2626);
+  }
   .rev-tile-actions { margin-top:6px; }
   .rev-tile-delete {
     border:none; background:transparent; color:var(--color-danger, #dc2626);
@@ -231,6 +244,12 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       .replaceAll(">", "&gt;")
       .replaceAll('"', "&quot;")
       .replaceAll("'", "&#39;");
+  }
+
+  function statusBadge(status) {
+    const s = (status || "Pending");
+    const cls = s === "Approved" ? "approved" : s === "Rejected" ? "rejected" : "pending";
+    return `<span class="rev-status-badge ${cls}">${escapeHtml(s)}</span>`;
   }
 
   function setMonthDefault() {
@@ -415,9 +434,11 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <img class="rev-tile-img" src="${escapeHtml(item.imageUrl)}" alt="Review" loading="lazy" data-full="${escapeHtml(item.imageUrl)}" />
           <div class="rev-tile-body">
             <div class="rev-tile-date">Added ${escapeHtml(formatDate(item.uploadedAt))}</div>
+            ${statusBadge(item.status)}
             ${item.reviewerName ? `<div class="rev-tile-reviewer">${escapeHtml(item.reviewerName)}</div>` : ""}
             ${stars ? `<div class="rev-tile-stars">${stars}</div>` : ""}
             ${item.notes ? `<div class="rev-tile-notes">${escapeHtml(item.notes)}</div>` : ""}
+            ${item.status === "Rejected" && item.rejectionReason ? `<div class="rev-tile-notes">Reason: ${escapeHtml(item.rejectionReason)}</div>` : ""}
             <div class="rev-tile-actions">
               <button type="button" class="rev-tile-delete" data-delete-id="${escapeHtml(item.id)}">Delete</button>
             </div>

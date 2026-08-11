@@ -657,11 +657,15 @@ public class ReceptionistKpiService : IReceptionistKpiService
         var grossRevenue = paidInvoices.Sum(x => x.TotalNet);
         var packageSales = await CountPackageSalesAsync(paidInvoices, ct);
 
-        // Receptionist-uploaded Google-review screenshots for this month. This count is
-        // ADDED to the admin-entered manual GoogleReviewCount to form the metric that the
-        // review tiers reward against — see EffectiveGoogleReviewCount.
+        // Receptionist-uploaded Google-review screenshots for this month that a manager has
+        // APPROVED. This count is ADDED to the admin-entered manual GoogleReviewCount to form
+        // the metric that the review tiers reward against — see EffectiveGoogleReviewCount.
+        // Pending/Rejected uploads do NOT count, so with zero approved uploads the effective
+        // value equals the manual value and the manager's manual path is unchanged.
         var reviewUploadCount = (int)await _reviewUploads
-            .CountDocumentsAsync(x => x.Year == year && x.Month == month, cancellationToken: ct);
+            .CountDocumentsAsync(
+                x => x.Year == year && x.Month == month && x.Status == ReviewApprovalStatus.Approved,
+                cancellationToken: ct);
 
         // Completed sessions this month (with their local start time), and the paid
         // headcount per session.
