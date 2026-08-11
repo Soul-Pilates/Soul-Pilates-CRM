@@ -20,6 +20,7 @@ public class ReceptionistKpiService : IReceptionistKpiService
     private readonly IMongoCollection<ReceptionistDailyCustomTask> _customTasks;
     private readonly IMongoCollection<ReceptionistKpiMonthOverride> _monthOverrides;
     private readonly IMongoCollection<StaffPayable> _staffPayables;
+    private readonly IMongoCollection<ReviewUpload> _reviewUploads;
     private readonly ISettingsService _settings;
     private readonly IStaffShiftService _shifts;
 
@@ -35,6 +36,7 @@ public class ReceptionistKpiService : IReceptionistKpiService
         _customTasks = db.GetCollection<ReceptionistDailyCustomTask>("ReceptionistDailyCustomTasks");
         _monthOverrides = db.GetCollection<ReceptionistKpiMonthOverride>("ReceptionistKpiMonthOverrides");
         _staffPayables = db.GetCollection<StaffPayable>("StaffPayables");
+        _reviewUploads = db.GetCollection<ReviewUpload>("ReviewUploads");
         _settings = settings;
 
         _taskLogs.Indexes.CreateOne(new CreateIndexModel<ReceptionistDailyTaskLog>(
@@ -80,7 +82,7 @@ public class ReceptionistKpiService : IReceptionistKpiService
         var bonusPool = monthConfig.BonusPoolAmount;
         var revenuePercent = ComputeTierReward(monthMetrics.GrossRevenue, monthConfig.RevenueTiers);
         var packagePercent = ComputeTierReward(monthMetrics.PackageSalesCount, monthConfig.PackageSalesTiers);
-        var reviewPercent = ComputeTierReward(monthConfig.GoogleReviewCount, monthConfig.GoogleReviewTiers);
+        var reviewPercent = ComputeTierReward(EffectiveGoogleReviewCount(monthConfig, monthMetrics), monthConfig.GoogleReviewTiers);
         var taskPercent = completedTaskDays * Math.Max(0m, monthConfig.DailyTaskCompletionPercent);
         var rewardsEnabled = monthConfig.KpiEnabled;
         var effectiveRevenuePercent = rewardsEnabled ? revenuePercent : 0m;
@@ -309,7 +311,7 @@ public class ReceptionistKpiService : IReceptionistKpiService
         var bonusPool = monthConfig.BonusPoolAmount;
         var revenuePercent = ComputeTierReward(metrics.GrossRevenue, monthConfig.RevenueTiers);
         var packagePercent = ComputeTierReward(metrics.PackageSalesCount, monthConfig.PackageSalesTiers);
-        var reviewPercent = ComputeTierReward(monthConfig.GoogleReviewCount, monthConfig.GoogleReviewTiers);
+        var reviewPercent = ComputeTierReward(EffectiveGoogleReviewCount(monthConfig, metrics), monthConfig.GoogleReviewTiers);
 
         var existingRows = await _staffPayables
             .Find(x => x.Year == year && x.Month == month)
@@ -655,6 +657,12 @@ public class ReceptionistKpiService : IReceptionistKpiService
         var grossRevenue = paidInvoices.Sum(x => x.TotalNet);
         var packageSales = await CountPackageSalesAsync(paidInvoices, ct);
 
+        // Receptionist-uploaded Google-review screenshots for this month. This count is
+        // ADDED to the admin-entered manual GoogleReviewCount to form the metric that the
+        // review tiers reward against — see EffectiveGoogleReviewCount.
+        var reviewUploadCount = (int)await _reviewUploads
+            .CountDocumentsAsync(x => x.Year == year && x.Month == month, cancellationToken: ct);
+
         // Completed sessions this month (with their local start time), and the paid
         // headcount per session.
         var sessions = await _sessions
@@ -727,6 +735,7 @@ public class ReceptionistKpiService : IReceptionistKpiService
         {
             GrossRevenue = grossRevenue,
             PackageSalesCount = packageSales,
+            ReviewUploadCount = reviewUploadCount,
             AttendanceHeadcount = attendanceHeadcount,
             AttendanceCommissionPool = RoundVnd(distributedPool),
             CommissionByStaff = commissionByStaff,
@@ -834,13 +843,15 @@ public class ReceptionistKpiService : IReceptionistKpiService
             BuildTierCategory(
                 key: "reviews",
                 label: "Google Reviews",
-                description: "Monthly Google review count entered by admin.",
-                currentValue: monthConfig.GoogleReviewCount,
+                description: "Manual admin count plus receptionist-uploaded review screenshots.",
+                currentValue: EffectiveGoogleReviewCount(monthConfig, metrics),
                 unlockedPercent: reviewPercent,
                 bonusPool: bonusPool,
                 tiers: monthConfig.GoogleReviewTiers,
                 currentValueLabel: "reviews reached",
-                adminDetail: isAdminView ? $"{monthConfig.GoogleReviewCount:N0} reviews entered for this month" : null,
+                adminDetail: isAdminView
+                    ? $"{EffectiveGoogleReviewCount(monthConfig, metrics):N0} total ({monthConfig.GoogleReviewCount:N0} entered + {metrics.ReviewUploadCount:N0} uploaded) this month"
+                    : null,
                 redactGoals: false),
         };
     }
@@ -916,6 +927,16 @@ public class ReceptionistKpiService : IReceptionistKpiService
     private static decimal ComputeTierReward(decimal currentValue, IEnumerable<ReceptionistKpiTier> tiers)
         => tiers.Where(x => currentValue >= x.Goal).Sum(x => Math.Max(0m, x.RewardPercent));
 
+    /// <summary>
+    /// The Google-review count the tiers reward against: the admin-entered manual value
+    /// (<see cref="ReceptionistKpiMonthOverride.GoogleReviewCount"/>) PLUS the number of
+    /// receptionist-uploaded review screenshots for the month. Additive by design — with
+    /// zero uploads this equals the manual value, so the manager's existing manual path is
+    /// unchanged. The manual value remains fully editable and is never overwritten.
+    /// </summary>
+    private static int EffectiveGoogleReviewCount(ReceptionistKpiMonthOverride config, ReceptionistMonthMetrics metrics)
+        => config.GoogleReviewCount + metrics.ReviewUploadCount;
+
     private static ReceptionistKpiStaffDto MapStaff(Staff staff) => new()
     {
         Id = staff.Id ?? string.Empty,
@@ -930,6 +951,8 @@ public class ReceptionistKpiService : IReceptionistKpiService
     {
         public decimal GrossRevenue { get; set; }
         public decimal PackageSalesCount { get; set; }
+        /// <summary>Receptionist-uploaded Google-review screenshots for the month (added to the manual count).</summary>
+        public int ReviewUploadCount { get; set; }
         public decimal AttendanceHeadcount { get; set; }
         public decimal AttendanceCommissionPool { get; set; }
         /// <summary>Shift-based attendance commission per receptionist (staffId → VND).</summary>

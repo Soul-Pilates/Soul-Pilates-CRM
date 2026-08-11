@@ -23,6 +23,7 @@ const pageGroups: Record<string, string> = {
   washout: 'Payroll and washout',
   analytics: 'Analytics',
   'kpi-bonus': 'Reception team',
+  'reception-reviews': 'Reception team',
   staff: 'Team management',
   partners: 'Referrals',
   promotions: 'Promotions',
@@ -358,6 +359,10 @@ const pageGroup = pageGroups[activePage] ?? 'Workspace';
       <a href="/admin/kpi-bonus" class={`nav-item ${activePage === 'kpi-bonus' ? 'active' : ''}`} data-roles="admin,receptionist,headinstructor" data-module="kpi-bonus">
         <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-6"/><path d="M3 20h18"/></svg>
         <span class="nav-item-label">KPI Bonus</span>
+      </a>
+      <a href="/admin/reception-reviews" class={`nav-item ${activePage === 'reception-reviews' ? 'active' : ''}`} data-roles="admin,receptionist,headinstructor" data-module="kpi-bonus">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+        <span class="nav-item-label">Review Uploads</span>
       </a>
 
       <!-- People -->
