@@ -94,7 +94,7 @@
     "waitlistError": "Không thể tham gia danh sách chờ.",
     "waitlistJoined": "Bạn đang ở vị trí #{position} trong danh sách chờ. Chúng tôi sẽ gửi email cho bạn nếu có chỗ trống.",
     "duoToggleLabel": "Đặt thành Lớp Đôi",
-    "duoToggleHelp": "Rủ thêm một người — đặt cùng buổi tập cho hai người. Bạn thanh toán cả hai chỗ (2 tín dụng hoặc gấp đôi giá lẻ)."
+    "duoToggleHelp": "Rủ thêm một người — đặt cùng buổi tập cho hai người. Bạn thanh toán cả hai chỗ (2 tín dụng hoặc giá đôi)."
   },
   "classDetails": {
     "aboutThisClass": "Về lớp tập này",
@@ -190,7 +190,7 @@
     "quantityInvalid": "Vui lòng chọn số lượng hợp lệ.",
     "duoSummaryLabel": "Loại đặt chỗ",
     "duoSummaryValue": "Lớp Đôi · 2 người",
-    "duoPriceNote": "Giá cho 2 người (2 tín dụng hoặc gấp đôi giá lẻ).",
+    "duoPriceNote": "Giá cho 2 người (2 tín dụng hoặc giá đôi).",
     "upsellEyebrow": "TIẾT KIỆM HƠN",
     "upsellTitle": "Mua gói để tiết kiệm {percent}%",
     "upsellSub": "Thay vì trả tiền cho một buổi, mua {credits} buổi với {price}đ — chỉ {perClass}đ một buổi.",

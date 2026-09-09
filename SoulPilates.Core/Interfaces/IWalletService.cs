@@ -8,6 +8,8 @@ namespace SoulPilates.Core.Interfaces;
 public interface IWalletService
 {
     Task<IEnumerable<ClientPackage>> GetActivePackagesForClientAsync(string clientId, string format);
+    /// <summary>Per-package session/credit history (ledger resolved to class name/date/instructor) for admin vetting.</summary>
+    Task<object?> GetPackageSessionHistoryAsync(string packageId);
     Task<IEnumerable<ClientPackage>> GetAllPackagesForClientAsync(string clientId);
 
     /// <summary>All active packages across every client (credits remaining, not expired/cancelled) — for the admin Packages overview.</summary>

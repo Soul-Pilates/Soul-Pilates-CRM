@@ -1107,12 +1107,19 @@ public class SchedulingService : ISchedulingService
     public async Task<object> CollectStudioPaymentAsync(
         string attendanceId, decimal amount, string paymentMethod,
         string? notes, IInvoiceService invoiceService, int? attendingSeats = null,
-        IReadOnlyList<PaymentSplitLine>? paymentSplits = null)
+        IReadOnlyList<PaymentSplitLine>? paymentSplits = null,
+        decimal? discountAmount = null)
     {
         // SPM-124 — PACKAGE_CREDIT settles the booking against the client's prepaid
         // wallet, so amount is irrelevant (no money changes hands). Only the cash /
         // monetary paths require a positive amount.
         var isCredit = string.Equals(paymentMethod, "PACKAGE_CREDIT", StringComparison.OrdinalIgnoreCase);
+
+        // SPM — Discount fix: `amount` is the NET amount actually collected;
+        // `discount` is recorded separately so the invoice shows a real
+        // discount line instead of silently folding it into the unit price
+        // with no audit trail (the bug behind SP-INV-260826-0002).
+        var discount = Math.Max(0m, discountAmount ?? 0m);
 
         if (!isCredit && amount <= 0)
             throw new InvalidOperationException("Amount must be greater than zero.");
@@ -1154,7 +1161,7 @@ public class SchedulingService : ISchedulingService
                 // no-show seat(s) don't leave a phantom balance behind. The drop-in
                 // path below then clears this with the payment; the credit path
                 // zeroes it on settle.
-                var newDue = (session?.DropInPrice ?? 0m) * attend;
+                var newDue = PaymentService.DuoAwareTotal(session?.Format, session?.DropInPrice ?? 0m, attend, (await _settingsService.GetAsync()).PrivateDuoPrice);
                 await _attendances.UpdateOneAsync(a => a.Id == attendance.Id,
                     Builders<Attendance>.Update
                         .Set(a => a.Quantity, attend)
@@ -1179,11 +1186,20 @@ public class SchedulingService : ISchedulingService
         // party is one attendance with Quantity = 2). If the staff enters a
         // different amount, a note/reason is required.
         var seats = Math.Max(1, attendance.Quantity);
-        var expectedAmount = (session?.DropInPrice ?? 0m) * seats;
+        var expectedAmount = PaymentService.DuoAwareTotal(session?.Format, session?.DropInPrice ?? 0m, seats, (await _settingsService.GetAsync()).PrivateDuoPrice);
         var previouslyPaid = attendance.AmountPaid ?? 0m;
-        var remainingDue = expectedAmount > 0
+        var remainingDueGross = expectedAmount > 0
             ? Math.Max(0, expectedAmount - previouslyPaid)
             : (attendance.AmountDueAtStudio ?? 0m);
+        // Net of any Collect-time discount — this is what `amount` is validated
+        // against. When discount = 0 this is byte-for-byte the original check.
+        var remainingDue = Math.Max(0, remainingDueGross - discount);
+
+        // A discount always requires a reason on file (audit trail for why the
+        // studio gave money back), same bar as any other custom-amount deviation.
+        if (discount > 0 && string.IsNullOrWhiteSpace(notes))
+            throw new InvalidOperationException(
+                "A note/reason is required when applying a discount at Collect time.");
 
         // If custom amount differs from remaining due and no reason given, reject.
         if (remainingDue > 0 && amount != remainingDue && string.IsNullOrWhiteSpace(notes))
@@ -1238,6 +1254,13 @@ public class SchedulingService : ISchedulingService
         {
             // Add payment to existing invoice (partial → paid) — one ledger row
             // per tender line so a split credits each income stream separately.
+            // NOTE: `discount` is intentionally NOT applied here — this branch only
+            // fires when an invoice already exists (e.g. a STRIPE_DEPOSIT partial
+            // payment collecting the balance), and retroactively editing an
+            // existing invoice's TotalDiscount/LineDiscount is out of scope for
+            // this fix. A discount typed in on that path is silently ignored
+            // rather than mis-applied; front-desk should discount at first
+            // collection, not on a balance top-up.
             invoiceId = existingInvoice.Id;
             invoiceNumber = existingInvoice.InvoiceNumber;
 
@@ -1258,10 +1281,17 @@ public class SchedulingService : ISchedulingService
                 ? $"Studio collection for {session?.ClassName ?? "class"} on {(session == null ? "N/A" : StudioTime.Local(session.StartTime).ToString("yyyy-MM-dd"))}"
                 : notes;
 
+            // Gross = what was actually collected (net) plus the discount given —
+            // so UnitPrice × Quantity − LineDiscount reconciles back to `amount`,
+            // and the invoice shows a real, visible discount line instead of a
+            // pre-shrunk unit price with no trace of the discount.
+            var lineQuantity = Math.Max(1, attendance.Quantity);
+            var grossAmount = amount + discount;
+
             var invoice = new Invoice
             {
                 ClientId = attendance.ClientId,
-                TotalDiscount = 0m,
+                TotalDiscount = discount,
                 TotalTax = 0m,
                 IssueDate = DateTime.UtcNow,
                 Notes = invoiceNotes,
@@ -1271,9 +1301,9 @@ public class SchedulingService : ISchedulingService
                     {
                         ProductId = session?.ClassBlueprintId ?? string.Empty,
                         Description = ClassFormatLabel(session?.Format),
-                        Quantity = Math.Max(1, attendance.Quantity),
-                        UnitPrice = amount / Math.Max(1, attendance.Quantity),
-                        LineDiscount = 0m,
+                        Quantity = lineQuantity,
+                        UnitPrice = grossAmount / lineQuantity,
+                        LineDiscount = discount,
                         AttendanceId = attendanceId,
                         CalendarSessionId = attendance.CalendarSessionId,
                         ProductTypeSnapshot = "CLASS",
@@ -1298,9 +1328,19 @@ public class SchedulingService : ISchedulingService
             }
         }
 
-        // Update the Attendance's payment tracking fields atomically
+        // Update the Attendance's payment tracking fields atomically.
+        // A discount is money forgiven, not still outstanding, so it must retire
+        // the due balance exactly like the cash collected does — otherwise a
+        // fully-discounted booking is left showing a phantom balance (and skips
+        // the BOGO credit grant below, which gates on newAmountDue <= 0).
+        // `remainingDue` (the fallback when AmountDueAtStudio was never
+        // snapshotted) is already net-of-discount from the check above, so only
+        // `amount` comes off it; `AmountDueAtStudio` holds the original GROSS
+        // snapshot and needs both `amount` and `discount` subtracted.
         var newAmountPaid = previouslyPaid + amount;
-        var newAmountDue = Math.Max(0, (attendance.AmountDueAtStudio ?? remainingDue) - amount);
+        var newAmountDue = attendance.AmountDueAtStudio is decimal dueSnapshot
+            ? Math.Max(0, dueSnapshot - amount - discount)
+            : Math.Max(0, remainingDue - amount);
 
         var attUpdate = Builders<Attendance>.Update
             .Set(a => a.AmountPaid, newAmountPaid)

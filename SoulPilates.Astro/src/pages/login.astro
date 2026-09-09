@@ -407,13 +407,32 @@ import TikTokPixel from '../components/TikTokPixel.astro';
         });
       });
 
-      // Auto-redirect if already logged in
-      if (localStorage.getItem("customer_token")) {
+      // Auto-redirect only if the stored token is still VALID. A stale/expired
+      // token must NOT bounce back to /account — that caused an infinite
+      // /account <-> /login refresh loop for returning visitors. Validate first;
+      // if the token is dead, clear it and stay on the login form.
+      (async () => {
+        const tok = localStorage.getItem("customer_token");
+        if (!tok) return;
+        try {
+          const r = await fetch(`${API}/api/customer/me`, {
+            headers: { Authorization: "Bearer " + tok },
+          });
+          if (!r.ok) {
+            localStorage.removeItem("customer_token");
+            localStorage.removeItem("customer_name");
+            localStorage.removeItem("customer_email");
+            localStorage.removeItem("customer_clientId");
+            return;
+          }
+        } catch {
+          return;
+        }
         const redirect =
           new URLSearchParams(window.location.search).get("redirect") ||
           "/account";
         window.location.href = redirect;
-      }
+      })();
 
       // ── Contextual banner: show when arriving from booking/checkout ──
       const params = new URLSearchParams(window.location.search);

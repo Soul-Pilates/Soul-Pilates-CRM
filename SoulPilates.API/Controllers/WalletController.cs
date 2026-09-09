@@ -113,6 +113,15 @@ public class WalletController : ControllerBase
     /// Apply a freeze hold to a single <see cref="SoulPilates.Core.Entities.ClientPackage"/>,
     /// extending its expiry by <paramref name="req.DaysToFreeze"/>.
     /// </summary>
+    /// <summary>Per-package session/credit history for vetting a package's usage.</summary>
+    [HttpGet("{packageId}/sessions")]
+    public async Task<IActionResult> GetPackageSessions(string packageId)
+    {
+        var result = await _walletService.GetPackageSessionHistoryAsync(packageId);
+        if (result == null) return NotFound();
+        return Ok(result);
+    }
+
     [HttpPost("{packageId}/freeze")]
     public async Task<IActionResult> Freeze(string packageId, [FromBody] FreezePackageRequest req)
     {

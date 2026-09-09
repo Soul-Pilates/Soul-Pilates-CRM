@@ -157,6 +157,22 @@ public class ClientController : ControllerBase
         return Ok(new { sent = true, email = c.Email, created = result.Created, resent = result.Resent });
     }
 
+    /// <summary>Admin-triggered password reset: emails a reset link to the client's portal account.</summary>
+    [HttpPost("{id}/send-password-reset")]
+    [Authorize(Roles = "Admin,Receptionist,HeadInstructor,Manager")]
+    public async Task<IActionResult> SendPasswordReset(string id)
+    {
+        var c = await _clientService.GetClientByIdAsync(id);
+        if (c == null) return NotFound();
+        var acct = await _customerAuth.GetAccountByClientIdAsync(id);
+        if (acct == null)
+            return BadRequest(new { error = "This client has no portal account yet — send an account setup invite instead." });
+        if (string.IsNullOrWhiteSpace(acct.Email))
+            return BadRequest(new { error = "This account has no email on file." });
+        await _customerAuth.RequestPasswordResetAsync(acct.Email);
+        return Ok(new { sent = true, email = acct.Email });
+    }
+
     /// <summary>
     /// All VIP + Super VIP clients (Super VIP first, then by spend). Backs the
     /// "VIP" tab on the clients page. Empty when the VIP program is disabled.

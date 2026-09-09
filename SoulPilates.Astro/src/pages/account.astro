@@ -718,6 +718,12 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
           }),
         ]);
         if (meRes.status === 401) {
+          // Clear the dead token so /login does not bounce us straight back
+          // here (that caused an infinite /account <-> /login refresh loop).
+          localStorage.removeItem("customer_token");
+          localStorage.removeItem("customer_name");
+          localStorage.removeItem("customer_email");
+          localStorage.removeItem("customer_clientId");
           window.location.href = "/login?redirect=/account";
           return;
         }

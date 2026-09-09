@@ -262,7 +262,7 @@ public class SchedulingController : ControllerBase
             var result = await _schedulingService.CollectStudioPaymentAsync(
                 attendanceId, request.Amount, request.PaymentMethod,
                 request.Notes, _invoiceService, request.AttendingSeats,
-                request.PaymentSplits);
+                request.PaymentSplits, request.DiscountAmount);
             return Ok(result);
         }
         catch (Exception ex)
@@ -691,6 +691,16 @@ public class CollectBookingPaymentRequest
     /// <summary>Number of people who actually attended (≤ booked seats). Shrinks the
     /// booking and charges/deducts only for the attendees. Null = charge all seats.</summary>
     public int? AttendingSeats { get; set; }
+
+    /// <summary>
+    /// SPM — Optional discount applied at Collect time (front-desk manual price
+    /// adjustment). <see cref="Amount"/> remains the NET amount actually
+    /// collected/tendered; this is recorded separately so the resulting invoice
+    /// carries a real TotalDiscount/LineDiscount (gross = Amount + DiscountAmount)
+    /// instead of the discount silently vanishing with no audit trail — the bug
+    /// behind SP-INV-260826-0002 and the earlier 2026-08-16 report.
+    /// </summary>
+    public decimal? DiscountAmount { get; set; }
 
     /// <summary>
     /// Optional split-tender lines. When supplied (≥1 line), the collected

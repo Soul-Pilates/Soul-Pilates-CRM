@@ -15,6 +15,8 @@ public class WalletService : IWalletService
     private readonly IMongoCollection<PackageLedgerLog> _ledger;
     private readonly IMongoCollection<PackageFreeze> _freezes;
     private readonly IMongoCollection<Product> _products;
+    private readonly IMongoCollection<CalendarSession> _sessions;
+    private readonly IMongoCollection<Attendance> _attendances;
     private readonly IAuditLogger _auditLogger;
 
     public WalletService(MongoDbContext dbContext, IAuditLogger auditLogger)
@@ -23,7 +25,49 @@ public class WalletService : IWalletService
         _ledger = dbContext.GetCollection<PackageLedgerLog>("PackageLedgerLogs");
         _freezes = dbContext.GetCollection<PackageFreeze>("PackageFreezes");
         _products = dbContext.GetCollection<Product>("Products");
+        _sessions = dbContext.GetCollection<CalendarSession>("CalendarSessions");
+        _attendances = dbContext.GetCollection<Attendance>("Attendances");
         _auditLogger = auditLogger;
+    }
+
+    /// <summary>
+    /// Per-package session/credit history for the admin client profile: every ledger
+    /// movement on a package (class deductions, refunds, manual adjustments) resolved
+    /// to the class name/date/instructor, so staff can vet usage vs remaining credits.
+    /// </summary>
+    public async Task<object?> GetPackageSessionHistoryAsync(string packageId)
+    {
+        var pkg = await _clientPackages.Find(p => p.Id == packageId).FirstOrDefaultAsync();
+        if (pkg == null) return null;
+
+        var entries = await _ledger.Find(l => l.PackageInstanceId == packageId)
+            .SortByDescending(l => l.Timestamp).ToListAsync();
+
+        var rows = new List<object>();
+        foreach (var e in entries)
+        {
+            string? className = null; DateTime? sessionDate = null; string? instructor = null;
+            if (!string.IsNullOrWhiteSpace(e.ReferenceAttendanceId))
+            {
+                var att = await _attendances.Find(a => a.Id == e.ReferenceAttendanceId).FirstOrDefaultAsync();
+                if (att != null && !string.IsNullOrWhiteSpace(att.CalendarSessionId))
+                {
+                    var s = await _sessions.Find(x => x.Id == att.CalendarSessionId).FirstOrDefaultAsync();
+                    if (s != null) { className = s.ClassName; sessionDate = s.StartTime; instructor = s.InstructorName; }
+                }
+            }
+            rows.Add(new { timestamp = e.Timestamp, actionType = e.ActionType, amount = e.Amount, className, sessionDate, instructor, note = e.Notes });
+        }
+
+        return new
+        {
+            packageId = pkg.Id,
+            productName = $"{pkg.Format} package \u00b7 {pkg.TotalCredits} credits",
+            totalCredits = pkg.TotalCredits,
+            creditsUsed = pkg.CreditsUsed,
+            creditsRemaining = pkg.CreditsRemaining,
+            entries = rows,
+        };
     }
 
     public async Task<IEnumerable<ClientPackage>> GetActivePackagesForClientAsync(string clientId, string format)

@@ -2577,6 +2577,28 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
     const payMethod = document.getElementById("paymentMethod").value;
     let walkInResults = [];
 
+    // ── Apportion the cart-wide discount across the groups that can actually
+    // receive it in their own backend call, proportional to each group's share
+    // of the whole cart's pre-discount subtotal. Previously `discAmount` was
+    // dumped 100% onto the product invoice below regardless of what else was in
+    // the cart — a "collect payment for an existing booking" line never got its
+    // share (silently charged full price, same bug fixed in the Collect-modal's
+    // mini-POS — see ClassDetailPanel.astro's _mposClassAmounts), while a mixed
+    // cart double-counted the whole discount onto the product line alone.
+    //
+    // Walk-in-checkout items are excluded on purpose: WalkInCheckoutRequest only
+    // exposes ReferralDiscountPct (a referral-commission percentage — a
+    // different concept from a manual POS discount), not a raw discount amount,
+    // so extending that endpoint is a separate change. A cart mixing a walk-in
+    // class with a discount still under-delivers that item's share — a
+    // narrower, pre-existing gap this change does not widen.
+    const lineTotal = (c) => (c._useCredit ? 0 : (c.unitPrice ?? c.basePrice ?? 0) * (c.qty ?? 1));
+    const prodSubtotal = nonClassItems.reduce((s, c) => s + lineTotal(c), 0);
+    const collectSubtotal = collectItems.reduce((s, c) => s + lineTotal(c), 0);
+    const shareOf = (groupSubtotal) => (subtotal > 0 ? Math.round(discAmount * (groupSubtotal / subtotal)) : 0);
+    const prodDiscShare = shareOf(prodSubtotal);
+    const collectDiscShare = shareOf(collectSubtotal);
+
     // Process invoice balance items first
     for (const item of collectInvoiceItems) {
       const invoiceAmount = item.unitPrice || 0;
@@ -2611,13 +2633,25 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
         // credit and settles the booking instead of recording a cash payment. Cash
         // collect (the default) keeps its existing amount + selected payment method.
         const useCredit = !!item._useCredit;
+        // This item's slice of the collect group's discount share, proportional to
+        // its own price within the group (a single collect item gets the whole
+        // group share; several split it by relative size). Credit-settled items
+        // never take a discount — no money changes hands.
+        const itemGross = item.unitPrice ?? 0;
+        const itemDiscount = (!useCredit && collectSubtotal > 0)
+          ? Math.min(itemGross, Math.round(collectDiscShare * (lineTotal(item) / collectSubtotal)))
+          : 0;
         const r = await fetch(`${API}/api/scheduling/booking/${item._attendanceId}/collect-payment`, {
           method: 'POST',
           headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            amount: useCredit ? 0 : (item.unitPrice ?? 0),
+            amount: useCredit ? 0 : Math.max(0, itemGross - itemDiscount),
+            // The backend requires a note whenever a discount is applied (audit
+            // trail for why the studio gave money back) — same bar as the
+            // Collect-modal fix.
+            discountAmount: itemDiscount > 0 ? itemDiscount : undefined,
             paymentMethod: useCredit ? 'PACKAGE_CREDIT' : payMethod,
-            notes: useCredit ? 'POS credit collect' : null,
+            notes: useCredit ? 'POS credit collect' : (itemDiscount > 0 ? 'POS cart discount' : null),
           }),
         });
         if (!r.ok) {
@@ -2688,7 +2722,10 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
         body: JSON.stringify({
           clientId: saleMode === "STUDIO_RENTAL" ? selectedFreelance.linkedClientId : selectedClient.id,
           lines,
-          discountAmount: discAmount,
+          // Only this group's apportioned share — previously the FULL cart-wide
+          // discAmount landed here regardless of what else was in the cart,
+          // double-counting once collect-payment items also receive their share.
+          discountAmount: prodDiscShare,
           refereePartnerId: refereeId,
         }),
       }).then((r) => r.json());
@@ -2701,7 +2738,20 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
     // A fully-discounted cart (net === 0, e.g. a free-gift promo) owes nothing —
     // the backend finalises a zero-net invoice as PAID on creation, so posting a
     // zero payment here would be rejected ("amountPaid must be greater than zero").
-    if (nonClassItems.length > 0 && invoice?.id && paid > 0) {
+    //
+    // `paid`/`net` above are WHOLE-CART figures (used for the receipt/summary
+    // text below, which correctly shows what the customer paid across
+    // everything). But class items already record their own payment via their
+    // own collect-payment/walk-in-checkout call, each for their own amount — so
+    // posting the whole-cart `paid` figure AGAIN here, against just the product
+    // invoice, would double-count that money onto the product invoice in any
+    // mixed cart (there's no server-side cap on overpaying an invoice). Scope
+    // what's actually posted here to the product group's own net, falling back
+    // to the receptionist's manual override only for a product-only cart, where
+    // it's numerically identical to `paid` anyway.
+    const prodNet = Math.max(0, prodSubtotal - prodDiscShare);
+    const prodPaid = (collectItems.length > 0 || walkInItems.length > 0) ? prodNet : paid;
+    if (nonClassItems.length > 0 && invoice?.id && prodPaid > 0) {
       const payRes = await fetch(`${API}/api/invoice/${invoice.id}/payment`, {
         method: "POST",
         headers: {
@@ -2709,7 +2759,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          amountPaid: paid,
+          amountPaid: prodPaid,
           paymentDate: new Date().toISOString(),
           paymentMethod: payMethod,
         }),

@@ -2187,14 +2187,28 @@ const { mode = 'panel' } = Astro.props;
       return b.reduce((s, x) => s + x.amount, 0);
     },
 
+    /** Gross/discount/net for the class charge alone. Mirrors the product-line
+     *  discount pattern (`_mposDiscount(prodSub)` below) so a discount typed
+     *  into the mini-POS discount field actually reaches the class charge —
+     *  previously it only ever reached the product-invoice line, so a
+     *  class-only sale (no merch/package lines) silently dropped the discount
+     *  and charged the full undiscounted amount (SP-INV-260826-0002). */
+    _mposClassAmounts() {
+      const m = this._mpos; if (!m) return { gross: 0, discount: 0, net: 0 };
+      const gross = Math.round(m.chargeDropIn ? (m.dropInPrice || 0) : 0);
+      const discount = m.chargeDropIn ? Math.round(this._mposDiscount(gross)) : 0;
+      return { gross, discount, net: Math.max(0, gross - discount) };
+    },
+
     /** The ordered bills money is actually collected against — the product
-     *  invoice net, then the class amount — each rounded to whole đồng. Shared
-     *  by the split total, the allocation, and mposComplete so they reconcile. */
+     *  invoice net, then the class amount (net of any discount) — each rounded
+     *  to whole đồng. Shared by the split total, the allocation, and
+     *  mposComplete so they reconcile. */
     _mposBills() {
       const m = this._mpos; if (!m) return [];
       const prodSub = m.lines.reduce((s, l) => s + l.unitPrice * l.qty, 0);
       const productNet = Math.round(Math.max(0, prodSub - this._mposDiscount(prodSub)));
-      const classAmount = Math.round(m.chargeDropIn ? m.dropInPrice : 0);
+      const classAmount = this._mposClassAmounts().net;
       const bills = [];
       if (m.lines.length > 0 && productNet > 0) bills.push({ key: 'product', amount: productNet });
       if (classAmount > 0) bills.push({ key: 'class', amount: classAmount });
@@ -2361,9 +2375,15 @@ const { mode = 'panel' } = Astro.props;
     async mposComplete() {
       const m = this._mpos; if (!m) return;
       // Enforce the reason requirement client-side for a clear prompt rather than
-      // a server rejection when charging a non-standard amount.
-      if (this._mposNoteRequired && m.chargeDropIn && !(document.getElementById('mposNote').value || '').trim()) {
-        window.showToast?.('A note/reason is required because the amount differs from the standard price.', 'error');
+      // a server rejection when charging a non-standard amount, or when a
+      // discount is being applied to the class charge (the API requires a note
+      // for a discount too, same as any other custom-amount deviation).
+      const _hasNote = !!(document.getElementById('mposNote').value || '').trim();
+      const _classDiscount = m.chargeDropIn ? this._mposClassAmounts().discount : 0;
+      if (((this._mposNoteRequired && m.chargeDropIn) || _classDiscount > 0) && !_hasNote) {
+        window.showToast?.(_classDiscount > 0
+          ? 'A note/reason is required when applying a discount.'
+          : 'A note/reason is required because the amount differs from the standard price.', 'error');
         document.getElementById('mposNote').focus();
         return;
       }
@@ -2418,8 +2438,14 @@ const { mode = 'panel' } = Astro.props;
         // Only send attendingSeats when it's actually fewer than booked — shrinks the
         // booking to who showed and charges/deducts just those seats.
         const attending = (m.attendingSeats && m.attendingSeats < m.bookedSeats) ? m.attendingSeats : null;
+        // Any discount typed into the mini-POS discount field that applies to the
+        // class charge — previously computed for display only (mposRecalc) and
+        // for the product invoice, but never sent to collect-payment, so it
+        // silently vanished for a class-only sale. Threaded through as
+        // discountAmount so the resulting invoice shows a real discount line.
+        const classAmts = this._mposClassAmounts();
         const classBody = m.chargeDropIn
-          ? { amount: m.dropInPrice, paymentMethod: method, notes: note, attendingSeats: attending }
+          ? { amount: classAmts.net, discountAmount: classAmts.discount || undefined, paymentMethod: method, notes: note, attendingSeats: attending }
           : { amount: 0, paymentMethod: 'PACKAGE_CREDIT', notes: note, attendingSeats: attending };
         // Attach the class's share of the split tenders (drop-in money only).
         if (split && m.chargeDropIn && split.class && split.class.length) classBody.paymentSplits = split.class;

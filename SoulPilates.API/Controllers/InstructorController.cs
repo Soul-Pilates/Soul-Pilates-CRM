@@ -456,11 +456,19 @@ public class InstructorController : ControllerBase
     }
 
     /// <summary>
-    /// SPM-83 — Instructor quick-add: add an EXISTING client to one of the
-    /// instructor's OWN sessions, always UNPAID. Reuses the same service mechanics
-    /// as the admin add-student flow (creates a BOOKED, WALK_IN attendance with no
-    /// payment / invoice / credit deduction). Admin impersonation skips the
-    /// ownership check; instructors may only add to sessions they teach.
+    /// SPM-83 — Instructor quick-add: add an EXISTING client to a session,
+    /// always UNPAID. Reuses the same service mechanics as the admin add-student
+    /// flow (creates a BOOKED, WALK_IN attendance with no payment / invoice /
+    /// credit deduction). Admin impersonation skips the ownership check.
+    /// <para>
+    /// A plain Instructor may only add to sessions they personally teach. A
+    /// HeadInstructor — who "oversees the whole studio's schedule" per
+    /// <see cref="IsHeadInstructor"/> and already has unrestricted roster access
+    /// via the admin calendar (SchedulingController grants Admin/Receptionist/
+    /// HeadInstructor equally there) — is exempt from the ownership check too,
+    /// so front-desk-style attendee adds work the same way from the instructor
+    /// portal as they do from the admin roster.
+    /// </para>
     /// </summary>
     [HttpPost("session/{id}/add-student")]
     public async Task<IActionResult> AddStudentToMySession(string id, [FromBody] InstructorAddStudentRequest request)
@@ -469,11 +477,11 @@ public class InstructorController : ControllerBase
         if (string.IsNullOrWhiteSpace(staffId))
             return NotFound(new { profileLinked = false });
 
-        // Ownership check (admins impersonating bypass this)
+        // Ownership check (admins impersonating, and HeadInstructors, bypass this)
         var session = await _schedulingService.GetSessionByIdAsync(id);
         if (session == null)
             return NotFound(new { message = "Session not found." });
-        if (!IsAdminRole() && session.InstructorId != staffId)
+        if (!IsAdminRole() && !IsHeadInstructor() && session.InstructorId != staffId)
             return StatusCode(403, new { message = "You can only add clients to your own sessions." });
 
         try
@@ -489,9 +497,11 @@ public class InstructorController : ControllerBase
     }
 
     /// <summary>
-    /// Remove an attendee from one of MY sessions. Ownership-checked: the session
-    /// must be taught by the caller (admins impersonating bypass), and the booking
-    /// must genuinely be on that session's roster. Frees the seat / refunds credit.
+    /// Remove an attendee from a session. Ownership-checked: the session must be
+    /// taught by the caller, and the booking must genuinely be on that session's
+    /// roster. Frees the seat / refunds credit. Admins impersonating and
+    /// HeadInstructors (whole-studio roster oversight, same as
+    /// <see cref="AddStudentToMySession"/>) bypass the ownership check.
     /// </summary>
     [HttpDelete("session/{sessionId}/booking/{attendanceId}")]
     public async Task<IActionResult> RemoveMyAttendee(string sessionId, string attendanceId)
@@ -503,7 +513,7 @@ public class InstructorController : ControllerBase
         var session = await _schedulingService.GetSessionByIdAsync(sessionId);
         if (session == null)
             return NotFound(new { message = "Session not found." });
-        if (!IsAdminRole() && session.InstructorId != staffId)
+        if (!IsAdminRole() && !IsHeadInstructor() && session.InstructorId != staffId)
             return StatusCode(403, new { message = "You can only manage your own sessions." });
 
         var ok = await _schedulingService.RemoveAttendanceFromSessionAsync(sessionId, attendanceId);

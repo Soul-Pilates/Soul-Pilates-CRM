@@ -68,10 +68,18 @@ public interface ISchedulingService
     /// <paramref name="paymentMethod"/> exactly as before (back-compat).
     /// </para>
     /// </summary>
+    /// <param name="discountAmount">
+    /// SPM — Optional discount applied at Collect time. <paramref name="amount"/>
+    /// stays the NET amount actually collected; when this is supplied (&gt; 0) the
+    /// created invoice records a real TotalDiscount/LineDiscount line (gross =
+    /// amount + discountAmount) instead of silently dropping the discount.
+    /// Ignored when adding a payment to an already-existing linked invoice.
+    /// </param>
     Task<object> CollectStudioPaymentAsync(
         string attendanceId, decimal amount, string paymentMethod,
         string? notes, IInvoiceService invoiceService, int? attendingSeats = null,
-        IReadOnlyList<PaymentSplitLine>? paymentSplits = null);
+        IReadOnlyList<PaymentSplitLine>? paymentSplits = null,
+        decimal? discountAmount = null);
 
     /// <summary>
     /// Atomic POS walk-in class checkout: validates capacity, creates Attendance

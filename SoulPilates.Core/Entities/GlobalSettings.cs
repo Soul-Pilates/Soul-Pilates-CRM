@@ -110,6 +110,11 @@ public class GlobalSettings : BaseEntity
     /// </summary>
     public decimal OnlinePaymentFeePercentage { get; set; } = 0m;
 
+    /// <summary>Flat price for a PRIVATE Duo Class (2 people). When &gt; 0, a private
+    /// session booked for 2 bills this instead of 2x the drop-in. Cash/online only —
+    /// credit bookings still cost 2 credits. Defaults to 1,300,000 VND.</summary>
+    public decimal PrivateDuoPrice { get; set; } = 1_300_000m;
+
     public decimal StudioRentalGroupPerHeadFee { get; set; } = 0m;
     public decimal StudioRentalPrivatePerHeadFee { get; set; } = 0m;
     public decimal StudioRentalGroupPackagePrice { get; set; } = 0m;

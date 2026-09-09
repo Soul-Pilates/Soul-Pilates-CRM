@@ -135,6 +135,18 @@ public class PaymentService : IPaymentService
             StripeConfiguration.ApiKey = cfg.SecretKey;
     }
 
+    /// <summary>
+    /// Billable total for a session, honouring the fixed private-duo price. A PRIVATE
+    /// session booked for 2 (a Duo Class) bills the flat <paramref name="privateDuoPrice"/>
+    /// instead of 2x the drop-in; everything else is dropIn * seats.
+    /// </summary>
+    public static decimal DuoAwareTotal(string? format, decimal dropIn, int seats, decimal privateDuoPrice)
+    {
+        if (seats < 1) seats = 1;
+        if (format == "PRIVATE" && seats == 2 && privateDuoPrice > 0m) return privateDuoPrice;
+        return dropIn * seats;
+    }
+
     public async Task<PriceQuote> QuotePriceAsync(
         string sessionFormat,
         string paymentMethod,
@@ -171,7 +183,7 @@ public class PaymentService : IPaymentService
         // PAY_AT_STUDIO the customer pays this in full one way or another. For
         // STRIPE_DEPOSIT the deposit is taken on the total and the remainder is
         // collected at the studio. PACKAGE_CREDIT pays zero today and deducts N credits at check-in.
-        var billableTotal = sessionFee * quantity;
+        var billableTotal = DuoAwareTotal(sessionFormat, sessionFee, quantity, settings.PrivateDuoPrice);
 
         // Booking-page promo (e.g. bring-a-friend one free seat) — subtract the
         // discount from the billable total, clamped so it can never go negative.
