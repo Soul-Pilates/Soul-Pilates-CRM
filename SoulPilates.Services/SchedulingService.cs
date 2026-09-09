@@ -2905,6 +2905,8 @@ public class SchedulingService : ISchedulingService
                                 migratedToDuo = true;
                                 await _attendances.UpdateOneAsync(a => a.Id == att.Id,
                                     Builders<Attendance>.Update.Set(a => a.PackageInstanceId, duoPrimary.Id));
+                                // Keep the in-memory copy in sync — it's what gets returned below.
+                                att.PackageInstanceId = duoPrimary.Id;
                             }
                             else
                             {
