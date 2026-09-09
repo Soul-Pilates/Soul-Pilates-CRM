@@ -1435,6 +1435,12 @@ public class SchedulingService : ISchedulingService
         var format = session.Format;
         var seats = Math.Max(1, attendance.Quantity);
 
+        // Duo Private packages — a PRIVATE booking settled for 2 seats prefers a
+        // dedicated DUO-format package (1 credit) over 2 credits from a regular
+        // PRIVATE package. Everything else resolves to itself unchanged. Both the
+        // wallet lookup below and DeductCreditAsync must use this resolved pair.
+        (format, seats) = await _walletService.ResolveBookingCreditBucketAsync(attendance.ClientId, format, seats);
+
         // Resolve a usable package (ACTIVE + LOW_BALANCE) for this client + format.
         var packages = (await _walletService.GetActivePackagesForClientAsync(attendance.ClientId, format)).ToList();
         if (packages.Count == 0)

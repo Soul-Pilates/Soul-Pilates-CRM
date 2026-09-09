@@ -8,6 +8,20 @@ namespace SoulPilates.Core.Interfaces;
 public interface IWalletService
 {
     Task<IEnumerable<ClientPackage>> GetActivePackagesForClientAsync(string clientId, string format);
+
+    /// <summary>
+    /// Duo Private packages — resolves which wallet bucket a booking should actually draw
+    /// from. A PRIVATE-format booking for exactly 2 seats (the "Make it a Duo Class"
+    /// checkbox, SPM-98) prefers a dedicated DUO-format package — 1 credit covers the
+    /// whole 2-person class — and only falls back to the requested (format, quantity)
+    /// unchanged (2 credits from a regular PRIVATE package) when the client holds no
+    /// active DUO credits. Every other format/quantity combination is returned unchanged.
+    /// Callers MUST use the returned tuple for both the pre-flight credit-availability
+    /// read and the subsequent <see cref="DeductCreditAsync"/> call, so the two never
+    /// disagree about which bucket is being spent from.
+    /// </summary>
+    Task<(string format, int quantity)> ResolveBookingCreditBucketAsync(string clientId, string format, int quantity);
+
     /// <summary>Per-package session/credit history (ledger resolved to class name/date/instructor) for admin vetting.</summary>
     Task<object?> GetPackageSessionHistoryAsync(string packageId);
     Task<IEnumerable<ClientPackage>> GetAllPackagesForClientAsync(string clientId);

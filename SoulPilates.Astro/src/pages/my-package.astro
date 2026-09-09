@@ -67,6 +67,9 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
         <button class="sp-chip" data-filter="PRIVATE" id="chip-private">
           <span class="sp-chip-dot" style="background:#f59e0b;"></span>Private
         </button>
+        <button class="sp-chip" data-filter="DUO" id="chip-duo">
+          <span class="sp-chip-dot" style="background:#8b5cf6;"></span>Duo Private
+        </button>
       </div>
 
       <div id="packagesList">
@@ -750,7 +753,7 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
         : "";
 
       const fmt = (p.format || "GROUP").toUpperCase();
-      const fmtColor = fmt === "PRIVATE" ? "#f59e0b" : "#6366f1";
+      const fmtColor = fmt === "PRIVATE" ? "#f59e0b" : fmt === "DUO" ? "#8b5cf6" : "#6366f1";
 
       // Short ID for display: last 8 chars of the MongoDB ObjectId
       const rawId = String(p.id || p._id || "");

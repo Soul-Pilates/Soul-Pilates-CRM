@@ -401,8 +401,16 @@ public class PaymentService : IPaymentService
             // Delegate to the canonical active-wallet query (ACTIVE +
             // LOW_BALANCE, expiry-aware, FIFO-sorted) — the exact same query
             // DeductCreditAsync walks — so the two stay in lock-step.
+            // Duo Private packages — a PRIVATE booking for 2 seats prefers a dedicated
+            // DUO-format package (1 credit) over 2 credits from a regular PRIVATE
+            // package. Every other format/quantity resolves to itself unchanged.
+            // The pre-flight read below and the DeductCreditAsync call MUST both use
+            // this resolved (format, quantity) so they never disagree (SPM-108 lesson).
+            (var creditFormat, quantityNeeded) = await _walletService
+                .ResolveBookingCreditBucketAsync(attendance.ClientId, session.Format, quantityNeeded);
+
             var activeWallets = (await _walletService
-                .GetActivePackagesForClientAsync(attendance.ClientId, session.Format))
+                .GetActivePackagesForClientAsync(attendance.ClientId, creditFormat))
                 .ToList();
             var totalCredits = activeWallets.Sum(p => p.CreditsRemaining);
             if (totalCredits < quantityNeeded)
@@ -422,7 +430,7 @@ public class PaymentService : IPaymentService
 
             var deducted = await _walletService.DeductCreditAsync(
                 attendance.ClientId,
-                session.Format,
+                creditFormat,
                 attendanceId,
                 quantityNeeded);
             if (!deducted)

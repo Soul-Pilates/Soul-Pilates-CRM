@@ -116,6 +116,23 @@ public class WalletService : IWalletService
         return packages;
     }
 
+    /// <summary>
+    /// Duo Private packages — see <see cref="IWalletService.ResolveBookingCreditBucketAsync"/>.
+    /// Only fires for the exact shape the "Make it a Duo Class" checkbox produces
+    /// (PRIVATE, 2 seats); everything else passes through unchanged so no other
+    /// booking flow (GROUP, MAT, FREELANCE, or a plain 1-seat PRIVATE) is affected.
+    /// </summary>
+    public async Task<(string format, int quantity)> ResolveBookingCreditBucketAsync(string clientId, string format, int quantity)
+    {
+        if (string.Equals(format, "PRIVATE", StringComparison.OrdinalIgnoreCase) && quantity == 2)
+        {
+            var duoPackages = await GetActivePackagesForClientAsync(clientId, "DUO");
+            if (duoPackages.Sum(p => p.CreditsRemaining) >= 1)
+                return ("DUO", 1);
+        }
+        return (format, quantity);
+    }
+
     public async Task<IEnumerable<ClientPackage>> GetAllPackagesForClientAsync(string clientId)
     {
         return await _clientPackages.Find(p => p.ClientId == clientId)
