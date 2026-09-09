@@ -27,6 +27,7 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
       <button class="sp-store-tab active" role="tab" data-format="ALL" aria-selected="true" data-i18n="store.tabAll">All</button>
       <button class="sp-store-tab" role="tab" data-format="GROUP" aria-selected="false" data-i18n="store.tabGroup">Group</button>
       <button class="sp-store-tab" role="tab" data-format="PRIVATE" aria-selected="false" data-i18n="store.tabPrivate">Private</button>
+      <button class="sp-store-tab" role="tab" data-format="DUO" aria-selected="false" data-i18n="store.tabDuo">Duo</button>
       <button class="sp-store-tab" role="tab" data-format="MIXED" aria-selected="false" data-i18n="store.tabMixed">Mixed</button>
     </nav>
 
@@ -500,6 +501,7 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
         GROUP: t("store.fmtGroup"),
         MAT: "Mat Group Classes",
         PRIVATE: t("store.fmtPrivate"),
+        DUO: t("store.fmtDuo"),
         MIXED: t("store.fmtMixed"),
         NONE: t("store.fmtMixed"),
       };

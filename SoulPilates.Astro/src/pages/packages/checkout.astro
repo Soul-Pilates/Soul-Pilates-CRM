@@ -700,6 +700,7 @@ import CustomerLayout from "../../layouts/CustomerLayout.astro";
       const fmt = (f || "MIXED").toUpperCase();
       if (fmt === "GROUP") return t("store.fmtGroup");
       if (fmt === "PRIVATE") return t("store.fmtPrivate");
+      if (fmt === "DUO") return t("store.fmtDuo");
       return t("store.fmtMixed");
     }
 
