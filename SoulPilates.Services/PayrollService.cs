@@ -735,7 +735,18 @@ public class PayrollService : IPayrollService
                     .Find(p => p.Id == att.PackageInstanceId)
                     .FirstOrDefaultAsync();
                 if (pkg is not null && pkg.FractionalValuePerClass > 0m)
-                    return pkg.FractionalValuePerClass * qty;
+                {
+                    // Duo Private packages break the "credits scale 1:1 with seats"
+                    // assumption every other format relies on here: ONE Duo credit
+                    // pays for the WHOLE 2-person class (Attendance.Quantity == 2),
+                    // unlike a 2-seat group booking or the legacy 2-credit private
+                    // duo, where each seat really did cost its own credit. Multiplying
+                    // by `qty` for a Duo package would double the revenue base (e.g.
+                    // 1,300,000 -> 2,600,000) for any % / PERCENTAGE_TIERED instructor.
+                    return string.Equals(pkg.Format, "DUO", StringComparison.OrdinalIgnoreCase)
+                        ? pkg.FractionalValuePerClass
+                        : pkg.FractionalValuePerClass * qty;
+                }
             }
             // Fallback only when the package's per-class value is unknown
             // (e.g. missing package link) — the session's drop-in price.
