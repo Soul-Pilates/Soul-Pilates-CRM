@@ -22,6 +22,15 @@ public interface IWalletService
     /// </summary>
     Task<(string format, int quantity)> ResolveBookingCreditBucketAsync(string clientId, string format, int quantity);
 
+    /// <summary>
+    /// Fetch a single package by id, or null if not found. Unlike
+    /// <see cref="GetActivePackagesForClientAsync"/> this does NOT filter by status/expiry/credits
+    /// remaining — used where a caller needs to inspect a SPECIFIC known wallet (e.g. the one
+    /// already stamped on an attendance) directly, including a depleted (COMPLETED) one that the
+    /// active-wallet query would exclude.
+    /// </summary>
+    Task<ClientPackage?> GetPackageByIdAsync(string packageId);
+
     /// <summary>Per-package session/credit history (ledger resolved to class name/date/instructor) for admin vetting.</summary>
     Task<object?> GetPackageSessionHistoryAsync(string packageId);
     Task<IEnumerable<ClientPackage>> GetAllPackagesForClientAsync(string clientId);

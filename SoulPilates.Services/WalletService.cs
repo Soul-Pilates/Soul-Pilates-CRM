@@ -133,6 +133,15 @@ public class WalletService : IWalletService
         return (format, quantity);
     }
 
+    /// <summary>
+    /// Fetch a single package by id, unfiltered — see <see cref="IWalletService.GetPackageByIdAsync"/>.
+    /// </summary>
+    public async Task<ClientPackage?> GetPackageByIdAsync(string packageId)
+    {
+        if (string.IsNullOrWhiteSpace(packageId)) return null;
+        return await _clientPackages.Find(p => p.Id == packageId).FirstOrDefaultAsync();
+    }
+
     public async Task<IEnumerable<ClientPackage>> GetAllPackagesForClientAsync(string clientId)
     {
         return await _clientPackages.Find(p => p.ClientId == clientId)
