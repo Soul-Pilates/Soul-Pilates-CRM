@@ -240,10 +240,13 @@ public class BookingController : ControllerBase
             return Ok(new { matched = false });
         }
 
-        // Get active packages for both GROUP and PRIVATE
+        // Get active packages for every format — DUO included, or a guest with a
+        // Duo Private package would never see it here either (same gap fixed in
+        // GetClientContext).
         var groupPkgs = await _walletService.GetActivePackagesForClientAsync(client.Id!, "GROUP");
         var privatePkgs = await _walletService.GetActivePackagesForClientAsync(client.Id!, "PRIVATE");
-        var allActive = groupPkgs.Concat(privatePkgs);
+        var duoPkgs = await _walletService.GetActivePackagesForClientAsync(client.Id!, "DUO");
+        var allActive = groupPkgs.Concat(privatePkgs).Concat(duoPkgs);
 
         return Ok(new
         {
