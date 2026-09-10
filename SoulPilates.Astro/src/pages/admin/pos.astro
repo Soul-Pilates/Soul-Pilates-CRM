@@ -850,6 +850,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
   let _clientGroupCredits = 0;
   let _clientMatCredits = 0;
   let _clientPrivateCredits = 0;
+  let _clientDuoCredits = 0;
 
   // Load B2B partners for referee dropdown
   fetch(`${API}/api/partner`, {
@@ -2088,7 +2089,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
         // Collect items carry _classFormat, so they offer pay-with-credit just like
         // walk-ins. Invoice-balance items are excluded (no _classSessionId).
         let creditRow = '';
-        if (c._classSessionId && (_clientGroupCredits > 0 || _clientMatCredits > 0 || _clientPrivateCredits > 0)) {
+        if (c._classSessionId && (_clientGroupCredits > 0 || _clientMatCredits > 0 || _clientPrivateCredits > 0 || _clientDuoCredits > 0)) {
           const fmt = (c._classFormat || 'GROUP').toUpperCase();
           const pool = _getCreditPoolForFormat(fmt);
           const used = usedCredits[fmt] || 0;
@@ -2098,10 +2099,13 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
           const disabled = !canUse && !isChecked;
 
           if (pool > 0) {
-            // For MAT classes: show which type will actually be consumed (MAT first, GROUP fallback)
+            // For MAT/PRIVATE classes: show which type will actually be consumed
+            // (specific format first, generic fallback second — MAT→Group, Private→Duo).
             const fmtDisplay = fmt === 'PRIVATE' ? 'Private' : fmt === 'MAT' ? 'Mat' : 'Group';
             const creditLabel = fmt === 'MAT' && _clientMatCredits === 0
               ? '📦 Use Group credit (fallback)'
+              : fmt === 'PRIVATE' && _clientPrivateCredits === 0
+              ? '📦 Use Duo Private credit (fallback)'
               : `📦 Use ${fmtDisplay} credit`;
             creditRow = `<div style="margin-top:4px;display:flex;align-items:center;gap:6px;">
               <label style="display:flex;align-items:center;gap:5px;cursor:${disabled ? 'not-allowed' : 'pointer'};opacity:${disabled ? '0.45' : '1'};">
@@ -2158,7 +2162,11 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
 
   function _getCreditPoolForFormat(format) {
     const fmt = (format || 'GROUP').toUpperCase();
-    if (fmt === 'PRIVATE') return _clientPrivateCredits;
+    // PRIVATE credits are consumed first, with a Duo Private credit available
+    // as fallback — a Duo credit is usable for any private class, solo or
+    // duo, not just a genuine 2-person booking — mirror
+    // WalletService.GetActivePackagesForClientAsync's PRIVATE/DUO fallback.
+    if (fmt === 'PRIVATE') return _clientPrivateCredits + _clientDuoCredits;
     // MAT is a sub-type of group: MAT-specific credits are consumed first, with
     // GROUP credits available as fallback — mirror WalletService.GetActivePackagesForClientAsync.
     if (fmt === 'MAT') return _clientMatCredits + _clientGroupCredits;
@@ -2430,7 +2438,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
       _drawPosCalGrid();
     }
     // Clear wallet state
-    _clientPackages = []; _clientGroupCredits = 0; _clientMatCredits = 0; _clientPrivateCredits = 0;
+    _clientPackages = []; _clientGroupCredits = 0; _clientMatCredits = 0; _clientPrivateCredits = 0; _clientDuoCredits = 0;
     document.getElementById('clientCreditBar').style.display = 'none';
     // Un-check any credit toggles in cart
     cart.forEach(item => { item._useCredit = false; });
@@ -2473,7 +2481,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
 
   // ── Fetch client wallet (package credits) ─────────────────────────────
   async function _fetchClientWallet(clientId) {
-    _clientPackages = []; _clientGroupCredits = 0; _clientMatCredits = 0; _clientPrivateCredits = 0;
+    _clientPackages = []; _clientGroupCredits = 0; _clientMatCredits = 0; _clientPrivateCredits = 0; _clientDuoCredits = 0;
     try {
       const pkgs = await fetch(`${API}/api/wallet/client/${clientId}`, {
         headers: { Authorization: 'Bearer ' + token },
@@ -2488,6 +2496,8 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
       _clientMatCredits = _clientPackages.filter(p => (p.format||'').toUpperCase() === 'MAT')
         .reduce((s, p) => s + (p.creditsRemaining ?? 0), 0);
       _clientPrivateCredits = _clientPackages.filter(p => (p.format||'').toUpperCase() === 'PRIVATE')
+        .reduce((s, p) => s + (p.creditsRemaining ?? 0), 0);
+      _clientDuoCredits = _clientPackages.filter(p => (p.format||'').toUpperCase() === 'DUO')
         .reduce((s, p) => s + (p.creditsRemaining ?? 0), 0);
     } catch { /* swallow */ }
 
