@@ -221,6 +221,21 @@ const { mode = 'panel' } = Astro.props;
           </div>
           <span class="mpos-split-chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
         </div>
+
+        <!-- Duo upgrade: a solo PRIVATE booking that turned out to be for two,
+             discovered at checkout (SPM-98's "Make it a Duo Class" checkbox is
+             online-booking-only — this is the desk equivalent). Resizes the
+             booking to 2 seats and re-prices at the duo rate / duo credit. -->
+        <div id="mposDuoRow" class="mpos-split" style="display:none;" onclick="ClassDetailPanel.mposMakeDuo()">
+          <div class="mpos-split-ic">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div class="mpos-split-main">
+            <div class="mpos-split-t">Make it a Duo Class</div>
+            <div class="mpos-split-d">A second person showed up — bill the duo rate (or a Duo Private credit) for both</div>
+          </div>
+          <span class="mpos-split-chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
+        </div>
       </div>
 
       <!-- Add-ons -->
@@ -1214,7 +1229,10 @@ const { mode = 'panel' } = Astro.props;
               <a href="/admin/client-profile?id=${a.clientId}" style="color:inherit;font-weight:600;" onclick="event.stopPropagation();">${esc(a.clientName || 'Unknown')}</a>
               ${a.isNew ? `<span title="First-ever visit to the studio" style="display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;background:rgba(74,222,128,0.18);color:var(--color-success,#4ade80);border:1px solid rgba(74,222,128,0.35);border-radius:999px;padding:1px 6px;margin-left:4px;letter-spacing:0.04em;">NEW</span>` : `<span style="font-size:9px;font-weight:600;color:var(--color-text-muted);margin-left:4px;">Recurring</span>`}
               ${a.isGuest ? `<span title="Booked as a guest — has not created an account yet" style="display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;background:rgba(96,165,250,0.18);color:#3b82f6;border:1px solid rgba(96,165,250,0.4);border-radius:999px;padding:1px 6px;margin-left:4px;letter-spacing:0.04em;">GUEST</span>` : ''}
-              ${(a.quantity ?? 1) > 1 ? `<span title="${a.quantity} seats" style="display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;background:rgba(var(--brand-accent-rgb,212,150,60),0.18);color:var(--color-brand-accent);border:1px solid rgba(var(--brand-accent-rgb,212,150,60),0.35);border-radius:999px;padding:1px 6px;margin-left:4px;">×${a.quantity}</span>` : ''}
+              ${(a.quantity ?? 1) > 1 ? (isPrivateSess
+                ? `<span title="Duo Class — 2 people on one Private booking" style="display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;background:rgba(139,92,246,0.18);color:#8B5CF6;border:1px solid rgba(139,92,246,0.4);border-radius:999px;padding:1px 7px;margin-left:4px;">👯 Duo</span>`
+                : `<span title="${a.quantity} seats" style="display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;background:rgba(var(--brand-accent-rgb,212,150,60),0.18);color:var(--color-brand-accent);border:1px solid rgba(var(--brand-accent-rgb,212,150,60),0.35);border-radius:999px;padding:1px 6px;margin-left:4px;">×${a.quantity}</span>`
+              ) : ''}
               ${(function(){
                 if (a.isBringAFriend) return `<span title="Bring-a-friend offer — one seat is free" style="display:inline-flex;align-items:center;font-size:9px;font-weight:700;background:rgba(234,106,36,0.18);color:var(--color-brand-accent);border:1px solid rgba(234,106,36,0.4);border-radius:999px;padding:1px 7px;margin-left:4px;">🎉 Bring-a-friend</span>`;
                 if (!a.promoCode) return '';
@@ -1546,6 +1564,38 @@ const { mode = 'panel' } = Astro.props;
       }
     },
 
+    /* ── Make a solo PRIVATE booking a Duo Class, from checkout ─── */
+    async mposMakeDuo() {
+      const m = this._mpos;
+      if (!m || !this._sessionId) return;
+      if (!confirm('Make this a Duo Class? The booking will be resized to 2 people and re-priced at the duo rate (or a Duo Private credit, if available).')) return;
+      try {
+        const r = await fetch(`${_CDP_API}/api/scheduling/session/${this._sessionId}/attendee/${m.attendanceId}/quantity`, {
+          method: 'PATCH',
+          headers: { Authorization: 'Bearer ' + this._getToken(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ quantity: 2 }),
+        });
+        if (!r.ok) throw new Error(await this._readApiError(r));
+        const updated = await r.json();
+        window.showToast?.('Now a Duo Class · 2 people', 'success');
+        if (this._afterAttendanceUpdate && this._sessionId) await this._afterAttendanceUpdate(this._sessionId);
+        await this.refresh();
+        // Re-open checkout fresh from the resized booking's real state (seats,
+        // amount due, payment method if it migrated to a credit) rather than
+        // hand-patching _mpos — reuses showCollectPayment's own initialization
+        // instead of duplicating it.
+        this.showCollectPayment(
+          updated.id || m.attendanceId,
+          updated.amountDueAtStudio || 0,
+          m.clientId, m.clientName,
+          updated.quantity || 2,
+          updated.status || m.bookingStatus,
+        );
+      } catch (err) {
+        window.showToast?.(err.message || 'Failed to make this a duo class', 'error');
+      }
+    },
+
     /* ── Split a multi-seat booking into separate people ───────── */
     mposStartSplit() {
       const m = this._mpos; if (!m) return;
@@ -1825,6 +1875,12 @@ const { mode = 'panel' } = Astro.props;
         const seatsEl = document.getElementById('mposSplitSeats');
         if (seatsEl) seatsEl.textContent = String(seats);
       }
+      // Offer "Make it a Duo Class" only for a solo (1-seat) PRIVATE booking —
+      // a PRIVATE session is capped at 2, so this is only ever a 1→2 upgrade.
+      const duoRow = document.getElementById('mposDuoRow');
+      if (duoRow) {
+        duoRow.style.display = (seats === 1 && this._mpos.format === 'PRIVATE') ? '' : 'none';
+      }
       // "Attending" adjuster for multi-seat bookings where only some showed up.
       const attendRow = document.getElementById('mposAttendRow');
       if (attendRow) {
@@ -1880,12 +1936,19 @@ const { mode = 'panel' } = Astro.props;
       const personIc = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
       let html = '';
       if (m.chargeDropIn) {
-        const note = m.attendingSeats > 1 ? `<div class="mpos-line-note">${m.attendingSeats} × ${this._mposFmt(m.perSeat)}</div>` : '';
+        // A PRIVATE duo (2 people) bills a flat duo rate, not seats × the
+        // solo drop-in price — showing "2 × 850,000" under a 1,300,000 total
+        // contradicts the actual charge. Only show the multiply-out breakdown
+        // where it's actually true (Group/Mat multi-seat, where per-seat ×
+        // seats really does equal the total).
+        const isPrivateDuo = m.format === 'PRIVATE' && m.attendingSeats === 2;
+        const note = (m.attendingSeats > 1 && !isPrivateDuo) ? `<div class="mpos-line-note">${m.attendingSeats} × ${this._mposFmt(m.perSeat)}</div>` : '';
+        const duoNote = isPrivateDuo ? `<div class="mpos-line-note">Duo Class · 2 people</div>` : '';
         html += `<div class="mpos-line">
           <div class="mpos-line-ic">${personIc}</div>
           <div class="mpos-line-main"><div class="mpos-line-title">Drop-in class</div><div class="mpos-line-sub">${cls}</div>
             <button class="mpos-swap" onclick="ClassDetailPanel.mposSwapClass(false)">Use package credit instead →</button></div>
-          <div class="mpos-line-right"><div class="mpos-line-amt">${this._mposFmt(m.dropInPrice)}</div>${note}</div></div>`;
+          <div class="mpos-line-right"><div class="mpos-line-amt">${this._mposFmt(m.dropInPrice)}</div>${note}${duoNote}</div></div>`;
       } else {
         html += `<div class="mpos-line">
           <div class="mpos-line-ic">${personIc}</div>

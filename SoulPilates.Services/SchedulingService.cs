@@ -779,6 +779,7 @@ public class SchedulingService : ISchedulingService
                 Format = sess?.Format,
                 InstructorName = sess?.InstructorName,
                 InstructorId = sess?.InstructorId,
+                Quantity = Math.Max(1, att.Quantity),
                 PaymentMethod = att.PaymentMethod,
                 AmountPaid = paid,
                 AmountDueAtStudio = due,
@@ -2598,12 +2599,14 @@ public class SchedulingService : ISchedulingService
         // SPM-120 — A manual admin/instructor add is an UNPAID booking that the studio
         // must collect for at the desk. Mirror the WalkInCheckout snapshot logic so the
         // POS "collect" card surfaces the correct outstanding balance instead of ₫0:
-        // stamp PaymentMethod = PAY_AT_STUDIO and snapshot the amount due from the
-        // session's drop-in price × seat quantity (defaults to 1). For a free class
-        // (DropInPrice 0 or null) the due stays 0 so nothing is collected.
+        // stamp PaymentMethod = PAY_AT_STUDIO and snapshot the amount due, duo-aware —
+        // a PRIVATE session added up to 2 seats bills the flat duo rate, not 2x the
+        // drop-in (DuoAwareTotal; matches how the SPM-98 checkbox prices it at booking
+        // time). For a free class (DropInPrice 0 or null) the due stays 0.
         // No invoice is created here — CollectStudioPaymentAsync creates and links one
         // at collect time via InvoiceLine.AttendanceId.
-        var amountDue = (session.DropInPrice ?? 0m) * requestedSeats;
+        var addSettings = await _settingsService.GetAsync();
+        var amountDue = PaymentService.DuoAwareTotal(session.Format, session.DropInPrice ?? 0m, requestedSeats, addSettings.PrivateDuoPrice);
 
         var attendance = new Attendance
         {
@@ -2976,13 +2979,17 @@ public class SchedulingService : ISchedulingService
         }
 
         // Persist the new seat count. For a pay-at-studio / unpaid booking, re-snapshot
-        // the amount due to DropInPrice × newQuantity (mirrors AdminAddStudentAsync /
-        // SplitBookingAsync). Credit bookings stay 0đ due — the wallet already absorbed it.
+        // the amount due, duo-aware (mirrors AdminAddStudentAsync) — growing a PRIVATE
+        // booking to 2 seats bills the flat duo rate, not 2x the drop-in. Without this,
+        // resizing a cash Private booking up to duo (e.g. via "Make it a Duo Class" at
+        // checkout) would overcharge the client. Credit bookings stay 0đ due — the
+        // wallet already absorbed it (see the migration above).
         var update = Builders<Attendance>.Update.Set(a => a.Quantity, newQuantity);
         if (!isCredit)
         {
-            var perSeat = session.DropInPrice ?? 0m;
-            update = update.Set(a => a.AmountDueAtStudio, perSeat * newQuantity);
+            var resizeSettings = await _settingsService.GetAsync();
+            var dueAmount = PaymentService.DuoAwareTotal(session.Format, session.DropInPrice ?? 0m, newQuantity, resizeSettings.PrivateDuoPrice);
+            update = update.Set(a => a.AmountDueAtStudio, dueAmount);
         }
         await _attendances.UpdateOneAsync(a => a.Id == att.Id, update);
 

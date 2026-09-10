@@ -409,7 +409,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         return `<tr class="bkg-row" data-id="${b.attendanceId}" style="cursor:pointer;">
           <td class="text-sm font-medium" style="font-family:monospace;font-size:11px;">${esc(b.bookingReference || b.attendanceId?.substring(0, 8))}</td>
           <td><a href="/admin/client-profile?id=${b.clientId}" style="color:var(--color-brand-accent);font-weight:500;font-size:13px;" onclick="event.stopPropagation();">${esc(b.clientName)}</a></td>
-          <td class="text-sm">${esc(b.className || '—')}</td>
+          <td class="text-sm">${esc(b.className || '—')}${b.format === 'PRIVATE' && b.quantity === 2 ? ` <span class="badge" title="Duo Class — 2 people on one Private booking" style="font-size:9px;background:rgba(139,92,246,0.18);color:#8B5CF6;border:1px solid rgba(139,92,246,0.4);">👯 Duo</span>` : ''}</td>
           <td class="text-muted text-sm">${esc(b.instructorName || '—')}</td>
           <td class="text-muted text-sm">${bookedAt}</td>
           <td class="text-sm">${sessDate}</td>

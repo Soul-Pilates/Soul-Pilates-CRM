@@ -180,6 +180,9 @@ public class BookingListDto
     public string? Format { get; set; }
     public string? InstructorName { get; set; }
     public string? InstructorId { get; set; }
+    /// <summary>Seats this booking covers. A PRIVATE booking with Quantity == 2 is a
+    /// Duo Class (SPM-98) — the admin bookings list badges it explicitly.</summary>
+    public int Quantity { get; set; } = 1;
     // Payment info
     public string? PaymentMethod { get; set; }
     public decimal AmountPaid { get; set; }
