@@ -431,10 +431,13 @@ public class CustomerAuthService : ICustomerAuthService
                     await _walletService.RefundPartialCreditByAttendanceWithTrailAsync(attendance.Id!, seats);
                 refundedSeatCount = refundedCount;
                 seatsCreditRefunded = refundedCount > 0;
-                if (!hasTrail && !string.IsNullOrWhiteSpace(attendance.PackageInstanceId))
+                if (!hasTrail && !string.IsNullOrWhiteSpace(attendance.PackageInstanceId)
+                    && string.Equals(attendance.PaymentMethod, "PACKAGE_CREDIT", StringComparison.OrdinalIgnoreCase))
                 {
                     // Legacy fallback (no ledger trail): return `seats` credits to
-                    // the recorded wallet. Same SPM-108 gate as the full path.
+                    // the recorded wallet. Same SPM-108 gate as the full path, plus
+                    // a PaymentMethod check — PackageInstanceId alone can be a
+                    // pre-confirmation UI hint on a never-paid RESERVED booking.
                     var ok = await _walletService.RefundCreditAsync(
                         attendance.PackageInstanceId,
                         attendance.RescheduledFromAttendanceId ?? attendance.Id!, seats);
@@ -538,7 +541,8 @@ public class CustomerAuthService : ICustomerAuthService
             var (refunded, hasLedgerTrail) =
                 await _walletService.RefundCreditByAttendanceWithTrailAsync(attendance.Id!);
             creditRefunded = refunded;
-            if (!hasLedgerTrail && !string.IsNullOrWhiteSpace(attendance.PackageInstanceId))
+            if (!hasLedgerTrail && !string.IsNullOrWhiteSpace(attendance.PackageInstanceId)
+                && string.Equals(attendance.PaymentMethod, "PACKAGE_CREDIT", StringComparison.OrdinalIgnoreCase))
             {
                 // Legacy fallback for migrated rows that have no ledger trail.
                 // SPM-108: attach the refund to the attendance the credit was actually
@@ -546,6 +550,12 @@ public class CustomerAuthService : ICustomerAuthService
                 // ORIGINAL attendance (the credit was carried, not re-deducted), so
                 // refunding under this row's id would leave the original net-negative and
                 // re-refundable later. RescheduledFromAttendanceId ?? Id targets the deduction.
+                //
+                // The PaymentMethod check is a second, necessary gate: PackageInstanceId
+                // can be set on a RESERVED-but-never-confirmed booking purely as a UI
+                // hint (BookingController.ReserveSpot's auto-match), with no deduction
+                // — ledger or legacy — ever having happened. Without this, cancelling
+                // an unpaid reservation phantom-refunds a credit that was never spent.
                 creditRefunded = await _walletService.RefundCreditAsync(
                     attendance.PackageInstanceId, attendance.RescheduledFromAttendanceId ?? attendance.Id!);
             }

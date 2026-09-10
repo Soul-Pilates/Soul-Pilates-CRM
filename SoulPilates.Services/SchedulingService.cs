@@ -950,8 +950,18 @@ public class SchedulingService : ISchedulingService
 
         // Refund any consumed package credit — ledger-driven, with the legacy
         // PackageInstanceId fallback (mirrors the session-cancel refund path).
+        //
+        // The legacy fallback ALSO requires PaymentMethod == PACKAGE_CREDIT, not
+        // just a non-null PackageInstanceId. A RESERVED-but-never-confirmed
+        // booking has PackageInstanceId auto-matched purely as a UI hint
+        // (BookingController.ReserveSpot) but PaymentMethod is never set until
+        // CreateIntentAsync actually deducts a credit — so "no ledger trail" no
+        // longer implies "this is a legacy pre-ledger row that really was paid."
+        // Without this guard, reserving a class you have a package for and
+        // cancelling before ever paying phantom-refunds a real credit.
         var (refunded, hasLedgerTrail) = await _walletService.RefundCreditByAttendanceWithTrailAsync(att.Id!);
-        if (!refunded && !hasLedgerTrail && !string.IsNullOrEmpty(att.PackageInstanceId))
+        if (!refunded && !hasLedgerTrail && !string.IsNullOrEmpty(att.PackageInstanceId)
+            && string.Equals(att.PaymentMethod, "PACKAGE_CREDIT", StringComparison.OrdinalIgnoreCase))
             await _walletService.RefundCreditAsync(
                 att.PackageInstanceId, att.RescheduledFromAttendanceId ?? att.Id!);
 
@@ -2213,11 +2223,14 @@ public class SchedulingService : ISchedulingService
             // LATE_CANCEL/RESCHEDULED booking that already settled its ledger) would be
             // phantom-refunded a second credit (the observed 1 -> 2 bug).
             var (refunded, hasLedgerTrail) = await _walletService.RefundCreditByAttendanceWithTrailAsync(booking.Id!);
-            if (!refunded && !hasLedgerTrail && !string.IsNullOrEmpty(booking.PackageInstanceId))
+            if (!refunded && !hasLedgerTrail && !string.IsNullOrEmpty(booking.PackageInstanceId)
+                && string.Equals(booking.PaymentMethod, "PACKAGE_CREDIT", StringComparison.OrdinalIgnoreCase))
             {
                 // Attach to the attendance the credit was DEDUCTED under (the original for
                 // a carried reschedule), so the deduction nets to zero and can't be
-                // re-refunded later (SPM-108).
+                // re-refunded later (SPM-108). PaymentMethod check: a RESERVED-but-
+                // never-confirmed booking has PackageInstanceId set as a UI hint only —
+                // without this it would phantom-refund a credit that was never spent.
                 await _walletService.RefundCreditAsync(
                     booking.PackageInstanceId, booking.RescheduledFromAttendanceId ?? booking.Id!);
             }
