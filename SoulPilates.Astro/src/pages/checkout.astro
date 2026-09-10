@@ -1989,15 +1989,28 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
                 intent.clientEmail = ctx.clientEmail;
               // Capture clientId so /quote can run the "hide for active holders" check server-side.
               if (ctx.clientId) resolvedClientId = ctx.clientId;
-              // MAT sessions can be paid with GROUP or MAT packages (mirrors WalletService logic)
+              // MAT sessions can be paid with GROUP or MAT packages (mirrors WalletService logic).
+              // A Duo Private booking (PRIVATE session, 2 seats) can additionally be paid
+              // with a DUO-format package — mirrors ResolveBookingCreditBucketAsync.
               const sessionFmt = session.format;
+              const duoBooking = isDuoBooking();
               activePackages = (ctx.packages || []).filter(
                 (p) =>
                   p.creditsRemaining > 0 &&
                   (p.format === sessionFmt ||
                     p.format === "MIXED" ||
-                    (sessionFmt === "MAT" && p.format === "GROUP")),
+                    (sessionFmt === "MAT" && p.format === "GROUP") ||
+                    (duoBooking && p.format === "DUO")),
               );
+              if (duoBooking) {
+                // Prefer a Duo package (1 credit covers the whole class) over a
+                // regular Private package (which would need 2 credits) so
+                // activePackages[0] — used for the credit-count label below —
+                // reflects what the server will actually charge.
+                activePackages.sort((a, b) =>
+                  (a.format === "DUO" ? 0 : 1) - (b.format === "DUO" ? 0 : 1),
+                );
+              }
             }
           } catch {}
         }
@@ -2163,11 +2176,20 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
         // for the requested quantity — stops the option dead-ending at
         // the BOOKING.INSUFFICIENT_CREDITS pre-flight server-side.
         if (m === "PACKAGE_CREDIT") {
-          const total = activePackages.reduce(
-            (acc, p) => acc + (p.creditsRemaining || 0),
-            0,
-          );
-          if (total < quantity) continue;
+          // A Duo package's single credit covers the whole 2-person class by
+          // itself — mirrors WalletService.ResolveBookingCreditBucketAsync's
+          // server-side preference. Without this, a customer holding only a
+          // Duo credit (1 < quantity of 2) would have PACKAGE_CREDIT hidden
+          // even though the booking is fully payable.
+          const duoTotal = activePackages
+            .filter((p) => p.format === "DUO")
+            .reduce((acc, p) => acc + (p.creditsRemaining || 0), 0);
+          const otherTotal = activePackages
+            .filter((p) => p.format !== "DUO")
+            .reduce((acc, p) => acc + (p.creditsRemaining || 0), 0);
+          const enoughCredits =
+            (isDuoBooking() && duoTotal >= 1) || otherTotal >= quantity;
+          if (!enoughCredits) continue;
         }
         try {
           const clientParam = resolvedClientId
@@ -2314,8 +2336,12 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
       // 1. PACKAGE_CREDIT (only if customer has matching package)
       if (quotes.PACKAGE_CREDIT && activePackages.length > 0) {
         const pkg = activePackages[0];
-        const creditsLabel =
-          quantity === 1 ? "1 credit" : `${quantity} credits`;
+        const usingDuoCredit = isDuoBooking() && pkg.format === "DUO";
+        const creditsLabel = usingDuoCredit
+          ? "1 credit (Duo Private)"
+          : quantity === 1
+            ? "1 credit"
+            : `${quantity} credits`;
         wrap.appendChild(
           renderOption({
             method: "PACKAGE_CREDIT",

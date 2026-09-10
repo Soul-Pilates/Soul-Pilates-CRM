@@ -332,8 +332,14 @@ public class BookingController : ControllerBase
         }
         else
         {
-            // Auto-match: find an active package matching the session format
-            var packages = await _walletService.GetActivePackagesForClientAsync(clientId, session.Format);
+            // Auto-match: find an active package matching the session format. Duo
+            // Private bookings (PRIVATE session, 2 seats) must resolve the DUO
+            // bucket first — the same preference WalletService applies at actual
+            // checkout — or a customer holding only a Duo package would never be
+            // shown "you have a package for this" at all.
+            var (creditFormat, _) = await _walletService.ResolveBookingCreditBucketAsync(
+                clientId, session.Format, request.Quantity);
+            var packages = await _walletService.GetActivePackagesForClientAsync(clientId, creditFormat);
             packageId = packages.FirstOrDefault()?.Id;
         }
 
@@ -448,11 +454,14 @@ public class BookingController : ControllerBase
         // Pull all formats so the frontend can match against any session format
         // without a second round-trip. MAT packages are fetched separately because
         // WalletService treats MAT as a sub-type (MAT wallets also accept GROUP packages
-        // but a dedicated MAT package must still appear in the list).
+        // but a dedicated MAT package must still appear in the list). DUO likewise needs
+        // its own fetch — a Duo Private booking is a PRIVATE-format session, so without
+        // this a Duo package would never appear in the checkout page's package list at all.
         var groupPkgs = await _walletService.GetActivePackagesForClientAsync(clientId, "GROUP");
         var privatePkgs = await _walletService.GetActivePackagesForClientAsync(clientId, "PRIVATE");
         var matPkgs = await _walletService.GetActivePackagesForClientAsync(clientId, "MAT");
-        var allActive = groupPkgs.Concat(privatePkgs).Concat(matPkgs).DistinctBy(p => p.Id);
+        var duoPkgs = await _walletService.GetActivePackagesForClientAsync(clientId, "DUO");
+        var allActive = groupPkgs.Concat(privatePkgs).Concat(matPkgs).Concat(duoPkgs).DistinctBy(p => p.Id);
 
         return Ok(new
         {

@@ -88,7 +88,7 @@
     "waitlistError": "Could not join the waitlist.",
     "waitlistJoined": "You're #{position} on the waitlist. We'll email you if a spot opens up.",
     "duoToggleLabel": "Make it a Duo Class",
-    "duoToggleHelp": "Bring a partner — book the same session for two. You cover both spots (2 credits or the duo rate)."
+    "duoToggleHelp": "Bring a partner — book the same session for two. You cover both spots (1 Duo Private credit, 2 regular credits, or the duo rate)."
   },
   "classDetails": {
     "aboutThisClass": "About this class",
@@ -183,7 +183,7 @@
     "quantityInvalid": "Please choose a valid quantity.",
     "duoSummaryLabel": "Booking type",
     "duoSummaryValue": "Duo Class · 2 people",
-    "duoPriceNote": "Price covers 2 people (2 credits or the duo rate).",
+    "duoPriceNote": "Price covers 2 people (1 Duo Private credit, 2 regular credits, or the duo rate).",
     "upsellEyebrow": "SAVE MORE",
     "upsellTitle": "Buy a package and save {percent}%",
     "upsellSub": "Instead of paying for a single class, get {credits} classes for {price} VND \u2014 just {perClass} per class.",
