@@ -2985,11 +2985,12 @@ public class SchedulingService : ISchedulingService
         // checkout) would overcharge the client. Credit bookings stay 0đ due — the
         // wallet already absorbed it (see the migration above).
         var update = Builders<Attendance>.Update.Set(a => a.Quantity, newQuantity);
+        decimal? newAmountDue = null;
         if (!isCredit)
         {
             var resizeSettings = await _settingsService.GetAsync();
-            var dueAmount = PaymentService.DuoAwareTotal(session.Format, session.DropInPrice ?? 0m, newQuantity, resizeSettings.PrivateDuoPrice);
-            update = update.Set(a => a.AmountDueAtStudio, dueAmount);
+            newAmountDue = PaymentService.DuoAwareTotal(session.Format, session.DropInPrice ?? 0m, newQuantity, resizeSettings.PrivateDuoPrice);
+            update = update.Set(a => a.AmountDueAtStudio, newAmountDue);
         }
         await _attendances.UpdateOneAsync(a => a.Id == att.Id, update);
 
@@ -2997,7 +2998,11 @@ public class SchedulingService : ISchedulingService
         if (delta < 0)
             await RestorePrivateCapacityIfEmptyAsync(sessionId);
 
+        // Keep the in-memory copy in sync — it's what gets returned below, and
+        // callers (e.g. the admin checkout "Make it a Duo" button) rely on the
+        // returned AmountDueAtStudio to re-render the correct amount immediately.
         att.Quantity = newQuantity;
+        if (newAmountDue.HasValue) att.AmountDueAtStudio = newAmountDue;
         return att;
     }
 
