@@ -33,6 +33,8 @@ public class InstructorClientProfileDto
     public int TotalVisits { get; set; }
     public DateTime? LastVisit { get; set; }
     public DateTime? MemberSince { get; set; }
+    /// <summary>True when contact / marketing fields were withheld because the caller is a plain Instructor.</summary>
+    public bool InfoRestricted { get; set; }
 }
 
 /// <summary>
@@ -270,6 +272,8 @@ public class ClassDetailDto
     public ClassCommissionSnapshotDto? CommissionSnapshot { get; set; }
     /// <summary>SPM — per-class instructor commission override (VND); null = computed normally.</summary>
     public decimal? CommissionOverride { get; set; }
+    /// <summary>True when attendee contact / package / spend fields were withheld because the caller is a plain Instructor.</summary>
+    public bool ClientInfoRestricted { get; set; }
 }
 
 /// <summary>

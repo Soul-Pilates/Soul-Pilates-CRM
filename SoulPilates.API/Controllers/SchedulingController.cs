@@ -4,6 +4,7 @@ using SoulPilates.Core.DTOs;
 using SoulPilates.Core.Entities;
 using SoulPilates.Core.Exceptions;
 using SoulPilates.Core.Interfaces;
+using SoulPilates.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -160,8 +161,45 @@ public class SchedulingController : ControllerBase
     [Authorize(Roles = "Admin,Receptionist,HeadInstructor,Instructor")]
     public async Task<IActionResult> GetSessionBookings(string sessionId)
     {
+        if (IsPlainInstructor())
+        {
+            var denied = await DenyIfNotOwnSessionAsync(sessionId);
+            if (denied != null) return denied;
+            var own = await _schedulingService.GetBookingsForSessionAsync(sessionId);
+            // Names / seats / status only — no phone, email, payment or package details.
+            return Ok(own.Select(b => new
+            {
+                id = b.Id,
+                clientId = b.ClientId,
+                clientName = b.ClientName,
+                status = b.Status,
+                quantity = b.Quantity,
+                calendarSessionId = b.CalendarSessionId,
+            }));
+        }
+
         var bookings = await _schedulingService.GetBookingsForSessionAsync(sessionId);
         return Ok(bookings);
+    }
+
+    /// <summary>True only for a regular Instructor — never Admin / Manager / Receptionist / Head Instructor / Accountant / Owner.</summary>
+    private bool IsPlainInstructor() =>
+        User.IsInRole("Instructor")
+        && !User.IsInRole("Admin") && !User.IsInRole("SuperAdmin") && !User.IsInRole("Owner")
+        && !User.IsInRole("Manager") && !User.IsInRole("Receptionist")
+        && !User.IsInRole("HeadInstructor") && !User.IsInRole("Accountant");
+
+    /// <summary>Returns a 403/404 result when a plain instructor asks about a session they don't teach; null when allowed.</summary>
+    private async Task<IActionResult?> DenyIfNotOwnSessionAsync(string sessionId)
+    {
+        var staffId = User.FindFirst("staff_id")?.Value;
+        if (string.IsNullOrWhiteSpace(staffId))
+            return StatusCode(403, new { message = "No staff profile is linked to this account." });
+        var session = await _schedulingService.GetSessionByIdAsync(sessionId);
+        if (session == null) return NotFound(new { message = "Session not found." });
+        if (!string.Equals(session.InstructorId, staffId, StringComparison.Ordinal))
+            return StatusCode(403, new { message = "You can only view bookings for your own sessions." });
+        return null;
     }
 
     /// <summary>
@@ -173,6 +211,15 @@ public class SchedulingController : ControllerBase
     [Authorize(Roles = "Admin,Receptionist,HeadInstructor,Instructor")]
     public async Task<IActionResult> GetSessionRoster(string sessionId)
     {
+        if (IsPlainInstructor())
+        {
+            var denied = await DenyIfNotOwnSessionAsync(sessionId);
+            if (denied != null) return denied;
+            var restricted = (await _schedulingService.GetSessionRosterAsync(sessionId)).ToList();
+            foreach (var r in restricted) InstructorClientRedaction.Apply(r);
+            return Ok(restricted);
+        }
+
         var roster = await _schedulingService.GetSessionRosterAsync(sessionId);
         return Ok(roster);
     }
@@ -183,7 +230,7 @@ public class SchedulingController : ControllerBase
     /// the admin client-profile page's session-history table.
     /// </summary>
     [HttpGet("client/{clientId}/bookings")]
-    [Authorize(Roles = "Admin,Receptionist,HeadInstructor,Instructor")]
+    [Authorize(Roles = "Admin,Receptionist,HeadInstructor")]
     public async Task<IActionResult> GetClientBookings(
         string clientId,
         [FromQuery] int limit = 50,

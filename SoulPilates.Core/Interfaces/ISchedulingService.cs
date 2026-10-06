@@ -131,6 +131,13 @@ public interface ISchedulingService
 
     // Admin enhancements
     Task<CalendarSession?> GetSessionByIdAsync(string sessionId);
+
+    /// <summary>
+    /// True when <paramref name="clientId"/> has a live (not cancelled / rescheduled-away) booking on at
+    /// least one session taught by <paramref name="instructorId"/>. Used to scope an instructor's
+    /// access to client profiles to clients actually booked into their own classes.
+    /// </summary>
+    Task<bool> HasClientBookedInstructorAsync(string instructorId, string clientId);
     Task<bool> CancelSessionAsync(string sessionId);
     Task<bool> BlockTimeSlotAsync(CalendarSession blockedSlot);
     Task<bool> UnblockTimeSlotAsync(string sessionId);

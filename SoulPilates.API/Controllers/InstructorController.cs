@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SoulPilates.Core.DTOs;
 using SoulPilates.Core.Interfaces;
+using SoulPilates.Services;
 using System.Linq;
 
 namespace SoulPilates.API.Controllers;
@@ -55,6 +56,20 @@ public class InstructorController : ControllerBase
     [HttpGet("clients")]
     public async Task<IActionResult> SearchClients([FromQuery] string? search)
     {
+        if (IsPlainInstructor())
+        {
+            // Regular instructors can't browse the client base: they must type at least 3 characters
+            // of a NAME (phone / email fragments don't match, so this can't be used to probe contact
+            // details) and get back at most 5 id + name pairs.
+            var q = (search ?? "").Trim();
+            if (q.Length < 3) return Ok(System.Array.Empty<object>());
+            var byName = (await _clientService.SearchClientsAsync(q))
+                .Where(c => (c.FullName ?? "").Contains(q, System.StringComparison.OrdinalIgnoreCase))
+                .Take(5)
+                .Select(c => new { id = c.Id, name = c.FullName });
+            return Ok(byName);
+        }
+
         var clients = await _clientService.SearchClientsAsync(search ?? "");
         var results = clients.Select(c => new { id = c.Id, name = c.FullName, phone = c.PhoneNumber, email = c.Email });
         return Ok(results);
@@ -139,6 +154,14 @@ public class InstructorController : ControllerBase
     private bool IsHeadInstructor() => User.IsInRole("HeadInstructor");
 
     /// <summary>
+    /// True only for a regular Instructor (not Admin / Owner / SuperAdmin / Head Instructor). Plain
+    /// instructors get a restricted view of client data: no phone / email, no package, payment or
+    /// spend information, and only for clients booked into their own classes.
+    /// </summary>
+    private bool IsPlainInstructor() =>
+        User.IsInRole("Instructor") && !IsAdminRole() && !IsHeadInstructor();
+
+    /// <summary>
     /// Returns the redacted <c>InstructorProfileDto</c> for the
     /// authenticated user (or the impersonated instructor when
     /// <c>?viewAs={staffId}</c> is supplied by an admin).
@@ -195,6 +218,8 @@ public class InstructorController : ControllerBase
         }
 
         var result = await _schedulingService.ListBookingsAsync(query);
+        if (IsPlainInstructor())
+            foreach (var b in result.Items) InstructorClientRedaction.Apply(b);
         return Ok(result);
     }
 
@@ -217,6 +242,7 @@ public class InstructorController : ControllerBase
                 return StatusCode(403, new { message = "You can only view your own class details." });
         }
 
+        if (IsPlainInstructor()) InstructorClientRedaction.Apply(detail);
         return Ok(detail);
     }
 
@@ -240,14 +266,15 @@ public class InstructorController : ControllerBase
         }
 
         var entries = await _waitlistService.GetActiveForSessionAsync(sessionId);
+        var hideContact = IsPlainInstructor();
         return Ok(entries.Select((e, i) => new
         {
             entryId = e.Id,
             position = i + 1,
             clientId = e.ClientId,
             clientName = e.ClientName,
-            clientPhone = e.ClientPhone,
-            clientEmail = e.ClientEmail,
+            clientPhone = hideContact ? null : e.ClientPhone,
+            clientEmail = hideContact ? null : e.ClientEmail,
             joinedAt = e.JoinedAt,
         }));
     }
@@ -528,8 +555,20 @@ public class InstructorController : ControllerBase
     [HttpGet("attendee/{clientId}/profile")]
     public async Task<IActionResult> GetAttendeeProfile(string clientId)
     {
+        if (IsPlainInstructor())
+        {
+            // A regular instructor may only open the profile of a client who is booked into one of
+            // their OWN classes, and gets the restricted projection (no contact / referral / tags).
+            var staffId = ResolveStaffId();
+            if (string.IsNullOrWhiteSpace(staffId))
+                return NotFound(new { profileLinked = false });
+            if (!await _schedulingService.HasClientBookedInstructorAsync(staffId, clientId))
+                return StatusCode(403, new { message = "You can only view clients booked into your own classes." });
+        }
+
         var profile = await _schedulingService.GetAttendeeProfileAsync(clientId);
         if (profile == null) return NotFound(new { message = "Client not found." });
+        if (IsPlainInstructor()) profile = InstructorClientRedaction.Apply(profile);
         return Ok(profile);
     }
 

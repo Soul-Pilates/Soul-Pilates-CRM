@@ -3050,6 +3050,27 @@ public class SchedulingService : ISchedulingService
     }
 
     /// <inheritdoc />
+    public async Task<bool> HasClientBookedInstructorAsync(string instructorId, string clientId)
+    {
+        if (string.IsNullOrWhiteSpace(instructorId) || string.IsNullOrWhiteSpace(clientId)) return false;
+
+        var sessionIds = await _attendances
+            .Find(a => a.ClientId == clientId
+                    && a.Status != "CANCELLED"
+                    && a.Status != "RESCHEDULED"
+                    && a.CalendarSessionId != null)
+            .Project(a => a.CalendarSessionId!)
+            .ToListAsync();
+        if (sessionIds.Count == 0) return false;
+
+        return await _sessions
+            .Find(Builders<CalendarSession>.Filter.And(
+                Builders<CalendarSession>.Filter.In(s => s.Id, sessionIds.Distinct()),
+                Builders<CalendarSession>.Filter.Eq(s => s.InstructorId, instructorId)))
+            .AnyAsync();
+    }
+
+    /// <inheritdoc />
     public async Task<bool> RemoveAttendanceFromSessionAsync(string sessionId, string attendanceId)
     {
         var att = await _attendances.Find(a => a.Id == attendanceId).FirstOrDefaultAsync();
