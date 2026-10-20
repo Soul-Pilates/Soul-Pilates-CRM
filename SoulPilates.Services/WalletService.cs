@@ -17,6 +17,7 @@ public class WalletService : IWalletService
     private readonly IMongoCollection<Product> _products;
     private readonly IMongoCollection<CalendarSession> _sessions;
     private readonly IMongoCollection<Attendance> _attendances;
+    private readonly IMongoCollection<Client> _clients;
     private readonly IAuditLogger _auditLogger;
 
     public WalletService(MongoDbContext dbContext, IAuditLogger auditLogger)
@@ -27,6 +28,7 @@ public class WalletService : IWalletService
         _products = dbContext.GetCollection<Product>("Products");
         _sessions = dbContext.GetCollection<CalendarSession>("CalendarSessions");
         _attendances = dbContext.GetCollection<Attendance>("Attendances");
+        _clients = dbContext.GetCollection<Client>("Clients");
         _auditLogger = auditLogger;
     }
 
@@ -743,6 +745,107 @@ public class WalletService : IWalletService
             });
 
         return newWallet;
+    }
+
+    public async Task<(string? error, TransferResult? result)> TransferUnusedCreditsAsync(
+        string sourcePackageId, string targetClientId, string reason)
+    {
+        if (string.IsNullOrWhiteSpace(reason)) return ("A reason is required.", null);
+        if (!MongoDB.Bson.ObjectId.TryParse(sourcePackageId, out _) || !MongoDB.Bson.ObjectId.TryParse(targetClientId, out _))
+            return ("Invalid package or client id.", null);
+
+        var src = await _clientPackages.Find(p => p.Id == sourcePackageId).FirstOrDefaultAsync();
+        if (src == null) return ("Package not found.", null);
+        if (src.ClientId == targetClientId) return ("Source and target client are the same.", null);
+        if (src.Status is "FROZEN" or "EXPIRED") return ("Frozen or expired packages cannot be transferred.", null);
+        if (src.ExpiryDate.HasValue && src.ExpiryDate.Value <= DateTime.UtcNow) return ("Package has expired.", null);
+
+        var moved = src.CreditsRemaining;
+        if (moved <= 0) return ("The package has no unused credits to transfer.", null);
+
+        var target = await _clients.Find(c => c.Id == targetClientId).FirstOrDefaultAsync();
+        if (target == null) return ("Target client not found.", null);
+
+        // Atomic claim: only drains the source if it still holds exactly the credits we
+        // read, so a concurrent booking/adjustment/second transfer makes this a no-op.
+        // TotalCredits is reduced by what moves (not set to CreditsUsed) so legacy rows whose
+        // Used+Remaining != Total are not "corrected" as a side effect.
+        var claim = await _clientPackages.UpdateOneAsync(
+            p => p.Id == sourcePackageId && p.CreditsRemaining == moved
+                 && (p.Status == "ACTIVE" || p.Status == "LOW_BALANCE"),
+            Builders<ClientPackage>.Update
+                .Inc(p => p.TotalCredits, -moved)
+                .Set(p => p.CreditsRemaining, 0)
+                .Set(p => p.Status, "COMPLETED")
+                .Set(p => p.UpdatedAt, DateTime.UtcNow));
+        if (claim.ModifiedCount != 1)
+            return ("The package changed while transferring (a booking or adjustment happened). Reload and try again.", null);
+
+        var now = DateTime.UtcNow;
+        var dest = new ClientPackage
+        {
+            ClientId = targetClientId,
+            // No invoice line: the sale (and its revenue) stays on the source client's invoice.
+            InvoiceLineId = null,
+            Format = src.Format,
+            TotalCredits = moved,
+            CreditsRemaining = moved,
+            ActivationDate = now,
+            ExpiryDate = src.ExpiryDate,
+            Status = moved <= 2 ? "LOW_BALANCE" : "ACTIVE",
+            // Same per-class value => the unrecognised revenue/commission follows the credits.
+            FractionalValuePerClass = src.FractionalValuePerClass,
+            SourceNote = "TRANSFER:" + sourcePackageId,
+        };
+
+        try
+        {
+            await _clientPackages.InsertOneAsync(dest);
+        }
+        catch
+        {
+            // Roll the source back so credits are never lost.
+            await _clientPackages.UpdateOneAsync(
+                p => p.Id == sourcePackageId,
+                Builders<ClientPackage>.Update
+                    .Inc(p => p.TotalCredits, moved)
+                    .Set(p => p.CreditsRemaining, moved)
+                    .Set(p => p.Status, src.Status));
+            throw;
+        }
+
+        await _ledger.InsertOneAsync(new PackageLedgerLog
+        {
+            PackageInstanceId = sourcePackageId,
+            ActionType = "MANUAL_ADJUSTMENT",
+            Amount = -moved,
+            Notes = $"Transferred {moved} unused credit(s) to {target.FullName} ({targetClientId}) — {reason}",
+        });
+        await _ledger.InsertOneAsync(new PackageLedgerLog
+        {
+            PackageInstanceId = dest.Id!,
+            ActionType = "PROVISION",
+            Amount = moved,
+            Notes = $"Transferred in from package {sourcePackageId} — {reason}",
+        });
+
+        await _auditLogger.LogAsync(
+            action: "PACKAGE_TRANSFERRED",
+            entityType: "ClientPackage",
+            entityId: sourcePackageId,
+            entityLabel: $"{src.Format} package · {moved} credit(s) → {target.FullName}",
+            before: new { clientId = src.ClientId, totalCredits = src.TotalCredits, creditsUsed = src.CreditsUsed, creditsRemaining = src.CreditsRemaining, status = src.Status },
+            after: new { clientId = src.ClientId, totalCredits = src.TotalCredits - moved, creditsUsed = src.CreditsUsed, creditsRemaining = 0, status = "COMPLETED" },
+            metadata: new { reason, moved, targetClientId, targetPackageId = dest.Id, valuePerClass = src.FractionalValuePerClass });
+
+        return (null, new TransferResult
+        {
+            SourcePackageId = sourcePackageId,
+            TargetPackageId = dest.Id!,
+            TargetClientId = targetClientId,
+            CreditsMoved = moved,
+            ValuePerClass = src.FractionalValuePerClass,
+        });
     }
 }
 

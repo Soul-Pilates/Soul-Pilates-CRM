@@ -202,6 +202,16 @@ public class WalletController : ControllerBase
     /// The operation is idempotent: calling it again with the same date is a no-op
     /// at the data level but always writes an audit entry.
     /// </summary>
+    [HttpPost("{packageId}/transfer")]
+    public async Task<IActionResult> Transfer(string packageId, [FromBody] TransferPackageRequest req)
+    {
+        if (string.IsNullOrWhiteSpace(packageId) || string.IsNullOrWhiteSpace(req.TargetClientId))
+            return BadRequest(new { message = "packageId and targetClientId are required." });
+        var (error, result) = await _walletService.TransferUnusedCreditsAsync(packageId, req.TargetClientId, req.Reason ?? "");
+        if (error != null) return BadRequest(new { message = error });
+        return Ok(result);
+    }
+
     [HttpPatch("{packageId}/expiry")]
     public async Task<IActionResult> SetExpiry(string packageId, [FromBody] SetExpiryRequest req)
     {
@@ -299,5 +309,14 @@ public class GrantPackageRequest
     public string? ProductId { get; set; }
 
     /// <summary>Mandatory human-readable reason written to the audit log.</summary>
+    public string? Reason { get; set; }
+}
+
+/// <summary>Request body for <c>POST /api/wallet/{packageId}/transfer</c>.</summary>
+public class TransferPackageRequest
+{
+    public string? TargetClientId { get; set; }
+
+    /// <summary>Mandatory human-readable reason written to the ledger + audit log.</summary>
     public string? Reason { get; set; }
 }

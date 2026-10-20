@@ -119,4 +119,14 @@ public interface IWalletService
     /// minted package on success, or <c>null</c> when the product is not found or is not a PACKAGE.
     /// </summary>
     Task<ClientPackage?> GrantPackageAsync(string clientId, string productId, string reason);
+
+    /// <summary>
+    /// Admin operation: move the UNUSED credits of one package to another client.
+    /// The source package is closed out at its used count (past usage, invoice, revenue and
+    /// commission stay with the source client); the target client receives a NEW package of the
+    /// same format, expiry and <c>FractionalValuePerClass</c>, so the not-yet-recognised revenue
+    /// and commission follow the credits at the same per-class rate. No invoice is created.
+    /// Returns (error, null) on a rejected transfer, (null, result) on success.
+    /// </summary>
+    Task<(string? error, TransferResult? result)> TransferUnusedCreditsAsync(string sourcePackageId, string targetClientId, string reason);
 }

@@ -329,6 +329,37 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     </div>
   </div>
 
+  <!-- Transfer unused credits modal -->
+  <div class="modal-overlay" id="transferPkgModal">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">Transfer Unused Credits</span>
+        <button class="modal-close" onclick="document.getElementById('transferPkgModal').classList.remove('open')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="transferPkgId" />
+        <div id="transferPkgInfo" style="font-size:13px;color:var(--color-text-muted);background:var(--color-surface-alt, var(--color-border-subtle));border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:16px;"></div>
+        <div class="form-group">
+          <label class="form-label">Transfer to client <span style="color:var(--color-danger);">*</span></label>
+          <input class="form-control" id="transferTargetInput" list="transferClientList" placeholder="Start typing a client name…" autocomplete="off" />
+          <datalist id="transferClientList"></datalist>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Reason <span style="color:var(--color-danger);">*</span></label>
+          <textarea class="form-control" id="transferReason" rows="2" style="resize:vertical;"></textarea>
+        </div>
+        <div style="font-size:12px;color:var(--color-text-muted);">
+          Only the unused credits move, as a new package for the other client with the same per-class value
+          and expiry. This client's past classes, invoice, revenue and commission are not changed. No invoice is created.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="document.getElementById('transferPkgModal').classList.remove('open')">Cancel</button>
+        <button class="btn btn-primary" id="transferSubmitBtn" onclick="submitTransferPkg()">Transfer credits</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Edit Expiry modal -->
   <div class="modal-overlay" id="editExpiryModal">
     <div class="modal">
@@ -717,6 +748,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
                 ${!w.isFrozen ? `<button class="btn btn-secondary btn-sm" onclick="openFreeze('${w.id}')">❄ Freeze</button>` : ""}
                 <button class="btn btn-secondary btn-sm" onclick="openEditExpiry('${w.id}', '${w.expiryDate ?? ''}')">📅 Edit Expiry</button>
                 <button class="btn btn-secondary btn-sm" onclick="openAdjustCredit('${w.id}', '${w.clientId}', ${w.creditsRemaining})">✏️ Adjust Credits</button>
+                ${w.creditsRemaining > 0 && !w.isFrozen ? `<button class="btn btn-secondary btn-sm" onclick="openTransferPkg('${w.id}', ${w.creditsRemaining}, '${(w.productName ?? 'Package').replace(/'/g, '')}')">↪ Transfer</button>` : ""}
                 <button class="btn btn-secondary btn-sm" onclick="togglePackageSessions('${w.id}', this)">📋 View sessions</button>
               </div>
             </div>
@@ -1175,6 +1207,52 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       btn.textContent = 'Confirm Adjustment';
     }
   }
+
+  // ── Transfer unused credits ──
+  let _transferClients = null;
+  let _transferCredits = 0;
+  async function openTransferPkg(walletId, credits, name) {
+    _transferCredits = credits;
+    document.getElementById('transferPkgId').value = walletId;
+    document.getElementById('transferPkgInfo').textContent = `${name} — ${credits} unused credit(s) will move`;
+    document.getElementById('transferTargetInput').value = '';
+    document.getElementById('transferReason').value = '';
+    document.getElementById('transferPkgModal').classList.add('open');
+    if (!_transferClients) {
+      try {
+        const r = await fetch(`${API}/api/client`, { headers: { Authorization: 'Bearer ' + token } });
+        const list = await r.json();
+        _transferClients = (list || []).filter((c) => c.id !== clientId);
+        document.getElementById('transferClientList').innerHTML = _transferClients
+          .map((c) => `<option value="${(c.name || '').replace(/"/g, '')} · ${c.id}"></option>`).join('');
+      } catch (e) { alert('Could not load clients: ' + e.message); }
+    }
+  }
+  async function submitTransferPkg() {
+    const walletId = document.getElementById('transferPkgId').value;
+    const raw = document.getElementById('transferTargetInput').value.trim();
+    const targetId = raw.split('·').pop().trim();
+    const target = (_transferClients || []).find((c) => c.id === targetId);
+    const reason = document.getElementById('transferReason').value.trim();
+    if (!target) { alert('Pick a client from the list.'); return; }
+    if (!reason) { alert('A reason is required.'); return; }
+    if (!confirm(`Move ${_transferCredits} unused credit(s) to ${target.name}? This cannot be undone from here.`)) return;
+    const btn = document.getElementById('transferSubmitBtn');
+    btn.disabled = true; btn.textContent = 'Transferring…';
+    try {
+      const r = await fetch(`${API}/api/wallet/${walletId}/transfer`, {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ targetClientId: target.id, reason }),
+      });
+      if (!r.ok) { const b = await r.json().catch(() => ({})); throw new Error(b.message || 'Transfer failed'); }
+      window.location.reload();
+    } catch (e) {
+      alert(e.message); btn.disabled = false; btn.textContent = 'Transfer credits';
+    }
+  }
+  window.openTransferPkg = openTransferPkg;
+  window.submitTransferPkg = submitTransferPkg;
 
   window.openAdjustCredit = openAdjustCredit;
   window.setAdjustType = setAdjustType;
