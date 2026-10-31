@@ -340,6 +340,14 @@ public class SchedulingService : ISchedulingService
                     a.CountsTowardsCommission &&
                     (a.Status == "CHECKED_IN" || a.Status == "BOOKED" || a.Status == "ARRIVED"));
 
+                // People actually in the room: a 2-seat booking is two people, not one row.
+                // (countingAttendees stays row-based because the flat per-head formula below
+                // mirrors PayrollService, which multiplies by attendance rows.)
+                var countingSeats = attendances
+                    .Where(a => a.CountsTowardsCommission &&
+                                (a.Status == "CHECKED_IN" || a.Status == "BOOKED" || a.Status == "ARRIVED"))
+                    .Sum(a => Math.Max(1, a.Quantity));
+
                 decimal flatRate = 0m, perHeadBonus = 0m, total = 0m;
                 decimal classRevenue = 0m, commissionRate = 0m, commissionEarned = 0m;
                 int monthClassCount = 0;
@@ -443,7 +451,8 @@ public class SchedulingService : ISchedulingService
                                     .Find(p => p.Id == att.PackageInstanceId)
                                     .FirstOrDefaultAsync();
                                 if (pkg is not null && pkg.FractionalValuePerClass > 0m)
-                                    revBase = pkg.FractionalValuePerClass * qty;
+                                    // One Duo credit already covers the whole 2-person class.
+                                    revBase = pkg.FractionalValuePerClass * (pkg.Format == "DUO" ? 1 : qty);
                             }
                         }
                         else
@@ -503,7 +512,7 @@ public class SchedulingService : ISchedulingService
                                                && (p.Status == "ACTIVE" || p.Status == "LOW_BALANCE"))
                                     .FirstOrDefaultAsync();
                                 if (memberPkg is not null)
-                                    revBase = memberPkg.FractionalValuePerClass * qty;
+                                    revBase = memberPkg.FractionalValuePerClass * (memberPkg.Format == "DUO" ? 1 : qty);
                             }
                         }
 
@@ -540,7 +549,7 @@ public class SchedulingService : ISchedulingService
                     FlatRateEarned = flatRate,
                     PerHeadEarned = perHeadBonus,
                     TotalEstimated = total,
-                    AttendeeCount = countingAttendees,
+                    AttendeeCount = countingSeats,
                     IsEstimate = session.Status != "COMPLETED",
                     ClassRevenue = classRevenue,
                     CommissionRate = commissionRate,
