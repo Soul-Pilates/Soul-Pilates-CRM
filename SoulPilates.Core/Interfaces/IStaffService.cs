@@ -46,6 +46,13 @@ public interface IStaffService
     /// </summary>
     Task<bool> UnlinkLoginAsync(string staffId);
 
+    /// <summary>
+    /// Admin reset: set a new password on the User linked to this Staff and
+    /// force a password change at next sign-in. Returns the linked login, or
+    /// null when the staff member has no linked login.
+    /// </summary>
+    Task<StaffLoginDto?> ResetLoginPasswordAsync(string staffId, string newPassword);
+
     // ── Monthly commission overrides ─────────────────────────────────────
 
     /// <summary>

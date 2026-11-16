@@ -33,3 +33,12 @@ public class LinkStaffLoginRequest
 {
     public string Email { get; set; } = null!;
 }
+
+/// <summary>
+/// PUT /api/staff/{id}/login/password (admin resets a staff member's password).
+/// The user is forced to choose their own password at next sign-in.
+/// </summary>
+public class ResetStaffPasswordRequest
+{
+    public string NewPassword { get; set; } = null!;
+}

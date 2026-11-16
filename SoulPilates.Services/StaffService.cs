@@ -236,6 +236,29 @@ public class StaffService : IStaffService
         return true;
     }
 
+    public async Task<StaffLoginDto?> ResetLoginPasswordAsync(string staffId, string newPassword)
+    {
+        var staff = await _staff.Find(s => s.Id == staffId).FirstOrDefaultAsync();
+        var linkedUserId = staff?.UserId;
+        var user = await _users
+            .Find(u => u.StaffId == staffId || (!string.IsNullOrWhiteSpace(linkedUserId) && u.Id == linkedUserId))
+            .FirstOrDefaultAsync();
+        if (user is null) return null;
+
+        var update = Builders<User>.Update
+            .Set(u => u.PasswordHash, PasswordHasher.Hash(newPassword))
+            .Set(u => u.MustChangePassword, true)
+            .Set(u => u.UpdatedAt, DateTime.UtcNow);
+        await _users.UpdateOneAsync(Builders<User>.Filter.Eq(u => u.Id, user.Id), update);
+
+        return new StaffLoginDto
+        {
+            HasLogin = true,
+            UserId = user.Id,
+            Email = user.Email,
+        };
+    }
+
     private static string MapStaffRoleToUserRole(string? staffRole)
     {
         return (staffRole ?? string.Empty).Trim().ToUpperInvariant() switch

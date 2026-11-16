@@ -13,11 +13,13 @@ public class StaffController : ControllerBase
 {
     private readonly IStaffService _staffService;
     private readonly IStaffRateRevisionService _revisions;
+    private readonly IAuditLogger _audit;
 
-    public StaffController(IStaffService staffService, IStaffRateRevisionService revisions)
+    public StaffController(IStaffService staffService, IStaffRateRevisionService revisions, IAuditLogger audit)
     {
         _staffService = staffService;
         _revisions = revisions;
+        _audit = audit;
     }
 
     [HttpGet]
@@ -108,6 +110,28 @@ public class StaffController : ControllerBase
         if (!removed)
             return NotFound(new { message = "No linked user found for this staff member." });
         return Ok(new { message = "Login unlinked successfully." });
+    }
+
+    /// <summary>Admin reset of a staff member's password. They must change it at next sign-in.</summary>
+    [HttpPut("{id}/login/password")]
+    public async Task<IActionResult> ResetLoginPassword(string id, [FromBody] SoulPilates.Core.DTOs.ResetStaffPasswordRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request?.NewPassword) || request.NewPassword.Length < 8)
+            return BadRequest(new { message = "The new password must be at least 8 characters." });
+
+        var result = await _staffService.ResetLoginPasswordAsync(id, request.NewPassword);
+        if (result is null)
+            return NotFound(new { message = "No linked login found for this staff member." });
+
+        // The password itself is never written to the audit trail.
+        await _audit.LogAsync(
+            action: "STAFF_PASSWORD_RESET",
+            entityType: "Staff",
+            entityId: id,
+            entityLabel: result.Email,
+            after: new { mustChangePassword = true });
+
+        return Ok(new { message = "Password reset. They will be asked to choose a new one at next sign-in.", email = result.Email });
     }
 
     // ── Rate revision history ────────────────────────────────────────────

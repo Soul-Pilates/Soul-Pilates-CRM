@@ -246,6 +246,31 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
                   style="color:var(--color-brand-accent);">/admin/login</a
                 > and the system will send them to the correct workspace for their role.
               </div>
+              <div style="margin-top:14px;">
+                <button
+                  class="btn btn-secondary btn-sm"
+                  type="button"
+                  onclick="toggleResetPassword()"
+                >Reset password</button>
+                <div id="resetPwRow" style="display:none;margin-top:10px;">
+                  <label class="form-label">New temporary password</label>
+                  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                    <input
+                      type="text"
+                      id="resetPwInput"
+                      class="form-control"
+                      style="flex:1;min-width:200px;"
+                      placeholder="At least 8 characters"
+                      autocomplete="off"
+                    />
+                    <button class="btn btn-ghost btn-sm" type="button" onclick="generateResetPassword()">Generate</button>
+                    <button class="btn btn-primary btn-sm" type="button" onclick="resetLoginPassword()">Set password</button>
+                  </div>
+                  <div style="font-size:12px;color:var(--color-text-muted);margin-top:6px;">
+                    Share it with the staff member securely. They will be asked to choose their own password the first time they sign in.
+                  </div>
+                </div>
+              </div>
             </div>
 
             <div id="loginCreate" style="display:none;">
@@ -1264,6 +1289,39 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
       }
       showLoginMsg("User linked. The staff member can now sign in at /admin/login.", "success");
       loadLoginStatus();
+    } catch { showLoginMsg("Network error. Please try again.", "error"); }
+  }
+
+  function toggleResetPassword() {
+    const row = document.getElementById("resetPwRow");
+    row.style.display = row.style.display === "none" ? "" : "none";
+    hideLoginMsg();
+  }
+
+  function generateResetPassword() {
+    // Unambiguous characters only (no 0/O, 1/l/I) so it is easy to read out or type.
+    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+    const bytes = crypto.getRandomValues(new Uint32Array(12));
+    document.getElementById("resetPwInput").value =
+      Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
+  }
+
+  async function resetLoginPassword() {
+    hideLoginMsg();
+    const input = document.getElementById("resetPwInput");
+    const password = input.value;
+    if (password.length < 8) { showLoginMsg("The password must be at least 8 characters.", "error"); return; }
+    try {
+      const res = await fetch(`${API}/api/staff/${editId}/login/password`, {
+        method: "PUT",
+        headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+        body: JSON.stringify({ newPassword: password }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) { showLoginMsg(body.message || "Could not reset the password.", "error"); return; }
+      showLoginMsg(`Password reset for ${body.email || "this login"}. Temporary password: ${password}  (they will be asked to change it at next sign-in)`, "success");
+      input.value = "";
+      document.getElementById("resetPwRow").style.display = "none";
     } catch { showLoginMsg("Network error. Please try again.", "error"); }
   }
 
