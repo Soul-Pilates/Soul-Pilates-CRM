@@ -6,8 +6,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   <div class="kpi-page-shell">
     <div class="kpi-page-header">
       <div>
-        <div class="page-title">Performance Bonus</div>
-        <div class="page-subtitle">
+        <div class="page-title" data-i18n="admin.kpiBonus.header.title">Performance Bonus</div>
+        <div class="page-subtitle" data-i18n="admin.kpiBonus.header.subtitle">
           Complete tasks, hit targets and unlock your monthly bonus.
         </div>
       </div>
@@ -19,7 +19,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             <line x1="8" y1="2" x2="8" y2="6"></line>
             <line x1="3" y1="10" x2="21" y2="10"></line>
           </svg>
-          <span id="monthRangeText">Loading month</span>
+          <span id="monthRangeText" data-i18n="admin.kpiBonus.header.loadingMonth">Loading month</span>
           <input type="month" id="monthPicker" class="kpi-hidden-month-input" />
         </label>
 
@@ -39,7 +39,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             <path d="M9.09 9a3 3 0 1 1 5.82 1c0 2-3 3-3 3"></path>
             <line x1="12" y1="17" x2="12.01" y2="17"></line>
           </svg>
-          <span>How it works</span>
+          <span data-i18n="admin.kpiBonus.header.howItWorks">How it works</span>
         </button>
       </div>
     </div>
@@ -56,7 +56,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <section class="card kpi-progress-card">
         <div class="card-header">
           <div>
-            <div class="card-title">Monthly Bonus Progress</div>
+            <div class="card-title" data-i18n="admin.kpiBonus.progress.cardTitle">Monthly Bonus Progress</div>
             <div class="card-subtitle" id="monthLabel">Loading</div>
           </div>
         </div>
@@ -77,29 +77,29 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
             <div class="kpi-progress-summary">
               <div class="kpi-summary-block">
-                <span>Base Salary</span>
+                <span data-i18n="admin.kpiBonus.progress.baseSalary">Base Salary</span>
                 <strong id="baseSalaryValue">0 VND</strong>
               </div>
               <div class="kpi-summary-block">
-                <span>Bonus Pool</span>
+                <span data-i18n="admin.kpiBonus.progress.bonusPool">Bonus Pool</span>
                 <strong id="bonusPoolValue">0 VND</strong>
               </div>
               <div class="kpi-summary-block">
-                <span>KPI Bonus Unlocked</span>
+                <span data-i18n="admin.kpiBonus.progress.bonusUnlocked">KPI Bonus Unlocked</span>
                 <strong id="bonusUnlockedValue">0 VND</strong>
               </div>
               <div class="kpi-summary-block kpi-summary-block-success">
-                <span>Total Earning</span>
+                <span data-i18n="admin.kpiBonus.progress.totalEarning">Total Earning</span>
                 <strong id="projectedTotalValue">0 VND</strong>
               </div>
               <div class="kpi-progress-meta">
-                <span>Progress update</span>
-                <strong id="progressUpdatedAt">Selected month</strong>
+                <span data-i18n="admin.kpiBonus.progress.progressUpdate">Progress update</span>
+                <strong id="progressUpdatedAt" data-i18n="admin.kpiBonus.progress.selectedMonth">Selected month</strong>
               </div>
             </div>
           </div>
 
-          <div class="kpi-progress-encouragement" id="progressEncouragement">
+          <div class="kpi-progress-encouragement" id="progressEncouragement" data-i18n="admin.kpiBonus.progress.encouragementNone">
             Keep going! You’re building this month’s bonus.
           </div>
         </div>
@@ -108,8 +108,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <section class="card kpi-breakdown-card">
         <div class="card-header">
           <div>
-            <div class="card-title">Bonus Breakdown</div>
-            <div class="card-subtitle">
+            <div class="card-title" data-i18n="admin.kpiBonus.breakdown.cardTitle">Bonus Breakdown</div>
+            <div class="card-subtitle" data-i18n="admin.kpiBonus.breakdown.cardSubtitle">
               See how each KPI category contributes to the total bonus.
             </div>
           </div>
@@ -117,7 +117,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         <div class="card-body">
           <div id="categoryList" class="kpi-breakdown-list"></div>
           <div class="kpi-breakdown-total">
-            <span>Total</span>
+            <span data-i18n="admin.kpiBonus.breakdown.total">Total</span>
             <div>
               <strong id="breakdownTotalPercent">0%</strong>
               <span id="breakdownTotalAmount">0 VND</span>
@@ -129,8 +129,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <section class="card kpi-projection-card">
         <div class="card-header">
           <div>
-            <div class="card-title">Bonus Projection</div>
-            <div class="card-subtitle">
+            <div class="card-title" data-i18n="admin.kpiBonus.projection.cardTitle">Bonus Projection</div>
+            <div class="card-subtitle" data-i18n="admin.kpiBonus.projection.cardSubtitle">
               Current position, pace, and maximum bonus available.
             </div>
           </div>
@@ -138,21 +138,21 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         <div class="card-body">
           <div class="kpi-projection-grid">
             <div class="kpi-projection-row">
-              <span>Current Progress</span>
+              <span data-i18n="admin.kpiBonus.projection.currentProgress">Current Progress</span>
               <div>
                 <strong id="projectionCurrentPercent">0%</strong>
                 <small id="projectionCurrentAmount">0 VND</small>
               </div>
             </div>
             <div class="kpi-projection-row">
-              <span>Projected by Month End</span>
+              <span data-i18n="admin.kpiBonus.projection.projectedByMonthEnd">Projected by Month End</span>
               <div>
                 <strong id="projectionForecastPercent">0%</strong>
                 <small id="projectionForecastAmount">0 VND</small>
               </div>
             </div>
             <div class="kpi-projection-row">
-              <span>Maximum Bonus</span>
+              <span data-i18n="admin.kpiBonus.projection.maximumBonus">Maximum Bonus</span>
               <div>
                 <strong id="projectionMaxPercent">100%</strong>
                 <small id="projectionMaxAmount">0 VND</small>
@@ -178,9 +178,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
               <circle id="projectionGuideDot" class="kpi-mini-dot" cx="0" cy="0" r="4.5"></circle>
             </svg>
             <div class="kpi-mini-axis">
-              <span id="projectionAxisStart">Start</span>
-              <span id="projectionAxisMid">Mid-month</span>
-              <span id="projectionAxisEnd">Month end</span>
+              <span id="projectionAxisStart" data-i18n="admin.kpiBonus.projection.axisStart">Start</span>
+              <span id="projectionAxisMid" data-i18n="admin.kpiBonus.projection.axisMid">Mid-month</span>
+              <span id="projectionAxisEnd" data-i18n="admin.kpiBonus.projection.axisEnd">Month end</span>
             </div>
           </div>
         </div>
@@ -191,8 +191,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <section class="card kpi-tasks-card">
         <div class="card-header">
           <div>
-            <div class="card-title">Daily Tasks</div>
-            <div class="card-subtitle">Resets daily at midnight.</div>
+            <div class="card-title" data-i18n="admin.kpiBonus.tasks.cardTitle">Daily Tasks</div>
+            <div class="card-subtitle" data-i18n="admin.kpiBonus.tasks.cardSubtitle">Resets daily at midnight.</div>
           </div>
           <div class="kpi-task-header-tools">
             <label class="kpi-day-control">
@@ -209,18 +209,18 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         </div>
         <div class="card-body">
           <div class="kpi-task-meta">
-            <span id="taskMeta">Selected day</span>
-            <strong id="taskRewardHint">Daily task reward pending</strong>
+            <span id="taskMeta" data-i18n="admin.kpiBonus.tasks.selectedDay">Selected day</span>
+            <strong id="taskRewardHint" data-i18n="admin.kpiBonus.tasks.rewardPending">Daily task reward pending</strong>
           </div>
           <div id="taskList" class="kpi-task-list"></div>
           <div class="kpi-task-footer">
             <div class="kpi-task-footer-summary">
-              <span>Daily task bonus</span>
+              <span data-i18n="admin.kpiBonus.tasks.dailyTaskBonus">Daily task bonus</span>
               <strong id="dailyTaskBonusValue">0%</strong>
             </div>
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-              <button class="btn btn-primary" type="button" id="saveTasksBtn">Save Tasks</button>
-              <span id="saveTasksMsg" class="kpi-inline-msg success" style="display:none;">Saved</span>
+              <button class="btn btn-primary" type="button" id="saveTasksBtn" data-i18n="admin.kpiBonus.tasks.saveBtn">Save Tasks</button>
+              <span id="saveTasksMsg" class="kpi-inline-msg success" style="display:none;" data-i18n="admin.kpiBonus.tasks.saved">Saved</span>
               <span id="saveTasksErr" class="kpi-inline-msg error" style="display:none;"></span>
             </div>
           </div>
@@ -230,15 +230,15 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <section class="card kpi-goals-card">
         <div class="card-header">
           <div>
-            <div class="card-title">Monthly Goals</div>
-            <div class="card-subtitle">Track your monthly milestones by category.</div>
+            <div class="card-title" data-i18n="admin.kpiBonus.goals.cardTitle">Monthly Goals</div>
+            <div class="card-subtitle" data-i18n="admin.kpiBonus.goals.cardSubtitle">Track your monthly milestones by category.</div>
           </div>
         </div>
         <div class="card-body">
           <div id="goalTabs" class="kpi-goal-tabs"></div>
           <div id="goalSummary" class="kpi-goal-summary"></div>
           <div id="goalRows" class="kpi-goal-rows"></div>
-          <div class="kpi-goal-footer" id="goalFooterText">
+          <div class="kpi-goal-footer" id="goalFooterText" data-i18n="admin.kpiBonus.goals.keepMoving">
             Keep moving through each tier to unlock more of the monthly bonus.
           </div>
         </div>
@@ -257,12 +257,12 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <section class="card kpi-reviews-card">
         <div class="card-header">
           <div>
-            <div class="card-title">Google Reviews</div>
-            <div class="card-subtitle">
+            <div class="card-title" data-i18n="admin.kpiBonus.reviews.cardTitle">Google Reviews</div>
+            <div class="card-subtitle" data-i18n="admin.kpiBonus.reviews.cardSubtitle">
               Upload a screenshot of each Google review. Approved uploads count toward this month's Google Reviews KPI.
             </div>
           </div>
-          <div class="rev-count-pill"><span id="galleryCount">0</span> uploaded</div>
+          <div class="rev-count-pill"><span id="galleryCount">0</span> <span data-i18n="admin.kpiBonus.reviews.uploadedSuffix">uploaded</span></div>
         </div>
         <div class="card-body">
           <div class="rev-grid">
@@ -276,22 +276,22 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
                     <polyline points="17 8 12 3 7 8"></polyline>
                     <line x1="12" y1="3" x2="12" y2="15"></line>
                   </svg>
-                  <span>Tap to choose a screenshot</span>
-                  <small>PNG, JPEG, WebP or GIF — up to 10 MB</small>
+                  <span data-i18n="admin.kpiBonus.reviews.tapToChoose">Tap to choose a screenshot</span>
+                  <small data-i18n="admin.kpiBonus.reviews.fileHint">PNG, JPEG, WebP or GIF — up to 10 MB</small>
                 </div>
               </div>
 
-              <div class="rev-upload-hint">Assigned to <strong id="uploadMonthLabel">this month</strong>.</div>
+              <div class="rev-upload-hint"><span data-i18n="admin.kpiBonus.reviews.assignedTo">Assigned to</span> <strong id="uploadMonthLabel">this month</strong>.</div>
 
               <div class="form-group">
-                <label class="form-label" for="reviewerNameInput">Reviewer name <span class="rev-optional">(optional)</span></label>
-                <input type="text" id="reviewerNameInput" class="form-control" placeholder="e.g. Linh Nguyen" maxlength="120" />
+                <label class="form-label" for="reviewerNameInput"><span data-i18n="admin.kpiBonus.reviews.reviewerNameLabel">Reviewer name</span> <span class="rev-optional" data-i18n="admin.kpiBonus.reviews.optional">(optional)</span></label>
+                <input type="text" id="reviewerNameInput" class="form-control" data-i18n-placeholder="admin.kpiBonus.reviews.reviewerNamePlaceholder" placeholder="e.g. Linh Nguyen" maxlength="120" />
               </div>
 
               <div class="form-group">
-                <label class="form-label" for="ratingInput">Rating <span class="rev-optional">(optional)</span></label>
+                <label class="form-label" for="ratingInput"><span data-i18n="admin.kpiBonus.reviews.ratingLabel">Rating</span> <span class="rev-optional" data-i18n="admin.kpiBonus.reviews.optional">(optional)</span></label>
                 <select id="ratingInput" class="form-control">
-                  <option value="">No rating</option>
+                  <option value="" data-i18n="admin.kpiBonus.reviews.noRating">No rating</option>
                   <option value="5">★★★★★ (5)</option>
                   <option value="4">★★★★ (4)</option>
                   <option value="3">★★★ (3)</option>
@@ -301,13 +301,13 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
               </div>
 
               <div class="form-group">
-                <label class="form-label" for="notesInput">Notes <span class="rev-optional">(optional)</span></label>
-                <textarea id="notesInput" class="form-control" rows="2" maxlength="500" placeholder="Optional note"></textarea>
+                <label class="form-label" for="notesInput"><span data-i18n="admin.kpiBonus.reviews.notesLabel">Notes</span> <span class="rev-optional" data-i18n="admin.kpiBonus.reviews.optional">(optional)</span></label>
+                <textarea id="notesInput" class="form-control" rows="2" maxlength="500" data-i18n-placeholder="admin.kpiBonus.reviews.notesPlaceholder" placeholder="Optional note"></textarea>
               </div>
 
               <div class="rev-upload-footer">
-                <button class="btn btn-primary" type="button" id="uploadBtn" disabled>Upload Review</button>
-                <span id="uploadMsg" class="rev-inline-msg success" style="display:none;">Uploaded</span>
+                <button class="btn btn-primary" type="button" id="uploadBtn" disabled data-i18n="admin.kpiBonus.reviews.uploadBtn">Upload Review</button>
+                <span id="uploadMsg" class="rev-inline-msg success" style="display:none;" data-i18n="admin.kpiBonus.reviews.uploaded">Uploaded</span>
                 <span id="uploadErr" class="rev-inline-msg error" style="display:none;"></span>
               </div>
             </div>
@@ -317,7 +317,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
                 <span id="galleryMonthLabel">Loading</span>
               </div>
               <div id="galleryGrid" class="rev-gallery-grid"></div>
-              <div id="galleryEmpty" class="rev-empty" style="display:none;">
+              <div id="galleryEmpty" class="rev-empty" style="display:none;" data-i18n="admin.kpiBonus.reviews.noReviewsThisMonth">
                 No reviews uploaded for this month yet.
               </div>
             </div>
@@ -328,17 +328,17 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <section class="card kpi-approvals-card" id="reviewApprovalsSection" style="display:none;">
         <div class="card-header">
           <div>
-            <div class="card-title">Review Approvals</div>
-            <div class="card-subtitle">
+            <div class="card-title" data-i18n="admin.kpiBonus.approvals.cardTitle">Review Approvals</div>
+            <div class="card-subtitle" data-i18n="admin.kpiBonus.approvals.cardSubtitle">
               Admin only. Approve or reject pending uploads — only approved uploads count toward the Google Reviews KPI.
             </div>
           </div>
-          <div class="rev-count-pill pending"><span id="queueCount">0</span> pending</div>
+          <div class="rev-count-pill pending"><span id="queueCount">0</span> <span data-i18n="admin.kpiBonus.approvals.pendingSuffix">pending</span></div>
         </div>
         <div class="card-body">
           <div class="rev-gallery-subhead"><span id="queueLabel">Loading</span></div>
           <div id="queueGrid" class="rev-gallery-grid"></div>
-          <div id="queueEmpty" class="rev-empty" style="display:none;">
+          <div id="queueEmpty" class="rev-empty" style="display:none;" data-i18n="admin.kpiBonus.approvals.noPendingReviews">
             No pending review uploads to approve.
           </div>
         </div>
@@ -350,28 +350,28 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <section class="card kpi-profile-card">
         <div class="card-header">
           <div>
-            <div class="card-title">Receptionist Snapshot</div>
-            <div class="card-subtitle">Current profile, attendance pool, and month status.</div>
+            <div class="card-title" data-i18n="admin.kpiBonus.snapshot.cardTitle">Receptionist Snapshot</div>
+            <div class="card-subtitle" data-i18n="admin.kpiBonus.snapshot.cardSubtitle">Current profile, attendance pool, and month status.</div>
           </div>
         </div>
         <div class="card-body">
           <div id="staffCard"></div>
           <div class="kpi-profile-stats">
             <div class="kpi-profile-stat">
-              <span>Team attendance</span>
+              <span data-i18n="admin.kpiBonus.snapshot.teamAttendance">Team attendance</span>
               <strong id="attendanceCountValue">0</strong>
             </div>
             <div class="kpi-profile-stat">
-              <span>Attendance commission</span>
+              <span data-i18n="admin.kpiBonus.snapshot.attendanceCommission">Attendance commission</span>
               <strong id="attendanceCommissionValue">0 VND</strong>
             </div>
             <div class="kpi-profile-stat">
-              <span>Commission pool</span>
+              <span data-i18n="admin.kpiBonus.snapshot.commissionPool">Commission pool</span>
               <strong id="attendancePoolValue">0 VND</strong>
             </div>
             <div class="kpi-profile-stat">
-              <span>Month status</span>
-              <strong id="monthStatusValue">Active</strong>
+              <span data-i18n="admin.kpiBonus.snapshot.monthStatus">Month status</span>
+              <strong id="monthStatusValue" data-i18n="admin.kpiBonus.snapshot.active">Active</strong>
             </div>
           </div>
         </div>
@@ -380,26 +380,26 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <section class="card kpi-admin-card" id="adminMonthCard" style="display:none;">
         <div class="card-header">
           <div>
-            <div class="card-title">Month Controls</div>
-            <div class="card-subtitle">Admin-only settings for this month’s KPI cycle.</div>
+            <div class="card-title" data-i18n="admin.kpiBonus.monthControls.cardTitle">Month Controls</div>
+            <div class="card-subtitle" data-i18n="admin.kpiBonus.monthControls.cardSubtitle">Admin-only settings for this month’s KPI cycle.</div>
           </div>
         </div>
         <div class="card-body">
           <label class="kpi-toggle-row">
             <input type="checkbox" id="monthEnabledToggle" />
-            <span>Enable KPI bonus for this month</span>
+            <span data-i18n="admin.kpiBonus.monthControls.enableToggle">Enable KPI bonus for this month</span>
           </label>
           <div class="form-group" style="margin-top:16px;">
-            <label class="form-label">Google reviews this month</label>
+            <label class="form-label" data-i18n="admin.kpiBonus.monthControls.googleReviewsLabel">Google reviews this month</label>
             <input type="number" min="0" step="1" id="googleReviewCountInput" class="form-control" />
           </div>
           <div class="form-group" style="margin-top:16px;">
-            <label class="form-label">Month note</label>
-            <textarea id="monthNoteInput" class="form-control" rows="3" placeholder="Optional note"></textarea>
+            <label class="form-label" data-i18n="admin.kpiBonus.monthControls.monthNoteLabel">Month note</label>
+            <textarea id="monthNoteInput" class="form-control" rows="3" data-i18n-placeholder="admin.kpiBonus.monthControls.notePlaceholder" placeholder="Optional note"></textarea>
           </div>
           <div class="kpi-admin-footer">
-            <button class="btn btn-primary" type="button" id="saveMonthConfigBtn">Save Month Controls</button>
-            <span id="saveMonthConfigMsg" class="kpi-inline-msg success" style="display:none;">Saved</span>
+            <button class="btn btn-primary" type="button" id="saveMonthConfigBtn" data-i18n="admin.kpiBonus.monthControls.saveBtn">Save Month Controls</button>
+            <span id="saveMonthConfigMsg" class="kpi-inline-msg success" style="display:none;" data-i18n="admin.kpiBonus.monthControls.saved">Saved</span>
             <span id="saveMonthConfigErr" class="kpi-inline-msg error" style="display:none;"></span>
           </div>
         </div>
@@ -410,8 +410,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <section class="card kpi-achievements-card">
         <div class="card-header">
           <div>
-            <div class="card-title">Recent Achievements</div>
-            <div class="card-subtitle">
+            <div class="card-title" data-i18n="admin.kpiBonus.achievements.cardTitle">Recent Achievements</div>
+            <div class="card-subtitle" data-i18n="admin.kpiBonus.achievements.cardSubtitle">
               Unlocked tiers and completed milestones this month.
             </div>
           </div>
@@ -424,8 +424,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <section class="card kpi-badges-card">
         <div class="card-header">
           <div>
-            <div class="card-title">Badges Earned</div>
-            <div class="card-subtitle">
+            <div class="card-title" data-i18n="admin.kpiBonus.badges.cardTitle">Badges Earned</div>
+            <div class="card-subtitle" data-i18n="admin.kpiBonus.badges.cardSubtitle">
               Visual markers for active bonus categories and milestones.
             </div>
           </div>
@@ -442,34 +442,34 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     <div class="kpi-modal">
       <div class="kpi-modal-header">
         <div>
-          <div class="card-title">How KPI Bonus Works</div>
-          <div class="card-subtitle">
+          <div class="card-title" data-i18n="admin.kpiBonus.helpModal.title">How KPI Bonus Works</div>
+          <div class="card-subtitle" data-i18n="admin.kpiBonus.helpModal.subtitle">
             Complete daily tasks, unlock monthly tiers, and build toward the total bonus pool.
           </div>
         </div>
-        <button type="button" class="btn btn-ghost btn-sm" id="closeHowItWorksBtn">Close</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeHowItWorksBtn" data-i18n="admin.kpiBonus.helpModal.close">Close</button>
       </div>
       <div class="kpi-modal-body">
         <div class="kpi-help-steps">
           <div class="kpi-help-step">
             <div class="kpi-help-step-number">1</div>
             <div>
-              <strong>Complete daily tasks</strong>
-              <p>Finish the full checklist to earn the day’s task reward.</p>
+              <strong data-i18n="admin.kpiBonus.helpModal.step1Title">Complete daily tasks</strong>
+              <p data-i18n="admin.kpiBonus.helpModal.step1Body">Finish the full checklist to earn the day’s task reward.</p>
             </div>
           </div>
           <div class="kpi-help-step">
             <div class="kpi-help-step-number">2</div>
             <div>
-              <strong>Hit monthly targets</strong>
-              <p>Revenue tiers, reviews, and package sales unlock more of the pool.</p>
+              <strong data-i18n="admin.kpiBonus.helpModal.step2Title">Hit monthly targets</strong>
+              <p data-i18n="admin.kpiBonus.helpModal.step2Body">Revenue tiers, reviews, and package sales unlock more of the pool.</p>
             </div>
           </div>
           <div class="kpi-help-step">
             <div class="kpi-help-step-number">3</div>
             <div>
-              <strong>Get paid based on progress</strong>
-              <p>The unlocked percentage determines how much of the configured KPI pool is earned.</p>
+              <strong data-i18n="admin.kpiBonus.helpModal.step3Title">Get paid based on progress</strong>
+              <p data-i18n="admin.kpiBonus.helpModal.step3Body">The unlocked percentage determines how much of the configured KPI pool is earned.</p>
             </div>
           </div>
         </div>
@@ -1662,6 +1662,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 </style>
 
 <script>
+  import { t, getLocale, translatePage } from "../../i18n/index.js";
+
   const API = import.meta.env.PUBLIC_API_URL;
   const token = localStorage.getItem("token");
   if (!token) window.location.href = "/login";
@@ -1773,7 +1775,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   }
 
   function formatMonthRange(year, month) {
-    if (!year || !month) return "Select month";
+    if (!year || !month) return getLocale() === "vi" ? "Chọn tháng" : "Select month";
     const start = new Date(year, month - 1, 1);
     const end = new Date(year, month, 0);
     const monthName = start.toLocaleDateString(undefined, { month: "short" });
@@ -1781,7 +1783,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   }
 
   function formatSelectedDate(dateKey) {
-    if (!dateKey) return "Selected day";
+    if (!dateKey) return getLocale() === "vi" ? "Ngày đã chọn" : "Selected day";
     const parsed = new Date(`${dateKey}T00:00:00`);
     if (Number.isNaN(parsed.getTime())) return dateKey;
     return parsed.toLocaleDateString(undefined, {
@@ -1814,11 +1816,12 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   }
 
   function rewardColorClass(percent) {
-    if (percent >= 75) return "Amazing progress — you’re closing in on the full pool.";
-    if (percent >= 50) return "Strong momentum this month. Keep the tiers moving.";
-    if (percent >= 25) return "Great start. Daily consistency will move this faster.";
-    if (percent > 0) return "You’ve unlocked the first part of the bonus. Keep stacking wins.";
-    return "Start with daily tasks and the first goal tier to build momentum.";
+    const vi = getLocale() === "vi";
+    if (percent >= 75) return vi ? "Tiến độ tuyệt vời — bạn đang gần đạt toàn bộ quỹ thưởng." : "Amazing progress — you’re closing in on the full pool.";
+    if (percent >= 50) return vi ? "Đà tiến mạnh trong tháng này. Hãy tiếp tục hoàn thành các mốc." : "Strong momentum this month. Keep the tiers moving.";
+    if (percent >= 25) return vi ? "Khởi đầu tốt. Duy trì đều mỗi ngày sẽ giúp bạn tiến nhanh hơn." : "Great start. Daily consistency will move this faster.";
+    if (percent > 0) return vi ? "Bạn đã mở khóa một phần thưởng. Hãy tiếp tục tích lũy thành quả." : "You’ve unlocked the first part of the bonus. Keep stacking wins.";
+    return vi ? "Bắt đầu với các công việc hàng ngày và mốc mục tiêu đầu tiên để tạo đà." : "Start with daily tasks and the first goal tier to build momentum.";
   }
 
   function iconSvg(icon) {
@@ -1847,7 +1850,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         if (!tier.isUnlocked) return;
         items.push({
           title: `${category.label} ${tier.label}`.trim(),
-          subtitle: tier.goalLabel || "Unlocked this month",
+          subtitle: tier.goalLabel || (getLocale() === "vi" ? "Đã mở khóa trong tháng này" : "Unlocked this month"),
           reward: tier.rewardLabel || `+${Math.round(category.unlockedPercent || 0)}%`,
           color: meta.color,
           tint: meta.tint,
@@ -1862,7 +1865,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         const meta = getCategoryMeta(partial);
         items.push({
           title: partial.label,
-          subtitle: partial.progressLabel || "Progress started",
+          subtitle: partial.progressLabel || (getLocale() === "vi" ? "Đã bắt đầu tiến triển" : "Progress started"),
           reward: `+${Math.round(partial.unlockedPercent || 0)}%`,
           color: meta.color,
           tint: meta.tint,
@@ -1965,7 +1968,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <span class="kpi-ring-amount-value">${ringMoney.amount}</span>
       <span class="kpi-ring-amount-currency">${ringMoney.currency}</span>
     `;
-    document.getElementById("progressPoolHint").textContent = `of ${money(totalBonusPool)}`;
+    document.getElementById("progressPoolHint").textContent = `${getLocale() === "vi" ? "trong tổng" : "of"} ${money(totalBonusPool)}`;
     document.getElementById("baseSalaryValue").textContent = money(data.baseSalaryAmount);
     document.getElementById("bonusPoolValue").textContent = money(totalBonusPool);
     document.getElementById("bonusUnlockedValue").textContent = money(data.totalUnlockedAmount);
@@ -1973,13 +1976,15 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     document.getElementById("projectedTotalValue").textContent = money(data.totalProjectedPay);
     document.getElementById("attendanceCountValue").textContent = Number(data.teamAttendanceCount || 0).toLocaleString();
     document.getElementById("attendancePoolValue").textContent = money(data.teamAttendanceCommissionPool);
-    document.getElementById("monthStatusValue").textContent = data.kpiEnabled ? "Active" : "Disabled";
+    document.getElementById("monthStatusValue").textContent = data.kpiEnabled
+      ? (getLocale() === "vi" ? "Đang hoạt động" : "Active")
+      : (getLocale() === "vi" ? "Đã tắt" : "Disabled");
     document.getElementById("taskMeta").textContent = formatSelectedDate(data.selectedDateKey);
-    document.getElementById("taskCompletionPill").textContent = `${completedTasks} / ${allTasksCount} completed`;
+    document.getElementById("taskCompletionPill").textContent = `${completedTasks} / ${allTasksCount} ${getLocale() === "vi" ? "đã hoàn thành" : "completed"}`;
     document.getElementById("dailyTaskBonusValue").textContent = `+${Math.round(Number(taskCategory?.unlockedPercent || 0))}%`;
     document.getElementById("taskRewardHint").textContent = taskCategory
-      ? `${money(taskCategory.unlockedAmount)} unlocked from daily tasks`
-      : "Daily task reward pending";
+      ? `${money(taskCategory.unlockedAmount)} ${getLocale() === "vi" ? "đã mở khóa từ công việc hàng ngày" : "unlocked from daily tasks"}`
+      : (getLocale() === "vi" ? "Phần thưởng công việc hàng ngày đang chờ" : "Daily task reward pending");
     document.getElementById("progressUpdatedAt").textContent = formatSelectedDate(data.selectedDateKey);
     document.getElementById("progressEncouragement").textContent = rewardColorClass(totalPercent);
 
@@ -2017,7 +2022,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     const text = document.getElementById("kpiBannerText");
     if (!data.kpiEnabled) {
       banner.style.display = "";
-      text.textContent = "KPI bonus is disabled for this month. Attendance commission still continues as normal.";
+      text.textContent = getLocale() === "vi"
+        ? "Thưởng KPI đang bị tắt cho tháng này. Hoa hồng chuyên cần vẫn tiếp tục như bình thường."
+        : "KPI bonus is disabled for this month. Attendance commission still continues as normal.";
       return;
     }
     banner.style.display = "none";
@@ -2080,8 +2087,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           ${staff?.photoUrl ? `<img src="${staff.photoUrl}" alt="${escapeHtml(staff.name)}">` : initials}
         </div>
         <div style="min-width:0;">
-          <div style="font-size:24px;font-weight:700;line-height:1.1;color:var(--color-text-primary);">${escapeHtml(staff?.name || "Receptionist")}</div>
-          <div style="font-size:14px;color:var(--color-text-muted);margin-top:6px;">${escapeHtml(staff?.email || "Receptionist profile")}</div>
+          <div style="font-size:24px;font-weight:700;line-height:1.1;color:var(--color-text-primary);">${escapeHtml(staff?.name || (getLocale() === "vi" ? "Nhân viên lễ tân" : "Receptionist"))}</div>
+          <div style="font-size:14px;color:var(--color-text-muted);margin-top:6px;">${escapeHtml(staff?.email || (getLocale() === "vi" ? "Hồ sơ nhân viên lễ tân" : "Receptionist profile"))}</div>
         </div>
       </div>
     `;
@@ -2143,21 +2150,22 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   }
 
   function renderTasks(tasks) {
+    const vi = getLocale() === "vi";
     const host = document.getElementById("taskList");
     host.innerHTML = tasks.map((task) => `
       <label class="kpi-task-item">
         <input type="checkbox" data-task-id="${task.id}" ${task.isCompleted ? "checked" : ""}>
         <div class="kpi-task-label">
-          <strong>${escapeHtml(task.name)}${task.isCustom ? ' <span style="font-size:10px;padding:1px 7px;border-radius:999px;background:var(--color-brand-soft,rgba(234,106,36,.15));color:var(--color-brand-accent);margin-left:6px;vertical-align:middle;">One-off</span>' : ''}</strong>
-          <small>${task.isCompleted ? "Completed for this day" : "Pending for this day"}</small>
+          <strong>${escapeHtml(task.name)}${task.isCustom ? ` <span style="font-size:10px;padding:1px 7px;border-radius:999px;background:var(--color-brand-soft,rgba(234,106,36,.15));color:var(--color-brand-accent);margin-left:6px;vertical-align:middle;">${vi ? "Việc riêng lẻ" : "One-off"}</span>` : ''}</strong>
+          <small>${task.isCompleted ? (vi ? "Đã hoàn thành cho ngày này" : "Completed for this day") : (vi ? "Đang chờ cho ngày này" : "Pending for this day")}</small>
         </div>
-        ${task.isCustom ? `<button type="button" data-del-custom="${task.id}" title="Remove this one-off task" style="background:none;border:none;color:var(--color-danger);cursor:pointer;font-size:15px;line-height:1;padding:0 6px;">✕</button>` : ''}
-        <span class="kpi-task-status-chip ${task.isCompleted ? "done" : "pending"}">${task.isCompleted ? "Done" : "Pending"}</span>
+        ${task.isCustom ? `<button type="button" data-del-custom="${task.id}" title="${vi ? "Xóa việc riêng lẻ này" : "Remove this one-off task"}" style="background:none;border:none;color:var(--color-danger);cursor:pointer;font-size:15px;line-height:1;padding:0 6px;">✕</button>` : ''}
+        <span class="kpi-task-status-chip ${task.isCompleted ? "done" : "pending"}">${task.isCompleted ? (vi ? "Hoàn thành" : "Done") : (vi ? "Đang chờ" : "Pending")}</span>
       </label>
     `).join("") + `
       <div style="display:flex;gap:8px;margin-top:12px;">
-        <input type="text" id="customTaskName" placeholder="Add a one-off task for this day…" style="flex:1;padding:8px 11px;border:1px solid var(--color-border-subtle,#333);border-radius:8px;background:transparent;color:inherit;font-size:13px;" />
-        <button type="button" id="addCustomTaskBtn" class="btn btn-secondary btn-sm">+ Add</button>
+        <input type="text" id="customTaskName" placeholder="${vi ? "Thêm một việc riêng lẻ cho ngày này…" : "Add a one-off task for this day…"}" style="flex:1;padding:8px 11px;border:1px solid var(--color-border-subtle,#333);border-radius:8px;background:transparent;color:inherit;font-size:13px;" />
+        <button type="button" id="addCustomTaskBtn" class="btn btn-secondary btn-sm">+ ${vi ? "Thêm" : "Add"}</button>
       </div>`;
     host.querySelectorAll("[data-del-custom]").forEach((b) =>
       b.addEventListener("click", (e) => { e.preventDefault(); deleteCustomTask(b.dataset.delCustom); }));
@@ -2180,7 +2188,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       if (!r.ok) throw new Error();
       await loadDashboard();
     } catch (e) {
-      window.showToast?.("Could not add task", "error");
+      window.showToast?.(getLocale() === "vi" ? "Không thể thêm việc" : "Could not add task", "error");
     }
   }
 
@@ -2201,10 +2209,15 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     const footerRoot = document.getElementById("goalFooterText");
 
     if (!goalTabs.length) {
+      const vi = getLocale() === "vi";
       tabsRoot.innerHTML = "";
-      summaryRoot.textContent = "No monthly tier goals are configured for this receptionist profile yet.";
+      summaryRoot.textContent = vi
+        ? "Chưa có mốc mục tiêu hàng tháng nào được thiết lập cho hồ sơ nhân viên lễ tân này."
+        : "No monthly tier goals are configured for this receptionist profile yet.";
       rowsRoot.innerHTML = "";
-      footerRoot.textContent = "Add KPI tiers in Settings to start tracking monthly milestones here.";
+      footerRoot.textContent = vi
+        ? "Thêm các mốc KPI trong Cài đặt để bắt đầu theo dõi các mốc hàng tháng tại đây."
+        : "Add KPI tiers in Settings to start tracking monthly milestones here.";
       return;
     }
 
@@ -2238,9 +2251,10 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       const state = deriveGoalRowState(activeCategory, tier, index);
       const width = deriveGoalProgressWidth(activeCategory, tier, index);
       const goalColor = tier.isUnlocked ? meta.color : state === "active" ? "#ff8d2f" : "rgba(255,255,255,0.4)";
+      const vi = getLocale() === "vi";
       const subtext = tier.isUnlocked
-        ? tier.progressLabel || "Unlocked"
-        : tier.progressLabel || tier.goalLabel || "Not yet reached";
+        ? tier.progressLabel || (vi ? "Đã mở khóa" : "Unlocked")
+        : tier.progressLabel || tier.goalLabel || (vi ? "Chưa đạt" : "Not yet reached");
       return `
         <div class="kpi-goal-row ${state}" style="--goal-color:${goalColor};">
           <div class="kpi-goal-marker">
@@ -2263,7 +2277,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             </div>
           </div>
           <div class="kpi-goal-side" style="--goal-color:${state === "unlocked" ? meta.color : "#ff8d2f"};">
-            <strong>${state === "unlocked" ? "Unlocked" : state === "active" ? "In progress" : "Pending"}</strong>
+            <strong>${state === "unlocked" ? (vi ? "Đã mở khóa" : "Unlocked") : state === "active" ? (vi ? "Đang thực hiện" : "In progress") : (vi ? "Đang chờ" : "Pending")}</strong>
             <span>${escapeHtml((tier.goalLabel && tier.goalLabel !== tier.label) ? tier.goalLabel : "")}</span>
           </div>
         </div>
@@ -2271,15 +2285,20 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     }).join("");
 
     footerRoot.textContent = unlockedCount === (activeCategory.tiers || []).length
-      ? "This category is fully unlocked for the month."
-      : "Keep moving through each tier to unlock more of the monthly bonus.";
+      ? (getLocale() === "vi" ? "Hạng mục này đã được mở khóa toàn bộ cho tháng này." : "This category is fully unlocked for the month.")
+      : (getLocale() === "vi" ? "Tiếp tục vượt qua từng mốc để mở khóa thêm phần thưởng hàng tháng." : "Keep moving through each tier to unlock more of the monthly bonus.");
   }
 
   function renderAchievements(categories) {
     const items = buildAchievements(categories);
     const root = document.getElementById("achievementList");
     if (!items.length) {
-      root.innerHTML = `<div class="kpi-achievement-item"><div class="kpi-achievement-icon" style="background:rgba(255,255,255,0.03);color:var(--color-text-muted);">${iconSvg("trophy")}</div><div><div class="kpi-achievement-title">No achievements unlocked yet</div><div class="kpi-achievement-subtitle">Complete tasks and push through the first goal tiers to start filling this area.</div></div><div class="kpi-achievement-reward" style="color:var(--color-text-muted);">—</div></div>`;
+      const vi = getLocale() === "vi";
+      const title = vi ? "Chưa mở khóa thành tích nào" : "No achievements unlocked yet";
+      const subtitle = vi
+        ? "Hoàn thành các công việc và vượt qua những mốc mục tiêu đầu tiên để bắt đầu lấp đầy khu vực này."
+        : "Complete tasks and push through the first goal tiers to start filling this area.";
+      root.innerHTML = `<div class="kpi-achievement-item"><div class="kpi-achievement-icon" style="background:rgba(255,255,255,0.03);color:var(--color-text-muted);">${iconSvg("trophy")}</div><div><div class="kpi-achievement-title">${title}</div><div class="kpi-achievement-subtitle">${subtitle}</div></div><div class="kpi-achievement-reward" style="color:var(--color-text-muted);">—</div></div>`;
       return;
     }
 
@@ -2299,7 +2318,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     const items = buildBadges(categories);
     const root = document.getElementById("badgeList");
     if (!items.length) {
-      root.innerHTML = `<div class="kpi-badge-item" style="grid-column:1 / -1;"><div class="kpi-badge-glyph" style="color:var(--color-text-muted);">${iconSvg("trophy")}</div><span>No badges earned yet</span></div>`;
+      const noBadgesText = getLocale() === "vi" ? "Chưa có huy hiệu nào" : "No badges earned yet";
+      root.innerHTML = `<div class="kpi-badge-item" style="grid-column:1 / -1;"><div class="kpi-badge-glyph" style="color:var(--color-text-muted);">${iconSvg("trophy")}</div><span>${noBadgesText}</span></div>`;
       return;
     }
 
@@ -2344,12 +2364,12 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         body: JSON.stringify(payload),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.message || "Failed to save tasks.");
+      if (!res.ok) throw new Error(data.message || (getLocale() === "vi" ? "Không thể lưu công việc." : "Failed to save tasks."));
       ok.style.display = "";
       setTimeout(() => { ok.style.display = "none"; }, 2000);
       await loadDashboard();
     } catch (error) {
-      err.textContent = error.message || "Failed to save tasks.";
+      err.textContent = error.message || (getLocale() === "vi" ? "Không thể lưu công việc." : "Failed to save tasks.");
       err.style.display = "";
     } finally {
       button.disabled = false;
@@ -2381,12 +2401,12 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.message || "Failed to save month controls.");
+      if (!res.ok) throw new Error(data.message || (getLocale() === "vi" ? "Không thể lưu cài đặt tháng." : "Failed to save month controls."));
       ok.style.display = "";
       setTimeout(() => { ok.style.display = "none"; }, 2000);
       await loadDashboard();
     } catch (error) {
-      err.textContent = error.message || "Failed to save month controls.";
+      err.textContent = error.message || (getLocale() === "vi" ? "Không thể lưu cài đặt tháng." : "Failed to save month controls.");
       err.style.display = "";
     } finally {
       button.disabled = false;
@@ -2444,8 +2464,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
   function revMonthLabel() {
     const { year, month } = selectedYearMonth();
-    if (!year || !month) return "this month";
-    return new Date(year, month - 1, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" });
+    if (!year || !month) return getLocale() === "vi" ? "tháng này" : "this month";
+    const loc = getLocale() === "vi" ? "vi-VN" : undefined;
+    return new Date(year, month - 1, 1).toLocaleDateString(loc, { month: "long", year: "numeric" });
   }
 
   function revFormatDate(iso) {
@@ -2465,7 +2486,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   function revStatusBadge(status) {
     const s = status || "Pending";
     const cls = s === "Approved" ? "approved" : s === "Rejected" ? "rejected" : "pending";
-    return `<span class="rev-status-badge ${cls}">${escapeHtml(s)}</span>`;
+    const vi = getLocale() === "vi";
+    const label = s === "Approved" ? (vi ? "Đã duyệt" : "Approved") : s === "Rejected" ? (vi ? "Đã từ chối" : "Rejected") : (vi ? "Đang chờ" : "Pending");
+    return `<span class="rev-status-badge ${cls}">${escapeHtml(label)}</span>`;
   }
 
   // Admin uploads/views on behalf of the picked receptionist; reception acts as self.
@@ -2509,7 +2532,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     revUploadBtn.disabled = true;
     try {
       const { year, month } = selectedYearMonth();
-      if (!year || !month) throw new Error("Pick a month first.");
+      if (!year || !month) throw new Error(getLocale() === "vi" ? "Hãy chọn tháng trước." : "Pick a month first.");
 
       const fd = new FormData();
       fd.append("file", revSelectedFile, revSelectedFile.name);
@@ -2530,7 +2553,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         body: fd,
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.message || `Upload failed (HTTP ${res.status})`);
+      if (!res.ok) throw new Error(data.message || `${getLocale() === "vi" ? "Tải lên thất bại" : "Upload failed"} (HTTP ${res.status})`);
 
       ok.style.display = "";
       setTimeout(() => { ok.style.display = "none"; }, 2000);
@@ -2542,7 +2565,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       await revLoadGallery();
       if (isAdmin) await revLoadQueue();
     } catch (error) {
-      err.textContent = error.message || "Upload failed.";
+      err.textContent = error.message || (getLocale() === "vi" ? "Tải lên thất bại." : "Upload failed.");
       err.style.display = "";
     } finally {
       revUploadBtn.disabled = !revSelectedFile;
@@ -2564,10 +2587,10 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.message || `Failed to load reviews (${res.status})`);
+      if (!res.ok) throw new Error(data.message || `${getLocale() === "vi" ? "Không thể tải danh sách đánh giá" : "Failed to load reviews"} (${res.status})`);
       revRenderGallery(data);
     } catch (error) {
-      revShowBanner(error.message || "Failed to load reviews.");
+      revShowBanner(error.message || (getLocale() === "vi" ? "Không thể tải danh sách đánh giá." : "Failed to load reviews."));
     }
   }
 
@@ -2584,20 +2607,21 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     }
     empty.style.display = "none";
 
+    const viGallery = getLocale() === "vi";
     grid.innerHTML = items.map((item) => {
       const stars = item.rating ? "★".repeat(item.rating) + "☆".repeat(5 - item.rating) : "";
       return `
         <div class="rev-tile">
           <img class="rev-tile-img" src="${escapeHtml(item.imageUrl)}" alt="Review" loading="lazy" data-full="${escapeHtml(item.imageUrl)}" />
           <div class="rev-tile-body">
-            <div class="rev-tile-date">Added ${escapeHtml(revFormatDate(item.uploadedAt))}</div>
+            <div class="rev-tile-date">${viGallery ? "Thêm vào" : "Added"} ${escapeHtml(revFormatDate(item.uploadedAt))}</div>
             ${revStatusBadge(item.status)}
             ${item.reviewerName ? `<div class="rev-tile-reviewer">${escapeHtml(item.reviewerName)}</div>` : ""}
             ${stars ? `<div class="rev-tile-stars">${stars}</div>` : ""}
             ${item.notes ? `<div class="rev-tile-notes">${escapeHtml(item.notes)}</div>` : ""}
-            ${item.status === "Rejected" && item.rejectionReason ? `<div class="rev-tile-notes">Reason: ${escapeHtml(item.rejectionReason)}</div>` : ""}
+            ${item.status === "Rejected" && item.rejectionReason ? `<div class="rev-tile-notes">${viGallery ? "Lý do" : "Reason"}: ${escapeHtml(item.rejectionReason)}</div>` : ""}
             <div class="rev-tile-actions">
-              <button type="button" class="rev-tile-delete" data-delete-id="${escapeHtml(item.id)}">Delete</button>
+              <button type="button" class="rev-tile-delete" data-delete-id="${escapeHtml(item.id)}">${viGallery ? "Xóa" : "Delete"}</button>
             </div>
           </div>
         </div>`;
@@ -2611,7 +2635,10 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
   async function revDeleteReview(id) {
     if (!id) return;
-    if (!confirm("Delete this review upload? This cannot be undone.")) return;
+    const confirmMsg = getLocale() === "vi"
+      ? "Xóa ảnh đánh giá này? Hành động này không thể hoàn tác."
+      : "Delete this review upload? This cannot be undone.";
+    if (!confirm(confirmMsg)) return;
     try {
       const res = await fetch(`${API}/api/review-uploads/${id}`, {
         method: "DELETE",
@@ -2619,12 +2646,12 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       });
       if (!res.ok && res.status !== 204) {
         const data = await res.json().catch(() => ({}));
-        throw new Error(data.message || `Delete failed (${res.status})`);
+        throw new Error(data.message || `${getLocale() === "vi" ? "Xóa thất bại" : "Delete failed"} (${res.status})`);
       }
       await revLoadGallery();
       if (isAdmin) await revLoadQueue();
     } catch (error) {
-      revShowBanner(error.message || "Delete failed.");
+      revShowBanner(error.message || (getLocale() === "vi" ? "Xóa thất bại." : "Delete failed."));
     }
   }
 
@@ -2640,10 +2667,10 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.message || `Failed to load pending reviews (${res.status})`);
+      if (!res.ok) throw new Error(data.message || `${getLocale() === "vi" ? "Không thể tải danh sách chờ duyệt" : "Failed to load pending reviews"} (${res.status})`);
       revRenderQueue(data);
     } catch (error) {
-      revShowBanner(error.message || "Failed to load pending reviews.");
+      revShowBanner(error.message || (getLocale() === "vi" ? "Không thể tải danh sách chờ duyệt." : "Failed to load pending reviews."));
     }
   }
 
@@ -2660,22 +2687,23 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     }
     empty.style.display = "none";
 
+    const viQueue = getLocale() === "vi";
     grid.innerHTML = items.map((item) => {
       const stars = item.rating ? "★".repeat(item.rating) + "☆".repeat(5 - item.rating) : "";
       const period = new Date(item.year, item.month - 1, 1)
-        .toLocaleDateString(undefined, { month: "short", year: "numeric" });
+        .toLocaleDateString(viQueue ? "vi-VN" : undefined, { month: "short", year: "numeric" });
       return `
         <div class="rev-tile">
           <img class="rev-tile-img" src="${escapeHtml(item.imageUrl)}" alt="Review" loading="lazy" data-full="${escapeHtml(item.imageUrl)}" />
           <div class="rev-tile-body">
-            <div class="rev-tile-staff">${escapeHtml(item.staffName || "Receptionist")}</div>
-            <div class="rev-tile-date">Added ${escapeHtml(revFormatDate(item.uploadedAt))} · ${escapeHtml(period)}</div>
+            <div class="rev-tile-staff">${escapeHtml(item.staffName || (viQueue ? "Nhân viên lễ tân" : "Receptionist"))}</div>
+            <div class="rev-tile-date">${viQueue ? "Thêm vào" : "Added"} ${escapeHtml(revFormatDate(item.uploadedAt))} · ${escapeHtml(period)}</div>
             ${item.reviewerName ? `<div class="rev-tile-reviewer">${escapeHtml(item.reviewerName)}</div>` : ""}
             ${stars ? `<div class="rev-tile-stars">${stars}</div>` : ""}
             ${item.notes ? `<div class="rev-tile-notes">${escapeHtml(item.notes)}</div>` : ""}
             <div class="rev-approve-actions">
-              <button type="button" class="btn rev-btn-approve" data-approve-id="${escapeHtml(item.id)}">Approve</button>
-              <button type="button" class="btn rev-btn-reject" data-reject-id="${escapeHtml(item.id)}">Reject</button>
+              <button type="button" class="btn rev-btn-approve" data-approve-id="${escapeHtml(item.id)}">${viQueue ? "Duyệt" : "Approve"}</button>
+              <button type="button" class="btn rev-btn-reject" data-reject-id="${escapeHtml(item.id)}">${viQueue ? "Từ chối" : "Reject"}</button>
             </div>
           </div>
         </div>`;
@@ -2693,7 +2721,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     if (!id) return;
     let body;
     if (action === "reject") {
-      const reason = prompt("Optional reason for rejecting this review:", "");
+      const reason = prompt(getLocale() === "vi" ? "Lý do từ chối đánh giá này (không bắt buộc):" : "Optional reason for rejecting this review:", "");
       if (reason === null) return; // cancelled
       body = JSON.stringify({ reason });
     }
@@ -2708,7 +2736,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        throw new Error(data.message || `${action} failed (${res.status})`);
+        const actionLabel = getLocale() === "vi" ? (action === "approve" ? "Duyệt" : "Từ chối") : action;
+        throw new Error(data.message || `${actionLabel} ${getLocale() === "vi" ? "thất bại" : "failed"} (${res.status})`);
       }
       await revLoadQueue();
       await revLoadGallery();
@@ -2716,7 +2745,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       // the KPI dashboard to keep the breakdown in sync.
       await loadDashboard();
     } catch (error) {
-      revShowBanner(error.message || `${action} failed.`);
+      const actionLabel = getLocale() === "vi" ? (action === "approve" ? "Duyệt" : "Từ chối") : action;
+      revShowBanner(error.message || `${actionLabel} ${getLocale() === "vi" ? "thất bại." : "failed."}`);
     }
   }
 
@@ -2752,7 +2782,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       const banner = document.getElementById("kpiBanner");
       const text = document.getElementById("kpiBannerText");
       banner.style.display = "";
-      text.textContent = error.message || "Failed to load KPI bonus page.";
+      text.textContent = error.message || (getLocale() === "vi" ? "Không thể tải trang thưởng KPI." : "Failed to load KPI bonus page.");
     }
   })();
 </script>

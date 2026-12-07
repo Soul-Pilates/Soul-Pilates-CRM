@@ -1,0 +1,249 @@
+{
+  "instructor": {
+    "schedule": {
+      "header": {
+        "title": "Lịch Dạy Của Tôi",
+        "subtitle": "Xem các lớp sắp tới và lượt đặt lịch gần đây",
+        "allInstructorsSubtitle": "Tất cả giáo viên — lịch và danh sách học viên toàn studio",
+        "addSession": "Thêm Buổi Học"
+      },
+      "adminBanner": {
+        "title": "Chế độ xem quản trị",
+        "bodyBefore": "Bạn đang đăng nhập với quyền quản trị viên. Dùng danh sách",
+        "viewAsLabel": "Xem như",
+        "bodyAfter": "ở thanh trên để chọn một giáo viên và xem lịch, lớp học và thu nhập của họ.",
+        "backToAdmin": "Về trang quản trị"
+      },
+      "unlinkedBanner": {
+        "title": "Hồ sơ đang chờ thiết lập",
+        "body": "Tài khoản của bạn chưa được liên kết với hồ sơ nhân viên. Vui lòng liên hệ quản lý studio."
+      },
+      "tabs": {
+        "myClasses": "Lớp Của Tôi",
+        "recentBookings": "Lượt Đặt Gần Đây",
+        "calendar": "Lịch"
+      },
+      "filters": {
+        "fromDate": "Từ ngày",
+        "toDate": "Đến ngày",
+        "allStatuses": "Tất cả trạng thái",
+        "scheduled": "Đã lên lịch",
+        "completed": "Đã hoàn thành",
+        "noShow": "Không đến",
+        "cancelled": "Đã hủy",
+        "hasAttendees": "Có học viên",
+        "onlyUpcoming": "Chỉ sắp tới"
+      },
+      "classEmpty": {
+        "title": "Không tìm thấy lớp học nào",
+        "body": "Hãy thử điều chỉnh khoảng ngày hoặc bộ lọc, hoặc thêm một buổi học thủ công."
+      },
+      "bookingHeader": {
+        "client": "Khách hàng",
+        "class": "Lớp học",
+        "session": "Buổi học",
+        "booked": "Ngày đặt",
+        "payment": "Thanh toán",
+        "status": "Trạng thái"
+      },
+      "bookingEmpty": {
+        "title": "Chưa có lượt đặt gần đây",
+        "body": "Các lượt đặt lịch của khách hàng vào lớp của bạn sẽ hiện ở đây."
+      },
+      "calendar": {
+        "today": "Hôm nay",
+        "previous": "Trước",
+        "next": "Tiếp",
+        "week": "Tuần",
+        "day": "Ngày",
+        "legendGroup": "Nhóm",
+        "legendPrivate": "Riêng",
+        "legendDuo": "Đôi",
+        "nClasses": "{n} lớp",
+        "nSessions": "{n} buổi học",
+        "nLeft": "còn {n}",
+        "nMore": "+{n} nữa"
+      },
+      "dayGroup": {
+        "today": "Hôm nay",
+        "tomorrow": "Ngày mai"
+      },
+      "common": {
+        "classFallback": "Lớp học",
+        "thisClass": "lớp học này",
+        "close": "Đóng",
+        "cancel": "Hủy",
+        "loading": "Đang tải…",
+        "minutesShort": "{n} phút"
+      },
+      "status": {
+        "group": "Nhóm",
+        "private": "Riêng",
+        "duo": "Đôi",
+        "scheduled": "Đã lên lịch",
+        "upcoming": "Sắp tới",
+        "completed": "Đã hoàn thành",
+        "noShow": "Không đến",
+        "cancelled": "Đã hủy",
+        "blocked": "Đã chặn",
+        "arrived": "Đã đến",
+        "lateCancel": "Hủy muộn",
+        "booked": "Đã đặt",
+        "voided": "Đã hủy bỏ",
+        "beginner": "Cơ bản",
+        "intermediate": "Trung cấp",
+        "advanced": "Nâng cao"
+      },
+      "payment": {
+        "void": "Vô hiệu",
+        "refund": "Hoàn tiền",
+        "free": "Miễn phí",
+        "paid": "Đã thanh toán",
+        "partial": "Thanh toán 1 phần",
+        "unpaid": "Chưa thanh toán",
+        "methodPackage": "Gói",
+        "methodStripe": "Stripe"
+      },
+      "drawer": {
+        "loading": "Đang tải…",
+        "failedLoad": "Không tải được thông tin lớp học.",
+        "selectPrompt": "Chọn một lớp học để xem chi tiết",
+        "override": "GHI ĐÈ",
+        "bookedCount": "{booked} / {capacity} đã đặt",
+        "spotsRemaining": "còn {n} chỗ",
+        "full": "Đã đầy",
+        "transferToAnother": "Chuyển cho giáo viên khác",
+        "blockClass": "Chặn lớp này",
+        "unblockClass": "Bỏ chặn lớp",
+        "tabAttendees": "Học viên",
+        "tabWaitlist": "Danh sách chờ",
+        "tabDetails": "Chi tiết",
+        "notesTitle": "Ghi chú",
+        "noNotes": "Chưa có ghi chú nào."
+      },
+      "addStudent": {
+        "label": "+ Thêm khách vào lớp này (chưa thanh toán)",
+        "searchPlaceholder": "Tìm khách để thêm (chưa thanh toán)…",
+        "peopleSeats": "Số người (chỗ)",
+        "fewer": "Giảm",
+        "more": "Thêm",
+        "thenPickClient": "sau đó chọn khách để thêm",
+        "addBtn": "Thêm"
+      },
+      "roster": {
+        "noBookings": "Chưa có lượt đặt cho buổi học này.",
+        "unknown": "Không rõ",
+        "payFree": "MIỄN PHÍ",
+        "payPackage": "GÓI",
+        "excludedFromCommission": "Không tính vào hoa hồng",
+        "noComm": "Không HH",
+        "reschedule": "Đổi lịch",
+        "firstVisitTitle": "Lần đầu đến studio",
+        "newTag": "MỚI",
+        "recurringTag": "Khách quen",
+        "tapForInfo": "nhấn để xem thông tin"
+      },
+      "waitlist": {
+        "empty": "Chưa có ai trong danh sách chờ.",
+        "failedLoad": "Không tải được danh sách chờ."
+      },
+      "attendeeModal": {
+        "defaultName": "Học viên",
+        "viewFullProfile": "👤 Xem hồ sơ đầy đủ",
+        "removeFromClass": "🗑 Xóa khỏi lớp",
+        "handledByReception": "Thông tin liên hệ do lễ tân quản lý.",
+        "noContactOnFile": "Chưa có thông tin liên hệ."
+      },
+      "profile": {
+        "totalVisits": "Tổng số lượt đến",
+        "lastVisit": "Lần đến gần nhất",
+        "memberSince": "Thành viên từ",
+        "dateOfBirth": "Ngày sinh",
+        "referral": "Người giới thiệu",
+        "tags": "Thẻ phân loại",
+        "medicalNotes": "Ghi chú y tế / sức khỏe",
+        "noDetails": "Không có thông tin bổ sung."
+      },
+      "confirm": {
+        "removeAttendee": "Xóa {name} khỏi lớp này? Hành động này sẽ giải phóng chỗ của họ và không thể hoàn tác.",
+        "blockWithBookings": "Chặn \"{className}\"? Lớp này có {n} lượt đặt — họ vẫn giữ chỗ, nhưng lớp sẽ bị ẩn khỏi trang đặt lịch công khai.",
+        "blockNoBookings": "Chặn \"{className}\"? Lớp sẽ bị ẩn khỏi trang đặt lịch công khai và không nhận đặt lịch mới."
+      },
+      "newSessionModal": {
+        "title": "Thêm buổi học thủ công",
+        "dateTimeLabel": "Ngày & giờ bắt đầu",
+        "durationLabel": "Thời lượng (phút)",
+        "capacityLabel": "Sức chứa",
+        "blueprintLabel": "Mẫu lớp học",
+        "selectClass": "Chọn một lớp học…",
+        "createBtn": "Tạo"
+      },
+      "transferModal": {
+        "title": "Chuyển buổi học",
+        "transferToLabel": "Chuyển cho giáo viên",
+        "loadingInstructors": "Đang tải danh sách giáo viên…",
+        "noOtherInstructors": "Không có giáo viên khác",
+        "selectInstructor": "Chọn một giáo viên…",
+        "failedLoad": "Không tải được danh sách giáo viên",
+        "noteLabel": "Ghi chú (không bắt buộc)",
+        "notePlaceholder": "Lý do chuyển…",
+        "transferBtn": "Chuyển",
+        "transferring": "Đang chuyển…",
+        "summary": "{className} · {date} {time} · hiện tại là {instructor}"
+      },
+      "reschedModal": {
+        "title": "Đổi lịch lượt đặt",
+        "fromLabel": "Từ",
+        "toLabel": "Đến",
+        "searchPlaceholder": "Tìm lớp học cần chuyển đến theo tên…",
+        "loadingSessions": "Đang tải các buổi học khả dụng…",
+        "fromAfterTo": "Ngày \"Từ\" phải trước hoặc bằng ngày \"Đến\".",
+        "failedLoadSessions": "Không tải được các buổi học.",
+        "noMatching": "Không có buổi học sắp tới phù hợp còn chỗ trống.",
+        "spotsLeft": "còn {n} chỗ",
+        "movingLabel": "Đang chuyển \"{className}\" — chọn một buổi {format} sắp tới của bạn còn chỗ trống.",
+        "bookingFallback": "lượt đặt"
+      },
+      "financials": {
+        "notAvailable": "Chưa có dữ liệu tài chính cho buổi học này.",
+        "estimateNote": "Ước tính — số tiền cuối cùng sẽ được tính sau khi lớp học kết thúc",
+        "finalisedNote": "Lớp học đã hoàn thành — hoa hồng đã được chốt",
+        "title": "Hoa Hồng Của Tôi",
+        "model": "Hình thức",
+        "arrivedAttendees": "Học viên đã đến",
+        "classRevenue": "Doanh thu lớp học",
+        "monthClassNumber": "Lớp thứ # trong tháng",
+        "commissionTier": "Mức hoa hồng",
+        "commissionEarned": "Hoa hồng nhận được",
+        "pax": "{n} người",
+        "privateCommission": "Hoa hồng lớp riêng",
+        "calculatedAfterCompletion": "Sẽ được tính sau khi hoàn thành",
+        "flatRate": "Mức cố định",
+        "perHead": "Theo đầu người ({n} người)",
+        "totalEstimated": "Tổng ước tính"
+      },
+      "toast": {
+        "clientAdded": "Đã thêm khách (chưa thanh toán)",
+        "addedMultiple": "Đã thêm ×{n} (chưa thanh toán)",
+        "addClientFailed": "Không thể thêm khách",
+        "chooseInstructor": "Vui lòng chọn một giáo viên",
+        "sessionTransferred": "Đã chuyển buổi học",
+        "transferFailed": "Không thể chuyển buổi học",
+        "classBlocked": "Đã chặn lớp học",
+        "classUnblocked": "Đã bỏ chặn lớp học",
+        "updateClassFailed": "Không thể cập nhật lớp học",
+        "bookingRescheduled": "Đã đổi lịch lượt đặt",
+        "rescheduleFailed": "Không thể đổi lịch lượt đặt",
+        "statusChanged": "Trạng thái → {status}",
+        "statusUpdateFailed": "Không thể cập nhật trạng thái",
+        "profileLoadFailed": "Không tải được hồ sơ",
+        "attendeeRemoved": "Đã xóa học viên khỏi lớp",
+        "removeAttendeeFailed": "Không thể xóa học viên",
+        "selectValidDateTime": "Vui lòng chọn ngày và giờ hợp lệ",
+        "createSessionFailed": "Không thể tạo buổi học",
+        "sessionCreated": "Đã tạo buổi học",
+        "networkErrorCreate": "Lỗi kết nối — không thể tạo buổi học"
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "admin": {
+    "classBlueprints": {
+      "title": "Mẫu lớp học",
+      "subtitle": "Thiết lập tên lớp, hình thức, trọng tâm và hình ảnh quảng cáo cho từng lớp",
+      "newBlueprint": "Thêm mẫu lớp",
+      "colImage": "Hình ảnh",
+      "colClassName": "Tên lớp",
+      "colFormat": "Hình thức",
+      "colDifficulty": "Độ khó",
+      "colDuration": "Thời lượng",
+      "colCapacity": "Sức chứa",
+      "colFeatured": "Nổi bật",
+      "colActions": "Thao tác",
+      "loading": "Đang tải…",
+      "noBlueprints": "Chưa có mẫu lớp nào. Hãy tạo mẫu lớp đầu tiên!",
+      "loadFailed": "Không thể tải danh sách mẫu lớp."
+    }
+  }
+}

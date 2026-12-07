@@ -1,0 +1,30 @@
+{
+  "admin": {
+    "emailLog": {
+      "title": "Nhật ký Email",
+      "subtitle": "Mọi email hệ thống đã gửi — người nhận, chủ đề và trạng thái gửi.",
+      "searchPlaceholder": "Tìm theo người nhận hoặc chủ đề…",
+      "chipAll": "Tất cả",
+      "chipSent": "Đã gửi",
+      "chipFailed": "Thất bại",
+      "chipRedirected": "Đã chuyển hướng",
+      "chipSuppressed": "Đã chặn",
+      "refresh": "Làm mới",
+      "colWhen": "Thời gian",
+      "colRecipient": "Người nhận",
+      "colSubject": "Chủ đề",
+      "colStatus": "Trạng thái",
+      "loading": "Đang tải…",
+      "prev": "Trước",
+      "next": "Sau",
+      "noBodyStored": "Email này được gửi trước khi tính năng lưu nội dung được bật, nên nội dung không được lưu lại.",
+      "noAccess": "Bạn không có quyền truy cập nhật ký email.",
+      "noEmailsFound": "Không tìm thấy email nào phù hợp với bộ lọc này.",
+      "pageInfo": "Trang {page} / {pages} · {total} {emailWord}",
+      "emailSingular": "email",
+      "emailPlural": "email",
+      "noSubject": "(không có chủ đề)",
+      "couldNotLoadEmail": "Không thể tải email"
+    }
+  }
+}

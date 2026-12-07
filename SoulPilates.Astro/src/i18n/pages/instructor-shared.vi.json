@@ -1,0 +1,22 @@
+{
+  "instructor": {
+    "shared": {
+      "brandSub": "Giáo viên",
+      "sectionMySpace": "Không gian của tôi",
+      "navSchedule": "Lịch của tôi",
+      "navEarnings": "Thu nhập của tôi",
+      "navHours": "Giờ làm của tôi",
+      "navClientNotes": "Ghi chú khách hàng",
+      "comingSoon": "Sắp có",
+      "sectionStudioPages": "Trang quản lý studio",
+      "mobileSchedule": "Lịch",
+      "mobileEarnings": "Thu nhập",
+      "mobileMenu": "Menu",
+      "mobileProfile": "Hồ sơ",
+      "viewAs": "Xem như",
+      "viewAsMeAdmin": "— Tôi (Quản trị) —",
+      "viewAsMeOwner": "— Tôi (Chủ sở hữu) —",
+      "viewAsAllInstructors": "★ Tất cả giáo viên"
+    }
+  }
+}

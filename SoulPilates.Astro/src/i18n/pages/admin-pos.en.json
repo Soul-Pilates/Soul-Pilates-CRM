@@ -1,0 +1,263 @@
+{
+  "admin": {
+    "pos": {
+      "saleMode": {
+        "client": "Client Sale",
+        "rental": "Studio Rental Sale",
+        "switchToRentalWarning": "Switch to Studio Rental Sale to sell rental products.",
+        "switchToClientWarning": "Studio rental checkout only supports studio rental products.",
+        "finishCartFirst": "Finish or clear the current cart before switching sale type."
+      },
+      "voucherBtn": "🎟 Record Voucher",
+      "client": {
+        "searchPlaceholderClient": "Search by name, email, or phone…",
+        "searchPlaceholderRental": "Search freelance instructors...",
+        "newBtn": "New",
+        "selectFirstForClasses": "Select a client first to interact with classes",
+        "selectClientFirst": "Please select a client first",
+        "selectInstructorFirst": "Please select a freelance instructor first",
+        "missingRentalProfile": "This freelance instructor is missing a linked rental billing profile."
+      },
+      "credits": {
+        "label": "📦 Credits:",
+        "group": "Group: {count}",
+        "mat": "Mat: {count}",
+        "private": "Private: {count}"
+      },
+      "products": {
+        "title": "Products",
+        "creditsBadge": "{count} credits"
+      },
+      "tabs": {
+        "all": "All",
+        "packages": "Packages",
+        "classes": "Classes",
+        "studioRentals": "Studio Rentals",
+        "merch": "Merch"
+      },
+      "calendar": {
+        "previousWeek": "Previous week",
+        "nextWeek": "Next week",
+        "today": "Today",
+        "allInstructors": "All Instructors",
+        "class": "Class",
+        "unknown": "—",
+        "classesCount": "{count} classes",
+        "sessionsCount": "{count} Sessions",
+        "full": "Full",
+        "spotsLeft": "{count} left",
+        "booked": "✓ Booked",
+        "unpaid": "⚠️ Unpaid",
+        "selectClientFirst": "Select a client first to interact with classes"
+      },
+      "popup": {
+        "bookingTitle": "📋 {name}'s Booking{qty}",
+        "ref": "Ref: {ref}",
+        "paid": "✅ Paid",
+        "unpaid": "⚠️ Unpaid",
+        "paymentCollected": "Payment already collected ✓",
+        "addToCartCollect": "💰 Add to Cart — Collect {amount}",
+        "payment": "Payment",
+        "sessionFull": "This session is full",
+        "close": "✕ Close",
+        "walkInSlot": "🎟️ Book Walk-in Slot ({price})",
+        "additionalSeat": "(additional seat)",
+        "missingPayment": "⚠️ Missing payment{amount}",
+        "attendeesMissingPayment": "⚠️ {count} attendee{plural} with missing payment"
+      },
+      "cart": {
+        "title": "Cart",
+        "clear": "Clear",
+        "emptyState": "Add a product to start a sale",
+        "collectTag": "COLLECT",
+        "balanceTag": "₫ BALANCE",
+        "creditTag": "CREDIT",
+        "partialInvoiceBalance": "⚠️ Partial invoice balance",
+        "useGroupCreditFallback": "📦 Use Group credit (fallback)",
+        "useDuoPrivateCreditFallback": "📦 Use Duo Private credit (fallback)",
+        "useCreditFormat": "📦 Use {format} credit",
+        "formatPrivate": "Private",
+        "formatMat": "Mat",
+        "formatGroup": "Group",
+        "creditsLeft": "({count} left)",
+        "noCreditsRemaining": "No {format} credits remaining.",
+        "alreadyInCart": "This session is already in the cart.",
+        "bookingAlreadyInCart": "This booking is already in the cart.",
+        "invoiceAlreadyInCart": "This invoice is already in the cart.",
+        "noPaymentDue": "\"{name}\" does not have any payment due.",
+        "collectAdded": "Added collect-payment for {name}",
+        "invoiceBalanceAdded": "Invoice balance added: {amount} ₫",
+        "walkInAdded": "Walk-in slot added for {name}",
+        "invoiceBalanceName": "Balance — {invoiceNumber}",
+        "classSession": "Class Session"
+      },
+      "totals": {
+        "subtotal": "Subtotal",
+        "discount": "Discount",
+        "netTotal": "Net total"
+      },
+      "discount": {
+        "label": "Discount",
+        "placeholder": "VND or %",
+        "typeLabel": "Type",
+        "typeVnd": "VND",
+        "typePercent": "%"
+      },
+      "voucher": {
+        "applyLabel": "Apply voucher",
+        "batchNote": "(B2B partner batch)",
+        "none": "— None —",
+        "contributes": "{partner} voucher contributes −{amount} ₫ to this sale.",
+        "recordOnly": "{partner} voucher selected, but no automatic discount applies (record-only).",
+        "partnerFallback": "partner",
+        "modalTitle": "🎟 Record a voucher",
+        "whereFrom": "Where is the voucher from?",
+        "selectLocation": "Select location…",
+        "whichPromotion": "Which promotion?",
+        "selectPromotion": "Select promotion…",
+        "socksHandedOver": "Socks handed over — size & colour",
+        "selectSocks": "Select socks…",
+        "socksOutOfStock": "out of stock",
+        "socksLeft": "{count} left",
+        "willBeLinkedTo": "Will be linked to {name}.",
+        "anonymousNote": "No client selected — will be recorded anonymously for traffic tracking.",
+        "setUpFirst": "Set up voucher locations & promotions first (Referrals → Vouchers).",
+        "pickLocationAndPromotion": "Pick a location and a promotion.",
+        "pickSocksSizeColor": "Pick the socks size & colour handed over.",
+        "recording": "Recording…",
+        "recordBtn": "Record voucher",
+        "recordedSuccess": "Voucher recorded.",
+        "recordedSuccessSocks": "Voucher recorded — socks deducted from stock.",
+        "recordFailed": "Could not record the voucher.",
+        "recordedWithIssue": "Voucher recorded with issue: {reason}",
+        "redemptionFailed": "Voucher redemption failed (sale still saved).",
+        "unknownReason": "unknown"
+      },
+      "promo": {
+        "label": "Promo code",
+        "customerEnteredNote": "(customer-entered)",
+        "placeholder": "e.g. WELCOME10",
+        "applyBtn": "Apply",
+        "clearBtn": "Clear",
+        "cannotBeUsed": "This code can't be used on this cart.",
+        "networkError": "Network error — please try again.",
+        "recordedWithIssue": "Promo recorded with issue: {reason}",
+        "redemptionFailed": "Promo redemption failed (sale still saved)."
+      },
+      "referee": {
+        "label": "Partner / Referee"
+      },
+      "checkout": {
+        "invoiceError": "Invoice {invoiceNumber}: {reason}",
+        "networkErrorInvoice": "Network error collecting invoice {invoiceNumber}.",
+        "networkErrorCollect": "Network error collecting \"{name}\".",
+        "classError": "Class \"{name}\": {reason}",
+        "networkErrorClass": "Network error for \"{name}\".",
+        "bookingFailed": "Booking failed."
+      },
+      "note": {
+        "label": "Transaction Note (Optional)",
+        "placeholder": "e.g. came with boyfriend, buy 1 get 1 roots"
+      },
+      "payment": {
+        "amountPaidLabel": "Amount paid now",
+        "amountPaidNote": "(leave blank = full payment)",
+        "amountPaidPlaceholder": "Enter amount…",
+        "balanceDueLaterLabel": "Balance due later:",
+        "methodLabel": "Payment method",
+        "completeSaleBtn": "Complete Sale",
+        "methods": {
+          "cash": "Cash",
+          "bankTransfer": "Bank Transfer",
+          "momo": "MoMo",
+          "zalopay": "ZaloPay",
+          "creditCard": "Credit Card",
+          "wise": "Wise",
+          "stripe": "Stripe"
+        },
+        "collectFailed": "Payment failed. Please try again.",
+        "outOfStock": "Out of stock{label}: {available} available, {requested} requested.",
+        "cartEmpty": "Cart is empty"
+      },
+      "sale": {
+        "completed": "Sale completed",
+        "completedToast": "Sale completed{classMsg}{invoiceMsg} • Paid {amount} ₫{balMsg}",
+        "classBookingsCreated": " · {count} class booking{plural} created",
+        "invoiceBalancesSettled": " · {count} invoice balance{plural} settled",
+        "balanceDueSuffix": " — Balance due: {amount} ₫",
+        "receiptEmailedTo": "Receipt emailed to"
+      },
+      "receipt": {
+        "printBtn": "Print receipt",
+        "downloadBtn": "Download PDF",
+        "newSaleBtn": "New sale",
+        "fetchError": "Could not fetch receipt PDF"
+      },
+      "roster": {
+        "defaultClassName": "Class",
+        "loading": "Loading…",
+        "loadError": "Could not load roster.",
+        "free": "Free",
+        "paid": "✅ Paid",
+        "partial": "Partial",
+        "unpaid": "Unpaid",
+        "checkedIn": "✓ Checked in",
+        "checkIn": "Check in",
+        "collectBtn": "Collect",
+        "useCreditBtn": "Use credit",
+        "useCreditTitle": "Settle with a package credit",
+        "dueSuffix": " ₫ due",
+        "unknownClient": "Unknown",
+        "noAttendees": "No attendees booked in this class.",
+        "totalsLine": "{settled} settled · {unpaid} to collect{due}",
+        "dueTotalSuffix": " · {amount} ₫ due",
+        "collectAllBtn": "✅ Check in & collect all",
+        "processing": "Processing…",
+        "amountDiffersPrompt": "Amount ({amount} ₫) differs from expected ({expected} ₫).\nEnter a reason:",
+        "confirmCollectAll": "Check in and collect {count} attendee(s) via {method}?\n\nThis collects money only — settle any package clients individually with \"Use credit\" first.",
+        "paymentCollected": "Payment collected",
+        "settledWithCredit": "Settled with package credit",
+        "collectFailedGeneric": "Could not collect payment",
+        "collectFailedNamed": "Collect \"{name}\": {reason}",
+        "paymentFailedGeneric": "Payment failed."
+      },
+      "variant": {
+        "pickVariant": "Pick a variant",
+        "pickVariantFor": "Pick a variant — {name}",
+        "loadingVariants": "Loading variants…",
+        "noVariants": "No variants configured for this product yet.",
+        "outOfStock": "Out of stock",
+        "inStock": "{count} in stock",
+        "onlyNInStock": "Only {count} of \"{name}\" in stock.",
+        "variantFallback": "Variant",
+        "loadFailed": "Could not load variants."
+      },
+      "sock": {
+        "single": "Single",
+        "pack": "{size}-Pack",
+        "reviewReward": "Review reward",
+        "pair": "Pair {n}",
+        "pickColour": "Pick a colour",
+        "googleReviewReward": "Google review reward",
+        "total": "Total",
+        "addToCart": "Add to cart",
+        "addPackToCart": "Add pack to cart",
+        "giveAwayPair": "Give away pair",
+        "onlyNInStockColorSize": "Only {count} of {color}/{size} in stock.",
+        "giveawayFailed": "Giveaway failed.",
+        "gaveAwaySuccess": "Gave away {color}/{size} pair (review reward)."
+      },
+      "quickAdd": {
+        "modalTitle": "Quick add client",
+        "cancelBtn": "Cancel",
+        "saveAndSelectBtn": "Save & select",
+        "savingBtn": "Saving…",
+        "clientAddedAndSelected": "Client \"{name}\" added and selected",
+        "saveFailed": "Failed to save client. Please try again."
+      },
+      "sessionPicker": {
+        "pickSession": "Pick a session"
+      }
+    }
+  }
+}

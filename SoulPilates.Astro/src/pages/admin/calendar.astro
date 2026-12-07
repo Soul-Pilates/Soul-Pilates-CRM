@@ -521,33 +521,33 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
   <!-- Top Bar -->
   <div class="cal-topbar">
     <div class="cal-topbar-left">
-      <div class="cal-topbar-title">Calendar</div>
-      <div class="cal-topbar-subtitle">View and manage all classes, bookings</div>
+      <div class="cal-topbar-title" data-i18n="admin.calendar.title">Calendar</div>
+      <div class="cal-topbar-subtitle" data-i18n="admin.calendar.subtitle">View and manage all classes, bookings</div>
     </div>
     <div class="cal-topbar-right">
-      <button class="btn btn-ghost btn-sm" id="btnToday" onclick="jumpToday()">Today</button>
+      <button class="btn btn-ghost btn-sm" id="btnToday" onclick="jumpToday()" data-i18n="admin.calendar.today">Today</button>
       <div class="cal-nav-cluster">
-        <button class="cal-nav-btn" onclick="changeWeek(-1)" title="Previous">
+        <button class="cal-nav-btn" onclick="changeWeek(-1)" title="Previous" aria-label="Previous" data-i18n-aria="admin.calendar.previous">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
         </button>
-        <button class="cal-nav-btn" onclick="changeWeek(1)" title="Next">
+        <button class="cal-nav-btn" onclick="changeWeek(1)" title="Next" aria-label="Next" data-i18n-aria="admin.calendar.next">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
         </button>
       </div>
       <span class="cal-date-label" id="weekLabel"></span>
       <select class="cal-filter-select" id="filterInstructor" onchange="filterByInstructor()">
-        <option value="">All Instructors</option>
+        <option value="" data-i18n="admin.calendar.allInstructors">All Instructors</option>
       </select>
       <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--color-text-muted);cursor:pointer;white-space:nowrap;">
-        <input type="checkbox" id="filterHasAttendees" onchange="filterByHasAttendees()" style="accent-color:var(--color-brand-accent,#c8a45d);cursor:pointer;" /> Has attendees
+        <input type="checkbox" id="filterHasAttendees" onchange="filterByHasAttendees()" style="accent-color:var(--color-brand-accent,#c8a45d);cursor:pointer;" /> <span data-i18n="admin.calendar.hasAttendees">Has attendees</span>
       </label>
       <button class="btn btn-secondary btn-sm" onclick="openBlockModal()" id="blockTimeBtn" style="font-size:12px;">
         <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg>
-        Block
+        <span data-i18n="admin.calendar.block">Block</span>
       </button>
       <button class="btn btn-primary btn-sm" onclick="openNewSession()" style="display:flex;align-items:center;gap:4px;">
         <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        Add Class
+        <span data-i18n="admin.calendar.addClass">Add Class</span>
       </button>
     </div>
   </div>
@@ -556,24 +556,24 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
   <div class="cal-toolbar">
     <div class="cal-toolbar-left">
       <div class="cal-seg">
-        <button class="cal-seg-btn active" data-view="week" onclick="setView('week')">Week</button>
-        <button class="cal-seg-btn" data-view="day" onclick="setView('day')">Day</button>
-        <button class="cal-seg-btn" data-view="month" onclick="setView('month')">Month</button>
+        <button class="cal-seg-btn active" data-view="week" onclick="setView('week')" data-i18n="admin.calendar.views.week">Week</button>
+        <button class="cal-seg-btn" data-view="day" onclick="setView('day')" data-i18n="admin.calendar.views.day">Day</button>
+        <button class="cal-seg-btn" data-view="month" onclick="setView('month')" data-i18n="admin.calendar.views.month">Month</button>
       </div>
       <select class="cal-filter-select" id="groupBySelect" style="display:none;">
-        <option value="timeline">By Timeline</option>
-        <option value="instructor">By Instructor</option>
-        <option value="difficulty">By Difficulty</option>
-        <option value="format">By Format</option>
+        <option value="timeline" data-i18n="admin.calendar.groupBy.timeline">By Timeline</option>
+        <option value="instructor" data-i18n="admin.calendar.groupBy.instructor">By Instructor</option>
+        <option value="difficulty" data-i18n="admin.calendar.groupBy.difficulty">By Difficulty</option>
+        <option value="format" data-i18n="admin.calendar.groupBy.format">By Format</option>
       </select>
     </div>
     <div class="cal-toolbar-right">
-      <label style="font-size:11px;font-weight:600;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:.3px;">Color by</label>
+      <label style="font-size:11px;font-weight:600;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:.3px;" data-i18n="admin.calendar.colorByLabel">Color by</label>
       <select class="cal-filter-select" id="colorBySelect" onchange="setColorBy(this.value)">
-        <option value="format">Format</option>
-        <option value="equipment">Equipment</option>
-        <option value="instructor">Instructor</option>
-        <option value="difficulty">Difficulty</option>
+        <option value="format" data-i18n="admin.calendar.colorBy.format">Format</option>
+        <option value="equipment" data-i18n="admin.calendar.colorBy.equipment">Equipment</option>
+        <option value="instructor" data-i18n="admin.calendar.colorBy.instructor">Instructor</option>
+        <option value="difficulty" data-i18n="admin.calendar.colorBy.difficulty">Difficulty</option>
       </select>
     </div>
   </div>
@@ -602,38 +602,38 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
 <div class="modal-overlay" id="sessionModal">
   <div class="modal">
     <div class="modal-header">
-      <span class="modal-title">New class session</span>
-      <button class="modal-close" onclick="closeModal()">
+      <span class="modal-title" data-i18n="admin.calendar.modal.newSession.title">New class session</span>
+      <button class="modal-close" onclick="closeModal()" aria-label="Close" data-i18n-aria="admin.calendar.modal.newSession.close">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
     <div class="modal-body">
       <div class="form-group">
-        <label class="form-label">Date & Start time</label>
+        <label class="form-label" data-i18n="admin.calendar.modal.newSession.dateStart">Date & Start time</label>
         <input type="datetime-local" class="form-control" id="sStart" />
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
         <div class="form-group">
-          <label class="form-label">Duration (min)</label>
+          <label class="form-label" data-i18n="admin.calendar.modal.newSession.duration">Duration (min)</label>
           <input type="number" class="form-control" id="sDuration" value="60" />
         </div>
         <div class="form-group">
-          <label class="form-label">Capacity</label>
+          <label class="form-label" data-i18n="admin.calendar.modal.newSession.capacity">Capacity</label>
           <input type="number" class="form-control" id="sCapacity" value="10" />
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label">Class Blueprint</label>
-        <select class="form-control" id="sBlueprintId"><option value="">Select a class...</option></select>
+        <label class="form-label" data-i18n="admin.calendar.modal.newSession.blueprint">Class Blueprint</label>
+        <select class="form-control" id="sBlueprintId"><option value="" data-i18n="admin.calendar.modal.newSession.selectClass">Select a class...</option></select>
       </div>
       <div class="form-group">
-        <label class="form-label">Instructor</label>
-        <select class="form-control" id="sInstructorId"><option value="">Select instructor...</option></select>
+        <label class="form-label" data-i18n="admin.calendar.modal.newSession.instructor">Instructor</label>
+        <select class="form-control" id="sInstructorId"><option value="" data-i18n="admin.calendar.modal.newSession.selectInstructor">Select instructor...</option></select>
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
-      <button class="btn btn-primary" onclick="saveSession()">Create</button>
+      <button class="btn btn-secondary" onclick="closeModal()" data-i18n="admin.calendar.modal.cancel">Cancel</button>
+      <button class="btn btn-primary" onclick="saveSession()" data-i18n="admin.calendar.modal.newSession.create">Create</button>
     </div>
   </div>
 </div>
@@ -642,33 +642,33 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
 <div class="modal-overlay" id="blockModal">
   <div class="modal">
     <div class="modal-header">
-      <span class="modal-title">Block Time Slot</span>
-      <button class="modal-close" onclick="closeBlockModal()">
+      <span class="modal-title" data-i18n="admin.calendar.modal.block.title">Block Time Slot</span>
+      <button class="modal-close" onclick="closeBlockModal()" aria-label="Close" data-i18n-aria="admin.calendar.modal.block.close">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
     <div class="modal-body">
       <div class="form-group">
-        <label class="form-label">Start Time</label>
+        <label class="form-label" data-i18n="admin.calendar.modal.block.startTime">Start Time</label>
         <input type="datetime-local" class="form-control" id="bStart" />
       </div>
       <div class="form-group">
-        <label class="form-label">Duration (min)</label>
+        <label class="form-label" data-i18n="admin.calendar.modal.block.duration">Duration (min)</label>
         <input type="number" class="form-control" id="bDuration" value="60" />
       </div>
       <div class="form-group">
-        <label class="form-label">Reason</label>
-        <input type="text" class="form-control" id="bReason" placeholder="e.g. Maintenance, Staff Training" />
+        <label class="form-label" data-i18n="admin.calendar.modal.block.reason">Reason</label>
+        <input type="text" class="form-control" id="bReason" placeholder="e.g. Maintenance, Staff Training" data-i18n-placeholder="admin.calendar.modal.block.reasonPlaceholder" />
       </div>
       <div class="form-group">
-        <label class="form-label" style="margin-bottom:8px;">Block Scope</label>
+        <label class="form-label" style="margin-bottom:8px;" data-i18n="admin.calendar.modal.block.scope">Block Scope</label>
         <div style="display:flex;flex-direction:column;gap:8px;">
           <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;">
-            <input type="radio" name="blockScope" value="GLOBAL" checked /> Global (all classes)
+            <input type="radio" name="blockScope" value="GLOBAL" checked /> <span data-i18n="admin.calendar.modal.block.global">Global (all classes)</span>
           </label>
           <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;">
             <input type="radio" name="blockScope" value="FORMAT" />
-            <span>Format</span>
+            <span data-i18n="admin.calendar.modal.block.formatLabel">Format</span>
             <select class="form-control" id="bScopeFormat" style="width:140px;margin-left:4px;" disabled>
               <option value="GROUP">GROUP</option>
               <option value="PRIVATE">PRIVATE</option>
@@ -677,7 +677,7 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
           </label>
           <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;">
             <input type="radio" name="blockScope" value="DIFFICULTY" />
-            <span>Difficulty</span>
+            <span data-i18n="admin.calendar.modal.block.difficultyLabel">Difficulty</span>
             <select class="form-control" id="bScopeDifficulty" style="width:160px;margin-left:4px;" disabled>
               <option value="ALL_LEVELS">ALL_LEVELS</option>
               <option value="BEGINNER">BEGINNER</option>
@@ -689,22 +689,22 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn btn-secondary" onclick="closeBlockModal()">Cancel</button>
-      <button class="btn btn-primary" onclick="saveBlock()" style="background:var(--color-danger);border-color:var(--color-danger);">Block Time</button>
+      <button class="btn btn-secondary" onclick="closeBlockModal()" data-i18n="admin.calendar.modal.cancel">Cancel</button>
+      <button class="btn btn-primary" onclick="saveBlock()" style="background:var(--color-danger);border-color:var(--color-danger);" data-i18n="admin.calendar.modal.block.blockBtn">Block Time</button>
     </div>
   </div>
 </div>
 
 <!-- Quick Actions Popover (floating) -->
 <div class="cal-floating" id="slotPopover">
-  <div class="cal-floating-header" id="slotPopoverLabel">Quick Actions</div>
+  <div class="cal-floating-header" id="slotPopoverLabel" data-i18n="admin.calendar.popover.quickActions">Quick Actions</div>
   <button class="cal-floating-btn" onclick="slotAction('session')">
     <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-    New Session
+    <span data-i18n="admin.calendar.popover.newSession">New Session</span>
   </button>
   <button class="cal-floating-btn danger" id="slotBlockBtn" onclick="slotAction('block')">
     <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg>
-    Block Time
+    <span data-i18n="admin.calendar.popover.blockTime">Block Time</span>
   </button>
 </div>
 
@@ -718,15 +718,15 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
 <div class="cal-floating" id="unblockPopover" style="min-width:240px;">
   <div class="cal-floating-header" style="color:var(--color-danger);">
     <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-    Remove Block
+    <span data-i18n="admin.calendar.popover.removeBlockTitle">Remove Block</span>
   </div>
   <div id="unblockPopoverLabel" style="padding:6px 12px 10px;font-size:12.5px;color:var(--color-text-secondary);line-height:1.4;"></div>
   <div style="display:flex;gap:6px;padding:4px 4px 2px;">
     <button class="cal-floating-btn danger" style="flex:1;justify-content:center;" onclick="confirmUnblock()">
       <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-      Remove Block
+      <span data-i18n="admin.calendar.popover.removeBlockBtn">Remove Block</span>
     </button>
-    <button class="cal-floating-btn" style="flex:1;justify-content:center;" onclick="hideUnblockPopover()">
+    <button class="cal-floating-btn" style="flex:1;justify-content:center;" onclick="hideUnblockPopover()" data-i18n="admin.calendar.popover.cancel">
       Cancel
     </button>
   </div>
@@ -744,7 +744,7 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
       <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
       <span id="classBlockConfirmLabel">Block class</span>
     </button>
-    <button class="cal-floating-btn" style="flex:1;justify-content:center;" onclick="hideClassBlockPopover()">
+    <button class="cal-floating-btn" style="flex:1;justify-content:center;" onclick="hideClassBlockPopover()" data-i18n="admin.calendar.popover.cancel">
       Cancel
     </button>
   </div>
@@ -756,11 +756,11 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
   <!-- PWA top bar -->
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
     <div>
-      <div style="font-size:20px;font-weight:700;color:var(--color-text-primary);letter-spacing:-0.3px;">Schedule</div>
-      <div id="pwaSubtitle" style="font-size:12px;color:var(--color-text-muted);margin-top:2px;">Loading…</div>
+      <div style="font-size:20px;font-weight:700;color:var(--color-text-primary);letter-spacing:-0.3px;" data-i18n="admin.calendar.pwa.schedule">Schedule</div>
+      <div id="pwaSubtitle" style="font-size:12px;color:var(--color-text-muted);margin-top:2px;" data-i18n="admin.calendar.pwa.loading">Loading…</div>
     </div>
     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-      <button onclick="pwaGoToday()" style="padding:6px 12px;font-size:11px;font-weight:600;border:1px solid var(--color-border);border-radius:6px;background:var(--color-surface);cursor:pointer;color:var(--color-text-muted);">Today</button>
+      <button onclick="pwaGoToday()" style="padding:6px 12px;font-size:11px;font-weight:600;border:1px solid var(--color-border);border-radius:6px;background:var(--color-surface);cursor:pointer;color:var(--color-text-muted);" data-i18n="admin.calendar.today">Today</button>
       <button onclick="pwaNav(-1)" style="width:30px;height:30px;border:1px solid var(--color-border);background:var(--color-surface);border-radius:6px;cursor:pointer;color:var(--color-text-muted);display:flex;align-items:center;justify-content:center;">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
       </button>
@@ -774,13 +774,13 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
   <!-- View toggle + attendee filter -->
   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
     <div style="display:inline-flex;border:1px solid var(--color-border);border-radius:6px;overflow:hidden;">
-      <button id="pwaViewDay"  onclick="pwaSetView('day')"  style="padding:6px 16px;border:none;background:var(--color-brand-accent);color:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;">Day</button>
-      <button id="pwaViewWeek" onclick="pwaSetView('week')" style="padding:6px 16px;border:none;border-left:1px solid var(--color-border);background:none;color:var(--color-text-muted);font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;">Week</button>
-      <button id="pwaViewMonth" onclick="pwaSetView('month')" style="padding:6px 16px;border:none;border-left:1px solid var(--color-border);background:none;color:var(--color-text-muted);font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;">Month</button>
+      <button id="pwaViewDay"  onclick="pwaSetView('day')"  style="padding:6px 16px;border:none;background:var(--color-brand-accent);color:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;" data-i18n="admin.calendar.views.day">Day</button>
+      <button id="pwaViewWeek" onclick="pwaSetView('week')" style="padding:6px 16px;border:none;border-left:1px solid var(--color-border);background:none;color:var(--color-text-muted);font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;" data-i18n="admin.calendar.views.week">Week</button>
+      <button id="pwaViewMonth" onclick="pwaSetView('month')" style="padding:6px 16px;border:none;border-left:1px solid var(--color-border);background:none;color:var(--color-text-muted);font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;" data-i18n="admin.calendar.views.month">Month</button>
     </div>
     <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--color-text-muted);cursor:pointer;user-select:none;">
       <input type="checkbox" id="pwaHasAttendees" checked onchange="window.__pwaToggleAttendees && window.__pwaToggleAttendees()" style="accent-color:var(--color-brand-accent,#c8a45d);cursor:pointer;" />
-      Has attendees
+      <span data-i18n="admin.calendar.hasAttendees">Has attendees</span>
     </label>
   </div>
 
@@ -800,8 +800,8 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
     <div style="width:52px;height:52px;margin:0 auto 14px;border-radius:50%;background:rgba(200,164,93,.1);display:flex;align-items:center;justify-content:center;color:var(--color-brand-accent);">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
     </div>
-    <div style="font-size:1rem;font-weight:600;color:var(--color-text-primary);margin-bottom:6px;">No sessions</div>
-    <div style="font-size:13px;" class="pwa-empty-hint">No classes found for this period.</div>
+    <div style="font-size:1rem;font-weight:600;color:var(--color-text-primary);margin-bottom:6px;" data-i18n="admin.calendar.pwa.noSessions">No sessions</div>
+    <div style="font-size:13px;" class="pwa-empty-hint" data-i18n="admin.calendar.pwa.noClassesFound">No classes found for this period.</div>
   </div>
 </div>
 
@@ -810,13 +810,13 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
   <!-- Speed-dial actions (hidden until FAB tapped) -->
   <div id="pwaFabMenu" style="position:fixed;right:20px;bottom:88px;z-index:1201;display:none;flex-direction:column;gap:10px;align-items:flex-end;">
     <button onclick="pwaFabAction('session')" style="display:flex;align-items:center;gap:10px;border:none;background:transparent;cursor:pointer;">
-      <span style="font-size:13px;font-weight:600;color:var(--color-text-primary);background:var(--color-surface);border:1px solid var(--color-border);padding:7px 12px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.15);">Add appointment</span>
+      <span style="font-size:13px;font-weight:600;color:var(--color-text-primary);background:var(--color-surface);border:1px solid var(--color-border);padding:7px 12px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.15);" data-i18n="admin.calendar.pwa.addAppointment">Add appointment</span>
       <span style="width:44px;height:44px;border-radius:50%;background:var(--color-surface);border:1px solid var(--color-border);display:flex;align-items:center;justify-content:center;color:var(--color-brand-accent);box-shadow:0 2px 10px rgba(0,0,0,.15);">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="12" y1="14" x2="12" y2="18"/><line x1="10" y1="16" x2="14" y2="16"/></svg>
       </span>
     </button>
     <button onclick="pwaFabAction('block')" style="display:flex;align-items:center;gap:10px;border:none;background:transparent;cursor:pointer;">
-      <span style="font-size:13px;font-weight:600;color:var(--color-text-primary);background:var(--color-surface);border:1px solid var(--color-border);padding:7px 12px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.15);">Block a time</span>
+      <span style="font-size:13px;font-weight:600;color:var(--color-text-primary);background:var(--color-surface);border:1px solid var(--color-border);padding:7px 12px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.15);" data-i18n="admin.calendar.pwa.blockATime">Block a time</span>
       <span style="width:44px;height:44px;border-radius:50%;background:var(--color-surface);border:1px solid var(--color-border);display:flex;align-items:center;justify-content:center;color:#ef4444;box-shadow:0 2px 10px rgba(0,0,0,.15);">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg>
       </span>
@@ -825,7 +825,7 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
   <!-- Backdrop when menu open -->
   <div id="pwaFabBackdrop" style="position:fixed;inset:0;z-index:1200;display:none;background:rgba(0,0,0,.25);"></div>
   <!-- Main FAB button -->
-  <button id="pwaFabBtn" aria-label="Add" style="position:fixed;right:20px;bottom:24px;z-index:1202;width:56px;height:56px;border-radius:50%;border:none;background:#C97B4B;color:#fff;box-shadow:0 6px 20px rgba(201,123,75,.45);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .2s;">
+  <button id="pwaFabBtn" aria-label="Add" data-i18n-aria="admin.calendar.pwa.addAria" style="position:fixed;right:20px;bottom:24px;z-index:1202;width:56px;height:56px;border-radius:50%;border:none;background:#C97B4B;color:#fff;box-shadow:0 6px 20px rgba(201,123,75,.45);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .2s;">
     <svg id="pwaFabIcon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
   </button>
 </div>
@@ -833,6 +833,8 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
 </AdminLayout>
 
 <script>
+  import { t, getLocale, translatePage } from "../../i18n/index.js";
+
   const API = import.meta.env.PUBLIC_API_URL;
   const token = localStorage.getItem("token");
   const myStaffId = localStorage.getItem("staffId") || null;
@@ -956,15 +958,15 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
 
     // Static markers that are independent of the color-by dimension.
     const staticItems = `
-      <div class="cal-legend-item"><span class="cal-legend-dot" style="background:var(--color-warning);"></span> Holiday</div>
-      <div class="cal-legend-item"><span class="cal-legend-dot" style="background:#6E2B2B;"></span> Blocked</div>
-      <div class="cal-legend-item"><span class="cal-legend-dot waitlist"></span> Waitlist</div>
-      <div class="cal-legend-item"><span class="cal-legend-dot" style="background:#34A853;"></span> Completed</div>
-      <div class="cal-legend-item"><span class="cal-legend-dot" style="background:#C0392B;"></span> No-show</div>
-      <div class="cal-legend-item"><span class="cal-legend-bar dashed"></span> Override</div>
-      <div class="cal-legend-item"><span class="cal-legend-bar dotted"></span> Freelance</div>`;
+      <div class="cal-legend-item"><span class="cal-legend-dot" style="background:var(--color-warning);"></span> ${esc(t('admin.calendar.legend.holiday'))}</div>
+      <div class="cal-legend-item"><span class="cal-legend-dot" style="background:#6E2B2B;"></span> ${esc(t('admin.calendar.legend.blocked'))}</div>
+      <div class="cal-legend-item"><span class="cal-legend-dot waitlist"></span> ${esc(t('admin.calendar.legend.waitlist'))}</div>
+      <div class="cal-legend-item"><span class="cal-legend-dot" style="background:#34A853;"></span> ${esc(t('admin.calendar.legend.completed'))}</div>
+      <div class="cal-legend-item"><span class="cal-legend-dot" style="background:#C0392B;"></span> ${esc(t('admin.calendar.legend.noShow'))}</div>
+      <div class="cal-legend-item"><span class="cal-legend-bar dashed"></span> ${esc(t('admin.calendar.legend.override'))}</div>
+      <div class="cal-legend-item"><span class="cal-legend-bar dotted"></span> ${esc(t('admin.calendar.legend.freelance'))}</div>`;
 
-    legend.innerHTML = (dimItems || '<div class="cal-legend-item" style="opacity:.6;">No classes in view</div>') + staticItems;
+    legend.innerHTML = (dimItems || `<div class="cal-legend-item" style="opacity:.6;">${esc(t('admin.calendar.legend.noClassesInView'))}</div>`) + staticItems;
   }
 
   function setColorBy(dim) {
@@ -1051,7 +1053,7 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
         return (a.name||'').localeCompare(b.name||'');
       });
       const sel = document.getElementById('filterInstructor');
-      sel.innerHTML = '<option value="">All Instructors</option>' +
+      sel.innerHTML = `<option value="">${esc(t('admin.calendar.allInstructors'))}</option>` +
         staffList.filter(s => s.isActive !== false && (s.role === 'INSTRUCTOR' || s.role === 'OWNER' || s.role === 'FREELANCE'))
         .map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
     } catch {}
@@ -1132,14 +1134,15 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
     end.setDate(end.getDate() + 7);
 
     // Update label
+    const loc = getLocale() === 'vi' ? 'vi-VN' : 'en-US';
     if (currentView === 'week') {
-      const s = weekStart.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-      const e = new Date(end.getTime()-1).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      const s = weekStart.toLocaleDateString(loc, { month: 'short', day: 'numeric' });
+      const e = new Date(end.getTime()-1).toLocaleDateString(loc, { month: 'short', day: 'numeric', year: 'numeric' });
       document.getElementById('weekLabel').textContent = `${s} – ${e}`;
     } else if (currentView === 'month') {
-      document.getElementById('weekLabel').textContent = selectedDayDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      document.getElementById('weekLabel').textContent = selectedDayDate.toLocaleDateString(loc, { month: 'long', year: 'numeric' });
     } else {
-      document.getElementById('weekLabel').textContent = selectedDayDate.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+      document.getElementById('weekLabel').textContent = selectedDayDate.toLocaleDateString(loc, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
     }
 
     allSessions = [];
@@ -1184,15 +1187,16 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
     headers.style.gridTemplateColumns = gtc;
     grid.style.gridTemplateColumns = gtc;
 
+    const weekLoc = getLocale() === 'vi' ? 'vi-VN' : 'en-US';
     headers.innerHTML = '<div class="cal-col-gutter"></div>' +
       Array.from({ length: cols }, (_, i) => {
         const d = new Date(weekStart); d.setDate(d.getDate() + i);
         const isToday = d.toDateString() === new Date().toDateString();
         const isHoliday = holidayDates.has(d.toISOString().slice(0,10));
         return `<div class="cal-col-header">
-          <div class="ch-wday">${d.toLocaleDateString('en-US', { weekday: 'short' })}</div>
+          <div class="ch-wday">${d.toLocaleDateString(weekLoc, { weekday: 'short' })}</div>
           <div class="ch-num ${isToday ? 'today' : ''}">${d.getDate()}</div>
-          ${isHoliday ? '<div style="font-size:9px;color:var(--color-warning);margin-top:2px;">Holiday</div>' : ''}
+          ${isHoliday ? `<div style="font-size:9px;color:var(--color-warning);margin-top:2px;">${esc(t('admin.calendar.grid.holiday'))}</div>` : ''}
         </div>`;
       }).join('');
 
@@ -1216,7 +1220,7 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
           const hol = scheduleConfig.holidays?.find(x => x.date === dateStr);
           const overlay = document.createElement('div');
           overlay.className = 'cal-holiday-overlay';
-          overlay.innerHTML = `<div class="hol-icon">📅</div><div class="hol-label">${esc(hol?.label || 'Studio Holiday')}</div><div class="hol-sub">No Classes</div>`;
+          overlay.innerHTML = `<div class="hol-icon">📅</div><div class="hol-label">${esc(hol?.label || t('admin.calendar.grid.studioHoliday'))}</div><div class="hol-sub">${esc(t('admin.calendar.grid.noClasses'))}</div>`;
           cell.appendChild(overlay);
         }
 
@@ -1256,13 +1260,25 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
         const st = staffList.find(s => s.id === id);
         return { key: id, label: st?.name || '—' };
       });
-      if (!columns.length) columns = [{ key: '__all', label: 'All' }];
+      if (!columns.length) columns = [{ key: '__all', label: t('admin.calendar.all') }];
     } else if (currentGroupBy === 'difficulty') {
-      columns = ['ALL_LEVELS','BEGINNER','INTERMEDIATE','ADVANCED'].map(k => ({ key: k, label: k.replace('_',' ') }));
+      const diffLabels = {
+        ALL_LEVELS: t('admin.calendar.difficulty.allLevels'),
+        BEGINNER: t('admin.calendar.difficulty.beginner'),
+        INTERMEDIATE: t('admin.calendar.difficulty.intermediate'),
+        ADVANCED: t('admin.calendar.difficulty.advanced'),
+      };
+      columns = ['ALL_LEVELS','BEGINNER','INTERMEDIATE','ADVANCED'].map(k => ({ key: k, label: diffLabels[k] }));
     } else if (currentGroupBy === 'format') {
-      columns = ['GROUP','PRIVATE','DUO'].map(k => ({ key: k, label: k }));
+      const fmtLabels = {
+        GROUP: t('admin.calendar.format.group'),
+        PRIVATE: t('admin.calendar.format.private'),
+        DUO: t('admin.calendar.format.duo'),
+      };
+      columns = ['GROUP','PRIVATE','DUO'].map(k => ({ key: k, label: fmtLabels[k] }));
     } else {
-      columns = [{ key: '__all', label: selectedDayDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) }];
+      const dayLoc = getLocale() === 'vi' ? 'vi-VN' : 'en-US';
+      columns = [{ key: '__all', label: selectedDayDate.toLocaleDateString(dayLoc, { weekday: 'short', month: 'short', day: 'numeric' }) }];
     }
 
     const gtc = `52px repeat(${columns.length}, 1fr)`;
@@ -1330,8 +1346,12 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
     grid.style.gridTemplateRows = '';
     grid.style.height = '';
 
-    const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    headers.innerHTML = dayNames.map(d => `<div class="cal-col-head">${d}</div>`).join('');
+    const dayNames = [
+      t('admin.calendar.weekday.mon'), t('admin.calendar.weekday.tue'), t('admin.calendar.weekday.wed'),
+      t('admin.calendar.weekday.thu'), t('admin.calendar.weekday.fri'), t('admin.calendar.weekday.sat'),
+      t('admin.calendar.weekday.sun'),
+    ];
+    headers.innerHTML = dayNames.map(d => `<div class="cal-col-head">${esc(d)}</div>`).join('');
 
     // Build the 6-week grid starting on the Monday on/before the 1st.
     const first = new Date(selectedDayDate.getFullYear(), selectedDayDate.getMonth(), 1);
@@ -1386,7 +1406,7 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
       if (daySessions.length > MAX) {
         const more = document.createElement('div');
         more.className = 'cal-month-more';
-        more.textContent = `+${daySessions.length - MAX} more`;
+        more.textContent = t('admin.calendar.grid.moreCount', { count: daySessions.length - MAX });
         more.addEventListener('click', () => { currentView = 'day'; selectedDayDate = new Date(cellDate); document.querySelectorAll('.cal-seg-btn').forEach(b => b.classList.toggle('active', b.dataset.view === 'day')); renderCalendar(); });
         cell.appendChild(more);
       }
@@ -1432,12 +1452,12 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
         scopeHtml = `<span class="ev-block-scope" style="background:var(--color-brand-accent);color:#fff;">${s.blockScopeValue}</span>`;
       else if (s.blockScope === 'DIFFICULTY' && s.blockScopeValue)
         scopeHtml = `<span class="ev-block-scope" style="background:var(--color-warning);color:#000;">${s.blockScopeValue}</span>`;
-      const headline = isStandaloneBlock ? (s.blockedReason || 'Blocked') : (s.className || 'Class');
-      const hint = isStandaloneBlock ? 'Click to remove' : 'Blocked · click to unblock';
+      const headline = isStandaloneBlock ? (s.blockedReason || t('admin.calendar.event.blockedFallback')) : (s.className || t('admin.calendar.event.classFallback'));
+      const hint = isStandaloneBlock ? t('admin.calendar.event.clickToRemove') : t('admin.calendar.event.blockedClickToUnblock');
       ev.innerHTML = `<div class="ev-block-icon">🔒</div>
-        <div class="ev-block-label">${isStandaloneBlock ? 'Studio Blocked' : 'Class Blocked'}</div>
+        <div class="ev-block-label">${isStandaloneBlock ? esc(t('admin.calendar.event.studioBlocked')) : esc(t('admin.calendar.event.classBlocked'))}</div>
         <div class="ev-block-reason">${esc(headline)}</div>${scopeHtml}
-        <div class="ev-block-unblock" style="font-size:9px;margin-top:4px;opacity:0.7;">${hint}</div>`;
+        <div class="ev-block-unblock" style="font-size:9px;margin-top:4px;opacity:0.7;">${esc(hint)}</div>`;
       if (myRole === 'ADMIN' || myRole === 'MANAGER' || myRole === 'OWNER' || myRole === 'RECEPTIONIST' || myRole === 'HEADINSTRUCTOR') {
         ev.style.cursor = 'pointer';
         if (isStandaloneBlock)
@@ -1489,7 +1509,7 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
 
     ev.innerHTML = `
       <div class="ev-time">${esc(timeStr)}</div>
-      <div class="ev-name">${esc(s.className || 'Class')}</div>
+      <div class="ev-name">${esc(s.className || t('admin.calendar.event.classFallback'))}</div>
       <div class="ev-instructor">
         <span class="ev-inst-avatar" style="background:${color.accent};">${esc(initials)}</span>
         <span class="ev-inst-name">${esc(s.instructorName || '—')}</span>
@@ -1497,7 +1517,7 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
       <div class="ev-capacity">👥 ${s.currentBookings ?? 0} / ${s.capacity ?? '?'}</div>
       <div class="ev-clients" data-sid="${s.id}"></div>
       ${waitlistCount > 0 ? `<span class="ev-waitlist-badge">!${waitlistCount}</span>` : ''}
-      ${s.isPublic === false ? `<span class="ev-private-badge" title="Hidden from the public booking page">🔒</span>` : ''}
+      ${s.isPublic === false ? `<span class="ev-private-badge" title="${esc(t('admin.calendar.event.hiddenFromPublic'))}">🔒</span>` : ''}
     `;
 
     ev.addEventListener('click', e => { e.stopPropagation(); openDetailPanel(s); });
@@ -1526,10 +1546,10 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
       return `<span class="pill-dot" style="background:${c.accent};"></span>`;
     }).join('');
     const needBadge = needsCount
-      ? `<span class="pill-need-badge" title="${needsCount} class${needsCount !== 1 ? 'es' : ''} to complete">⚠ ${needsCount}</span>`
+      ? `<span class="pill-need-badge" title="${esc(t(needsCount !== 1 ? 'admin.calendar.multiPill.needCompletePlural' : 'admin.calendar.multiPill.needCompleteSingular', { count: needsCount }))}">⚠ ${needsCount}</span>`
       : '';
     pill.innerHTML = `<span class="pill-dots">${dots}</span>
-      <span class="pill-label">${sessions.length} class${sessions.length !== 1 ? 'es' : ''}</span>
+      <span class="pill-label">${esc(t(sessions.length !== 1 ? 'admin.calendar.multiPill.classPlural' : 'admin.calendar.multiPill.classSingular', { count: sessions.length }))}</span>
       ${needBadge}
       <span class="pill-arrow">▼</span>`;
     pill.addEventListener('click', e => { e.stopPropagation(); showMultiDropdown(e, sessions, date); });
@@ -1578,7 +1598,7 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
           pill.insertBefore(badge, pill.querySelector('.pill-arrow'));
         }
         badge.textContent = `⚠ ${needsCount}`;
-        badge.title = `${needsCount} class${needsCount !== 1 ? 'es' : ''} to complete`;
+        badge.title = t(needsCount !== 1 ? 'admin.calendar.multiPill.needCompletePlural' : 'admin.calendar.multiPill.needCompleteSingular', { count: needsCount });
       } else if (badge) {
         badge.remove();
       }
@@ -1605,7 +1625,7 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
     hideMultiDropdown();
     popoverDate = date;
     const pop = document.getElementById('slotPopover');
-    const dayStr = date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    const dayStr = date.toLocaleDateString(getLocale() === 'vi' ? 'vi-VN' : 'en-US', { weekday: 'short', month: 'short', day: 'numeric' });
     const hourStr = fmtHour(date.getHours());
     document.getElementById('slotPopoverLabel').textContent = `${dayStr} · ${hourStr}`;
     const sb = document.getElementById('slotBlockBtn');
@@ -1641,8 +1661,8 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
     hideSlotPopover();
     _multiSessions = sessions;
     const dd = document.getElementById('multiDropdown');
-    const dayStr = date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-    document.getElementById('multiDropdownHeader').textContent = `${dayStr} · ${sessions.length} sessions`;
+    const dayStr = date.toLocaleDateString(getLocale() === 'vi' ? 'vi-VN' : 'en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    document.getElementById('multiDropdownHeader').textContent = `${dayStr} · ${t(sessions.length !== 1 ? 'admin.calendar.multiPill.sessionsPlural' : 'admin.calendar.multiPill.sessionsSingular', { count: sessions.length })}`;
     document.getElementById('multiDropdownList').innerHTML = sessions.map((s,i) => {
       const st = new Date(s.startTime), et = new Date(s.endTime);
       const isBlocked = s.status === 'BLOCKED';
@@ -1650,9 +1670,9 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
       const initials = isBlocked ? '🔒' : (s.instructorName||'?').split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
       const timeRange = `${fmtTime(st)} – ${fmtTime(et)}`;
       const spotsLeft = isBlocked ? '' : Math.max(0, (s.capacity||0) - (s.currentBookings||0));
-      const capacityHtml = isBlocked ? '' : `<span style="font-size:9px;padding:1px 5px;border-radius:3px;background:rgba(255,255,255,0.08);color:${color.text};">${s.currentBookings??0}/${s.capacity??'?'} · ${spotsLeft} left</span>`;
+      const capacityHtml = isBlocked ? '' : `<span style="font-size:9px;padding:1px 5px;border-radius:3px;background:rgba(255,255,255,0.08);color:${color.text};">${s.currentBookings??0}/${s.capacity??'?'} · ${spotsLeft} ${esc(t('admin.calendar.multiPill.spotsLeft'))}</span>`;
       const needs = sessionNeedsCompletion(s);
-      const needBadge = needs ? `<span style="font-size:9px;font-weight:800;background:#EEFF00;color:#3a3d00;padding:1px 5px;border-radius:3px;margin-left:6px;">⚠ COMPLETE</span>` : '';
+      const needBadge = needs ? `<span style="font-size:9px;font-weight:800;background:#EEFF00;color:#3a3d00;padding:1px 5px;border-radius:3px;margin-left:6px;">⚠ ${esc(t('admin.calendar.multiPill.completeBadge'))}</span>` : '';
       const rowStyle = needs
         ? `border:2px solid #EEFF00;background:rgba(238,255,0,0.14);`
         : `border-left-color:${color.accent};background:${color.bg};`;
@@ -1660,8 +1680,8 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
         <div style="display:flex;align-items:center;gap:8px;">
           <span style="width:26px;height:26px;border-radius:50%;background:${color.accent};display:inline-flex;align-items:center;justify-content:center;font-size:${isBlocked?'13':'10'}px;font-weight:700;color:#fff;flex-shrink:0;">${esc(initials)}</span>
           <div style="flex:1;min-width:0;">
-            <div style="font-size:12px;font-weight:700;color:var(--color-text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(isBlocked ? (s.blockedReason||'Blocked') : (s.className||'Class'))}${needBadge}</div>
-            <div style="font-size:10.5px;color:var(--color-text-muted);margin-top:1px;">${isBlocked ? '🔒 Studio Blocked' : esc(s.instructorName||'—')}</div>
+            <div style="font-size:12px;font-weight:700;color:var(--color-text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(isBlocked ? (s.blockedReason||t('admin.calendar.event.blockedFallback')) : (s.className||t('admin.calendar.event.classFallback')))}${needBadge}</div>
+            <div style="font-size:10.5px;color:var(--color-text-muted);margin-top:1px;">${isBlocked ? '🔒 ' + esc(t('admin.calendar.event.studioBlocked')) : esc(s.instructorName||'—')}</div>
           </div>
         </div>
         <div style="margin-top:6px;display:flex;align-items:center;justify-content:space-between;">
@@ -1725,9 +1745,9 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
     if (document.getElementById('sInstructorId').options.length > 1) return;
     try {
       const prods = await fetch(`${API}/api/classblueprint`, { headers: { Authorization: 'Bearer ' + token } }).then(r => r.json());
-      document.getElementById('sInstructorId').innerHTML = '<option value="">Select instructor...</option>' +
+      document.getElementById('sInstructorId').innerHTML = `<option value="">${esc(t('admin.calendar.modal.newSession.selectInstructor'))}</option>` +
         staffList.filter(s => s.isActive !== false).map(s => `<option value="${s.id}">${esc(s.name)} (${s.role})</option>`).join('');
-      document.getElementById('sBlueprintId').innerHTML = '<option value="">Select a class...</option>' +
+      document.getElementById('sBlueprintId').innerHTML = `<option value="">${esc(t('admin.calendar.modal.newSession.selectClass'))}</option>` +
         prods.map(p => `<option value="${p.id}">${esc(p.className)}</option>`).join('');
     } catch {}
   }
@@ -1800,7 +1820,7 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
     hideSlotPopover(); hideMultiDropdown();
     const pop = document.getElementById('unblockPopover');
     document.getElementById('unblockPopoverLabel').textContent =
-      `Remove block: "${session.blockedReason || 'Blocked'}"?`;
+      t('admin.calendar.popover.removeBlockConfirm', { reason: session.blockedReason || t('admin.calendar.event.blockedFallback') });
     let top = e.clientY + 4, left = e.clientX + 4;
     pop.classList.add('open');
     requestAnimationFrame(() => {
@@ -1828,7 +1848,7 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
       if (!r.ok) throw new Error(await r.text());
       renderCalendar();
     } catch (err) {
-      alert('Failed to remove block: ' + err.message);
+      alert(t('admin.calendar.toast.failedRemoveBlock') + ': ' + err.message);
     }
   }
 
@@ -1858,13 +1878,13 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
     _classBlockMode = block;
     hideSlotPopover(); hideMultiDropdown(); hideUnblockPopover();
     const pop = document.getElementById('classBlockPopover');
-    const name = session.className || 'this class';
+    const name = session.className || t('admin.calendar.event.classFallback');
     document.getElementById('classBlockPopoverTitle').textContent =
-      block ? 'Block this class' : 'Unblock this class';
+      block ? t('admin.calendar.popover.blockThisClass') : t('admin.calendar.popover.unblockThisClass');
     document.getElementById('classBlockPopoverLabel').textContent = block
-      ? `Hide "${name}" from the public booking page and stop taking reservations? Only allowed when it has no booked attendees.`
-      : `Make "${name}" bookable again and return it to the public schedule?`;
-    document.getElementById('classBlockConfirmLabel').textContent = block ? 'Block class' : 'Unblock class';
+      ? t('admin.calendar.popover.blockClassConfirm', { name })
+      : t('admin.calendar.popover.unblockClassConfirm', { name });
+    document.getElementById('classBlockConfirmLabel').textContent = block ? t('admin.calendar.popover.blockClassBtn') : t('admin.calendar.popover.unblockClassBtn');
     let top = e.clientY + 4, left = e.clientX + 4;
     pop.classList.add('open');
     requestAnimationFrame(() => {
@@ -1892,11 +1912,11 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
         body: JSON.stringify({ blocked: block }),
       });
       if (!r.ok) throw new Error(await readApiError(r));
-      window.showToast?.(block ? 'Class blocked' : 'Class unblocked', 'success');
+      window.showToast?.(block ? t('admin.calendar.toast.classBlocked') : t('admin.calendar.toast.classUnblocked'), 'success');
       renderCalendar();
     } catch (err) {
       // Surfaces the API's clear rejection (e.g. has booked attendees) as a toast.
-      window.showToast?.(err.message || 'Failed to update class block status', 'error');
+      window.showToast?.(err.message || t('admin.calendar.toast.failedBlockStatus'), 'error');
     }
   }
 
@@ -1941,7 +1961,18 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
   const colorBySel = document.getElementById('colorBySelect');
   if (colorBySel) colorBySel.value = colorBy;
 
+  translatePage();
   loadScheduleConfig().then(() => loadStaff().then(() => renderCalendar()));
+
+  // AdminLayout re-runs translatePage() for the static [data-i18n] elements on
+  // locale change, but the calendar grid, legend, and PWA list are all built
+  // from template strings (not data-i18n) — rebuild them too so nothing is
+  // left in the old language after a switch.
+  window.addEventListener('sp-locale-change', () => {
+    loadStaff();
+    if (IS_PWA) { window.__pwaRefresh?.(); }
+    else { renderCalendar(); }
+  });
 
   /* ═══ Window exports ═══ */
   window.changeWeek = changeWeek;
@@ -2030,9 +2061,10 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
       const { start, end } = pwaGetRange();
       const lbl = document.getElementById('pwaPeriodLabel');
       if (!lbl) return;
-      if (pwaView_ === 'day') lbl.textContent = start.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-      else if (pwaView_ === 'week') lbl.textContent = `${start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${end.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
-      else lbl.textContent = start.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      const loc = getLocale() === 'vi' ? 'vi-VN' : 'en-US';
+      if (pwaView_ === 'day') lbl.textContent = start.toLocaleDateString(loc, { weekday: 'short', month: 'short', day: 'numeric' });
+      else if (pwaView_ === 'week') lbl.textContent = `${start.toLocaleDateString(loc, { month: 'short', day: 'numeric' })} – ${end.toLocaleDateString(loc, { month: 'short', day: 'numeric' })}`;
+      else lbl.textContent = start.toLocaleDateString(loc, { month: 'long', year: 'numeric' });
     }
 
     async function pwaLoad() {
@@ -2069,7 +2101,7 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
       const emp  = document.getElementById('pwaEmpty');
       const sub  = document.getElementById('pwaSubtitle');
       list.innerHTML = '';
-      if (sub) sub.textContent = `${sessions.length} session${sessions.length !== 1 ? 's' : ''}`;
+      if (sub) sub.textContent = t(sessions.length !== 1 ? 'admin.calendar.pwa.sessionsPlural' : 'admin.calendar.pwa.sessionsSingular', { count: sessions.length });
       if (!sessions.length) {
         emp.style.display = '';
         // Distinguish "genuinely empty period" from "all hidden by the filter".
@@ -2077,8 +2109,8 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
         const hint = emp.querySelector('.pwa-empty-hint');
         if (hint) {
           hint.textContent = (pwaHasAttendees && totalNonBlocked > 0)
-            ? `${totalNonBlocked} empty class${totalNonBlocked !== 1 ? 'es' : ''} hidden — turn off "Has attendees" to show them.`
-            : 'No classes found for this period.';
+            ? t(totalNonBlocked !== 1 ? 'admin.calendar.pwa.emptyHiddenPlural' : 'admin.calendar.pwa.emptyHiddenSingular', { count: totalNonBlocked })
+            : t('admin.calendar.pwa.noClassesFound');
         }
         return;
       }
@@ -2098,7 +2130,8 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
         const isToday = d.toDateString() === today.toDateString();
         const hdr = document.createElement('div');
         hdr.style.cssText = `font-size:11px;font-weight:700;color:${isToday ? 'var(--color-brand-accent)' : 'var(--color-text-muted)'};text-transform:uppercase;letter-spacing:.06em;padding:12px 0 7px;margin-top:6px;border-bottom:1px solid var(--color-border-subtle);`;
-        hdr.textContent = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) + (isToday ? '  —  Today' : '');
+        const pwaDayLoc = getLocale() === 'vi' ? 'vi-VN' : 'en-US';
+        hdr.textContent = d.toLocaleDateString(pwaDayLoc, { weekday: 'long', month: 'long', day: 'numeric' }) + (isToday ? '  ' + t('admin.calendar.pwa.todaySuffix') : '');
         list.appendChild(hdr);
 
         daySessions.forEach(s => {
@@ -2109,10 +2142,23 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
           const timeStr = `${h12}${m ? ':' + String(m).padStart(2,'0') : ''}`;
           const fmt = (s.format || 'GROUP');
           const accent = FORMAT_COLOR[fmt] || 'var(--color-brand-accent)';
+          const fmtLabelMap = {
+            GROUP: t('admin.calendar.format.group'),
+            PRIVATE: t('admin.calendar.format.private'),
+            DUO: t('admin.calendar.format.duo'),
+          };
+          const fmtLabel = fmtLabelMap[fmt] || fmt;
           const cap = s.capacity || 0, booked = s.currentBookings || 0;
           const pct = cap > 0 ? booked / cap : 0;
           const fillColor = pct >= 1 ? '#ef4444' : pct >= 0.75 ? '#facc15' : pct >= 0.4 ? 'var(--color-brand-accent)' : '#4ade80';
           const status = (s.status || 'SCHEDULED').toLowerCase();
+          const statusLabelMap = {
+            scheduled: t('admin.calendar.pwa.status.scheduled'),
+            completed: t('admin.calendar.pwa.status.completed'),
+            cancelled: t('admin.calendar.pwa.status.cancelled'),
+            no_show: t('admin.calendar.pwa.status.noShow'),
+          };
+          const statusLabel = statusLabelMap[status] || (status.charAt(0).toUpperCase() + status.slice(1));
 
           const card = document.createElement('div');
           card.style.cssText = 'display:flex;align-items:stretch;gap:0;padding:12px 14px;background:var(--color-surface);border:1px solid var(--color-border-subtle);border-radius:10px;margin-top:8px;cursor:pointer;transition:all .15s;';
@@ -2126,7 +2172,7 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
             <div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px;">
               <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
                 <span style="font-size:13px;font-weight:600;color:var(--color-text-primary);line-height:1.2;">${esc(s.className || '—')}</span>
-                <span style="font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;text-transform:uppercase;background:${accent}22;color:${accent};">${esc(fmt)}</span>
+                <span style="font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;text-transform:uppercase;background:${accent}22;color:${accent};">${esc(fmtLabel)}</span>
               </div>
               ${s.instructorName ? `<div style="font-size:11px;color:var(--color-text-muted);">${esc(s.instructorName)}</div>` : ''}
             </div>
@@ -2137,7 +2183,7 @@ import ClassDetailPanel from "../../components/admin/ClassDetailPanel.astro";
                 </div>
                 ${booked}/${cap}
               </div>
-              <span style="font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;text-transform:uppercase;${status==='completed'?'background:rgba(74,222,128,.12);color:#4ade80;':status==='cancelled'?'background:rgba(239,68,68,.12);color:#ef4444;':'background:rgba(255,255,255,.06);color:var(--color-text-muted);'}">${status==='no_show'?'No Show':status.charAt(0).toUpperCase()+status.slice(1)}</span>
+              <span style="font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;text-transform:uppercase;${status==='completed'?'background:rgba(74,222,128,.12);color:#4ade80;':status==='cancelled'?'background:rgba(239,68,68,.12);color:#ef4444;':'background:rgba(255,255,255,.06);color:var(--color-text-muted);'}">${esc(statusLabel)}</span>
             </div>`;
           card.addEventListener('mouseenter', () => { card.style.borderColor='rgba(200,164,93,.35)'; card.style.transform='translateY(-1px)'; });
           card.addEventListener('mouseleave', () => { card.style.borderColor=''; card.style.transform=''; });

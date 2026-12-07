@@ -23,28 +23,30 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 <AdminLayout title="Analytics" activePage="analytics">
   <div class="page-header analytics-page-header">
     <div>
-      <div class="page-title">Analytics</div>
-      <div class="page-subtitle">
+      <div class="page-title" data-i18n="admin.analytics.pageTitle">Analytics</div>
+      <div class="page-subtitle" data-i18n="admin.analytics.pageSubtitle">
         Studio finance, customer &amp; operational performance
       </div>
     </div>
     <div class="page-toolbar analytics-toolbar">
       <div class="toolbar-field">
-        <label for="endMonthPicker" class="toolbar-label">Month</label>
+        <label for="endMonthPicker" class="toolbar-label" data-i18n="admin.analytics.toolbar.monthLabel">Month</label>
         <input
           type="month"
           id="endMonthPicker"
           class="form-control"
           title="Calendar month to analyse"
+          data-i18n-aria="admin.analytics.toolbar.monthTitle"
         />
       </div>
       <div class="toolbar-field">
-        <label for="compareMonthPicker" class="toolbar-label">Compare to</label>
+        <label for="compareMonthPicker" class="toolbar-label" data-i18n="admin.analytics.toolbar.compareLabel">Compare to</label>
         <input
           type="month"
           id="compareMonthPicker"
           class="form-control"
           title="Compare Month Summary against this month (optional)"
+          data-i18n-aria="admin.analytics.toolbar.compareTitle"
         />
       </div>
     </div>
@@ -52,34 +54,34 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   <!-- ── Tab Navigation ── -->
   <div class="analytics-intro-panel">
     <div>
-      <div class="card-eyebrow">Insight Console</div>
-      <div class="analytics-intro-title">Built around the questions a pilates studio actually asks every month.</div>
-      <div class="analytics-intro-copy">
+      <div class="card-eyebrow" data-i18n="admin.analytics.intro.eyebrow">Insight Console</div>
+      <div class="analytics-intro-title" data-i18n="admin.analytics.intro.title">Built around the questions a pilates studio actually asks every month.</div>
+      <div class="analytics-intro-copy" data-i18n="admin.analytics.intro.copy">
         Revenue, customer quality, and schedule health are grouped into cleaner lanes so the team can move faster.
       </div>
     </div>
     <div class="analytics-intro-tags">
-      <span>Revenue</span>
-      <span>Customers</span>
-      <span>Operations</span>
+      <span data-i18n="admin.analytics.intro.tagRevenue">Revenue</span>
+      <span data-i18n="admin.analytics.intro.tagCustomers">Customers</span>
+      <span data-i18n="admin.analytics.intro.tagOperations">Operations</span>
     </div>
   </div>
   <div class="analytics-tabs" id="analyticsTabs" role="tablist">
     <button class="analytics-tab active" data-tab="overview" role="tab">
       <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 14l3-3 4 4 7-7"/></svg>
-      Overview
+      <span data-i18n="admin.analytics.tabs.overview">Overview</span>
     </button>
     <button class="analytics-tab" data-tab="clients" role="tab">
       <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-      Customers
+      <span data-i18n="admin.analytics.tabs.customers">Customers</span>
     </button>
     <button class="analytics-tab" data-tab="operations" role="tab">
       <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      Operations
+      <span data-i18n="admin.analytics.tabs.operations">Operations</span>
     </button>
     <button class="analytics-tab" data-tab="visitors" role="tab">
       <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
-      Visitors
+      <span data-i18n="admin.analytics.tabs.visitors">Visitors</span>
     </button>
   </div>
 
@@ -91,8 +93,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
       </div>
       <div class="section-head-text">
-        <div class="section-head-title">Revenue &amp; Finance</div>
-        <div class="section-head-sub" id="monthSummarySubtitle">Loading&hellip;</div>
+        <div class="section-head-title" data-i18n="admin.analytics.overview.revenueSectionTitle">Revenue &amp; Finance</div>
+        <div class="section-head-sub" id="monthSummarySubtitle" data-i18n="admin.analytics.loading">Loading&hellip;</div>
       </div>
     </div>
 
@@ -102,61 +104,61 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         <div class="kpi-grid-strip" id="monthKpiStrip">
           <!-- Revenue-themed KPIs -->
           <div class="kpi-stat kpi-stat--revenue kpi-stat--hero">
-            <div class="kpi-label">Total Revenue</div>
+            <div class="kpi-label" data-i18n="admin.analytics.kpi.totalRevenue">Total Revenue</div>
             <div class="kpi-value" id="kpi-totalRevenue">—</div>
           </div>
           <div class="kpi-stat kpi-stat--revenue">
-            <div class="kpi-label">Class Revenue</div>
+            <div class="kpi-label" data-i18n="admin.analytics.kpi.classRevenue">Class Revenue</div>
             <div class="kpi-value" id="kpi-singleClassRevenue">—</div>
           </div>
           <div class="kpi-stat kpi-stat--revenue">
-            <div class="kpi-label">Package Revenue</div>
+            <div class="kpi-label" data-i18n="admin.analytics.kpi.packageRevenue">Package Revenue</div>
             <div class="kpi-value" id="kpi-packageRevenue">—</div>
           </div>
           <div class="kpi-stat kpi-stat--revenue">
-            <div class="kpi-label">Merchandise</div>
+            <div class="kpi-label" data-i18n="admin.analytics.kpi.merchandise">Merchandise</div>
             <div class="kpi-value" id="kpi-merchRevenue">—</div>
           </div>
           <div class="kpi-stat kpi-stat--revenue">
-            <div class="kpi-label">Daily Avg Rev</div>
+            <div class="kpi-label" data-i18n="admin.analytics.kpi.dailyAvgRev">Daily Avg Rev</div>
             <div class="kpi-value" id="kpi-dailyAvgRev">—</div>
           </div>
           <div class="kpi-stat kpi-stat--revenue">
-            <div class="kpi-label">Projection</div>
+            <div class="kpi-label" data-i18n="admin.analytics.kpi.projection">Projection</div>
             <div class="kpi-value" id="kpi-projection">—</div>
           </div>
           <!-- Operations-themed KPIs -->
           <div class="kpi-stat kpi-stat--ops">
-            <div class="kpi-label">Total Classes</div>
+            <div class="kpi-label" data-i18n="admin.analytics.kpi.totalClasses">Total Classes</div>
             <div class="kpi-value" id="kpi-totalClasses">—</div>
           </div>
           <div class="kpi-stat kpi-stat--ops">
-            <div class="kpi-label">Daily Avg Classes</div>
+            <div class="kpi-label" data-i18n="admin.analytics.kpi.dailyAvgClasses">Daily Avg Classes</div>
             <div class="kpi-value" id="kpi-dailyAvgClasses">—</div>
           </div>
           <div class="kpi-stat kpi-stat--ops">
-            <div class="kpi-label">Avg Occupancy</div>
+            <div class="kpi-label" data-i18n="admin.analytics.kpi.avgOccupancy">Avg Occupancy</div>
             <div class="kpi-value" id="kpi-avgOccupancy">—</div>
           </div>
           <!-- Customer-themed KPIs -->
           <div class="kpi-stat kpi-stat--customer">
-            <div class="kpi-label">Packages Sold</div>
+            <div class="kpi-label" data-i18n="admin.analytics.kpi.packagesSold">Packages Sold</div>
             <div class="kpi-value" id="kpi-packagesSold">—</div>
           </div>
           <div class="kpi-stat kpi-stat--customer">
-            <div class="kpi-label">New Clients</div>
+            <div class="kpi-label" data-i18n="admin.analytics.kpi.newClients">New Clients</div>
             <div class="kpi-value" id="kpi-newClients">—</div>
           </div>
           <div class="kpi-stat kpi-stat--customer">
-            <div class="kpi-label">Credits Owed</div>
+            <div class="kpi-label" data-i18n="admin.analytics.kpi.creditsOwed">Credits Owed</div>
             <div class="kpi-value" id="kpi-creditsOwed">—</div>
           </div>
         </div>
         <div class="kpi-legend" aria-hidden="true">
-          <span class="kpi-legend-item"><span class="kpi-legend-dot kpi-legend-dot--revenue"></span>Revenue</span>
-          <span class="kpi-legend-item"><span class="kpi-legend-dot kpi-legend-dot--ops"></span>Operations</span>
-          <span class="kpi-legend-item"><span class="kpi-legend-dot kpi-legend-dot--customer"></span>Customers</span>
-          <span class="kpi-legend-hint">Pick a “Compare to” month to surface month-over-month trends.</span>
+          <span class="kpi-legend-item"><span class="kpi-legend-dot kpi-legend-dot--revenue"></span><span data-i18n="admin.analytics.intro.tagRevenue">Revenue</span></span>
+          <span class="kpi-legend-item"><span class="kpi-legend-dot kpi-legend-dot--ops"></span><span data-i18n="admin.analytics.intro.tagOperations">Operations</span></span>
+          <span class="kpi-legend-item"><span class="kpi-legend-dot kpi-legend-dot--customer"></span><span data-i18n="admin.analytics.intro.tagCustomers">Customers</span></span>
+          <span class="kpi-legend-hint" data-i18n="admin.analytics.overview.compareHint">Pick a “Compare to” month to surface month-over-month trends.</span>
         </div>
       </div>
     </div>
@@ -165,18 +167,18 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     <div class="card card--accent-revenue grid-span-full">
       <div class="card-header">
         <div>
-          <div class="card-eyebrow">Revenue</div>
-          <div class="card-title">Daily Trends</div>
-          <div class="card-subtitle" id="dailyTrendsSubtitle">
+          <div class="card-eyebrow" data-i18n="admin.analytics.intro.tagRevenue">Revenue</div>
+          <div class="card-title" data-i18n="admin.analytics.overview.dailyTrendsTitle">Daily Trends</div>
+          <div class="card-subtitle" id="dailyTrendsSubtitle" data-i18n="admin.analytics.loading">
             Loading&hellip;
           </div>
         </div>
         <div class="segmented-control" id="dailyMetricToggle">
-          <button class="seg-btn is-active" data-metric="revenue"
+          <button class="seg-btn is-active" data-metric="revenue" data-i18n="admin.analytics.intro.tagRevenue"
             >Revenue</button
           >
-          <button class="seg-btn" data-metric="classes">Classes</button>
-          <button class="seg-btn" data-metric="profit">Profit</button>
+          <button class="seg-btn" data-metric="classes" data-i18n="admin.analytics.overview.metricClasses">Classes</button>
+          <button class="seg-btn" data-metric="profit" data-i18n="admin.analytics.overview.metricProfit">Profit</button>
         </div>
       </div>
       <div class="card-body">
@@ -192,8 +194,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
       </div>
       <div class="section-head-text">
-        <div class="section-head-title">Team &amp; Channels</div>
-        <div class="section-head-sub">How the month was delivered and sold</div>
+        <div class="section-head-title" data-i18n="admin.analytics.overview.teamChannelsTitle">Team &amp; Channels</div>
+        <div class="section-head-sub" data-i18n="admin.analytics.overview.teamChannelsSub">How the month was delivered and sold</div>
       </div>
     </div>
 
@@ -201,9 +203,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     <div class="card card--accent-ops grid-span-half">
       <div class="card-header">
         <div>
-          <div class="card-eyebrow">Operations</div>
-          <div class="card-title">Instructor Performance</div>
-          <div class="card-subtitle" id="instructorPerfSubtitle">
+          <div class="card-eyebrow" data-i18n="admin.analytics.intro.tagOperations">Operations</div>
+          <div class="card-title" data-i18n="admin.analytics.overview.instructorPerfTitle">Instructor Performance</div>
+          <div class="card-subtitle" id="instructorPerfSubtitle" data-i18n="admin.analytics.loading">
             Loading&hellip;
           </div>
         </div>
@@ -213,12 +215,12 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <table class="data-table">
             <thead>
               <tr>
-                <th>Instructor</th>
-                <th class="num">Classes</th>
-                <th class="num">Bookings</th>
-                <th class="num">Checked In</th>
-                <th class="num" title="Packages purchased in this period attributed to the instructor whose class the buyer most recently attended before buying (last-touch).">Pkgs Sold</th>
-                <th class="num" title="Classes taught ÷ packages converted. Lower = better at turning attendees into package buyers.">Classes / Pkg</th>
+                <th data-i18n="admin.analytics.overview.colInstructor">Instructor</th>
+                <th class="num" data-i18n="admin.analytics.overview.colClasses">Classes</th>
+                <th class="num" data-i18n="admin.analytics.overview.colBookings">Bookings</th>
+                <th class="num" data-i18n="admin.analytics.overview.colCheckedIn">Checked In</th>
+                <th class="num" id="pkgsSoldHeader" title="Packages purchased in this period attributed to the instructor whose class the buyer most recently attended before buying (last-touch)." data-i18n="admin.analytics.overview.colPkgsSold">Pkgs Sold</th>
+                <th class="num" id="classesPerPkgHeader" title="Classes taught ÷ packages converted. Lower = better at turning attendees into package buyers." data-i18n="admin.analytics.overview.colClassesPerPkg">Classes / Pkg</th>
               </tr>
             </thead>
             <tbody id="instructorPerfTable"></tbody>
@@ -231,21 +233,21 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     <div class="card card--accent-revenue grid-span-half">
       <div class="card-header">
         <div>
-          <div class="card-eyebrow">Revenue mix</div>
-          <div class="card-title">Booking Sources &amp; Payment Methods</div>
-          <div class="card-subtitle" id="distSubtitle">Loading&hellip;</div>
+          <div class="card-eyebrow" data-i18n="admin.analytics.overview.revenueMix">Revenue mix</div>
+          <div class="card-title" data-i18n="admin.analytics.overview.bookingSourcesTitle">Booking Sources &amp; Payment Methods</div>
+          <div class="card-subtitle" id="distSubtitle" data-i18n="admin.analytics.loading">Loading&hellip;</div>
         </div>
       </div>
       <div class="card-body">
         <div class="dist-grid">
           <div class="dist-panel">
-            <div class="mini-label">Booking Source</div>
+            <div class="mini-label" data-i18n="admin.analytics.overview.bookingSource">Booking Source</div>
             <div class="chart-container" style="height:210px;">
               <canvas id="bookingSourceChart"></canvas>
             </div>
           </div>
           <div class="dist-panel">
-            <div class="mini-label">Payment Method</div>
+            <div class="mini-label" data-i18n="admin.analytics.overview.paymentMethod">Payment Method</div>
             <div class="chart-container" style="height:210px;">
               <canvas id="paymentMethodChart"></canvas>
             </div>
@@ -259,8 +261,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><polyline points="19 9 13 15 9 11 5 15"/></svg>
       </div>
       <div class="section-head-text">
-        <div class="section-head-title">Forecast &amp; Show Rate</div>
-        <div class="section-head-sub">What is booked ahead, and how reliably clients turn up</div>
+        <div class="section-head-title" data-i18n="admin.analytics.overview.forecastShowRateTitle">Forecast &amp; Show Rate</div>
+        <div class="section-head-sub" data-i18n="admin.analytics.overview.forecastShowRateSub">What is booked ahead, and how reliably clients turn up</div>
       </div>
     </div>
 
@@ -268,9 +270,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     <div class="card card--accent-revenue grid-span-half">
       <div class="card-header">
         <div>
-          <div class="card-eyebrow">Revenue</div>
-          <div class="card-title">Revenue Forecast</div>
-          <div class="card-subtitle" id="forecastSubtitle">
+          <div class="card-eyebrow" data-i18n="admin.analytics.intro.tagRevenue">Revenue</div>
+          <div class="card-title" data-i18n="admin.analytics.overview.revenueForecastTitle">Revenue Forecast</div>
+          <div class="card-subtitle" id="forecastSubtitle" data-i18n="admin.analytics.overview.revenueForecastSub">
             Expected revenue from upcoming bookings. Bookings covered by a package
             credit count as 0 (already paid); only chargeable drop-ins count.
           </div>
@@ -279,22 +281,22 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <div class="card-body kpi-card-body">
         <div class="kpi-grid-strip" id="forecastStrip">
           <div class="kpi-stat kpi-stat--revenue kpi-stat--hero">
-            <div class="kpi-label">Today</div>
+            <div class="kpi-label" data-i18n="admin.analytics.overview.today">Today</div>
             <div class="kpi-value" id="forecast-today">—</div>
             <div class="kpi-sub" id="forecast-today-sub">&nbsp;</div>
           </div>
           <div class="kpi-stat kpi-stat--revenue">
-            <div class="kpi-label">Tomorrow</div>
+            <div class="kpi-label" data-i18n="admin.analytics.overview.tomorrow">Tomorrow</div>
             <div class="kpi-value" id="forecast-tomorrow">—</div>
             <div class="kpi-sub" id="forecast-tomorrow-sub">&nbsp;</div>
           </div>
           <div class="kpi-stat kpi-stat--revenue">
-            <div class="kpi-label">This Week</div>
+            <div class="kpi-label" data-i18n="admin.analytics.overview.thisWeek">This Week</div>
             <div class="kpi-value" id="forecast-week">—</div>
             <div class="kpi-sub" id="forecast-week-sub">&nbsp;</div>
           </div>
           <div class="kpi-stat kpi-stat--revenue">
-            <div class="kpi-label">This Month</div>
+            <div class="kpi-label" data-i18n="admin.analytics.overview.thisMonth">This Month</div>
             <div class="kpi-value" id="forecast-month">—</div>
             <div class="kpi-sub" id="forecast-month-sub">&nbsp;</div>
           </div>
@@ -306,25 +308,25 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     <div class="card card--accent-ops grid-span-half">
       <div class="card-header">
         <div>
-          <div class="card-eyebrow">Operations</div>
-          <div class="card-title">Show Rate — New vs Recurring</div>
-          <div class="card-subtitle" id="showRateSubtitle">Loading&hellip;</div>
+          <div class="card-eyebrow" data-i18n="admin.analytics.intro.tagOperations">Operations</div>
+          <div class="card-title" data-i18n="admin.analytics.overview.showRateTitle">Show Rate — New vs Recurring</div>
+          <div class="card-subtitle" id="showRateSubtitle" data-i18n="admin.analytics.loading">Loading&hellip;</div>
         </div>
       </div>
       <div class="card-body kpi-card-body">
         <div class="kpi-grid-strip">
           <div class="kpi-stat kpi-stat--ops kpi-stat--hero">
-            <div class="kpi-label" title="Client's first-ever visit (no prior attended class before this session).">New clients</div>
+            <div class="kpi-label" id="newClientsLabel" title="Client's first-ever visit (no prior attended class before this session)." data-i18n="admin.analytics.overview.newClients">New clients</div>
             <div class="kpi-value" id="showrate-new">—</div>
             <div class="kpi-sub" id="showrate-new-sub">&nbsp;</div>
           </div>
           <div class="kpi-stat kpi-stat--ops kpi-stat--hero">
-            <div class="kpi-label" title="Client had at least one prior attended class before this session.">Recurring clients</div>
+            <div class="kpi-label" id="recurringClientsLabel" title="Client had at least one prior attended class before this session." data-i18n="admin.analytics.overview.recurringClients">Recurring clients</div>
             <div class="kpi-value" id="showrate-recurring">—</div>
             <div class="kpi-sub" id="showrate-recurring-sub">&nbsp;</div>
           </div>
         </div>
-        <div class="card-subtitle" style="margin-top:.75rem;">
+        <div class="card-subtitle" style="margin-top:.75rem;" data-i18n="admin.analytics.overview.showRateFootnote">
           Show rate = attended ÷ booked (checked-in vs no-show) for classes that
           ran in the selected period.
         </div>
@@ -340,8 +342,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
       </div>
       <div class="section-head-text">
-        <div class="section-head-title">Customer Base</div>
-        <div class="section-head-sub">Who is spending, who is staying, and where they come from</div>
+        <div class="section-head-title" data-i18n="admin.analytics.clients.baseTitle">Customer Base</div>
+        <div class="section-head-sub" data-i18n="admin.analytics.clients.baseSub">Who is spending, who is staying, and where they come from</div>
       </div>
     </div>
 
@@ -349,9 +351,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     <div class="card card--accent-customer grid-span-full">
       <div class="card-header">
         <div>
-          <div class="card-eyebrow">Customers</div>
-          <div class="card-title">Top clients by revenue</div>
-          <div class="card-subtitle" id="topClientsSubtitle">
+          <div class="card-eyebrow" data-i18n="admin.analytics.intro.tagCustomers">Customers</div>
+          <div class="card-title" data-i18n="admin.analytics.clients.topClientsTitle">Top clients by revenue</div>
+          <div class="card-subtitle" id="topClientsSubtitle" data-i18n="admin.analytics.loading">
             Loading&hellip;
           </div>
         </div>
@@ -362,9 +364,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <div class="top-clients-col">
             <div class="top-clients-col-title">
               <span class="dot dot-package" aria-hidden="true"></span>
-              With packages
+              <span data-i18n="admin.analytics.clients.withPackages">With packages</span>
             </div>
-            <div class="top-clients-col-sub">
+            <div class="top-clients-col-sub" data-i18n="admin.analytics.clients.withPackagesSub">
               Clients who bought a package in the window
             </div>
             <div class="table-wrap">
@@ -372,12 +374,12 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
                 <thead>
                   <tr>
                     <th style="width:32px;">#</th>
-                    <th>Client</th>
-                    <th class="num">Revenue</th>
+                    <th data-i18n="admin.analytics.clients.colClient">Client</th>
+                    <th class="num" data-i18n="admin.analytics.clients.colRevenue">Revenue</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr><td colspan="3" class="muted">Loading&hellip;</td></tr>
+                  <tr><td colspan="3" class="muted" data-i18n="admin.analytics.loading">Loading&hellip;</td></tr>
                 </tbody>
               </table>
             </div>
@@ -386,9 +388,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <div class="top-clients-col">
             <div class="top-clients-col-title">
               <span class="dot dot-single" aria-hidden="true"></span>
-              Without packages
+              <span data-i18n="admin.analytics.clients.withoutPackages">Without packages</span>
             </div>
-            <div class="top-clients-col-sub">
+            <div class="top-clients-col-sub" data-i18n="admin.analytics.clients.withoutPackagesSub">
               Clients who paid per-class only
             </div>
             <div class="table-wrap">
@@ -396,12 +398,12 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
                 <thead>
                   <tr>
                     <th style="width:32px;">#</th>
-                    <th>Client</th>
-                    <th class="num">Revenue</th>
+                    <th data-i18n="admin.analytics.clients.colClient">Client</th>
+                    <th class="num" data-i18n="admin.analytics.clients.colRevenue">Revenue</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr><td colspan="3" class="muted">Loading&hellip;</td></tr>
+                  <tr><td colspan="3" class="muted" data-i18n="admin.analytics.loading">Loading&hellip;</td></tr>
                 </tbody>
               </table>
             </div>
@@ -423,9 +425,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     <div class="card card--accent-customer grid-span-full">
       <div class="card-header">
         <div>
-          <div class="card-eyebrow">Customers</div>
-          <div class="card-title">Customer mix</div>
-          <div class="card-subtitle" id="customerMixSubtitle">
+          <div class="card-eyebrow" data-i18n="admin.analytics.intro.tagCustomers">Customers</div>
+          <div class="card-title" data-i18n="admin.analytics.clients.mixTitle">Customer mix</div>
+          <div class="card-subtitle" id="customerMixSubtitle" data-i18n="admin.analytics.loading">
             Loading&hellip;
           </div>
         </div>
@@ -435,20 +437,21 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <div class="chart-canvas-wrap customer-mix-chart">
             <canvas
               id="customerMixChart"
-              aria-label="Recurring versus one-time customer split"></canvas>
+              aria-label="Recurring versus one-time customer split"
+              data-i18n-aria="admin.analytics.clients.mixChartAria"></canvas>
           </div>
           <div class="table-wrap customer-mix-table-wrap">
             <table class="data-table" id="customerMixTable">
               <thead>
                 <tr>
-                  <th>Segment</th>
-                  <th class="num">Clients</th>
-                  <th class="num">Revenue</th>
-                  <th class="num">Share</th>
+                  <th data-i18n="admin.analytics.clients.colSegment">Segment</th>
+                  <th class="num" data-i18n="admin.analytics.clients.colClients">Clients</th>
+                  <th class="num" data-i18n="admin.analytics.clients.colRevenue">Revenue</th>
+                  <th class="num" data-i18n="admin.analytics.clients.colShare">Share</th>
                 </tr>
               </thead>
               <tbody>
-                <tr><td colspan="4" class="muted">Loading&hellip;</td></tr>
+                <tr><td colspan="4" class="muted" data-i18n="admin.analytics.loading">Loading&hellip;</td></tr>
               </tbody>
             </table>
             <div
@@ -477,9 +480,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     <div class="card card--accent-customer grid-span-half">
       <div class="card-header">
         <div>
-          <div class="card-eyebrow">Customers</div>
-          <div class="card-title">Client geography</div>
-          <div class="card-subtitle" id="countryDistSubtitle">
+          <div class="card-eyebrow" data-i18n="admin.analytics.intro.tagCustomers">Customers</div>
+          <div class="card-title" data-i18n="admin.analytics.clients.geographyTitle">Client geography</div>
+          <div class="card-subtitle" id="countryDistSubtitle" data-i18n="admin.analytics.loading">
             Loading&hellip;
           </div>
         </div>
@@ -489,6 +492,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <canvas
             id="countryDistChart"
             aria-label="Horizontal bar chart of clients per country of origin"
+            data-i18n-aria="admin.analytics.clients.geographyChartAria"
           ></canvas>
         </div>
 
@@ -496,13 +500,13 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <table class="data-table" id="countryDistTable">
             <thead>
               <tr>
-                <th>Country</th>
-                <th class="num">Clients</th>
-                <th class="num">Share</th>
+                <th data-i18n="admin.analytics.clients.colCountry">Country</th>
+                <th class="num" data-i18n="admin.analytics.clients.colClients">Clients</th>
+                <th class="num" data-i18n="admin.analytics.clients.colShare">Share</th>
               </tr>
             </thead>
             <tbody>
-              <tr><td colspan="3" class="muted">Loading&hellip;</td></tr>
+              <tr><td colspan="3" class="muted" data-i18n="admin.analytics.loading">Loading&hellip;</td></tr>
             </tbody>
           </table>
           <div class="customer-mix-footnote" id="countryDistFootnote" hidden>
@@ -525,9 +529,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     <div class="card card--accent-customer grid-span-half">
       <div class="card-header">
         <div>
-          <div class="card-eyebrow">Customers</div>
-          <div class="card-title">Cohort retention</div>
-          <div class="card-subtitle" id="cohortRetentionSubtitle">
+          <div class="card-eyebrow" data-i18n="admin.analytics.intro.tagCustomers">Customers</div>
+          <div class="card-title" data-i18n="admin.analytics.clients.cohortTitle">Cohort retention</div>
+          <div class="card-subtitle" id="cohortRetentionSubtitle" data-i18n="admin.analytics.loading">
             Loading&hellip;
           </div>
         </div>
@@ -538,14 +542,15 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             class="cohort-grid"
             id="cohortRetentionGrid"
             aria-label="Cohort retention heat-map; rows are signup months and columns are months since signup"
+            data-i18n-aria="admin.analytics.clients.cohortGridAria"
           >
-            <div class="cohort-muted">Loading&hellip;</div>
+            <div class="cohort-muted" data-i18n="admin.analytics.loading">Loading&hellip;</div>
           </div>
         </div>
         <div class="cohort-legend" aria-hidden="true">
-          <span class="cohort-legend-label">Less retained</span>
+          <span class="cohort-legend-label" data-i18n="admin.analytics.clients.lessRetained">Less retained</span>
           <div class="cohort-legend-gradient"></div>
-          <span class="cohort-legend-label">More retained</span>
+          <span class="cohort-legend-label" data-i18n="admin.analytics.clients.moreRetained">More retained</span>
         </div>
       </div>
     </div>
@@ -559,8 +564,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
       </div>
       <div class="section-head-text">
-        <div class="section-head-title">Studio Operations</div>
-        <div class="section-head-sub">Scheduling, attendance &amp; capacity health</div>
+        <div class="section-head-title" data-i18n="admin.analytics.operations.title">Studio Operations</div>
+        <div class="section-head-sub" data-i18n="admin.analytics.operations.sub">Scheduling, attendance &amp; capacity health</div>
       </div>
     </div>
 
@@ -568,9 +573,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     <div class="card card--accent-ops grid-span-full">
       <div class="card-header">
         <div>
-          <div class="card-eyebrow">Operations</div>
-          <div class="card-title">Classes taught by month</div>
-          <div class="card-subtitle" id="monthlyClassesSubtitle">
+          <div class="card-eyebrow" data-i18n="admin.analytics.intro.tagOperations">Operations</div>
+          <div class="card-title" data-i18n="admin.analytics.operations.classesByMonthTitle">Classes taught by month</div>
+          <div class="card-subtitle" id="monthlyClassesSubtitle" data-i18n="admin.analytics.loading">
             Loading&hellip;
           </div>
         </div>
@@ -579,20 +584,21 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         <div class="chart-canvas-wrap">
           <canvas
             id="monthlyClassesChart"
-            aria-label="Grouped bar chart of group and private classes taught per month"></canvas>
+            aria-label="Grouped bar chart of group and private classes taught per month"
+            data-i18n-aria="admin.analytics.operations.classesByMonthChartAria"></canvas>
         </div>
         <div class="table-wrap" style="margin-top:16px;">
           <table class="data-table" id="monthlyClassesTable">
             <thead>
               <tr>
-                <th>Month</th>
-                <th class="num">Group</th>
-                <th class="num">Private</th>
-                <th class="num">Total</th>
+                <th data-i18n="admin.analytics.operations.colMonth">Month</th>
+                <th class="num" data-i18n="admin.analytics.operations.colGroup">Group</th>
+                <th class="num" data-i18n="admin.analytics.operations.colPrivate">Private</th>
+                <th class="num" data-i18n="admin.analytics.operations.colTotal">Total</th>
               </tr>
             </thead>
             <tbody>
-              <tr><td colspan="4" class="muted">Loading&hellip;</td></tr>
+              <tr><td colspan="4" class="muted" data-i18n="admin.analytics.loading">Loading&hellip;</td></tr>
             </tbody>
           </table>
         </div>
@@ -603,9 +609,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     <div class="card card--accent-ops grid-span-full">
       <div class="card-header">
         <div>
-          <div class="card-eyebrow">Operations</div>
-          <div class="card-title">Top class times</div>
-          <div class="card-subtitle" id="topClassTimesSubtitle">
+          <div class="card-eyebrow" data-i18n="admin.analytics.intro.tagOperations">Operations</div>
+          <div class="card-title" data-i18n="admin.analytics.operations.topClassTimesTitle">Top class times</div>
+          <div class="card-subtitle" id="topClassTimesSubtitle" data-i18n="admin.analytics.loading">
             Loading&hellip;
           </div>
         </div>
@@ -614,22 +620,23 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         <div class="chart-canvas-wrap">
           <canvas
             id="topClassTimesChart"
-            aria-label="Bar chart of booking count by hour of day"></canvas>
+            aria-label="Bar chart of booking count by hour of day"
+            data-i18n-aria="admin.analytics.operations.topClassTimesChartAria"></canvas>
         </div>
 
         <div class="table-wrap" style="margin-top:16px;">
           <table class="data-table" id="topClassTimesTable">
             <thead>
               <tr>
-                <th>Hour</th>
-                <th>Format</th>
-                <th class="num">Bookings</th>
-                <th class="num">Sessions</th>
-                <th class="num">Occupancy</th>
+                <th data-i18n="admin.analytics.operations.colHour">Hour</th>
+                <th data-i18n="admin.analytics.operations.colFormat">Format</th>
+                <th class="num" data-i18n="admin.analytics.overview.colBookings">Bookings</th>
+                <th class="num" data-i18n="admin.analytics.operations.colSessions">Sessions</th>
+                <th class="num" data-i18n="admin.analytics.operations.colOccupancy">Occupancy</th>
               </tr>
             </thead>
             <tbody>
-              <tr><td colspan="5" class="muted">Loading&hellip;</td></tr>
+              <tr><td colspan="5" class="muted" data-i18n="admin.analytics.loading">Loading&hellip;</td></tr>
             </tbody>
           </table>
         </div>
@@ -654,9 +661,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     <div class="card card--accent-ops grid-span-full">
       <div class="card-header">
         <div>
-          <div class="card-eyebrow">Operations</div>
-          <div class="card-title">Attendance health</div>
-          <div class="card-subtitle" id="attendanceRatesSubtitle">
+          <div class="card-eyebrow" data-i18n="admin.analytics.intro.tagOperations">Operations</div>
+          <div class="card-title" data-i18n="admin.analytics.operations.attendanceHealthTitle">Attendance health</div>
+          <div class="card-subtitle" id="attendanceRatesSubtitle" data-i18n="admin.analytics.loading">
             Loading&hellip;
           </div>
         </div>
@@ -664,6 +671,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           class="segmented-control"
           role="tablist"
           aria-label="Attendance grouping"
+          data-i18n-aria="admin.analytics.operations.attendanceGroupingAria"
         >
           <button
             type="button"
@@ -671,7 +679,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             data-groupby="instructor"
             id="attRatesByInstructor"
             role="tab"
-            aria-selected="true">Instructor</button
+            aria-selected="true"
+            data-i18n="admin.analytics.overview.colInstructor">Instructor</button
           >
           <button
             type="button"
@@ -679,7 +688,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             data-groupby="blueprint"
             id="attRatesByBlueprint"
             role="tab"
-            aria-selected="false">Class</button
+            aria-selected="false"
+            data-i18n="admin.analytics.operations.class">Class</button
           >
           <button
             type="button"
@@ -687,7 +697,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             data-groupby="timeSlot"
             id="attRatesByTimeSlot"
             role="tab"
-            aria-selected="false">Time slot</button
+            aria-selected="false"
+            data-i18n="admin.analytics.operations.timeSlot">Time slot</button
           >
         </div>
       </div>
@@ -696,6 +707,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <canvas
             id="attendanceRatesChart"
             aria-label="Grouped horizontal bar chart of no-show and late-cancel rates per group"
+            data-i18n-aria="admin.analytics.operations.attendanceChartAria"
           ></canvas>
         </div>
 
@@ -703,15 +715,15 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <table class="data-table" id="attendanceRatesTable">
             <thead>
               <tr>
-                <th id="attendanceRatesGroupHeader">Instructor</th>
-                <th class="num">Sessions</th>
-                <th class="num">Attendances</th>
-                <th class="num">No-show</th>
-                <th class="num">Late-cancel</th>
+                <th id="attendanceRatesGroupHeader" data-i18n="admin.analytics.overview.colInstructor">Instructor</th>
+                <th class="num" data-i18n="admin.analytics.operations.colSessions">Sessions</th>
+                <th class="num" data-i18n="admin.analytics.operations.colAttendances">Attendances</th>
+                <th class="num" data-i18n="admin.analytics.operations.colNoShow">No-show</th>
+                <th class="num" data-i18n="admin.analytics.operations.colLateCancel">Late-cancel</th>
               </tr>
             </thead>
             <tbody>
-              <tr><td colspan="5" class="muted">Loading&hellip;</td></tr>
+              <tr><td colspan="5" class="muted" data-i18n="admin.analytics.loading">Loading&hellip;</td></tr>
             </tbody>
           </table>
         </div>
@@ -733,9 +745,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     <div class="card card--accent-ops grid-span-half">
       <div class="card-header">
         <div>
-          <div class="card-eyebrow">Operations</div>
-          <div class="card-title">Capacity utilisation</div>
-          <div class="card-subtitle" id="occupancySubtitle">
+          <div class="card-eyebrow" data-i18n="admin.analytics.intro.tagOperations">Operations</div>
+          <div class="card-title" data-i18n="admin.analytics.operations.capacityTitle">Capacity utilisation</div>
+          <div class="card-subtitle" id="occupancySubtitle" data-i18n="admin.analytics.loading">
             Loading&hellip;
           </div>
         </div>
@@ -745,6 +757,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <canvas
             id="occupancyChart"
             aria-label="Grouped horizontal bar chart of capacity utilisation per class blueprint"
+            data-i18n-aria="admin.analytics.operations.capacityChartAria"
           ></canvas>
         </div>
 
@@ -752,15 +765,15 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <table class="data-table" id="occupancyTable">
             <thead>
               <tr>
-                <th>Class</th>
-                <th class="num">Sessions</th>
-                <th class="num">Capacity</th>
-                <th class="num">Checked-in</th>
-                <th class="num">Booked</th>
+                <th data-i18n="admin.analytics.operations.colClass">Class</th>
+                <th class="num" data-i18n="admin.analytics.operations.colSessions">Sessions</th>
+                <th class="num" data-i18n="admin.analytics.operations.colCapacity">Capacity</th>
+                <th class="num" data-i18n="admin.analytics.operations.colCheckedIn">Checked-in</th>
+                <th class="num" data-i18n="admin.analytics.operations.colBooked">Booked</th>
               </tr>
             </thead>
             <tbody>
-              <tr><td colspan="5" class="muted">Loading&hellip;</td></tr>
+              <tr><td colspan="5" class="muted" data-i18n="admin.analytics.loading">Loading&hellip;</td></tr>
             </tbody>
           </table>
         </div>
@@ -783,9 +796,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     <div class="card card--accent-ops grid-span-half">
       <div class="card-header">
         <div>
-          <div class="card-eyebrow">Operations</div>
-          <div class="card-title">Booking lead time</div>
-          <div class="card-subtitle" id="leadTimeSubtitle">Loading&hellip;</div>
+          <div class="card-eyebrow" data-i18n="admin.analytics.intro.tagOperations">Operations</div>
+          <div class="card-title" data-i18n="admin.analytics.operations.leadTimeTitle">Booking lead time</div>
+          <div class="card-subtitle" id="leadTimeSubtitle" data-i18n="admin.analytics.loading">Loading&hellip;</div>
         </div>
       </div>
       <div class="card-body">
@@ -793,6 +806,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <canvas
             id="leadTimeChart"
             aria-label="Vertical histogram of booking lead time across five canonical buckets"
+            data-i18n-aria="admin.analytics.operations.leadTimeChartAria"
           ></canvas>
         </div>
 
@@ -800,13 +814,13 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <table class="data-table" id="leadTimeTable">
             <thead>
               <tr>
-                <th>Lead time</th>
-                <th class="num">Bookings</th>
-                <th class="num">Share</th>
+                <th data-i18n="admin.analytics.operations.colLeadTime">Lead time</th>
+                <th class="num" data-i18n="admin.analytics.overview.colBookings">Bookings</th>
+                <th class="num" data-i18n="admin.analytics.clients.colShare">Share</th>
               </tr>
             </thead>
             <tbody>
-              <tr><td colspan="3" class="muted">Loading&hellip;</td></tr>
+              <tr><td colspan="3" class="muted" data-i18n="admin.analytics.loading">Loading&hellip;</td></tr>
             </tbody>
           </table>
         </div>
@@ -820,30 +834,30 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <div class="card grid-span-full">
         <div class="card-header">
           <div>
-            <div class="card-eyebrow">Web analytics</div>
-            <div class="card-title">Website Visitors</div>
-            <div class="card-subtitle" id="visitorsSubtitle">Loading&hellip;</div>
+            <div class="card-eyebrow" data-i18n="admin.analytics.visitors.webAnalytics">Web analytics</div>
+            <div class="card-title" data-i18n="admin.analytics.visitors.websiteVisitors">Website Visitors</div>
+            <div class="card-subtitle" id="visitorsSubtitle" data-i18n="admin.analytics.loading">Loading&hellip;</div>
           </div>
         </div>
         <div class="card-body">
           <div class="kpi-grid-strip" id="visitorKpiStrip">
             <div class="kpi-stat kpi-stat--live">
-              <div class="kpi-label"><span class="live-dot"></span>Live visitors</div>
+              <div class="kpi-label"><span class="live-dot"></span><span data-i18n="admin.analytics.visitors.liveVisitors">Live visitors</span></div>
               <div class="kpi-value" id="kpi-liveVisitors">—</div>
-              <div class="kpi-sub">active in last 5 min</div>
+              <div class="kpi-sub" data-i18n="admin.analytics.visitors.activeLast5Min">active in last 5 min</div>
             </div>
             <div class="kpi-stat">
-              <div class="kpi-label">Total visitors</div>
+              <div class="kpi-label" data-i18n="admin.analytics.visitors.totalVisitors">Total visitors</div>
               <div class="kpi-value" id="kpi-totalVisitors">—</div>
               <div class="kpi-sub" id="kpi-totalPageviews">&nbsp;</div>
             </div>
             <div class="kpi-stat">
-              <div class="kpi-label">New visitors</div>
+              <div class="kpi-label" data-i18n="admin.analytics.visitors.newVisitors">New visitors</div>
               <div class="kpi-value" id="kpi-newVisitors">—</div>
               <div class="kpi-sub" id="kpi-newVisitorsPct">&nbsp;</div>
             </div>
             <div class="kpi-stat">
-              <div class="kpi-label">Returning visitors</div>
+              <div class="kpi-label" data-i18n="admin.analytics.visitors.returningVisitors">Returning visitors</div>
               <div class="kpi-value" id="kpi-returningVisitors">—</div>
               <div class="kpi-sub" id="kpi-returningVisitorsPct">&nbsp;</div>
             </div>
@@ -855,16 +869,16 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <div class="card grid-span-half">
         <div class="card-header">
           <div>
-            <div class="card-eyebrow">Audience</div>
-            <div class="card-title">By Country</div>
-            <div class="card-subtitle">Where visitors are browsing from</div>
+            <div class="card-eyebrow" data-i18n="admin.analytics.visitors.audience">Audience</div>
+            <div class="card-title" data-i18n="admin.analytics.visitors.byCountry">By Country</div>
+            <div class="card-subtitle" data-i18n="admin.analytics.visitors.byCountrySub">Where visitors are browsing from</div>
           </div>
         </div>
         <div class="card-body">
           <div class="table-wrap">
             <table class="data-table">
-              <thead><tr><th>Country</th><th class="num">Visitors</th><th class="num">Share</th></tr></thead>
-              <tbody id="visitorCountryTable"><tr><td colspan="3" class="muted">Loading&hellip;</td></tr></tbody>
+              <thead><tr><th data-i18n="admin.analytics.clients.colCountry">Country</th><th class="num" data-i18n="admin.analytics.visitors.colVisitors">Visitors</th><th class="num" data-i18n="admin.analytics.clients.colShare">Share</th></tr></thead>
+              <tbody id="visitorCountryTable"><tr><td colspan="3" class="muted" data-i18n="admin.analytics.loading">Loading&hellip;</td></tr></tbody>
             </table>
           </div>
         </div>
@@ -874,16 +888,16 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <div class="card grid-span-half">
         <div class="card-header">
           <div>
-            <div class="card-eyebrow">Acquisition</div>
-            <div class="card-title">By Source</div>
-            <div class="card-subtitle">How visitors found the site</div>
+            <div class="card-eyebrow" data-i18n="admin.analytics.visitors.acquisition">Acquisition</div>
+            <div class="card-title" data-i18n="admin.analytics.visitors.bySource">By Source</div>
+            <div class="card-subtitle" data-i18n="admin.analytics.visitors.bySourceSub">How visitors found the site</div>
           </div>
         </div>
         <div class="card-body">
           <div class="table-wrap">
             <table class="data-table">
-              <thead><tr><th>Source</th><th class="num">Visitors</th><th class="num">Share</th></tr></thead>
-              <tbody id="visitorReferrerTable"><tr><td colspan="3" class="muted">Loading&hellip;</td></tr></tbody>
+              <thead><tr><th data-i18n="admin.analytics.visitors.colSource">Source</th><th class="num" data-i18n="admin.analytics.visitors.colVisitors">Visitors</th><th class="num" data-i18n="admin.analytics.clients.colShare">Share</th></tr></thead>
+              <tbody id="visitorReferrerTable"><tr><td colspan="3" class="muted" data-i18n="admin.analytics.loading">Loading&hellip;</td></tr></tbody>
             </table>
           </div>
         </div>
@@ -893,16 +907,16 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <div class="card grid-span-full">
         <div class="card-header">
           <div>
-            <div class="card-eyebrow">Acquisition</div>
-            <div class="card-title">Sign-up Source</div>
-            <div class="card-subtitle">What new customers answered to “How did you hear about us?” during onboarding.</div>
+            <div class="card-eyebrow" data-i18n="admin.analytics.visitors.acquisition">Acquisition</div>
+            <div class="card-title" data-i18n="admin.analytics.visitors.signupSource">Sign-up Source</div>
+            <div class="card-subtitle" data-i18n="admin.analytics.visitors.signupSourceSub">What new customers answered to “How did you hear about us?” during onboarding.</div>
           </div>
         </div>
         <div class="card-body">
           <div class="table-wrap">
             <table class="data-table">
-              <thead><tr><th>Source</th><th class="num">Customers</th><th class="num">Share</th></tr></thead>
-              <tbody id="signupSourceTable"><tr><td colspan="3" class="muted">Loading&hellip;</td></tr></tbody>
+              <thead><tr><th data-i18n="admin.analytics.visitors.colSource">Source</th><th class="num" data-i18n="admin.analytics.visitors.colCustomers">Customers</th><th class="num" data-i18n="admin.analytics.clients.colShare">Share</th></tr></thead>
+              <tbody id="signupSourceTable"><tr><td colspan="3" class="muted" data-i18n="admin.analytics.loading">Loading&hellip;</td></tr></tbody>
             </table>
           </div>
         </div>
@@ -912,13 +926,13 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <div class="card grid-span-full">
         <div class="card-header">
           <div>
-            <div class="card-eyebrow">Conversion</div>
-            <div class="card-title">Booking Funnel</div>
-            <div class="card-subtitle">Where visitors drop off on the way to a booking. Each bar is the share of booking sessions that reached that step; red is the % lost from the previous step.</div>
+            <div class="card-eyebrow" data-i18n="admin.analytics.visitors.conversion">Conversion</div>
+            <div class="card-title" data-i18n="admin.analytics.visitors.bookingFunnel">Booking Funnel</div>
+            <div class="card-subtitle" data-i18n="admin.analytics.visitors.bookingFunnelSub">Where visitors drop off on the way to a booking. Each bar is the share of booking sessions that reached that step; red is the % lost from the previous step.</div>
           </div>
         </div>
         <div class="card-body">
-          <div id="visitorFunnel" class="sp-funnel"><div class="muted" style="padding:16px;">Loading&hellip;</div></div>
+          <div id="visitorFunnel" class="sp-funnel"><div class="muted" style="padding:16px;" data-i18n="admin.analytics.loading">Loading&hellip;</div></div>
         </div>
       </div>
 
@@ -926,13 +940,13 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <div class="card grid-span-full">
         <div class="card-header">
           <div>
-            <div class="card-eyebrow">Offers</div>
-            <div class="card-title">Offer Funnel</div>
-            <div class="card-subtitle">For each booking-page offer: how many people were shown it, clicked Claim, and completed a booking with it.</div>
+            <div class="card-eyebrow" data-i18n="admin.analytics.visitors.offers">Offers</div>
+            <div class="card-title" data-i18n="admin.analytics.visitors.offerFunnel">Offer Funnel</div>
+            <div class="card-subtitle" data-i18n="admin.analytics.visitors.offerFunnelSub">For each booking-page offer: how many people were shown it, clicked Claim, and completed a booking with it.</div>
           </div>
         </div>
         <div class="card-body">
-          <div id="offerFunnel" style="overflow-x:auto;"><div class="muted" style="padding:16px;">Loading&hellip;</div></div>
+          <div id="offerFunnel" style="overflow-x:auto;"><div class="muted" style="padding:16px;" data-i18n="admin.analytics.loading">Loading&hellip;</div></div>
         </div>
       </div>
 
@@ -940,13 +954,13 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <div class="card grid-span-full">
         <div class="card-header">
           <div>
-            <div class="card-eyebrow">Vouchers</div>
-            <div class="card-title">Voucher Traffic by Location</div>
-            <div class="card-subtitle">Redemptions of the physical vouchers you leave at partner shops/cafes — which location sends the most customers.</div>
+            <div class="card-eyebrow" data-i18n="admin.analytics.visitors.vouchers">Vouchers</div>
+            <div class="card-title" data-i18n="admin.analytics.visitors.voucherTraffic">Voucher Traffic by Location</div>
+            <div class="card-subtitle" data-i18n="admin.analytics.visitors.voucherTrafficSub">Redemptions of the physical vouchers you leave at partner shops/cafes — which location sends the most customers.</div>
           </div>
         </div>
         <div class="card-body">
-          <div id="voucherTraffic" style="overflow-x:auto;"><div class="muted" style="padding:16px;">Loading&hellip;</div></div>
+          <div id="voucherTraffic" style="overflow-x:auto;"><div class="muted" style="padding:16px;" data-i18n="admin.analytics.loading">Loading&hellip;</div></div>
         </div>
       </div>
   </div><!-- /visitors panel -->
@@ -1759,6 +1773,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   ></script>
 
   <script>
+    import { t, getLocale, translatePage } from "/src/i18n/index.js";
+
     // ── Auth guard ─────────────────────────────────────────────────────
     if (!localStorage.getItem("token")) window.location.href = "/login";
 
@@ -1806,7 +1822,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       const y = year ?? state.year;
       const m = month ?? state.month;
       const d = new Date(y, m - 1, 1);
-      return d.toLocaleString("en-US", { month: "long", year: "numeric" });
+      const loc = getLocale() === "vi" ? "vi-VN" : "en-US";
+      return d.toLocaleString(loc, { month: "long", year: "numeric" });
     }
 
     // VND formatter — same shape as admin/index.astro for visual consistency.
@@ -1922,8 +1939,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       tbody.innerHTML = "";
       if (!rows || rows.length === 0) {
         const tr = document.createElement("tr");
-        tr.innerHTML =
-          '<td colspan="3" class="muted">No clients in this group.</td>';
+        tr.innerHTML = `<td colspan="3" class="muted">${t("admin.analytics.clients.noClientsInGroup")}</td>`;
         tbody.appendChild(tr);
         return;
       }
@@ -1946,8 +1962,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       els.topClassTimesTable.innerHTML = "";
       if (!rows || rows.length === 0) {
         const tr = document.createElement("tr");
-        tr.innerHTML =
-          '<td colspan="5" class="muted">No sessions in this window.</td>';
+        tr.innerHTML = `<td colspan="5" class="muted">${t("admin.analytics.operations.noSessionsInWindow")}</td>`;
         els.topClassTimesTable.appendChild(tr);
         return;
       }
@@ -2003,7 +2018,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           labels,
           datasets: [
             {
-              label: "Bookings",
+              label: t("admin.analytics.overview.colBookings"),
               data: values,
               backgroundColor: palette.bar,
               hoverBackgroundColor: palette.barHover,
@@ -2029,7 +2044,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
               displayColors: false,
               callbacks: {
                 label: (item) =>
-                  `${item.parsed.y} booking${item.parsed.y === 1 ? "" : "s"}`,
+                  getLocale() === "vi"
+                    ? `${item.parsed.y} lượt đặt`
+                    : `${item.parsed.y} booking${item.parsed.y === 1 ? "" : "s"}`,
               },
             },
           },
@@ -2054,7 +2071,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
     async function loadTopClients() {
       const { start, end } = rangeFromState();
-      els.topClientsSubtitle.textContent = `Loading… (${periodLabel()})`;
+      els.topClientsSubtitle.textContent = `${t("admin.analytics.loadingEllipsis")} (${periodLabel()})`;
       try {
         const res = await fetch(
           `${API}/api/analytics/top-clients?startDate=${start}&endDate=${end}&top=10`,
@@ -2070,14 +2087,17 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         const withoutPkg = rows.filter((r) => !r.hasPackagePurchase);
         renderClientList(els.topClientsWith, withPkg);
         renderClientList(els.topClientsWithout, withoutPkg);
-        els.topClientsSubtitle.textContent = `${rows.length} ranked client${rows.length === 1 ? "" : "s"} for ${periodLabel()}`;
+        els.topClientsSubtitle.textContent =
+          getLocale() === "vi"
+            ? `${rows.length} khách hàng xếp hạng cho ${periodLabel()}`
+            : `${rows.length} ranked client${rows.length === 1 ? "" : "s"} for ${periodLabel()}`;
       } catch (err) {
         console.error("[analytics] top-clients fetch failed", err);
-        els.topClientsSubtitle.textContent = "Unable to load.";
+        els.topClientsSubtitle.textContent = t("admin.analytics.unableToLoad");
         els.topClientsWith.innerHTML =
-          '<tr><td colspan="3" class="muted">Unable to load.</td></tr>';
+          `<tr><td colspan="3" class="muted">${t("admin.analytics.unableToLoad")}</td></tr>`;
         els.topClientsWithout.innerHTML =
-          '<tr><td colspan="3" class="muted">Unable to load.</td></tr>';
+          `<tr><td colspan="3" class="muted">${t("admin.analytics.unableToLoad")}</td></tr>`;
       }
     }
 
@@ -2090,7 +2110,10 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       const startM = state.month === 12 ? 1 : state.month + 1; // 11 months back
       const start = `${startY}-${String(startM).padStart(2, "0")}-01`;
       const { end } = rangeFromState(); // exclusive start of month after selected
-      els.monthlyClassesSubtitle.textContent = `Loading… (12 months to ${periodLabel()})`;
+      els.monthlyClassesSubtitle.textContent =
+        getLocale() === "vi"
+          ? `${t("admin.analytics.loadingEllipsis")} (12 tháng tới ${periodLabel()})`
+          : `Loading… (12 months to ${periodLabel()})`;
       try {
         const res = await fetch(
           `${API}/api/analytics/monthly-class-counts?startDate=${start}&endDate=${end}`,
@@ -2101,14 +2124,20 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         renderMonthlyClassesChart(rows);
         renderMonthlyClassesTable(rows);
         const totalClasses = rows.reduce((s, r) => s + (r.totalClasses || 0), 0);
-        els.monthlyClassesSubtitle.textContent = rows.length
-          ? `${totalClasses} classes taught across ${rows.length} month${rows.length === 1 ? "" : "s"} (to ${periodLabel()})`
-          : `No classes taught in the 12 months to ${periodLabel()}`;
+        if (getLocale() === "vi") {
+          els.monthlyClassesSubtitle.textContent = rows.length
+            ? `${totalClasses} lớp đã dạy trong ${rows.length} tháng (tới ${periodLabel()})`
+            : `Không có lớp nào được dạy trong 12 tháng tới ${periodLabel()}`;
+        } else {
+          els.monthlyClassesSubtitle.textContent = rows.length
+            ? `${totalClasses} classes taught across ${rows.length} month${rows.length === 1 ? "" : "s"} (to ${periodLabel()})`
+            : `No classes taught in the 12 months to ${periodLabel()}`;
+        }
       } catch (err) {
         console.error("[analytics] monthly-class-counts fetch failed", err);
-        els.monthlyClassesSubtitle.textContent = "Unable to load.";
+        els.monthlyClassesSubtitle.textContent = t("admin.analytics.unableToLoad");
         els.monthlyClassesTable.innerHTML =
-          '<tr><td colspan="4" class="muted">Unable to load.</td></tr>';
+          `<tr><td colspan="4" class="muted">${t("admin.analytics.unableToLoad")}</td></tr>`;
       }
     }
 
@@ -2122,8 +2151,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       const data = {
         labels,
         datasets: [
-          { label: "Group", data: groupData, backgroundColor: pal.bar, borderRadius: 4, stack: "classes" },
-          { label: "Private", data: privateData, backgroundColor: privateColor, borderRadius: 4, stack: "classes" },
+          { label: t("admin.analytics.operations.colGroup"), data: groupData, backgroundColor: pal.bar, borderRadius: 4, stack: "classes" },
+          { label: t("admin.analytics.operations.colPrivate"), data: privateData, backgroundColor: privateColor, borderRadius: 4, stack: "classes" },
         ],
       };
       if (monthlyClassesChart) {
@@ -2163,7 +2192,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     function renderMonthlyClassesTable(rows) {
       if (!rows.length) {
         els.monthlyClassesTable.innerHTML =
-          '<tr><td colspan="4" class="muted">No classes taught in this window.</td></tr>';
+          `<tr><td colspan="4" class="muted">${t("admin.analytics.operations.noClassesTaughtInWindow")}</td></tr>`;
         return;
       }
       // Newest month first in the table for quick "this month" reading.
@@ -2183,7 +2212,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
     async function loadTopClassTimes() {
       const { start, end } = rangeFromState();
-      els.topClassTimesSubtitle.textContent = `Loading… (${periodLabel()})`;
+      els.topClassTimesSubtitle.textContent = `${t("admin.analytics.loadingEllipsis")} (${periodLabel()})`;
       const formatParam = state.format
         ? `&format=${encodeURIComponent(state.format)}`
         : "";
@@ -2199,12 +2228,15 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         const fmtSuffix = state.format
           ? ` (${state.format.toLowerCase()})`
           : "";
-        els.topClassTimesSubtitle.textContent = `${rows.length} hour-bucket${rows.length === 1 ? "" : "s"}${fmtSuffix} for ${periodLabel()}`;
+        els.topClassTimesSubtitle.textContent =
+          getLocale() === "vi"
+            ? `${rows.length} khung giờ${fmtSuffix} cho ${periodLabel()}`
+            : `${rows.length} hour-bucket${rows.length === 1 ? "" : "s"}${fmtSuffix} for ${periodLabel()}`;
       } catch (err) {
         console.error("[analytics] top-class-times fetch failed", err);
-        els.topClassTimesSubtitle.textContent = "Unable to load.";
+        els.topClassTimesSubtitle.textContent = t("admin.analytics.unableToLoad");
         els.topClassTimesTable.innerHTML =
-          '<tr><td colspan="5" class="muted">Unable to load.</td></tr>';
+          `<tr><td colspan="5" class="muted">${t("admin.analytics.unableToLoad")}</td></tr>`;
       }
     }
 
@@ -2214,9 +2246,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     // Segment label table — keeps the chart legend / table label in one place
     // so future copy tweaks don't need to be hunted in two spots.
     const SEGMENT_LABELS = {
-      RECURRING: "Recurring",
-      ONE_TIME: "One-time",
-      DORMANT: "Dormant",
+      get RECURRING() { return t("admin.analytics.clients.segmentRecurring"); },
+      get ONE_TIME() { return t("admin.analytics.clients.segmentOneTime"); },
+      get DORMANT() { return t("admin.analytics.clients.segmentDormant"); },
     };
 
     function renderCustomerMixChart(recurring, oneTime) {
@@ -2286,7 +2318,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
                   const pct = total
                     ? ((item.parsed / total) * 100).toFixed(1)
                     : "0.0";
-                  return `${item.label}: ${item.parsed} client${item.parsed === 1 ? "" : "s"} (${pct}%)`;
+                  return getLocale() === "vi"
+                    ? `${item.label}: ${item.parsed} khách hàng (${pct}%)`
+                    : `${item.label}: ${item.parsed} client${item.parsed === 1 ? "" : "s"} (${pct}%)`;
                 },
               },
             },
@@ -2302,8 +2336,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         (recurring.clientCount || 0) + (oneTime.clientCount || 0);
       if (totalClients === 0 && dormant.clientCount === 0) {
         const tr = document.createElement("tr");
-        tr.innerHTML =
-          '<td colspan="4" class="muted">No client activity in this window.</td>';
+        tr.innerHTML = `<td colspan="4" class="muted">${t("admin.analytics.clients.noActivityInWindow")}</td>`;
         els.customerMixTable.appendChild(tr);
       } else {
         [recurring, oneTime].forEach((seg) => {
@@ -2323,7 +2356,10 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       // for studios with no historical lapsed clients yet.
       if (dormant.clientCount > 0) {
         const plural = dormant.clientCount === 1 ? "" : "s";
-        els.customerMixDormantNote.textContent = `+${dormant.clientCount} dormant client${plural} (no attendance in last 90 days; not in cohort).`;
+        els.customerMixDormantNote.textContent =
+          getLocale() === "vi"
+            ? `+${dormant.clientCount} khách hàng không hoạt động (không có mặt trong 90 ngày qua; không tính vào nhóm).`
+            : `+${dormant.clientCount} dormant client${plural} (no attendance in last 90 days; not in cohort).`;
         els.customerMixDormantNote.hidden = false;
       } else {
         els.customerMixDormantNote.hidden = true;
@@ -2333,7 +2369,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
     async function loadCustomerMix() {
       const { start, end } = rangeFromState();
-      els.customerMixSubtitle.textContent = `Loading… (${periodLabel()})`;
+      els.customerMixSubtitle.textContent = `${t("admin.analytics.loadingEllipsis")} (${periodLabel()})`;
       try {
         const res = await fetch(
           `${API}/api/analytics/customer-segmentation?startDate=${start}&endDate=${end}`,
@@ -2360,12 +2396,15 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         renderCustomerMixTable(recurring, oneTime, dormant);
 
         const totalCohort = recurring.clientCount + oneTime.clientCount;
-        els.customerMixSubtitle.textContent = `${totalCohort} active client${totalCohort === 1 ? "" : "s"} · last 90 days as of end of ${periodLabel()}`;
+        els.customerMixSubtitle.textContent =
+          getLocale() === "vi"
+            ? `${totalCohort} khách hàng hoạt động · 90 ngày qua tính đến cuối ${periodLabel()}`
+            : `${totalCohort} active client${totalCohort === 1 ? "" : "s"} · last 90 days as of end of ${periodLabel()}`;
       } catch (err) {
         console.error("[analytics] customer-segmentation fetch failed", err);
-        els.customerMixSubtitle.textContent = "Unable to load.";
+        els.customerMixSubtitle.textContent = t("admin.analytics.unableToLoad");
         els.customerMixTable.innerHTML =
-          '<tr><td colspan="4" class="muted">Unable to load.</td></tr>';
+          `<tr><td colspan="4" class="muted">${t("admin.analytics.unableToLoad")}</td></tr>`;
         els.customerMixDormantNote.hidden = true;
       }
     }
@@ -2380,9 +2419,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     // Maps groupBy key to the table-header label so the column makes sense
     // when the operator switches dimension.
     const ATTENDANCE_GROUP_HEADERS = {
-      instructor: "Instructor",
-      blueprint: "Class",
-      timeSlot: "Time slot (UTC)",
+      get instructor() { return t("admin.analytics.overview.colInstructor"); },
+      get blueprint() { return t("admin.analytics.operations.colClass"); },
+      get timeSlot() { return t("admin.analytics.operations.timeSlotUtc"); },
     };
 
     function setAttendanceGroupBy(groupBy) {
@@ -2431,13 +2470,13 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           labels,
           datasets: [
             {
-              label: "No-show %",
+              label: t("admin.analytics.operations.noShowPct"),
               data: noShowPct,
               backgroundColor: palette.accent,
               borderRadius: 4,
             },
             {
-              label: "Late-cancel %",
+              label: t("admin.analytics.operations.lateCancelPct"),
               data: lateCancelPct,
               backgroundColor: palette.secondary,
               borderRadius: 4,
@@ -2481,7 +2520,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       els.attendanceRatesTable.innerHTML = "";
       if (!rows || rows.length === 0) {
         els.attendanceRatesTable.innerHTML =
-          '<tr><td colspan="5" class="muted">No completed sessions in this window.</td></tr>';
+          `<tr><td colspan="5" class="muted">${t("admin.analytics.operations.noCompletedSessionsInWindow")}</td></tr>`;
         return;
       }
       const fmtPct = (r) => `${(r * 100).toFixed(1)}%`;
@@ -2504,7 +2543,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
     async function loadAttendanceRates() {
       const { start, end } = rangeFromState();
-      els.attendanceRatesSubtitle.textContent = `Loading… (${periodLabel()})`;
+      els.attendanceRatesSubtitle.textContent = `${t("admin.analytics.loadingEllipsis")} (${periodLabel()})`;
       try {
         const res = await fetch(
           `${API}/api/analytics/attendance-rates?startDate=${start}&endDate=${end}&groupBy=${encodeURIComponent(attendanceGroupBy)}`,
@@ -2526,15 +2565,21 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           0,
         );
         if (totalSessions === 0) {
-          els.attendanceRatesSubtitle.textContent = `No completed sessions · ${periodLabel()}`;
+          els.attendanceRatesSubtitle.textContent =
+            getLocale() === "vi"
+              ? `Không có buổi học hoàn thành · ${periodLabel()}`
+              : `No completed sessions · ${periodLabel()}`;
         } else {
-          els.attendanceRatesSubtitle.textContent = `${totalSessions} session${totalSessions === 1 ? "" : "s"} · ${totalAttendances} attendance${totalAttendances === 1 ? "" : "s"} · ${periodLabel()}`;
+          els.attendanceRatesSubtitle.textContent =
+            getLocale() === "vi"
+              ? `${totalSessions} buổi học · ${totalAttendances} lượt tham gia · ${periodLabel()}`
+              : `${totalSessions} session${totalSessions === 1 ? "" : "s"} · ${totalAttendances} attendance${totalAttendances === 1 ? "" : "s"} · ${periodLabel()}`;
         }
       } catch (err) {
         console.error("[analytics] attendance-rates fetch failed", err);
-        els.attendanceRatesSubtitle.textContent = "Unable to load.";
+        els.attendanceRatesSubtitle.textContent = t("admin.analytics.unableToLoad");
         els.attendanceRatesTable.innerHTML =
-          '<tr><td colspan="5" class="muted">Unable to load.</td></tr>';
+          `<tr><td colspan="5" class="muted">${t("admin.analytics.unableToLoad")}</td></tr>`;
         if (attendanceRatesChartInstance) {
           attendanceRatesChartInstance.destroy();
           attendanceRatesChartInstance = null;
@@ -2578,13 +2623,13 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           labels,
           datasets: [
             {
-              label: "Capacity (checked-in / capacity)",
+              label: t("admin.analytics.operations.capacityCheckedInLabel"),
               data: capacityPct,
               backgroundColor: palette.accent,
               borderRadius: 4,
             },
             {
-              label: "Booking fill (checked-in / booked)",
+              label: t("admin.analytics.operations.bookingFillLabel"),
               data: fillPct,
               backgroundColor: palette.secondary,
               borderRadius: 4,
@@ -2629,7 +2674,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       els.occupancyTable.innerHTML = "";
       if (!rows || rows.length === 0) {
         els.occupancyTable.innerHTML =
-          '<tr><td colspan="5" class="muted">No completed group sessions in this window.</td></tr>';
+          `<tr><td colspan="5" class="muted">${t("admin.analytics.operations.noCompletedGroupSessionsInWindow")}</td></tr>`;
         return;
       }
       const fmtPct = (r) => `${(r * 100).toFixed(1)}%`;
@@ -2652,7 +2697,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
     async function loadOccupancy() {
       const { start, end } = rangeFromState();
-      els.occupancySubtitle.textContent = `Loading… (${periodLabel()})`;
+      els.occupancySubtitle.textContent = `${t("admin.analytics.loadingEllipsis")} (${periodLabel()})`;
       try {
         const res = await fetch(
           `${API}/api/analytics/occupancy?startDate=${start}&endDate=${end}`,
@@ -2671,15 +2716,21 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         // Subtitle communicates the GROUP-only scope so operators don't
         // wonder where Private/Duo numbers went.
         if (totalSessions === 0) {
-          els.occupancySubtitle.textContent = `No completed group sessions · ${periodLabel()}`;
+          els.occupancySubtitle.textContent =
+            getLocale() === "vi"
+              ? `Không có buổi học nhóm hoàn thành · ${periodLabel()}`
+              : `No completed group sessions · ${periodLabel()}`;
         } else {
-          els.occupancySubtitle.textContent = `Group sessions only · ${totalSessions} session${totalSessions === 1 ? "" : "s"} · ${periodLabel()}`;
+          els.occupancySubtitle.textContent =
+            getLocale() === "vi"
+              ? `Chỉ lớp nhóm · ${totalSessions} buổi học · ${periodLabel()}`
+              : `Group sessions only · ${totalSessions} session${totalSessions === 1 ? "" : "s"} · ${periodLabel()}`;
         }
       } catch (err) {
         console.error("[analytics] occupancy fetch failed", err);
-        els.occupancySubtitle.textContent = "Unable to load.";
+        els.occupancySubtitle.textContent = t("admin.analytics.unableToLoad");
         els.occupancyTable.innerHTML =
-          '<tr><td colspan="5" class="muted">Unable to load.</td></tr>';
+          `<tr><td colspan="5" class="muted">${t("admin.analytics.unableToLoad")}</td></tr>`;
         if (occupancyChartInstance) {
           occupancyChartInstance.destroy();
           occupancyChartInstance = null;
@@ -2711,7 +2762,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           labels,
           datasets: [
             {
-              label: "Bookings",
+              label: t("admin.analytics.overview.colBookings"),
               data: counts,
               backgroundColor: palette.accent,
               borderRadius: 4,
@@ -2733,7 +2784,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
                 label: (ctx) => {
                   const row = safeRows[ctx.dataIndex];
                   const share = row ? (row.share * 100).toFixed(1) : "0.0";
-                  return `${ctx.parsed.y} bookings · ${share}%`;
+                  return getLocale() === "vi"
+                    ? `${ctx.parsed.y} lượt đặt · ${share}%`
+                    : `${ctx.parsed.y} bookings · ${share}%`;
                 },
               },
             },
@@ -2757,7 +2810,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       els.leadTimeTable.innerHTML = "";
       if (!rows || rows.length === 0) {
         els.leadTimeTable.innerHTML =
-          '<tr><td colspan="3" class="muted">No bookings in this window.</td></tr>';
+          `<tr><td colspan="3" class="muted">${t("admin.analytics.operations.noBookingsInWindow")}</td></tr>`;
         return;
       }
       const fmtPct = (r) => `${(r * 100).toFixed(1)}%`;
@@ -2774,7 +2827,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
     async function loadLeadTime() {
       const { start, end } = rangeFromState();
-      els.leadTimeSubtitle.textContent = `Loading… (${periodLabel()})`;
+      els.leadTimeSubtitle.textContent = `${t("admin.analytics.loadingEllipsis")} (${periodLabel()})`;
       try {
         const res = await fetch(
           `${API}/api/analytics/booking-lead-time?startDate=${start}&endDate=${end}`,
@@ -2791,15 +2844,21 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           0,
         );
         if (totalBookings === 0) {
-          els.leadTimeSubtitle.textContent = `No bookings · ${periodLabel()}`;
+          els.leadTimeSubtitle.textContent =
+            getLocale() === "vi"
+              ? `Không có lượt đặt · ${periodLabel()}`
+              : `No bookings · ${periodLabel()}`;
         } else {
-          els.leadTimeSubtitle.textContent = `${totalBookings} booking${totalBookings === 1 ? "" : "s"} · ${periodLabel()}`;
+          els.leadTimeSubtitle.textContent =
+            getLocale() === "vi"
+              ? `${totalBookings} lượt đặt · ${periodLabel()}`
+              : `${totalBookings} booking${totalBookings === 1 ? "" : "s"} · ${periodLabel()}`;
         }
       } catch (err) {
         console.error("[analytics] booking-lead-time fetch failed", err);
-        els.leadTimeSubtitle.textContent = "Unable to load.";
+        els.leadTimeSubtitle.textContent = t("admin.analytics.unableToLoad");
         els.leadTimeTable.innerHTML =
-          '<tr><td colspan="3" class="muted">Unable to load.</td></tr>';
+          `<tr><td colspan="3" class="muted">${t("admin.analytics.unableToLoad")}</td></tr>`;
         if (leadTimeChartInstance) {
           leadTimeChartInstance.destroy();
           leadTimeChartInstance = null;
@@ -2813,7 +2872,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     // picker would mislead the operator.
     let countryDistChart = null;
     const COUNTRY_TOP_N = 8; // top 8 named countries explicitly
-    const OTHER_LABEL = "Other";
+    const OTHER_LABEL = () => t("admin.analytics.clients.other");
 
     /**
      * Splits the full ranked list into a top-N "named" array and a single
@@ -2832,7 +2891,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       const otherShare = tail.reduce((sum, r) => sum + r.share, 0);
       const display = [
         ...named,
-        { country: OTHER_LABEL, clientCount: otherClients, share: otherShare },
+        { country: OTHER_LABEL(), clientCount: otherClients, share: otherShare },
       ];
       return { display, otherCount: tail.length, otherClients };
     }
@@ -2849,7 +2908,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         ? "rgba(255,255,255,0.18)"
         : "#D8D2CA";
       const colors = displayRows.map((r) =>
-        r.country === OTHER_LABEL ? otherMutedColor : palette.bar,
+        r.country === OTHER_LABEL() ? otherMutedColor : palette.bar,
       );
 
       const data = {
@@ -2904,7 +2963,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
                 label: (item) => {
                   const row = displayRows[item.dataIndex];
                   const sharePct = (row.share * 100).toFixed(1);
-                  return `${row.clientCount} client${row.clientCount === 1 ? "" : "s"} (${sharePct}%)`;
+                  return getLocale() === "vi"
+                    ? `${row.clientCount} khách hàng (${sharePct}%)`
+                    : `${row.clientCount} client${row.clientCount === 1 ? "" : "s"} (${sharePct}%)`;
                 },
               },
             },
@@ -2917,8 +2978,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       els.countryDistTable.innerHTML = "";
       if (displayRows.length === 0) {
         const tr = document.createElement("tr");
-        tr.innerHTML =
-          '<td colspan="3" class="muted">No clients on file yet.</td>';
+        tr.innerHTML = `<td colspan="3" class="muted">${t("admin.analytics.clients.noClientsOnFile")}</td>`;
         els.countryDistTable.appendChild(tr);
         return;
       }
@@ -2935,7 +2995,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     }
 
     async function loadCountryDistribution() {
-      els.countryDistSubtitle.textContent = "Loading…";
+      els.countryDistSubtitle.textContent = t("admin.analytics.loadingEllipsis");
       try {
         const res = await fetch(`${API}/api/analytics/country-distribution`, {
           headers: { Authorization: `Bearer ${token}` },
@@ -2956,19 +3016,25 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           const otherClients = display[display.length - 1].clientCount;
           const cs = otherCount === 1 ? "country" : "countries";
           const cls = otherClients === 1 ? "client" : "clients";
-          els.countryDistFootnote.textContent = `+ ${otherCount} more ${cs} (${otherClients} ${cls}) rolled up into “Other”.`;
+          els.countryDistFootnote.textContent =
+            getLocale() === "vi"
+              ? `+ ${otherCount} quốc gia khác (${otherClients} khách hàng) được gộp vào “Khác”.`
+              : `+ ${otherCount} more ${cs} (${otherClients} ${cls}) rolled up into “Other”.`;
           els.countryDistFootnote.hidden = false;
         } else {
           els.countryDistFootnote.hidden = true;
           els.countryDistFootnote.textContent = "";
         }
 
-        els.countryDistSubtitle.textContent = `All clients · ${totalClients} total across ${rows.length} ${rows.length === 1 ? "country" : "countries"}`;
+        els.countryDistSubtitle.textContent =
+          getLocale() === "vi"
+            ? `Tất cả khách hàng · ${totalClients} tổng số thuộc ${rows.length} quốc gia`
+            : `All clients · ${totalClients} total across ${rows.length} ${rows.length === 1 ? "country" : "countries"}`;
       } catch (err) {
         console.error("[analytics] country-distribution fetch failed", err);
-        els.countryDistSubtitle.textContent = "Unable to load.";
+        els.countryDistSubtitle.textContent = t("admin.analytics.unableToLoad");
         els.countryDistTable.innerHTML =
-          '<tr><td colspan="3" class="muted">Unable to load.</td></tr>';
+          `<tr><td colspan="3" class="muted">${t("admin.analytics.unableToLoad")}</td></tr>`;
         els.countryDistFootnote.hidden = true;
       }
     }
@@ -3017,7 +3083,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       const grid = els.cohortRetentionGrid;
       if (!rows || rows.length === 0) {
         grid.innerHTML =
-          '<div class="cohort-muted">No cohorts in window.</div>';
+          `<div class="cohort-muted">${t("admin.analytics.clients.noCohortsInWindow")}</div>`;
         return;
       }
 
@@ -3050,15 +3116,19 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           // Future-cell sentinel: render muted dash, no tooltip noise.
           if (cell.retentionPct < 0) {
             parts.push(
-              '<div class="cohort-cell cohort-cell-future" aria-label="Future cell">—</div>',
+              `<div class="cohort-cell cohort-cell-future" aria-label="${t("admin.analytics.clients.futureCell")}">—</div>`,
             );
             return;
           }
           // Empty cohort row: render "0" in a muted-but-present cell so the
           // operator sees the cohort existed but had no members.
           if (row.cohortSize === 0) {
+            const emptyTitle =
+              getLocale() === "vi"
+                ? `Không có khách hàng mới trong ${label}`
+                : `No clients joined in ${label}`;
             parts.push(
-              `<div class="cohort-cell cohort-cell-empty" title="No clients joined in ${label}">—</div>`,
+              `<div class="cohort-cell cohort-cell-empty" title="${htmlEscape(emptyTitle)}">—</div>`,
             );
             return;
           }
@@ -3067,7 +3137,10 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           // "Hot" cells (≥ 60%) flip to white text against the deeper accent
           // background so contrast stays legible.
           const isHot = pct >= 60 ? " is-hot" : "";
-          const tooltip = `${label} · M${cell.monthOffset}: ${cell.activeClients} of ${row.cohortSize} still active (${pct.toFixed(1)}%)`;
+          const tooltip =
+            getLocale() === "vi"
+              ? `${label} · M${cell.monthOffset}: ${cell.activeClients} trong ${row.cohortSize} còn hoạt động (${pct.toFixed(1)}%)`
+              : `${label} · M${cell.monthOffset}: ${cell.activeClients} of ${row.cohortSize} still active (${pct.toFixed(1)}%)`;
           parts.push(
             `<div class="cohort-cell cohort-cell-data${isHot}" ` +
               `style="background-color:${bg};" ` +
@@ -3082,7 +3155,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     }
 
     async function loadCohortRetention() {
-      els.cohortRetentionSubtitle.textContent = "Loading…";
+      els.cohortRetentionSubtitle.textContent = t("admin.analytics.loadingEllipsis");
       try {
         const res = await fetch(
           `${API}/api/analytics/cohort-retention?cohorts=12`,
@@ -3092,20 +3165,24 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         const rows = await res.json();
         renderCohortRetention(rows);
         if (rows.length === 0) {
-          els.cohortRetentionSubtitle.textContent =
-            "No cohorts in the last 12 months.";
+          els.cohortRetentionSubtitle.textContent = t(
+            "admin.analytics.clients.noCohortsLast12Months",
+          );
         } else {
           const oldest = rows[0].cohortLabel;
           const newest = rows[rows.length - 1].cohortLabel;
           const horizon = rows[0].cells.length;
           const totalClients = rows.reduce((sum, r) => sum + r.cohortSize, 0);
-          els.cohortRetentionSubtitle.textContent = `${oldest} – ${newest} · ${rows.length} cohorts × ${horizon} months · ${totalClients} total clients`;
+          els.cohortRetentionSubtitle.textContent =
+            getLocale() === "vi"
+              ? `${oldest} – ${newest} · ${rows.length} nhóm × ${horizon} tháng · ${totalClients} khách hàng`
+              : `${oldest} – ${newest} · ${rows.length} cohorts × ${horizon} months · ${totalClients} total clients`;
         }
       } catch (err) {
         console.error("[analytics] cohort-retention fetch failed", err);
-        els.cohortRetentionSubtitle.textContent = "Unable to load.";
+        els.cohortRetentionSubtitle.textContent = t("admin.analytics.unableToLoad");
         els.cohortRetentionGrid.innerHTML =
-          '<div class="cohort-muted">Unable to load.</div>';
+          `<div class="cohort-muted">${t("admin.analytics.unableToLoad")}</div>`;
       }
     }
 
@@ -3282,7 +3359,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         });
       } catch (e) {
         console.warn("[analytics] month-summary failed:", e);
-        sub.textContent = "Unable to load";
+        sub.textContent = t("admin.analytics.unableToLoadShort");
       }
     }
 
@@ -3290,11 +3367,17 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     let dailyTrendsChart = null;
     let currentDailyMetric = "revenue";
 
+    const DAILY_METRIC_LABELS = {
+      get revenue() { return t("admin.analytics.intro.tagRevenue"); },
+      get classes() { return t("admin.analytics.overview.metricClasses"); },
+      get profit() { return t("admin.analytics.overview.metricProfit"); },
+    };
+
     async function loadDailyTrends(metric) {
       currentDailyMetric = metric || currentDailyMetric;
       const { start, end } = rangeFromState();
       const sub = document.getElementById("dailyTrendsSubtitle");
-      sub.textContent = `${periodLabel()} — ${currentDailyMetric}`;
+      sub.textContent = `${periodLabel()} — ${DAILY_METRIC_LABELS[currentDailyMetric] || currentDailyMetric}`;
       try {
         const res = await fetch(
           `${API}/api/analytics/daily-time-series?startDate=${start}&endDate=${end}&metric=${currentDailyMetric}`,
@@ -3318,8 +3401,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
               datasets: [
                 {
                   label:
-                    currentDailyMetric.charAt(0).toUpperCase() +
-                    currentDailyMetric.slice(1),
+                    DAILY_METRIC_LABELS[currentDailyMetric] ||
+                    (currentDailyMetric.charAt(0).toUpperCase() +
+                      currentDailyMetric.slice(1)),
                   data: values,
                   borderColor: pal.accent,
                   backgroundColor: pal.accent + "22",
@@ -3363,7 +3447,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         );
       } catch (e) {
         console.warn("[analytics] daily-trends failed:", e);
-        sub.textContent = "Unable to load";
+        sub.textContent = t("admin.analytics.unableToLoadShort");
       }
     }
 
@@ -3393,7 +3477,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         const tbody = document.getElementById("instructorPerfTable");
         if (rows.length === 0) {
           tbody.innerHTML =
-            '<tr><td colspan="6" style="text-align:center;color:var(--color-text-muted);">No data</td></tr>';
+            `<tr><td colspan="6" style="text-align:center;color:var(--color-text-muted);">${t("admin.analytics.overview.noData")}</td></tr>`;
           return;
         }
         tbody.innerHTML = rows
@@ -3412,7 +3496,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           .join("");
       } catch (e) {
         console.warn("[analytics] instructor-performance failed:", e);
-        sub.textContent = "Unable to load";
+        sub.textContent = t("admin.analytics.unableToLoadShort");
       }
     }
 
@@ -3448,7 +3532,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             {
               type: "doughnut",
               data: {
-                labels: rows.map((r) => r.source || r.label || "Unknown"),
+                labels: rows.map((r) => r.source || r.label || t("admin.analytics.overview.unknown")),
                 datasets: [
                   {
                     data: rows.map((r) => r.bookingCount ?? r.count ?? 0),
@@ -3492,7 +3576,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             {
               type: "doughnut",
               data: {
-                labels: rows.map((r) => r.method || r.label || "Unknown"),
+                labels: rows.map((r) => r.method || r.label || t("admin.analytics.overview.unknown")),
                 datasets: [
                   {
                     data: rows.map((r) => r.bookingCount ?? r.count ?? 0),
@@ -3542,7 +3626,10 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           if (s) {
             const charge = p?.chargeableBookings ?? 0;
             const credit = p?.creditCoveredBookings ?? 0;
-            s.textContent = `${charge} to charge · ${credit} on credit`;
+            s.textContent =
+              getLocale() === "vi"
+                ? `${charge} cần thanh toán · ${credit} dùng credit`
+                : `${charge} to charge · ${credit} on credit`;
           }
         };
         set("forecast-today", d.today);
@@ -3574,13 +3661,17 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           const v = document.getElementById(id);
           const s = document.getElementById(id + "-sub");
           if (v) v.textContent = pct(c?.showRatePct ?? 0);
-          if (s) s.textContent = `${c?.attended ?? 0} / ${c?.booked ?? 0} showed up`;
+          if (s)
+            s.textContent =
+              getLocale() === "vi"
+                ? `${c?.attended ?? 0} / ${c?.booked ?? 0} đã đến`
+                : `${c?.attended ?? 0} / ${c?.booked ?? 0} showed up`;
         };
         set("showrate-new", d.new);
         set("showrate-recurring", d.recurring);
       } catch (e) {
         console.warn("[analytics] show-rate failed:", e);
-        if (sub) sub.textContent = "Unable to load";
+        if (sub) sub.textContent = t("admin.analytics.unableToLoadShort");
       }
     }
 
@@ -3590,7 +3681,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     async function loadVisitorSummary() {
       const { start, end } = rangeFromState();
       const sub = document.getElementById("visitorsSubtitle");
-      if (sub) sub.textContent = periodLabel() + " · loading…";
+      if (sub) sub.textContent = periodLabel() + " · " + t("admin.analytics.loadingEllipsis");
       try {
         const res = await fetch(
           `${API}/api/track/visitors/summary?start=${start}&end=${end}`,
@@ -3604,20 +3695,30 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           if (el) el.textContent = v;
         };
         setTxt("kpi-totalVisitors", (d.totalVisitors ?? 0).toLocaleString("en-US"));
-        setTxt("kpi-totalPageviews", `${(d.totalPageviews ?? 0).toLocaleString("en-US")} pageviews`);
+        setTxt(
+          "kpi-totalPageviews",
+          getLocale() === "vi"
+            ? `${(d.totalPageviews ?? 0).toLocaleString("en-US")} lượt xem trang`
+            : `${(d.totalPageviews ?? 0).toLocaleString("en-US")} pageviews`,
+        );
         setTxt("kpi-newVisitors", (d.newVisitors ?? 0).toLocaleString("en-US"));
         setTxt("kpi-returningVisitors", (d.returningVisitors ?? 0).toLocaleString("en-US"));
         const tv = d.totalVisitors || 0;
-        setTxt("kpi-newVisitorsPct", tv ? `${Math.round((100 * (d.newVisitors || 0)) / tv)}% of total` : " ");
-        setTxt("kpi-returningVisitorsPct", tv ? `${Math.round((100 * (d.returningVisitors || 0)) / tv)}% of total` : " ");
-        if (sub) sub.textContent = `${periodLabel()} · ${tv.toLocaleString("en-US")} unique visitors`;
+        const ofTotal = getLocale() === "vi" ? "tổng số" : "of total";
+        setTxt("kpi-newVisitorsPct", tv ? `${Math.round((100 * (d.newVisitors || 0)) / tv)}% ${ofTotal}` : " ");
+        setTxt("kpi-returningVisitorsPct", tv ? `${Math.round((100 * (d.returningVisitors || 0)) / tv)}% ${ofTotal}` : " ");
+        if (sub)
+          sub.textContent =
+            getLocale() === "vi"
+              ? `${periodLabel()} · ${tv.toLocaleString("en-US")} khách truy cập`
+              : `${periodLabel()} · ${tv.toLocaleString("en-US")} unique visitors`;
 
-        renderBreakdown("visitorCountryTable", d.countries, "No visitor data yet");
-        renderBreakdown("visitorReferrerTable", d.referrers, "No referrer data yet");
+        renderBreakdown("visitorCountryTable", d.countries, t("admin.analytics.visitors.noVisitorDataYet"));
+        renderBreakdown("visitorReferrerTable", d.referrers, t("admin.analytics.visitors.noReferrerDataYet"));
       } catch (e) {
-        if (sub) sub.textContent = "Failed to load visitor data";
-        renderBreakdown("visitorCountryTable", [], "Failed to load");
-        renderBreakdown("visitorReferrerTable", [], "Failed to load");
+        if (sub) sub.textContent = t("admin.analytics.visitors.failedToLoadVisitorData");
+        renderBreakdown("visitorCountryTable", [], t("admin.analytics.unableToLoad"));
+        renderBreakdown("visitorReferrerTable", [], t("admin.analytics.unableToLoad"));
       }
     }
 
@@ -3630,9 +3731,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         );
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const rows = await res.json();
-        renderBreakdown("signupSourceTable", rows, "No sign-ups in this period");
+        renderBreakdown("signupSourceTable", rows, t("admin.analytics.visitors.noSignupsInPeriod"));
       } catch (e) {
-        renderBreakdown("signupSourceTable", [], "Failed to load");
+        renderBreakdown("signupSourceTable", [], t("admin.analytics.unableToLoad"));
       }
     }
 
@@ -3665,7 +3766,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const rows = await res.json();
         if (!rows || !rows.length || (rows[0] && rows[0].sessions === 0)) {
-          wrap.innerHTML = `<div class="muted" style="padding:16px;">No booking-funnel activity in this period yet.</div>`;
+          wrap.innerHTML = `<div class="muted" style="padding:16px;">${t("admin.analytics.visitors.noBookingFunnelActivity")}</div>`;
           return;
         }
         wrap.innerHTML = rows
@@ -3673,8 +3774,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             const conv = r.conversionFromStart ?? 0;
             const dropTxt =
               r.order === 0
-                ? `<span class="drop none">entry point</span>`
-                : `<span class="drop">−${r.dropoffFromPrevious ?? 0}% drop</span>`;
+                ? `<span class="drop none">${t("admin.analytics.visitors.entryPoint")}</span>`
+                : `<span class="drop">−${r.dropoffFromPrevious ?? 0}% ${t("admin.analytics.visitors.drop")}</span>`;
             return `
               <div class="sp-funnel-row">
                 <div class="sp-funnel-label">${r.step}</div>
@@ -3686,7 +3787,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           })
           .join("");
       } catch (e) {
-        wrap.innerHTML = `<div class="muted" style="padding:16px;">Failed to load funnel data.</div>`;
+        wrap.innerHTML = `<div class="muted" style="padding:16px;">${t("admin.analytics.visitors.failedToLoadFunnelData")}</div>`;
       }
     }
 
@@ -3701,19 +3802,19 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const rows = await res.json();
         if (!rows || !rows.length) {
-          wrap.innerHTML = `<div class="muted" style="padding:16px;">No offers configured, or no offer activity in this period yet.</div>`;
+          wrap.innerHTML = `<div class="muted" style="padding:16px;">${t("admin.analytics.visitors.noOffersActivity")}</div>`;
           return;
         }
         wrap.innerHTML = `
           <table style="width:100%;border-collapse:collapse;font-size:13px;min-width:560px;">
             <thead>
               <tr style="text-align:left;color:var(--color-text-muted);border-bottom:1px solid var(--color-border-subtle);">
-                <th style="padding:8px 10px;">Offer</th>
-                <th style="padding:8px 10px;text-align:right;">👀 Shown</th>
-                <th style="padding:8px 10px;text-align:right;">🖱 Claimed</th>
-                <th style="padding:8px 10px;text-align:right;">✅ Booked</th>
-                <th style="padding:8px 10px;text-align:right;">Claim&nbsp;rate</th>
-                <th style="padding:8px 10px;text-align:right;">Book&nbsp;rate</th>
+                <th style="padding:8px 10px;">${t("admin.analytics.visitors.offer")}</th>
+                <th style="padding:8px 10px;text-align:right;">👀 ${t("admin.analytics.visitors.shown")}</th>
+                <th style="padding:8px 10px;text-align:right;">🖱 ${t("admin.analytics.visitors.claimed")}</th>
+                <th style="padding:8px 10px;text-align:right;">✅ ${t("admin.analytics.visitors.booked")}</th>
+                <th style="padding:8px 10px;text-align:right;">${t("admin.analytics.visitors.claimRate")}</th>
+                <th style="padding:8px 10px;text-align:right;">${t("admin.analytics.visitors.bookRate")}</th>
               </tr>
             </thead>
             <tbody>
@@ -3729,7 +3830,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             </tbody>
           </table>`;
       } catch (e) {
-        wrap.innerHTML = `<div class="muted" style="padding:16px;">Failed to load offer funnel.</div>`;
+        wrap.innerHTML = `<div class="muted" style="padding:16px;">${t("admin.analytics.visitors.failedToLoadOfferFunnel")}</div>`;
       }
     }
 
@@ -3744,7 +3845,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const rows = await res.json();
         if (!rows || !rows.length) {
-          wrap.innerHTML = `<div class="muted" style="padding:16px;">No voucher redemptions recorded in this period yet.</div>`;
+          wrap.innerHTML = `<div class="muted" style="padding:16px;">${t("admin.analytics.visitors.noVoucherRedemptions")}</div>`;
           return;
         }
         const total = rows.reduce((a, r) => a + (r.count || 0), 0);
@@ -3752,10 +3853,10 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <table style="width:100%;border-collapse:collapse;font-size:13px;min-width:420px;">
             <thead>
               <tr style="text-align:left;color:var(--color-text-muted);border-bottom:1px solid var(--color-border-subtle);">
-                <th style="padding:8px 10px;">Location</th>
-                <th style="padding:8px 10px;text-align:right;">🎟 Redemptions</th>
-                <th style="padding:8px 10px;text-align:right;">Share</th>
-                <th style="padding:8px 10px;text-align:right;">🧦 Socks given</th>
+                <th style="padding:8px 10px;">${t("admin.analytics.visitors.location")}</th>
+                <th style="padding:8px 10px;text-align:right;">🎟 ${t("admin.analytics.visitors.redemptions")}</th>
+                <th style="padding:8px 10px;text-align:right;">${t("admin.analytics.clients.colShare")}</th>
+                <th style="padding:8px 10px;text-align:right;">🧦 ${t("admin.analytics.visitors.socksGiven")}</th>
               </tr>
             </thead>
             <tbody>
@@ -3769,7 +3870,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             </tbody>
           </table>`;
       } catch (e) {
-        wrap.innerHTML = `<div class="muted" style="padding:16px;">Failed to load voucher traffic.</div>`;
+        wrap.innerHTML = `<div class="muted" style="padding:16px;">${t("admin.analytics.visitors.failedToLoadVoucherTraffic")}</div>`;
       }
     }
 
@@ -3868,7 +3969,27 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     // Boot: reload() handles the date-window-driven cards; the country
     // distribution and cohort retention cards are stable snapshots
     // loaded once.
+    // Native `title` tooltips aren't covered by translatePage() (it only
+    // translates textContent/placeholder/aria-label), so these few
+    // tooltip-bearing elements get their `title` set here explicitly —
+    // on boot and again on every locale change.
+    function applyTitleTranslations() {
+      const map = {
+        endMonthPicker: "admin.analytics.toolbar.monthTitle",
+        compareMonthPicker: "admin.analytics.toolbar.compareTitle",
+        pkgsSoldHeader: "admin.analytics.overview.pkgsSoldTitle",
+        classesPerPkgHeader: "admin.analytics.overview.classesPerPkgTitle",
+        newClientsLabel: "admin.analytics.overview.newClientsTitle",
+        recurringClientsLabel: "admin.analytics.overview.recurringClientsTitle",
+      };
+      Object.entries(map).forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        if (el) el.title = t(key);
+      });
+    }
+
     function boot() {
+      applyTitleTranslations();
       reload();
       loadCountryDistribution();
       loadCohortRetention();
@@ -3899,6 +4020,18 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           }
         });
       });
+    });
+
+    // Re-render dynamic chart/table text (built via template strings and
+    // Chart.js configs, not data-i18n) when the operator switches language
+    // without a page reload. Static [data-i18n] text is handled by
+    // AdminLayout's own sp-locale-change listener via translatePage().
+    window.addEventListener("sp-locale-change", () => {
+      applyTitleTranslations();
+      reload();
+      loadCountryDistribution();
+      loadCohortRetention();
+      setAttendanceGroupBy(attendanceGroupBy);
     });
   </script>
 </AdminLayout>

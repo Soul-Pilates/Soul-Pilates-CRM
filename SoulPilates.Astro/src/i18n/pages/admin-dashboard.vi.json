@@ -1,0 +1,121 @@
+{
+  "admin": {
+    "dashboard": {
+      "title": "Bảng điều khiển",
+      "editingHint": "· đang chỉnh sửa — kéo & đổi cỡ, rồi bấm Lưu",
+      "customize": "Tùy chỉnh",
+      "editLayout": "Chỉnh bố cục",
+      "save": "Lưu",
+      "emptyPre": "Chưa có widget nào. Bấm",
+      "emptyCustomizeWord": "Tùy chỉnh",
+      "emptyPost": "để thêm số liệu vào bảng điều khiển của bạn.",
+      "customizeModalTitle": "Tùy chỉnh bảng điều khiển",
+      "closeAria": "Đóng",
+      "resetToDefault": "↺ Đặt lại mặc định",
+      "done": "Xong",
+      "resetting": "Đang đặt lại…",
+      "failedToLoad": "Không tải được bảng điều khiển của bạn. Vui lòng tải lại trang.",
+
+      "overview": "Tổng quan",
+      "businessSummary": "Tóm tắt kinh doanh",
+      "today": "Hôm nay",
+      "thisWeek": "Tuần này",
+      "thisMonth": "Tháng này",
+      "loading": "Đang tải…",
+      "loadingLower": "đang tải…",
+      "numbers": "Số liệu",
+      "chart": "Biểu đồ",
+
+      "metricRevenue": "Doanh thu",
+      "metricProfit": "Lợi nhuận",
+      "metricNewClients": "Khách mới",
+      "metricClasses": "Lớp học",
+      "metricPackagesSold": "Gói đã bán",
+      "metricBookings": "Lượt đặt",
+      "metricWebsiteVisitors": "Khách xem website",
+
+      "labelToday": "Hôm nay",
+      "labelThisWeek": "Tuần này",
+      "labelThisMonth": "Tháng này",
+
+      "operations": "Vận hành",
+      "occupancyByTime": "Tỷ lệ lấp đầy theo giờ",
+      "occupancyByTimeSub": "Khung giờ đông nhất tháng này · Nhóm/Mat so với Private",
+      "seriesGroupMat": "Nhóm / Mat",
+      "seriesPrivateDuo": "Private / Duo",
+
+      "finance": "Tài chính",
+      "monthlyRevenue": "Doanh thu tháng",
+      "deltaNewMonth": "Mốc khởi điểm tháng mới",
+      "deltaUp": "{pct}% so với tháng trước",
+      "deltaDown": "{pct}% so với tháng trước",
+      "feeCollected": "phí online đã thu (không tính vào doanh thu)",
+      "feeNetNote": "Doanh thu đã trừ phí online (VAT)",
+
+      "payrollEstimate": "Dự tính lương",
+
+      "clients": "Khách hàng",
+      "activeClients30d": "Khách hoạt động (30 ngày)",
+      "activeClients30dSub": "Số khách riêng biệt hoạt động trong 30 ngày qua",
+
+      "schedule": "Lịch học",
+      "classesThisWeek": "Lớp học trong tuần",
+      "classesThisWeekSub": "Các lớp đã lên lịch trong tuần này",
+
+      "classOccupancy": "Tỷ lệ lấp đầy lớp học",
+      "classOccupancySub": "Tỷ lệ lấp đầy trung bình tháng này",
+
+      "classesLabel": "Lớp học",
+      "classesThisMonth": "Lớp học trong tháng",
+      "metricGroup": "Nhóm",
+      "metricPrivate": "Private",
+      "metricTotal": "Tổng",
+      "classesThisMonthSub": "Số lớp đã thực sự dạy (có mặt / check-in) trong tháng này",
+
+      "web": "Website",
+      "liveVisitors": "Khách đang truy cập",
+      "liveVisitorsSub": "Đang hoạt động trên website trong 5 phút qua",
+
+      "operatingNotes": "Ghi chú vận hành",
+      "studioPulse": "Nhịp độ studio",
+      "metricMonthRevenue": "Doanh thu tháng",
+      "metricProjection": "Dự báo",
+      "metricClassesHeld": "Lớp đã dạy",
+      "metricMerchRevenue": "Doanh thu merch",
+
+      "liveActivity": "Hoạt động gần đây",
+      "recentInvoices": "Hóa đơn gần đây",
+      "colClient": "Khách hàng",
+      "colDate": "Ngày",
+      "colAmount": "Số tiền",
+      "noInvoices": "Chưa có hóa đơn nào.",
+
+      "topClients": "Khách hàng hàng đầu",
+      "colRevenue": "Doanh thu",
+      "noDataMonth": "Chưa có dữ liệu tháng này.",
+
+      "acquisition": "Nguồn khách",
+      "signupSource": "Nguồn đăng ký",
+      "colSource": "Nguồn",
+      "colCustomers": "Khách hàng",
+      "colShare": "Tỷ lệ",
+      "noSignups": "Chưa có đăng ký nào tháng này.",
+
+      "conversion": "Tỷ lệ chuyển đổi",
+      "bookingFunnel": "Luồng đặt lớp",
+      "noFunnelActivity": "Chưa có hoạt động nào tháng này.",
+
+      "financeTrend": "Xu hướng tài chính",
+      "revenueVsExpenses": "Doanh thu so với chi phí",
+      "seriesRevenue": "Doanh thu",
+      "seriesExpenses": "Chi phí",
+
+      "salesMix": "Cơ cấu doanh thu",
+      "revenueBreakdown": "Nguồn tạo doanh thu",
+      "breakdownClasses": "Lớp học",
+      "breakdownPackages": "Gói dịch vụ",
+      "breakdownMerch": "Merch",
+      "breakdownRentals": "Thuê thiết bị"
+    }
+  }
+}

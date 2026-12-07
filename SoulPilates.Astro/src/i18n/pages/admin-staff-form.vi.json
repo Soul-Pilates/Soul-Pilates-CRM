@@ -1,0 +1,183 @@
+{
+  "admin": {
+    "staffForm": {
+      "backToStaff": "Quay lại danh sách nhân viên",
+      "newStaffTitle": "Thêm nhân viên mới",
+      "editStaffTitle": "Chỉnh sửa nhân viên",
+      "pageSubtitle": "Thiết lập vai trò, quyền truy cập, trạng thái và cơ cấu hoa hồng",
+      "tabs": {
+        "general": "Thông tin chung",
+        "commissions": "Hoa hồng"
+      },
+      "sections": {
+        "roleAccess": "Vai trò và quyền truy cập",
+        "personalDetails": "Thông tin cá nhân",
+        "bankDetails": "Thông tin ngân hàng (dùng để trả lương)",
+        "profilePhoto": "Ảnh đại diện (cổng đặt lịch)",
+        "loginAccess": "Quyền đăng nhập của nhân viên"
+      },
+      "fields": {
+        "staffRole": "Vai trò nhân viên",
+        "roleHelp": "Vai trò quyết định nhân viên này xuất hiện ở đâu trong hệ thống CRM và thuộc quy trình làm việc nào.",
+        "staffStatus": "Trạng thái nhân viên",
+        "statusHelp": "Nhân viên không hoạt động vẫn được lưu trong hệ thống nhưng có thể bị ẩn khỏi các quy trình đang hoạt động.",
+        "fullName": "Họ và tên",
+        "fullNamePlaceholder": "VD: Nhi Tran",
+        "phone": "Số điện thoại",
+        "email": "Email",
+        "bankName": "Tên ngân hàng",
+        "accountNumber": "Số tài khoản"
+      },
+      "roleOptions": {
+        "instructor": "Huấn luyện viên",
+        "headInstructor": "Huấn luyện viên trưởng",
+        "manager": "Quản lý studio",
+        "receptionist": "Lễ tân",
+        "freelance": "Huấn luyện viên tự do",
+        "owner": "Chủ sở hữu"
+      },
+      "statusOptions": {
+        "active": "Đang hoạt động",
+        "inactive": "Không hoạt động"
+      },
+      "login": {
+        "disabledMessage": "Lưu thông tin nhân viên trước, sau đó bạn có thể tạo hoặc liên kết tài khoản đăng nhập cho họ.",
+        "activeLabel": "Tài khoản đăng nhập đang hoạt động",
+        "signInNotePrefix": "Nhân viên có thể đăng nhập tại",
+        "signInNoteSuffix": "và hệ thống sẽ tự động chuyển họ đến đúng khu vực làm việc theo vai trò.",
+        "unlink": "Hủy liên kết",
+        "resetPassword": "Đặt lại mật khẩu",
+        "newTempPassword": "Mật khẩu tạm thời mới",
+        "passwordPlaceholder": "Tối thiểu 8 ký tự",
+        "generate": "Tạo tự động",
+        "setPassword": "Đặt mật khẩu",
+        "shareSecurelyNote": "Hãy chia sẻ mật khẩu này một cách an toàn với nhân viên. Họ sẽ được yêu cầu tự đặt lại mật khẩu riêng ở lần đăng nhập đầu tiên.",
+        "createNewTab": "Tạo tài khoản mới",
+        "linkExistingTab": "Liên kết người dùng có sẵn",
+        "loginEmail": "Email đăng nhập",
+        "initialPassword": "Mật khẩu ban đầu",
+        "shareSecurelyPlaceholder": "chia sẻ an toàn",
+        "sharePasswordNote": "Hãy chia sẻ mật khẩu này một cách an toàn với nhân viên. Họ nên đổi mật khẩu sau lần đăng nhập đầu tiên.",
+        "createLoginBtn": "Tạo tài khoản đăng nhập",
+        "existingUserEmail": "Email người dùng hiện có",
+        "linkNote": "Người dùng này phải đã tồn tại trong hệ thống và chưa được liên kết với bất kỳ nhân viên nào khác.",
+        "linkBtn": "Liên kết người dùng có sẵn"
+      },
+      "buttons": {
+        "cancel": "Hủy",
+        "saveStaff": "Lưu thông tin nhân viên",
+        "saveCommission": "Lưu thiết lập hoa hồng"
+      },
+      "commission": {
+        "permanentTitle": "Cơ cấu hoa hồng cố định",
+        "permanentSubtitle": "Mức hoa hồng áp dụng mặc định mỗi tháng, trừ khi có thiết lập riêng cho tháng đó ở dưới.",
+        "baseSalaryLabel": "Lương cơ bản cố định (VND / tháng)",
+        "baseSalaryHintPrefix": "Lương theo từng tháng được quản lý riêng trong mục",
+        "baseSalaryHintStrong": "Chi phí & Lợi nhuận → Lương",
+        "employmentStartLabel": "Tháng bắt đầu làm việc",
+        "employmentStartHint": "Tháng nhân viên được tuyển dụng. Hoa hồng, thưởng và lương sẽ không được tính cho các tháng trước đó.",
+        "modelLabel": "Mô hình hoa hồng",
+        "modelOptions": {
+          "fixedSalary": "Không có / Chỉ lương cố định",
+          "tiered": "% theo mức (VD: 20% → 25% khi vượt ngưỡng)",
+          "fixedHeadcount": "Cố định theo đầu người (VD: 100.000₫ mỗi học viên)",
+          "revenueSplit": "Chia % theo doanh thu"
+        }
+      },
+      "tiers": {
+        "addTierBtn": "+ Thêm mức"
+      },
+      "freeRates": {
+        "title": "Mức cố định cho lớp miễn phí",
+        "freeGroupLabel": "Mức cho lớp nhóm miễn phí (VND)",
+        "freePrivateLabel": "Mức cho buổi riêng miễn phí (VND)"
+      },
+      "headcount": {
+        "perStudentTitle": "Mức tính theo số học viên",
+        "marginalLabel": "Tính theo bậc (lũy tiến)",
+        "addGroupTierBtn": "+ Thêm mức theo số học viên",
+        "privateTitle": "Mức theo số học viên cho buổi tập riêng",
+        "addPrivateTierBtn": "+ Thêm mức cho buổi riêng"
+      },
+      "revenueSplit": {
+        "flatLabel": "Tỷ lệ chia doanh thu cố định (%)",
+        "flatHint": "Áp dụng khi không có mức doanh thu nào được thiết lập ở dưới. Tính theo % tổng doanh thu tháng của studio.",
+        "tiersTitle": "Mức theo doanh thu (không bắt buộc)",
+        "tiersHint": "Trả % khác nhau tùy theo tổng doanh thu trong tháng. Để trống nếu muốn dùng tỷ lệ cố định ở trên.",
+        "thresholdLabel": "Ngưỡng doanh thu (₫)",
+        "belowLabel": "Dưới ngưỡng (%)",
+        "aboveLabel": "Từ ngưỡng trở lên (%)"
+      },
+      "rateRevision": {
+        "title": "Lịch sử thay đổi mức hoa hồng",
+        "subtitle": "Nhật ký tự động — một dòng mới được thêm vào mỗi khi thiết lập hoa hồng được lưu. Hệ thống trả lương sử dụng mức áp dụng vào ngày cuối cùng của tháng (trừ khi có thiết lập riêng cho tháng đó ở trên).",
+        "colEffectiveFrom": "Hiệu lực từ",
+        "colModel": "Mô hình",
+        "colTiersRate": "Mức / tỷ lệ",
+        "colBaseSalary": "Lương cơ bản",
+        "colFreeGroup": "Lớp nhóm miễn phí",
+        "colFreePrivate": "Buổi riêng miễn phí",
+        "colNote": "Ghi chú",
+        "colType": "Loại",
+        "loading": "Đang tải…",
+        "noRevisions": "Chưa có lịch sử thay đổi. Một dòng sẽ được tạo tự động khi hệ thống trả lương chạy lần đầu cho huấn luyện viên này.",
+        "badgeBootstrap": "Khởi tạo",
+        "badgeCurrent": "Hiện tại",
+        "badgeHistorical": "Lịch sử"
+      },
+      "overrides": {
+        "title": "Thiết lập hoa hồng riêng theo tháng",
+        "subtitle": "Khi có một dòng cho Năm/Tháng cụ thể, hệ thống trả lương sẽ dùng các mức đó thay cho cơ cấu cố định ở trên. Hữu ích khi cần áp dụng lại mức hoa hồng cũ cho các tháng trước.",
+        "colYear": "Năm",
+        "colMonth": "Tháng",
+        "colModel": "Mô hình",
+        "colTiersRate": "Mức hoa hồng / tỷ lệ",
+        "colBaseSalary": "Lương cơ bản",
+        "colFreeGroup": "Lớp nhóm miễn phí",
+        "colFreePrivate": "Buổi riêng miễn phí",
+        "saveStaffFirstMsg": "Lưu thông tin nhân viên trước để có thể thiết lập hoa hồng riêng theo tháng.",
+        "addTitle": "Thêm / thay thế thiết lập riêng cho tháng",
+        "monthLabel": "Tháng (1–12)",
+        "modelOptions": {
+          "tiered": "% theo mức",
+          "fixedHeadcount": "Cố định theo đầu người"
+        },
+        "tiersForMonth": "Mức hoa hồng cho tháng này",
+        "addTierBtn": "+ Thêm mức",
+        "flatRateLabel": "Chia doanh thu / tỷ lệ cố định (%)",
+        "baseSalaryLabel": "Lương cơ bản (VND)",
+        "noteLabel": "Ghi chú",
+        "saveBtn": "Lưu thiết lập riêng",
+        "saveFirstMsg": "Lưu thông tin nhân viên trước, sau đó có thể thêm thiết lập hoa hồng riêng theo tháng.",
+        "noOverridesMsg": "Chưa có thiết lập riêng nào. Thêm một thiết lập ở dưới.",
+        "deleteBtn": "Xóa"
+      },
+      "errors": {
+        "nameRequired": "Vui lòng nhập họ tên. Chuyển đến tab Thông tin chung để nhập tên.",
+        "genericError": "Đã có lỗi xảy ra. Vui lòng thử lại.",
+        "yearMonthRequired": "Vui lòng nhập năm và tháng hợp lệ (1–12).",
+        "saveOverrideFailed": "Không thể lưu thiết lập riêng này."
+      },
+      "toast": {
+        "loadStatusError": "Không thể tải trạng thái đăng nhập. Vui lòng tải lại trang.",
+        "emailPasswordRequired": "Vui lòng nhập đầy đủ email và mật khẩu.",
+        "createLoginFailed": "Không thể tạo tài khoản đăng nhập.",
+        "loginCreated": "Đã tạo tài khoản đăng nhập. Nhân viên có thể đăng nhập tại /admin/login.",
+        "emailRequired": "Vui lòng nhập email.",
+        "linkUserFailed": "Không thể liên kết người dùng này.",
+        "userLinked": "Đã liên kết người dùng. Nhân viên có thể đăng nhập tại /admin/login.",
+        "networkError": "Lỗi kết nối. Vui lòng thử lại.",
+        "passwordTooShort": "Mật khẩu phải có ít nhất 8 ký tự.",
+        "resetPasswordFailed": "Không thể đặt lại mật khẩu.",
+        "thisLogin": "tài khoản này",
+        "passwordResetFor": "Đã đặt lại mật khẩu cho {email}. Mật khẩu tạm thời: {password} (nhân viên sẽ được yêu cầu đổi mật khẩu ở lần đăng nhập tiếp theo)",
+        "unlinkLoginFailed": "Không thể hủy liên kết tài khoản đăng nhập.",
+        "loginUnlinked": "Đã hủy liên kết tài khoản đăng nhập. Có thể liên kết lại bất cứ lúc nào."
+      },
+      "confirm": {
+        "unlinkLogin": "Hủy liên kết người dùng này khỏi hồ sơ nhân viên? Tài khoản người dùng vẫn còn nhưng sẽ không thấy hồ sơ nhân viên này trong cổng huấn luyện viên cho đến khi được liên kết lại.",
+        "deleteOverride": "Xóa thiết lập hoa hồng riêng này?"
+      }
+    }
+  }
+}

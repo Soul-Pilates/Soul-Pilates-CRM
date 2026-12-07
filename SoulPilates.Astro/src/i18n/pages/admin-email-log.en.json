@@ -1,0 +1,30 @@
+{
+  "admin": {
+    "emailLog": {
+      "title": "Email Log",
+      "subtitle": "Every email the system sent — recipient, subject, and delivery status.",
+      "searchPlaceholder": "Search recipient or subject…",
+      "chipAll": "All",
+      "chipSent": "Sent",
+      "chipFailed": "Failed",
+      "chipRedirected": "Redirected",
+      "chipSuppressed": "Suppressed",
+      "refresh": "Refresh",
+      "colWhen": "When",
+      "colRecipient": "Recipient",
+      "colSubject": "Subject",
+      "colStatus": "Status",
+      "loading": "Loading…",
+      "prev": "Prev",
+      "next": "Next",
+      "noBodyStored": "This email was sent before body-logging was enabled, so its content wasn’t stored.",
+      "noAccess": "You don’t have access to the email log.",
+      "noEmailsFound": "No emails found for this filter.",
+      "pageInfo": "Page {page} of {pages} · {total} {emailWord}",
+      "emailSingular": "email",
+      "emailPlural": "emails",
+      "noSubject": "(no subject)",
+      "couldNotLoadEmail": "Could not load email"
+    }
+  }
+}

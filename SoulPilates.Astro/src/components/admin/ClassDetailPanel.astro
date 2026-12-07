@@ -24,7 +24,7 @@ const { mode = 'panel' } = Astro.props;
 {/* ── Main shell ──────────────────────────────────────────────── */}
 <div class={`cdp-shell ${mode === 'panel' ? 'cdp-panel' : 'cdp-drawer'}`} id="cdpPanel">
   <div class="cdp-inner" id="cdpContent">
-    <div style="padding:48px 20px;text-align:center;color:var(--color-text-muted);font-size:13px;">
+    <div style="padding:48px 20px;text-align:center;color:var(--color-text-muted);font-size:13px;" data-i18n="admin.classDetailPanel.selectClassPrompt">
       Select a class to view details
     </div>
   </div>
@@ -34,76 +34,76 @@ const { mode = 'panel' } = Astro.props;
 <div class="modal-overlay" id="cdpEditModal">
   <div class="modal" style="max-width:520px;">
     <div class="modal-header">
-      <span class="modal-title">Edit Session</span>
+      <span class="modal-title" data-i18n="admin.classDetailPanel.editSessionTitle">Edit Session</span>
       <button class="modal-close" onclick="ClassDetailPanel.closeEditModal()">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
     <div class="modal-body">
       <div class="form-group">
-        <label class="form-label">Class Name</label>
+        <label class="form-label" data-i18n="admin.classDetailPanel.className">Class Name</label>
         <input type="text" class="form-control" id="cdpEsClassName" />
       </div>
       <div class="form-group">
-        <label class="form-label">Instructor</label>
-        <select class="form-control" id="cdpEsInstructorId"><option value="">Select instructor...</option></select>
+        <label class="form-label" data-i18n="admin.classDetailPanel.instructor">Instructor</label>
+        <select class="form-control" id="cdpEsInstructorId"><option value="" data-i18n="admin.classDetailPanel.selectInstructor">Select instructor...</option></select>
       </div>
       <div class="form-group">
-        <label class="form-label">Start Time</label>
+        <label class="form-label" data-i18n="admin.classDetailPanel.startTime">Start Time</label>
         <input type="datetime-local" class="form-control" id="cdpEsStartTime" />
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
         <div class="form-group">
-          <label class="form-label">Duration (min)</label>
+          <label class="form-label" data-i18n="admin.classDetailPanel.durationMin">Duration (min)</label>
           <input type="number" class="form-control" id="cdpEsDuration" value="60" />
         </div>
         <div class="form-group">
-          <label class="form-label">Capacity</label>
+          <label class="form-label" data-i18n="admin.classDetailPanel.capacity">Capacity</label>
           <input type="number" class="form-control" id="cdpEsCapacity" value="10" />
         </div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
         <div class="form-group">
-          <label class="form-label">Difficulty</label>
+          <label class="form-label" data-i18n="admin.classDetailPanel.difficulty">Difficulty</label>
           <select class="form-control" id="cdpEsDifficulty">
-            <option value="ALL_LEVELS">All Levels</option>
-            <option value="BEGINNER">Beginner</option>
-            <option value="INTERMEDIATE">Intermediate</option>
-            <option value="ADVANCED">Advanced</option>
+            <option value="ALL_LEVELS" data-i18n="admin.classDetailPanel.allLevels">All Levels</option>
+            <option value="BEGINNER" data-i18n="admin.classDetailPanel.beginner">Beginner</option>
+            <option value="INTERMEDIATE" data-i18n="admin.classDetailPanel.intermediate">Intermediate</option>
+            <option value="ADVANCED" data-i18n="admin.classDetailPanel.advanced">Advanced</option>
           </select>
         </div>
         <div class="form-group">
-          <label class="form-label">Focus Area</label>
-          <input type="text" class="form-control" id="cdpEsFocusArea" placeholder="e.g. FULL_BODY" />
+          <label class="form-label" data-i18n="admin.classDetailPanel.focusArea">Focus Area</label>
+          <input type="text" class="form-control" id="cdpEsFocusArea" data-i18n-placeholder="admin.classDetailPanel.focusAreaPlaceholder" placeholder="e.g. FULL_BODY" />
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label">Override Note</label>
-        <textarea class="form-control" id="cdpEsNote" rows="2" placeholder="Reason for changes..."></textarea>
+        <label class="form-label" data-i18n="admin.classDetailPanel.overrideNote">Override Note</label>
+        <textarea class="form-control" id="cdpEsNote" rows="2" data-i18n-placeholder="admin.classDetailPanel.overrideNotePlaceholder" placeholder="Reason for changes..."></textarea>
       </div>
       <div class="form-group">
-        <label class="form-label">Status</label>
+        <label class="form-label" data-i18n="admin.classDetailPanel.status">Status</label>
         <select class="form-control" id="cdpEsStatus">
-          <option value="">— keep current —</option>
-          <option value="SCHEDULED">Scheduled</option>
-          <option value="COMPLETED">Completed</option>
-          <option value="NO_SHOW">No Show</option>
-          <option value="CANCELLED">Cancelled</option>
+          <option value="" data-i18n="admin.classDetailPanel.keepCurrent">— keep current —</option>
+          <option value="SCHEDULED" data-i18n="admin.classDetailPanel.scheduled">Scheduled</option>
+          <option value="COMPLETED" data-i18n="admin.classDetailPanel.completed">Completed</option>
+          <option value="NO_SHOW" data-i18n="admin.classDetailPanel.noShow">No Show</option>
+          <option value="CANCELLED" data-i18n="admin.classDetailPanel.cancelled">Cancelled</option>
         </select>
       </div>
       <div class="form-group">
         <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;">
           <input type="checkbox" id="cdpEsIsPublic" />
-          Visible on public booking page
+          <span data-i18n="admin.classDetailPanel.visiblePublic">Visible on public booking page</span>
         </label>
-        <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">
+        <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;" data-i18n="admin.classDetailPanel.visiblePublicHint">
           Uncheck to make this session private — hidden from the public booking page but still visible and bookable internally.
         </div>
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn btn-secondary" onclick="ClassDetailPanel.closeEditModal()">Cancel</button>
-      <button class="btn btn-primary" onclick="ClassDetailPanel.saveEdit()">Save Changes</button>
+      <button class="btn btn-secondary" onclick="ClassDetailPanel.closeEditModal()" data-i18n="admin.classDetailPanel.cancel">Cancel</button>
+      <button class="btn btn-primary" onclick="ClassDetailPanel.saveEdit()" data-i18n="admin.classDetailPanel.saveChanges">Save Changes</button>
     </div>
   </div>
 </div>
@@ -180,7 +180,7 @@ const { mode = 'panel' } = Astro.props;
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4h22M4 4v16M20 4v16M4 12h16M8 12v8M16 12v8"/></svg>
         </div>
         <div>
-          <span class="modal-title">Checkout</span>
+          <span class="modal-title" data-i18n="admin.classDetailPanel.checkout">Checkout</span>
           <div id="mposClient" class="mpos-sub"></div>
         </div>
       </div>
@@ -193,20 +193,20 @@ const { mode = 'panel' } = Astro.props;
       <div id="mposCredits" class="mpos-banner" style="display:none;"></div>
 
       <!-- Booking summary -->
-      <div class="mpos-sec">Booking summary</div>
+      <div class="mpos-sec" data-i18n="admin.classDetailPanel.bookingSummary">Booking summary</div>
       <div class="mpos-card">
         <div id="mposCart"></div>
 
         <!-- Partial attendance: only charge who actually showed up -->
         <div id="mposAttendRow" class="mpos-attend" style="display:none;">
           <div class="mpos-attend-main">
-            <div class="mpos-attend-t">How many people are attending?</div>
-            <div class="mpos-attend-d">Charge only the attendees<span id="mposAttendOf"></span></div>
+            <div class="mpos-attend-t" data-i18n="admin.classDetailPanel.howManyAttending">How many people are attending?</div>
+            <div class="mpos-attend-d"><span data-i18n="admin.classDetailPanel.chargeOnlyAttendees">Charge only the attendees</span><span id="mposAttendOf"></span></div>
           </div>
           <div class="mpos-stepper">
-            <button type="button" onclick="ClassDetailPanel.mposStepAttending(-1)" aria-label="Fewer">−</button>
+            <button type="button" onclick="ClassDetailPanel.mposStepAttending(-1)" data-i18n-aria="admin.classDetailPanel.fewer" aria-label="Fewer">−</button>
             <input id="mposAttending" type="number" min="1" step="1" oninput="ClassDetailPanel.mposSetAttending(this.value)" />
-            <button type="button" onclick="ClassDetailPanel.mposStepAttending(1)" aria-label="More">+</button>
+            <button type="button" onclick="ClassDetailPanel.mposStepAttending(1)" data-i18n-aria="admin.classDetailPanel.more" aria-label="More">+</button>
           </div>
         </div>
 
@@ -216,8 +216,8 @@ const { mode = 'panel' } = Astro.props;
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           </div>
           <div class="mpos-split-main">
-            <div class="mpos-split-t">Split into separate people</div>
-            <div class="mpos-split-d">Each of the <b id="mposSplitSeats">2</b> people is charged individually</div>
+            <div class="mpos-split-t" data-i18n="admin.classDetailPanel.splitIntoPeople">Split into separate people</div>
+            <div class="mpos-split-d"><span data-i18n="admin.classDetailPanel.eachOfThePrefix">Each of the</span> <b id="mposSplitSeats">2</b> <span data-i18n="admin.classDetailPanel.eachOfTheSuffix">people is charged individually</span></div>
           </div>
           <span class="mpos-split-chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
         </div>
@@ -231,26 +231,26 @@ const { mode = 'panel' } = Astro.props;
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           </div>
           <div class="mpos-split-main">
-            <div class="mpos-split-t">Make it a Duo Class</div>
-            <div class="mpos-split-d">A second person showed up — bill the duo rate (or a Duo Private credit) for both</div>
+            <div class="mpos-split-t" data-i18n="admin.classDetailPanel.makeDuo">Make it a Duo Class</div>
+            <div class="mpos-split-d" data-i18n="admin.classDetailPanel.makeDuoHint">A second person showed up — bill the duo rate (or a Duo Private credit) for both</div>
           </div>
           <span class="mpos-split-chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
         </div>
       </div>
 
       <!-- Add-ons -->
-      <div class="mpos-sec">Add-ons</div>
+      <div class="mpos-sec" data-i18n="admin.classDetailPanel.addOns">Add-ons</div>
       <div class="mpos-card mpos-addons">
-        <button class="btn btn-secondary btn-sm" onclick="ClassDetailPanel.mposToggleAdd('merch')">🛍 Merchandise</button>
-        <button class="btn btn-secondary btn-sm" onclick="ClassDetailPanel.mposToggleAdd('package')">🎁 Package</button>
-        <button class="btn btn-secondary btn-sm" onclick="ClassDetailPanel.mposOpenVoucher()">🎟 Voucher</button>
+        <button class="btn btn-secondary btn-sm" onclick="ClassDetailPanel.mposToggleAdd('merch')" data-i18n="admin.classDetailPanel.merchandise">🛍 Merchandise</button>
+        <button class="btn btn-secondary btn-sm" onclick="ClassDetailPanel.mposToggleAdd('package')" data-i18n="admin.classDetailPanel.packageBtn">🎁 Package</button>
+        <button class="btn btn-secondary btn-sm" onclick="ClassDetailPanel.mposOpenVoucher()" data-i18n="admin.classDetailPanel.voucher">🎟 Voucher</button>
       </div>
       <div id="mposPicker" style="display:none;max-height:150px;overflow-y:auto;border:1px solid var(--color-border-subtle);border-radius:12px;padding:6px;margin:-8px 0 18px;"></div>
 
       <!-- Discount + promo -->
       <div class="mpos-grid2">
         <div class="form-group" style="margin:0;">
-          <label class="form-label" style="font-size:11px;">Discount</label>
+          <label class="form-label" style="font-size:11px;" data-i18n="admin.classDetailPanel.discount">Discount</label>
           <div style="display:flex;gap:4px;">
             <input type="number" class="form-control" id="mposDiscAmt" min="0" value="0" style="font-size:12px;" oninput="ClassDetailPanel.mposRecalc()" />
             <select class="form-control" id="mposDiscType" style="width:auto;font-size:12px;" onchange="ClassDetailPanel.mposRecalc()">
@@ -260,27 +260,27 @@ const { mode = 'panel' } = Astro.props;
           </div>
         </div>
         <div class="form-group" style="margin:0;">
-          <label class="form-label" style="font-size:11px;">Promo code</label>
+          <label class="form-label" style="font-size:11px;" data-i18n="admin.classDetailPanel.promoCode">Promo code</label>
           <div style="display:flex;gap:4px;">
-            <input type="text" class="form-control" id="mposPromo" placeholder="Enter code" style="font-size:12px;text-transform:uppercase;" />
-            <button class="btn btn-secondary btn-sm" onclick="ClassDetailPanel.mposApplyPromo()">Apply</button>
+            <input type="text" class="form-control" id="mposPromo" data-i18n-placeholder="admin.classDetailPanel.promoCodePlaceholder" placeholder="Enter code" style="font-size:12px;text-transform:uppercase;" />
+            <button class="btn btn-secondary btn-sm" onclick="ClassDetailPanel.mposApplyPromo()" data-i18n="admin.classDetailPanel.apply">Apply</button>
           </div>
           <div id="mposPromoHint" style="font-size:10px;margin-top:3px;"></div>
         </div>
       </div>
 
       <!-- Order total -->
-      <div class="mpos-sec">Order total</div>
+      <div class="mpos-sec" data-i18n="admin.classDetailPanel.orderTotal">Order total</div>
       <div class="mpos-card mpos-totals">
-        <div class="mpos-trow"><span>Subtotal</span><span id="mposSubtotal">0 ₫</span></div>
-        <div id="mposDiscLine" class="mpos-trow" style="display:none;color:var(--color-success);"><span>Discount</span><span id="mposDiscVal">0 ₫</span></div>
-        <div class="mpos-trow grand"><span>Total</span><span id="mposTotal">0 ₫</span></div>
+        <div class="mpos-trow"><span data-i18n="admin.classDetailPanel.subtotal">Subtotal</span><span id="mposSubtotal">0 ₫</span></div>
+        <div id="mposDiscLine" class="mpos-trow" style="display:none;color:var(--color-success);"><span data-i18n="admin.classDetailPanel.discount">Discount</span><span id="mposDiscVal">0 ₫</span></div>
+        <div class="mpos-trow grand"><span data-i18n="admin.classDetailPanel.total">Total</span><span id="mposTotal">0 ₫</span></div>
       </div>
 
       <div class="form-group" id="mposPayRow">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <label class="form-label" style="font-size:11px;margin:0;">Payment method</label>
-          <button type="button" class="mpos-pay-add" id="mposPayAddBtn"
+          <label class="form-label" style="font-size:11px;margin:0;" data-i18n="admin.classDetailPanel.paymentMethod">Payment method</label>
+          <button type="button" class="mpos-pay-add" id="mposPayAddBtn" data-i18n="admin.classDetailPanel.splitPayment"
                   onclick="ClassDetailPanel.mposAddPayLine()">+ Split payment</button>
         </div>
         <!-- First tender line. In single-method mode (default) only the method
@@ -290,18 +290,18 @@ const { mode = 'panel' } = Astro.props;
         <div class="mpos-pay-line" data-idx="0" style="margin-top:6px;">
           <select class="form-control mpos-pay-method" id="cdpCpMethod"
                   onchange="ClassDetailPanel.mposPayRecalc()">
-            <option value="CASH">Cash</option>
-            <option value="BANK_TRANSFER">Bank Transfer</option>
+            <option value="CASH" data-i18n="admin.classDetailPanel.payCash">Cash</option>
+            <option value="BANK_TRANSFER" data-i18n="admin.classDetailPanel.payBankTransfer">Bank Transfer</option>
             <option value="MOMO">MoMo</option>
             <option value="ZALO_PAY">ZaloPay</option>
-            <option value="CREDIT_CARD">Credit Card</option>
+            <option value="CREDIT_CARD" data-i18n="admin.classDetailPanel.payCreditCard">Credit Card</option>
             <option value="WISE">Wise</option>
             <option value="STRIPE">Stripe</option>
           </select>
           <input type="number" min="0" step="1000" class="form-control mpos-pay-amt" id="mposPayAmt0"
                  style="display:none;" oninput="ClassDetailPanel.mposPayRecalc()" />
           <button type="button" class="mpos-pay-x" id="mposPayX0" style="display:none;"
-                  onclick="ClassDetailPanel.mposRemovePayLine(0)" aria-label="Remove">×</button>
+                  onclick="ClassDetailPanel.mposRemovePayLine(0)" data-i18n-aria="admin.classDetailPanel.remove" aria-label="Remove">×</button>
         </div>
         <!-- Additional tender lines (idx ≥ 1) rendered here in split mode. -->
         <div id="mposPayExtra"></div>
@@ -309,14 +309,14 @@ const { mode = 'panel' } = Astro.props;
       </div>
 
       <div class="form-group" style="margin-top:14px;">
-        <label class="form-label" style="font-size:11px;">Note / reason <span id="mposNoteReq" style="color:var(--color-danger);display:none;">(required — amount differs from the standard price)</span></label>
-        <textarea class="form-control" id="mposNote" rows="2" placeholder="e.g. covering a second walk-in, agreed discount, etc." style="font-size:12px;"></textarea>
+        <label class="form-label" style="font-size:11px;"><span data-i18n="admin.classDetailPanel.noteReason">Note / reason</span> <span id="mposNoteReq" style="color:var(--color-danger);display:none;" data-i18n="admin.classDetailPanel.noteReasonRequired">(required — amount differs from the standard price)</span></label>
+        <textarea class="form-control" id="mposNote" rows="2" data-i18n-placeholder="admin.classDetailPanel.noteReasonPlaceholder" placeholder="e.g. covering a second walk-in, agreed discount, etc." style="font-size:12px;"></textarea>
       </div>
       <input type="hidden" id="cdpCpAttendanceId" />
     </div>
     <div class="modal-footer">
-      <button class="btn btn-secondary" onclick="ClassDetailPanel.closeCollectModal()">Cancel</button>
-      <button class="btn btn-primary" id="mposCompleteBtn" onclick="ClassDetailPanel.mposComplete()">✅ Complete &amp; check in</button>
+      <button class="btn btn-secondary" onclick="ClassDetailPanel.closeCollectModal()" data-i18n="admin.classDetailPanel.cancel">Cancel</button>
+      <button class="btn btn-primary" id="mposCompleteBtn" onclick="ClassDetailPanel.mposComplete()" data-i18n="admin.classDetailPanel.completeCheckIn">✅ Complete &amp; check in</button>
     </div>
   </div>
 </div>
@@ -325,8 +325,8 @@ const { mode = 'panel' } = Astro.props;
      onclick="if(event.target===this)ClassDetailPanel.closeQuickAddClient()">
   <div class="modal" style="max-width:1200px;max-height:90vh;">
     <div class="modal-header">
-      <span class="modal-title">Quick add client</span>
-      <button type="button" class="modal-close" onclick="ClassDetailPanel.closeQuickAddClient()" aria-label="Close">
+      <span class="modal-title" data-i18n="admin.classDetailPanel.quickAddClient">Quick add client</span>
+      <button type="button" class="modal-close" onclick="ClassDetailPanel.closeQuickAddClient()" data-i18n-aria="admin.classDetailPanel.close" aria-label="Close">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
              viewBox="0 0 24 24" fill="none" stroke="currentColor"
              stroke-width="2.5" aria-hidden="true">
@@ -339,7 +339,7 @@ const { mode = 'panel' } = Astro.props;
       <ClientFormFields />
     </div>
     <div class="modal-footer">
-      <button type="button" class="btn btn-secondary" onclick="ClassDetailPanel.closeQuickAddClient()">Cancel</button>
+      <button type="button" class="btn btn-secondary" onclick="ClassDetailPanel.closeQuickAddClient()" data-i18n="admin.classDetailPanel.cancel">Cancel</button>
       <button type="button" class="btn btn-primary" id="cdpQuickAddSaveBtn" onclick="ClassDetailPanel.saveQuickAddClient()">
         <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13"
              viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -347,7 +347,7 @@ const { mode = 'panel' } = Astro.props;
              aria-hidden="true">
           <polyline points="20 6 9 17 4 12"/>
         </svg>
-        Save &amp; use in class
+        <span data-i18n="admin.classDetailPanel.saveUseInClass">Save &amp; use in class</span>
       </button>
     </div>
   </div>
@@ -708,6 +708,13 @@ const { mode = 'panel' } = Astro.props;
 </style>
 
 <script>
+  import { t, getLocale, translatePage } from "../../i18n/index.js";
+  // Shorthand matching the booking.astro convention
+  // (`getLocale() === 'vi' ? vi : en`) for the many strings this component
+  // builds inside template-literal HTML rather than via data-i18n.
+  function L(en, vi) {
+    return getLocale() === "vi" ? vi : en;
+  }
   const _CDP_API = import.meta.env.PUBLIC_API_URL;
   const _CDP_SOCK_SWATCH = {
     Brown: "#8B5E3C", Pink: "#F4A6C0", Blue: "#3B82F6", White: "#F1F5F9",
@@ -828,7 +835,7 @@ const { mode = 'panel' } = Astro.props;
     async _loadContent(sessionId) {
       const el = document.getElementById('cdpContent');
       if (!el) return;
-      el.innerHTML = '<div style="padding:48px 20px;text-align:center;color:var(--color-text-muted);">Loading…</div>';
+      el.innerHTML = `<div style="padding:48px 20px;text-align:center;color:var(--color-text-muted);">${L('Loading…', 'Đang tải…')}</div>`;
       try {
         const r = await fetch(`${_CDP_API}/api/scheduling/class/${sessionId}`, {
           headers: { Authorization: 'Bearer ' + this._getToken() },
@@ -838,7 +845,7 @@ const { mode = 'panel' } = Astro.props;
         this._sessionDetail = c;
         this._render(c);
       } catch (err) {
-        if (el) el.innerHTML = '<div style="padding:48px 20px;text-align:center;color:var(--color-text-muted);">Failed to load class details.</div>';
+        if (el) el.innerHTML = `<div style="padding:48px 20px;text-align:center;color:var(--color-text-muted);">${L('Failed to load class details.', 'Không thể tải thông tin lớp học.')}</div>`;
       }
     },
 
@@ -872,116 +879,120 @@ const { mode = 'panel' } = Astro.props;
             <div style="font-size:17px;font-weight:700;line-height:1.3;">${esc(c.className || 'Class')}</div>
             <div style="margin-top:6px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
               ${(c.status === 'BLOCKED' || isFreelance)
-                ? `<span class="badge ${statusCls}" style="font-size:10px;">${esc(c.status === 'SCHEDULED' ? 'Upcoming' : c.status)}</span>`
-                : `<select class="dp-status-select dp-session-status" data-status="${esc(c.status || 'SCHEDULED')}" title="Mark class status" onchange="ClassDetailPanel.quickSetStatus(this.value)">
-                    <option value="SCHEDULED"  ${c.status === 'SCHEDULED' || !c.status ? 'selected' : ''}>🕐 Upcoming</option>
-                    <option value="COMPLETED"  ${c.status === 'COMPLETED' ? 'selected' : ''}>✅ Completed</option>
-                    <option value="NO_SHOW"    ${c.status === 'NO_SHOW' ? 'selected' : ''}>❌ No Show</option>
-                    <option value="CANCELLED"  ${c.status === 'CANCELLED' ? 'selected' : ''}>🚫 Cancelled</option>
+                ? `<span class="badge ${statusCls}" style="font-size:10px;">${esc(c.status === 'SCHEDULED' ? L('Upcoming', 'Sắp diễn ra') : c.status)}</span>`
+                : `<select class="dp-status-select dp-session-status" data-status="${esc(c.status || 'SCHEDULED')}" title="${L('Mark class status', 'Đặt trạng thái lớp học')}" onchange="ClassDetailPanel.quickSetStatus(this.value)">
+                    <option value="SCHEDULED"  ${c.status === 'SCHEDULED' || !c.status ? 'selected' : ''}>🕐 ${L('Upcoming', 'Sắp diễn ra')}</option>
+                    <option value="COMPLETED"  ${c.status === 'COMPLETED' ? 'selected' : ''}>✅ ${L('Completed', 'Đã hoàn thành')}</option>
+                    <option value="NO_SHOW"    ${c.status === 'NO_SHOW' ? 'selected' : ''}>❌ ${L('No Show', 'Không đến')}</option>
+                    <option value="CANCELLED"  ${c.status === 'CANCELLED' ? 'selected' : ''}>🚫 ${L('Cancelled', 'Đã hủy')}</option>
                   </select>`}
               <span class="badge badge-default" style="font-size:10px;">${esc(c.format || 'GROUP')}</span>
-              ${c.isOverride ? `<span class="badge badge-warning" style="font-size:10px;">OVERRIDE</span>` : ''}
-              ${c.isPublic === false ? `<span class="badge badge-danger" style="font-size:10px;">🔒 PRIVATE</span>` : ''}
+              ${c.isOverride ? `<span class="badge badge-warning" style="font-size:10px;">${L('OVERRIDE', 'TÙY CHỈNH')}</span>` : ''}
+              ${c.isPublic === false ? `<span class="badge badge-danger" style="font-size:10px;">🔒 ${L('PRIVATE', 'RIÊNG TƯ')}</span>` : ''}
             </div>
           </div>
-          <button class="dp-close" onclick="ClassDetailPanel.close()">✕</button>
+          <button class="dp-close" onclick="ClassDetailPanel.close()" aria-label="${L('Close', 'Đóng')}">✕</button>
         </div>
 
         <div class="dp-meta-list">
           <div class="dp-meta-row"><span class="dp-icon">📅</span> ${esc(dateStr)}</div>
-          <div class="dp-meta-row"><span class="dp-icon">🕐</span> ${esc(timeStr)} <span class="dp-sub">(${duration} min)</span></div>
+          <div class="dp-meta-row"><span class="dp-icon">🕐</span> ${esc(timeStr)} <span class="dp-sub">(${duration} ${L('min', 'phút')})</span></div>
           ${c.room ? `<div class="dp-meta-row"><span class="dp-icon">📍</span> ${esc(c.room)}</div>` : ''}
           <div class="dp-meta-row" id="cdpInstructorRow"><span class="dp-icon">👤</span>
             <span style="font-weight:600;">${esc(c.instructorName || '—')}</span>
             ${(c.status === 'BLOCKED' || isFreelance) ? '' :
-              `<button class="dp-inst-change" onclick="ClassDetailPanel.startReassign()">Change</button>`}
+              `<button class="dp-inst-change" onclick="ClassDetailPanel.startReassign()">${L('Change', 'Đổi')}</button>`}
           </div>
           ${this._renderCommissionOverride(c)}
           <div class="dp-meta-row">
             <span class="dp-icon">👥</span>
-            <span style="font-weight:600;">${c.currentBookings || 0} / ${c.capacity || '?'} booked</span>
-            <span class="dp-spots-remaining ${spotsLeft === 0 ? 'full' : ''}">${spotsLeft > 0 ? spotsLeft + ' spots remaining' : 'Full'}</span>
+            <span style="font-weight:600;">${c.currentBookings || 0} / ${c.capacity || '?'} ${L('booked', 'đã đặt')}</span>
+            <span class="dp-spots-remaining ${spotsLeft === 0 ? 'full' : ''}">${spotsLeft > 0 ? spotsLeft + ' ' + L('spots remaining', 'chỗ còn trống') : L('Full', 'Đã đầy')}</span>
           </div>
           ${c.difficultyLevel ? `<div class="dp-meta-row"><span class="dp-icon">⚡</span> ${esc(c.difficultyLevel.replace(/_/g,' '))}${c.focusArea ? ` · ${esc(c.focusArea)}` : ''}</div>` : ''}
         </div>
 
         <div class="dp-actions">
-          <button class="btn btn-primary btn-sm" onclick="ClassDetailPanel.openEditModal()">✏️ Edit Session</button>
+          <button class="btn btn-primary btn-sm" onclick="ClassDetailPanel.openEditModal()">✏️ ${L('Edit Session', 'Sửa buổi học')}</button>
           ${isFreelance
             ? (c.status === 'COMPLETED'
-              ? `<span class="badge badge-success" style="align-self:center;">Rental finalized</span>`
-              : `<button class="btn btn-secondary btn-sm" onclick="ClassDetailPanel.finalizeFreelance()">Finalize rental class</button>`)
-            : `<button class="btn btn-secondary btn-sm" onclick="ClassDetailPanel.checkInAll()">✅ Check In All</button>`}
-          ${c.classBlueprintId ? `<a href="/admin/class-blueprint-form?id=${c.classBlueprintId}" class="btn btn-ghost btn-sm" style="font-size:11px;">📋 Blueprint</a>` : ''}
+              ? `<span class="badge badge-success" style="align-self:center;">${L('Rental finalized', 'Đã chốt thuê phòng')}</span>`
+              : `<button class="btn btn-secondary btn-sm" onclick="ClassDetailPanel.finalizeFreelance()">${L('Finalize rental class', 'Chốt lớp thuê phòng')}</button>`)
+            : `<button class="btn btn-secondary btn-sm" onclick="ClassDetailPanel.checkInAll()">✅ ${L('Check In All', 'Check-in tất cả')}</button>`}
+          ${c.classBlueprintId ? `<a href="/admin/class-blueprint-form?id=${c.classBlueprintId}" class="btn btn-ghost btn-sm" style="font-size:11px;">📋 ${L('Blueprint', 'Mẫu lớp')}</a>` : ''}
           ${this._canBlock(c)
             ? (c.status === 'BLOCKED'
-              ? `<button class="btn btn-secondary btn-sm" style="font-size:11px;" onclick="ClassDetailPanel.toggleBlockStatus()">🔓 Unblock this class</button>`
-              : `<button class="btn btn-ghost btn-sm" style="font-size:11px;color:var(--color-danger);border-color:var(--color-danger);" onclick="ClassDetailPanel.toggleBlockStatus()">🔒 Block this class</button>`)
+              ? `<button class="btn btn-secondary btn-sm" style="font-size:11px;" onclick="ClassDetailPanel.toggleBlockStatus()">🔓 ${L('Unblock this class', 'Bỏ chặn lớp này')}</button>`
+              : `<button class="btn btn-ghost btn-sm" style="font-size:11px;color:var(--color-danger);border-color:var(--color-danger);" onclick="ClassDetailPanel.toggleBlockStatus()">🔒 ${L('Block this class', 'Chặn lớp này')}</button>`)
             : ''}
         </div>
 
         <div class="dp-tabs">
           <button class="dp-tab active" data-tab="attendees" onclick="ClassDetailPanel.switchTab('attendees')">
-            Attendees <span id="cdpAttCount" style="opacity:0.6;">(${c.currentBookings || 0})</span>
+            ${L('Attendees', 'Học viên')} <span id="cdpAttCount" style="opacity:0.6;">(${c.currentBookings || 0})</span>
           </button>
-          <button class="dp-tab" data-tab="waitlist" onclick="ClassDetailPanel.switchTab('waitlist')">Waitlist</button>
-          <button class="dp-tab" data-tab="details" onclick="ClassDetailPanel.switchTab('details')">Details</button>
+          <button class="dp-tab" data-tab="waitlist" onclick="ClassDetailPanel.switchTab('waitlist')">${L('Waitlist', 'Danh sách chờ')}</button>
+          <button class="dp-tab" data-tab="details" onclick="ClassDetailPanel.switchTab('details')">${L('Details', 'Chi tiết')}</button>
         </div>
 
         <div class="dp-tab-panel active" id="cdpTpAttendees">
           ${isFreelance
             ? `<div class="dp-rental-headcount">
                 <div class="dp-rental-headcount-copy">
-                  Freelance instructors bring their own clients. Record the attendee count here instead of attaching CRM client profiles to the rental class.
+                  ${L('Freelance instructors bring their own clients. Record the attendee count here instead of attaching CRM client profiles to the rental class.', 'Giáo viên tự do mang theo khách của riêng mình. Hãy ghi số lượng người tham gia ở đây thay vì gắn hồ sơ khách hàng CRM vào lớp thuê phòng.')}
                 </div>
                 <div class="dp-rental-headcount-controls">
                   <input type="number" class="form-control" id="cdpRentalHeadcount" min="1" value="${freelanceHeadcount}" ${c.status === 'COMPLETED' ? 'disabled' : ''} />
                   ${c.status === 'COMPLETED'
-                    ? `<span class="text-sm text-muted">Finalized with ${freelanceHeadcount} attendee${freelanceHeadcount === 1 ? '' : 's'}.</span>`
-                    : `<button class="btn btn-primary btn-sm" type="button" onclick="ClassDetailPanel.finalizeFreelance()">Finalize with count</button>`}
+                    ? `<span class="text-sm text-muted">${L(`Finalized with ${freelanceHeadcount} attendee${freelanceHeadcount === 1 ? '' : 's'}.`, `Đã chốt với ${freelanceHeadcount} người tham gia.`)}</span>`
+                    : `<button class="btn btn-primary btn-sm" type="button" onclick="ClassDetailPanel.finalizeFreelance()">${L('Finalize with count', 'Chốt theo số lượng')}</button>`}
                 </div>
               </div>`
             : `<div id="cdpSplitHint" style="display:none;margin-bottom:8px;padding:8px 10px;border:1px solid var(--color-brand-accent);border-radius:8px;background:var(--color-surface-subtle);font-size:12px;color:var(--color-text-secondary);">
-                  <b>Splitting a booking</b> — search or quick-add the person this seat belongs to.
-                  <a href="#" onclick="ClassDetailPanel._cancelSplitMode(event);return false;" style="color:var(--color-brand-accent);float:right;">Cancel</a>
+                  <b>${L('Splitting a booking', 'Tách lượt đặt')}</b> — ${L("search or quick-add the person this seat belongs to.", 'tìm hoặc thêm nhanh người sở hữu chỗ này.')}
+                  <a href="#" onclick="ClassDetailPanel._cancelSplitMode(event);return false;" style="color:var(--color-brand-accent);float:right;">${L('Cancel', 'Hủy')}</a>
                 </div>
               <div class="dp-add-student">
-                <input type="text" id="cdpAddSearch" placeholder="Search client to add…"
+                <input type="text" id="cdpAddSearch" placeholder="${L('Search client to add…', 'Tìm khách hàng để thêm…')}"
                   oninput="ClassDetailPanel.searchStudentDebounced(this.value)" />
                 <button type="button" class="btn btn-secondary btn-sm dp-quick-add-btn"
-                  onclick="ClassDetailPanel.openQuickAddClient()" title="Add a client who isn't in the CRM yet" aria-label="Quick add client">
+                  onclick="ClassDetailPanel.openQuickAddClient()" title="${L("Add a client who isn't in the CRM yet", 'Thêm khách hàng chưa có trong CRM')}" aria-label="${L('Quick add client', 'Thêm nhanh khách hàng')}">
                   +
                 </button>
-                <input type="number" id="cdpAddQty" class="form-control dp-qty-input" min="1" value="1" title="Seats" />
+                <input type="number" id="cdpAddQty" class="form-control dp-qty-input" min="1" value="1" title="${L('Seats', 'Số chỗ')}" />
               </div>
               <div id="cdpAddResults"></div>`}
           <div id="cdpRoster">
-            <div style="text-align:center;padding:24px;color:var(--color-text-muted);font-size:12px;">Loading…</div>
+            <div style="text-align:center;padding:24px;color:var(--color-text-muted);font-size:12px;">${L('Loading…', 'Đang tải…')}</div>
           </div>
-          <button type="button" class="dp-history-link" onclick="ClassDetailPanel.viewAttendanceHistory()">View attendance history →</button>
+          <button type="button" class="dp-history-link" onclick="ClassDetailPanel.viewAttendanceHistory()">${L('View attendance history →', 'Xem lịch sử tham dự →')}</button>
         </div>
 
         <div class="dp-tab-panel" id="cdpTpWaitlist">
-          <div id="cdpWaitlist" style="padding:20px;text-align:center;color:var(--color-text-muted);font-size:12px;">Loading…</div>
+          <div id="cdpWaitlist" style="padding:20px;text-align:center;color:var(--color-text-muted);font-size:12px;">${L('Loading…', 'Đang tải…')}</div>
         </div>
 
         <div class="dp-tab-panel" id="cdpTpDetails">
           <div class="dp-notes-card">
-            <div class="dp-notes-title">Notes</div>
-            <div class="dp-notes-body">${esc(c.notes || 'No notes added.')}</div>
+            <div class="dp-notes-title">${L('Notes', 'Ghi chú')}</div>
+            <div class="dp-notes-body">${esc(c.notes || L('No notes added.', 'Chưa có ghi chú.'))}</div>
           </div>
           ${this._renderFinancials(c)}
           <div style="padding:12px 20px 24px;display:flex;gap:8px;flex-wrap:wrap;">
             ${c.status !== 'CANCELLED'
-              ? `<button class="btn btn-ghost btn-sm" style="color:var(--color-danger);font-size:12px;" onclick="ClassDetailPanel.cancelSession()">🗑️ Cancel Class</button>`
+              ? `<button class="btn btn-ghost btn-sm" style="color:var(--color-danger);font-size:12px;" onclick="ClassDetailPanel.cancelSession()">🗑️ ${L('Cancel Class', 'Hủy lớp học')}</button>`
               : ''}
-            <a href="/admin/bookings?search=${encodeURIComponent(c.id)}" class="btn btn-ghost btn-sm" style="font-size:12px;">📋 View Bookings</a>
+            <a href="/admin/bookings?search=${encodeURIComponent(c.id)}" class="btn btn-ghost btn-sm" style="font-size:12px;">📋 ${L('View Bookings', 'Xem lượt đặt')}</a>
           </div>
         </div>
       `;
 
       this._refreshRoster(c.id);
       this._refreshWaitlist(c.id);
+      // Dynamic content above is translated inline via L()/t() at render time,
+      // but call translatePage() too in case any data-i18n-tagged markup from
+      // the surrounding page is nested inside this panel.
+      translatePage();
     },
 
     /* ── _renderFinancials ───────────────────────────────────── */
@@ -998,22 +1009,22 @@ const { mode = 'panel' } = Astro.props;
       if (!isAdmin || !c || c.origin === 'BLOCK' || c.isFreelance) return '';
       const has = c.commissionOverride !== null && c.commissionOverride !== undefined;
       const state = has
-        ? `<span style="font-size:11px;font-weight:600;color:var(--color-warning,#d97706);">Overridden: ${this._fmtMoney(c.commissionOverride)}</span>`
-        : `<span style="font-size:11px;color:var(--color-text-muted);">Commission: computed (rate/tier)</span>`;
+        ? `<span style="font-size:11px;font-weight:600;color:var(--color-warning,#d97706);">${L('Overridden', 'Đã tùy chỉnh')}: ${this._fmtMoney(c.commissionOverride)}</span>`
+        : `<span style="font-size:11px;color:var(--color-text-muted);">${L('Commission: computed (rate/tier)', 'Hoa hồng: tính theo mức/bậc')}</span>`;
       const inputVal = has ? Number(c.commissionOverride) : '';
       return `
         <div id="cdpCommOverride" style="margin-top:8px;padding:10px 12px;border:1px dashed var(--color-border,#e5e7eb);border-radius:8px;background:var(--color-surface-subtle,rgba(0,0,0,0.02));">
           <div style="display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;">
-            <span style="font-size:11px;font-weight:600;color:var(--color-text-secondary);">💰 Override commission</span>
+            <span style="font-size:11px;font-weight:600;color:var(--color-text-secondary);">💰 ${L('Override commission', 'Tùy chỉnh hoa hồng')}</span>
             ${state}
           </div>
           <div style="display:flex;gap:6px;margin-top:8px;align-items:center;flex-wrap:wrap;">
             <input type="number" min="0" step="1000" inputmode="numeric" id="cdpOvrAmount"
-              class="form-control" style="max-width:170px;font-size:12px;" placeholder="Amount (VND)" value="${inputVal}" />
-            <button type="button" class="btn btn-secondary btn-sm" style="font-size:11px;" onclick="ClassDetailPanel.saveCommissionOverride()">Save</button>
-            ${has ? `<button type="button" class="btn btn-ghost btn-sm" style="font-size:11px;" onclick="ClassDetailPanel.clearCommissionOverride()">Clear</button>` : ''}
+              class="form-control" style="max-width:170px;font-size:12px;" placeholder="${L('Amount (VND)', 'Số tiền (VND)')}" value="${inputVal}" />
+            <button type="button" class="btn btn-secondary btn-sm" style="font-size:11px;" onclick="ClassDetailPanel.saveCommissionOverride()">${L('Save', 'Lưu')}</button>
+            ${has ? `<button type="button" class="btn btn-ghost btn-sm" style="font-size:11px;" onclick="ClassDetailPanel.clearCommissionOverride()">${L('Clear', 'Xóa')}</button>` : ''}
           </div>
-          <div style="font-size:10px;color:var(--color-text-muted);margin-top:6px;">Pins this instructor's pay for this class to a flat amount, replacing the computed rate/tier. Only paid when at least one attendee arrives.</div>
+          <div style="font-size:10px;color:var(--color-text-muted);margin-top:6px;">${L("Pins this instructor's pay for this class to a flat amount, replacing the computed rate/tier. Only paid when at least one attendee arrives.", 'Cố định thu nhập của giáo viên cho lớp này thành một số tiền cố định, thay cho mức/bậc tính toán. Chỉ được trả khi có ít nhất một học viên đến lớp.')}</div>
         </div>`;
     },
 
@@ -1031,7 +1042,7 @@ const { mode = 'panel' } = Astro.props;
         if (this._afterSessionEdit) await this._afterSessionEdit(sid);
         else this.refresh();
       } catch (err) {
-        window.showToast?.(`Failed to update commission: ${err.message}`, 'error');
+        window.showToast?.(L(`Failed to update commission: ${err.message}`, `Không thể cập nhật hoa hồng: ${err.message}`), 'error');
       }
     },
 
@@ -1039,26 +1050,26 @@ const { mode = 'panel' } = Astro.props;
       const el = /** @type {HTMLInputElement|null} */ (document.getElementById('cdpOvrAmount'));
       if (!el) return;
       const raw = (el.value || '').trim();
-      if (raw === '') { window.showToast?.('Enter an amount, or use Clear to reset to computed.', 'error'); return; }
+      if (raw === '') { window.showToast?.(L('Enter an amount, or use Clear to reset to computed.', 'Nhập số tiền, hoặc dùng Xóa để quay lại cách tính tự động.'), 'error'); return; }
       const amount = Number(raw);
-      if (!Number.isFinite(amount) || amount < 0) { window.showToast?.('Amount must be a non-negative number.', 'error'); return; }
-      this._submitCommissionOverride(amount, 'Commission override saved');
+      if (!Number.isFinite(amount) || amount < 0) { window.showToast?.(L('Amount must be a non-negative number.', 'Số tiền phải là số không âm.'), 'error'); return; }
+      this._submitCommissionOverride(amount, L('Commission override saved', 'Đã lưu tùy chỉnh hoa hồng'));
     },
 
     clearCommissionOverride() {
-      this._submitCommissionOverride(null, 'Commission override cleared');
+      this._submitCommissionOverride(null, L('Commission override cleared', 'Đã xóa tùy chỉnh hoa hồng'));
     },
 
     _renderFinancials(c) {
       if (!c.commissionSnapshot) {
-        return `<div class="dp-fin-card"><div style="font-size:12px;color:var(--color-text-muted);">Financial data not available</div></div>`;
+        return `<div class="dp-fin-card"><div style="font-size:12px;color:var(--color-text-muted);">${L('Financial data not available', 'Không có dữ liệu tài chính')}</div></div>`;
       }
       const esc = this._esc.bind(this);
       const snap = c.commissionSnapshot;
       const isPrivate = c.format === 'PRIVATE';
       const estimateNote = snap.isEstimate
-        ? `<div style="font-size:10px;color:var(--color-text-muted);margin-top:6px;">⚠️ Estimate — see Washout for final amounts</div>`
-        : `<div style="font-size:10px;color:var(--color-success);margin-top:6px;">✅ Class completed — commission finalised</div>`;
+        ? `<div style="font-size:10px;color:var(--color-text-muted);margin-top:6px;">⚠️ ${L('Estimate — see Washout for final amounts', 'Ước tính — xem Washout để biết số liệu chính thức')}</div>`
+        : `<div style="font-size:10px;color:var(--color-success);margin-top:6px;">✅ ${L('Class completed — commission finalised', 'Lớp đã hoàn thành — hoa hồng đã chốt')}</div>`;
 
       // PERCENTAGE_TIERED model — show revenue × tier% = commission
       if (snap.commissionModel === 'PERCENTAGE_TIERED') {
@@ -1067,15 +1078,15 @@ const { mode = 'panel' } = Astro.props;
           : `${(snap.commissionRate * 100).toFixed(0)}%`;
         return `<div class="dp-fin-card">
           <div class="dp-fin-title">
-            Class Financials
-            <a href="/admin/washout" style="font-size:10px;font-weight:400;color:var(--color-brand-accent);text-decoration:none;">Washout →</a>
+            ${L('Class Financials', 'Tài chính lớp học')}
+            <a href="/admin/washout" style="font-size:10px;font-weight:400;color:var(--color-brand-accent);text-decoration:none;">${L('Washout →', 'Washout →')}</a>
           </div>
-          <div class="dp-fin-row"><span>Model</span><span class="dp-fin-val">${esc(snap.commissionModel)}</span></div>
-          <div class="dp-fin-row"><span>Arrived attendees</span><span class="dp-fin-val">${snap.attendeeCount} pax</span></div>
-          <div class="dp-fin-row"><span>Class revenue</span><span class="dp-fin-val">${this._fmtMoney(snap.classRevenue)}</span></div>
-          <div class="dp-fin-row"><span>Month class # (for tier)</span><span class="dp-fin-val">${snap.monthClassCount}</span></div>
-          <div class="dp-fin-row"><span>Commission tier</span><span class="dp-fin-val">${pctDisplay}</span></div>
-          <div class="dp-fin-row total"><span>Commission earned</span><span class="dp-fin-val">${this._fmtMoney(snap.commissionEarned)}</span></div>
+          <div class="dp-fin-row"><span>${L('Model', 'Mô hình')}</span><span class="dp-fin-val">${esc(snap.commissionModel)}</span></div>
+          <div class="dp-fin-row"><span>${L('Arrived attendees', 'Học viên đã đến')}</span><span class="dp-fin-val">${snap.attendeeCount} ${L('pax', 'người')}</span></div>
+          <div class="dp-fin-row"><span>${L('Class revenue', 'Doanh thu lớp học')}</span><span class="dp-fin-val">${this._fmtMoney(snap.classRevenue)}</span></div>
+          <div class="dp-fin-row"><span>${L('Month class # (for tier)', 'Số lớp trong tháng (để tính bậc)')}</span><span class="dp-fin-val">${snap.monthClassCount}</span></div>
+          <div class="dp-fin-row"><span>${L('Commission tier', 'Bậc hoa hồng')}</span><span class="dp-fin-val">${pctDisplay}</span></div>
+          <div class="dp-fin-row total"><span>${L('Commission earned', 'Hoa hồng nhận được')}</span><span class="dp-fin-val">${this._fmtMoney(snap.commissionEarned)}</span></div>
           ${estimateNote}
         </div>`;
       }
@@ -1086,28 +1097,28 @@ const { mode = 'panel' } = Astro.props;
       if (snap.commissionModel === 'FIXED_HEADCOUNT') {
         return `<div class="dp-fin-card">
           <div class="dp-fin-title">
-            Class Financials
-            <a href="/admin/washout" style="font-size:10px;font-weight:400;color:var(--color-brand-accent);text-decoration:none;">Washout →</a>
+            ${L('Class Financials', 'Tài chính lớp học')}
+            <a href="/admin/washout" style="font-size:10px;font-weight:400;color:var(--color-brand-accent);text-decoration:none;">${L('Washout →', 'Washout →')}</a>
           </div>
-          <div class="dp-fin-row"><span>Model</span><span class="dp-fin-val">${esc(snap.commissionModel)}</span></div>
-          <div class="dp-fin-row"><span>Attendees</span><span class="dp-fin-val">${snap.attendeeCount} pax</span></div>
-          <div class="dp-fin-row total"><span>Head-count payout</span><span class="dp-fin-val">${this._fmtMoney(snap.totalEstimated)}</span></div>
+          <div class="dp-fin-row"><span>${L('Model', 'Mô hình')}</span><span class="dp-fin-val">${esc(snap.commissionModel)}</span></div>
+          <div class="dp-fin-row"><span>${L('Attendees', 'Học viên')}</span><span class="dp-fin-val">${snap.attendeeCount} ${L('pax', 'người')}</span></div>
+          <div class="dp-fin-row total"><span>${L('Head-count payout', 'Chi trả theo đầu người')}</span><span class="dp-fin-val">${this._fmtMoney(snap.totalEstimated)}</span></div>
           ${estimateNote}
         </div>`;
       }
 
       return `<div class="dp-fin-card">
         <div class="dp-fin-title">
-          Class Financials
-          <a href="/admin/washout" style="font-size:10px;font-weight:400;color:var(--color-brand-accent);text-decoration:none;">Washout →</a>
+          ${L('Class Financials', 'Tài chính lớp học')}
+          <a href="/admin/washout" style="font-size:10px;font-weight:400;color:var(--color-brand-accent);text-decoration:none;">${L('Washout →', 'Washout →')}</a>
         </div>
         ${isPrivate
-          ? `<div class="dp-fin-row"><span>Model</span><span class="dp-fin-val">${esc(snap.commissionModel)}</span></div>
-             <div class="dp-fin-row"><span>Private commission</span><span style="color:var(--color-text-muted);font-size:11px;">Calculated in Washout</span></div>`
-          : `<div class="dp-fin-row"><span>Model</span><span class="dp-fin-val">${esc(snap.commissionModel)}</span></div>
-             <div class="dp-fin-row"><span>Flat rate</span><span class="dp-fin-val">${this._fmtMoney(snap.flatRateEarned)}</span></div>
-             <div class="dp-fin-row"><span>Per-head (${snap.attendeeCount} pax)</span><span class="dp-fin-val">${this._fmtMoney(snap.perHeadEarned)}</span></div>
-             <div class="dp-fin-row total"><span>Total estimated</span><span class="dp-fin-val">${this._fmtMoney(snap.totalEstimated)}</span></div>`
+          ? `<div class="dp-fin-row"><span>${L('Model', 'Mô hình')}</span><span class="dp-fin-val">${esc(snap.commissionModel)}</span></div>
+             <div class="dp-fin-row"><span>${L('Private commission', 'Hoa hồng lớp riêng')}</span><span style="color:var(--color-text-muted);font-size:11px;">${L('Calculated in Washout', 'Tính trong Washout')}</span></div>`
+          : `<div class="dp-fin-row"><span>${L('Model', 'Mô hình')}</span><span class="dp-fin-val">${esc(snap.commissionModel)}</span></div>
+             <div class="dp-fin-row"><span>${L('Flat rate', 'Mức cố định')}</span><span class="dp-fin-val">${this._fmtMoney(snap.flatRateEarned)}</span></div>
+             <div class="dp-fin-row"><span>${L('Per-head', 'Theo đầu người')} (${snap.attendeeCount} ${L('pax', 'người')})</span><span class="dp-fin-val">${this._fmtMoney(snap.perHeadEarned)}</span></div>
+             <div class="dp-fin-row total"><span>${L('Total estimated', 'Tổng ước tính')}</span><span class="dp-fin-val">${this._fmtMoney(snap.totalEstimated)}</span></div>`
         }
         ${estimateNote}
       </div>`;
@@ -1140,8 +1151,8 @@ const { mode = 'panel' } = Astro.props;
 
       if (!attendees.length) {
         roster.innerHTML = detail?.isFreelance
-          ? '<div style="text-align:center;padding:32px 20px;color:var(--color-text-muted);font-size:12px;">No CRM clients linked to this rental class. Use the attendee count above when the freelance instructor brings their own clients.</div>'
-          : '<div style="text-align:center;padding:32px 20px;color:var(--color-text-muted);font-size:12px;">No bookings yet.</div>';
+          ? `<div style="text-align:center;padding:32px 20px;color:var(--color-text-muted);font-size:12px;">${L('No CRM clients linked to this rental class. Use the attendee count above when the freelance instructor brings their own clients.', 'Chưa có khách hàng CRM gắn với lớp thuê phòng này. Hãy dùng số lượng người tham gia ở trên khi giáo viên tự do mang theo khách riêng.')}</div>`
+          : `<div style="text-align:center;padding:32px 20px;color:var(--color-text-muted);font-size:12px;">${L('No bookings yet.', 'Chưa có lượt đặt nào.')}</div>`;
         return;
       }
 
@@ -1161,36 +1172,36 @@ const { mode = 'panel' } = Astro.props;
         const statusNorm = (a.status === 'CHECKED_IN') ? 'ARRIVED' : (a.status || 'BOOKED');
 
         const payBadge = a.isFreeClass
-          ? `<span style="font-size:10px;color:var(--color-success);font-weight:600;">FREE</span>`
+          ? `<span style="font-size:10px;color:var(--color-success);font-weight:600;">${L('FREE', 'MIỄN PHÍ')}</span>`
           : a.paymentStatus === 'package'
-            ? `<span style="font-size:10px;color:var(--color-brand-accent);font-weight:600;">📦 PKG</span>`
+            ? `<span style="font-size:10px;color:var(--color-brand-accent);font-weight:600;">📦 ${L('PKG', 'GÓI')}</span>`
             : a.paymentStatus === 'paid'
-              ? `<span style="font-size:10px;color:var(--color-success);font-weight:600;">✅ Paid</span>`
+              ? `<span style="font-size:10px;color:var(--color-success);font-weight:600;">✅ ${L('Paid', 'Đã thanh toán')}</span>`
               : a.paymentStatus === 'partial'
-                ? `<span style="font-size:10px;color:var(--color-warning);font-weight:600;">⚠️ Partial</span>`
-                : `<span style="font-size:10px;color:var(--color-warning);font-weight:600;">Unpaid</span>`;
+                ? `<span style="font-size:10px;color:var(--color-warning);font-weight:600;">⚠️ ${L('Partial', 'Thanh toán 1 phần')}</span>`
+                : `<span style="font-size:10px;color:var(--color-warning);font-weight:600;">${L('Unpaid', 'Chưa thanh toán')}</span>`;
 
         const invLink = a.linkedInvoiceNumber
           ? ` <a href="/admin/invoices?search=${encodeURIComponent(a.linkedInvoiceNumber)}" style="font-size:10px;color:var(--color-brand-accent);" onclick="event.stopPropagation();">📄 ${esc(a.linkedInvoiceNumber)}</a>`
           : '';
         const bkgLink = `<a href="/admin/bookings?search=${encodeURIComponent(a.bookingReference || a.attendanceId)}" style="font-size:10px;color:var(--color-brand-accent);" onclick="event.stopPropagation();">📋 ${esc(a.bookingReference || a.attendanceId.substring(0, 8))}</a>`;
         const commNote = !a.countsTowardsCommission
-          ? `<span title="Excluded from commission" style="font-size:10px;color:var(--color-text-muted);">⛔ No comm.</span>`
+          ? `<span title="${L('Excluded from commission', 'Không tính hoa hồng')}" style="font-size:10px;color:var(--color-text-muted);">⛔ ${L('No comm.', 'Không h.hồng')}</span>`
           : '';
 
         /* Status select */
         const statusSelect = `<select class="dp-status-select" data-status="${statusNorm}"
           onchange="ClassDetailPanel._onStatusChange(this,'${a.attendanceId}')">
-          <option value="ARRIVED"      ${statusNorm === 'ARRIVED'      ? 'selected' : ''}>✅ Arrived</option>
-          <option value="NO_SHOW"      ${statusNorm === 'NO_SHOW'      ? 'selected' : ''}>❌ No Show</option>
-          <option value="LATE_CANCEL"  ${statusNorm === 'LATE_CANCEL'  ? 'selected' : ''}>⚠️ Late Cancel</option>
-          <option value="BOOKED"       ${statusNorm === 'BOOKED' || statusNorm === 'RESERVED' ? 'selected' : ''}>📅 Booked</option>
+          <option value="ARRIVED"      ${statusNorm === 'ARRIVED'      ? 'selected' : ''}>✅ ${L('Arrived', 'Đã đến')}</option>
+          <option value="NO_SHOW"      ${statusNorm === 'NO_SHOW'      ? 'selected' : ''}>❌ ${L('No Show', 'Không đến')}</option>
+          <option value="LATE_CANCEL"  ${statusNorm === 'LATE_CANCEL'  ? 'selected' : ''}>⚠️ ${L('Late Cancel', 'Hủy muộn')}</option>
+          <option value="BOOKED"       ${statusNorm === 'BOOKED' || statusNorm === 'RESERVED' ? 'selected' : ''}>📅 ${L('Booked', 'Đã đặt')}</option>
         </select>`;
 
-        const safeName = (a.clientName || 'this client').replace(/['"\\<>]/g, '');
-        const removeBtn = `<button class="btn btn-ghost btn-sm" title="Remove from class (booking mistake)"
+        const safeName = (a.clientName || L('this client', 'khách hàng này')).replace(/['"\\<>]/g, '');
+        const removeBtn = `<button class="btn btn-ghost btn-sm" title="${L('Remove from class (booking mistake)', 'Xóa khỏi lớp (do nhập sai)')}"
           onclick="ClassDetailPanel.removeAttendee('${a.attendanceId}','${safeName}')"
-          style="color:var(--color-danger);border-color:var(--color-danger);font-size:10px;padding:3px 8px;">🗑 Remove</button>`;
+          style="color:var(--color-danger);border-color:var(--color-danger);font-size:10px;padding:3px 8px;">🗑 ${L('Remove', 'Xóa')}</button>`;
 
         /* Inline seat-quantity stepper — adjust an existing attendee's seats without
            the remove-and-re-add dance. "−" is disabled at 1 seat; "+" is disabled when
@@ -1204,20 +1215,20 @@ const { mode = 'panel' } = Astro.props;
         const canInc = rowActive && roomLeft > 0;
         const qtyStepper = (detail?.isFreelance || !rowActive)
           ? ''
-          : `<span class="dp-qty-stepper" title="Adjust seats for this attendee">
-              <button type="button" class="dp-qty-btn" ${canDec ? '' : 'disabled'} aria-label="Remove a seat"
+          : `<span class="dp-qty-stepper" title="${L('Adjust seats for this attendee', 'Chỉnh số chỗ cho học viên này')}">
+              <button type="button" class="dp-qty-btn" ${canDec ? '' : 'disabled'} aria-label="${L('Remove a seat', 'Giảm một chỗ')}"
                 onclick="ClassDetailPanel.adjustAttendeeQty('${a.attendanceId}',${rowSeats - 1})">−</button>
-              <span class="dp-qty-num">${rowSeats} seat${rowSeats === 1 ? '' : 's'}</span>
-              <button type="button" class="dp-qty-btn" ${canInc ? '' : 'disabled'} aria-label="Add a seat"
+              <span class="dp-qty-num">${rowSeats} ${L('seat', 'chỗ') + (rowSeats === 1 ? '' : (getLocale() === 'vi' ? '' : 's'))}</span>
+              <button type="button" class="dp-qty-btn" ${canInc ? '' : 'disabled'} aria-label="${L('Add a seat', 'Thêm một chỗ')}"
                 onclick="ClassDetailPanel.adjustAttendeeQty('${a.attendanceId}',${rowSeats + 1})">+</button>
             </span>`;
 
         const collectBtn = (a.paymentStatus === 'unpaid' || a.paymentStatus === 'partial') && !a.isFreeClass
           ? (a.linkedInvoiceId
             ? `<button class="btn btn-ghost btn-sm" onclick="ClassDetailPanel.showCollectInvoicePayment('${this._esc(a.linkedInvoiceId)}','${this._esc(a.linkedInvoiceNumber || '')}',${a.amountDueAtStudio || 0},'${this._esc(a.clientId)}','${this._esc(a.clientName || 'Client')}')"
-                style="color:var(--color-brand-accent);border-color:var(--color-brand-accent);font-size:10px;padding:3px 8px;">💰 Collect balance</button>`
+                style="color:var(--color-brand-accent);border-color:var(--color-brand-accent);font-size:10px;padding:3px 8px;">💰 ${L('Collect balance', 'Thu công nợ')}</button>`
             : `<button class="btn btn-ghost btn-sm" onclick="ClassDetailPanel.showCollectPayment('${a.attendanceId}',${a.amountDueAtStudio || 0},'${this._esc(a.clientId)}','${this._esc(a.clientName || 'Client')}',${a.quantity || 1},'${this._esc(a.status || '')}')"
-                style="color:var(--color-brand-accent);border-color:var(--color-brand-accent);font-size:10px;padding:3px 8px;">🛒 Checkout</button>`)
+                style="color:var(--color-brand-accent);border-color:var(--color-brand-accent);font-size:10px;padding:3px 8px;">🛒 ${L('Checkout', 'Thanh toán')}</button>`)
           : '';
 
         return `<div class="dp-att-row" style="flex-wrap:wrap;">
@@ -1227,18 +1238,18 @@ const { mode = 'panel' } = Astro.props;
           <div class="dp-att-info">
             <div class="dp-att-name">
               <a href="/admin/client-profile?id=${a.clientId}" style="color:inherit;font-weight:600;" onclick="event.stopPropagation();">${esc(a.clientName || 'Unknown')}</a>
-              ${a.isNew ? `<span title="First-ever visit to the studio" style="display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;background:rgba(74,222,128,0.18);color:var(--color-success,#4ade80);border:1px solid rgba(74,222,128,0.35);border-radius:999px;padding:1px 6px;margin-left:4px;letter-spacing:0.04em;">NEW</span>` : `<span style="font-size:9px;font-weight:600;color:var(--color-text-muted);margin-left:4px;">Recurring</span>`}
-              ${a.isGuest ? `<span title="Booked as a guest — has not created an account yet" style="display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;background:rgba(96,165,250,0.18);color:#3b82f6;border:1px solid rgba(96,165,250,0.4);border-radius:999px;padding:1px 6px;margin-left:4px;letter-spacing:0.04em;">GUEST</span>` : ''}
+              ${a.isNew ? `<span title="${L('First-ever visit to the studio', 'Lần đầu đến studio')}" style="display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;background:rgba(74,222,128,0.18);color:var(--color-success,#4ade80);border:1px solid rgba(74,222,128,0.35);border-radius:999px;padding:1px 6px;margin-left:4px;letter-spacing:0.04em;">${L('NEW', 'MỚI')}</span>` : `<span style="font-size:9px;font-weight:600;color:var(--color-text-muted);margin-left:4px;">${L('Recurring', 'Khách quen')}</span>`}
+              ${a.isGuest ? `<span title="${L("Booked as a guest — has not created an account yet", 'Đặt dưới dạng khách — chưa tạo tài khoản')}" style="display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;background:rgba(96,165,250,0.18);color:#3b82f6;border:1px solid rgba(96,165,250,0.4);border-radius:999px;padding:1px 6px;margin-left:4px;letter-spacing:0.04em;">${L('GUEST', 'KHÁCH')}</span>` : ''}
               ${(a.quantity ?? 1) > 1 ? (isPrivateSess
-                ? `<span title="Duo Class — 2 people on one Private booking" style="display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;background:rgba(139,92,246,0.18);color:#8B5CF6;border:1px solid rgba(139,92,246,0.4);border-radius:999px;padding:1px 7px;margin-left:4px;">👯 Duo</span>`
-                : `<span title="${a.quantity} seats" style="display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;background:rgba(var(--brand-accent-rgb,212,150,60),0.18);color:var(--color-brand-accent);border:1px solid rgba(var(--brand-accent-rgb,212,150,60),0.35);border-radius:999px;padding:1px 6px;margin-left:4px;">×${a.quantity}</span>`
+                ? `<span title="${L('Duo Class — 2 people on one Private booking', 'Lớp Duo — 2 người trong một lượt đặt Riêng')}" style="display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;background:rgba(139,92,246,0.18);color:#8B5CF6;border:1px solid rgba(139,92,246,0.4);border-radius:999px;padding:1px 7px;margin-left:4px;">👯 ${L('Duo', 'Duo')}</span>`
+                : `<span title="${a.quantity} ${L('seats', 'chỗ')}" style="display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;background:rgba(var(--brand-accent-rgb,212,150,60),0.18);color:var(--color-brand-accent);border:1px solid rgba(var(--brand-accent-rgb,212,150,60),0.35);border-radius:999px;padding:1px 6px;margin-left:4px;">×${a.quantity}</span>`
               ) : ''}
               ${(function(){
-                if (a.isBringAFriend) return `<span title="Bring-a-friend offer — one seat is free" style="display:inline-flex;align-items:center;font-size:9px;font-weight:700;background:rgba(234,106,36,0.18);color:var(--color-brand-accent);border:1px solid rgba(234,106,36,0.4);border-radius:999px;padding:1px 7px;margin-left:4px;">🎉 Bring-a-friend</span>`;
+                if (a.isBringAFriend) return `<span title="${L('Bring-a-friend offer — one seat is free', 'Ưu đãi Dẫn bạn bè — một chỗ miễn phí')}" style="display:inline-flex;align-items:center;font-size:9px;font-weight:700;background:rgba(234,106,36,0.18);color:var(--color-brand-accent);border:1px solid rgba(234,106,36,0.4);border-radius:999px;padding:1px 7px;margin-left:4px;">🎉 ${L('Bring-a-friend', 'Dẫn bạn bè')}</span>`;
                 if (!a.promoCode) return '';
                 var code = String(a.promoCode).toUpperCase();
-                var label = code === 'FREESOCKS' ? '🧦 Free socks' : code === 'BOGO' ? '🎁 Buy 1 Get 1' : ('🏷️ ' + esc(code));
-                return `<span title="Offer applied: ${esc(code)}" style="display:inline-flex;align-items:center;font-size:9px;font-weight:700;background:rgba(234,106,36,0.18);color:var(--color-brand-accent);border:1px solid rgba(234,106,36,0.4);border-radius:999px;padding:1px 7px;margin-left:4px;">${label}</span>`;
+                var label = code === 'FREESOCKS' ? ('🧦 ' + L('Free socks', 'Tặng vớ')) : code === 'BOGO' ? ('🎁 ' + L('Buy 1 Get 1', 'Mua 1 tặng 1')) : ('🏷️ ' + esc(code));
+                return `<span title="${L('Offer applied', 'Ưu đãi áp dụng')}: ${esc(code)}" style="display:inline-flex;align-items:center;font-size:9px;font-weight:700;background:rgba(234,106,36,0.18);color:var(--color-brand-accent);border:1px solid rgba(234,106,36,0.4);border-radius:999px;padding:1px 7px;margin-left:4px;">${label}</span>`;
               })()}
               ${commNote}
             </div>
@@ -1272,7 +1283,7 @@ const { mode = 'panel' } = Astro.props;
         const entries = await fetch(`${_CDP_API}/api/booking/session/${sessionId}/waitlist`,
           { headers: { Authorization: 'Bearer ' + this._getToken() } }).then(r => r.json());
         if (!entries.length) {
-          el.innerHTML = '<div style="text-align:center;padding:32px 20px;color:var(--color-text-muted);font-size:12px;">No one on the waitlist.</div>';
+          el.innerHTML = `<div style="text-align:center;padding:32px 20px;color:var(--color-text-muted);font-size:12px;">${L('No one on the waitlist.', 'Chưa có ai trong danh sách chờ.')}</div>`;
           return;
         }
         const avatarColors = ['#2BB7A3','#8B5CF6','#F4923C','#3B82F6','#EC4899','#F59E0B','#10B981','#6366F1'];
@@ -1291,9 +1302,9 @@ const { mode = 'panel' } = Astro.props;
           </div>`;
         }).join('');
         const wTab = document.querySelector('.dp-tab[data-tab="waitlist"]');
-        if (wTab) wTab.innerHTML = `Waitlist <span style="opacity:0.6;">(${entries.length})</span>`;
+        if (wTab) wTab.innerHTML = `${L('Waitlist', 'Danh sách chờ')} <span style="opacity:0.6;">(${entries.length})</span>`;
       } catch {
-        el.innerHTML = '<div style="text-align:center;padding:32px 20px;color:var(--color-text-muted);font-size:12px;">Failed to load waitlist.</div>';
+        el.innerHTML = `<div style="text-align:center;padding:32px 20px;color:var(--color-text-muted);font-size:12px;">${L('Failed to load waitlist.', 'Không thể tải danh sách chờ.')}</div>`;
       }
     },
 
@@ -1320,28 +1331,28 @@ const { mode = 'panel' } = Astro.props;
           body: JSON.stringify({ status }),
         });
         if (!r.ok) throw new Error('Failed');
-        window.showToast?.(`Status → ${status.replace(/_/g, ' ')}`, 'success');
+        window.showToast?.(L(`Status → ${status.replace(/_/g, ' ')}`, `Trạng thái → ${status.replace(/_/g, ' ')}`), 'success');
         if (this._afterAttendanceUpdate && this._sessionId) await this._afterAttendanceUpdate(this._sessionId);
         if (this._sessionId) await this._refreshRoster(this._sessionId);
       } catch {
-        window.showToast?.('Failed to update status', 'error');
+        window.showToast?.(L('Failed to update status', 'Không thể cập nhật trạng thái'), 'error');
       }
     },
 
     /* ── removeAttendee ──────────────────────────────────────── */
     async removeAttendee(attendanceId, name) {
-      if (!confirm(`Remove ${name} from this class?\n\nThis deletes the booking and refunds any package credit. Use this only to fix mistakes.`)) return;
+      if (!confirm(L(`Remove ${name} from this class?\n\nThis deletes the booking and refunds any package credit. Use this only to fix mistakes.`, `Xóa ${name} khỏi lớp này?\n\nViệc này sẽ xóa lượt đặt và hoàn lại tín dụng gói (nếu có). Chỉ dùng để sửa lỗi nhập liệu.`))) return;
       try {
         const r = await fetch(`${_CDP_API}/api/scheduling/booking/${attendanceId}`, {
           method: 'DELETE',
           headers: { Authorization: 'Bearer ' + this._getToken() },
         });
         if (!r.ok) throw new Error('Failed');
-        window.showToast?.(`${name} removed from class`, 'success');
+        window.showToast?.(L(`${name} removed from class`, `Đã xóa ${name} khỏi lớp`), 'success');
         if (this._afterAttendanceUpdate && this._sessionId) await this._afterAttendanceUpdate(this._sessionId);
         if (this._sessionId) await this._refreshRoster(this._sessionId);
       } catch {
-        window.showToast?.('Could not remove attendee', 'error');
+        window.showToast?.(L('Could not remove attendee', 'Không thể xóa học viên'), 'error');
       }
     },
 
@@ -1360,13 +1371,13 @@ const { mode = 'panel' } = Astro.props;
           body: JSON.stringify({ quantity: n }),
         });
         if (!r.ok) throw new Error(await this._readApiError(r));
-        window.showToast?.(`Seats updated to ×${n}`, 'success');
+        window.showToast?.(L(`Seats updated to ×${n}`, `Đã cập nhật số chỗ thành ×${n}`), 'success');
         // Full refresh so the "X/Y booked" header + spots-remaining update too,
         // then sync any external calendar view (mirrors _addStudent).
         if (this._afterAttendanceUpdate && this._sessionId) await this._afterAttendanceUpdate(this._sessionId);
         this.refresh();
       } catch (err) {
-        window.showToast?.(err.message || 'Failed to update seats', 'error');
+        window.showToast?.(err.message || L('Failed to update seats', 'Không thể cập nhật số chỗ'), 'error');
       }
     },
 
@@ -1374,7 +1385,7 @@ const { mode = 'panel' } = Astro.props;
     async checkInAll() {
       if (!this._sessionDetail) return;
       const pending = (this._sessionDetail.attendees || []).filter(a => a.status === 'BOOKED' || a.status === 'RESERVED');
-      if (!pending.length) { window.showToast?.('No pending bookings to check in', 'info'); return; }
+      if (!pending.length) { window.showToast?.(L('No pending bookings to check in', 'Không có lượt đặt nào cần check-in'), 'info'); return; }
       await Promise.all(pending.map(a =>
         fetch(`${_CDP_API}/api/scheduling/booking/${a.attendanceId}/status`, {
           method: 'PATCH',
@@ -1382,7 +1393,7 @@ const { mode = 'panel' } = Astro.props;
           body: JSON.stringify({ status: 'ARRIVED' }),
         })
       ));
-      window.showToast?.(`${pending.length} checked in`, 'success');
+      window.showToast?.(L(`${pending.length} checked in`, `Đã check-in ${pending.length} người`), 'success');
       if (this._afterAttendanceUpdate && this._sessionId) await this._afterAttendanceUpdate(this._sessionId);
       if (this._sessionId) await this._refreshRoster(this._sessionId);
     },
@@ -1415,16 +1426,20 @@ const { mode = 'panel' } = Astro.props;
 
     async toggleBlockStatus() {
       const c = this._sessionDetail;
-      if (!c) { window.showToast?.('No session selected', 'error'); return; }
+      if (!c) { window.showToast?.(L('No session selected', 'Chưa chọn buổi học'), 'error'); return; }
       const block = c.status !== 'BLOCKED'; // SCHEDULED → block, BLOCKED → unblock
       // SPM-117 — blocking is now allowed even with attendees. Existing bookings
       // are LEFT AS-IS (no cancel/refund/reschedule), so we just warn the admin
       // that those N attendees will remain booked before proceeding.
       if (block) {
         const attendeeCount = (c.attendees || []).length || c.currentBookings || 0;
+        const name = c.className || L('this class', 'lớp này');
         const msg = attendeeCount > 0
-          ? `"${c.className || 'this class'}" has ${attendeeCount} booked attendee${attendeeCount === 1 ? '' : 's'}. Blocking will hide it from the public booking page but these ${attendeeCount === 1 ? 'attendee' : 'attendees'} will remain booked — continue?`
-          : `Hide "${c.className || 'this class'}" from the public booking page and stop taking reservations?`;
+          ? L(
+              `"${name}" has ${attendeeCount} booked attendee${attendeeCount === 1 ? '' : 's'}. Blocking will hide it from the public booking page but these ${attendeeCount === 1 ? 'attendee' : 'attendees'} will remain booked — continue?`,
+              `"${name}" đang có ${attendeeCount} học viên đã đặt. Chặn lớp sẽ ẩn nó khỏi trang đặt lịch công khai nhưng những học viên này vẫn giữ lượt đặt — tiếp tục?`,
+            )
+          : L(`Hide "${name}" from the public booking page and stop taking reservations?`, `Ẩn "${name}" khỏi trang đặt lịch công khai và ngừng nhận đặt lịch?`);
         if (!confirm(msg)) return;
       }
       try {
@@ -1434,30 +1449,30 @@ const { mode = 'panel' } = Astro.props;
           body: JSON.stringify({ blocked: block }),
         });
         if (!r.ok) throw new Error(await this._readApiError(r));
-        window.showToast?.(block ? 'Class blocked' : 'Class unblocked', 'success');
+        window.showToast?.(block ? L('Class blocked', 'Đã chặn lớp') : L('Class unblocked', 'Đã bỏ chặn lớp'), 'success');
         if (this._afterBlockToggle && this._sessionId) await this._afterBlockToggle(this._sessionId);
         this.refresh();
       } catch (err) {
         // Surfaces the API's clear rejection (e.g. has booked attendees → 409).
-        window.showToast?.(err.message || 'Failed to update class block status', 'error');
+        window.showToast?.(err.message || L('Failed to update class block status', 'Không thể cập nhật trạng thái chặn lớp'), 'error');
       }
     },
 
     /* ── cancelSession ───────────────────────────────────────── */
     async cancelSession() {
       if (!this._sessionDetail) return;
-      if (!confirm(`Cancel class "${this._sessionDetail.className}"? This cannot be undone.`)) return;
+      if (!confirm(L(`Cancel class "${this._sessionDetail.className}"? This cannot be undone.`, `Hủy lớp "${this._sessionDetail.className}"? Không thể hoàn tác.`))) return;
       try {
         const r = await fetch(`${_CDP_API}/api/scheduling/session/${this._sessionDetail.id}`, {
           method: 'DELETE',
           headers: { Authorization: 'Bearer ' + this._getToken() },
         });
         if (!r.ok) throw new Error('Failed');
-        window.showToast?.('Class cancelled', 'success');
+        window.showToast?.(L('Class cancelled', 'Đã hủy lớp'), 'success');
         this.close();
         if (this._afterSessionCancel) await this._afterSessionCancel();
       } catch {
-        window.showToast?.('Failed to cancel class', 'error');
+        window.showToast?.(L('Failed to cancel class', 'Không thể hủy lớp'), 'error');
       }
     },
 
@@ -1486,7 +1501,7 @@ const { mode = 'panel' } = Astro.props;
       el.innerHTML = (clients || []).map(c =>
         `<div class="asr-item" onclick="ClassDetailPanel._addStudent('${c.id}','${(c.name || '').replace(/'/g, "\\'")}')">
           <span>${esc(c.name)} <span style="color:var(--color-text-muted);font-size:11px;">${esc(c.phone || '')}</span></span>
-          <span style="color:var(--color-brand-accent);font-size:11px;">+ Add</span>
+          <span style="color:var(--color-brand-accent);font-size:11px;">+ ${L('Add', 'Thêm')}</span>
         </div>`
       ).join('');
     },
@@ -1524,7 +1539,7 @@ const { mode = 'panel' } = Astro.props;
       window.clientForm.clearError();
       if (btn) {
         btn.disabled = true;
-        btn.textContent = 'Saving…';
+        btn.textContent = L('Saving…', 'Đang lưu…');
       }
 
       try {
@@ -1547,9 +1562,9 @@ const { mode = 'panel' } = Astro.props;
         if (qtyEl && (!qtyEl.value || Number(qtyEl.value) < 1)) qtyEl.value = '1';
         this._renderStudentResults([created]);
         this.closeQuickAddClient();
-        window.showToast?.(`Client "${created.name}" added. Set the quantity, then attach them to the class.`, 'success');
+        window.showToast?.(L(`Client "${created.name}" added. Set the quantity, then attach them to the class.`, `Đã thêm khách hàng "${created.name}". Đặt số lượng rồi gắn vào lớp.`), 'success');
       } catch (err) {
-        window.clientForm?.showError(err?.message || 'Failed to save client. Please try again.');
+        window.clientForm?.showError(err?.message || L('Failed to save client. Please try again.', 'Không thể lưu khách hàng. Vui lòng thử lại.'));
       } finally {
         if (btn) {
           btn.disabled = false;
@@ -1559,7 +1574,7 @@ const { mode = 'panel' } = Astro.props;
              aria-hidden="true">
             <polyline points="20 6 9 17 4 12"/>
           </svg>
-          Save &amp; use in class`;
+          ${L('Save &amp; use in class', 'Lưu &amp; dùng cho lớp')}`;
         }
       }
     },
@@ -1568,7 +1583,7 @@ const { mode = 'panel' } = Astro.props;
     async mposMakeDuo() {
       const m = this._mpos;
       if (!m || !this._sessionId) return;
-      if (!confirm('Make this a Duo Class? The booking will be resized to 2 people and re-priced at the duo rate (or a Duo Private credit, if available).')) return;
+      if (!confirm(L('Make this a Duo Class? The booking will be resized to 2 people and re-priced at the duo rate (or a Duo Private credit, if available).', 'Chuyển thành Lớp Duo? Lượt đặt sẽ được đổi thành 2 người và tính lại theo mức giá duo (hoặc dùng tín dụng Duo Riêng nếu có).'))) return;
       try {
         const r = await fetch(`${_CDP_API}/api/scheduling/session/${this._sessionId}/attendee/${m.attendanceId}/quantity`, {
           method: 'PATCH',
@@ -1577,7 +1592,7 @@ const { mode = 'panel' } = Astro.props;
         });
         if (!r.ok) throw new Error(await this._readApiError(r));
         const updated = await r.json();
-        window.showToast?.('Now a Duo Class · 2 people', 'success');
+        window.showToast?.(L('Now a Duo Class · 2 people', 'Đã chuyển thành Lớp Duo · 2 người'), 'success');
         if (this._afterAttendanceUpdate && this._sessionId) await this._afterAttendanceUpdate(this._sessionId);
         await this.refresh();
         // Re-open checkout fresh from the resized booking's real state (seats,
@@ -1592,7 +1607,7 @@ const { mode = 'panel' } = Astro.props;
           updated.status || m.bookingStatus,
         );
       } catch (err) {
-        window.showToast?.(err.message || 'Failed to make this a duo class', 'error');
+        window.showToast?.(err.message || L('Failed to make this a duo class', 'Không thể chuyển thành lớp duo'), 'error');
       }
     },
 
@@ -1606,7 +1621,7 @@ const { mode = 'panel' } = Astro.props;
       const box = document.getElementById('cdpAddSearch');
       if (box) { box.value = ''; try { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch {} box.focus(); }
       const res = document.getElementById('cdpAddResults'); if (res) res.innerHTML = '';
-      window.showToast?.("Choose who the seat you're splitting off belongs to.", 'info');
+      window.showToast?.(L("Choose who the seat you're splitting off belongs to.", 'Chọn người sở hữu chỗ đang được tách ra.'), 'info');
     },
 
     _cancelSplitMode(ev) {
@@ -1628,12 +1643,12 @@ const { mode = 'panel' } = Astro.props;
           body: JSON.stringify({ people: [{ clientId, clientName: (clientName || '').trim(), clientPhone: null }] }),
         });
         if (!r.ok) throw new Error(await this._readApiError(r));
-        window.showToast?.(`Split off ${(clientName || 'person').trim()} into their own booking`, 'success');
+        window.showToast?.(L(`Split off ${(clientName || 'person').trim()} into their own booking`, `Đã tách ${(clientName || 'người này').trim()} thành lượt đặt riêng`), 'success');
         this._cancelSplitMode();
         if (this._afterAttendanceUpdate && this._sessionId) await this._afterAttendanceUpdate(this._sessionId);
         this.refresh();
       } catch (err) {
-        window.showToast?.(err.message || 'Failed to split booking', 'error');
+        window.showToast?.(err.message || L('Failed to split booking', 'Không thể tách lượt đặt'), 'error');
       }
     },
 
@@ -1658,13 +1673,13 @@ const { mode = 'panel' } = Astro.props;
         if (searchEl) searchEl.value = '';
         if (resultsEl) resultsEl.innerHTML = '';
         if (qtyEl) qtyEl.value = '1';
-        window.showToast?.(`${clientName.trim() || 'Student'} added${quantity > 1 ? ` ×${quantity}` : ''}`, 'success');
+        window.showToast?.(L(`${clientName.trim() || 'Student'} added${quantity > 1 ? ` ×${quantity}` : ''}`, `Đã thêm ${clientName.trim() || 'học viên'}${quantity > 1 ? ` ×${quantity}` : ''}`), 'success');
         // SPM-126 — refresh the roster/panel IN PLACE (no full-page reload) so
         // the drawer/panel stays open after adding a student.
         if (this._afterAttendanceUpdate && this._sessionId) await this._afterAttendanceUpdate(this._sessionId);
         this.refresh();
       } catch (err) {
-        window.showToast?.(err.message || 'Failed to add student', 'error');
+        window.showToast?.(err.message || L('Failed to add student', 'Không thể thêm học viên'), 'error');
       }
     },
 
@@ -1680,7 +1695,7 @@ const { mode = 'panel' } = Astro.props;
         });
         if (!r.ok) throw new Error(await this._readApiError(r));
         const result = await r.json().catch(() => ({}));
-        window.showToast?.(result.message || `Rental class finalized with ${headcount} attendee${headcount === 1 ? '' : 's'}.`, 'success');
+        window.showToast?.(result.message || L(`Rental class finalized with ${headcount} attendee${headcount === 1 ? '' : 's'}.`, `Đã chốt lớp thuê phòng với ${headcount} người tham gia.`), 'success');
         if (result.requiresCheckout && result.invoiceId && result.clientId) {
           window.location.href = `/admin/pos?collectInvoice=1&invoiceId=${encodeURIComponent(result.invoiceId)}&clientId=${encodeURIComponent(result.clientId)}&clientName=${encodeURIComponent(result.clientName || 'Client')}&balanceDue=${encodeURIComponent(result.balanceDue || result.chargeAmount || 0)}&invoiceNumber=${encodeURIComponent(result.invoiceNumber || 'Invoice')}`;
           return;
@@ -1688,13 +1703,13 @@ const { mode = 'panel' } = Astro.props;
         if (this._afterAttendanceUpdate && this._sessionId) await this._afterAttendanceUpdate(this._sessionId);
         this.refresh();
       } catch (err) {
-        window.showToast?.(err.message || 'Failed to finalize rental class', 'error');
+        window.showToast?.(err.message || L('Failed to finalize rental class', 'Không thể chốt lớp thuê phòng'), 'error');
       }
     },
 
     /* ── Edit Session Modal ──────────────────────────────────── */
     openEditModal() {
-      if (!this._sessionDetail) { window.showToast?.('No session selected', 'error'); return; }
+      if (!this._sessionDetail) { window.showToast?.(L('No session selected', 'Chưa chọn buổi học'), 'error'); return; }
       const c = this._sessionDetail;
       const modal = document.getElementById('cdpEditModal');
       if (!modal) return;
@@ -1708,7 +1723,7 @@ const { mode = 'panel' } = Astro.props;
       (document.getElementById('cdpEsNote')).value = '';
       const sel = document.getElementById('cdpEsInstructorId');
       const staffList = this._getStaffList();
-      sel.innerHTML = '<option value="">Select instructor...</option>' +
+      sel.innerHTML = `<option value="">${L('Select instructor...', 'Chọn giáo viên...')}</option>` +
         staffList.filter(s => s.isActive !== false).map(s =>
           `<option value="${s.id}" ${s.id === c.instructorId ? 'selected' : ''}>${this._esc(s.name)}${s.role ? ` (${s.role})` : ''}</option>`
         ).join('');
@@ -1752,12 +1767,12 @@ const { mode = 'panel' } = Astro.props;
           body: JSON.stringify(body),
         });
         if (!r.ok) { const err = await r.text(); throw new Error(err); }
-        window.showToast?.('Session updated', 'success');
+        window.showToast?.(L('Session updated', 'Đã cập nhật buổi học'), 'success');
         this.closeEditModal();
         if (this._afterSessionEdit) await this._afterSessionEdit(sid);
         else this.refresh();
       } catch (err) {
-        window.showToast?.(`Failed to update session: ${err.message}`, 'error');
+        window.showToast?.(L(`Failed to update session: ${err.message}`, `Không thể cập nhật buổi học: ${err.message}`), 'error');
       }
     },
 
@@ -1796,14 +1811,19 @@ const { mode = 'panel' } = Astro.props;
         if (this._afterSessionEdit) await this._afterSessionEdit(sid);
         else this.refresh();
       } catch (err) {
-        window.showToast?.(`Update failed: ${err.message}`, 'error');
+        window.showToast?.(L(`Update failed: ${err.message}`, `Cập nhật thất bại: ${err.message}`), 'error');
         this.refresh();
       }
     },
 
     quickSetStatus(newStatus) {
       if (!this._sessionDetail || newStatus === this._sessionDetail.status) return;
-      const label = { COMPLETED: 'Marked completed', NO_SHOW: 'Marked no-show', CANCELLED: 'Cancelled', SCHEDULED: 'Set to upcoming' }[newStatus] || 'Status updated';
+      const label = {
+        COMPLETED: L('Marked completed', 'Đã đánh dấu hoàn thành'),
+        NO_SHOW: L('Marked no-show', 'Đã đánh dấu không đến'),
+        CANCELLED: L('Cancelled', 'Đã hủy'),
+        SCHEDULED: L('Set to upcoming', 'Đã đặt về sắp diễn ra'),
+      }[newStatus] || L('Status updated', 'Đã cập nhật trạng thái');
       this._patchSession({ status: newStatus }, label);
     },
 
@@ -1812,12 +1832,12 @@ const { mode = 'panel' } = Astro.props;
       if (!row || !this._sessionDetail) return;
       const c = this._sessionDetail;
       const staffList = this._getStaffList().filter(s => s.isActive !== false);
-      const opts = '<option value="">— No instructor —</option>' + staffList.map(s =>
+      const opts = `<option value="">${L('— No instructor —', '— Không có giáo viên —')}</option>` + staffList.map(s =>
         `<option value="${s.id}" ${s.id === c.instructorId ? 'selected' : ''}>${this._esc(s.name)}</option>`).join('');
       row.innerHTML = `<span class="dp-icon">👤</span>
         <select class="dp-inst-select" id="cdpReassignSelect">${opts}</select>
-        <button class="dp-inst-save" onclick="ClassDetailPanel.commitReassign()">Save</button>
-        <button class="dp-inst-cancel" onclick="ClassDetailPanel.refresh()">Cancel</button>`;
+        <button class="dp-inst-save" onclick="ClassDetailPanel.commitReassign()">${L('Save', 'Lưu')}</button>
+        <button class="dp-inst-cancel" onclick="ClassDetailPanel.refresh()">${L('Cancel', 'Hủy')}</button>`;
     },
 
     commitReassign() {
@@ -1826,7 +1846,7 @@ const { mode = 'panel' } = Astro.props;
       const newId = sel.value || null;
       const newName = newId ? (sel.options[sel.selectedIndex]?.text || '') : '';
       if (newId === (this._sessionDetail?.instructorId || null)) { this.refresh(); return; }
-      this._patchSession({ instructorId: newId, instructorName: newName }, 'Instructor reassigned');
+      this._patchSession({ instructorId: newId, instructorName: newName }, L('Instructor reassigned', 'Đã đổi giáo viên'));
     },
 
     /* ── Mini-POS checkout (per attendee, inline) ─────────────── */
@@ -1853,7 +1873,7 @@ const { mode = 'panel' } = Astro.props;
         _pickList: [],
       };
       document.getElementById('cdpCpAttendanceId').value = attendanceId;
-      document.getElementById('mposClient').textContent = `${clientName || 'Client'} · ${s.className || 'Class'}`;
+      document.getElementById('mposClient').textContent = `${clientName || L('Client', 'Khách hàng')} · ${s.className || L('Class', 'Lớp học')}`;
       document.getElementById('mposDiscAmt').value = 0;
       document.getElementById('mposDiscType').value = 'FIXED';
       document.getElementById('mposPromo').value = '';
@@ -1888,7 +1908,7 @@ const { mode = 'panel' } = Astro.props;
         const ai = document.getElementById('mposAttending');
         if (ai) { ai.max = String(seats); ai.value = String(seats); }
         const ao = document.getElementById('mposAttendOf');
-        if (ao) ao.textContent = ' · ' + seats + ' booked';
+        if (ao) ao.textContent = ' · ' + seats + ' ' + L('booked', 'đã đặt');
       }
       document.getElementById('mposPicker').style.display = 'none';
       document.getElementById('mposCredits').style.display = 'none';
@@ -1915,14 +1935,14 @@ const { mode = 'panel' } = Astro.props;
         // MAT/GROUP relationship (Mat can spend a Group credit; here Private
         // can spend a Duo one).
         const duoApplies = this._mpos && this._mpos.format === 'PRIVATE';
-        const chips = [chip('Group', g, '#2BB7A3'), chip('Mat', m, '#63b3ed'), chip('Private', pv, '#F4923C'), duoApplies ? chip('Duo Private', d, '#8B5CF6') : ''].filter(Boolean).join('');
+        const chips = [chip(L('Group', 'Nhóm'), g, '#2BB7A3'), chip(L('Mat', 'Mat'), m, '#63b3ed'), chip(L('Private', 'Riêng'), pv, '#F4923C'), duoApplies ? chip(L('Duo Private', 'Duo Riêng'), d, '#8B5CF6') : ''].filter(Boolean).join('');
         const infoIc = '<svg class="b-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
         if (chips) {
           el.className = 'mpos-banner credit';
-          el.innerHTML = `${infoIc}<div style="min-width:0;"><div class="b-t">Package credits available</div><div class="b-d" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">${chips}</div></div>`;
+          el.innerHTML = `${infoIc}<div style="min-width:0;"><div class="b-t">${L('Package credits available', 'Có tín dụng gói')}</div><div class="b-d" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">${chips}</div></div>`;
         } else {
           el.className = 'mpos-banner info';
-          el.innerHTML = `${infoIc}<div><div class="b-t">No package credits on file</div><div class="b-d">This booking will be charged as a drop-in.</div></div>`;
+          el.innerHTML = `${infoIc}<div><div class="b-t">${L('No package credits on file', 'Không có tín dụng gói')}</div><div class="b-d">${L('This booking will be charged as a drop-in.', 'Lượt đặt này sẽ được tính giá lớp lẻ.')}</div></div>`;
         }
         el.style.display = 'flex';
       } catch { el.style.display = 'none'; }
@@ -1943,18 +1963,18 @@ const { mode = 'panel' } = Astro.props;
         // seats really does equal the total).
         const isPrivateDuo = m.format === 'PRIVATE' && m.attendingSeats === 2;
         const note = (m.attendingSeats > 1 && !isPrivateDuo) ? `<div class="mpos-line-note">${m.attendingSeats} × ${this._mposFmt(m.perSeat)}</div>` : '';
-        const duoNote = isPrivateDuo ? `<div class="mpos-line-note">Duo Class · 2 people</div>` : '';
+        const duoNote = isPrivateDuo ? `<div class="mpos-line-note">${L('Duo Class · 2 people', 'Lớp Duo · 2 người')}</div>` : '';
         html += `<div class="mpos-line">
           <div class="mpos-line-ic">${personIc}</div>
-          <div class="mpos-line-main"><div class="mpos-line-title">Drop-in class</div><div class="mpos-line-sub">${cls}</div>
-            <button class="mpos-swap" onclick="ClassDetailPanel.mposSwapClass(false)">Use package credit instead →</button></div>
+          <div class="mpos-line-main"><div class="mpos-line-title">${L('Drop-in class', 'Lớp lẻ')}</div><div class="mpos-line-sub">${cls}</div>
+            <button class="mpos-swap" onclick="ClassDetailPanel.mposSwapClass(false)">${L('Use package credit instead →', 'Dùng tín dụng gói thay thế →')}</button></div>
           <div class="mpos-line-right"><div class="mpos-line-amt">${this._mposFmt(m.dropInPrice)}</div>${note}${duoNote}</div></div>`;
       } else {
         html += `<div class="mpos-line">
           <div class="mpos-line-ic">${personIc}</div>
-          <div class="mpos-line-main"><div class="mpos-line-title">Package credit${m.attendingSeats > 1 ? ` (${m.attendingSeats} people)` : ''}</div><div class="mpos-line-sub">${cls}</div>
-            <button class="mpos-swap" onclick="ClassDetailPanel.mposSwapClass(true)">← Charge drop-in instead</button></div>
-          <div class="mpos-line-right"><div class="mpos-line-amt credit">${m.attendingSeats} credit${m.attendingSeats === 1 ? '' : 's'}</div></div></div>`;
+          <div class="mpos-line-main"><div class="mpos-line-title">${L('Package credit', 'Tín dụng gói')}${m.attendingSeats > 1 ? ` (${m.attendingSeats} ${L('people', 'người')})` : ''}</div><div class="mpos-line-sub">${cls}</div>
+            <button class="mpos-swap" onclick="ClassDetailPanel.mposSwapClass(true)">${L('← Charge drop-in instead', '← Tính giá lớp lẻ thay thế')}</button></div>
+          <div class="mpos-line-right"><div class="mpos-line-amt credit">${m.attendingSeats} ${L('credit', 'tín dụng') + (m.attendingSeats === 1 || getLocale() === 'vi' ? '' : 's')}</div></div></div>`;
       }
       m.lines.forEach((l, i) => {
         html += `<div class="mpos-line">
@@ -1999,7 +2019,7 @@ const { mode = 'panel' } = Astro.props;
       const picker = document.getElementById('mposPicker');
       if (picker.style.display === 'block' && picker.dataset.kind === kind) { picker.style.display = 'none'; return; }
       picker.dataset.kind = kind; picker.style.display = 'block';
-      picker.innerHTML = '<div style="font-size:11px;color:var(--color-text-muted);padding:6px;">Loading…</div>';
+      picker.innerHTML = `<div style="font-size:11px;color:var(--color-text-muted);padding:6px;">${L('Loading…', 'Đang tải…')}</div>`;
       if (!this._mpos.products) {
         try { this._mpos.products = await fetch(`${_CDP_API}/api/product`, { headers: { Authorization: 'Bearer ' + this._getToken() } }).then(r => r.json()); }
         catch { this._mpos.products = []; }
@@ -2008,10 +2028,11 @@ const { mode = 'panel' } = Astro.props;
       const list = (this._mpos.products || []).filter(p => p.type === want && p.isActive !== false && !p.hiddenFromPos);
       this._mpos._pickList = list;
       const esc = this._esc.bind(this);
+      const kindLabel = kind === 'merch' ? L('merchandise', 'hàng hóa') : L('package', 'gói tập');
       picker.innerHTML = list.length ? list.map((p, i) =>
         `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px;cursor:pointer;border-radius:6px;" onmouseover="this.style.background='var(--color-surface-raised)'" onmouseout="this.style.background=''" onclick="ClassDetailPanel.mposAddProduct(${i})">
           <span style="font-size:12px;">${esc(p.name)}</span><span style="font-size:12px;color:var(--color-text-muted);">${this._mposFmt(p.basePrice)}</span></div>`
-      ).join('') : `<div style="font-size:11px;color:var(--color-text-muted);padding:6px;">No ${kind} items available.</div>`;
+      ).join('') : `<div style="font-size:11px;color:var(--color-text-muted);padding:6px;">${L(`No ${kindLabel} items available.`, `Không có mặt hàng ${kindLabel}.`)}</div>`;
     },
 
     /* ── Voucher redemption (calendar checkout) ── */
@@ -2019,7 +2040,7 @@ const { mode = 'panel' } = Astro.props;
       const picker = document.getElementById('mposPicker');
       if (picker.style.display === 'block' && picker.dataset.kind === 'voucher') { picker.style.display = 'none'; return; }
       picker.dataset.kind = 'voucher'; picker.style.display = 'block';
-      picker.innerHTML = '<div style="font-size:11px;color:var(--color-text-muted);padding:6px;">Loading…</div>';
+      picker.innerHTML = `<div style="font-size:11px;color:var(--color-text-muted);padding:6px;">${L('Loading…', 'Đang tải…')}</div>`;
       if (!this._voucherCfg) {
         try { this._voucherCfg = await fetch(`${_CDP_API}/api/voucher-traffic/config`, { headers: { Authorization: 'Bearer ' + this._getToken() } }).then(r => r.json()); }
         catch { this._voucherCfg = { locations: [], promotions: [] }; }
@@ -2028,15 +2049,15 @@ const { mode = 'panel' } = Astro.props;
       const locs = (this._voucherCfg.locations || []).filter(l => l.active !== false);
       const promos = (this._voucherCfg.promotions || []).filter(p => p.active !== false);
       if (!locs.length || !promos.length) {
-        picker.innerHTML = '<div style="font-size:11px;color:var(--color-text-muted);padding:6px;">Set up voucher locations &amp; promotions in Referrals → Vouchers first.</div>';
+        picker.innerHTML = `<div style="font-size:11px;color:var(--color-text-muted);padding:6px;">${L('Set up voucher locations &amp; promotions in Referrals → Vouchers first.', 'Thiết lập địa điểm &amp; chương trình voucher trong Giới thiệu → Voucher trước.')}</div>`;
         return;
       }
       picker.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;padding:4px;">
-        <select class="form-control" id="mposVLoc"><option value="">Voucher from…</option>${locs.map(l => `<option value="${esc(l.key)}">${esc(l.name)}</option>`).join('')}</select>
-        <select class="form-control" id="mposVPromo" onchange="ClassDetailPanel.mposVoucherPromoChange()"><option value="">Promotion…</option>${promos.map(p => `<option value="${esc(p.key)}" data-socks="${p.givesSocks ? 1 : 0}">${esc(p.name)}</option>`).join('')}</select>
+        <select class="form-control" id="mposVLoc"><option value="">${L('Voucher from…', 'Voucher từ…')}</option>${locs.map(l => `<option value="${esc(l.key)}">${esc(l.name)}</option>`).join('')}</select>
+        <select class="form-control" id="mposVPromo" onchange="ClassDetailPanel.mposVoucherPromoChange()"><option value="">${L('Promotion…', 'Chương trình…')}</option>${promos.map(p => `<option value="${esc(p.key)}" data-socks="${p.givesSocks ? 1 : 0}">${esc(p.name)}</option>`).join('')}</select>
         <div id="mposVSocks" style="display:none;"></div>
         <div id="mposVErr" style="display:none;font-size:11px;color:var(--color-danger);"></div>
-        <button class="btn btn-primary btn-sm" onclick="ClassDetailPanel.mposSubmitVoucher()">Record voucher</button>
+        <button class="btn btn-primary btn-sm" onclick="ClassDetailPanel.mposSubmitVoucher()">${L('Record voucher', 'Ghi nhận voucher')}</button>
       </div>`;
     },
 
@@ -2053,26 +2074,26 @@ const { mode = 'panel' } = Astro.props;
         else this._voucherSocksSkus = [];
       }
       const esc = this._esc.bind(this);
-      wrap.innerHTML = `<select class="form-control" id="mposVSku"><option value="">Socks size &amp; colour…</option>${(this._voucherSocksSkus || []).map(s => { const oos = (s.stockQuantity ?? 0) <= 0; return `<option value="${s.id}" ${oos ? 'disabled' : ''}>${esc(s.variantColor)}/${esc(s.variantSize)} — ${oos ? 'out of stock' : s.stockQuantity + ' left'}</option>`; }).join('')}</select>`;
+      wrap.innerHTML = `<select class="form-control" id="mposVSku"><option value="">${L('Socks size &amp; colour…', 'Kích cỡ &amp; màu vớ…')}</option>${(this._voucherSocksSkus || []).map(s => { const oos = (s.stockQuantity ?? 0) <= 0; return `<option value="${s.id}" ${oos ? 'disabled' : ''}>${esc(s.variantColor)}/${esc(s.variantSize)} — ${oos ? L('out of stock', 'hết hàng') : s.stockQuantity + ' ' + L('left', 'còn lại')}</option>`; }).join('')}</select>`;
     },
 
     async mposSubmitVoucher() {
       const err = document.getElementById('mposVErr'); err.style.display = 'none';
       const locKey = document.getElementById('mposVLoc').value;
       const pSel = document.getElementById('mposVPromo'); const promoKey = pSel.value;
-      if (!locKey || !promoKey) { err.textContent = 'Pick a location and promotion.'; err.style.display = 'block'; return; }
+      if (!locKey || !promoKey) { err.textContent = L('Pick a location and promotion.', 'Chọn địa điểm và chương trình.'); err.style.display = 'block'; return; }
       const gives = pSel.options[pSel.selectedIndex]?.dataset?.socks === '1';
       let socksSkuId = null;
-      if (gives) { socksSkuId = document.getElementById('mposVSku')?.value || ''; if (!socksSkuId) { err.textContent = 'Pick the socks size & colour.'; err.style.display = 'block'; return; } }
+      if (gives) { socksSkuId = document.getElementById('mposVSku')?.value || ''; if (!socksSkuId) { err.textContent = L('Pick the socks size & colour.', 'Chọn kích cỡ & màu vớ.'); err.style.display = 'block'; return; } }
       try {
         const body = { locationKey: locKey, promotionKey: promoKey, socksSkuId, clientId: this._mpos?.clientId || null, clientName: this._mpos?.clientName || null };
         const r = await fetch(`${_CDP_API}/api/voucher-traffic/record`, { method: 'POST', headers: { Authorization: 'Bearer ' + this._getToken(), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
         const d = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(d.error || 'Failed to record.');
-        window.showToast?.('Voucher recorded' + (d.gaveSocks ? ' — socks deducted from stock' : '') + '.', 'success');
+        if (!r.ok) throw new Error(d.error || L('Failed to record.', 'Không thể ghi nhận.'));
+        window.showToast?.(L('Voucher recorded', 'Đã ghi nhận voucher') + (d.gaveSocks ? L(' — socks deducted from stock', ' — đã trừ vớ trong kho') : '') + '.', 'success');
         this._voucherSocksSkus = null;
         document.getElementById('mposPicker').style.display = 'none';
-      } catch (e) { err.textContent = e.message || 'Could not record the voucher.'; err.style.display = 'block'; }
+      } catch (e) { err.textContent = e.message || L('Could not record the voucher.', 'Không thể ghi nhận voucher.'); err.style.display = 'block'; }
     },
 
     async mposAddProduct(idx) {
@@ -2104,11 +2125,11 @@ const { mode = 'panel' } = Astro.props;
       const picker = document.getElementById('mposPicker');
       picker.style.display = 'block';
       picker.style.maxHeight = 'none';
-      picker.innerHTML = '<div style="font-size:11px;color:var(--color-text-muted);padding:6px;">Loading…</div>';
+      picker.innerHTML = `<div style="font-size:11px;color:var(--color-text-muted);padding:6px;">${L('Loading…', 'Đang tải…')}</div>`;
       let skus = [];
       try { skus = await fetch(`${_CDP_API}/api/merchandise/${product.id}/skus`, { headers: { Authorization: 'Bearer ' + this._getToken() } }).then(r => r.json()); }
       catch { skus = []; }
-      if (!skus.length) { picker.innerHTML = '<div style="font-size:11px;color:var(--color-danger);padding:6px;">No variants configured.</div>'; return; }
+      if (!skus.length) { picker.innerHTML = `<div style="font-size:11px;color:var(--color-danger);padding:6px;">${L('No variants configured.', 'Chưa có cấu hình biến thể.')}</div>`; return; }
       const sizes = [...new Set(skus.map(s => s.variantSize).filter(Boolean))];
       this._mposSock = {
         product, skus, sizes,
@@ -2150,23 +2171,23 @@ const { mode = 'panel' } = Astro.props;
           const oos = avail <= 0; const active = sel.color === c;
           return `<button title="${c}${oos ? ' — out of stock' : ' · ' + avail + ' left'}" ${oos ? 'disabled' : `onclick="ClassDetailPanel.mposSockSetColor(${idx},'${c}')"`} style="width:26px;height:26px;border-radius:50%;background:${_CDP_SOCK_SWATCH[c]};cursor:${oos ? 'not-allowed' : 'pointer'};opacity:${oos ? 0.25 : 1};border:2px solid ${active ? 'var(--color-brand-accent)' : 'rgba(0,0,0,0.15)'};"></button>`;
         }).join('');
-        const chosen = sel.color ? `${sel.color} · ${this._sockStock(sel.color, sel.size) - this._sockClaimedElsewhere(sel.color, sel.size, idx)} left` : '<span style="color:var(--color-danger);">Pick a colour</span>';
+        const chosen = sel.color ? `${sel.color} · ${this._sockStock(sel.color, sel.size) - this._sockClaimedElsewhere(sel.color, sel.size, idx)} ${L('left', 'còn lại')}` : `<span style="color:var(--color-danger);">${L('Pick a colour', 'Chọn màu')}</span>`;
         return `<div style="border:1px solid var(--color-border-subtle);border-radius:8px;padding:10px;margin-bottom:8px;">
-          ${s.selections.length > 1 ? `<div style="font-size:10px;font-weight:700;color:var(--color-text-muted);margin-bottom:6px;">Pair ${idx + 1}</div>` : ''}
+          ${s.selections.length > 1 ? `<div style="font-size:10px;font-weight:700;color:var(--color-text-muted);margin-bottom:6px;">${L('Pair', 'Cặp')} ${idx + 1}</div>` : ''}
           <div style="display:flex;gap:6px;margin-bottom:8px;">${sizeBtns}</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:5px;">${swatches}</div>
           <div style="font-size:11px;color:var(--color-text-muted);">${chosen}</div></div>`;
       }).join('');
       const allChosen = s.selections.every(x => x.color);
       let priceLabel, btnLabel;
-      if (s.type === 'single') { priceLabel = this._mposFmt(p.basePrice || 0); btnLabel = 'Add to cart'; }
-      else if (s.type === 'pack') { priceLabel = this._mposFmt(p.packPrice || 0); btnLabel = 'Add pack'; }
-      else { priceLabel = 'Free'; btnLabel = 'Give away pair'; }
+      if (s.type === 'single') { priceLabel = this._mposFmt(p.basePrice || 0); btnLabel = L('Add to cart', 'Thêm vào đơn'); }
+      else if (s.type === 'pack') { priceLabel = this._mposFmt(p.packPrice || 0); btnLabel = L('Add pack', 'Thêm bộ'); }
+      else { priceLabel = L('Free', 'Miễn phí'); btnLabel = L('Give away pair', 'Tặng một cặp'); }
       document.getElementById('mposPicker').innerHTML = `
-        <div style="display:flex;gap:4px;margin-bottom:12px;">${tab('single', 'Single', true)}${tab('pack', `${p.packSize}-Pack`, s.packOn)}${tab('review', 'Review', true)}</div>
+        <div style="display:flex;gap:4px;margin-bottom:12px;">${tab('single', L('Single', 'Đơn'), true)}${tab('pack', `${p.packSize}-${L('Pack', 'Bộ')}`, s.packOn)}${tab('review', L('Review', 'Đánh giá'), true)}</div>
         ${pairs}
         <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0;">
-          <span style="font-size:11px;color:var(--color-text-muted);">${s.type === 'review' ? 'Review reward' : 'Total'}</span>
+          <span style="font-size:11px;color:var(--color-text-muted);">${s.type === 'review' ? L('Review reward', 'Thưởng đánh giá') : L('Total', 'Tổng')}</span>
           <span style="font-size:14px;font-weight:700;">${priceLabel}</span></div>
         <button class="btn btn-primary btn-sm" style="width:100%;font-weight:600;${allChosen ? '' : 'opacity:0.5;pointer-events:none;'}" onclick="ClassDetailPanel.mposSockConfirm()">${btnLabel}</button>`;
     },
@@ -2178,16 +2199,16 @@ const { mode = 'panel' } = Astro.props;
       for (const sel of s.selections) { const sku = this._sockSku(sel.color, sel.size); if (!sku) return; need[sku.id] = (need[sku.id] ?? 0) + 1; }
       for (const [skuId, qty] of Object.entries(need)) {
         const sku = s.skus.find(x => x.id === skuId);
-        if ((sku?.stockQuantity ?? 0) < qty) { window.showToast?.(`Only ${sku?.stockQuantity ?? 0} of ${sku?.variantColor}/${sku?.variantSize} in stock.`, 'warning'); return; }
+        if ((sku?.stockQuantity ?? 0) < qty) { window.showToast?.(L(`Only ${sku?.stockQuantity ?? 0} of ${sku?.variantColor}/${sku?.variantSize} in stock.`, `Chỉ còn ${sku?.stockQuantity ?? 0} ${sku?.variantColor}/${sku?.variantSize} trong kho.`), 'warning'); return; }
       }
 
       if (s.type === 'review') {
         const sel = s.selections[0]; const sku = this._sockSku(sel.color, sel.size);
         try {
           const r = await fetch(`${_CDP_API}/api/merchandise/skus/${sku.id}/giveaway?reason=${encodeURIComponent('Google review reward')}`, { method: 'POST', headers: { Authorization: 'Bearer ' + this._getToken() } });
-          if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error(e.error || 'Giveaway failed.'); }
-          window.showToast?.(`Gave away ${sel.color}/${sel.size} pair (review reward).`, 'success');
-        } catch (e) { window.showToast?.(e.message || 'Giveaway failed.', 'error'); return; }
+          if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error(e.error || L('Giveaway failed.', 'Tặng quà không thành công.')); }
+          window.showToast?.(L(`Gave away ${sel.color}/${sel.size} pair (review reward).`, `Đã tặng cặp ${sel.color}/${sel.size} (thưởng đánh giá).`), 'success');
+        } catch (e) { window.showToast?.(e.message || L('Giveaway failed.', 'Tặng quà không thành công.'), 'error'); return; }
         document.getElementById('mposPicker').style.display = 'none';
         return;
       }
@@ -2223,12 +2244,12 @@ const { mode = 'panel' } = Astro.props;
         const d = await r.json().catch(() => ({}));
         const disc = d.discountVnd ?? d.discount ?? 0;
         if (!r.ok || d.valid === false || disc <= 0) {
-          m.promo = null; hint.style.color = 'var(--color-danger)'; hint.textContent = (d.message || d.reason || 'Invalid code');
+          m.promo = null; hint.style.color = 'var(--color-danger)'; hint.textContent = (d.message || d.reason || L('Invalid code', 'Mã không hợp lệ'));
         } else {
           m.promo = { code, discount: disc, promotionId: d.promotionId || d.id || null };
-          hint.style.color = 'var(--color-success)'; hint.textContent = `−${this._mposFmt(disc)} applied`;
+          hint.style.color = 'var(--color-success)'; hint.textContent = L(`−${this._mposFmt(disc)} applied`, `Đã áp dụng −${this._mposFmt(disc)}`);
         }
-      } catch { m.promo = null; hint.style.color = 'var(--color-danger)'; hint.textContent = 'Could not validate'; }
+      } catch { m.promo = null; hint.style.color = 'var(--color-danger)'; hint.textContent = L('Could not validate', 'Không thể xác thực'); }
       this.mposRecalc();
     },
 
@@ -2290,7 +2311,7 @@ const { mode = 'panel' } = Astro.props;
       const extra = document.getElementById('mposPayExtra'); if (extra) extra.innerHTML = '';
       const amt0 = document.getElementById('mposPayAmt0'); if (amt0) { amt0.style.display = 'none'; amt0.value = ''; }
       const x0 = document.getElementById('mposPayX0'); if (x0) x0.style.display = 'none';
-      const addBtn = document.getElementById('mposPayAddBtn'); if (addBtn) addBtn.textContent = '+ Split payment';
+      const addBtn = document.getElementById('mposPayAddBtn'); if (addBtn) addBtn.textContent = L('+ Split payment', '+ Chia thanh toán');
       const info = document.getElementById('mposPaySplit'); if (info) info.style.display = 'none';
     },
 
@@ -2306,7 +2327,7 @@ const { mode = 'panel' } = Astro.props;
         if (amt0) { amt0.style.display = ''; amt0.value = String(this._mposPayTotal()); }
         if (x0) x0.style.display = '';
         const addBtn = document.getElementById('mposPayAddBtn');
-        if (addBtn) addBtn.textContent = '+ Add method';
+        if (addBtn) addBtn.textContent = L('+ Add method', '+ Thêm hình thức');
       }
       // Append a new line prefilled with the current remaining amount so a
       // 2-way split "just works": line 0 = total, new line = 0 remaining.
@@ -2317,17 +2338,17 @@ const { mode = 'panel' } = Astro.props;
       wrap.dataset.seq = String(seq);
       wrap.innerHTML =
         `<select class="form-control mpos-pay-method" onchange="ClassDetailPanel.mposPayRecalc()">
-           <option value="CASH">Cash</option>
-           <option value="BANK_TRANSFER">Bank Transfer</option>
+           <option value="CASH">${L('Cash', 'Tiền mặt')}</option>
+           <option value="BANK_TRANSFER">${L('Bank Transfer', 'Chuyển khoản')}</option>
            <option value="MOMO">MoMo</option>
            <option value="ZALO_PAY">ZaloPay</option>
-           <option value="CREDIT_CARD">Credit Card</option>
+           <option value="CREDIT_CARD">${L('Credit Card', 'Thẻ tín dụng')}</option>
            <option value="WISE">Wise</option>
            <option value="STRIPE">Stripe</option>
          </select>
          <input type="number" min="0" step="1000" class="form-control mpos-pay-amt" value="${remaining}"
                 oninput="ClassDetailPanel.mposPayRecalc()" />
-         <button type="button" class="mpos-pay-x" onclick="ClassDetailPanel.mposRemovePayLine(${seq})" aria-label="Remove">×</button>`;
+         <button type="button" class="mpos-pay-x" onclick="ClassDetailPanel.mposRemovePayLine(${seq})" aria-label="${L('Remove', 'Xóa')}">×</button>`;
       document.getElementById('mposPayExtra').appendChild(wrap);
       this.mposPayRecalc();
     },
@@ -2383,14 +2404,14 @@ const { mode = 'panel' } = Astro.props;
         info.style.display = 'flex';
         if (diff === 0) {
           info.className = 'mpos-pay-split ok';
-          info.innerHTML = `<span>Split of ${this._mposFmt(target)}</span><span>✓ Balanced</span>`;
+          info.innerHTML = `<span>${L(`Split of ${this._mposFmt(target)}`, `Chia từ ${this._mposFmt(target)}`)}</span><span>✓ ${L('Balanced', 'Đã khớp')}</span>`;
         } else {
           info.className = 'mpos-pay-split bad';
-          const label = diff > 0 ? `${this._mposFmt(diff)} remaining` : `${this._mposFmt(-diff)} over`;
-          info.innerHTML = `<span>Of ${this._mposFmt(target)}</span><span>${label}</span>`;
+          const label = diff > 0 ? L(`${this._mposFmt(diff)} remaining`, `còn thiếu ${this._mposFmt(diff)}`) : L(`${this._mposFmt(-diff)} over`, `dư ${this._mposFmt(-diff)}`);
+          info.innerHTML = `<span>${L(`Of ${this._mposFmt(target)}`, `Trong tổng ${this._mposFmt(target)}`)}</span><span>${label}</span>`;
         }
       }
-      if (btn && !/Processing/.test(btn.textContent)) btn.disabled = diff !== 0;
+      if (btn && !/Processing|Đang xử lý/.test(btn.textContent)) btn.disabled = diff !== 0;
     },
 
     /** Waterfall-allocate tender lines across ordered bills (product, class),
@@ -2430,7 +2451,7 @@ const { mode = 'panel' } = Astro.props;
       const payRow = document.getElementById('mposPayRow');
       if (payRow) payRow.style.display = total > 0 ? '' : 'none';
       const cbtn = document.getElementById('mposCompleteBtn');
-      if (cbtn && !cbtn.disabled) cbtn.textContent = total > 0 ? '✅ Complete & check in' : '✅ Check in (credit)';
+      if (cbtn && !cbtn.disabled) cbtn.textContent = total > 0 ? L('✅ Complete & check in', '✅ Hoàn tất & check-in') : L('✅ Check in (credit)', '✅ Check-in (dùng tín dụng)');
       // Keep any active split in sync (default single-line amount tracks the total).
       if (this._mpos && this._mpos.paySplit) {
         const amt0 = document.getElementById('mposPayAmt0');
@@ -2451,8 +2472,8 @@ const { mode = 'panel' } = Astro.props;
       const _classDiscount = m.chargeDropIn ? this._mposClassAmounts().discount : 0;
       if (((this._mposNoteRequired && m.chargeDropIn) || _classDiscount > 0) && !_hasNote) {
         window.showToast?.(_classDiscount > 0
-          ? 'A note/reason is required when applying a discount.'
-          : 'A note/reason is required because the amount differs from the standard price.', 'error');
+          ? L('A note/reason is required when applying a discount.', 'Cần ghi chú / lý do khi áp dụng giảm giá.')
+          : L('A note/reason is required because the amount differs from the standard price.', 'Cần ghi chú / lý do vì số tiền khác với giá chuẩn.'), 'error');
         document.getElementById('mposNote').focus();
         return;
       }
@@ -2467,7 +2488,7 @@ const { mode = 'panel' } = Astro.props;
         const payTotal = this._mposPayTotal();
         const sum = tenders.reduce((s, t) => s + t.amount, 0);
         if (tenders.length === 0 || Math.abs(sum - payTotal) > 0.5) {
-          window.showToast?.('The payment split must add up to the total before completing.', 'error');
+          window.showToast?.(L('The payment split must add up to the total before completing.', 'Tổng các phần thanh toán phải bằng tổng tiền trước khi hoàn tất.'), 'error');
           return;
         }
         if (tenders.length >= 2) {
@@ -2477,7 +2498,7 @@ const { mode = 'panel' } = Astro.props;
           method = tenders[0].method; // effectively single method
         }
       }
-      const btn = document.getElementById('mposCompleteBtn'); btn.disabled = true; btn.textContent = 'Processing…';
+      const btn = document.getElementById('mposCompleteBtn'); btn.disabled = true; btn.textContent = L('Processing…', 'Đang xử lý…');
       const tok = this._getToken();
       try {
         // 1) Product invoice (merch/packages) — manual + promo discount apportioned to products.
@@ -2522,7 +2543,7 @@ const { mode = 'panel' } = Astro.props;
           method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
           body: JSON.stringify(classBody),
         });
-        if (!cr.ok) { const e = await cr.clone().json().catch(() => ({})); throw new Error(e.detail || e.message || 'Could not settle the class'); }
+        if (!cr.ok) { const e = await cr.clone().json().catch(() => ({})); throw new Error(e.detail || e.message || L('Could not settle the class', 'Không thể thanh toán cho lớp học')); }
         // 3) Check in — but NOT for penalty statuses. A late cancel / no-show can still
         // forfeit a credit or pay a fee (step 2), yet the person did NOT attend, so we
         // must preserve that status instead of flipping it to "Arrived".
@@ -2533,14 +2554,14 @@ const { mode = 'panel' } = Astro.props;
             body: JSON.stringify({ status: 'ARRIVED' }),
           });
         }
-        window.showToast?.(isPenalty ? 'Credit charged — status kept' : 'Checked out & checked in', 'success');
+        window.showToast?.(isPenalty ? L('Credit charged — status kept', 'Đã trừ tín dụng — giữ nguyên trạng thái') : L('Checked out & checked in', 'Đã thanh toán & check-in'), 'success');
         this.closeCollectModal();
         if (this._afterAttendanceUpdate && this._sessionId) await this._afterAttendanceUpdate(this._sessionId);
         if (this._sessionId) await this._refreshRoster(this._sessionId);
       } catch (e) {
-        window.showToast?.(e.message || 'Checkout failed', 'error');
+        window.showToast?.(e.message || L('Checkout failed', 'Thanh toán thất bại'), 'error');
       } finally {
-        btn.disabled = false; btn.textContent = '✅ Complete & check in';
+        btn.disabled = false; btn.textContent = L('✅ Complete & check in', '✅ Hoàn tất & check-in');
       }
     },
 
@@ -2562,7 +2583,7 @@ const { mode = 'panel' } = Astro.props;
 
     async submitCollectPayment() {
       // Legacy no-op — payment collection now routed through POS
-      window.showToast?.('Please use the POS to collect payments.', 'warning');
+      window.showToast?.(L('Please use the POS to collect payments.', 'Vui lòng dùng POS để thu tiền.'), 'warning');
     },
   };
 </script>

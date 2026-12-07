@@ -4,12 +4,12 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 <AdminLayout title="Owner Loans" activePage="dashboard">
   <div class="card" style="max-width:720px;">
     <div class="card-body" style="display:grid;gap:12px;padding:28px;">
-      <div class="page-title" style="margin:0;">Owner loans retired</div>
-      <div class="text-muted">
+      <div class="page-title" style="margin:0;" data-i18n="admin.loans.title">Owner loans retired</div>
+      <div class="text-muted" data-i18n="admin.loans.description">
         This area is no longer used in the CRM. Please manage the business from the main dashboard and washout pages.
       </div>
       <div>
-        <a href="/admin" class="btn btn-primary">Return to dashboard</a>
+        <a href="/admin" class="btn btn-primary" data-i18n="admin.loans.returnToDashboard">Return to dashboard</a>
       </div>
     </div>
   </div>

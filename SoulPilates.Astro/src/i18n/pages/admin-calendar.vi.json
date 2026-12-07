@@ -1,0 +1,158 @@
+{
+  "admin": {
+    "calendar": {
+      "title": "Lịch học",
+      "subtitle": "Xem và quản lý tất cả lớp học, lượt đặt lịch",
+      "today": "Hôm nay",
+      "previous": "Trước",
+      "next": "Tiếp",
+      "allInstructors": "Tất cả giáo viên",
+      "hasAttendees": "Có học viên",
+      "block": "Khoá giờ",
+      "addClass": "Thêm lớp",
+      "colorByLabel": "Màu theo",
+      "all": "Tất cả",
+      "views": {
+        "week": "Tuần",
+        "day": "Ngày",
+        "month": "Tháng"
+      },
+      "groupBy": {
+        "timeline": "Theo mốc giờ",
+        "instructor": "Theo giáo viên",
+        "difficulty": "Theo cấp độ",
+        "format": "Theo hình thức"
+      },
+      "colorBy": {
+        "format": "Hình thức",
+        "equipment": "Thiết bị",
+        "instructor": "Giáo viên",
+        "difficulty": "Cấp độ"
+      },
+      "difficulty": {
+        "allLevels": "Mọi cấp độ",
+        "beginner": "Cơ bản",
+        "intermediate": "Trung cấp",
+        "advanced": "Nâng cao"
+      },
+      "format": {
+        "group": "Nhóm",
+        "private": "Riêng",
+        "duo": "Cặp đôi"
+      },
+      "weekday": {
+        "mon": "Th 2",
+        "tue": "Th 3",
+        "wed": "Th 4",
+        "thu": "Th 5",
+        "fri": "Th 6",
+        "sat": "Th 7",
+        "sun": "CN"
+      },
+      "modal": {
+        "cancel": "Hủy",
+        "newSession": {
+          "title": "Lớp học mới",
+          "close": "Đóng",
+          "dateStart": "Ngày & giờ bắt đầu",
+          "duration": "Thời lượng (phút)",
+          "capacity": "Sức chứa",
+          "blueprint": "Mẫu lớp học",
+          "selectClass": "Chọn một lớp...",
+          "instructor": "Giáo viên",
+          "selectInstructor": "Chọn giáo viên...",
+          "create": "Tạo lớp"
+        },
+        "block": {
+          "title": "Khoá một khoảng giờ",
+          "close": "Đóng",
+          "startTime": "Giờ bắt đầu",
+          "duration": "Thời lượng (phút)",
+          "reason": "Lý do",
+          "reasonPlaceholder": "VD: Bảo trì, Đào tạo nhân viên",
+          "scope": "Phạm vi khoá giờ",
+          "global": "Toàn bộ (tất cả lớp)",
+          "formatLabel": "Hình thức",
+          "difficultyLabel": "Cấp độ",
+          "blockBtn": "Khoá giờ"
+        }
+      },
+      "popover": {
+        "quickActions": "Thao tác nhanh",
+        "newSession": "Tạo lớp mới",
+        "blockTime": "Khoá giờ",
+        "removeBlockTitle": "Bỏ khoá giờ",
+        "removeBlockConfirm": "Bỏ khoá giờ: \"{reason}\"?",
+        "removeBlockBtn": "Bỏ khoá giờ",
+        "cancel": "Hủy",
+        "blockThisClass": "Khoá lớp này",
+        "unblockThisClass": "Bỏ khoá lớp này",
+        "blockClassConfirm": "Ẩn \"{name}\" khỏi trang đặt lịch công khai và ngừng nhận đặt lịch? Chỉ áp dụng khi lớp chưa có học viên đặt.",
+        "unblockClassConfirm": "Cho đặt lịch lại \"{name}\" và đưa lớp trở lại lịch công khai?",
+        "blockClassBtn": "Khoá lớp",
+        "unblockClassBtn": "Bỏ khoá lớp"
+      },
+      "grid": {
+        "holiday": "Nghỉ lễ",
+        "studioHoliday": "Studio nghỉ lễ",
+        "noClasses": "Không có lớp",
+        "moreCount": "+{count} nữa"
+      },
+      "legend": {
+        "noClassesInView": "Không có lớp trong khung giờ này",
+        "holiday": "Nghỉ lễ",
+        "blocked": "Đã khoá",
+        "waitlist": "Danh sách chờ",
+        "completed": "Hoàn thành",
+        "noShow": "Không đến",
+        "override": "Thay thế",
+        "freelance": "Giáo viên tự do"
+      },
+      "event": {
+        "studioBlocked": "Studio đã khoá",
+        "classBlocked": "Lớp đã khoá",
+        "clickToRemove": "Nhấn để bỏ khoá",
+        "blockedClickToUnblock": "Đã khoá · nhấn để bỏ khoá",
+        "blockedFallback": "Đã khoá",
+        "hiddenFromPublic": "Đã ẩn khỏi trang đặt lịch công khai",
+        "classFallback": "Lớp học"
+      },
+      "multiPill": {
+        "classSingular": "{count} lớp",
+        "classPlural": "{count} lớp",
+        "needCompleteSingular": "{count} lớp cần hoàn tất",
+        "needCompletePlural": "{count} lớp cần hoàn tất",
+        "sessionsSingular": "{count} buổi",
+        "sessionsPlural": "{count} buổi",
+        "spotsLeft": "còn chỗ",
+        "completeBadge": "CẦN HOÀN TẤT"
+      },
+      "toast": {
+        "classBlocked": "Đã khoá lớp",
+        "classUnblocked": "Đã bỏ khoá lớp",
+        "failedBlockStatus": "Không thể cập nhật trạng thái khoá lớp",
+        "failedRemoveBlock": "Không thể bỏ khoá giờ"
+      },
+      "pwa": {
+        "schedule": "Lịch học",
+        "loading": "Đang tải…",
+        "todaySuffix": "— Hôm nay",
+        "noSessions": "Không có buổi học",
+        "noClassesFound": "Không tìm thấy lớp học trong khoảng thời gian này.",
+        "emptyHiddenSingular": "{count} lớp trống đang bị ẩn — tắt \"Có học viên\" để hiện lại.",
+        "emptyHiddenPlural": "{count} lớp trống đang bị ẩn — tắt \"Có học viên\" để hiện lại.",
+        "addAppointment": "Thêm lịch hẹn",
+        "blockATime": "Khoá một khoảng giờ",
+        "addAria": "Thêm",
+        "sessionsSingular": "{count} buổi",
+        "sessionsPlural": "{count} buổi",
+        "status": {
+          "scheduled": "Đã lên lịch",
+          "completed": "Hoàn thành",
+          "cancelled": "Đã hủy",
+          "noShow": "Không đến"
+        }
+      }
+    }
+  }
+}

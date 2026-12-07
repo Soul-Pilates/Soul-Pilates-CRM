@@ -1,0 +1,67 @@
+{
+  "instructor": {
+    "earnings": {
+      "title": "My earnings",
+      "loadingMonth": "Loading current month…",
+      "viewingMonth": "Viewing month",
+      "periodLabel": "Earnings for {month}. Live recalculated on every load.",
+      "errorDefault": "Couldn't load your earnings.",
+      "networkError": "Network error. Please check your connection and try again.",
+      "adminView": {
+        "title": "Administrator view",
+        "bodyPre": "You're signed in as an administrator. Use the",
+        "viewAs": "View as",
+        "bodyPost": "dropdown in the top bar to select an instructor and view their earnings.",
+        "backLink": "Back to admin dashboard"
+      },
+      "unlinked": {
+        "title": "Profile setup pending",
+        "body": "Your login isn't linked to a staff profile yet. Please contact your studio manager."
+      },
+      "hero": {
+        "runningTotal": "Running total this month",
+        "totalFor": "Total for {month}",
+        "hint": "Live — updates as classes are completed."
+      },
+      "classDays": {
+        "classesTaught": "Classes taught",
+        "classesSuffix": "classes"
+      },
+      "days": {
+        "mon": "Mon",
+        "tue": "Tue",
+        "wed": "Wed",
+        "thu": "Thu",
+        "fri": "Fri",
+        "sat": "Sat",
+        "sun": "Sun"
+      },
+      "stats": {
+        "baseSalary": "Base salary",
+        "groupClasses": "Group classes",
+        "privateClasses": "Private classes"
+      },
+      "headcount": {
+        "title": "Headcount payout breakdown",
+        "studentsCounted": "Students counted",
+        "groupClasses": "Group classes",
+        "payout": "Headcount payout",
+        "avgPerStudent": "Avg per student",
+        "ratePerStudent": "Rate per student",
+        "marginalLadder": "Marginal tier ladder",
+        "flatLadder": "Flat tier ladder",
+        "flatRate": "Flat rate per student",
+        "hint": "Each booked seat counts as a student; empty-arrival attendees are excluded."
+      },
+      "tier": {
+        "title": "Commission tier progress",
+        "earningRate": "Earning {rate} per private class",
+        "classesThisMonth": "{n} classes this month",
+        "classesToReach": "{goal} classes to reach {rate}",
+        "topTierReached": "Top tier reached",
+        "moreToReach": "{n} more to {rate}",
+        "atTopTier": "You're at the top tier 🎉"
+      }
+    }
+  }
+}

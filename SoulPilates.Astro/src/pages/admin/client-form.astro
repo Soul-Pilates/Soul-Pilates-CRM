@@ -11,15 +11,15 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <polyline points="15 18 9 12 15 6"></polyline>
       </svg>
-      Back to clients
+      <span data-i18n="admin.clientForm.backToClients">Back to clients</span>
     </a>
   </div>
 
   <div>
     <div class="page-header" style="margin-bottom:24px;">
       <div>
-        <div class="page-title" id="formTitle">New client</div>
-        <div class="page-subtitle">
+        <div class="page-title" id="formTitle" data-i18n="admin.clientForm.newClientTitle">New client</div>
+        <div class="page-subtitle" data-i18n="admin.clientForm.subtitle">
           Fill in the details below to add or update a client profile
         </div>
       </div>
@@ -32,13 +32,13 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
         <ClientFormFields />
 
         <div class="flex items-center gap-3" style="justify-content:flex-end;">
-          <a href="/admin/clients" class="btn btn-secondary">Cancel</a>
+          <a href="/admin/clients" class="btn btn-secondary" data-i18n="admin.clientForm.cancel">Cancel</a>
           <button class="btn btn-primary" id="saveBtn" onclick="save()">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
                  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="20 6 9 17 4 12"></polyline>
             </svg>
-            Save client
+            <span data-i18n="admin.clientForm.saveClient">Save client</span>
           </button>
         </div>
       </div>
@@ -47,6 +47,10 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
 </AdminLayout>
 
 <script>
+  import { t, getLocale, translatePage } from "../../i18n/index.js";
+
+  translatePage();
+
   const API = import.meta.env.PUBLIC_API_URL;
   const token = localStorage.getItem("token");
   const params = new URLSearchParams(location.search);
@@ -57,9 +61,9 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
   // so we run our fetch + populate after the global ready event too.
   function bootstrap() {
     if (!editId) return;
-    document.getElementById("formTitle").textContent = "Edit client";
+    document.getElementById("formTitle").textContent = t("admin.clientForm.editClientTitle");
     document.getElementById("saveBtn").innerHTML =
-      `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Update client`;
+      `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> ${t("admin.clientForm.updateClient")}`;
 
     fetch(`${API}/api/client/${editId}`, {
       headers: { Authorization: "Bearer " + token },
@@ -73,7 +77,11 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
       })
       .catch((err) => {
         console.error("[client-form] failed to load client", err);
-        window.clientForm.showError("Failed to load client. Please refresh and try again.");
+        window.clientForm.showError(
+          getLocale() === "vi"
+            ? "Không thể tải thông tin khách hàng. Vui lòng làm mới trang và thử lại."
+            : "Failed to load client. Please refresh and try again.",
+        );
       });
   }
 
@@ -109,7 +117,12 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
       }
       window.location.href = "/admin/clients";
     } catch (err) {
-      window.clientForm.showError(err.message || "An error occurred. Please try again.");
+      window.clientForm.showError(
+        err.message ||
+          (getLocale() === "vi"
+            ? "Đã xảy ra lỗi. Vui lòng thử lại."
+            : "An error occurred. Please try again."),
+      );
       btn.disabled = false;
     }
   }

@@ -1,0 +1,249 @@
+{
+  "instructor": {
+    "schedule": {
+      "header": {
+        "title": "My Schedule",
+        "subtitle": "View your upcoming classes and recent bookings",
+        "allInstructorsSubtitle": "All instructors — whole-studio schedule and rosters",
+        "addSession": "Add Session"
+      },
+      "adminBanner": {
+        "title": "Administrator view",
+        "bodyBefore": "You're signed in as an administrator. Use the",
+        "viewAsLabel": "View as",
+        "bodyAfter": "dropdown in the top bar to select an instructor and view their schedule, classes, and earnings.",
+        "backToAdmin": "Back to admin dashboard"
+      },
+      "unlinkedBanner": {
+        "title": "Profile setup pending",
+        "body": "Your login isn't linked to a staff profile yet. Please contact your studio manager."
+      },
+      "tabs": {
+        "myClasses": "My Classes",
+        "recentBookings": "Recent Bookings",
+        "calendar": "Calendar"
+      },
+      "filters": {
+        "fromDate": "From date",
+        "toDate": "To date",
+        "allStatuses": "All statuses",
+        "scheduled": "Scheduled",
+        "completed": "Completed",
+        "noShow": "No Show",
+        "cancelled": "Cancelled",
+        "hasAttendees": "Has Attendees",
+        "onlyUpcoming": "Only Upcoming"
+      },
+      "classEmpty": {
+        "title": "No classes found",
+        "body": "Try adjusting your date range or filters, or add a manual session."
+      },
+      "bookingHeader": {
+        "client": "Client",
+        "class": "Class",
+        "session": "Session",
+        "booked": "Booked",
+        "payment": "Payment",
+        "status": "Status"
+      },
+      "bookingEmpty": {
+        "title": "No recent bookings",
+        "body": "Bookings from customers to your classes will appear here."
+      },
+      "calendar": {
+        "today": "Today",
+        "previous": "Previous",
+        "next": "Next",
+        "week": "Week",
+        "day": "Day",
+        "legendGroup": "Group",
+        "legendPrivate": "Private",
+        "legendDuo": "Duo",
+        "nClasses": "{n} classes",
+        "nSessions": "{n} sessions",
+        "nLeft": "{n} left",
+        "nMore": "+{n} more"
+      },
+      "dayGroup": {
+        "today": "Today",
+        "tomorrow": "Tomorrow"
+      },
+      "common": {
+        "classFallback": "Class",
+        "thisClass": "this class",
+        "close": "Close",
+        "cancel": "Cancel",
+        "loading": "Loading…",
+        "minutesShort": "{n} min"
+      },
+      "status": {
+        "group": "Group",
+        "private": "Private",
+        "duo": "Duo",
+        "scheduled": "Scheduled",
+        "upcoming": "Upcoming",
+        "completed": "Completed",
+        "noShow": "No Show",
+        "cancelled": "Cancelled",
+        "blocked": "Blocked",
+        "arrived": "Arrived",
+        "lateCancel": "Late Cancel",
+        "booked": "Booked",
+        "voided": "Voided",
+        "beginner": "Beginner",
+        "intermediate": "Intermediate",
+        "advanced": "Advanced"
+      },
+      "payment": {
+        "void": "Void",
+        "refund": "Refund",
+        "free": "Free",
+        "paid": "Paid",
+        "partial": "Partial",
+        "unpaid": "Unpaid",
+        "methodPackage": "Package",
+        "methodStripe": "Stripe"
+      },
+      "drawer": {
+        "loading": "Loading…",
+        "failedLoad": "Failed to load class details.",
+        "selectPrompt": "Select a class to view details",
+        "override": "OVERRIDE",
+        "bookedCount": "{booked} / {capacity} booked",
+        "spotsRemaining": "{n} spots remaining",
+        "full": "Full",
+        "transferToAnother": "Transfer to another instructor",
+        "blockClass": "Block this class",
+        "unblockClass": "Unblock class",
+        "tabAttendees": "Attendees",
+        "tabWaitlist": "Waitlist",
+        "tabDetails": "Details",
+        "notesTitle": "Notes",
+        "noNotes": "No notes added."
+      },
+      "addStudent": {
+        "label": "+ Add a client to this class (unpaid)",
+        "searchPlaceholder": "Search client to add (unpaid)…",
+        "peopleSeats": "People (seats)",
+        "fewer": "Fewer",
+        "more": "More",
+        "thenPickClient": "then pick a client to add",
+        "addBtn": "Add"
+      },
+      "roster": {
+        "noBookings": "No bookings for this session.",
+        "unknown": "Unknown",
+        "payFree": "FREE",
+        "payPackage": "PKG",
+        "excludedFromCommission": "Excluded from commission",
+        "noComm": "No comm.",
+        "reschedule": "Reschedule",
+        "firstVisitTitle": "First-ever visit to the studio",
+        "newTag": "NEW",
+        "recurringTag": "Recurring",
+        "tapForInfo": "tap for info"
+      },
+      "waitlist": {
+        "empty": "No one on the waitlist.",
+        "failedLoad": "Failed to load waitlist."
+      },
+      "attendeeModal": {
+        "defaultName": "Attendee",
+        "viewFullProfile": "👤 View full profile",
+        "removeFromClass": "🗑 Remove from class",
+        "handledByReception": "Contact details are handled by reception.",
+        "noContactOnFile": "No contact details on file."
+      },
+      "profile": {
+        "totalVisits": "Total visits",
+        "lastVisit": "Last visit",
+        "memberSince": "Member since",
+        "dateOfBirth": "Date of birth",
+        "referral": "Referral",
+        "tags": "Tags",
+        "medicalNotes": "Medical / health notes",
+        "noDetails": "No additional details."
+      },
+      "confirm": {
+        "removeAttendee": "Remove {name} from this class? This frees their seat and can't be undone.",
+        "blockWithBookings": "Block \"{className}\"? It has {n} booking(s) — they stay booked, but the class is hidden from the public booking page.",
+        "blockNoBookings": "Block \"{className}\"? It'll be hidden from the public booking page and stop taking new bookings."
+      },
+      "newSessionModal": {
+        "title": "Add manual session",
+        "dateTimeLabel": "Date & Start time",
+        "durationLabel": "Duration (min)",
+        "capacityLabel": "Capacity",
+        "blueprintLabel": "Class Blueprint",
+        "selectClass": "Select a class…",
+        "createBtn": "Create"
+      },
+      "transferModal": {
+        "title": "Transfer session",
+        "transferToLabel": "Transfer to instructor",
+        "loadingInstructors": "Loading instructors…",
+        "noOtherInstructors": "No other instructors available",
+        "selectInstructor": "Select an instructor…",
+        "failedLoad": "Failed to load instructors",
+        "noteLabel": "Note (optional)",
+        "notePlaceholder": "Reason for transfer…",
+        "transferBtn": "Transfer",
+        "transferring": "Transferring…",
+        "summary": "{className} · {date} {time} · currently {instructor}"
+      },
+      "reschedModal": {
+        "title": "Reschedule booking",
+        "fromLabel": "From",
+        "toLabel": "To",
+        "searchPlaceholder": "Search target class by name…",
+        "loadingSessions": "Loading available sessions…",
+        "fromAfterTo": "\"From\" date must be on or before \"To\" date.",
+        "failedLoadSessions": "Failed to load sessions.",
+        "noMatching": "No matching future sessions with open spots.",
+        "spotsLeft": "{n} spot(s) left",
+        "movingLabel": "Moving \"{className}\" — pick a future {format} session of yours with an open spot.",
+        "bookingFallback": "booking"
+      },
+      "financials": {
+        "notAvailable": "Financial data not available for this session.",
+        "estimateNote": "Estimate — final amounts calculated after class completion",
+        "finalisedNote": "Class completed — commission finalised",
+        "title": "My Commission",
+        "model": "Model",
+        "arrivedAttendees": "Arrived attendees",
+        "classRevenue": "Class revenue",
+        "monthClassNumber": "Month class #",
+        "commissionTier": "Commission tier",
+        "commissionEarned": "Commission earned",
+        "pax": "{n} pax",
+        "privateCommission": "Private commission",
+        "calculatedAfterCompletion": "Calculated after completion",
+        "flatRate": "Flat rate",
+        "perHead": "Per-head ({n} pax)",
+        "totalEstimated": "Total estimated"
+      },
+      "toast": {
+        "clientAdded": "Client added (unpaid)",
+        "addedMultiple": "Added ×{n} (unpaid)",
+        "addClientFailed": "Failed to add client",
+        "chooseInstructor": "Please choose an instructor",
+        "sessionTransferred": "Session transferred",
+        "transferFailed": "Failed to transfer session",
+        "classBlocked": "Class blocked",
+        "classUnblocked": "Class unblocked",
+        "updateClassFailed": "Failed to update class",
+        "bookingRescheduled": "Booking rescheduled",
+        "rescheduleFailed": "Failed to reschedule booking",
+        "statusChanged": "Status → {status}",
+        "statusUpdateFailed": "Failed to update status",
+        "profileLoadFailed": "Could not load profile",
+        "attendeeRemoved": "Attendee removed from class",
+        "removeAttendeeFailed": "Failed to remove attendee",
+        "selectValidDateTime": "Please select a valid date and time",
+        "createSessionFailed": "Failed to create session",
+        "sessionCreated": "Session created",
+        "networkErrorCreate": "Network error — could not create session"
+      }
+    }
+  }
+}

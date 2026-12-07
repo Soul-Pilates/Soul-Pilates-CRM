@@ -1,0 +1,31 @@
+{
+  "instructor": {
+    "hours": {
+      "pageTitle": "Giờ làm việc của tôi",
+      "pageSubtitle": "Ca làm việc & giờ nghỉ trưa của bạn — do phòng tập thiết lập.",
+      "todayBtn": "Hôm nay",
+      "prevPeriodAria": "Khoảng thời gian trước",
+      "nextPeriodAria": "Khoảng thời gian sau",
+      "weekViewBtn": "Tuần",
+      "monthViewBtn": "Tháng",
+      "dayMon": "Th 2",
+      "dayTue": "Th 3",
+      "dayWed": "Th 4",
+      "dayThu": "Th 5",
+      "dayFri": "Th 6",
+      "daySat": "Th 7",
+      "daySun": "CN",
+      "weeklyOverviewTitle": "Tổng quan theo tuần",
+      "monthlyOverviewTitle": "Tổng quan theo tháng",
+      "shiftsLabel": "Số ca",
+      "workingHoursLabel": "Giờ làm việc",
+      "lunchHoursLabel": "Giờ nghỉ trưa",
+      "emptyTip": "Không có ca làm việc nào trong khoảng thời gian này.",
+      "noShifts": "Không có ca",
+      "dayOff": "Ngày nghỉ",
+      "workingDefaultLabel": "Đang làm việc",
+      "lunchBreak": "Giờ nghỉ trưa",
+      "more": "khác"
+    }
+  }
+}

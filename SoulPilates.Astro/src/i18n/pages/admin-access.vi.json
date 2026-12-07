@@ -1,0 +1,28 @@
+{
+  "admin": {
+    "access": {
+      "title": "Người dùng & Quyền truy cập",
+      "subtitle": "Cấp quyền truy cập các trang quản trị cụ thể cho từng tài khoản đăng nhập — ví dụ, cho phép một huấn luyện viên mở trang Khách hàng còn người khác thì không.",
+      "infoPart1": "Chọn hoặc bỏ chọn bất kỳ trang nào để quyết định chính xác những gì mỗi tài khoản được truy cập. Việc lưu sẽ chuyển tài khoản đó sang ",
+      "infoCustomAccess": "quyền truy cập tùy chỉnh",
+      "infoPart2": " — các trang đã chọn trở thành danh sách đầy đủ (quyền mặc định theo vai trò không còn áp dụng). Dùng ",
+      "infoResetDefaults": "Đặt lại theo quyền mặc định của vai trò",
+      "infoPart3": " để trả quyền kiểm soát lại cho vai trò của tài khoản. Thay đổi có hiệu lực từ lần đăng nhập tiếp theo của người dùng.",
+      "loadingAccounts": "Đang tải tài khoản…",
+      "badgeYou": "Bạn",
+      "badgeCustomAccess": "Quyền tùy chỉnh",
+      "badgeRoleDefaults": "Quyền mặc định",
+      "cantLimitOwnAccess": "Bạn không thể giới hạn quyền truy cập của chính mình",
+      "resetToRoleDefaults": "Đặt lại theo quyền mặc định của vai trò",
+      "save": "Lưu",
+      "saving": "Đang lưu…",
+      "savedNeedsSignIn": "Đã lưu — người dùng cần đăng nhập lại để thay đổi có hiệu lực.",
+      "saveFailed": "Không thể lưu. Vui lòng thử lại.",
+      "resetting": "Đang đặt lại…",
+      "resetNeedsSignIn": "Đã đặt lại theo quyền mặc định của vai trò — người dùng cần đăng nhập lại.",
+      "resetFailed": "Không thể đặt lại. Vui lòng thử lại.",
+      "noAccountsFound": "Không tìm thấy tài khoản nào.",
+      "couldNotLoadAccounts": "Không thể tải danh sách tài khoản. Bạn có thể không có quyền truy cập."
+    }
+  }
+}

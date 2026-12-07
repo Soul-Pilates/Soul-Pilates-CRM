@@ -1,0 +1,148 @@
+{
+  "admin": {
+    "classBlueprintForm": {
+      "backToBlueprints": "Back to blueprints",
+      "titleNew": "New class blueprint",
+      "titleEdit": "Edit class blueprint",
+      "subtitle": "Configure the class, pricing and recurring schedule",
+      "tabs": {
+        "general": "General",
+        "pricing": "Pricing",
+        "schedule": "Schedule"
+      },
+      "general": {
+        "classBasics": {
+          "title": "Class basics",
+          "nameLabel": "Class name",
+          "namePlaceholder": "e.g. Reformer Foundations",
+          "formatLabel": "Format",
+          "formatGroup": "Group",
+          "formatMat": "Mat Group Classes",
+          "formatPrivate": "Private",
+          "difficultyLabel": "Difficulty",
+          "difficultyAllLevels": "All levels",
+          "difficultyBeginner": "Beginner",
+          "difficultyIntermediate": "Intermediate",
+          "difficultyAdvanced": "Advanced",
+          "focusAreaLabel": "Focus area",
+          "focusAreaPlaceholder": "FULL_BODY",
+          "durationLabel": "Duration (min)",
+          "capacityLabel": "Default capacity",
+          "equipmentLabel": "Equipment",
+          "equipmentHint": "(add one or more)",
+          "equipmentLoading": "— Loading equipment… —",
+          "equipmentCustomPlaceholder": "Enter custom equipment name…",
+          "equipmentCustomAdd": "Add",
+          "equipmentCustomHint": "Used when legacy blueprints have a free-text equipment value."
+        },
+        "marketingCopy": {
+          "title": "Marketing copy",
+          "descriptionLabel": "Description",
+          "descriptionPlaceholder": "One paragraph the customer reads on the booking page…",
+          "benefitsLabel": "Benefits",
+          "benefitsHint": "(comma-separated)",
+          "benefitsPlaceholder": "Posture, Mobility, Core strength",
+          "goodForLabel": "Good for",
+          "goodForPlaceholder": "Beginners, Lower back relief",
+          "tagsLabel": "Tags",
+          "tagsPlaceholder": "Posture, Neck Relief"
+        },
+        "muscleFocus": {
+          "title": "Muscle focus",
+          "instructions": "Click muscles on the body to select which areas this class targets. Click again to deselect.",
+          "front": "Front",
+          "back": "Back",
+          "selectedLabel": "Selected muscles:",
+          "noneSelected": "None selected — click muscles on the body above",
+          "clickToRemove": "Click to remove {name}"
+        },
+        "imagery": {
+          "title": "Imagery",
+          "heroLabel": "Hero image (booking detail)",
+          "heroDisabledMessage": "Save the blueprint first, then upload the hero image.",
+          "heroHint": "Recommended 1600 x 900. JPEG / PNG / WebP up to 10 MB. Re-encoded to WebP."
+        }
+      },
+      "pricing": {
+        "dropIn": {
+          "title": "Drop-in pricing",
+          "priceLabel": "Drop-in price (VND)",
+          "taxRateLabel": "Tax rate (%)",
+          "hint": "The walk-in / drop-in price snapshotted onto each session when materialised. POS reads from here. Set to 0 for free classes."
+        }
+      },
+      "schedule": {
+        "settings": {
+          "title": "Settings",
+          "defaultInstructorLabel": "Default instructor",
+          "noneOption": "— None —",
+          "statusLabel": "Status",
+          "activeOption": "Active",
+          "inactiveOption": "Inactive",
+          "validFromLabel": "Valid from",
+          "validToLabel": "Valid to",
+          "studioRentalLabel": "Studio rental class",
+          "publicByDefaultLabel": "Public by default",
+          "publicByDefaultHint": "When unchecked, new sessions from this class are hidden from the public booking page by default. Individual sessions can still be flipped public from the calendar."
+        },
+        "recurringSlots": {
+          "title": "Recurring slots",
+          "addDayBtn": "+ Add day",
+          "hint": "Pick a day once, then add as many times as you like under it. Each time becomes a recurring session.",
+          "empty": "No recurring slots. Add a day above to start materialising sessions.",
+          "allDaysAdded": "All days added",
+          "capLabel": "cap",
+          "capPlaceholder": "Default",
+          "removeDayTitle": "Remove {day} and all its times",
+          "removeTimeTitle": "Remove this time",
+          "addTimeBtn": "+ Add time",
+          "days": {
+            "sunday": "Sunday",
+            "monday": "Monday",
+            "tuesday": "Tuesday",
+            "wednesday": "Wednesday",
+            "thursday": "Thursday",
+            "friday": "Friday",
+            "saturday": "Saturday"
+          }
+        },
+        "exceptions": {
+          "title": "Exception dates",
+          "hint": "Specific dates to skip during materialisation (e.g., public holidays, instructor leave).",
+          "none": "No exception dates",
+          "removeTitle": "Click to remove",
+          "addBtn": "+ Add"
+        }
+      },
+      "footer": {
+        "cancelBtn": "Cancel",
+        "saveBtnNew": "Save blueprint",
+        "saveBtnEdit": "Save changes"
+      },
+      "syncModal": {
+        "title": "Schedule & Pricing Changed",
+        "description": "You've modified the weekly schedule or pricing. Choose how existing future sessions should be handled.",
+        "updateExistingLabel": "Update existing materialised schedule & pricing",
+        "updateExistingDesc": "Existing scheduled sessions will be updated in-place with the new slot times, capacity, instructor and pricing.",
+        "noUpdateWarning": "Existing sessions will not be updated. New sessions will be created alongside the old ones at the new times.",
+        "alsoUpdateOverridesLabel": "Also update manually overridden sessions",
+        "alsoUpdateOverridesDesc": "Sessions that were individually edited on the calendar will also be updated. Unchecked = keep them as-is.",
+        "applyChangesFromLabel": "Apply changes from",
+        "applyChangesFromHint": "Sessions starting before this date & time will not be changed. Past sessions are always preserved.",
+        "cancelBtn": "Cancel",
+        "confirmBtn": "Save blueprint"
+      },
+      "equipmentDropdown": {
+        "addPlaceholder": "— Add equipment… —",
+        "customLegacyOption": "— Custom / legacy value —",
+        "inactiveSuffix": " (inactive)",
+        "removeAriaLabel": "Remove {name}"
+      },
+      "errors": {
+        "classNameRequired": "Class name is required.",
+        "saveFailed": "Save failed: {message}",
+        "loadFailed": "Failed to load blueprint: {message}"
+      }
+    }
+  }
+}

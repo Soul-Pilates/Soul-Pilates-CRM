@@ -1,0 +1,13 @@
+{
+  "admin": {
+    "clientForm": {
+      "backToClients": "Back to clients",
+      "newClientTitle": "New client",
+      "editClientTitle": "Edit client",
+      "subtitle": "Fill in the details below to add or update a client profile",
+      "cancel": "Cancel",
+      "saveClient": "Save client",
+      "updateClient": "Update client"
+    }
+  }
+}

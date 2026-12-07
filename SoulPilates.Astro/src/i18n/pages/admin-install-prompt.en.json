@@ -1,0 +1,18 @@
+{
+  "admin": {
+    "installPrompt": {
+      "title": "Install Soul Pilates",
+      "subtitle": "Add it to your home screen for instant access and class reminders.",
+      "installBtn": "Install",
+      "dismiss": "Dismiss",
+      "iosTitle": "Add to Home Screen",
+      "iosStep1": "Tap the Share button",
+      "iosStep1Suffix": "below.",
+      "iosStep2Pre": "Scroll & tap",
+      "iosStep2Strong": "Add to Home Screen",
+      "iosStep3Pre": "Tap",
+      "iosStep3Strong": "Add",
+      "iosStep3Suffix": "You'll get the icon and notifications."
+    }
+  }
+}

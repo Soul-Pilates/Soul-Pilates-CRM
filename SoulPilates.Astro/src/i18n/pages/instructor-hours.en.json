@@ -1,0 +1,31 @@
+{
+  "instructor": {
+    "hours": {
+      "pageTitle": "My hours",
+      "pageSubtitle": "Your work shifts & lunch breaks — set by the studio.",
+      "todayBtn": "Today",
+      "prevPeriodAria": "Previous period",
+      "nextPeriodAria": "Next period",
+      "weekViewBtn": "Week",
+      "monthViewBtn": "Month",
+      "dayMon": "Mon",
+      "dayTue": "Tue",
+      "dayWed": "Wed",
+      "dayThu": "Thu",
+      "dayFri": "Fri",
+      "daySat": "Sat",
+      "daySun": "Sun",
+      "weeklyOverviewTitle": "Weekly Overview",
+      "monthlyOverviewTitle": "Monthly Overview",
+      "shiftsLabel": "Shifts",
+      "workingHoursLabel": "Working Hours",
+      "lunchHoursLabel": "Lunch Hours",
+      "emptyTip": "No shifts scheduled for this period.",
+      "noShifts": "No shifts",
+      "dayOff": "Day off",
+      "workingDefaultLabel": "Working",
+      "lunchBreak": "Lunch Break",
+      "more": "more"
+    }
+  }
+}

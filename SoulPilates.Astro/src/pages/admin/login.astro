@@ -311,18 +311,18 @@
         </div>
         <div>
           <div class="logo-text">Soul Pilates</div>
-          <div class="logo-sub">Management</div>
+          <div class="logo-sub" data-i18n="admin.login.managementLabel">Management</div>
         </div>
       </div>
 
-      <h1>Welcome back</h1>
-      <p class="subtitle">Sign in to continue to your dashboard.</p>
+      <h1 data-i18n="admin.login.title">Welcome back</h1>
+      <p class="subtitle" data-i18n="admin.login.subtitle">Sign in to continue to your dashboard.</p>
 
       <div class="error" id="errorMsg" role="alert" aria-live="polite"></div>
 
       <form id="loginForm" novalidate>
         <div class="form-group">
-          <label class="form-label" for="email">Email</label>
+          <label class="form-label" for="email" data-i18n="admin.login.emailLabel">Email</label>
           <input
             type="email"
             class="form-control"
@@ -336,7 +336,7 @@
           />
         </div>
         <div class="form-group">
-          <label class="form-label" for="password">Password</label>
+          <label class="form-label" for="password" data-i18n="admin.login.passwordLabel">Password</label>
           <input
             type="password"
             class="form-control"
@@ -351,7 +351,7 @@
         </div>
 
         <button class="btn" id="loginBtn" type="submit">
-          <span id="btnLabel">Sign in</span>
+          <span id="btnLabel" data-i18n="admin.login.signInBtn">Sign in</span>
           <svg
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 24 24"
@@ -365,10 +365,14 @@
         </button>
       </form>
 
-      <div class="footer-mark">Soul Pilates · Studio Management</div>
+      <div class="footer-mark" data-i18n="admin.login.footerTagline">Soul Pilates · Studio Management</div>
     </main>
 
     <script>
+      import { t, translatePage } from "../../i18n/index.js";
+
+      translatePage();
+
       // Role-aware auto-redirect for already-authenticated users.
       // P3-S09: instructor tokens now route to /instructor; everything
       // else (admin, owner, fallback) routes to /admin.
@@ -403,13 +407,13 @@
         const btn = document.getElementById("loginBtn");
         const lbl = document.getElementById("btnLabel");
         errEl.style.display = "none";
-        lbl.textContent = "Signing in…";
+        lbl.textContent = t("admin.login.signingIn");
         btn.disabled = true;
 
         function fail(msg) {
           errEl.textContent = msg;
           errEl.style.display = "block";
-          lbl.textContent = "Sign in";
+          lbl.textContent = t("admin.login.signInBtn");
           btn.disabled = false;
         }
 
@@ -426,16 +430,16 @@
           // Only a real auth rejection means bad credentials. Other statuses
           // are server/network problems and must not read as "wrong password".
           if (res.status === 401 || res.status === 400) {
-            fail("Invalid email or password. Please try again.");
+            fail(t("admin.login.errorInvalidCredentials"));
             return;
           }
           if (!res.ok) {
-            fail("Sign-in is temporarily unavailable. Please try again in a moment.");
+            fail(t("admin.login.errorServiceUnavailable"));
             return;
           }
           data = await res.json();
         } catch {
-          fail("Couldn't reach the server. Check your connection and try again.");
+          fail(t("admin.login.errorNetworkError"));
           return;
         }
 
@@ -446,7 +450,7 @@
           localStorage.setItem("token", data.token);
           if (data.staffId) localStorage.setItem("staffId", data.staffId);
         } catch {
-          fail("Signed in, but this browser is blocking storage. If you're using Private Browsing, turn it off for this site and try again.");
+          fail(t("admin.login.errorStorageBlocked"));
           return;
         }
 

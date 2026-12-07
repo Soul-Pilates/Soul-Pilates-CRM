@@ -1,0 +1,13 @@
+{
+  "admin": {
+    "clientForm": {
+      "backToClients": "Về danh sách khách hàng",
+      "newClientTitle": "Khách hàng mới",
+      "editClientTitle": "Sửa khách hàng",
+      "subtitle": "Điền thông tin dưới đây để thêm hoặc cập nhật hồ sơ khách hàng",
+      "cancel": "Hủy",
+      "saveClient": "Lưu khách hàng",
+      "updateClient": "Cập nhật khách hàng"
+    }
+  }
+}

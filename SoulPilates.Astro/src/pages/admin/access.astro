@@ -5,22 +5,26 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
   <div class="page-header">
     <div>
-      <div class="page-title">Users &amp; Access</div>
-      <div class="page-subtitle">Grant individual login accounts access to specific admin pages — for example, let one instructor open Clients while others cannot.</div>
+      <div class="page-title" data-i18n="admin.access.title">Users &amp; Access</div>
+      <div class="page-subtitle" data-i18n="admin.access.subtitle">Grant individual login accounts access to specific admin pages — for example, let one instructor open Clients while others cannot.</div>
     </div>
   </div>
 
   <div class="card" style="margin-bottom:16px;">
     <div class="card-body" style="font-size:13px;color:var(--color-text-muted);line-height:1.5;">
-      Tick or untick any page to control exactly what each account can access. Saving switches that account to <strong>custom access</strong> — the ticked pages become the complete list (role defaults no longer apply). Use <strong>Reset to role defaults</strong> to hand control back to the account's role. Changes take effect the next time the user signs in.
+      <span data-i18n="admin.access.infoPart1">Tick or untick any page to control exactly what each account can access. Saving switches that account to </span><strong data-i18n="admin.access.infoCustomAccess">custom access</strong><span data-i18n="admin.access.infoPart2"> — the ticked pages become the complete list (role defaults no longer apply). Use </span><strong data-i18n="admin.access.infoResetDefaults">Reset to role defaults</strong><span data-i18n="admin.access.infoPart3"> to hand control back to the account's role. Changes take effect the next time the user signs in.</span>
     </div>
   </div>
 
-  <div id="accessList"><div class="card"><div class="card-body text-muted">Loading accounts…</div></div></div>
+  <div id="accessList"><div class="card"><div class="card-body text-muted" data-i18n="admin.access.loadingAccounts">Loading accounts…</div></div></div>
 
 </AdminLayout>
 
-<script is:inline>
+<script>
+  import { t, getLocale, translatePage } from "../../i18n/index.js";
+
+  translatePage();
+
   (function () {
     var API = document.querySelector('.app-shell');
     API = (API && API.dataset && API.dataset.apiBase) || '';
@@ -76,16 +80,16 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       }).join('');
 
       var badge = isSelf
-        ? '<span style="font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;background:rgba(148,148,148,0.2);color:var(--color-text-muted);">You</span>'
+        ? '<span style="font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;background:rgba(148,148,148,0.2);color:var(--color-text-muted);">' + esc(t('admin.access.badgeYou')) + '</span>'
         : (isCustom
-            ? '<span style="font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;background:rgba(99,179,237,0.18);color:#63b3ed;">Custom access</span>'
-            : '<span style="font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;background:rgba(148,148,148,0.15);color:var(--color-text-muted);">Role defaults</span>');
+            ? '<span style="font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;background:rgba(99,179,237,0.18);color:#63b3ed;">' + esc(t('admin.access.badgeCustomAccess')) + '</span>'
+            : '<span style="font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;background:rgba(148,148,148,0.15);color:var(--color-text-muted);">' + esc(t('admin.access.badgeRoleDefaults')) + '</span>');
 
       var actions = isSelf
-        ? '<span style="font-size:12px;color:var(--color-text-muted);">You can\'t limit your own access</span>'
+        ? '<span style="font-size:12px;color:var(--color-text-muted);">' + esc(t('admin.access.cantLimitOwnAccess')) + '</span>'
         : ('<div style="display:flex;gap:8px;">' +
-            (isCustom ? '<button class="btn btn-secondary btn-sm access-reset" data-user="' + esc(u.id) + '">Reset to role defaults</button>' : '') +
-            '<button class="btn btn-primary btn-sm access-save" data-user="' + esc(u.id) + '">Save</button>' +
+            (isCustom ? '<button class="btn btn-secondary btn-sm access-reset" data-user="' + esc(u.id) + '">' + esc(t('admin.access.resetToRoleDefaults')) + '</button>' : '') +
+            '<button class="btn btn-primary btn-sm access-save" data-user="' + esc(u.id) + '">' + esc(t('admin.access.save')) + '</button>' +
            '</div>');
 
       return (
@@ -109,7 +113,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         if (cb.checked) mods.push(cb.getAttribute('data-mod'));
       });
       var status = card.querySelector('.access-status');
-      status.textContent = 'Saving…';
+      status.textContent = t('admin.access.saving');
       status.style.color = 'var(--color-text-muted)';
       try {
         var res = await fetch(API + '/api/user-access/' + userId + '/modules', {
@@ -117,11 +121,11 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           body: JSON.stringify({ allowedAdminModules: mods })
         });
         if (!res.ok) throw new Error('save failed');
-        status.textContent = 'Saved — user must sign in again for changes to apply.';
+        status.textContent = t('admin.access.savedNeedsSignIn');
         status.style.color = 'var(--color-success, #16a34a)';
         setTimeout(init, 900); // refresh badges/mode
       } catch (e) {
-        status.textContent = 'Could not save. Try again.';
+        status.textContent = t('admin.access.saveFailed');
         status.style.color = 'var(--color-danger, #dc2626)';
       }
     }
@@ -129,18 +133,18 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     async function resetToRole(card) {
       var userId = card.getAttribute('data-user');
       var status = card.querySelector('.access-status');
-      status.textContent = 'Resetting…';
+      status.textContent = t('admin.access.resetting');
       status.style.color = 'var(--color-text-muted)';
       try {
         var res = await fetch(API + '/api/user-access/' + userId + '/reset', {
           method: 'PUT', headers: headers()
         });
         if (!res.ok) throw new Error('reset failed');
-        status.textContent = 'Reset to role defaults — user must sign in again.';
+        status.textContent = t('admin.access.resetNeedsSignIn');
         status.style.color = 'var(--color-success, #16a34a)';
         setTimeout(init, 900);
       } catch (e) {
-        status.textContent = 'Could not reset. Try again.';
+        status.textContent = t('admin.access.resetFailed');
         status.style.color = 'var(--color-danger, #dc2626)';
       }
     }
@@ -154,7 +158,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         var uRes = await fetch(API + '/api/user-access', { headers: headers() });
         var users = await uRes.json();
         if (!Array.isArray(users) || users.length === 0) {
-          wrap.innerHTML = '<div class="card"><div class="card-body text-muted">No accounts found.</div></div>';
+          wrap.innerHTML = '<div class="card"><div class="card-body text-muted">' + esc(t('admin.access.noAccountsFound')) + '</div></div>';
           return;
         }
         wrap.innerHTML = users.map(renderUser).join('');
@@ -169,7 +173,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           });
         });
       } catch (e) {
-        wrap.innerHTML = '<div class="card"><div class="card-body text-muted">Could not load accounts. You may not have permission.</div></div>';
+        wrap.innerHTML = '<div class="card"><div class="card-body text-muted">' + esc(t('admin.access.couldNotLoadAccounts')) + '</div></div>';
       }
     }
 

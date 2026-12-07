@@ -34,18 +34,19 @@
     </svg>
   </div>
   <div class="pwa-install-body">
-    <div class="pwa-install-title">Install Soul Pilates</div>
-    <div class="pwa-install-sub" id="pwaInstallSub">
+    <div class="pwa-install-title" data-i18n="admin.installPrompt.title">Install Soul Pilates</div>
+    <div class="pwa-install-sub" id="pwaInstallSub" data-i18n="admin.installPrompt.subtitle">
       Add it to your home screen for instant access and class reminders.
     </div>
   </div>
-  <button class="pwa-install-cta" id="pwaInstallCta" type="button"
+  <button class="pwa-install-cta" id="pwaInstallCta" type="button" data-i18n="admin.installPrompt.installBtn"
     >Install</button
   >
   <button
     class="pwa-install-close"
     id="pwaInstallClose"
     type="button"
+    data-i18n-aria="admin.installPrompt.dismiss"
     aria-label="Dismiss"
   >
     <svg
@@ -72,6 +73,7 @@
       class="pwa-ios-coach-close"
       id="pwaIosCoachClose"
       type="button"
+      data-i18n-aria="admin.installPrompt.dismiss"
       aria-label="Dismiss"
     >
       <svg
@@ -89,10 +91,10 @@
         <line x1="6" y1="6" x2="18" y2="18"></line>
       </svg>
     </button>
-    <div class="pwa-ios-coach-title">Add to Home Screen</div>
+    <div class="pwa-ios-coach-title" data-i18n="admin.installPrompt.iosTitle">Add to Home Screen</div>
     <div class="pwa-ios-coach-step">
       <span class="pwa-ios-coach-num">1</span>
-      Tap the Share button
+      <span data-i18n="admin.installPrompt.iosStep1">Tap the Share button</span>
       <svg
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 24 24"
@@ -109,15 +111,18 @@
         <polyline points="16 6 12 2 8 6"></polyline>
         <line x1="12" y1="2" x2="12" y2="15"></line>
       </svg>
-      below.
+      <span data-i18n="admin.installPrompt.iosStep1Suffix">below.</span>
     </div>
     <div class="pwa-ios-coach-step">
       <span class="pwa-ios-coach-num">2</span>
-      Scroll &amp; tap <strong>Add to Home Screen</strong>.
+      <span data-i18n="admin.installPrompt.iosStep2Pre">Scroll &amp; tap</span>
+      <strong data-i18n="admin.installPrompt.iosStep2Strong">Add to Home Screen</strong>.
     </div>
     <div class="pwa-ios-coach-step">
       <span class="pwa-ios-coach-num">3</span>
-      Tap <strong>Add</strong>. You'll get the icon and notifications.
+      <span data-i18n="admin.installPrompt.iosStep3Pre">Tap</span>
+      <strong data-i18n="admin.installPrompt.iosStep3Strong">Add</strong>.
+      <span data-i18n="admin.installPrompt.iosStep3Suffix">You'll get the icon and notifications.</span>
     </div>
   </div>
 </div>
@@ -296,6 +301,18 @@
   }
 </style>
 
+<script>
+  // Non-inline module script just to expose a locale-aware string to the
+  // is:inline script below (is:inline scripts can't use ESM imports).
+  import { getLocale } from "../../i18n/index.js";
+  window.__spInstallPromptL10n = {
+    browserInstallHint: () =>
+      getLocale() === "vi"
+        ? "Dùng tùy chọn cài đặt của trình duyệt (biểu tượng trên thanh địa chỉ hoặc menu → Cài đặt ứng dụng)."
+        : "Use your browser's install option (address bar icon or menu → Install app).",
+  };
+</script>
+
 <script is:inline>
   // ─── Install prompt — Chromium ────────────────────────────────────
   // The browser fires `beforeinstallprompt` exactly once when its install
@@ -362,8 +379,9 @@
       if (!deferredPrompt) {
         // Prompt was consumed or never arrived. Give the user guidance.
         if (subText) {
-          subText.textContent =
-            "Use your browser's install option (address bar icon or menu → Install app).";
+          subText.textContent = window.__spInstallPromptL10n
+            ? window.__spInstallPromptL10n.browserInstallHint()
+            : "Use your browser's install option (address bar icon or menu → Install app).";
           subText.style.color = "rgb(212, 170, 100)";
         }
         return;

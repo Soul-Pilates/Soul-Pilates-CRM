@@ -4,20 +4,20 @@ import InstructorLayout from '../../layouts/InstructorLayout.astro';
 <InstructorLayout title="My hours" activePage="hours">
   <div class="page-header">
     <div>
-      <div class="page-title">My hours</div>
-      <div class="page-subtitle">Your work shifts &amp; lunch breaks — set by the studio.</div>
+      <div class="page-title" data-i18n="instructor.hours.pageTitle">My hours</div>
+      <div class="page-subtitle" data-i18n="instructor.hours.pageSubtitle">Your work shifts &amp; lunch breaks — set by the studio.</div>
     </div>
   </div>
 
   <div class="ss-toolbar">
     <div class="ss-nav">
-      <button class="ss-navbtn" id="prevBtn">‹</button>
-      <button class="ss-today" id="todayBtn">Today</button>
-      <button class="ss-navbtn" id="nextBtn">›</button>
+      <button class="ss-navbtn" id="prevBtn" aria-label="Previous period" data-i18n-aria="instructor.hours.prevPeriodAria">‹</button>
+      <button class="ss-today" id="todayBtn" data-i18n="instructor.hours.todayBtn">Today</button>
+      <button class="ss-navbtn" id="nextBtn" aria-label="Next period" data-i18n-aria="instructor.hours.nextPeriodAria">›</button>
       <span class="ss-period"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px;"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><strong id="periodLabel">—</strong></span>
       <div class="ss-viewtog">
-        <button type="button" class="ss-vt active" data-view="week">Week</button>
-        <button type="button" class="ss-vt" data-view="month">Month</button>
+        <button type="button" class="ss-vt active" data-view="week" data-i18n="instructor.hours.weekViewBtn">Week</button>
+        <button type="button" class="ss-vt" data-view="month" data-i18n="instructor.hours.monthViewBtn">Month</button>
       </div>
     </div>
   </div>
@@ -31,17 +31,25 @@ import InstructorLayout from '../../layouts/InstructorLayout.astro';
   </div>
 
   <div class="ss-month" id="monthCal" style="display:none;">
-    <div class="ss-mhead"><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div></div>
+    <div class="ss-mhead">
+      <div data-i18n="instructor.hours.dayMon">Mon</div>
+      <div data-i18n="instructor.hours.dayTue">Tue</div>
+      <div data-i18n="instructor.hours.dayWed">Wed</div>
+      <div data-i18n="instructor.hours.dayThu">Thu</div>
+      <div data-i18n="instructor.hours.dayFri">Fri</div>
+      <div data-i18n="instructor.hours.daySat">Sat</div>
+      <div data-i18n="instructor.hours.daySun">Sun</div>
+    </div>
     <div class="ss-mgrid" id="monthGrid"></div>
   </div>
 
   <div class="ss-overview">
-    <div class="ss-ov-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> <span id="ovTitle">Weekly Overview</span></div>
-    <div class="ss-ov-stat"><span>Shifts</span><strong id="ovShifts">0</strong></div>
-    <div class="ss-ov-stat"><span>Working Hours</span><strong id="ovWork">0h</strong></div>
-    <div class="ss-ov-stat"><span>Lunch Hours</span><strong id="ovLunch">0h</strong></div>
+    <div class="ss-ov-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> <span id="ovTitle" data-i18n="instructor.hours.weeklyOverviewTitle">Weekly Overview</span></div>
+    <div class="ss-ov-stat"><span data-i18n="instructor.hours.shiftsLabel">Shifts</span><strong id="ovShifts">0</strong></div>
+    <div class="ss-ov-stat"><span data-i18n="instructor.hours.workingHoursLabel">Working Hours</span><strong id="ovWork">0h</strong></div>
+    <div class="ss-ov-stat"><span data-i18n="instructor.hours.lunchHoursLabel">Lunch Hours</span><strong id="ovLunch">0h</strong></div>
   </div>
-  <div class="ss-tip" id="emptyTip" style="display:none;">🌙 No shifts scheduled for this period.</div>
+  <div class="ss-tip" id="emptyTip" style="display:none;">🌙 <span data-i18n="instructor.hours.emptyTip">No shifts scheduled for this period.</span></div>
 </InstructorLayout>
 
 <style is:global>
@@ -104,12 +112,24 @@ import InstructorLayout from '../../layouts/InstructorLayout.astro';
 </style>
 
 <script>
+  import { t, getLocale, translatePage } from '../../i18n/index.js';
+
   const API = import.meta.env.PUBLIC_API_URL;
   const token = localStorage.getItem('token');
   const H = { headers: { Authorization: 'Bearer ' + token } };
   const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   const DAY_START = 7, DAY_END = 20, HOUR_PX = 40;
   const BRAND = '#EA6A24';
+
+  function dowLabel(d) {
+    const map = {
+      Sun: t('instructor.hours.daySun'), Mon: t('instructor.hours.dayMon'),
+      Tue: t('instructor.hours.dayTue'), Wed: t('instructor.hours.dayWed'),
+      Thu: t('instructor.hours.dayThu'), Fri: t('instructor.hours.dayFri'),
+      Sat: t('instructor.hours.daySat'),
+    };
+    return map[d] || d;
+  }
 
   let weekStart = mondayOf(new Date());
   let monthAnchor = (()=>{ const d=new Date(); d.setDate(1); d.setHours(0,0,0,0); return d; })();
@@ -131,12 +151,14 @@ import InstructorLayout from '../../layouts/InstructorLayout.astro';
   }
 
   async function load() {
+    const loc = getLocale() === 'vi' ? 'vi-VN' : 'en-US';
     if (viewMode === 'month') return loadMonth();
-    document.getElementById('periodLabel').textContent = addDays(weekStart,3).toLocaleDateString('en-US',{month:'long',year:'numeric'});
+    document.getElementById('periodLabel').textContent = addDays(weekStart,3).toLocaleDateString(loc,{month:'long',year:'numeric'});
     render(await fetchOcc(iso(weekStart), iso(addDays(weekStart,6))));
   }
   async function loadMonth() {
-    document.getElementById('periodLabel').textContent = monthAnchor.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+    const loc = getLocale() === 'vi' ? 'vi-VN' : 'en-US';
+    document.getElementById('periodLabel').textContent = monthAnchor.toLocaleDateString(loc,{month:'long',year:'numeric'});
     const gs = mondayOf(monthAnchor), ge = addDays(gs,41);
     renderMonth(await fetchOcc(iso(gs), iso(ge)), gs);
   }
@@ -153,7 +175,7 @@ import InstructorLayout from '../../layouts/InstructorLayout.astro';
   function render(occ) {
     const todayIso = iso(new Date());
     let head = '<div></div>';
-    for(let i=0;i<7;i++){ const d=addDays(weekStart,i); head+=`<div class="${iso(d)===todayIso?'today':''}"><div class="dn">${DOW[d.getDay()]}</div><div class="dd">${d.getDate()}</div></div>`; }
+    for(let i=0;i<7;i++){ const d=addDays(weekStart,i); head+=`<div class="${iso(d)===todayIso?'today':''}"><div class="dn">${dowLabel(DOW[d.getDay()])}</div><div class="dd">${d.getDate()}</div></div>`; }
     document.getElementById('calHead').innerHTML = head;
     let g=''; for(let h=DAY_START;h<DAY_END;h++){ const ap=h>=12?'PM':'AM',hh=h%12||12; g+=`<div class="ss-ghour">${hh} ${ap}</div>`; }
     document.getElementById('gutter').innerHTML = g;
@@ -165,7 +187,7 @@ import InstructorLayout from '../../layouts/InstructorLayout.astro';
       const items=(byDay[dIso]||[]).slice().sort((a,b)=>toMin(a.startTime)-toMin(b.startTime));
       let inner=''; for(let h=DAY_START;h<DAY_END;h++) inner+='<div class="ss-hline"></div>';
       if(!items.length){
-        inner += `<div class="ss-empty"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg><div class="e1">No shifts</div><div class="e2">Day off</div></div>`;
+        inner += `<div class="ss-empty"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg><div class="e1">${t('instructor.hours.noShifts')}</div><div class="e2">${t('instructor.hours.dayOff')}</div></div>`;
       } else {
         const lanes=[]; items.forEach(o=>{ const s=toMin(o.startTime),e=toMin(o.endTime); let pl=false; for(let l=0;l<lanes.length;l++){ if(lanes[l]<=s){ o._l=l; lanes[l]=e; pl=true; break; } } if(!pl){ o._l=lanes.length; lanes.push(e); } });
         const nL=lanes.length||1;
@@ -177,11 +199,11 @@ import InstructorLayout from '../../layouts/InstructorLayout.astro';
             const style=`top:${top}px;height:${hgt}px;left:calc(${left}% + 3px);width:calc(${width}% - 6px);`;
             if(seg.t==='work'){
               inner+=`<div class="ss-seg-block ss-seg-work" style="${style}background:${hex2rgba(col,.16)};border-color:${hex2rgba(col,.5)};">
-                <div class="sn"><span class="d" style="background:${col}"></span>${esc(o.label||'Working')}</div>
+                <div class="sn"><span class="d" style="background:${col}"></span>${esc(o.label||t('instructor.hours.workingDefaultLabel'))}</div>
                 <div class="st">${fmtT(seg.s)} – ${fmtT(seg.e)}</div></div>`;
             } else {
               inner+=`<div class="ss-seg-block ss-seg-break" style="${style}">
-                <div class="bt">🍴 Lunch Break</div><div class="bh">${fmtT(seg.s)} – ${fmtT(seg.e)}</div></div>`;
+                <div class="bt">🍴 ${t('instructor.hours.lunchBreak')}</div><div class="bh">${fmtT(seg.s)} – ${fmtT(seg.e)}</div></div>`;
             }
           });
         });
@@ -206,7 +228,7 @@ import InstructorLayout from '../../layouts/InstructorLayout.astro';
         const col=o.color||BRAND;
         chips+=`<div class="ss-mchip" style="background:${hex2rgba(col,.14)};border-color:${hex2rgba(col,.45)};"><span class="tm">${fmtT(toMin(o.startTime))}–${fmtT(toMin(o.endTime))}</span>${o.label?`<span class="lb">${esc(o.label)}</span>`:''}</div>`;
       });
-      if(items.length>3) chips+=`<div class="ss-mchip" style="border-color:transparent;"><span class="lb">+${items.length-3} more</span></div>`;
+      if(items.length>3) chips+=`<div class="ss-mchip" style="border-color:transparent;"><span class="lb">+${items.length-3} ${t('instructor.hours.more')}</span></div>`;
       html+=`<div class="${cls.join(' ')}"><div class="ss-mdn">${d.getDate()}</div>${chips}</div>`;
     }
     document.getElementById('monthGrid').innerHTML=html;
@@ -227,12 +249,23 @@ import InstructorLayout from '../../layouts/InstructorLayout.astro';
     document.querySelectorAll('.ss-vt').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
     document.getElementById('weekCal').style.display = v==='week'?'':'none';
     document.getElementById('monthCal').style.display = v==='month'?'':'none';
-    document.getElementById('ovTitle').textContent = v==='week'?'Weekly Overview':'Monthly Overview';
+    document.getElementById('ovTitle').textContent = v==='week'?t('instructor.hours.weeklyOverviewTitle'):t('instructor.hours.monthlyOverviewTitle');
     load();
   }
   document.querySelectorAll('.ss-vt').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
   document.getElementById('prevBtn').addEventListener('click', ()=>{ if(viewMode==='month'){ monthAnchor.setMonth(monthAnchor.getMonth()-1); } else { weekStart=addDays(weekStart,-7); } load(); });
   document.getElementById('nextBtn').addEventListener('click', ()=>{ if(viewMode==='month'){ monthAnchor.setMonth(monthAnchor.getMonth()+1); } else { weekStart=addDays(weekStart,7); } load(); });
   document.getElementById('todayBtn').addEventListener('click', ()=>{ if(viewMode==='month'){ monthAnchor=new Date(); monthAnchor.setDate(1); monthAnchor.setHours(0,0,0,0); } else { weekStart=mondayOf(new Date()); } load(); });
+
+  translatePage();
   load();
+
+  // Re-render on locale change — the calendar's text (day names, "No shifts",
+  // "Lunch Break", overview title, etc.) is built directly in JS, not through
+  // data-i18n nodes, so it needs an explicit re-render here.
+  window.addEventListener('sp-locale-change', () => {
+    translatePage();
+    document.getElementById('ovTitle').textContent = viewMode==='week'?t('instructor.hours.weeklyOverviewTitle'):t('instructor.hours.monthlyOverviewTitle');
+    load();
+  });
 </script>

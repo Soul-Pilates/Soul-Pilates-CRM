@@ -1,0 +1,20 @@
+{
+  "admin": {
+    "classBlueprints": {
+      "title": "Class Blueprints",
+      "subtitle": "Define each class's name, format, focus, and marketing imagery",
+      "newBlueprint": "New blueprint",
+      "colImage": "Image",
+      "colClassName": "Class name",
+      "colFormat": "Format",
+      "colDifficulty": "Difficulty",
+      "colDuration": "Duration",
+      "colCapacity": "Capacity",
+      "colFeatured": "Featured",
+      "colActions": "Actions",
+      "loading": "Loading…",
+      "noBlueprints": "No class blueprints yet. Create your first one!",
+      "loadFailed": "Failed to load blueprints."
+    }
+  }
+}

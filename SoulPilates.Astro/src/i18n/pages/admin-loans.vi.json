@@ -1,0 +1,9 @@
+{
+  "admin": {
+    "loans": {
+      "title": "Chức năng vay chủ sở hữu đã ngừng sử dụng",
+      "description": "Khu vực này không còn được sử dụng trong CRM. Vui lòng quản lý hoạt động kinh doanh từ trang tổng quan chính và các trang washout.",
+      "returnToDashboard": "Quay lại trang tổng quan"
+    }
+  }
+}

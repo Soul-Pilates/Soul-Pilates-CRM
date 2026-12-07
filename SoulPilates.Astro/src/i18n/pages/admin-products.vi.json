@@ -1,0 +1,36 @@
+{
+  "admin": {
+    "products": {
+      "title": "Sản phẩm & Gói tập",
+      "subtitle": "Quản lý gói tập, cho thuê phòng tập, hàng hóa, giá cả và cảnh báo sắp hết hàng.",
+      "stockReceipts": "Phiếu nhập hàng",
+      "newProduct": "Thêm sản phẩm",
+      "totalProducts": "Tổng sản phẩm",
+      "totalProductsDesc": "Tất cả mặt hàng đang bán trên POS",
+      "classPackages": "Gói lớp học",
+      "classPackagesDesc": "Gói tín dụng nhóm, mat và riêng",
+      "studioRentals": "Thuê phòng tập",
+      "studioRentalsDesc": "Gói và mặt hàng thuê theo đầu người",
+      "restockAlerts": "Cảnh báo nhập hàng",
+      "restockAlertsDesc": "Biến thể hàng hóa dưới ngưỡng tồn kho",
+      "searchPlaceholder": "Tìm sản phẩm, gói tập, dịch vụ thuê phòng...",
+      "tabAll": "Tất cả",
+      "tabPackages": "Gói tập",
+      "tabSingleClasses": "Lớp đơn",
+      "tabMerchandise": "Hàng hóa",
+      "tabStudioRentals": "Thuê phòng tập",
+      "catalog": "Danh mục",
+      "sellableProducts": "Sản phẩm có thể bán",
+      "catalogSubtitle": "Được lọc theo dữ liệu sản phẩm dùng chung với POS và thiết lập sản phẩm.",
+      "loading": "Đang tải",
+      "loadingProducts": "Đang tải...",
+      "colName": "Tên",
+      "colCategory": "Phân loại",
+      "colFormat": "Hình thức",
+      "colPrice": "Giá",
+      "colCredits": "Tín dụng",
+      "colStatus": "Trạng thái",
+      "colActions": "Hành động"
+    }
+  }
+}

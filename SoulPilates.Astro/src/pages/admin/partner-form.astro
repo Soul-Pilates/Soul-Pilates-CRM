@@ -18,15 +18,15 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         stroke="currentColor"
         stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg
       >
-      Back to referrals
+      <span data-i18n="admin.partnerForm.backToReferrals">Back to referrals</span>
     </a>
   </div>
 
   <div>
     <div class="page-header" style="margin-bottom:24px;">
       <div>
-        <div class="page-title" id="formTitle">Add Referral Partner</div>
-        <div class="page-subtitle">
+        <div class="page-title" id="formTitle" data-i18n="admin.partnerForm.titleAdd">Add Referral Partner</div>
+        <div class="page-subtitle" data-i18n="admin.partnerForm.subtitle">
           Define business affiliate, promo discount, and referee commission
           ladder
         </div>
@@ -40,7 +40,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         >
           <div class="form-group" style="margin:0;">
             <label class="form-label"
-              >Business Name <span style="color:var(--color-danger);">*</span
+              ><span data-i18n="admin.partnerForm.businessNameLabel">Business Name</span> <span style="color:var(--color-danger);">*</span
               ></label
             >
             <input
@@ -48,18 +48,20 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
               class="form-control"
               id="pName"
               placeholder="e.g. Roots Cafe"
+              data-i18n-placeholder="admin.partnerForm.businessNamePlaceholder"
             />
           </div>
           <div class="form-group" style="margin:0;">
-            <label class="form-label">Referral Code <span style="color:var(--color-danger);">*</span></label>
+            <label class="form-label"><span data-i18n="admin.partnerForm.referralCodeLabel">Referral Code</span> <span style="color:var(--color-danger);">*</span></label>
             <input
               type="text"
               class="form-control"
               id="pCode"
               placeholder="e.g. ROOTS15"
+              data-i18n-placeholder="admin.partnerForm.referralCodePlaceholder"
               style="text-transform:uppercase;"
             />
-            <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">
+            <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;" data-i18n="admin.partnerForm.referralCodeHelp">
               Unique code to identify this partner.
             </div>
           </div>
@@ -67,6 +69,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
         <div
           style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--color-text-muted);margin-top:24px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--color-border-subtle);"
+          data-i18n="admin.partnerForm.contactPersonSection"
         >
           Contact Person
         </div>
@@ -75,69 +78,73 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;"
         >
           <div class="form-group" style="margin:0;">
-            <label class="form-label">Name</label>
+            <label class="form-label" data-i18n="admin.partnerForm.contactNameLabel">Name</label>
             <input
               type="text"
               class="form-control"
               id="pContact"
               placeholder="Contact person name..."
+              data-i18n-placeholder="admin.partnerForm.contactNamePlaceholder"
             />
           </div>
           <div class="form-group" style="margin:0;">
-            <label class="form-label">Phone</label>
+            <label class="form-label" data-i18n="admin.partnerForm.contactPhoneLabel">Phone</label>
             <input
               type="text"
               class="form-control"
               id="pPhone"
               placeholder="Phone..."
+              data-i18n-placeholder="admin.partnerForm.contactPhonePlaceholder"
             />
           </div>
         </div>
 
         <div class="form-group" style="margin-bottom:24px;">
-          <label class="form-label">Email</label>
+          <label class="form-label" data-i18n="admin.partnerForm.contactEmailLabel">Email</label>
           <input
             type="email"
             class="form-control"
             id="pEmail"
             placeholder="Email contact..."
+            data-i18n-placeholder="admin.partnerForm.contactEmailPlaceholder"
           />
         </div>
 
         <div class="form-group" style="margin-bottom:24px;">
-          <label class="form-label">Status</label>
+          <label class="form-label" data-i18n="admin.partnerForm.statusLabel">Status</label>
           <select class="form-control" id="pStatus">
-            <option value="ACTIVE">Active</option>
-            <option value="INACTIVE">Inactive</option>
+            <option value="ACTIVE" data-i18n="admin.partnerForm.statusActive">Active</option>
+            <option value="INACTIVE" data-i18n="admin.partnerForm.statusInactive">Inactive</option>
           </select>
         </div>
 
         <div class="form-group" style="margin-bottom:24px;">
-          <label class="form-label">Active since (optional)</label>
+          <label class="form-label" data-i18n="admin.partnerForm.activeSinceLabel">Active since (optional)</label>
           <input type="date" class="form-control" id="pActiveSince" />
         </div>
 
         <!-- ── P2-S10: Referee commission ladder ────────────────────── -->
         <div
           style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--color-text-muted);margin-top:8px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--color-border-subtle);"
+          data-i18n="admin.partnerForm.refereeCommissionSection"
         >
           Referee Commission
         </div>
 
         <div class="form-group" style="margin-bottom:16px;">
-          <label class="form-label">Eligible product types</label>
+          <label class="form-label" data-i18n="admin.partnerForm.eligibleTypesLabel">Eligible product types</label>
           <div id="pEligibleTypes" style="display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:6px;">
             <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;">
-              <input type="checkbox" class="elig-cb" value="PACKAGE" checked /> Package
+              <input type="checkbox" class="elig-cb" value="PACKAGE" checked /> <span data-i18n="admin.partnerForm.eligPackage">Package</span>
             </label>
             <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;">
-              <input type="checkbox" class="elig-cb" value="CLASS" /> Class
+              <input type="checkbox" class="elig-cb" value="CLASS" /> <span data-i18n="admin.partnerForm.eligClass">Class</span>
             </label>
             <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;">
-              <input type="checkbox" class="elig-cb" value="MERCHANDISE" /> Merchandise
+              <input type="checkbox" class="elig-cb" value="MERCHANDISE" /> <span data-i18n="admin.partnerForm.eligMerchandise">Merchandise</span>
             </label>
           </div>
-          <div style="font-size:11px;color:var(--color-text-muted);margin-top:6px;">
+          <div style="font-size:11px;color:var(--color-text-muted);margin-top:6px;" data-i18n="admin.partnerForm.eligibleTypesHelp">
             Select which product types qualify for this partner's referee commission.
           </div>
         </div>
@@ -147,12 +154,12 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             class="form-label"
             style="display:flex;justify-content:space-between;align-items:center;"
           >
-            <span>Commission tiers</span>
+            <span data-i18n="admin.partnerForm.commissionTiersLabel">Commission tiers</span>
             <button
               type="button"
               class="btn btn-ghost btn-sm"
               id="addTierBtn"
-              style="font-size:12px;padding:4px 10px;">+ Add tier</button
+              style="font-size:12px;padding:4px 10px;" data-i18n="admin.partnerForm.addTierBtn">+ Add tier</button
             >
           </label>
           <div
@@ -163,9 +170,11 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <div
             style="font-size:11px;color:var(--color-text-muted);margin-top:6px;"
           >
-            Quantity-banded. <strong>Min Qty 1, 5%</strong> = "5% on any line of 1+
-            units". Add a higher rung (e.g. <strong>Min 10, 7%</strong>) for
-            volume-based bumps. Empty list ⇒ 0% on referrals.
+            <span data-i18n="admin.partnerForm.tiersHelpPre">Quantity-banded.</span>
+            <strong data-i18n="admin.partnerForm.tierExample1">Min Qty 1, 5%</strong>
+            <span data-i18n="admin.partnerForm.tiersHelpMid">= "5% on any line of 1+ units". Add a higher rung (e.g.</span>
+            <strong data-i18n="admin.partnerForm.tierExample2">Min 10, 7%</strong>
+            <span data-i18n="admin.partnerForm.tiersHelpPost">) for volume-based bumps. Empty list ⇒ 0% on referrals.</span>
           </div>
         </div>
 
@@ -177,7 +186,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             href="#"
             id="vouchersLink"
             class="btn btn-ghost btn-sm"
-            style="font-size:13px;">View voucher batches →</a
+            style="font-size:13px;" data-i18n="admin.partnerForm.viewVoucherBatches">View voucher batches →</a
           >
         </div>
 
@@ -188,9 +197,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         </div>
 
         <div class="flex items-center gap-3" style="justify-content:flex-end;">
-          <a href="/admin/partners" class="btn btn-secondary">Cancel</a>
+          <a href="/admin/partners" class="btn btn-secondary" data-i18n="admin.partnerForm.cancelBtn">Cancel</a>
           <button class="btn btn-primary" id="saveBtn" onclick="save()"
-            >Save Partner</button
+            ><span data-i18n="admin.partnerForm.saveBtn">Save Partner</span></button
           >
         </div>
       </div>
@@ -199,6 +208,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 </AdminLayout>
 
 <script>
+  import { t, getLocale, translatePage } from "../../i18n/index.js";
+
   const API = import.meta.env.PUBLIC_API_URL;
   const token = localStorage.getItem("token");
   const params = new URLSearchParams(location.search);
@@ -211,8 +222,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     row.style.cssText =
       "display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;";
     row.innerHTML = `
-      <input type="number" min="0" class="form-control tier-min" value="${minQty}" placeholder="Min Qty">
-      <input type="number" min="0" max="100" step="0.1" class="form-control tier-pct" value="${(pct * 100).toFixed(2)}" placeholder="%">
+      <input type="number" min="0" class="form-control tier-min" value="${minQty}" placeholder="${t('admin.partnerForm.tierMinPlaceholder')}">
+      <input type="number" min="0" max="100" step="0.1" class="form-control tier-pct" value="${(pct * 100).toFixed(2)}" placeholder="${t('admin.partnerForm.tierPctPlaceholder')}">
       <button type="button" class="btn btn-ghost btn-sm tier-remove" style="padding:6px 10px;color:var(--color-danger);">×</button>
     `;
     row
@@ -241,7 +252,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   });
 
   if (editId) {
-    document.getElementById("formTitle").textContent = "Edit B2B Partner";
+    const formTitleEl = document.getElementById("formTitle");
+    formTitleEl.setAttribute("data-i18n", "admin.partnerForm.titleEdit");
+    formTitleEl.textContent = t("admin.partnerForm.titleEdit");
     document.getElementById("existingPartnerActions").style.display = "block";
     document
       .getElementById("vouchersLink")
@@ -284,7 +297,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     const btn = document.getElementById("saveBtn");
 
     if (!name || !code) {
-      errEl.textContent = "Business Name and Referral Code are required.";
+      errEl.textContent = t("admin.partnerForm.errRequiredFields");
       errEl.style.display = "block";
       return;
     }
@@ -316,13 +329,14 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         body: JSON.stringify(body),
       });
       if (!r.ok) {
-        const e = await r.json().catch(() => ({ message: "Save failed." }));
-        throw new Error(e.message || "Save failed.");
+        const e = await r
+          .json()
+          .catch(() => ({ message: t("admin.partnerForm.errSaveFailed") }));
+        throw new Error(e.message || t("admin.partnerForm.errSaveFailed"));
       }
       window.location.href = "/admin/partners";
     } catch (err) {
-      errEl.textContent =
-        err?.message || "An error occurred. Please try again.";
+      errEl.textContent = err?.message || t("admin.partnerForm.errGeneric");
       errEl.style.display = "block";
       btn.disabled = false;
     }

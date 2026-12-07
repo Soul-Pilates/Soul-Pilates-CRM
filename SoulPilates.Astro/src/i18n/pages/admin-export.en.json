@@ -1,0 +1,21 @@
+{
+  "admin": {
+    "export": {
+      "title": "Data Export",
+      "subtitle": "Download your studio data for accounting, reporting, or a full backup.",
+      "businessDataTitle": "Business data",
+      "businessDataSubtitle": "Clients, bookings, invoices, payments, packages, payroll and more — one clean table per dataset.",
+      "businessNote": "Choose a format. Excel gives one workbook with a tab per dataset; CSV gives a zip of one file per dataset; JSON is structured for other tools.",
+      "excelBtn": "Excel (.xlsx)",
+      "csvBtn": "CSV (.zip)",
+      "jsonBtn": "JSON",
+      "backupTitle": "Full database backup",
+      "backupSubtitle": "A complete raw dump of every collection — a true technical backup you could restore from.",
+      "backupNote1": "This includes ",
+      "backupNoteStrong": "everything",
+      "backupNote2": " (all records, all collections). Passwords and encrypted keys are redacted for safety. Large studios: the file can be several MB.",
+      "backupZipBtn": "Backup (.zip)",
+      "backupJsonBtn": "Backup (.json)"
+    }
+  }
+}

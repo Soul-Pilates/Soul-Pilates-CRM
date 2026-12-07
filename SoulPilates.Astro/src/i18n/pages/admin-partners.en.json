@@ -1,0 +1,128 @@
+{
+  "admin": {
+    "partners": {
+      "title": "Referrals",
+      "subtitle": "Manage referral partners, voucher handoffs, and customer-facing promotion codes from one place.",
+      "addPartner": "Add referral partner",
+      "newPromoCode": "New promo code",
+      "tabs": {
+        "partners": "Referral Partners",
+        "promotions": "Promotions",
+        "vouchers": "Vouchers"
+      },
+      "partnersSection": {
+        "title": "Referral partners",
+        "copy": "Track external businesses and affiliates that send clients into the studio.",
+        "note": "Voucher drops are managed from each partner row."
+      },
+      "table": {
+        "businessName": "Business Name",
+        "referralCode": "Referral Code",
+        "contact": "Contact",
+        "status": "Status",
+        "vouchers": "Vouchers"
+      },
+      "promotionsSection": {
+        "title": "Promotions",
+        "copy": "Customer-entered discount codes for campaigns, launches, and limited offers.",
+        "note": "Separate from partner voucher batches used in POS."
+      },
+      "filters": {
+        "all": "All",
+        "active": "Active",
+        "inactive": "Inactive"
+      },
+      "vouchersSection": {
+        "title": "Voucher locations &amp; promotions",
+        "copy": "Physical vouchers you leave at shops/cafes. Reception tags a POS sale with the location + promotion so you can see which spot drives the most traffic.",
+        "locations": "Locations",
+        "addLocation": "+ Add location",
+        "promotions": "Promotions",
+        "addPromotion": "+ Add promotion",
+        "socksHint": "Tick \"gives socks\" so POS asks for the sock size &amp; colour and deducts stock.",
+        "save": "Save vouchers",
+        "locationPlaceholder": "Roots Cafe",
+        "promoPlaceholder": "Free Socks Promotion",
+        "givesSocks": "gives socks",
+        "noLocationsYet": "No locations yet.",
+        "noPromotionsYet": "No promotions yet.",
+        "saving": "Saving…",
+        "saved": "Saved ✓",
+        "saveFailedWithStatus": "Save failed ({status})"
+      },
+      "status": {
+        "active": "Active",
+        "inactive": "Inactive"
+      },
+      "messages": {
+        "adminOnly": "Referral partners are available to admin users.",
+        "requiresAdmin": "Referral partners require admin access.",
+        "errorLoadingPartners": "Error loading referral partners.",
+        "noPartnersFound": "No referral partners found.",
+        "addOne": "Add one",
+        "viewBatches": "View batches",
+        "promotionsNotAvailable": "Promotions are not available for this role.",
+        "errorLoadingPromotions": "Error loading promotions.",
+        "noPromosYet": "No promo codes yet. Create one to start a campaign."
+      },
+      "promoTable": {
+        "code": "Code",
+        "type": "Type",
+        "value": "Value",
+        "window": "Window",
+        "usedCap": "Used / Cap",
+        "status": "Status"
+      },
+      "window": {
+        "noLimit": "No limit",
+        "from": "from {date}",
+        "until": "until {date}"
+      },
+      "modal": {
+        "code": "Code",
+        "status": "Status",
+        "active": "Active",
+        "inactive": "Inactive",
+        "type": "Type",
+        "percentOff": "Percent off",
+        "fixedOff": "Fixed VND off",
+        "percentShort": "Percent",
+        "fixedShort": "Fixed",
+        "description": "Description",
+        "descriptionPlaceholder": "Optional internal note",
+        "validFrom": "Valid from",
+        "validUntil": "Valid until",
+        "maxRedemptions": "Max redemptions",
+        "blankUnlimited": "(blank = unlimited)",
+        "perClientCap": "Per-client cap",
+        "minSubtotal": "Min cart subtotal (VND)",
+        "blankNoMinimum": "(blank = no minimum)",
+        "eligibleTypes": "Eligible product types",
+        "blankAll": "(blank = all)",
+        "packages": "Packages",
+        "classes": "Classes",
+        "merch": "Merch",
+        "deactivate": "Deactivate",
+        "cancel": "Cancel",
+        "save": "Save",
+        "editTitle": "Edit promo code",
+        "newTitle": "New promo code",
+        "newSubtitle": "Codes are customer-entered and case-insensitive.",
+        "redemptionsSoFar": "{n} redemption(s) so far.",
+        "percentRange": "Percent (0–100)",
+        "vndOff": "VND off"
+      },
+      "errors": {
+        "codeRequired": "Code is required.",
+        "valuePositive": "Value must be a positive number.",
+        "percentExceeds100": "Percent value cannot exceed 100.",
+        "saveFailed": "Save failed.",
+        "networkErrorRetry": "Network error. Please try again.",
+        "deactivateFailed": "Deactivate failed."
+      },
+      "confirm": {
+        "deactivatePromo": "Deactivate this promo? Redemption history is preserved."
+      }
+    }
+  }
+}

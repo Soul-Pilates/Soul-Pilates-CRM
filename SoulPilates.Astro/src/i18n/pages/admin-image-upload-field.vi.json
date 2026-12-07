@@ -1,0 +1,16 @@
+{
+  "admin": {
+    "imageUploadField": {
+      "replace": "Thay ảnh",
+      "remove": "Xóa",
+      "dropPlaceholder": "Kéo ảnh vào đây hoặc nhấn để chọn file",
+      "uploading": "Đang tải lên…",
+      "removing": "Đang xóa…",
+      "saveFormFirst": "Hãy lưu biểu mẫu trước để bật tải ảnh lên.",
+      "uploadEndpointNotConfigured": "Chưa cấu hình điểm tải lên.",
+      "uploadFailed": "Tải ảnh lên không thành công.",
+      "removeFailed": "Xóa ảnh không thành công.",
+      "confirmRemove": "Xóa ảnh này?"
+    }
+  }
+}

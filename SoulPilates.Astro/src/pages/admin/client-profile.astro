@@ -18,7 +18,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         stroke="currentColor"
         stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg
       >
-      Back to clients
+      <span data-i18n="admin.clientProfile.backToClients">Back to clients</span>
     </a>
   </div>
 
@@ -35,7 +35,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       </div>
       <div>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <div class="page-title" id="clientName">Loading…</div>
+          <div class="page-title" id="clientName" data-i18n="admin.clientProfile.loading">Loading…</div>
           <span id="clientVipBadge" style="display:none;align-items:center;gap:4px;background:linear-gradient(135deg,#F4C430,#E0A800);color:#4a3500;font-size:11px;font-weight:800;letter-spacing:0.04em;padding:3px 10px;border-radius:999px;box-shadow:0 1px 3px rgba(224,168,0,0.4);">👑 VIP</span>
         </div>
         <div
@@ -68,7 +68,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         ></path><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"
         ></path></svg
       >
-      Edit profile
+      <span data-i18n="admin.clientProfile.editProfile">Edit profile</span>
     </a>
   </div>
 
@@ -85,8 +85,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;"
     >
       <div>
-        <div class="card-title">Active Packages & Wallet</div><div
+        <div class="card-title" data-i18n="admin.clientProfile.packages.title">Active Packages & Wallet</div><div
           class="card-subtitle"
+          data-i18n="admin.clientProfile.packages.subtitle"
         >
           Class credits, expiry, and freeze status
         </div>
@@ -96,6 +97,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         id="addPackageBtn"
         onclick="openAddPackage()"
         style="white-space:nowrap;"
+        data-i18n="admin.clientProfile.packages.addPackage"
       >
         ➕ Add package
       </button>
@@ -106,6 +108,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     >
       <div
         style="text-align:center;padding:40px;color:var(--color-text-muted);font-size:13px;"
+        data-i18n="admin.clientProfile.packages.loadingWallets"
       >
         Loading wallets…
       </div>
@@ -116,15 +119,15 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   <div class="card" style="margin-bottom:16px;" id="rescheduleGraceCard" hidden>
     <div class="card-header">
       <div>
-        <div class="card-title">🔄 Reschedule Grace</div>
-        <div class="card-subtitle">Late-reschedule usage tracking for this client.</div>
+        <div class="card-title" data-i18n="admin.clientProfile.rescheduleGrace.title">🔄 Reschedule Grace</div>
+        <div class="card-subtitle" data-i18n="admin.clientProfile.rescheduleGrace.subtitle">Late-reschedule usage tracking for this client.</div>
       </div>
     </div>
     <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;gap:16px;">
-      <div id="rescheduleGraceInfo" style="font-size:13px;color:var(--color-text-secondary);">
+      <div id="rescheduleGraceInfo" style="font-size:13px;color:var(--color-text-secondary);" data-i18n="admin.clientProfile.loading">
         Loading…
       </div>
-      <button class="btn btn-secondary btn-sm" id="resetGraceBtn" style="white-space:nowrap;" disabled>
+      <button class="btn btn-secondary btn-sm" id="resetGraceBtn" style="white-space:nowrap;" disabled data-i18n="admin.clientProfile.rescheduleGrace.resetBtn">
         Reset Grace
       </button>
     </div>
@@ -133,12 +136,12 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   <!-- Booking history -->
   <div class="card">
     <div class="card-header">
-      <div class="card-title">Session History</div>
+      <div class="card-title" data-i18n="admin.clientProfile.sessionHistory.title">Session History</div>
     </div>
     <div class="card-body no-pad">
       <table class="data-table">
         <thead
-          ><tr><th>Date</th><th>Class</th><th>Instructor</th><th>Status</th><th>Payment</th></tr
+          ><tr><th data-i18n="admin.clientProfile.sessionHistory.date">Date</th><th data-i18n="admin.clientProfile.sessionHistory.class">Class</th><th data-i18n="admin.clientProfile.sessionHistory.instructor">Instructor</th><th data-i18n="admin.clientProfile.sessionHistory.status">Status</th><th data-i18n="admin.clientProfile.sessionHistory.payment">Payment</th></tr
           ></thead
         >
         <tbody id="bookingTable"
@@ -146,6 +149,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             ><td
               colspan="5"
               style="text-align:center;padding:40px;color:var(--color-text-muted);"
+              data-i18n="admin.clientProfile.loading"
               >Loading…</td
             ></tr
           ></tbody
@@ -159,6 +163,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           id="bookingLoadMoreBtn"
           type="button"
           style="background:transparent;color:var(--color-brand-accent);border:1px solid var(--color-brand-accent);font-size:12px;font-weight:600;padding:6px 16px;border-radius:6px;cursor:pointer;"
+          data-i18n="admin.clientProfile.sessionHistory.loadMore"
           >Load more sessions</button
         >
         <span
@@ -173,8 +178,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   <div class="card" id="notesCard" style="margin-top:16px;">
     <div class="card-header">
       <div>
-        <div class="card-title">Staff Notes</div>
-        <div class="card-subtitle">
+        <div class="card-title" data-i18n="admin.clientProfile.notes.title">Staff Notes</div>
+        <div class="card-subtitle" data-i18n="admin.clientProfile.notes.subtitle">
           Internal notes about this client — not visible to the customer.
         </div>
       </div>
@@ -187,6 +192,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           rows="3"
           maxlength="4000"
           placeholder="Add an internal note about this client…"
+          data-i18n-placeholder="admin.clientProfile.notes.placeholder"
           style="resize:vertical;"></textarea>
         <div
           style="display:flex;align-items:center;justify-content:space-between;gap:12px;"
@@ -196,7 +202,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             id="addNoteBtn"
             class="btn btn-primary btn-sm"
             type="button"
-            onclick="submitClientNote()">Add note</button
+            onclick="submitClientNote()"
+            data-i18n="admin.clientProfile.notes.addBtn">Add note</button
           >
         </div>
       </div>
@@ -204,6 +211,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         <div
           class="text-muted text-sm"
           style="text-align:center;padding:24px;"
+          data-i18n="admin.clientProfile.notes.loadingNotes"
         >
           Loading notes…
         </div>
@@ -215,7 +223,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   <div class="modal-overlay" id="freezeModal">
     <div class="modal">
       <div class="modal-header">
-        <span class="modal-title">Freeze package</span>
+        <span class="modal-title" data-i18n="admin.clientProfile.modals.freeze.title">Freeze package</span>
         <button
           class="modal-close"
           onclick="document.getElementById('freezeModal').classList.remove('open')"
@@ -238,11 +246,11 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <div class="modal-body">
         <input type="hidden" id="freezeWalletId" />
         <div class="form-group">
-          <label class="form-label">Freeze start date</label>
+          <label class="form-label" data-i18n="admin.clientProfile.modals.freeze.startDate">Freeze start date</label>
           <input type="date" class="form-control" id="freezeStart" />
         </div>
         <div class="form-group">
-          <label class="form-label">Number of days</label>
+          <label class="form-label" data-i18n="admin.clientProfile.modals.freeze.days">Number of days</label>
           <input
             type="number"
             class="form-control"
@@ -252,12 +260,13 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           />
         </div>
         <div class="form-group">
-          <label class="form-label">Reason</label>
+          <label class="form-label" data-i18n="admin.clientProfile.modals.freeze.reason">Reason</label>
           <input
             type="text"
             class="form-control"
             id="freezeReason"
             placeholder="e.g. Medical leave, Travel"
+            data-i18n-placeholder="admin.clientProfile.modals.freeze.reasonPlaceholder"
           />
         </div>
       </div>
@@ -265,9 +274,10 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         <button
           class="btn btn-secondary"
           onclick="document.getElementById('freezeModal').classList.remove('open')"
+          data-i18n="admin.clientProfile.common.cancel"
           >Cancel</button
         >
-        <button class="btn btn-primary" onclick="submitFreeze()">Freeze</button>
+        <button class="btn btn-primary" onclick="submitFreeze()" data-i18n="admin.clientProfile.modals.freeze.submit">Freeze</button>
       </div>
     </div>
   </div>
@@ -276,7 +286,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   <div class="modal-overlay" id="adjustCreditModal">
     <div class="modal">
       <div class="modal-header">
-        <span class="modal-title">Adjust Package Credits</span>
+        <span class="modal-title" data-i18n="admin.clientProfile.modals.adjustCredit.title">Adjust Package Credits</span>
         <button
           class="modal-close"
           onclick="document.getElementById('adjustCreditModal').classList.remove('open')"
@@ -289,42 +299,44 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         <div id="adjustPackageInfo" style="font-size:13px;color:var(--color-text-muted);background:var(--color-surface-alt, var(--color-border-subtle));border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:16px;"></div>
 
         <div class="form-group">
-          <label class="form-label">Adjustment type</label>
+          <label class="form-label" data-i18n="admin.clientProfile.modals.adjustCredit.adjustmentType">Adjustment type</label>
           <div style="display:flex;gap:8px;">
-            <button id="adjustTypeAddBtn" class="btn btn-primary btn-sm" onclick="setAdjustType('add')">➕ Add Credits</button>
-            <button id="adjustTypeRemoveBtn" class="btn btn-secondary btn-sm" onclick="setAdjustType('remove')">➖ Remove Credits</button>
+            <button id="adjustTypeAddBtn" class="btn btn-primary btn-sm" onclick="setAdjustType('add')" data-i18n="admin.clientProfile.modals.adjustCredit.addCredits">➕ Add Credits</button>
+            <button id="adjustTypeRemoveBtn" class="btn btn-secondary btn-sm" onclick="setAdjustType('remove')" data-i18n="admin.clientProfile.modals.adjustCredit.removeCredits">➖ Remove Credits</button>
           </div>
         </div>
 
         <div class="form-group">
-          <label class="form-label">Number of credits</label>
+          <label class="form-label" data-i18n="admin.clientProfile.modals.adjustCredit.numberOfCredits">Number of credits</label>
           <input type="number" class="form-control" id="adjustAmount" placeholder="1" min="1" />
         </div>
 
         <div class="form-group">
-          <label class="form-label">Reason <span style="color:var(--color-danger);">*</span></label>
+          <label class="form-label"><span data-i18n="admin.clientProfile.modals.adjustCredit.reason">Reason</span> <span style="color:var(--color-danger);">*</span></label>
           <textarea
             class="form-control"
             id="adjustReason"
             rows="3"
             placeholder="e.g. Client had an emergency and missed their class — courtesy credit refund"
+            data-i18n-placeholder="admin.clientProfile.modals.adjustCredit.reasonPlaceholder"
             style="resize:vertical;"
           ></textarea>
-          <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">This reason is stored permanently in the audit log.</div>
+          <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;" data-i18n="admin.clientProfile.common.auditNote">This reason is stored permanently in the audit log.</div>
         </div>
 
         <div class="form-group" style="display:flex;align-items:center;gap:10px;">
           <input type="checkbox" id="adjustSendNotification" style="width:16px;height:16px;cursor:pointer;" />
-          <label for="adjustSendNotification" style="font-size:13px;cursor:pointer;margin:0;">Notify client by email about this adjustment</label>
+          <label for="adjustSendNotification" style="font-size:13px;cursor:pointer;margin:0;" data-i18n="admin.clientProfile.modals.adjustCredit.notifyClient">Notify client by email about this adjustment</label>
         </div>
       </div>
       <div class="modal-footer">
         <button
           class="btn btn-secondary"
           onclick="document.getElementById('adjustCreditModal').classList.remove('open')"
+          data-i18n="admin.clientProfile.common.cancel"
           >Cancel</button
         >
-        <button class="btn btn-primary" id="adjustSubmitBtn" onclick="submitAdjustCredit()">Confirm Adjustment</button>
+        <button class="btn btn-primary" id="adjustSubmitBtn" onclick="submitAdjustCredit()" data-i18n="admin.clientProfile.modals.adjustCredit.confirm">Confirm Adjustment</button>
       </div>
     </div>
   </div>
@@ -333,29 +345,29 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   <div class="modal-overlay" id="transferPkgModal">
     <div class="modal">
       <div class="modal-header">
-        <span class="modal-title">Transfer Unused Credits</span>
+        <span class="modal-title" data-i18n="admin.clientProfile.modals.transferPkg.title">Transfer Unused Credits</span>
         <button class="modal-close" onclick="document.getElementById('transferPkgModal').classList.remove('open')">✕</button>
       </div>
       <div class="modal-body">
         <input type="hidden" id="transferPkgId" />
         <div id="transferPkgInfo" style="font-size:13px;color:var(--color-text-muted);background:var(--color-surface-alt, var(--color-border-subtle));border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:16px;"></div>
         <div class="form-group">
-          <label class="form-label">Transfer to client <span style="color:var(--color-danger);">*</span></label>
-          <input class="form-control" id="transferTargetInput" list="transferClientList" placeholder="Start typing a client name…" autocomplete="off" />
+          <label class="form-label"><span data-i18n="admin.clientProfile.modals.transferPkg.transferTo">Transfer to client</span> <span style="color:var(--color-danger);">*</span></label>
+          <input class="form-control" id="transferTargetInput" list="transferClientList" placeholder="Start typing a client name…" data-i18n-placeholder="admin.clientProfile.modals.transferPkg.targetPlaceholder" autocomplete="off" />
           <datalist id="transferClientList"></datalist>
         </div>
         <div class="form-group">
-          <label class="form-label">Reason <span style="color:var(--color-danger);">*</span></label>
+          <label class="form-label"><span data-i18n="admin.clientProfile.modals.transferPkg.reason">Reason</span> <span style="color:var(--color-danger);">*</span></label>
           <textarea class="form-control" id="transferReason" rows="2" style="resize:vertical;"></textarea>
         </div>
-        <div style="font-size:12px;color:var(--color-text-muted);">
+        <div style="font-size:12px;color:var(--color-text-muted);" data-i18n="admin.clientProfile.modals.transferPkg.note">
           Only the unused credits move, as a new package for the other client with the same per-class value
           and expiry. This client's past classes, invoice, revenue and commission are not changed. No invoice is created.
         </div>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-secondary" onclick="document.getElementById('transferPkgModal').classList.remove('open')">Cancel</button>
-        <button class="btn btn-primary" id="transferSubmitBtn" onclick="submitTransferPkg()">Transfer credits</button>
+        <button class="btn btn-secondary" onclick="document.getElementById('transferPkgModal').classList.remove('open')" data-i18n="admin.clientProfile.common.cancel">Cancel</button>
+        <button class="btn btn-primary" id="transferSubmitBtn" onclick="submitTransferPkg()" data-i18n="admin.clientProfile.modals.transferPkg.submit">Transfer credits</button>
       </div>
     </div>
   </div>
@@ -364,7 +376,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   <div class="modal-overlay" id="editExpiryModal">
     <div class="modal">
       <div class="modal-header">
-        <span class="modal-title">Edit Package Expiry Date</span>
+        <span class="modal-title" data-i18n="admin.clientProfile.modals.editExpiry.title">Edit Package Expiry Date</span>
         <button
           class="modal-close"
           onclick="document.getElementById('editExpiryModal').classList.remove('open')"
@@ -377,29 +389,31 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         <div id="expiryCurrentInfo" style="font-size:13px;color:var(--color-text-muted);background:var(--color-surface-alt, var(--color-border-subtle));border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:16px;"></div>
 
         <div class="form-group">
-          <label class="form-label">New expiry date</label>
+          <label class="form-label" data-i18n="admin.clientProfile.modals.editExpiry.newExpiry">New expiry date</label>
           <input type="date" class="form-control" id="expiryNewDate" />
-          <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">Leave empty to remove the expiry date (package will never expire).</div>
+          <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;" data-i18n="admin.clientProfile.modals.editExpiry.removeNote">Leave empty to remove the expiry date (package will never expire).</div>
         </div>
 
         <div class="form-group">
-          <label class="form-label">Reason <span style="color:var(--color-danger);">*</span></label>
+          <label class="form-label"><span data-i18n="admin.clientProfile.modals.editExpiry.reason">Reason</span> <span style="color:var(--color-danger);">*</span></label>
           <input
             type="text"
             class="form-control"
             id="expiryReason"
             placeholder="e.g. Extended due to injury, Promotional offer"
+            data-i18n-placeholder="admin.clientProfile.modals.editExpiry.reasonPlaceholder"
           />
-          <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">Stored permanently in the audit log.</div>
+          <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;" data-i18n="admin.clientProfile.modals.editExpiry.auditNote">Stored permanently in the audit log.</div>
         </div>
       </div>
       <div class="modal-footer">
         <button
           class="btn btn-secondary"
           onclick="document.getElementById('editExpiryModal').classList.remove('open')"
+          data-i18n="admin.clientProfile.common.cancel"
           >Cancel</button
         >
-        <button class="btn btn-primary" id="expirySubmitBtn" onclick="submitEditExpiry()">Save Expiry</button>
+        <button class="btn btn-primary" id="expirySubmitBtn" onclick="submitEditExpiry()" data-i18n="admin.clientProfile.modals.editExpiry.save">Save Expiry</button>
       </div>
     </div>
   </div>
@@ -408,7 +422,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   <div class="modal-overlay" id="addPackageModal">
     <div class="modal">
       <div class="modal-header">
-        <span class="modal-title">Add Package (Comp Grant)</span>
+        <span class="modal-title" data-i18n="admin.clientProfile.modals.addPackage.title">Add Package (Comp Grant)</span>
         <button
           class="modal-close"
           onclick="document.getElementById('addPackageModal').classList.remove('open')"
@@ -417,36 +431,39 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       </div>
       <div class="modal-body">
         <div style="font-size:13px;color:var(--color-text-muted);background:var(--color-surface-alt, var(--color-border-subtle));border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:16px;">
-          This grants the selected package <strong>free of charge</strong> as a comp.
-          No invoice, payment, or revenue is recorded. The action is saved to the audit log.
+          <span data-i18n="admin.clientProfile.modals.addPackage.compNotePre">This grants the selected package</span>
+          <strong data-i18n="admin.clientProfile.modals.addPackage.compNoteStrong">free of charge</strong>
+          <span data-i18n="admin.clientProfile.modals.addPackage.compNotePost">as a comp. No invoice, payment, or revenue is recorded. The action is saved to the audit log.</span>
         </div>
 
         <div class="form-group">
-          <label class="form-label">Package <span style="color:var(--color-danger);">*</span></label>
+          <label class="form-label"><span data-i18n="admin.clientProfile.modals.addPackage.package">Package</span> <span style="color:var(--color-danger);">*</span></label>
           <select class="form-control" id="addPackageProduct">
-            <option value="">Loading packages…</option>
+            <option value="" data-i18n="admin.clientProfile.modals.addPackage.loadingPackages">Loading packages…</option>
           </select>
         </div>
 
         <div class="form-group">
-          <label class="form-label">Reason <span style="color:var(--color-danger);">*</span></label>
+          <label class="form-label"><span data-i18n="admin.clientProfile.modals.addPackage.reason">Reason</span> <span style="color:var(--color-danger);">*</span></label>
           <textarea
             class="form-control"
             id="addPackageReason"
             rows="3"
             placeholder="e.g. Goodwill gesture after a long service disruption — comp 10-class pack"
+            data-i18n-placeholder="admin.clientProfile.modals.addPackage.reasonPlaceholder"
             style="resize:vertical;"
           ></textarea>
-          <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">This reason is stored permanently in the audit log.</div>
+          <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;" data-i18n="admin.clientProfile.common.auditNote">This reason is stored permanently in the audit log.</div>
         </div>
       </div>
       <div class="modal-footer">
         <button
           class="btn btn-secondary"
           onclick="document.getElementById('addPackageModal').classList.remove('open')"
+          data-i18n="admin.clientProfile.common.cancel"
           >Cancel</button
         >
-        <button class="btn btn-primary" id="addPackageSubmitBtn" onclick="submitAddPackage()">Grant Package</button>
+        <button class="btn btn-primary" id="addPackageSubmitBtn" onclick="submitAddPackage()" data-i18n="admin.clientProfile.modals.addPackage.grant">Grant Package</button>
       </div>
     </div>
   </div>
@@ -536,6 +553,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 </style>
 
 <script>
+  import { t, getLocale, translatePage } from "/src/i18n/index.js";
   const API = import.meta.env.PUBLIC_API_URL;
   const token = localStorage.getItem("token");
   const params = new URLSearchParams(location.search);
@@ -562,15 +580,15 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       });
       if (!res.ok) throw new Error(`Failed (${res.status})`);
       const lbl = el.closest(".sp-switch");
-      if (lbl) lbl.title = subscribed ? "Subscribed — click to unsubscribe" : "Unsubscribed — click to re-subscribe";
+      if (lbl) lbl.title = subscribed ? t("admin.clientProfile.account.subscribedTooltip") : t("admin.clientProfile.account.unsubscribedTooltip");
       (window.showToast || (() => {}))(
-        subscribed ? "Client re-subscribed to check-in emails." : "Client unsubscribed from check-in emails.",
+        subscribed ? t("admin.clientProfile.toast.resubscribed") : t("admin.clientProfile.toast.unsubscribed"),
         "success",
       );
     } catch (e) {
       el.checked = !subscribed; // revert
       (window.showToast || ((m) => alert(m)))(
-        "Could not update email subscription — " + (e.message || "please try again."),
+        t("admin.clientProfile.toast.subscriptionError") + " — " + (e.message || t("admin.clientProfile.common.tryAgain")),
         "error",
       );
     } finally {
@@ -584,7 +602,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     if (!btn || btn.disabled) return;
     const orig = btn.innerHTML;
     btn.disabled = true;
-    btn.innerHTML = "Sending…";
+    btn.innerHTML = t("admin.clientProfile.common.sending");
     try {
       const res = await fetch(`${API}/api/client/${clientId}/account-invite`, {
         method: "POST",
@@ -592,19 +610,20 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || `Failed (${res.status})`);
-      btn.innerHTML = "✓ Email sent";
-      (window.showToast || ((m) => alert(m)))("Account setup email sent to " + (data.email || "the client") + ".", "success");
+      btn.innerHTML = "✓ " + t("admin.clientProfile.toast.emailSent");
+      (window.showToast || ((m) => alert(m)))(t("admin.clientProfile.toast.accountInviteSent") + " " + (data.email || t("admin.clientProfile.account.theClient")) + ".", "success");
       const statusEl = btn.previousElementSibling?.querySelector?.('.text-muted');
       // Reflect the new pending state without a full reload.
-      setTimeout(() => { btn.innerHTML = "Resend account setup email"; btn.disabled = false; }, 1800);
+      setTimeout(() => { btn.innerHTML = t("admin.clientProfile.account.resendInvite"); btn.disabled = false; }, 1800);
     } catch (e) {
       btn.disabled = false;
       btn.innerHTML = orig;
-      (window.showToast || ((m) => alert(m)))(e.message || "Could not send the email.", "error");
+      (window.showToast || ((m) => alert(m)))(e.message || t("admin.clientProfile.toast.couldNotSendEmail"), "error");
     }
   };
 
   // Load client
+  function loadClientInfo() {
   fetch(`${API}/api/client/${clientId}`, {
     headers: { Authorization: "Bearer " + token },
   })
@@ -631,17 +650,17 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       const ltvEl = document.getElementById("clientLtv");
       if (ltvEl) {
         const ltv = c.lifetimeValue || 0;
-        ltvEl.innerHTML = `💰 Lifetime value: <strong style="color:var(--color-text-primary);">₫${Math.round(ltv).toLocaleString()}</strong>`;
+        ltvEl.innerHTML = `💰 ${t("admin.clientProfile.account.lifetimeValue")}: <strong style="color:var(--color-text-primary);">₫${Math.round(ltv).toLocaleString()}</strong>`;
       }
       const vipEl = document.getElementById("clientVipBadge");
       if (vipEl) {
         if (c.vipTier === "SUPER_VIP") {
-          vipEl.innerHTML = "💎 SUPER VIP";
+          vipEl.innerHTML = "💎 " + t("admin.clientProfile.account.superVipBadge");
           vipEl.style.background = "linear-gradient(135deg,#8E2DE2,#4A00E0)";
           vipEl.style.color = "#fff";
           vipEl.style.display = "inline-flex";
         } else if (c.vipTier === "VIP") {
-          vipEl.innerHTML = "👑 VIP";
+          vipEl.innerHTML = "👑 " + t("admin.clientProfile.account.vipBadge");
           vipEl.style.background = "linear-gradient(135deg,#F4C430,#E0A800)";
           vipEl.style.color = "#4a3500";
           vipEl.style.display = "inline-flex";
@@ -651,48 +670,51 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       }
       if (c.tags?.length) {
         document.getElementById("clientTags").innerHTML = c.tags
-          .map((t) => `<span class="tag-chip-sm">${t}</span>`)
+          .map((tag) => `<span class="tag-chip-sm">${tag}</span>`)
           .join("");
       }
       document.getElementById("clientInfoCards").innerHTML = `
         <div class="card"><div class="card-body">
-          <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--color-text-muted);margin-bottom:12px;">Health & Notes</div>
-          <p style="font-size:13px;color:var(--color-text-secondary);line-height:1.6;">${c.medicalHistory || '<span style="color:var(--color-text-muted);">No medical notes on file.</span>'}</p>
+          <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--color-text-muted);margin-bottom:12px;">${t("admin.clientProfile.account.healthNotes")}</div>
+          <p style="font-size:13px;color:var(--color-text-secondary);line-height:1.6;">${c.medicalHistory || `<span style="color:var(--color-text-muted);">${t("admin.clientProfile.account.noMedicalNotes")}</span>`}</p>
           ${c.notes ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--color-border-subtle);font-size:13px;color:var(--color-text-muted);">${c.notes}</div>` : ""}
-          ${c.referralSource ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--color-border-subtle);font-size:12px;color:var(--color-text-muted);">Heard about us via <strong style="color:var(--color-text-secondary);">${c.referralSource}</strong></div>` : ""}
+          ${c.referralSource ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--color-border-subtle);font-size:12px;color:var(--color-text-muted);">${t("admin.clientProfile.account.heardAboutUs")} <strong style="color:var(--color-text-secondary);">${c.referralSource}</strong></div>` : ""}
         </div></div>
         <div class="card"><div class="card-body">
-          <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--color-text-muted);margin-bottom:12px;">Account Info</div>
+          <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--color-text-muted);margin-bottom:12px;">${t("admin.clientProfile.account.accountInfo")}</div>
           <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;">
-            <div class="flex justify-between"><span class="text-muted">Member since</span><span>${c.createdAt ? new Date(c.createdAt).toLocaleDateString("en-US", { month: "short", year: "numeric" }) : "—"}</span></div>
-            <div class="flex justify-between"><span class="text-muted">Partner code</span><span>${c.partnerCode || "—"}</span></div>
-            <div class="flex justify-between"><span class="text-muted">Portal account</span><span>${c.accountStatus === 'active' ? '<span style="color:var(--color-success);">✓ Active</span>' : c.accountStatus === 'pending' ? '<span style="color:var(--color-warning);">⏳ Invite sent</span>' : '<span style="color:var(--color-text-muted);">Guest — no account</span>'}</span></div>
+            <div class="flex justify-between"><span class="text-muted">${t("admin.clientProfile.account.memberSince")}</span><span>${c.createdAt ? new Date(c.createdAt).toLocaleDateString(getLocale() === "vi" ? "vi-VN" : "en-US", { month: "short", year: "numeric" }) : "—"}</span></div>
+            <div class="flex justify-between"><span class="text-muted">${t("admin.clientProfile.account.partnerCode")}</span><span>${c.partnerCode || "—"}</span></div>
+            <div class="flex justify-between"><span class="text-muted">${t("admin.clientProfile.account.portalAccount")}</span><span>${c.accountStatus === 'active' ? `<span style="color:var(--color-success);">✓ ${t("admin.clientProfile.account.active")}</span>` : c.accountStatus === 'pending' ? `<span style="color:var(--color-warning);">⏳ ${t("admin.clientProfile.account.inviteSent")}</span>` : `<span style="color:var(--color-text-muted);">${t("admin.clientProfile.account.guestNoAccount")}</span>`}</span></div>
             <div class="flex justify-between" style="align-items:center;">
-              <span class="text-muted" title="Retention & marketing check-in emails. Unchecks automatically when the client uses the one-click unsubscribe link.">Email subscribed</span>
-              <label class="sp-switch" title="${c.emailSubscribed !== false ? 'Subscribed — click to unsubscribe' : 'Unsubscribed — click to re-subscribe'}">
+              <span class="text-muted" title="${t("admin.clientProfile.account.emailSubscribedTooltip")}">${t("admin.clientProfile.account.emailSubscribed")}</span>
+              <label class="sp-switch" title="${c.emailSubscribed !== false ? t("admin.clientProfile.account.subscribedTooltip") : t("admin.clientProfile.account.unsubscribedTooltip")}">
                 <input type="checkbox" id="emailSubscribedToggle" ${c.emailSubscribed !== false ? 'checked' : ''} onchange="setEmailSubscribed(this)" />
                 <span class="sp-switch-slider"></span>
               </label>
             </div>
           </div>
           ${c.accountStatus !== 'active' ? `
-            <button id="accountInviteBtn" class="btn btn-secondary btn-sm" style="width:100%;margin-top:14px;font-weight:600;" ${!c.email ? 'disabled title="Add an email to this client first"' : ''} onclick="sendAccountInvite()">
-              ✉️ ${c.accountStatus === 'pending' ? 'Resend account setup email' : 'Send account setup email'}
+            <button id="accountInviteBtn" class="btn btn-secondary btn-sm" style="width:100%;margin-top:14px;font-weight:600;" ${!c.email ? `disabled title="${t("admin.clientProfile.account.addEmailFirst")}"` : ''} onclick="sendAccountInvite()">
+              ✉️ ${c.accountStatus === 'pending' ? t("admin.clientProfile.account.resendInvite") : t("admin.clientProfile.account.sendInvite")}
             </button>
-            ${!c.email ? '<div style="font-size:11px;color:var(--color-text-muted);margin-top:6px;text-align:center;">No email on file — add one to invite this client.</div>' : `<div style="font-size:11px;color:var(--color-text-muted);margin-top:6px;text-align:center;">Emails a setup link to ${c.email} — their name &amp; phone are already saved.</div>`}
+            ${!c.email ? `<div style="font-size:11px;color:var(--color-text-muted);margin-top:6px;text-align:center;">${t("admin.clientProfile.account.noEmailOnFile")}</div>` : `<div style="font-size:11px;color:var(--color-text-muted);margin-top:6px;text-align:center;">${t("admin.clientProfile.account.emailsSetupLink")} ${c.email} — ${t("admin.clientProfile.account.nameAndPhoneSaved")}</div>`}
           ` : ''}
           ${(c.accountStatus === 'active' || c.accountStatus === 'pending') ? `
-            <button id="pwResetBtn" class="btn btn-secondary btn-sm" style="width:100%;margin-top:10px;font-weight:600;" onclick="sendPasswordReset()">🔑 Send password reset email</button>
-            <div style="font-size:11px;color:var(--color-text-muted);margin-top:6px;text-align:center;">Emails a reset link to ${c.email || 'the client'}.</div>
+            <button id="pwResetBtn" class="btn btn-secondary btn-sm" style="width:100%;margin-top:10px;font-weight:600;" onclick="sendPasswordReset()">🔑 ${t("admin.clientProfile.account.sendPasswordReset")}</button>
+            <div style="font-size:11px;color:var(--color-text-muted);margin-top:6px;text-align:center;">${t("admin.clientProfile.account.emailsResetLink")} ${c.email || t("admin.clientProfile.account.theClient")}.</div>
           ` : ''}
         </div></div>
       `;
     })
     .catch(() => {});
+  }
+  loadClientInfo();
 
   // Load wallets — guard against non-OK responses so a 404 or 500 lands in
   // the "no active packages" empty state rather than the silent catch that
   // would leave "Loading wallets…" stuck on screen.
+  function loadWallets() {
   fetch(`${API}/api/wallet/client/${clientId}`, {
     headers: { Authorization: "Bearer " + token },
   })
@@ -700,7 +722,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     .then((wallets) => {
       if (!wallets.length) {
         document.getElementById("walletList").innerHTML =
-          `<div style="text-align:center;padding:40px;color:var(--color-text-muted);font-size:13px;">No active packages. Purchase one via POS.</div>`;
+          `<div style="text-align:center;padding:40px;color:var(--color-text-muted);font-size:13px;">${t("admin.clientProfile.packages.noActivePackages")} ${t("admin.clientProfile.packages.purchaseViaPos")}</div>`;
         return;
       }
       const _isActivePkg = (w) => {
@@ -716,26 +738,27 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           const barColor = pct > 50 ? "green" : pct > 20 ? "yellow" : "red";
 
           // Expiry display — null means open-ended (never expires)
+          const _dateLoc = getLocale() === "vi" ? "vi-VN" : "en-US";
           const expiryLabel = w.expiryDate
-            ? `Expires ${new Date(w.expiryDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`
-            : `<span style="color:var(--color-success);font-weight:600;">No expiry date</span>`;
+            ? `${t("admin.clientProfile.wallet.expires")} ${new Date(w.expiryDate).toLocaleDateString(_dateLoc, { month: "short", day: "numeric", year: "numeric" })}`
+            : `<span style="color:var(--color-success);font-weight:600;">${t("admin.clientProfile.wallet.noExpiryDate")}</span>`;
 
           // Purchase date — activation date, falling back to when the record was created.
           const _boughtRaw = w.activationDate || w.createdAt;
           const boughtLabel = _boughtRaw
-            ? `Bought ${new Date(_boughtRaw).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`
+            ? `${t("admin.clientProfile.wallet.bought")} ${new Date(_boughtRaw).toLocaleDateString(_dateLoc, { month: "short", day: "numeric", year: "numeric" })}`
             : "";
 
           const statusBadge = w.isFrozen
-            ? `<span class="badge badge-info">❄ Frozen until ${new Date(w.frozenUntil).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</span>`
+            ? `<span class="badge badge-info">❄ ${t("admin.clientProfile.wallet.frozenUntil")} ${new Date(w.frozenUntil).toLocaleDateString(_dateLoc, { month: "short", day: "numeric" })}</span>`
             : pct <= 20
-              ? `<span class="badge badge-danger">Low credits</span>`
-              : `<span class="badge badge-success">Active</span>`;
+              ? `<span class="badge badge-danger">${t("admin.clientProfile.wallet.lowCredits")}</span>`
+              : `<span class="badge badge-success">${t("admin.clientProfile.wallet.active")}</span>`;
           return `
           <div class="wallet-card">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
               <div>
-                <div style="font-size:14px;font-weight:600;">${w.productName ?? "Package"}</div>
+                <div style="font-size:14px;font-weight:600;">${w.productName ?? t("admin.clientProfile.wallet.package")}</div>
                 ${boughtLabel ? `<div style="font-size:12px;color:var(--color-text-muted);">🛒 ${boughtLabel}</div>` : ""}
                 <div style="font-size:12px;color:var(--color-text-muted);">${expiryLabel}</div>
               </div>
@@ -743,13 +766,13 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             </div>
             <div class="credit-bar-wrap"><div class="credit-bar ${barColor}" style="width:${pct}%;"></div></div>
             <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
-              <span><strong style="font-size:18px;font-weight:700;">${w.creditsRemaining}</strong> / ${w.totalCredits} credits remaining</span>
+              <span><strong style="font-size:18px;font-weight:700;">${w.creditsRemaining}</strong> / ${w.totalCredits} ${t("admin.clientProfile.wallet.creditsRemaining")}</span>
               <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
-                ${!w.isFrozen ? `<button class="btn btn-secondary btn-sm" onclick="openFreeze('${w.id}')">❄ Freeze</button>` : ""}
-                <button class="btn btn-secondary btn-sm" onclick="openEditExpiry('${w.id}', '${w.expiryDate ?? ''}')">📅 Edit Expiry</button>
-                <button class="btn btn-secondary btn-sm" onclick="openAdjustCredit('${w.id}', '${w.clientId}', ${w.creditsRemaining})">✏️ Adjust Credits</button>
-                ${w.creditsRemaining > 0 && !w.isFrozen ? `<button class="btn btn-secondary btn-sm" onclick="openTransferPkg('${w.id}', ${w.creditsRemaining}, '${(w.productName ?? 'Package').replace(/'/g, '')}')">↪ Transfer</button>` : ""}
-                <button class="btn btn-secondary btn-sm" onclick="togglePackageSessions('${w.id}', this)">📋 View sessions</button>
+                ${!w.isFrozen ? `<button class="btn btn-secondary btn-sm" onclick="openFreeze('${w.id}')">❄ ${t("admin.clientProfile.wallet.freeze")}</button>` : ""}
+                <button class="btn btn-secondary btn-sm" onclick="openEditExpiry('${w.id}', '${w.expiryDate ?? ''}')">📅 ${t("admin.clientProfile.wallet.editExpiry")}</button>
+                <button class="btn btn-secondary btn-sm" onclick="openAdjustCredit('${w.id}', '${w.clientId}', ${w.creditsRemaining})">✏️ ${t("admin.clientProfile.wallet.adjustCredits")}</button>
+                ${w.creditsRemaining > 0 && !w.isFrozen ? `<button class="btn btn-secondary btn-sm" onclick="openTransferPkg('${w.id}', ${w.creditsRemaining}, '${(w.productName ?? 'Package').replace(/'/g, '')}')">↪ ${t("admin.clientProfile.wallet.transfer")}</button>` : ""}
+                <button class="btn btn-secondary btn-sm" onclick="togglePackageSessions('${w.id}', this)">📋 ${t("admin.clientProfile.wallet.viewSessions")}</button>
               </div>
             </div>
             <div id="pkgSessions-${w.id}" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--color-border-subtle);font-size:12px;"></div>
@@ -767,7 +790,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
       const divider = `<div style="display:flex;align-items:center;gap:10px;margin:18px 0 12px;">
         <div style="flex:1;height:1px;background:var(--color-border-subtle);"></div>
-        <span style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--color-text-muted);">Depleted · expired</span>
+        <span style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--color-text-muted);">${t("admin.clientProfile.wallet.depletedExpired")}</span>
         <div style="flex:1;height:1px;background:var(--color-border-subtle);"></div>
       </div>`;
 
@@ -777,12 +800,14 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           `<div style="opacity:.6;">${inactivePkgs.map(renderCard).join("")}</div>`;
       }
       document.getElementById("walletList").innerHTML = html ||
-        `<div style="text-align:center;padding:40px;color:var(--color-text-muted);font-size:13px;">No packages.</div>`;
+        `<div style="text-align:center;padding:40px;color:var(--color-text-muted);font-size:13px;">${t("admin.clientProfile.wallet.noPackages")}</div>`;
     })
     .catch(() => {
       document.getElementById("walletList").innerHTML =
-        `<div style="text-align:center;padding:40px;color:var(--color-text-muted);font-size:13px;">No active packages.</div>`;
+        `<div style="text-align:center;padding:40px;color:var(--color-text-muted);font-size:13px;">${t("admin.clientProfile.packages.noActivePackages")}</div>`;
     });
+  }
+  loadWallets();
 
   // Load booking history — uses the per-client scheduling endpoint
   // (api/scheduling/client/{id}/bookings). Renders an empty-state row when
@@ -791,20 +816,20 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   // forever.
 
   function bookingPaymentBadge(b) {
-    if (b.isFreeClass) return `<span style="font-size:11px;color:var(--color-success);font-weight:600;">✅ FREE</span>`;
+    if (b.isFreeClass) return `<span style="font-size:11px;color:var(--color-success);font-weight:600;">✅ ${t("admin.clientProfile.booking.free")}</span>`;
     const pm = b.paymentMethod;
     const paid = b.amountPaid ?? 0;
     const due = b.amountDueAtStudio ?? 0;
     const fmt = (n) => (n ?? 0).toLocaleString();
-    if (pm === "PACKAGE_CREDIT") return `<span style="font-size:11px;color:var(--color-brand-accent);font-weight:600;">💳 Package</span>`;
-    if (pm === "STRIPE_FULL" && due <= 0) return `<span style="font-size:11px;color:var(--color-success);font-weight:600;">✅ Paid online</span>`;
-    if (pm === "STRIPE_DEPOSIT" && due > 0) return `<span style="font-size:11px;color:var(--color-warning);font-weight:600;">⚠️ ${fmt(due)} ₫ due</span>`;
-    if (pm === "STRIPE_DEPOSIT" && due <= 0) return `<span style="font-size:11px;color:var(--color-success);font-weight:600;">✅ Paid</span>`;
-    if (pm === "PAY_AT_STUDIO" && due > 0) return `<span style="font-size:11px;color:var(--color-warning);font-weight:600;">🏪 ${fmt(due)} ₫ due</span>`;
-    if (pm === "PAY_AT_STUDIO" && due <= 0 && paid > 0) return `<span style="font-size:11px;color:var(--color-success);font-weight:600;">✅ Studio paid</span>`;
+    if (pm === "PACKAGE_CREDIT") return `<span style="font-size:11px;color:var(--color-brand-accent);font-weight:600;">💳 ${t("admin.clientProfile.booking.package")}</span>`;
+    if (pm === "STRIPE_FULL" && due <= 0) return `<span style="font-size:11px;color:var(--color-success);font-weight:600;">✅ ${t("admin.clientProfile.booking.paidOnline")}</span>`;
+    if (pm === "STRIPE_DEPOSIT" && due > 0) return `<span style="font-size:11px;color:var(--color-warning);font-weight:600;">⚠️ ${fmt(due)} ₫ ${t("admin.clientProfile.booking.due")}</span>`;
+    if (pm === "STRIPE_DEPOSIT" && due <= 0) return `<span style="font-size:11px;color:var(--color-success);font-weight:600;">✅ ${t("admin.clientProfile.booking.paid")}</span>`;
+    if (pm === "PAY_AT_STUDIO" && due > 0) return `<span style="font-size:11px;color:var(--color-warning);font-weight:600;">🏪 ${fmt(due)} ₫ ${t("admin.clientProfile.booking.due")}</span>`;
+    if (pm === "PAY_AT_STUDIO" && due <= 0 && paid > 0) return `<span style="font-size:11px;color:var(--color-success);font-weight:600;">✅ ${t("admin.clientProfile.booking.studioPaid")}</span>`;
     if (!pm && paid <= 0 && due <= 0) return `<span style="font-size:11px;color:var(--color-text-muted);">❓ —</span>`;
     if (due <= 0 && paid > 0) return `<span style="font-size:11px;color:var(--color-success);font-weight:600;">✅ ${fmt(paid)} ₫</span>`;
-    return `<span style="font-size:11px;color:var(--color-warning);font-weight:600;">⚠️ ${fmt(due)} ₫ due</span>`;
+    return `<span style="font-size:11px;color:var(--color-warning);font-weight:600;">⚠️ ${fmt(due)} ₫ ${t("admin.clientProfile.booking.due")}</span>`;
   }
 
   // SPM-105: route the session-history "Collect" action to POS the same way the
@@ -819,7 +844,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     if (!needsPayment) return "";
     return `
       <div style="margin-top:4px;">
-        <button onclick="profileCollectPayment('${b.attendanceId}', '${b.calendarSessionId || ''}', ${due}, '${encodeURIComponent(b.className || 'Class')}', '${encodeURIComponent(b.instructorName || '')}', '${encodeURIComponent(b.format || '')}')" style="background:var(--color-brand-accent);color:#fff;border:none;font-size:10px;padding:3px 8px;border-radius:3px;cursor:pointer;font-weight:600;">💳 Collect at POS →</button>
+        <button onclick="profileCollectPayment('${b.attendanceId}', '${b.calendarSessionId || ''}', ${due}, '${encodeURIComponent(b.className || 'Class')}', '${encodeURIComponent(b.instructorName || '')}', '${encodeURIComponent(b.format || '')}')" style="background:var(--color-brand-accent);color:#fff;border:none;font-size:10px;padding:3px 8px;border-radius:3px;cursor:pointer;font-weight:600;">💳 ${t("admin.clientProfile.booking.collectAtPos")} →</button>
       </div>`;
   }
 
@@ -836,6 +861,23 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         ? "badge-danger"
         : "badge-default";
 
+  // Translate the raw booking-status codes for display. Unknown codes fall
+  // back to the raw value as-is (never block rendering on an unmapped status).
+  function statusLabel(s) {
+    const key = {
+      ARRIVED: "arrived",
+      CHECKED_IN: "checkedIn",
+      NO_SHOW: "noShow",
+      CONFIRMED: "confirmed",
+      CANCELLED: "cancelled",
+      BOOKED: "booked",
+      WAITLISTED: "waitlisted",
+    }[s];
+    if (!key) return s;
+    const translated = t(`admin.clientProfile.booking.status.${key}`);
+    return translated === `admin.clientProfile.booking.status.${key}` ? s : translated;
+  }
+
   // Seat-count badge — mirrors the class-detail roster's convention (card
   // cmskphkyx…): a "Duo" tag for a 2-seat PRIVATE booking, a generic "×N"
   // pill for any other multi-seat booking (e.g. a GROUP class booked for
@@ -846,20 +888,21 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     const qty = b.quantity ?? 1;
     if (qty <= 1) return "";
     if (b.format === "PRIVATE" && qty === 2) {
-      return `<span title="Duo Class — 2 people on one Private booking" style="display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;background:rgba(139,92,246,0.18);color:#8B5CF6;border:1px solid rgba(139,92,246,0.4);border-radius:999px;padding:1px 7px;margin-left:6px;">👯 Duo</span>`;
+      return `<span title="${t("admin.clientProfile.booking.duoTooltip")}" style="display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;background:rgba(139,92,246,0.18);color:#8B5CF6;border:1px solid rgba(139,92,246,0.4);border-radius:999px;padding:1px 7px;margin-left:6px;">👯 ${t("admin.clientProfile.booking.duo")}</span>`;
     }
-    return `<span title="${qty} seats" style="display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;background:rgba(var(--brand-accent-rgb,212,150,60),0.18);color:var(--color-brand-accent);border:1px solid rgba(var(--brand-accent-rgb,212,150,60),0.35);border-radius:999px;padding:1px 6px;margin-left:6px;">×${qty}</span>`;
+    return `<span title="${t("admin.clientProfile.booking.seats", { count: qty })}" style="display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;background:rgba(var(--brand-accent-rgb,212,150,60),0.18);color:var(--color-brand-accent);border:1px solid rgba(var(--brand-accent-rgb,212,150,60),0.35);border-radius:999px;padding:1px 6px;margin-left:6px;">×${qty}</span>`;
   }
 
   function renderBookingRows(bookings) {
+    const _loc = getLocale() === "vi" ? "vi-VN" : "en-US";
     return bookings
       .map(
         (b) => `
             <tr>
-              <td class="text-muted text-sm">${b.sessionStartTime ? new Date(b.sessionStartTime).toLocaleDateString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : new Date(b.bookedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</td>
+              <td class="text-muted text-sm">${b.sessionStartTime ? new Date(b.sessionStartTime).toLocaleDateString(_loc, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : new Date(b.bookedAt).toLocaleDateString(_loc, { month: "short", day: "numeric" })}</td>
               <td>${b.className ?? "—"}${bookingSeatBadge(b)}</td>
               <td class="text-muted text-sm">${b.instructorName ?? "—"}</td>
-              <td><span class="badge ${statusBadge(b.status)}">${b.status}</span></td>
+              <td><span class="badge ${statusBadge(b.status)}">${statusLabel(b.status)}</span></td>
               <td>${bookingPaymentBadge(b)}${bookingCollectBtn(b)}</td>
             </tr>`,
       )
@@ -870,7 +913,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     const btn = document.getElementById("bookingLoadMoreBtn");
     const wrap = document.getElementById("bookingLoadMoreWrap");
     const countEl = document.getElementById("bookingCount");
-    if (btn) { btn.disabled = true; btn.textContent = "Loading…"; }
+    if (btn) { btn.disabled = true; btn.textContent = t("admin.clientProfile.common.loadingEllipsis"); }
 
     fetch(`${API}/api/scheduling/client/${clientId}/bookings?limit=${BOOKING_PAGE_SIZE}&offset=${bookingOffset}`, {
       headers: { Authorization: "Bearer " + token },
@@ -879,7 +922,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       .then((bookings) => {
         const table = document.getElementById("bookingTable");
         if (bookingOffset === 0 && !bookings.length) {
-          table.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--color-text-muted);">No sessions yet</td></tr>`;
+          table.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--color-text-muted);">${t("admin.clientProfile.sessionHistory.noSessions")}</td></tr>`;
           if (wrap) wrap.style.display = "none";
           return;
         }
@@ -894,17 +937,19 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         if (wrap) wrap.style.display = hasMore ? "block" : (bookingTotalShown > BOOKING_PAGE_SIZE ? "block" : "none");
         if (btn) {
           btn.disabled = false;
-          btn.textContent = "Load more sessions";
+          btn.textContent = t("admin.clientProfile.sessionHistory.loadMore");
           btn.style.display = hasMore ? "" : "none";
         }
-        if (countEl) countEl.textContent = `Showing ${bookingTotalShown} session${bookingTotalShown === 1 ? "" : "s"}${hasMore ? "" : " (all)"}`;
+        if (countEl) countEl.textContent = hasMore
+          ? t("admin.clientProfile.sessionHistory.showing", { count: bookingTotalShown })
+          : t("admin.clientProfile.sessionHistory.showingAll", { count: bookingTotalShown });
       })
       .catch(() => {
         if (bookingOffset === 0) {
           document.getElementById("bookingTable").innerHTML =
-            `<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--color-text-muted);">No session history available.</td></tr>`;
+            `<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--color-text-muted);">${t("admin.clientProfile.sessionHistory.noSessionHistory")}</td></tr>`;
         }
-        if (btn) { btn.disabled = false; btn.textContent = "Load more sessions"; }
+        if (btn) { btn.disabled = false; btn.textContent = t("admin.clientProfile.sessionHistory.loadMore"); }
       });
   }
 
@@ -916,7 +961,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   // sessionId, attendanceId, amount, className, instructorName). className and
   // instructorName arrive already URI-encoded from bookingCollectBtn.
   function profileCollectPayment(attendanceId, sessionId, amount, classNameEnc, instructorNameEnc, formatEnc) {
-    const clientName = document.getElementById("clientName")?.textContent?.trim() || "Client";
+    const clientName = document.getElementById("clientName")?.textContent?.trim() || t("admin.clientProfile.account.theClient");
     const url =
       `/admin/pos?collectClass=1` +
       `&clientId=${encodeURIComponent(clientId)}` +
@@ -936,39 +981,40 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     const btn = document.getElementById("pwResetBtn");
     if (!btn) return;
     const orig = btn.innerHTML;
-    btn.disabled = true; btn.innerHTML = "Sending…";
+    btn.disabled = true; btn.innerHTML = t("admin.clientProfile.common.sending");
     try {
       const res = await fetch(`${API}/api/client/${clientId}/send-password-reset`, { method: "POST", headers: { Authorization: "Bearer " + token } });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || `Failed (${res.status})`);
-      btn.innerHTML = "✓ Reset email sent";
-      (window.showToast || ((m) => alert(m)))("Password reset email sent to " + (data.email || "the client") + ".", "success");
+      btn.innerHTML = "✓ " + t("admin.clientProfile.toast.resetEmailSent");
+      (window.showToast || ((m) => alert(m)))(t("admin.clientProfile.toast.passwordResetSent") + " " + (data.email || t("admin.clientProfile.account.theClient")) + ".", "success");
       setTimeout(() => { btn.innerHTML = orig; btn.disabled = false; }, 2000);
     } catch (e) {
       btn.disabled = false; btn.innerHTML = orig;
-      (window.showToast || ((m) => alert(m)))(e.message || "Could not send reset email.", "error");
+      (window.showToast || ((m) => alert(m)))(e.message || t("admin.clientProfile.toast.couldNotSendResetEmail"), "error");
     }
   };
 
   window.togglePackageSessions = async function (pkgId, btn) {
     const box = document.getElementById("pkgSessions-" + pkgId);
     if (!box) return;
-    if (box.style.display !== "none") { box.style.display = "none"; btn.textContent = "📋 View sessions"; return; }
+    if (box.style.display !== "none") { box.style.display = "none"; btn.textContent = "📋 " + t("admin.clientProfile.wallet.viewSessions"); return; }
     box.style.display = "block";
-    box.innerHTML = '<div style="color:var(--color-text-muted);">Loading…</div>';
-    btn.textContent = "📋 Hide sessions";
+    box.innerHTML = `<div style="color:var(--color-text-muted);">${t("admin.clientProfile.common.loadingEllipsis")}</div>`;
+    btn.textContent = "📋 " + t("admin.clientProfile.wallet.hideSessions");
     try {
       const res = await fetch(`${API}/api/wallet/${pkgId}/sessions`, { headers: { Authorization: "Bearer " + token } });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || `Failed (${res.status})`);
+      const _loc = getLocale() === "vi" ? "vi-VN" : "en-US";
       const rows = (data.entries || []).map((e) => {
-        const when = e.sessionDate ? new Date(e.sessionDate).toLocaleDateString() : (e.timestamp ? new Date(e.timestamp).toLocaleDateString() : "");
+        const when = e.sessionDate ? new Date(e.sessionDate).toLocaleDateString(_loc) : (e.timestamp ? new Date(e.timestamp).toLocaleDateString(_loc) : "");
         const amt = e.amount > 0 ? `+${e.amount}` : `${e.amount}`;
         const color = e.amount < 0 ? "var(--color-text)" : "var(--color-success)";
         const label = e.className ? `${e.className}${e.instructor ? " · " + e.instructor : ""}` : (e.note || e.actionType);
         return `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--color-border-subtle);"><span>${when} — ${label}</span><span style="color:${color};font-weight:600;">${amt}</span></div>`;
       }).join("");
-      box.innerHTML = `<div style="color:var(--color-text-muted);margin-bottom:6px;">${data.creditsUsed} used · ${data.creditsRemaining} left of ${data.totalCredits} — ${(data.entries||[]).length} ledger entries</div>${rows || '<div style="color:var(--color-text-muted);">No credit movements recorded for this package.</div>'}`;
+      box.innerHTML = `<div style="color:var(--color-text-muted);margin-bottom:6px;">${t("admin.clientProfile.wallet.usedLeftOf", { used: data.creditsUsed, remaining: data.creditsRemaining, total: data.totalCredits })} — ${t("admin.clientProfile.wallet.ledgerEntries", { count: (data.entries||[]).length })}</div>${rows || `<div style="color:var(--color-text-muted);">${t("admin.clientProfile.wallet.noMovements")}</div>`}`;
     } catch (e) {
       box.innerHTML = `<div style="color:var(--color-danger,#c00);">${e.message}</div>`;
     }
@@ -1022,19 +1068,19 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       const graceCard = document.getElementById("rescheduleGraceCard");
       graceCard.hidden = false;
       const info = document.getElementById("rescheduleGraceInfo");
-      const mode = policy.lateRescheduleMode === "BOOKING" ? "per booking" : "per account (monthly)";
+      const mode = policy.lateRescheduleMode === "BOOKING" ? t("admin.clientProfile.rescheduleGrace.modePerBooking") : t("admin.clientProfile.rescheduleGrace.modePerAccount");
       const max = policy.lateRescheduleMaxPerMonth ?? 1;
       info.innerHTML = `
-        <div>Mode: <strong>${mode}</strong></div>
-        <div>Max reschedules: <strong>${max}</strong></div>
-        <div style="margin-top:4px;font-size:11px;color:var(--color-text-muted);">Click "Reset Grace" to clear this client's usage and allow them to reschedule again.</div>
+        <div>${t("admin.clientProfile.rescheduleGrace.mode")}: <strong>${mode}</strong></div>
+        <div>${t("admin.clientProfile.rescheduleGrace.maxReschedules")}: <strong>${max}</strong></div>
+        <div style="margin-top:4px;font-size:11px;color:var(--color-text-muted);">${t("admin.clientProfile.rescheduleGrace.resetHint")}</div>
       `;
       const resetBtn = document.getElementById("resetGraceBtn");
       resetBtn.disabled = false;
       resetBtn.addEventListener("click", async () => {
-        if (!confirm("Reset this client's reschedule grace? This will clear all their usage history.")) return;
+        if (!confirm(t("admin.clientProfile.rescheduleGrace.confirmReset"))) return;
         resetBtn.disabled = true;
-        resetBtn.textContent = "Resetting…";
+        resetBtn.textContent = t("admin.clientProfile.rescheduleGrace.resetting");
         try {
           const r = await fetch(`${API}/api/customer/reset-reschedule-grace/${clientId}`, {
             method: "POST",
@@ -1042,16 +1088,16 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           });
           if (!r.ok) {
             const body = await r.json().catch(() => ({}));
-            throw new Error(body.message || "Reset failed");
+            throw new Error(body.message || t("admin.clientProfile.rescheduleGrace.resetFailed"));
           }
-          resetBtn.textContent = "✓ Reset";
+          resetBtn.textContent = "✓ " + t("admin.clientProfile.rescheduleGrace.resetDone");
           setTimeout(() => {
-            resetBtn.textContent = "Reset Grace";
+            resetBtn.textContent = t("admin.clientProfile.rescheduleGrace.resetBtn");
             resetBtn.disabled = false;
           }, 2000);
         } catch (e) {
           alert(e.message);
-          resetBtn.textContent = "Reset Grace";
+          resetBtn.textContent = t("admin.clientProfile.rescheduleGrace.resetBtn");
           resetBtn.disabled = false;
         }
       });
@@ -1071,11 +1117,11 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       const d = new Date(currentExpiry);
       document.getElementById('expiryNewDate').value = d.toISOString().slice(0, 10);
       document.getElementById('expiryCurrentInfo').innerHTML =
-        `Current expiry: <strong>${d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</strong>`;
+        `${t("admin.clientProfile.modals.editExpiry.currentExpiry")}: <strong>${d.toLocaleDateString(getLocale() === 'vi' ? 'vi-VN' : 'en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</strong>`;
     } else {
       document.getElementById('expiryNewDate').value = '';
       document.getElementById('expiryCurrentInfo').innerHTML =
-        `Current expiry: <strong style="color:var(--color-success);">None (never expires)</strong>`;
+        `${t("admin.clientProfile.modals.editExpiry.currentExpiry")}: <strong style="color:var(--color-success);">${t("admin.clientProfile.modals.editExpiry.none")}</strong>`;
     }
 
     document.getElementById('editExpiryModal').classList.add('open');
@@ -1092,7 +1138,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     const reason    = document.getElementById('expiryReason').value.trim();
 
     if (!reason) {
-      alert('A reason is required — it is saved to the audit log.');
+      alert(t("admin.clientProfile.modals.editExpiry.reasonRequired"));
       return;
     }
 
@@ -1101,7 +1147,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
     const btn = document.getElementById('expirySubmitBtn');
     btn.disabled = true;
-    btn.textContent = 'Saving…';
+    btn.textContent = t("admin.clientProfile.common.saving");
 
     try {
       const r = await fetch(`${API}/api/wallet/${packageId}/expiry`, {
@@ -1115,7 +1161,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
       if (!r.ok) {
         const body = await r.json().catch(() => ({}));
-        throw new Error(body.message || 'Failed to update expiry');
+        throw new Error(body.message || t("admin.clientProfile.modals.editExpiry.updateFailed"));
       }
 
       document.getElementById('editExpiryModal').classList.remove('open');
@@ -1123,7 +1169,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     } catch (e) {
       alert(e.message);
       btn.disabled = false;
-      btn.textContent = 'Save Expiry';
+      btn.textContent = t("admin.clientProfile.modals.editExpiry.save");
     }
   }
 
@@ -1145,7 +1191,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     document.getElementById('adjustWalletId').value = walletId;
     document.getElementById('adjustClientId').value = clientId;
     document.getElementById('adjustPackageInfo').textContent =
-      `Current balance: ${currentCredits} credit(s)`;
+      t("admin.clientProfile.modals.adjustCredit.currentBalance", { credits: currentCredits });
     document.getElementById('adjustAmount').value = '';
     document.getElementById('adjustReason').value = '';
     document.getElementById('adjustSendNotification').checked = false;
@@ -1166,18 +1212,18 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     const sendNotification = document.getElementById('adjustSendNotification').checked;
 
     if (!amount || amount <= 0) {
-      alert('Please enter a valid number of credits (minimum 1).');
+      alert(t("admin.clientProfile.modals.adjustCredit.validAmount"));
       return;
     }
     if (!reason) {
-      alert('A reason is required for all credit adjustments — it is saved to the audit log.');
+      alert(t("admin.clientProfile.modals.adjustCredit.reasonRequired"));
       return;
     }
 
     const delta = _adjustType === 'add' ? amount : -amount;
     const btn = document.getElementById('adjustSubmitBtn');
     btn.disabled = true;
-    btn.textContent = 'Saving…';
+    btn.textContent = t("admin.clientProfile.common.saving");
 
     try {
       const r = await fetch(`${API}/api/wallet/${walletId}/adjust-credit`, {
@@ -1196,7 +1242,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
       if (!r.ok) {
         const body = await r.json().catch(() => ({}));
-        throw new Error(body.message || 'Adjustment failed');
+        throw new Error(body.message || t("admin.clientProfile.modals.adjustCredit.adjustmentFailed"));
       }
 
       document.getElementById('adjustCreditModal').classList.remove('open');
@@ -1204,7 +1250,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     } catch (e) {
       alert(e.message);
       btn.disabled = false;
-      btn.textContent = 'Confirm Adjustment';
+      btn.textContent = t("admin.clientProfile.modals.adjustCredit.confirm");
     }
   }
 
@@ -1214,7 +1260,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   async function openTransferPkg(walletId, credits, name) {
     _transferCredits = credits;
     document.getElementById('transferPkgId').value = walletId;
-    document.getElementById('transferPkgInfo').textContent = `${name} — ${credits} unused credit(s) will move`;
+    document.getElementById('transferPkgInfo').textContent = `${name} — ${t("admin.clientProfile.modals.transferPkg.willMove", { credits })}`;
     document.getElementById('transferTargetInput').value = '';
     document.getElementById('transferReason').value = '';
     document.getElementById('transferPkgModal').classList.add('open');
@@ -1225,7 +1271,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         _transferClients = (list || []).filter((c) => c.id !== clientId);
         document.getElementById('transferClientList').innerHTML = _transferClients
           .map((c) => `<option value="${(c.name || '').replace(/"/g, '')} · ${c.id}"></option>`).join('');
-      } catch (e) { alert('Could not load clients: ' + e.message); }
+      } catch (e) { alert(t("admin.clientProfile.modals.transferPkg.loadClientsError") + ' ' + e.message); }
     }
   }
   async function submitTransferPkg() {
@@ -1234,21 +1280,21 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     const targetId = raw.split('·').pop().trim();
     const target = (_transferClients || []).find((c) => c.id === targetId);
     const reason = document.getElementById('transferReason').value.trim();
-    if (!target) { alert('Pick a client from the list.'); return; }
-    if (!reason) { alert('A reason is required.'); return; }
-    if (!confirm(`Move ${_transferCredits} unused credit(s) to ${target.name}? This cannot be undone from here.`)) return;
+    if (!target) { alert(t("admin.clientProfile.modals.transferPkg.pickClient")); return; }
+    if (!reason) { alert(t("admin.clientProfile.modals.transferPkg.reasonRequired")); return; }
+    if (!confirm(t("admin.clientProfile.modals.transferPkg.confirmTransfer", { credits: _transferCredits, name: target.name }))) return;
     const btn = document.getElementById('transferSubmitBtn');
-    btn.disabled = true; btn.textContent = 'Transferring…';
+    btn.disabled = true; btn.textContent = t("admin.clientProfile.modals.transferPkg.transferring");
     try {
       const r = await fetch(`${API}/api/wallet/${walletId}/transfer`, {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
         body: JSON.stringify({ targetClientId: target.id, reason }),
       });
-      if (!r.ok) { const b = await r.json().catch(() => ({})); throw new Error(b.message || 'Transfer failed'); }
+      if (!r.ok) { const b = await r.json().catch(() => ({})); throw new Error(b.message || t("admin.clientProfile.modals.transferPkg.transferFailed")); }
       window.location.reload();
     } catch (e) {
-      alert(e.message); btn.disabled = false; btn.textContent = 'Transfer credits';
+      alert(e.message); btn.disabled = false; btn.textContent = t("admin.clientProfile.modals.transferPkg.submit");
     }
   }
   window.openTransferPkg = openTransferPkg;
@@ -1270,33 +1316,33 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       const r = await fetch(`${API}/api/product`, {
         headers: { Authorization: 'Bearer ' + token },
       });
-      if (!r.ok) throw new Error('Failed to load packages');
+      if (!r.ok) throw new Error(t("admin.clientProfile.modals.addPackage.loadFailed"));
       const products = await r.json();
       const packages = (products || []).filter(
         (p) => p.type === 'PACKAGE' && p.isActive !== false,
       );
 
       if (!packages.length) {
-        sel.innerHTML = `<option value="">No active packages available</option>`;
+        sel.innerHTML = `<option value="">${t("admin.clientProfile.modals.addPackage.noPackagesAvailable")}</option>`;
       } else {
         sel.innerHTML =
-          `<option value="">Select a package…</option>` +
+          `<option value="">${t("admin.clientProfile.modals.addPackage.selectPackage")}</option>` +
           packages
             .map((p) => {
               const credits = p.credits > 0 ? p.credits : 1;
               const validity =
-                p.validityDays > 0 ? `${p.validityDays}d validity` : 'no expiry';
+                p.validityDays > 0 ? t("admin.clientProfile.modals.addPackage.validityDays", { days: p.validityDays }) : t("admin.clientProfile.modals.addPackage.noExpiry");
               const fmt =
                 p.formatRestriction && p.formatRestriction !== 'NONE'
                   ? `${p.formatRestriction} · `
                   : '';
-              return `<option value="${p.id}">${p.name} — ${fmt}${credits} credits · ${validity}</option>`;
+              return `<option value="${p.id}">${p.name} — ${fmt}${credits} ${t("admin.clientProfile.wallet.creditsRemainingShort")} · ${validity}</option>`;
             })
             .join('');
       }
       _packageProductsLoaded = true;
     } catch (e) {
-      sel.innerHTML = `<option value="">Failed to load packages</option>`;
+      sel.innerHTML = `<option value="">${t("admin.clientProfile.modals.addPackage.failedToLoad")}</option>`;
     }
   }
 
@@ -1317,17 +1363,17 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     const reason = document.getElementById('addPackageReason').value.trim();
 
     if (!productId) {
-      alert('Please select a package to grant.');
+      alert(t("admin.clientProfile.modals.addPackage.selectRequired"));
       return;
     }
     if (!reason) {
-      alert('A reason is required for a comp package grant — it is saved to the audit log.');
+      alert(t("admin.clientProfile.modals.addPackage.reasonRequired"));
       return;
     }
 
     const btn = document.getElementById('addPackageSubmitBtn');
     btn.disabled = true;
-    btn.textContent = 'Granting…';
+    btn.textContent = t("admin.clientProfile.modals.addPackage.granting");
 
     try {
       const r = await fetch(`${API}/api/wallet/client/${clientId}/grant-package`, {
@@ -1341,7 +1387,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
       if (!r.ok) {
         const body = await r.json().catch(() => ({}));
-        throw new Error(body.message || 'Grant failed');
+        throw new Error(body.message || t("admin.clientProfile.modals.addPackage.grantFailed"));
       }
 
       document.getElementById('addPackageModal').classList.remove('open');
@@ -1351,7 +1397,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     } catch (e) {
       alert(e.message);
       btn.disabled = false;
-      btn.textContent = 'Grant Package';
+      btn.textContent = t("admin.clientProfile.modals.addPackage.grant");
     }
   }
 
@@ -1367,7 +1413,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
   function fmtNoteDate(iso) {
     try {
-      return new Date(iso).toLocaleString("en-GB", {
+      return new Date(iso).toLocaleString(getLocale() === "vi" ? "vi-VN" : "en-GB", {
         timeZone: NOTE_TZ,
         day: "numeric",
         month: "short",
@@ -1401,7 +1447,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   function renderNotes(notes) {
     if (!notesList) return;
     if (!notes || notes.length === 0) {
-      notesList.innerHTML = `<div class="text-muted text-sm" style="text-align:center;padding:24px;">No notes yet. Add the first one above.</div>`;
+      notesList.innerHTML = `<div class="text-muted text-sm" style="text-align:center;padding:24px;">${t("admin.clientProfile.notes.noNotes")}</div>`;
       return;
     }
     notesList.innerHTML = notes
@@ -1411,14 +1457,14 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         <div style="flex-shrink:0;width:32px;height:32px;border-radius:50%;background:var(--color-brand-accent-soft);border:1px solid var(--color-brand-accent);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--color-brand-accent);">${escNote(noteInitials(n.authorName))}</div>
         <div style="flex:1;min-width:0;">
           <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
-            <span style="font-weight:600;font-size:13px;color:var(--color-text-primary);">${escNote(n.authorName || "Staff")}</span>
+            <span style="font-weight:600;font-size:13px;color:var(--color-text-primary);">${escNote(n.authorName || t("admin.clientProfile.notes.staffFallback"))}</span>
             <span class="text-muted text-sm" style="white-space:nowrap;">${escNote(fmtNoteDate(n.createdAt))}</span>
           </div>
           <div style="margin-top:4px;font-size:13px;color:var(--color-text-secondary);white-space:pre-wrap;word-break:break-word;">${escNote(n.text)}</div>
         </div>
         ${
           n.canDelete
-            ? `<button type="button" title="Delete note" onclick="deleteClientNote('${escNote(n.id)}')" style="flex-shrink:0;background:transparent;border:none;color:var(--color-text-muted);cursor:pointer;font-size:15px;line-height:1;padding:2px;">🗑</button>`
+            ? `<button type="button" title="${t("admin.clientProfile.notes.deleteTitle")}" onclick="deleteClientNote('${escNote(n.id)}')" style="flex-shrink:0;background:transparent;border:none;color:var(--color-text-muted);cursor:pointer;font-size:15px;line-height:1;padding:2px;">🗑</button>`
             : ""
         }
       </div>`,
@@ -1433,7 +1479,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`Failed (${r.status})`))))
       .then(renderNotes)
       .catch(() => {
-        notesList.innerHTML = `<div class="text-muted text-sm" style="text-align:center;padding:24px;">Could not load notes.</div>`;
+        notesList.innerHTML = `<div class="text-muted text-sm" style="text-align:center;padding:24px;">${t("admin.clientProfile.notes.couldNotLoad")}</div>`;
       });
   }
   if (noteInput && noteCharCount) {
@@ -1450,7 +1496,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     if (!addNoteBtn) return;
     addNoteBtn.disabled = true;
     const orig = addNoteBtn.textContent;
-    addNoteBtn.textContent = "Adding…";
+    addNoteBtn.textContent = t("admin.clientProfile.notes.adding");
     try {
       const res = await fetch(`${API}/api/client/${clientId}/notes`, {
         method: "POST",
@@ -1465,10 +1511,10 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       noteInput.value = "";
       if (noteCharCount) noteCharCount.textContent = "0 / 4000";
       loadNotes();
-      (window.showToast || (() => {}))("Note added.", "success");
+      (window.showToast || (() => {}))(t("admin.clientProfile.toast.noteAdded"), "success");
     } catch (e) {
       (window.showToast || ((m) => alert(m)))(
-        e.message || "Could not add the note.",
+        e.message || t("admin.clientProfile.toast.couldNotAddNote"),
         "error",
       );
     } finally {
@@ -1478,7 +1524,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   };
   window.deleteClientNote = async function (noteId) {
     if (!noteId) return;
-    if (!confirm("Delete this note? This cannot be undone.")) return;
+    if (!confirm(t("admin.clientProfile.notes.deleteConfirm"))) return;
     try {
       const res = await fetch(`${API}/api/client/${clientId}/notes/${noteId}`, {
         method: "DELETE",
@@ -1489,13 +1535,27 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         throw new Error(data.error || `Failed (${res.status})`);
       }
       loadNotes();
-      (window.showToast || (() => {}))("Note deleted.", "success");
+      (window.showToast || (() => {}))(t("admin.clientProfile.toast.noteDeleted"), "success");
     } catch (e) {
       (window.showToast || ((m) => alert(m)))(
-        e.message || "Could not delete the note.",
+        e.message || t("admin.clientProfile.toast.couldNotDeleteNote"),
         "error",
       );
     }
   };
   loadNotes();
+
+  // Re-render the dynamically-built sections (client info, wallets, notes)
+  // when the admin switches language, since their strings were built with
+  // t() at fetch time rather than via [data-i18n]. Booking rows keep their
+  // already-loaded pages as-is (reloading would reset pagination); only the
+  // currently-visible rows get re-translated via translatePage() for any
+  // static table/badge text — new pages fetched after a language switch
+  // will already render in the new language.
+  window.addEventListener("sp-locale-change", () => {
+    translatePage();
+    loadClientInfo();
+    loadWallets();
+    loadNotes();
+  });
 </script>

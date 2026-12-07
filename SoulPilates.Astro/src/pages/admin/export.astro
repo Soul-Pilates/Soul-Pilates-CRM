@@ -5,8 +5,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
   <div class="page-header">
     <div>
-      <div class="page-title">Data Export</div>
-      <div class="page-subtitle">Download your studio data for accounting, reporting, or a full backup.</div>
+      <div class="page-title" data-i18n="admin.export.title">Data Export</div>
+      <div class="page-subtitle" data-i18n="admin.export.subtitle">Download your studio data for accounting, reporting, or a full backup.</div>
     </div>
   </div>
 
@@ -14,16 +14,16 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     <div class="card ex-card">
       <div class="card-header">
         <div>
-          <div class="card-title">📊 Business data</div>
-          <div class="card-subtitle">Clients, bookings, invoices, payments, packages, payroll and more — one clean table per dataset.</div>
+          <div class="card-title">📊 <span data-i18n="admin.export.businessDataTitle">Business data</span></div>
+          <div class="card-subtitle" data-i18n="admin.export.businessDataSubtitle">Clients, bookings, invoices, payments, packages, payroll and more — one clean table per dataset.</div>
         </div>
       </div>
       <div class="card-body">
-        <p class="ex-note">Choose a format. Excel gives one workbook with a tab per dataset; CSV gives a zip of one file per dataset; JSON is structured for other tools.</p>
+        <p class="ex-note" data-i18n="admin.export.businessNote">Choose a format. Excel gives one workbook with a tab per dataset; CSV gives a zip of one file per dataset; JSON is structured for other tools.</p>
         <div class="ex-btns">
-          <button class="btn btn-primary ex-btn" data-kind="business" data-format="xlsx">⬇ Excel (.xlsx)</button>
-          <button class="btn btn-secondary ex-btn" data-kind="business" data-format="csv">⬇ CSV (.zip)</button>
-          <button class="btn btn-secondary ex-btn" data-kind="business" data-format="json">⬇ JSON</button>
+          <button class="btn btn-primary ex-btn" data-kind="business" data-format="xlsx">⬇ <span data-i18n="admin.export.excelBtn">Excel (.xlsx)</span></button>
+          <button class="btn btn-secondary ex-btn" data-kind="business" data-format="csv">⬇ <span data-i18n="admin.export.csvBtn">CSV (.zip)</span></button>
+          <button class="btn btn-secondary ex-btn" data-kind="business" data-format="json">⬇ <span data-i18n="admin.export.jsonBtn">JSON</span></button>
         </div>
       </div>
     </div>
@@ -31,15 +31,15 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     <div class="card ex-card">
       <div class="card-header">
         <div>
-          <div class="card-title">💾 Full database backup</div>
-          <div class="card-subtitle">A complete raw dump of every collection — a true technical backup you could restore from.</div>
+          <div class="card-title">💾 <span data-i18n="admin.export.backupTitle">Full database backup</span></div>
+          <div class="card-subtitle" data-i18n="admin.export.backupSubtitle">A complete raw dump of every collection — a true technical backup you could restore from.</div>
         </div>
       </div>
       <div class="card-body">
-        <p class="ex-note">This includes <strong>everything</strong> (all records, all collections). Passwords and encrypted keys are redacted for safety. Large studios: the file can be several MB.</p>
+        <p class="ex-note"><span data-i18n="admin.export.backupNote1">This includes </span><strong data-i18n="admin.export.backupNoteStrong">everything</strong><span data-i18n="admin.export.backupNote2"> (all records, all collections). Passwords and encrypted keys are redacted for safety. Large studios: the file can be several MB.</span></p>
         <div class="ex-btns">
-          <button class="btn btn-primary ex-btn" data-kind="backup" data-format="zip">⬇ Backup (.zip)</button>
-          <button class="btn btn-secondary ex-btn" data-kind="backup" data-format="json">⬇ Backup (.json)</button>
+          <button class="btn btn-primary ex-btn" data-kind="backup" data-format="zip">⬇ <span data-i18n="admin.export.backupZipBtn">Backup (.zip)</span></button>
+          <button class="btn btn-secondary ex-btn" data-kind="backup" data-format="json">⬇ <span data-i18n="admin.export.backupJsonBtn">Backup (.json)</span></button>
         </div>
       </div>
     </div>
@@ -62,6 +62,10 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 </style>
 
 <script>
+  import { getLocale, translatePage } from "../../i18n/index.js";
+
+  translatePage();
+
   const API = import.meta.env.PUBLIC_API_URL;
   const token = localStorage.getItem("token");
   const statusEl = document.getElementById("exStatus");
@@ -74,13 +78,28 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
   async function download(kind, format, btn) {
     const url = `${API}/api/export/${kind}?format=${encodeURIComponent(format)}`;
-    setStatus("Generating your export… this can take a few seconds for large data.", "busy");
+    setStatus(
+      getLocale() === "vi"
+        ? "Đang tạo file xuất… có thể mất vài giây với dữ liệu lớn."
+        : "Generating your export… this can take a few seconds for large data.",
+      "busy",
+    );
     document.querySelectorAll(".ex-btn").forEach((b) => (b.disabled = true));
     try {
       const res = await fetch(url, { headers: { Authorization: "Bearer " + token } });
       if (!res.ok) {
-        if (res.status === 401 || res.status === 403) throw new Error("You don’t have permission to export (admin only).");
-        throw new Error(`Export failed (HTTP ${res.status}).`);
+        if (res.status === 401 || res.status === 403) {
+          throw new Error(
+            getLocale() === "vi"
+              ? "Bạn không có quyền xuất dữ liệu (chỉ quản trị viên)."
+              : "You don’t have permission to export (admin only).",
+          );
+        }
+        throw new Error(
+          getLocale() === "vi"
+            ? `Xuất dữ liệu thất bại (HTTP ${res.status}).`
+            : `Export failed (HTTP ${res.status}).`,
+        );
       }
       // Derive filename from Content-Disposition, else fall back.
       const cd = res.headers.get("Content-Disposition") || "";
@@ -97,9 +116,18 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       a.click();
       a.remove();
       URL.revokeObjectURL(objUrl);
-      setStatus(`✓ Downloaded ${filename} (${(blob.size / 1024).toFixed(0)} KB).`, "ok");
+      const sizeKb = (blob.size / 1024).toFixed(0);
+      setStatus(
+        getLocale() === "vi"
+          ? `✓ Đã tải xuống ${filename} (${sizeKb} KB).`
+          : `✓ Downloaded ${filename} (${sizeKb} KB).`,
+        "ok",
+      );
     } catch (e) {
-      setStatus("✗ " + (e.message || "Export failed."), "err");
+      setStatus(
+        "✗ " + (e.message || (getLocale() === "vi" ? "Xuất dữ liệu thất bại." : "Export failed.")),
+        "err",
+      );
     } finally {
       document.querySelectorAll(".ex-btn").forEach((b) => (b.disabled = false));
     }

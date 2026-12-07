@@ -1,0 +1,113 @@
+{
+  "admin": {
+    "kpiBonus": {
+      "header": {
+        "title": "Performance Bonus",
+        "subtitle": "Complete tasks, hit targets and unlock your monthly bonus.",
+        "loadingMonth": "Loading month",
+        "howItWorks": "How it works"
+      },
+      "progress": {
+        "cardTitle": "Monthly Bonus Progress",
+        "baseSalary": "Base Salary",
+        "bonusPool": "Bonus Pool",
+        "bonusUnlocked": "KPI Bonus Unlocked",
+        "totalEarning": "Total Earning",
+        "progressUpdate": "Progress update",
+        "selectedMonth": "Selected month",
+        "encouragementNone": "Keep going! You’re building this month’s bonus."
+      },
+      "breakdown": {
+        "cardTitle": "Bonus Breakdown",
+        "cardSubtitle": "See how each KPI category contributes to the total bonus.",
+        "total": "Total"
+      },
+      "projection": {
+        "cardTitle": "Bonus Projection",
+        "cardSubtitle": "Current position, pace, and maximum bonus available.",
+        "currentProgress": "Current Progress",
+        "projectedByMonthEnd": "Projected by Month End",
+        "maximumBonus": "Maximum Bonus",
+        "axisStart": "Start",
+        "axisMid": "Mid-month",
+        "axisEnd": "Month end"
+      },
+      "tasks": {
+        "cardTitle": "Daily Tasks",
+        "cardSubtitle": "Resets daily at midnight.",
+        "selectedDay": "Selected day",
+        "rewardPending": "Daily task reward pending",
+        "dailyTaskBonus": "Daily task bonus",
+        "saveBtn": "Save Tasks",
+        "saved": "Saved"
+      },
+      "goals": {
+        "cardTitle": "Monthly Goals",
+        "cardSubtitle": "Track your monthly milestones by category.",
+        "keepMoving": "Keep moving through each tier to unlock more of the monthly bonus."
+      },
+      "reviews": {
+        "cardTitle": "Google Reviews",
+        "cardSubtitle": "Upload a screenshot of each Google review. Approved uploads count toward this month's Google Reviews KPI.",
+        "uploadedSuffix": "uploaded",
+        "tapToChoose": "Tap to choose a screenshot",
+        "fileHint": "PNG, JPEG, WebP or GIF — up to 10 MB",
+        "assignedTo": "Assigned to",
+        "reviewerNameLabel": "Reviewer name",
+        "optional": "(optional)",
+        "reviewerNamePlaceholder": "e.g. Linh Nguyen",
+        "ratingLabel": "Rating",
+        "noRating": "No rating",
+        "notesLabel": "Notes",
+        "notesPlaceholder": "Optional note",
+        "uploadBtn": "Upload Review",
+        "uploaded": "Uploaded",
+        "noReviewsThisMonth": "No reviews uploaded for this month yet."
+      },
+      "approvals": {
+        "cardTitle": "Review Approvals",
+        "cardSubtitle": "Admin only. Approve or reject pending uploads — only approved uploads count toward the Google Reviews KPI.",
+        "pendingSuffix": "pending",
+        "noPendingReviews": "No pending review uploads to approve."
+      },
+      "snapshot": {
+        "cardTitle": "Receptionist Snapshot",
+        "cardSubtitle": "Current profile, attendance pool, and month status.",
+        "teamAttendance": "Team attendance",
+        "attendanceCommission": "Attendance commission",
+        "commissionPool": "Commission pool",
+        "monthStatus": "Month status",
+        "active": "Active"
+      },
+      "monthControls": {
+        "cardTitle": "Month Controls",
+        "cardSubtitle": "Admin-only settings for this month’s KPI cycle.",
+        "enableToggle": "Enable KPI bonus for this month",
+        "googleReviewsLabel": "Google reviews this month",
+        "monthNoteLabel": "Month note",
+        "notePlaceholder": "Optional note",
+        "saveBtn": "Save Month Controls",
+        "saved": "Saved"
+      },
+      "achievements": {
+        "cardTitle": "Recent Achievements",
+        "cardSubtitle": "Unlocked tiers and completed milestones this month."
+      },
+      "badges": {
+        "cardTitle": "Badges Earned",
+        "cardSubtitle": "Visual markers for active bonus categories and milestones."
+      },
+      "helpModal": {
+        "title": "How KPI Bonus Works",
+        "subtitle": "Complete daily tasks, unlock monthly tiers, and build toward the total bonus pool.",
+        "close": "Close",
+        "step1Title": "Complete daily tasks",
+        "step1Body": "Finish the full checklist to earn the day’s task reward.",
+        "step2Title": "Hit monthly targets",
+        "step2Body": "Revenue tiers, reviews, and package sales unlock more of the pool.",
+        "step3Title": "Get paid based on progress",
+        "step3Body": "The unlocked percentage determines how much of the configured KPI pool is earned."
+      }
+    }
+  }
+}

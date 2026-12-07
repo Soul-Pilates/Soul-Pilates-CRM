@@ -1,0 +1,392 @@
+{
+  "admin": {
+    "settings": {
+      "pageTitle": "Cài đặt",
+      "pageSubtitle": "Cấu hình vận hành studio, tài chính, quyền truy cập, liên lạc và lịch trình.",
+      "overview": {
+        "eyebrow": "Trung tâm điều khiển",
+        "title": "Trung tâm điều khiển studio",
+        "copy": "Các cài đặt cốt lõi được nhóm theo cách studio hoạt động: tiền, vận hành, thanh toán, liên lạc, lịch trình và quyền truy cập.",
+        "statAreas": "nhóm",
+        "statBonusRules": "quy tắc thưởng",
+        "statSalesRules": "quy tắc bán hàng"
+      },
+      "tabs": {
+        "financial": "Tài chính",
+        "kpi": "KPI & Thưởng",
+        "payments": "Thanh toán",
+        "operations": "Vận hành",
+        "notifications": "Thông báo",
+        "schedule": "Lịch",
+        "integrations": "Tích hợp",
+        "equipment": "Thiết bị",
+        "emails": "Email",
+        "roles": "Vai trò & Quyền truy cập",
+        "offers": "Ưu đãi"
+      },
+      "activeCard": {
+        "kicker": "Khu vực hiện tại"
+      },
+      "accessDenied": {
+        "title": "Yêu cầu quyền quản trị",
+        "body1": "Cài đặt studio chỉ dành cho quản trị viên.",
+        "body2Pre": "Dùng",
+        "body2Strong": "ảnh đại diện",
+        "body2Post": "(góc trên bên phải) để quản lý tùy chọn thông báo cá nhân của bạn."
+      },
+      "financial": {
+        "splits": {
+          "title": "Tỷ lệ phân chia Washout (Lãi/Lỗ)",
+          "subtitlePre": "Marketing + Tiết kiệm + Chủ sở hữu phải có tổng chính xác",
+          "subtitleStrong": "100%",
+          "subtitlePost": ". Mặc định: 5 / 10 / 85.",
+          "marketingLabel": "Marketing (%)",
+          "savingsLabel": "Tiết kiệm (%)",
+          "ownersLabel": "Quỹ chủ sở hữu (%)"
+        },
+        "overrides": {
+          "title": "Ghi đè phân bổ theo tháng",
+          "subtitle": "Khi có một dòng cho Năm/Tháng, hệ thống washout sẽ dùng các tỷ lệ này thay cho mặc định chung ở trên.",
+          "colYear": "Năm",
+          "colMonth": "Tháng",
+          "colMarketing": "Marketing",
+          "colSavings": "Tiết kiệm",
+          "colOwners": "Chủ sở hữu",
+          "colNote": "Ghi chú",
+          "addLabel": "Thêm hoặc thay thế một ghi đè",
+          "mktPctLabel": "Mkt %",
+          "savPctLabel": "TK %",
+          "ownPctLabel": "CSH %",
+          "saveBtn": "Lưu ghi đè"
+        },
+        "saveBtn": "Lưu cài đặt"
+      },
+      "common": {
+        "loading": "Đang tải",
+        "add": "Thêm",
+        "english": "Tiếng Anh",
+        "vietnamese": "Tiếng Việt",
+        "date": "Ngày",
+        "label": "Nhãn",
+        "addPlus": "+ Thêm",
+        "note": "Ghi chú",
+        "loadingEllipsis": "Đang tải…",
+        "name": "Tên",
+        "description": "Mô tả",
+        "active": "Hoạt động",
+        "remove": "Xóa",
+        "save": "Lưu",
+        "cancel": "Hủy",
+        "close": "Đóng"
+      },
+      "toast": {
+        "savedSuccessfully": "Đã lưu thành công!",
+        "saved": "Đã lưu!"
+      },
+      "operations": {
+        "expenseCategories": {
+          "title": "Danh mục chi phí",
+          "subtitle": "Các danh mục này sẽ hiện trong danh sách chọn của biểu mẫu chi phí.",
+          "tip": "Lưu ý: nên đặt tên ngắn gọn; đây là danh sách nhập tự do.",
+          "addPlaceholder": "Thêm danh mục"
+        },
+        "cancelPolicy": {
+          "title": "Chính sách hủy của khách hàng",
+          "subtitlePre": "Thời gian hủy theo từng phương thức thanh toán. Số giờ trước khi lớp bắt đầu mà khách có thể tự hủy không bị phạt. Dưới ngưỡng này, lượt hủy sẽ được ghi nhận là",
+          "subtitlePost": "và buổi tập/thanh toán sẽ bị mất.",
+          "packageCreditTitle": "Credit gói tập",
+          "packageCreditNote": "Hủy trong khung giờ này = mất credit",
+          "groupHoursLabel": "Lớp nhóm (giờ)",
+          "privateHoursLabel": "Lớp riêng (giờ)",
+          "onlineTitle": "Thanh toán trực tuyến (Stripe)",
+          "onlineNote": "Hủy trong khung giờ này = không hoàn tiền",
+          "onlineHint": "Đặt về 0 để thanh toán trực tuyến luôn không hoàn tiền.",
+          "studioTitle": "Thanh toán tại studio",
+          "studioNote": "Hủy trong khung giờ này = tính như đã hoàn thành"
+        },
+        "reschedule": {
+          "title": "Gia hạn đổi lịch muộn",
+          "enableLabel": "Cho phép đổi lịch muộn",
+          "maxLabel": "Số lần đổi lịch tối đa mỗi kỳ",
+          "trackingModeLabel": "Chế độ theo dõi",
+          "perAccount": "Theo tài khoản (hàng tháng)",
+          "perBooking": "Theo lượt đặt (một lần)",
+          "eligibleMethodsLabel": "Phương thức thanh toán được áp dụng",
+          "onlineDeposit": "Trực tuyến (Đặt cọc)",
+          "onlineFull": "Trực tuyến (Toàn phần)",
+          "hint": "Cho phép khách chuyển lịch đặt sang lớp khác thay vì mất buổi khi đang trong khung giờ hủy muộn. Không hoàn tiền — credit/thanh toán gốc sẽ được chuyển sang."
+        },
+        "waitlist": {
+          "title": "Hệ thống danh sách chờ",
+          "subtitle": "Khi được bật, khách hàng có thể tham gia danh sách chờ cho các lớp đã đầy. Nếu có chỗ trống, người đầu danh sách sẽ tự động được xếp vào và nhận thông báo qua email. Tắt để ẩn hoàn toàn tùy chọn danh sách chờ.",
+          "enableLabel": "Bật hệ thống danh sách chờ",
+          "enableHint": "Hiện \"Vào danh sách chờ\" trên các lớp đã đầy và gửi email cho khách khi có chỗ trống."
+        },
+        "reservation": {
+          "title": "Hệ thống giữ chỗ",
+          "subtitle": "Khi khách vào trang thanh toán, một chỗ sẽ được giữ tạm thời (\"đã giữ\") để không bị đặt trùng. Cấu hình thời gian giữ và hành vi dọn dẹp tại đây. Tắt để quay lại chế độ ai thanh toán trước được trước.",
+          "enableLabel": "Bật hệ thống giữ chỗ",
+          "enableHint": "Giữ chỗ của khách trong một khoảng thời gian có thể cấu hình trong khi họ thanh toán. Các lượt giữ chỗ trùng của cùng khách trong cùng phiên sẽ tự động được loại bỏ.",
+          "holdLabel": "Thời gian giữ chỗ (phút)",
+          "holdHint": "Sau số phút này mà chưa hoàn tất thanh toán, chỗ đã giữ sẽ tự động được giải phóng.",
+          "cleanupLabel": "Chu kỳ dọn dẹp (phút)",
+          "cleanupHint": "Tần suất tác vụ ngầm kiểm tra các lượt giữ chỗ đã hết hạn. Thấp hơn = giải phóng chỗ nhanh hơn, tải DB cao hơn một chút."
+        },
+        "signupVerify": {
+          "title": "Xác minh email đăng ký của khách hàng",
+          "subtitle": "Khi được bật, tài khoản khách hàng mới phải xác minh email trước khi đăng nhập. Một liên kết xác minh sẽ được gửi vào hộp thư khi đăng ký. Tắt để cho phép đăng nhập ngay sau khi đăng ký (không khuyến khích cho môi trường thực tế).",
+          "requireLabel": "Yêu cầu xác minh email khi đăng ký",
+          "requireHint": "Khách hàng mới phải nhấp vào liên kết xác minh trong hộp thư trước khi đăng nhập được. Nếu tắt, tài khoản sẽ tự động được xác minh và khách có thể đăng nhập ngay.",
+          "warning": "⚠️ Xác minh email đang tắt. Bất kỳ địa chỉ email nào cũng có thể được dùng mà không cần xác nhận — nên bật tính năng này cho môi trường thực tế."
+        },
+        "saveBtn": "Lưu cài đặt vận hành"
+      },
+      "payments": {
+        "stripeRouting": {
+          "title": "Định tuyến Stripe",
+          "subtitlePre": "Cách phí xử lý của Stripe được phân bổ khi washout.",
+          "companyStrong": "Tài khoản công ty",
+          "subtitleMid": "(mặc định) giữ phí trong Chi phí cố định;",
+          "ownerStrong": "định tuyến theo chủ sở hữu",
+          "subtitlePost": "trừ phí của tháng đó từ phần chia của một chủ sở hữu được chọn.",
+          "companyHint": "Phí Stripe vẫn nằm trong Chi phí cố định; không trừ theo từng chủ sở hữu.",
+          "ownerRoutedStrong": "Định tuyến theo chủ sở hữu",
+          "ownerRoutedHint": "Phí được hoàn lại vào Chi phí cố định (quỹ tăng lên), sau đó được chuyển sang phần chia của chủ sở hữu được chọn.",
+          "pickerLabel": "Chủ sở hữu nhận thanh toán Stripe",
+          "pickerPlaceholder": "Chọn một chủ sở hữu",
+          "pickerHint": "Phải chọn đúng một chủ sở hữu đang hoạt động. Hệ thống sẽ kiểm tra khi lưu."
+        },
+        "onlineFee": {
+          "title": "Phí thanh toán trực tuyến",
+          "subtitlePre": "Phụ phí áp dụng cho tất cả thanh toán trực tuyến qua Stripe (đặt cọc & toàn phần) để bù chi phí xử lý. Đặt về",
+          "subtitlePost": "để tự chịu phí.",
+          "feeLabel": "Phí (%)",
+          "examplePre": "Ví dụ:",
+          "examplePost": "= khách bị tính thêm 3% trên giá buổi tập chỉ với thanh toán trực tuyến. Credit gói tập và thanh toán tại studio không bao giờ bị phụ phí."
+        },
+        "checkoutOptions": {
+          "title": "Tùy chọn thanh toán",
+          "subtitle": "Kiểm soát các phương thức thanh toán hiển thị cho khách khi thanh toán và tùy chỉnh nhãn tùy chọn đặt cọc.",
+          "allowOnlineLabel": "Cho phép thanh toán trực tuyến (Stripe)",
+          "allowOnlineHint": "Hiện tùy chọn thanh toán toàn phần và đặt cọc khi thanh toán.",
+          "allowPartialLabel": "Cho phép thanh toán đặt cọc một phần",
+          "allowPartialHint": "Khách có thể giữ chỗ bằng cách chỉ thanh toán một phần đặt cọc trước.",
+          "allowPayAtStudioLabel": "Cho phép thanh toán tại studio",
+          "allowPayAtStudioHint": "Khách có thể đặt lớp mà không cần thanh toán trước (không đảm bảo giữ chỗ).",
+          "depositPctLabel": "% đặt cọc (thanh toán một phần)",
+          "depositPctHint": "Tỷ lệ phần trăm của giá buổi tập được thu trước cho các lượt đặt cọc.",
+          "depositLabelHeading": "Nhãn tùy chọn đặt cọc (hiển thị cho khách)",
+          "depositLabelHint": "Để trống để dùng mặc định hệ thống. Ví dụ: \"Pay Deposit\" / \"Thanh Toán Cọc\"."
+        },
+        "guestCheckout": {
+          "title": "Thanh toán không cần tài khoản",
+          "subtitle": "Khi tắt (mặc định), khách phải đăng nhập để hoàn tất đặt lớp hoặc giữ chỗ. Khi bật, khách vãng lai có thể nhập tên và số điện thoại khi thanh toán mà không cần tài khoản.",
+          "allowLabel": "Cho phép thanh toán khách vãng lai (không cần đăng nhập)",
+          "allowHint": "Khách chưa đăng nhập có thể đặt lớp bằng cách nhập tên và số điện thoại. Mặc định tắt — cần có tài khoản.",
+          "warningTitle": "⚠ Chế độ khách vãng lai đang hoạt động",
+          "warningBody": "Các lượt đặt từ khách chưa đăng ký sẽ tự động tạo hồ sơ khách hàng tối giản. Việc khớp credit gói tập vẫn hoạt động, nhưng để quy đổi đầy đủ doanh thu cần có tài khoản."
+        },
+        "upsell": {
+          "title": "Gợi ý mua gói khi thanh toán",
+          "subtitle": "Hiển thị gợi ý gói tập giá trị hơn trên trang thanh toán khi khách đang trả tiền cho một buổi lẻ. Giúp tăng lợi nhuận và chuyển đổi khách lẻ thành thành viên định kỳ.",
+          "enableLabel": "Bật gợi ý mua gói khi thanh toán",
+          "groupPackageLabel": "Gói lớp nhóm",
+          "noUpsell": "— Không gợi ý —",
+          "groupPackageHint": "Gói sẽ được gợi ý khi thanh toán cho lớp NHÓM.",
+          "privatePackageLabel": "Gói lớp riêng",
+          "privatePackageHint": "Gói sẽ được gợi ý khi thanh toán cho lớp RIÊNG.",
+          "mixedPackageLabel": "Gói hỗn hợp / Duo",
+          "mixedPackageHint": "Gói sẽ được gợi ý khi thanh toán cho lớp HỖN HỢP hoặc DUO.",
+          "hideActiveLabel": "Ẩn gợi ý khi khách đã có gói đang hoạt động",
+          "customHeadlineLabel": "Tiêu đề tùy chỉnh (không bắt buộc)",
+          "customHeadlineHint": "Để trống để dùng nội dung bản địa hóa mặc định."
+        },
+        "stripeGateway": {
+          "title": "Cấu hình cổng Stripe",
+          "subtitlePre": "Quản lý thông tin xác thực API Stripe của bạn. Các khóa được mã hóa khi lưu trữ và không bao giờ hiển thị đầy đủ — chỉ 4 ký tự đầu và cuối được hiển thị. Loại tiền luôn cố định là",
+          "enableLabel": "Bật thanh toán Stripe",
+          "enableHint": "Khi tắt, các tùy chọn thanh toán trực tuyến sẽ bị ẩn khỏi trang thanh toán và webhook sẽ trả về 503.",
+          "publishableKeyLabel": "Publishable Key",
+          "secretKeyLabel": "Secret Key",
+          "webhookSecretLabel": "Webhook Secret",
+          "keysHint": "💡 Để trống một trường khóa để giữ giá trị hiện tại đã lưu. Nhập giá trị mới để thay thế. Các khóa được lưu mã hóa AES-256 — không bao giờ xuất hiện trong phản hồi API hoặc log trình duyệt.",
+          "saveBtn": "Lưu cấu hình Stripe"
+        },
+        "studioRentals": {
+          "title": "Thuê Studio",
+          "subtitle": "Giá mặc định cho việc thuê studio của giáo viên tự do. Các giá trị này được dùng làm mặc định vận hành cho bán buổi thuê và thiết lập gói thuê.",
+          "groupFeeLabel": "Phí cố định mỗi người tham gia — lớp nhóm (VND)",
+          "privateFeeLabel": "Phí cố định mỗi người tham gia — lớp riêng (VND)",
+          "groupDefaultTitle": "Gói thuê lớp nhóm mặc định",
+          "priceLabel": "Giá (VND)",
+          "creditsLabel": "Số credit",
+          "privateDefaultTitle": "Gói thuê lớp riêng mặc định"
+        },
+        "saveBtn": "Lưu cài đặt thanh toán"
+      },
+      "notifications": {
+        "matrix": {
+          "title": "Ma trận thông báo",
+          "subtitlePre": "Kiểm soát các loại thông báo nào đang hoạt động cho từng vai trò nhân viên.",
+          "lockedStrong": "Đã khóa",
+          "subtitlePost": "các loại này bỏ qua tùy chọn của người dùng."
+        },
+        "retention": {
+          "title": "Nhắc nhở điểm danh giữ chân khách",
+          "subtitle": "Gửi email cho khách có gói đang hoạt động nhưng chưa điểm danh trong một khoảng thời gian. Mỗi khung nhắc nhở chỉ được gửi tối đa một lần cho mỗi gói (không trùng lặp), nên chỉnh các cài đặt này không gây gửi trùng.",
+          "enableLabel": "Bật nhắc nhở giữ chân khách",
+          "inactivityLabel": "Ngưỡng không hoạt động (ngày)",
+          "inactivityHint": "Số ngày từ lần điểm danh gần nhất trước khi khách đủ điều kiện nhận nhắc nhở.",
+          "tickLabel": "Tần suất kiểm tra (giờ)",
+          "tickHint": "Tần suất tác vụ ngầm quét các khách đủ điều kiện.",
+          "minCreditsLabel": "Số credit còn lại tối thiểu",
+          "minCreditsHint": "Không nhắc khách mà gói đã dùng hết.",
+          "windowsLabel": "Khung giờ nhắc nhở",
+          "windowsHint": "Mỗi khung chỉ gửi một lần. Ví dụ: \"14d\" + \"30d\" = hai lượt nhắc nhở mỗi gói, lần đầu sau 14 ngày không hoạt động, lần hai sau 30 ngày.",
+          "saveBtn": "Lưu cài đặt giữ chân khách"
+        }
+      },
+      "schedule": {
+        "weeklyHours": {
+          "title": "Giờ hoạt động hàng tuần",
+          "subtitlePre": "Giờ hoạt động chung của studio. Tất cả chế độ xem lịch và bộ tạo lịch đều tuân theo các giờ này. Các ngày không được chọn sẽ",
+          "closedStrong": "đóng",
+          "subtitleMid": "Nhấp",
+          "breakStrong": "+ Nghỉ",
+          "subtitlePost": "để thêm một khung giờ nghỉ (ví dụ: nghỉ trưa)."
+        },
+        "holidays": {
+          "title": "Ngày lễ",
+          "subtitlePre": "Các ngày studio",
+          "fullyClosedStrong": "đóng hoàn toàn",
+          "subtitlePost": "Bộ tạo lịch sẽ bỏ qua các ngày này và lịch sẽ hiển thị banner cả ngày.",
+          "labelPlaceholder": "ví dụ: Giáng sinh"
+        },
+        "dateOverrides": {
+          "title": "Ghi đè theo ngày cụ thể",
+          "subtitle": "Giờ hoạt động thay đổi cho các ngày cụ thể (ví dụ: đóng sớm vào đêm Giáng sinh). Các ghi đè này được ưu tiên hơn giờ hoạt động hàng tuần ở trên.",
+          "openLabel": "Mở",
+          "closeLabel": "Đóng",
+          "notePlaceholder": "ví dụ: Đêm Giáng sinh"
+        },
+        "horizon": {
+          "title": "Khoảng thời gian tạo lịch tự động",
+          "subtitle": "Khoảng thời gian trong tương lai mà các buổi tập được tự động tạo từ mẫu lớp. Dịch vụ ngầm chạy mỗi 6 giờ và lấp đầy các buổi tập trong khoảng này. Khi lưu mẫu lớp, các buổi tập được tạo ngay cho khoảng thời gian này.",
+          "daysLabel": "Khoảng thời gian (ngày)",
+          "preset2Weeks": "2 tuần",
+          "preset1Month": "1 tháng",
+          "preset2Months": "2 tháng",
+          "preset3Months": "3 tháng",
+          "preset6Months": "6 tháng",
+          "preset1Year": "1 năm",
+          "hint": "Giá trị thấp hơn giúp lịch gọn hơn nhưng yêu cầu đặt lịch gần ngày học hơn. Giá trị cao hơn cho phép đặt lịch xa trong tương lai. Tối thiểu 7 ngày, tối đa 365 ngày."
+        },
+        "saveBtn": "Lưu cài đặt lịch"
+      },
+      "integrations": {
+        "ga4": {
+          "title": "Google Analytics 4",
+          "subtitle": "Cấu hình theo dõi GA4 cho cổng đặt lịch dành cho khách hàng. Khi có Measurement ID hợp lệ, lượt xem trang và các sự kiện chuyển đổi (view_class → begin_checkout → purchase) sẽ tự động được gửi đến thuộc tính GA4 của bạn.",
+          "measurementIdLabel": "Measurement ID",
+          "measurementIdHint": "Tìm trong GA4 → Admin → Data Streams → Web stream details. Để trống để tắt theo dõi.",
+          "eventTrackingLabel": "Bật theo dõi sự kiện chuyển đổi",
+          "eventTrackingHint": "Gửi các sự kiện view_class, begin_checkout và purchase. Tắt để chỉ gửi lượt xem trang."
+        },
+        "saveBtn": "Lưu cài đặt tích hợp",
+        "vip": {
+          "title": "👑 Chương trình VIP",
+          "subtitlePre": "Tự động đánh dấu khách hàng chi tiêu cao là",
+          "vipStrong": "VIP",
+          "subtitleMid": "và nhóm cao nhất là",
+          "superVipStrong": "Super VIP",
+          "subtitlePost": "(dựa trên tổng chi tiêu, kèm số buổi tham dự tối thiểu cho Super VIP). Huy hiệu hiển thị trên danh sách và hồ sơ khách hàng, và có một tab VIP riêng liệt kê tất cả.",
+          "enableLabel": "Bật chương trình VIP",
+          "enableHint": "Bật/tắt toàn bộ huy hiệu VIP và tab VIP.",
+          "vipMinSpendLabel": "VIP — chi tiêu tối thiểu (₫)",
+          "superVipMinSpendLabel": "Super VIP — chi tiêu tối thiểu (₫)",
+          "superVipMinClassesLabel": "Super VIP — số buổi tham dự tối thiểu",
+          "superVipMinClassesHint": "Super VIP yêu cầu cả mức chi tiêu VÀ số buổi đã điểm danh này.",
+          "saveBtn": "Lưu cài đặt VIP"
+        }
+      },
+      "equipment": {
+        "catalogue": {
+          "title": "Danh mục thiết bị",
+          "subtitle": "Định nghĩa các thiết bị có trong studio của bạn. Mỗi mục có thể có tên, mô tả và hình ảnh. Các mục này hiển thị dạng bộ lọc trên trang đặt lịch và là tùy chọn trong trình chỉnh sửa mẫu lớp.",
+          "addBtn": "Thêm thiết bị"
+        },
+        "form": {
+          "sortOrderLabel": "Thứ tự sắp xếp",
+          "sortOrderHint": "Thấp hơn = hiện trước trong bộ lọc & danh sách chọn.",
+          "activeHint": "(mục không hoạt động sẽ bị ẩn khỏi bộ lọc và danh sách chọn)",
+          "imageTitle": "Hình ảnh thiết bị",
+          "imageDisabledNote": "Lưu thiết bị trước, sau đó tải ảnh lên.",
+          "dropzoneLabel": "Nhấp hoặc kéo một ảnh vào đây",
+          "dropzoneHint": "JPEG / PNG / WebP tối đa 10 MB. Sẽ được mã hóa lại thành WebP.",
+          "descPlaceholder": "Mô tả ngắn hiển thị cho khách trên cổng đặt lịch…"
+        }
+      },
+      "emails": {
+        "templates": {
+          "title": "Mẫu email",
+          "subtitlePre": "Bật/tắt tự gửi cho từng email. Chỉnh sửa chủ đề và nội dung — để trống để dùng mặc định có sẵn. Dùng các token",
+          "subtitlePost": "; các biến bắt buộc không thể bị xóa.",
+          "availableVarsLabel": "Biến có sẵn",
+          "clickToCopy": "(nhấp để sao chép)",
+          "subjectLabel": "Chủ đề",
+          "bodyLabel": "Nội dung (HTML)",
+          "bodyHint": "Đây chỉ là phần nội dung email bên trong. Phần đầu, chân trang và địa chỉ studio của Soul Pilates được thêm tự động và không thể chỉnh sửa ở đây.",
+          "saveBtn": "Lưu mẫu",
+          "resetBtn": "Đặt lại về mặc định",
+          "subjectPlaceholder": "Để trống để dùng chủ đề mặc định có sẵn…",
+          "bodyPlaceholder": "Để trống để dùng nội dung mặc định có sẵn…"
+        },
+        "activation": {
+          "title": "Lời mời kích hoạt tài khoản",
+          "subtitle": "Công cụ di chuyển dữ liệu một lần. Gửi email cho khách hàng hiện tại một liên kết để kích hoạt tài khoản hệ thống mới bằng cách đặt mật khẩu. Tạo tài khoản cổng thông tin cho mỗi khách có email và chưa có tài khoản — an toàn để chạy lại (các tài khoản đã tạo sẽ được bỏ qua). Liên kết có hiệu lực trong 30 ngày.",
+          "testLabel": "Gửi thử cho một khách trước (không bắt buộc)",
+          "testHint": "Nhập email của một khách để chỉ gửi cho họ. Để trống để gửi cho toàn bộ danh sách di chuyển.",
+          "resendLabel": "Cũng gửi lại cho các khách đã được mời trước đó nhưng chưa kích hoạt",
+          "sendBtn": "Gửi lời mời kích hoạt",
+          "testPlaceholder": "email khách hàng — để trống để gửi cho tất cả"
+        }
+      },
+      "roles": {
+        "access": {
+          "title": "Quyền truy cập theo vai trò",
+          "subtitle": "Chọn những trang quản trị mà mỗi loại người dùng được truy cập. Admin luôn được bật để studio không bao giờ bị khóa khỏi trang Cài đặt.",
+          "savedWithOps": "Được lưu cùng với Cài đặt vận hành.",
+          "saveBtn": "Lưu cài đặt vai trò"
+        }
+      },
+      "offers": {
+        "title": "Ưu đãi trên trang đặt lịch",
+        "subtitlePre": "Các ưu đãi hiển thị trong popup trên trang đặt lịch công khai. Mã khuyến mãi của mỗi ưu đãi phải khớp với một mã đang hoạt động trong",
+        "promotionsLink": "Khuyến mãi",
+        "showPopupLabel": "Hiện popup ưu đãi trên trang đặt lịch",
+        "saveBtn": "Lưu ưu đãi"
+      },
+      "kpi": {
+        "titlePrefix": "KPI Lễ tân —",
+        "subtitle": "Mỗi tháng có cấu hình riêng. Một tháng mới sẽ tự động kế thừa cài đặt của tháng trước — thay đổi bất kỳ mục nào dưới đây và lưu để ghi đè chỉ cho tháng này.",
+        "thisMonth": "Tháng này",
+        "carriedNote": "↩ Các cài đặt này được kế thừa từ tháng trước. Lưu để khóa lại cho tháng này.",
+        "enableLabel": "Bật chương trình thưởng KPI lễ tân cho tháng này",
+        "bonusPoolLabel": "Quỹ thưởng đầy đủ (VND)",
+        "taskCompletionLabel": "Thưởng cho mỗi ngày hoàn thành đủ công việc (%)",
+        "attendanceCommissionLabel": "Hoa hồng điểm danh mỗi lượt tham gia (VND)",
+        "dailyTasksTitle": "Danh sách công việc hàng ngày mặc định",
+        "dailyTasksHint": "Lặp lại mỗi ngày trong tháng. Các công việc riêng cho một ngày cụ thể được thêm từ trang Thưởng KPI.",
+        "addTaskBtn": "Thêm công việc",
+        "revenueTiersTitle": "Mốc doanh thu",
+        "revenueTiersHint": "Lễ tân chỉ thấy nhãn mốc, không thấy số tiền doanh thu.",
+        "addTierBtn": "Thêm mốc",
+        "packageTiersTitle": "Mốc bán gói tập",
+        "packageTiersHint": "Chỉ các gói studio đủ điều kiện được tính. Các gói thuê studio không được tính.",
+        "reviewTiersTitle": "Mốc đánh giá Google",
+        "reviewTiersHint": "Số lượng đánh giá hàng tháng được nhập từ phần điều khiển tháng ở trang Thưởng KPI.",
+        "saveBtn": "Lưu cài đặt KPI cho tháng này"
+      }
+    }
+  }
+}

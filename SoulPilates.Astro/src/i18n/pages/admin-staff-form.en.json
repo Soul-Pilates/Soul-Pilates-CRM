@@ -1,0 +1,183 @@
+{
+  "admin": {
+    "staffForm": {
+      "backToStaff": "Back to staff",
+      "newStaffTitle": "New staff member",
+      "editStaffTitle": "Edit staff member",
+      "pageSubtitle": "Define role, access, status, and commission structure",
+      "tabs": {
+        "general": "General",
+        "commissions": "Commissions"
+      },
+      "sections": {
+        "roleAccess": "Role and access",
+        "personalDetails": "Personal details",
+        "bankDetails": "Bank Details (for payroll)",
+        "profilePhoto": "Profile photo (booking portal)",
+        "loginAccess": "Staff login access"
+      },
+      "fields": {
+        "staffRole": "Staff role",
+        "roleHelp": "This controls where they appear in the CRM and what workflows they belong to.",
+        "staffStatus": "Staff status",
+        "statusHelp": "Inactive staff stay in the system but can be hidden from active workflows.",
+        "fullName": "Full name",
+        "fullNamePlaceholder": "e.g. Nhi Tran",
+        "phone": "Phone",
+        "email": "Email",
+        "bankName": "Bank name",
+        "accountNumber": "Account number"
+      },
+      "roleOptions": {
+        "instructor": "Instructor",
+        "headInstructor": "Head Instructor",
+        "manager": "Studio Manager",
+        "receptionist": "Receptionist",
+        "freelance": "Freelance Instructor",
+        "owner": "Owner"
+      },
+      "statusOptions": {
+        "active": "Active",
+        "inactive": "Inactive"
+      },
+      "login": {
+        "disabledMessage": "Save the staff member first, then their portal login can be created or linked.",
+        "activeLabel": "Active login",
+        "signInNotePrefix": "They can sign in at",
+        "signInNoteSuffix": "and the system will send them to the correct workspace for their role.",
+        "unlink": "Unlink",
+        "resetPassword": "Reset password",
+        "newTempPassword": "New temporary password",
+        "passwordPlaceholder": "At least 8 characters",
+        "generate": "Generate",
+        "setPassword": "Set password",
+        "shareSecurelyNote": "Share it with the staff member securely. They will be asked to choose their own password the first time they sign in.",
+        "createNewTab": "Create new login",
+        "linkExistingTab": "Link existing user",
+        "loginEmail": "Login email",
+        "initialPassword": "Initial password",
+        "shareSecurelyPlaceholder": "share securely",
+        "sharePasswordNote": "Share the password with the staff member securely. They should change it after first login.",
+        "createLoginBtn": "Create login",
+        "existingUserEmail": "Existing user email",
+        "linkNote": "The user must already exist in the system and must not be linked to any other staff member.",
+        "linkBtn": "Link existing user"
+      },
+      "buttons": {
+        "cancel": "Cancel",
+        "saveStaff": "Save staff member",
+        "saveCommission": "Save commission settings"
+      },
+      "commission": {
+        "permanentTitle": "Permanent Commission Structure",
+        "permanentSubtitle": "Default rates applied every month unless a monthly override is set below.",
+        "baseSalaryLabel": "Permanent Base Salary (VND / month)",
+        "baseSalaryHintPrefix": "Monthly salaries are managed per-month in",
+        "baseSalaryHintStrong": "Expenses & P&L → Salaries",
+        "employmentStartLabel": "Employment start (month)",
+        "employmentStartHint": "The month they were hired. No commission, bonus or payroll is calculated for months before this.",
+        "modelLabel": "Commission model",
+        "modelOptions": {
+          "fixedSalary": "None / Fixed salary only",
+          "tiered": "Tiered % (e.g. 20% → 25% above threshold)",
+          "fixedHeadcount": "Fixed per head (e.g. 100,000₫ per student)",
+          "revenueSplit": "Revenue split %"
+        }
+      },
+      "tiers": {
+        "addTierBtn": "+ Add Tier"
+      },
+      "freeRates": {
+        "title": "Free Class Flat Rates",
+        "freeGroupLabel": "Free Group Rate (VND)",
+        "freePrivateLabel": "Free Private Rate (VND)"
+      },
+      "headcount": {
+        "perStudentTitle": "Per-student rate tiers",
+        "marginalLabel": "Marginal (bracket) rates",
+        "addGroupTierBtn": "+ Add headcount tier",
+        "privateTitle": "Private class per-student rate tiers",
+        "addPrivateTierBtn": "+ Add private tier"
+      },
+      "revenueSplit": {
+        "flatLabel": "Flat revenue split (%)",
+        "flatHint": "Used when no revenue tiers are set below. % of the studio's total monthly revenue.",
+        "tiersTitle": "Revenue tiers (optional)",
+        "tiersHint": "Pay a different % depending on the month's total revenue. Leave blank to use the flat split above.",
+        "thresholdLabel": "Revenue threshold (₫)",
+        "belowLabel": "Below threshold (%)",
+        "aboveLabel": "At / above (%)"
+      },
+      "rateRevision": {
+        "title": "Rate Revision History",
+        "subtitle": "Auto-generated audit log — a new row is added every time commission settings are saved. Payroll uses the revision in force on the last day of the month (unless a monthly override exists above).",
+        "colEffectiveFrom": "Effective from",
+        "colModel": "Model",
+        "colTiersRate": "Tiers / rate",
+        "colBaseSalary": "Base salary",
+        "colFreeGroup": "Free group",
+        "colFreePrivate": "Free private",
+        "colNote": "Note",
+        "colType": "Type",
+        "loading": "Loading…",
+        "noRevisions": "No revisions yet. One will be created automatically the first time payroll runs for this instructor.",
+        "badgeBootstrap": "Bootstrap",
+        "badgeCurrent": "Current",
+        "badgeHistorical": "Historical"
+      },
+      "overrides": {
+        "title": "Monthly Commission Overrides",
+        "subtitle": "When a row exists for a Year/Month, the payroll engine uses those tiers instead of the permanent structure above. Useful for backdating historical rate changes.",
+        "colYear": "Year",
+        "colMonth": "Month",
+        "colModel": "Model",
+        "colTiersRate": "Commission tiers / rate",
+        "colBaseSalary": "Base salary",
+        "colFreeGroup": "Free group",
+        "colFreePrivate": "Free private",
+        "saveStaffFirstMsg": "Save the staff member first to manage overrides.",
+        "addTitle": "Add / replace a monthly override",
+        "monthLabel": "Month (1–12)",
+        "modelOptions": {
+          "tiered": "Tiered %",
+          "fixedHeadcount": "Fixed per head"
+        },
+        "tiersForMonth": "Commission tiers for this month",
+        "addTierBtn": "+ Add tier",
+        "flatRateLabel": "Revenue split / flat rate (%)",
+        "baseSalaryLabel": "Base Salary (VND)",
+        "noteLabel": "Note",
+        "saveBtn": "Save Override",
+        "saveFirstMsg": "Save the staff member first, then monthly overrides can be added.",
+        "noOverridesMsg": "No overrides yet. Add one below.",
+        "deleteBtn": "Delete"
+      },
+      "errors": {
+        "nameRequired": "Name is required. Go to the General tab and enter a name.",
+        "genericError": "An error occurred. Please try again.",
+        "yearMonthRequired": "Valid year and month (1–12) are required.",
+        "saveOverrideFailed": "Failed to save override."
+      },
+      "toast": {
+        "loadStatusError": "Could not load login status. Please refresh.",
+        "emailPasswordRequired": "Both email and password are required.",
+        "createLoginFailed": "Could not create the login.",
+        "loginCreated": "Login created. The staff member can sign in at /admin/login.",
+        "emailRequired": "Email is required.",
+        "linkUserFailed": "Could not link the user.",
+        "userLinked": "User linked. The staff member can now sign in at /admin/login.",
+        "networkError": "Network error. Please try again.",
+        "passwordTooShort": "The password must be at least 8 characters.",
+        "resetPasswordFailed": "Could not reset the password.",
+        "thisLogin": "this login",
+        "passwordResetFor": "Password reset for {email}. Temporary password: {password}  (they will be asked to change it at next sign-in)",
+        "unlinkLoginFailed": "Could not unlink the login.",
+        "loginUnlinked": "Login unlinked. The user can be re-linked at any time."
+      },
+      "confirm": {
+        "unlinkLogin": "Unlink this user from the staff record? The user account will remain but they won't see this staff profile in the instructor portal until re-linked.",
+        "deleteOverride": "Delete this commission override?"
+      }
+    }
+  }
+}

@@ -23,8 +23,9 @@ import InstallPrompt from '../components/admin/InstallPrompt.astro';
 export interface Props {
   title: string;
   activePage?: string;
+  titleKey?: string;
 }
-const { title, activePage = '' } = Astro.props;
+const { title, activePage = '', titleKey = '' } = Astro.props;
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -56,6 +57,14 @@ const { title, activePage = '' } = Astro.props;
       }
     })();
   </script>
+  <script is:inline>
+    (function() {
+      try {
+        var lang = localStorage.getItem('sp_lang') || 'en';
+        document.documentElement.setAttribute('lang', lang);
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -75,40 +84,40 @@ const { title, activePage = '' } = Astro.props;
         </div>
         <div>
           <div class="sidebar-logo-text">Soul Pilates</div>
-          <div class="sidebar-logo-sub">Instructor</div>
+          <div class="sidebar-logo-sub" data-i18n="instructor.shared.brandSub">Instructor</div>
         </div>
       </a>
-      <button class="collapse-toggle" id="collapseToggle" onclick="toggleSidebar()" title="Collapse sidebar" aria-label="Collapse sidebar">
+      <button class="collapse-toggle" id="collapseToggle" onclick="toggleSidebar()" title="Collapse sidebar" aria-label="Collapse sidebar" data-i18n-aria="admin.shared.collapseSidebar">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
       </button>
     </div>
 
     <nav class="sidebar-nav">
-      <div class="nav-section-label">My space</div>
+      <div class="nav-section-label" data-i18n="instructor.shared.sectionMySpace">My space</div>
       {/*
         P3-S10 — schedule + earnings now active; Client notes still
         deferred to a future slice.
       */}
       <a href="/instructor/schedule" class={`nav-item ${activePage === 'schedule' ? 'active' : ''}`}>
         <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        <span class="nav-item-label">My schedule</span>
+        <span class="nav-item-label" data-i18n="instructor.shared.navSchedule">My schedule</span>
       </a>
       <a href="/instructor/earnings" class={`nav-item ${activePage === 'earnings' ? 'active' : ''}`}>
         <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-        <span class="nav-item-label">My earnings</span>
+        <span class="nav-item-label" data-i18n="instructor.shared.navEarnings">My earnings</span>
       </a>
       <a href="/instructor/hours" class={`nav-item ${activePage === 'hours' ? 'active' : ''}`}>
         <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 16 14"/></svg>
-        <span class="nav-item-label">My hours</span>
+        <span class="nav-item-label" data-i18n="instructor.shared.navHours">My hours</span>
       </a>
       <a class="nav-item disabled" aria-disabled="true" title="Coming soon">
         <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-        <span class="nav-item-label">Client notes</span>
-        <span class="nav-badge">Soon</span>
+        <span class="nav-item-label" data-i18n="instructor.shared.navClientNotes">Client notes</span>
+        <span class="nav-badge" data-i18n="instructor.shared.comingSoon">Soon</span>
       </a>
 
       <!-- Populated only when this instructor has been granted admin pages. -->
-      <div class="nav-section-label" id="studioPagesLabel" style="display:none;">Studio pages</div>
+      <div class="nav-section-label" id="studioPagesLabel" style="display:none;" data-i18n="instructor.shared.sectionStudioPages">Studio pages</div>
       <div id="studioPagesNav"></div>
     </nav>
 
@@ -153,11 +162,15 @@ const { title, activePage = '' } = Astro.props;
       <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Toggle theme">
         <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-        <span class="nav-item-label" id="themeToggleLabel">Dark mode</span>
+        <span class="nav-item-label" id="themeToggleLabel" data-i18n="admin.shared.darkMode">Dark mode</span>
+      </button>
+      <button class="theme-toggle" id="langToggle" onclick="toggleLang()" aria-label="Switch language">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span class="nav-item-label" id="langToggleLabel">Tiếng Việt</span>
       </button>
       <button onclick="logout()" class="theme-toggle" aria-label="Sign out">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-        <span class="nav-item-label">Sign out</span>
+        <span class="nav-item-label" data-i18n="admin.shared.signOut">Sign out</span>
       </button>
     </div>
   </aside>
@@ -169,21 +182,21 @@ const { title, activePage = '' } = Astro.props;
         <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleMobileSidebar()" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
-        <span class="topbar-breadcrumb">{title}</span>
+        <span class="topbar-breadcrumb" data-i18n={titleKey}>{title}</span>
       </div>
       <div class="topbar-right">
         <!-- Admin impersonation dropdown -->
         <div class="va-wrap" id="viewAsWrap" style="display:none;">
           <label class="va-label" for="viewAsSelect">
             <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            View as
+            <span data-i18n="instructor.shared.viewAs">View as</span>
           </label>
           <select class="va-select" id="viewAsSelect">
             <option value="">— Select instructor —</option>
           </select>
         </div>
         <span class="text-sm text-muted hidden-mobile" id="topbar-date"></span>
-        <button class="topbar-avatar" id="topbar-avatar" title="My Profile" type="button" style="cursor:pointer;border:none;font-family:inherit;">
+        <button class="topbar-avatar" id="topbar-avatar" title="My Profile" type="button" style="cursor:pointer;border:none;font-family:inherit;" data-i18n-aria="admin.shared.myProfile">
           <span id="topbarAvatarInner">I</span>
         </button>
       </div>
@@ -200,19 +213,19 @@ const { title, activePage = '' } = Astro.props;
   <div class="mobile-bottom-nav-inner">
     <a href="/instructor/schedule" class={`mobile-nav-item ${activePage === 'schedule' ? 'active' : ''}`}>
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-      Schedule
+      <span data-i18n="instructor.shared.mobileSchedule">Schedule</span>
     </a>
     <a href="/instructor/earnings" class={`mobile-nav-item ${activePage === 'earnings' ? 'active' : ''}`}>
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-      Earnings
+      <span data-i18n="instructor.shared.mobileEarnings">Earnings</span>
     </a>
     <button type="button" class="mobile-nav-item" onclick="toggleMobileSidebar()" style="border:none;background:none;font-family:inherit;cursor:pointer;">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-      Menu
+      <span data-i18n="instructor.shared.mobileMenu">Menu</span>
     </button>
     <button type="button" class="mobile-nav-item" onclick="document.getElementById('topbar-avatar')?.click()" style="border:none;background:none;font-family:inherit;cursor:pointer;">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      Profile
+      <span data-i18n="instructor.shared.mobileProfile">Profile</span>
     </button>
   </div>
 </nav>
@@ -801,6 +814,30 @@ const { title, activePage = '' } = Astro.props;
   // update-monitor removed
 </script>
 
+<script>
+  import { getLocale, setLocale, translatePage, getLocaleDisplayName } from '/src/i18n/index.js';
+
+  function updateLangLabels() {
+    const locale = getLocale();
+    const nextLocale = locale === 'vi' ? 'en' : 'vi';
+    const label = getLocaleDisplayName(nextLocale);
+    const a = document.getElementById('langToggleLabel');
+    if (a) a.textContent = label;
+  }
+
+  window.toggleLang = function toggleLang() {
+    const next = getLocale() === 'vi' ? 'en' : 'vi';
+    setLocale(next);
+    translatePage();
+    updateLangLabels();
+  };
+
+  window.addEventListener('sp-locale-change', () => { translatePage(); updateLangLabels(); });
+
+  translatePage();
+  updateLangLabels();
+</script>
+
 <script is:inline>
   // ─── Admin / Owner "View As" impersonation ──────────────────────
   // Active for Admin / SuperAdmin and (SPM-103) Owner users. Loads the
@@ -841,9 +878,13 @@ const { title, activePage = '' } = Astro.props;
     // usable even if /api/staff is unavailable for this role (e.g. an
     // Owner token that /api/staff doesn't authorise). "All instructors"
     // (whole-studio schedule/roster) never depends on the staff list.
-    var meLabel = role === 'owner' ? '— Me (Owner) —' : '— Me (Admin) —';
+    var _lang = (function(){ try { return localStorage.getItem('sp_lang') || 'en'; } catch(e) { return 'en'; } })();
+    var meLabel = role === 'owner'
+      ? (_lang === 'vi' ? '— Tôi (Chủ sở hữu) —' : '— Me (Owner) —')
+      : (_lang === 'vi' ? '— Tôi (Quản trị) —' : '— Me (Admin) —');
+    var allLabel = _lang === 'vi' ? '★ Tất cả giáo viên' : '★ All instructors';
     sel.innerHTML = '<option value="">' + meLabel + '</option>'
-      + '<option value="all">★ All instructors</option>';
+      + '<option value="all">' + allLabel + '</option>';
 
     // Helper: reflect the restored selection in the topbar avatar.
     function applyRestoredSelection(instructors) {
@@ -855,7 +896,7 @@ const { title, activePage = '' } = Astro.props;
       if (saved === 'all') {
         // SPM-103 — aggregate view: show a studio-wide marker.
         av.textContent = '∗';
-        av.title = 'Viewing: All instructors';
+        av.title = (_lang === 'vi' ? 'Đang xem: Tất cả giáo viên' : 'Viewing: All instructors');
         return;
       }
       var staff = (instructors || []).find(function(s) { return s.id === saved; });

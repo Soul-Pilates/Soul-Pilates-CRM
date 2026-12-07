@@ -6,24 +6,24 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   <div style="margin-bottom:20px;">
     <a href="/admin/partners" class="btn btn-ghost btn-sm" style="display:inline-flex;align-items:center;gap:6px;color:var(--color-text-muted);">
       <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
-      Back to partners
+      <span data-i18n="admin.voucherBatches.backToPartners">Back to partners</span>
     </a>
   </div>
 
   <div class="page-header" style="margin-bottom:24px;">
     <div>
-      <div class="page-title" id="pageTitle">Voucher Batches</div>
-      <div class="page-subtitle" id="pageSubtitle">Track campaigns dropped at B2B partners — printed, redeemed, remaining.</div>
+      <div class="page-title" id="pageTitle" data-i18n="admin.voucherBatches.title">Voucher Batches</div>
+      <div class="page-subtitle" id="pageSubtitle" data-i18n="admin.voucherBatches.subtitle">Track campaigns dropped at B2B partners — printed, redeemed, remaining.</div>
     </div>
     <button id="newBatchBtn" class="btn btn-primary" type="button">
       <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      New batch
+      <span data-i18n="admin.voucherBatches.newBatchBtn">New batch</span>
     </button>
   </div>
 
   <!-- Empty / loading state -->
   <div id="loadingState" class="card" style="display:block;">
-    <div class="card-body" style="text-align:center;padding:48px;color:var(--color-text-muted);">
+    <div class="card-body" style="text-align:center;padding:48px;color:var(--color-text-muted);" data-i18n="admin.voucherBatches.loadingText">
       Loading voucher batches…
     </div>
   </div>
@@ -35,66 +35,66 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   <div id="batchModal" class="modal-backdrop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;align-items:center;justify-content:center;padding:16px;">
     <div class="card" style="width:100%;max-width:560px;display:flex;flex-direction:column;">
       <div class="card-body">
-        <div class="page-title" id="modalTitle" style="font-size:20px;margin-bottom:4px;">New voucher batch</div>
-        <div class="page-subtitle" id="modalSubtitle" style="margin-bottom:16px;">Record a drop of vouchers handed to a partner.</div>
+        <div class="page-title" id="modalTitle" style="font-size:20px;margin-bottom:4px;" data-i18n="admin.voucherBatches.modalTitleNew">New voucher batch</div>
+        <div class="page-subtitle" id="modalSubtitle" style="margin-bottom:16px;" data-i18n="admin.voucherBatches.modalSubtitleNew">Record a drop of vouchers handed to a partner.</div>
 
         <div class="form-group" style="margin-bottom:14px;">
-          <label class="form-label">Partner <span style="color:var(--color-danger);">*</span></label>
+          <label class="form-label"><span data-i18n="admin.voucherBatches.partnerLabel">Partner</span> <span style="color:var(--color-danger);">*</span></label>
           <select class="form-control" id="bPartner"></select>
         </div>
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
           <div class="form-group" style="margin:0;">
-            <label class="form-label">Voucher type <span style="color:var(--color-danger);">*</span></label>
+            <label class="form-label"><span data-i18n="admin.voucherBatches.voucherTypeLabel">Voucher type</span> <span style="color:var(--color-danger);">*</span></label>
             <select class="form-control" id="bType">
-              <option value="B1G1">Buy 1 Get 1 free</option>
-              <option value="PERCENT_OFF">Percent off</option>
-              <option value="FIXED_OFF">Fixed VND off</option>
-              <option value="FREE_CLASS">Free class</option>
+              <option value="B1G1" data-i18n="admin.voucherBatches.typeB1G1">Buy 1 Get 1 free</option>
+              <option value="PERCENT_OFF" data-i18n="admin.voucherBatches.typePercentOff">Percent off</option>
+              <option value="FIXED_OFF" data-i18n="admin.voucherBatches.typeFixedOff">Fixed VND off</option>
+              <option value="FREE_CLASS" data-i18n="admin.voucherBatches.typeFreeClass">Free class</option>
             </select>
           </div>
           <div class="form-group" style="margin:0;">
-            <label class="form-label" id="bValueLabel">Value</label>
-            <input type="number" class="form-control" id="bValue" placeholder="e.g. 15">
+            <label class="form-label" id="bValueLabel" data-i18n="admin.voucherBatches.valueLabel">Value</label>
+            <input type="number" class="form-control" id="bValue" placeholder="e.g. 15" data-i18n-placeholder="admin.voucherBatches.valuePlaceholder">
           </div>
         </div>
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
           <div class="form-group" style="margin:0;">
-            <label class="form-label">Quantity printed <span style="color:var(--color-danger);">*</span></label>
+            <label class="form-label"><span data-i18n="admin.voucherBatches.qtyPrintedLabel">Quantity printed</span> <span style="color:var(--color-danger);">*</span></label>
             <input type="number" class="form-control" id="bQty" placeholder="100">
           </div>
           <div class="form-group" style="margin:0;">
-            <label class="form-label">Dropped on <span style="color:var(--color-danger);">*</span></label>
+            <label class="form-label"><span data-i18n="admin.voucherBatches.droppedOnLabel">Dropped on</span> <span style="color:var(--color-danger);">*</span></label>
             <input type="date" class="form-control" id="bDropped">
           </div>
         </div>
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
           <div class="form-group" style="margin:0;">
-            <label class="form-label">Dropped by</label>
+            <label class="form-label" data-i18n="admin.voucherBatches.droppedByLabel">Dropped by</label>
             <select class="form-control" id="bStaff">
-              <option value="">— Select staff —</option>
+              <option value="" data-i18n="admin.voucherBatches.selectStaffOption">— Select staff —</option>
             </select>
           </div>
           <div class="form-group" style="margin:0;">
-            <label class="form-label">Expires on</label>
+            <label class="form-label" data-i18n="admin.voucherBatches.expiresOnLabel">Expires on</label>
             <input type="date" class="form-control" id="bExpires">
           </div>
         </div>
 
         <div class="form-group" style="margin-bottom:14px;">
-          <label class="form-label">Notes</label>
-          <textarea class="form-control" id="bNotes" rows="2" placeholder="Optional context (campaign, neighbourhood, etc.)"></textarea>
+          <label class="form-label" data-i18n="admin.voucherBatches.notesLabel">Notes</label>
+          <textarea class="form-control" id="bNotes" rows="2" placeholder="Optional context (campaign, neighbourhood, etc.)" data-i18n-placeholder="admin.voucherBatches.notesPlaceholder"></textarea>
         </div>
 
         <div id="modalError" style="display:none;background:var(--color-danger-soft);border:1px solid var(--color-danger);border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;color:var(--color-danger);margin-bottom:14px;"></div>
 
         <div class="flex items-center" style="justify-content:space-between;gap:10px;">
-          <button id="deleteBtn" class="btn btn-ghost" type="button" style="display:none;color:var(--color-danger);">Delete</button>
+          <button id="deleteBtn" class="btn btn-ghost" type="button" style="display:none;color:var(--color-danger);" data-i18n="admin.voucherBatches.deleteBtn">Delete</button>
           <div style="display:flex;gap:10px;margin-left:auto;">
-            <button id="cancelBtn" class="btn btn-secondary" type="button">Cancel</button>
-            <button id="saveBtn" class="btn btn-primary" type="button">Save batch</button>
+            <button id="cancelBtn" class="btn btn-secondary" type="button" data-i18n="admin.voucherBatches.cancelBtn">Cancel</button>
+            <button id="saveBtn" class="btn btn-primary" type="button" data-i18n="admin.voucherBatches.saveBtn">Save batch</button>
           </div>
         </div>
       </div>
@@ -104,6 +104,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 </AdminLayout>
 
 <script>
+  import { t, getLocale, translatePage } from '../../i18n/index.js';
+
   const API = import.meta.env.PUBLIC_API_URL;
   const token = localStorage.getItem('token');
   const headers = { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
@@ -132,27 +134,27 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       populateStaffSelect();
       render();
     } catch (e) {
-      $('loadingState').innerHTML = `<div class="card-body" style="text-align:center;padding:32px;color:var(--color-danger);">Error loading batches.</div>`;
+      $('loadingState').innerHTML = `<div class="card-body" style="text-align:center;padding:32px;color:var(--color-danger);">${escapeHtml(t('admin.voucherBatches.errLoading'))}</div>`;
     }
   }
 
   function populatePartnerSelect() {
     const sel = $('bPartner');
-    sel.innerHTML = '<option value="">— Select a partner —</option>' +
+    sel.innerHTML = `<option value="">${escapeHtml(t('admin.voucherBatches.selectPartnerOption'))}</option>` +
       partners.map(p => `<option value="${p.id}">${escapeHtml(p.businessName)}</option>`).join('');
   }
 
   function populateStaffSelect() {
     const sel = $('bStaff');
-    sel.innerHTML = '<option value="">— Select staff —</option>' +
-      staffMembers.map(s => `<option value="${escapeHtml(s.fullName || s.name || '')}">${escapeHtml(s.fullName || s.name || '(unnamed)')}</option>`).join('');
+    sel.innerHTML = `<option value="">${escapeHtml(t('admin.voucherBatches.selectStaffOption'))}</option>` +
+      staffMembers.map(s => `<option value="${escapeHtml(s.fullName || s.name || '')}">${escapeHtml(s.fullName || s.name || t('admin.voucherBatches.unnamedStaff'))}</option>`).join('');
   }
 
   function render() {
     if (filterPartnerId) {
       const partner = partners.find(p => p.id === filterPartnerId);
-      $('pageTitle').textContent = `${partner ? partner.businessName : 'Partner'} — Voucher Batches`;
-      $('pageSubtitle').textContent = 'Filtered to a single partner. Remove ?partnerId=… to see all.';
+      $('pageTitle').textContent = t('admin.voucherBatches.titleForPartner', { partnerName: partner ? partner.businessName : t('admin.voucherBatches.partnerFallback') });
+      $('pageSubtitle').textContent = t('admin.voucherBatches.subtitleFiltered');
     }
 
     $('loadingState').style.display = 'none';
@@ -160,7 +162,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     container.style.display = 'block';
 
     if (batches.length === 0) {
-      container.innerHTML = `<div class="card"><div class="card-body" style="text-align:center;padding:48px;color:var(--color-text-muted);">No voucher batches yet.</div></div>`;
+      container.innerHTML = `<div class="card"><div class="card-body" style="text-align:center;padding:48px;color:var(--color-text-muted);">${escapeHtml(t('admin.voucherBatches.emptyState'))}</div></div>`;
       return;
     }
 
@@ -182,25 +184,25 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         <div class="card" style="margin-bottom:18px;">
           <div class="card-body">
             <div style="display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-              <div style="font-weight:600;font-size:18px;">${escapeHtml(partner ? partner.businessName : '(Unknown partner)')}</div>
+              <div style="font-weight:600;font-size:18px;">${escapeHtml(partner ? partner.businessName : t('admin.voucherBatches.unknownPartner'))}</div>
               <div style="font-size:13px;color:var(--color-text-muted);">
-                <span style="color:var(--color-text);font-weight:600;">${totalPrinted}</span> printed ·
-                <span style="color:var(--color-success);font-weight:600;">${totalRedeemed}</span> redeemed ·
-                <span style="color:var(--color-brand);font-weight:600;">${totalRemaining}</span> remaining
+                <span style="color:var(--color-text);font-weight:600;">${totalPrinted}</span> ${escapeHtml(t('admin.voucherBatches.printedLabel'))} ·
+                <span style="color:var(--color-success);font-weight:600;">${totalRedeemed}</span> ${escapeHtml(t('admin.voucherBatches.redeemedLabel'))} ·
+                <span style="color:var(--color-brand);font-weight:600;">${totalRemaining}</span> ${escapeHtml(t('admin.voucherBatches.remainingLabel'))}
               </div>
             </div>
             <div class="table-responsive">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Type</th>
-                  <th>Value</th>
-                  <th>Dropped</th>
-                  <th>By</th>
-                  <th>Expires</th>
-                  <th style="text-align:right;">Printed</th>
-                  <th style="text-align:right;">Redeemed</th>
-                  <th style="text-align:right;">Remaining</th>
+                  <th>${escapeHtml(t('admin.voucherBatches.colType'))}</th>
+                  <th>${escapeHtml(t('admin.voucherBatches.colValue'))}</th>
+                  <th>${escapeHtml(t('admin.voucherBatches.colDropped'))}</th>
+                  <th>${escapeHtml(t('admin.voucherBatches.colBy'))}</th>
+                  <th>${escapeHtml(t('admin.voucherBatches.colExpires'))}</th>
+                  <th style="text-align:right;">${escapeHtml(t('admin.voucherBatches.colPrinted'))}</th>
+                  <th style="text-align:right;">${escapeHtml(t('admin.voucherBatches.colRedeemed'))}</th>
+                  <th style="text-align:right;">${escapeHtml(t('admin.voucherBatches.colRemaining'))}</th>
                 </tr>
               </thead>
               <tbody>
@@ -237,8 +239,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   }
 
   function formatValue(b) {
-    if (b.voucherType === 'PERCENT_OFF') return `${b.value}% off`;
-    if (b.voucherType === 'FIXED_OFF') return `${b.value.toLocaleString()} VND off`;
+    if (b.voucherType === 'PERCENT_OFF') return t('admin.voucherBatches.percentOffValue', { value: b.value });
+    if (b.voucherType === 'FIXED_OFF') return t('admin.voucherBatches.fixedOffValue', { value: b.value.toLocaleString() });
     return '—';
   }
 
@@ -260,8 +262,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     if (batchId) {
       const b = batches.find(x => x.id === batchId);
       if (!b) return;
-      $('modalTitle').textContent = 'Edit voucher batch';
-      $('modalSubtitle').textContent = `${b.redeemedCount} of ${b.quantity} redeemed.`;
+      $('modalTitle').textContent = t('admin.voucherBatches.modalTitleEdit');
+      $('modalSubtitle').textContent = t('admin.voucherBatches.modalSubtitleEdit', { redeemed: b.redeemedCount, quantity: b.quantity });
       partnerSel.value = b.partnerId;
       partnerSel.disabled = true; // batch already belongs to a partner
       $('bType').value = b.voucherType;
@@ -273,8 +275,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       $('bNotes').value = b.notes || '';
       $('deleteBtn').style.display = 'inline-flex';
     } else {
-      $('modalTitle').textContent = 'New voucher batch';
-      $('modalSubtitle').textContent = 'Record a drop of vouchers handed to a partner.';
+      $('modalTitle').textContent = t('admin.voucherBatches.modalTitleNew');
+      $('modalSubtitle').textContent = t('admin.voucherBatches.modalSubtitleNew');
       partnerSel.value = filterPartnerId || '';
       // Lock the partner field when viewing a specific partner's page
       partnerSel.disabled = !!filterPartnerId;
@@ -297,18 +299,23 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   }
 
   function updateValueLabel() {
-    const t = $('bType').value;
-    const map = { 'PERCENT_OFF': 'Percent (0–100)', 'FIXED_OFF': 'VND off', 'B1G1': 'Value (n/a)', 'FREE_CLASS': 'Value (n/a)' };
-    $('bValueLabel').textContent = map[t] || 'Value';
+    const type = $('bType').value;
+    const map = {
+      'PERCENT_OFF': t('admin.voucherBatches.valueLabelPercent'),
+      'FIXED_OFF': t('admin.voucherBatches.valueLabelFixed'),
+      'B1G1': t('admin.voucherBatches.valueLabelNa'),
+      'FREE_CLASS': t('admin.voucherBatches.valueLabelNa'),
+    };
+    $('bValueLabel').textContent = map[type] || t('admin.voucherBatches.valueLabel');
   }
 
   async function save() {
     const partnerId = $('bPartner').value;
     const quantity = parseInt($('bQty').value, 10);
     const dropped = $('bDropped').value;
-    if (!partnerId) return showErr('Partner is required.');
-    if (!quantity || quantity <= 0) return showErr('Quantity must be a positive number.');
-    if (!dropped) return showErr('Dropped date is required.');
+    if (!partnerId) return showErr(t('admin.voucherBatches.errPartnerRequired'));
+    if (!quantity || quantity <= 0) return showErr(t('admin.voucherBatches.errQuantityPositive'));
+    if (!dropped) return showErr(t('admin.voucherBatches.errDroppedRequired'));
 
     const body = {
       partnerId,
@@ -330,24 +337,24 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        return showErr(data.message || 'Save failed.');
+        return showErr(data.message || t('admin.voucherBatches.errSaveFailed'));
       }
       closeModal();
       await load();
     } catch (e) {
-      showErr('Network error. Please try again.');
+      showErr(t('admin.voucherBatches.errNetwork'));
     }
   }
 
   async function del() {
     if (!editingId) return;
-    if (!confirm('Delete this batch? Redemption history will be lost.')) return;
+    if (!confirm(t('admin.voucherBatches.confirmDelete'))) return;
     try {
       await fetch(`${API}/api/voucher-batches/${editingId}`, { method: 'DELETE', headers });
       closeModal();
       await load();
     } catch {
-      showErr('Delete failed.');
+      showErr(t('admin.voucherBatches.errDeleteFailed'));
     }
   }
 

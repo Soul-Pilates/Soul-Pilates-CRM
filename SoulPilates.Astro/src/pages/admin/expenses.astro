@@ -6,8 +6,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   <!-- ── Page Header with global month picker ── -->
   <div class="page-header">
     <div>
-      <div class="page-title">Expenses & Profit & Loss</div>
-      <div class="page-subtitle">
+      <div class="page-title" data-i18n="admin.expenses.pageTitle">Expenses & Profit & Loss</div>
+      <div class="page-subtitle" data-i18n="admin.expenses.pageSubtitle">
         Log expenses, audit monthly P&L, and track allocations
       </div>
     </div>
@@ -18,10 +18,12 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         class="form-control"
         style="width:auto;"
         title="Select month to view"
+        data-i18n-aria="admin.expenses.monthPickerAria"
+        aria-label="Select month to view"
       />
       <button class="btn btn-primary" id="addExpenseBtn" onclick="openModal()">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        Log expense
+        <span data-i18n="admin.expenses.addExpenseBtn">Log expense</span>
       </button>
     </div>
   </div>
@@ -35,18 +37,18 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <div style="display:flex;align-items:center;gap:8px;">
             <span style="font-size:20px;">📢</span>
             <div>
-              <div style="font-size:14px;font-weight:700;color:var(--color-text-primary);">Marketing Pool</div>
-              <div style="font-size:11px;color:var(--color-text-muted);">Reserve for marketing expenses</div>
+              <div style="font-size:14px;font-weight:700;color:var(--color-text-primary);" data-i18n="admin.expenses.pools.marketingTitle">Marketing Pool</div>
+              <div style="font-size:11px;color:var(--color-text-muted);" data-i18n="admin.expenses.pools.marketingDesc">Reserve for marketing expenses</div>
             </div>
           </div>
-          <button class="btn btn-secondary btn-sm" onclick="openLedgerModal('MARKETING')" style="font-size:11px;padding:4px 10px;">View Ledger →</button>
+          <button class="btn btn-secondary btn-sm" onclick="openLedgerModal('MARKETING')" style="font-size:11px;padding:4px 10px;" data-i18n="admin.expenses.pools.viewLedger">View Ledger →</button>
         </div>
         <div id="mktPoolBalance" style="font-family:'Inter', -apple-system, sans-serif;font-size:28px;font-weight:700;color:var(--color-brand-accent);margin-bottom:8px;">—</div>
         <div style="display:flex;gap:16px;font-size:12px;color:var(--color-text-muted);">
-          <div>Allocated: <strong id="mktPoolAllocated" style="color:var(--color-success);">—</strong></div>
-          <div>Spent: <strong id="mktPoolSpent" style="color:var(--color-danger);">—</strong></div>
+          <div><span data-i18n="admin.expenses.pools.allocatedLabel">Allocated:</span> <strong id="mktPoolAllocated" style="color:var(--color-success);">—</strong></div>
+          <div><span data-i18n="admin.expenses.pools.spentLabel">Spent:</span> <strong id="mktPoolSpent" style="color:var(--color-danger);">—</strong></div>
         </div>
-        <div id="mktPoolWarning" style="display:none;margin-top:8px;font-size:11px;color:var(--color-danger);font-weight:600;">⚠ Pool is overdrawn — expenses exceed allocations</div>
+        <div id="mktPoolWarning" style="display:none;margin-top:8px;font-size:11px;color:var(--color-danger);font-weight:600;" data-i18n="admin.expenses.pools.overdrawnWarning">⚠ Pool is overdrawn — expenses exceed allocations</div>
       </div>
     </div>
     <!-- Savings Pool -->
@@ -56,18 +58,18 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <div style="display:flex;align-items:center;gap:8px;">
             <span style="font-size:20px;">🏦</span>
             <div>
-              <div style="font-size:14px;font-weight:700;color:var(--color-text-primary);">Savings Reserve</div>
-              <div style="font-size:11px;color:var(--color-text-muted);">Long-term savings pool</div>
+              <div style="font-size:14px;font-weight:700;color:var(--color-text-primary);" data-i18n="admin.expenses.pools.savingsTitle">Savings Reserve</div>
+              <div style="font-size:11px;color:var(--color-text-muted);" data-i18n="admin.expenses.pools.savingsDesc">Long-term savings pool</div>
             </div>
           </div>
-          <button class="btn btn-secondary btn-sm" onclick="openLedgerModal('SAVINGS')" style="font-size:11px;padding:4px 10px;">View Ledger →</button>
+          <button class="btn btn-secondary btn-sm" onclick="openLedgerModal('SAVINGS')" style="font-size:11px;padding:4px 10px;" data-i18n="admin.expenses.pools.viewLedger">View Ledger →</button>
         </div>
         <div id="savPoolBalance" style="font-family:'Inter', -apple-system, sans-serif;font-size:28px;font-weight:700;color:var(--color-success);margin-bottom:8px;">—</div>
         <div style="display:flex;gap:16px;font-size:12px;color:var(--color-text-muted);">
-          <div>Allocated: <strong id="savPoolAllocated" style="color:var(--color-success);">—</strong></div>
-          <div>Spent: <strong id="savPoolSpent" style="color:var(--color-danger);">—</strong></div>
+          <div><span data-i18n="admin.expenses.pools.allocatedLabel">Allocated:</span> <strong id="savPoolAllocated" style="color:var(--color-success);">—</strong></div>
+          <div><span data-i18n="admin.expenses.pools.spentLabel">Spent:</span> <strong id="savPoolSpent" style="color:var(--color-danger);">—</strong></div>
         </div>
-        <div id="savPoolWarning" style="display:none;margin-top:8px;font-size:11px;color:var(--color-danger);font-weight:600;">⚠ Pool is overdrawn — expenses exceed allocations</div>
+        <div id="savPoolWarning" style="display:none;margin-top:8px;font-size:11px;color:var(--color-danger);font-weight:600;" data-i18n="admin.expenses.pools.overdrawnWarning">⚠ Pool is overdrawn — expenses exceed allocations</div>
       </div>
     </div>
   </div>
@@ -76,23 +78,23 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   <div class="ep-tab-bar" id="epTabBar">
     <button class="ep-tab active" data-ep-tab="expenses">
       <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-      Expense Log
+      <span data-i18n="admin.expenses.tabs.expenseLog">Expense Log</span>
     </button>
     <button class="ep-tab" data-ep-tab="pnl">
       <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
-      P&L Grid
+      <span data-i18n="admin.expenses.tabs.pnlGrid">P&L Grid</span>
     </button>
     <button class="ep-tab" data-ep-tab="washout">
       <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-7"/></svg>
-      Washout
+      <span data-i18n="admin.expenses.tabs.washout">Washout</span>
     </button>
     <button class="ep-tab" data-ep-tab="bonuses">
       <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 L14.5 8 L21 9 L16 13.5 L17.5 20 L12 17 L6.5 20 L8 13.5 L3 9 L9.5 8 Z"/></svg>
-      Bonuses & Reimb.
+      <span data-i18n="admin.expenses.tabs.bonuses">Bonuses & Reimb.</span>
     </button>
     <button class="ep-tab" data-ep-tab="salaries">
       <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M12 1v4M12 5c-1.5 0-3 .5-3 2s1.5 2 3 2 3 .5 3 2-1.5 2-3 2"/></svg>
-      Salaries
+      <span data-i18n="admin.expenses.tabs.salaries">Salaries</span>
     </button>
   </div>
 
@@ -101,15 +103,15 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     <div class="card">
       <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
         <div>
-          <div class="card-title">Expense Log</div>
-          <div class="card-subtitle" id="expenseMonthLabel">Current month</div>
+          <div class="card-title" data-i18n="admin.expenses.log.title">Expense Log</div>
+          <div class="card-subtitle" id="expenseMonthLabel" data-i18n="admin.expenses.log.currentMonth">Current month</div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
-          <label for="paidFilter" style="font-size:12px;color:var(--color-text-muted);">Show</label>
+          <label for="paidFilter" style="font-size:12px;color:var(--color-text-muted);" data-i18n="admin.expenses.log.showLabel">Show</label>
           <select id="paidFilter" class="form-control" style="width:140px;">
-            <option value="ALL" selected>All</option>
-            <option value="PAID">Paid</option>
-            <option value="NOT_PAID">Not paid</option>
+            <option value="ALL" selected data-i18n="admin.expenses.log.filterAll">All</option>
+            <option value="PAID" data-i18n="admin.expenses.log.filterPaid">Paid</option>
+            <option value="NOT_PAID" data-i18n="admin.expenses.log.filterNotPaid">Not paid</option>
           </select>
         </div>
       </div>
@@ -118,24 +120,24 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <table class="data-table">
             <thead>
               <tr>
-                <th>Date</th>
-                <th>Type</th>
-                <th class="hidden-mobile">Category</th>
-                <th>Description</th>
-                <th class="hidden-mobile">Fund</th>
-                <th class="hidden-mobile">Paid by</th>
-                <th>Paid?</th>
-                <th>Amount</th>
+                <th data-i18n="admin.expenses.log.colDate">Date</th>
+                <th data-i18n="admin.expenses.log.colType">Type</th>
+                <th class="hidden-mobile" data-i18n="admin.expenses.log.colCategory">Category</th>
+                <th data-i18n="admin.expenses.log.colDescription">Description</th>
+                <th class="hidden-mobile" data-i18n="admin.expenses.log.colFund">Fund</th>
+                <th class="hidden-mobile" data-i18n="admin.expenses.log.colPaidBy">Paid by</th>
+                <th data-i18n="admin.expenses.log.colPaid">Paid?</th>
+                <th data-i18n="admin.expenses.log.colAmount">Amount</th>
               </tr>
             </thead>
             <tbody id="expenseTable">
               <tr>
-                <td colspan="8" style="text-align:center;padding:40px;color:var(--color-text-muted);">Loading…</td>
+                <td colspan="8" style="text-align:center;padding:40px;color:var(--color-text-muted);" data-i18n="admin.expenses.common.loading">Loading…</td>
               </tr>
             </tbody>
             <tfoot id="expenseFoot" style="display:none;">
               <tr>
-                <td colspan="6" style="text-align:right;font-weight:600;color:var(--color-text-secondary);padding:12px 16px;">Total Outstanding (filtered)</td>
+                <td colspan="6" style="text-align:right;font-weight:600;color:var(--color-text-secondary);padding:12px 16px;" data-i18n="admin.expenses.log.totalOutstandingFiltered">Total Outstanding (filtered)</td>
                 <td colspan="2" id="outstandingTotal" style="font-weight:700;color:var(--color-warning);padding:12px 16px;"></td>
               </tr>
             </tfoot>
@@ -150,18 +152,18 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     <div class="card" style="margin-bottom:16px;">
       <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
         <div>
-          <div class="card-title" id="pnlTitle">P&L Grid</div>
-          <div class="card-subtitle" id="pnlSubtitle">All amounts in VND</div>
+          <div class="card-title" id="pnlTitle" data-i18n="admin.expenses.pnl.title">P&L Grid</div>
+          <div class="card-subtitle" id="pnlSubtitle" data-i18n="admin.expenses.pnl.subtitleAll">All amounts in VND</div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
           <select id="windowSize" class="form-control" style="width:auto;" title="Window size">
-            <option value="6">6 months</option>
-            <option value="12" selected>12 months</option>
-            <option value="24">24 months</option>
+            <option value="6" data-i18n="admin.expenses.pnl.window6">6 months</option>
+            <option value="12" selected data-i18n="admin.expenses.pnl.window12">12 months</option>
+            <option value="24" data-i18n="admin.expenses.pnl.window24">24 months</option>
           </select>
           <button class="btn btn-secondary" id="exportCsvBtn">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Export CSV
+            <span data-i18n="admin.expenses.pnl.exportCsv">Export CSV</span>
           </button>
         </div>
       </div>
@@ -169,9 +171,11 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
     <!-- Empty state -->
     <div class="card" id="pnlEmpty" style="display:none;text-align:center;padding:48px 24px;">
-      <div style="font-family:'Inter', -apple-system, sans-serif;font-size:24px;margin-bottom:8px;">No data yet</div>
+      <div style="font-family:'Inter', -apple-system, sans-serif;font-size:24px;margin-bottom:8px;" data-i18n="admin.expenses.pnl.emptyTitle">No data yet</div>
       <div style="color:var(--color-text-muted);">
-        No washouts have been computed for the selected window. Compute washouts on the <a href="/admin/washout">Washout</a> page first.
+        <span data-i18n="admin.expenses.pnl.emptyBodyPre">No washouts have been computed for the selected window. Compute washouts on the</span>
+        <a href="/admin/washout" data-i18n="admin.expenses.pnl.washoutLinkText">Washout</a>
+        <span data-i18n="admin.expenses.pnl.emptyBodyPost">page first.</span>
       </div>
     </div>
 
@@ -190,12 +194,12 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     <div class="card">
       <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
         <div>
-          <div class="card-title">Monthly Washout Calculator</div>
-          <div class="card-subtitle">Generate or view P&L snapshot for selected month</div>
+          <div class="card-title" data-i18n="admin.expenses.washout.title">Monthly Washout Calculator</div>
+          <div class="card-subtitle" data-i18n="admin.expenses.washout.subtitle">Generate or view P&L snapshot for selected month</div>
         </div>
         <button class="btn btn-primary" onclick="generateWashout()">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-          Calculate / Refresh
+          <span data-i18n="admin.expenses.washout.calculateBtn">Calculate / Refresh</span>
         </button>
       </div>
       <div class="card-body">
@@ -205,14 +209,14 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <!-- Allocation breakdown -->
           <div class="card" style="background:var(--color-surface-raised);border:1px solid var(--color-border-subtle);">
             <div class="card-header">
-              <div class="card-title" style="font-size:13px;">Profit Allocation</div>
+              <div class="card-title" style="font-size:13px;" data-i18n="admin.expenses.washout.profitAllocation">Profit Allocation</div>
             </div>
             <div style="padding:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;" id="washoutAlloc"></div>
           </div>
         </div>
         <div id="washoutEmpty" style="text-align:center;padding:32px;color:var(--color-text-muted);">
-          <div style="font-size:16px;margin-bottom:8px;">Click <strong>Calculate / Refresh</strong> to compute the washout for the selected month.</div>
-          <div style="font-size:12px;">This will aggregate revenue, payroll, and expenses into a monthly P&L snapshot.</div>
+          <div style="font-size:16px;margin-bottom:8px;"><span data-i18n="admin.expenses.washout.emptyLine1Pre">Click</span> <strong data-i18n="admin.expenses.washout.calculateBtn">Calculate / Refresh</strong> <span data-i18n="admin.expenses.washout.emptyLine1Post">to compute the washout for the selected month.</span></div>
+          <div style="font-size:12px;" data-i18n="admin.expenses.washout.emptyLine2">This will aggregate revenue, payroll, and expenses into a monthly P&L snapshot.</div>
         </div>
       </div>
     </div>
@@ -224,12 +228,12 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     <div class="card" id="reimbCard" style="margin-bottom:16px;display:none;">
       <div class="card-header">
         <div>
-          <div class="card-title">Outstanding reimbursements</div>
-          <div class="card-subtitle">Staff out-of-pocket expenses awaiting settlement into a monthly distribution.</div>
+          <div class="card-title" data-i18n="admin.expenses.reimb.outstandingTitle">Outstanding reimbursements</div>
+          <div class="card-subtitle" data-i18n="admin.expenses.reimb.outstandingDesc">Staff out-of-pocket expenses awaiting settlement into a monthly distribution.</div>
         </div>
       </div>
       <div class="card-body" id="reimbBody">
-        <div style="color:var(--color-text-muted);text-align:center;padding:20px;">Loading…</div>
+        <div style="color:var(--color-text-muted);text-align:center;padding:20px;" data-i18n="admin.expenses.common.loading">Loading…</div>
       </div>
     </div>
 
@@ -237,16 +241,16 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     <div class="card" id="bonusCard">
       <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
         <div>
-          <div class="card-title">Bonuses — <span id="bonusMonthLabel">current month</span></div>
-          <div class="card-subtitle">One-off ad-hoc payouts (extra clients, filming, performance).</div>
+          <div class="card-title"><span data-i18n="admin.expenses.bonuses.titlePrefix">Bonuses —</span> <span id="bonusMonthLabel" data-i18n="admin.expenses.bonuses.currentMonth">current month</span></div>
+          <div class="card-subtitle" data-i18n="admin.expenses.bonuses.desc">One-off ad-hoc payouts (extra clients, filming, performance).</div>
         </div>
         <button class="btn btn-secondary" onclick="openBonusModal()">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          Record bonus
+          <span data-i18n="admin.expenses.bonuses.recordBtn">Record bonus</span>
         </button>
       </div>
       <div class="card-body" id="bonusBody">
-        <div style="color:var(--color-text-muted);text-align:center;padding:20px;">Loading…</div>
+        <div style="color:var(--color-text-muted);text-align:center;padding:20px;" data-i18n="admin.expenses.common.loading">Loading…</div>
       </div>
     </div>
   </div>
@@ -256,8 +260,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     <div class="card">
       <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
         <div>
-          <div class="card-title">Staff Salaries</div>
-          <div class="card-subtitle">Set each employee's salary for the selected month. Saved amounts flow straight into the P&amp;L and washout.</div>
+          <div class="card-title" data-i18n="admin.expenses.salaries.title">Staff Salaries</div>
+          <div class="card-subtitle" data-i18n="admin.expenses.salaries.desc">Set each employee's salary for the selected month. Saved amounts flow straight into the P&amp;L and washout.</div>
         </div>
         <div style="display:flex;align-items:center;gap:10px;">
           <input type="month" id="salaryMonth" class="form-control" style="width:170px;" />
@@ -268,17 +272,17 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         <div class="table-responsive">
           <table class="data-table">
             <thead>
-              <tr><th>Employee</th><th class="hidden-mobile">Role</th><th style="text-align:right;">Salary (₫ / month)</th></tr>
+              <tr><th data-i18n="admin.expenses.salaries.colEmployee">Employee</th><th class="hidden-mobile" data-i18n="admin.expenses.salaries.colRole">Role</th><th style="text-align:right;" data-i18n="admin.expenses.salaries.colSalary">Salary (₫ / month)</th></tr>
             </thead>
             <tbody id="salaryTable">
-              <tr><td colspan="3" style="text-align:center;color:var(--color-text-muted);padding:20px;">Loading…</td></tr>
+              <tr><td colspan="3" style="text-align:center;color:var(--color-text-muted);padding:20px;" data-i18n="admin.expenses.common.loading">Loading…</td></tr>
             </tbody>
           </table>
         </div>
       </div>
       <div class="card-footer" style="display:flex;justify-content:flex-end;gap:10px;padding:14px 16px;">
         <span id="salarySaveMsg" style="display:none;color:var(--color-success);font-weight:650;align-self:center;"></span>
-        <button class="btn btn-primary" id="saveSalariesBtn">Save salaries</button>
+        <button class="btn btn-primary" id="saveSalariesBtn" data-i18n="admin.expenses.salaries.saveBtn">Save salaries</button>
       </div>
     </div>
   </div>
@@ -287,13 +291,13 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   <div class="modal-overlay" id="ledgerModal">
     <div class="modal" style="max-width:700px;">
       <div class="modal-header">
-        <span class="modal-title" id="ledgerModalTitle">Pool Ledger</span>
-        <button class="modal-close" onclick="closeLedgerModal()" aria-label="Close">
+        <span class="modal-title" id="ledgerModalTitle" data-i18n="admin.expenses.modal.ledgerTitle">Pool Ledger</span>
+        <button class="modal-close" onclick="closeLedgerModal()" aria-label="Close" data-i18n-aria="admin.expenses.common.close">
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
       <div class="modal-body" style="max-height:60vh;overflow-y:auto;" id="ledgerModalBody">
-        <div style="text-align:center;padding:40px;color:var(--color-text-muted);">Loading…</div>
+        <div style="text-align:center;padding:40px;color:var(--color-text-muted);" data-i18n="admin.expenses.common.loading">Loading…</div>
       </div>
     </div>
   </div>
@@ -302,149 +306,151 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   <div class="modal-overlay" id="expenseModal">
     <div class="modal">
       <div class="modal-header">
-        <span class="modal-title" id="expenseModalTitle">Log expense</span>
-        <button class="modal-close" onclick="closeModal()">
+        <span class="modal-title" id="expenseModalTitle" data-i18n="admin.expenses.modal.logExpenseTitle">Log expense</span>
+        <button class="modal-close" onclick="closeModal()" aria-label="Close" data-i18n-aria="admin.expenses.common.close">
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
       <div class="modal-body">
         <!-- OpEx vs CapEx toggle -->
         <div class="form-group">
-          <label class="form-label">Expense type <span style="color:var(--color-danger);">*</span></label>
+          <label class="form-label"><span data-i18n="admin.expenses.modal.expenseTypeLabel">Expense type</span> <span style="color:var(--color-danger);">*</span></label>
           <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
             <button id="toggleOpex" class="type-toggle active" onclick="setExpenseType('OPEX')">
-              <div style="font-weight:600;font-size:13px;">OpEx</div>
-              <div style="font-size:11px;opacity:.7;">Operating</div>
+              <div style="font-weight:600;font-size:13px;" data-i18n="admin.expenses.modal.opexLabel">OpEx</div>
+              <div style="font-size:11px;opacity:.7;" data-i18n="admin.expenses.modal.opexSub">Operating</div>
             </button>
             <button id="toggleCapex" class="type-toggle" onclick="setExpenseType('CAPEX')">
-              <div style="font-weight:600;font-size:13px;">CapEx</div>
-              <div style="font-size:11px;opacity:.7;">Capital</div>
+              <div style="font-weight:600;font-size:13px;" data-i18n="admin.expenses.modal.capexLabel">CapEx</div>
+              <div style="font-size:11px;opacity:.7;" data-i18n="admin.expenses.modal.capexSub">Capital</div>
             </button>
             <button id="toggleCogs" class="type-toggle" onclick="setExpenseType('COGS')">
-              <div style="font-weight:600;font-size:13px;">COGS</div>
-              <div style="font-size:11px;opacity:.7;">Cost of Goods</div>
+              <div style="font-weight:600;font-size:13px;" data-i18n="admin.expenses.modal.cogsLabel">COGS</div>
+              <div style="font-size:11px;opacity:.7;" data-i18n="admin.expenses.modal.cogsSub">Cost of Goods</div>
             </button>
           </div>
         </div>
 
         <!-- Fund Source toggle -->
         <div class="form-group">
-          <label class="form-label">Fund source</label>
+          <label class="form-label" data-i18n="admin.expenses.modal.fundSourceLabel">Fund source</label>
           <div style="font-size:11px;color:var(--color-text-muted);margin:-4px 0 8px;line-height:1.5;">
-            <strong style="color:var(--color-text-secondary);">Operations</strong> — counted in this month's P&amp;L.
-            <strong style="color:var(--color-brand-accent);">Marketing</strong> / <strong style="color:var(--color-success);">Savings</strong> — drawn from the cumulative reserve pool, NOT counted as this month's expense.
+            <strong style="color:var(--color-text-secondary);" data-i18n="admin.expenses.modal.fundOperationsLabel">Operations</strong> <span data-i18n="admin.expenses.modal.fundOperationsDesc">— counted in this month's P&amp;L.</span>
+            <strong style="color:var(--color-brand-accent);" data-i18n="admin.expenses.modal.fundMarketingLabel">Marketing</strong> / <strong style="color:var(--color-success);" data-i18n="admin.expenses.modal.fundSavingsLabel">Savings</strong> <span data-i18n="admin.expenses.modal.fundReserveDesc">— drawn from the cumulative reserve pool, NOT counted as this month's expense.</span>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
             <button id="fundOps" class="type-toggle active" onclick="setFundSource('OPERATIONS')">
-              <div style="font-weight:600;font-size:13px;">Operations</div>
-              <div style="font-size:11px;opacity:.7;">Monthly P&amp;L</div>
+              <div style="font-weight:600;font-size:13px;" data-i18n="admin.expenses.modal.fundOperationsLabel">Operations</div>
+              <div style="font-size:11px;opacity:.7;" data-i18n="admin.expenses.modal.fundOperationsSub">Monthly P&amp;L</div>
             </button>
             <button id="fundMkt" class="type-toggle" onclick="setFundSource('MARKETING')">
-              <div style="font-weight:600;font-size:13px;">📢 Marketing</div>
-              <div style="font-size:11px;opacity:.7;">Reserve pool</div>
+              <div style="font-weight:600;font-size:13px;" data-i18n="admin.expenses.modal.fundMarketingBtn">📢 Marketing</div>
+              <div style="font-size:11px;opacity:.7;" data-i18n="admin.expenses.modal.fundReserveSub">Reserve pool</div>
             </button>
             <button id="fundSav" class="type-toggle" onclick="setFundSource('SAVINGS')">
-              <div style="font-weight:600;font-size:13px;">🏦 Savings</div>
-              <div style="font-size:11px;opacity:.7;">Reserve pool</div>
+              <div style="font-weight:600;font-size:13px;" data-i18n="admin.expenses.modal.fundSavingsBtn">🏦 Savings</div>
+              <div style="font-size:11px;opacity:.7;" data-i18n="admin.expenses.modal.fundReserveSub">Reserve pool</div>
             </button>
           </div>
           <div id="fundPoolBalanceHint" style="display:none;margin-top:8px;padding:8px 12px;border-radius:var(--radius-sm);font-size:12px;border:1px solid var(--color-border-subtle);background:var(--color-surface-raised);">
-            Pool balance: <strong id="fundPoolBalanceValue">—</strong>
+            <span data-i18n="admin.expenses.modal.poolBalanceLabel">Pool balance:</span> <strong id="fundPoolBalanceValue">—</strong>
           </div>
         </div>
 
         <div class="form-group">
-          <label class="form-label">Category</label>
+          <label class="form-label" data-i18n="admin.expenses.modal.categoryLabel">Category</label>
           <select class="form-control" id="exCat">
-            <option value="" disabled selected>Loading…</option>
+            <option value="" disabled selected data-i18n="admin.expenses.common.loading">Loading…</option>
           </select>
         </div>
 
         <div class="form-group">
-          <label class="form-label">Description</label>
-          <input type="text" class="form-control" id="exDesc" placeholder="e.g. Monthly rent – Da Nang studio" />
+          <label class="form-label" data-i18n="admin.expenses.modal.descriptionLabel">Description</label>
+          <input type="text" class="form-control" id="exDesc" placeholder="e.g. Monthly rent – Da Nang studio" data-i18n-placeholder="admin.expenses.modal.descPlaceholder" />
         </div>
 
         <div class="form-group">
-          <label class="form-label">Amount (VND)</label>
+          <label class="form-label" data-i18n="admin.expenses.modal.amountLabel">Amount (VND)</label>
           <input type="number" class="form-control" id="exAmt" placeholder="0" />
         </div>
 
         <div class="form-group">
-          <label class="form-label">Date incurred</label>
+          <label class="form-label" data-i18n="admin.expenses.modal.dateLabel">Date incurred</label>
           <input type="date" class="form-control" id="exDate" />
-          <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">Set this if the expense happened on a different day than today (e.g. logged late).</div>
+          <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;" data-i18n="admin.expenses.modal.dateHint">Set this if the expense happened on a different day than today (e.g. logged late).</div>
         </div>
 
         <div class="form-group" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
           <div>
-            <label class="form-label">Frequency</label>
+            <label class="form-label" data-i18n="admin.expenses.modal.frequencyLabel">Frequency</label>
             <select class="form-control" id="exFreq">
-              <option value="ONE_TIME" selected>One-time</option>
-              <option value="MONTHLY">Monthly</option>
-              <option value="YEARLY">Yearly</option>
+              <option value="ONE_TIME" selected data-i18n="admin.expenses.modal.freqOneTime">One-time</option>
+              <option value="MONTHLY" data-i18n="admin.expenses.modal.freqMonthly">Monthly</option>
+              <option value="YEARLY" data-i18n="admin.expenses.modal.freqYearly">Yearly</option>
             </select>
           </div>
           <div>
-            <label class="form-label">Payment method</label>
+            <label class="form-label" data-i18n="admin.expenses.modal.paymentMethodLabel">Payment method</label>
             <select class="form-control" id="exMethod">
-              <option value="CASH" selected>Cash</option>
-              <option value="CARD">Card</option>
-              <option value="BANK_TRANSFER">Bank transfer</option>
-              <option value="OTHER">Other</option>
+              <option value="CASH" selected data-i18n="admin.expenses.modal.methodCash">Cash</option>
+              <option value="CARD" data-i18n="admin.expenses.modal.methodCard">Card</option>
+              <option value="BANK_TRANSFER" data-i18n="admin.expenses.modal.methodBankTransfer">Bank transfer</option>
+              <option value="OTHER" data-i18n="admin.expenses.modal.methodOther">Other</option>
             </select>
           </div>
         </div>
 
         <div class="form-group" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
           <div>
-            <label class="form-label">Paid status</label>
+            <label class="form-label" data-i18n="admin.expenses.modal.paidStatusLabel">Paid status</label>
             <select class="form-control" id="exPaidStatus">
-              <option value="PAID" selected>Paid</option>
-              <option value="NOT_PAID">Not paid</option>
+              <option value="PAID" selected data-i18n="admin.expenses.modal.statusPaid">Paid</option>
+              <option value="NOT_PAID" data-i18n="admin.expenses.modal.statusNotPaid">Not paid</option>
             </select>
           </div>
           <div>
-            <label class="form-label">Outstanding (VND)</label>
+            <label class="form-label" data-i18n="admin.expenses.modal.outstandingLabel">Outstanding (VND)</label>
             <input type="number" class="form-control" id="exOutstanding" placeholder="0" />
           </div>
         </div>
 
         <div class="form-group">
-          <label class="form-label">Vendor (optional)</label>
-          <input type="text" class="form-control" id="exVendor" placeholder="e.g. EVN — Da Nang Power Co." />
+          <label class="form-label" data-i18n="admin.expenses.modal.vendorLabel">Vendor (optional)</label>
+          <input type="text" class="form-control" id="exVendor" placeholder="e.g. EVN — Da Nang Power Co." data-i18n-placeholder="admin.expenses.modal.vendorPlaceholder" />
         </div>
 
         <!-- Paid by toggle -->
         <div class="form-group">
-          <label class="form-label">Payment source</label>
+          <label class="form-label" data-i18n="admin.expenses.modal.paymentSourceLabel">Payment source</label>
           <div style="font-size:11px;color:var(--color-text-muted);margin:-4px 0 8px;line-height:1.5;">
-            <strong style="color:var(--color-text-secondary);">Company</strong> &mdash; paid from the studio account.
-            <strong style="color:var(--color-text-secondary);">Staff</strong> &mdash; a team member paid out of pocket and the studio owes them a reimbursement.
+            <strong style="color:var(--color-text-secondary);" data-i18n="admin.expenses.modal.paymentSourceCompanyLabel">Company</strong> <span data-i18n="admin.expenses.modal.paymentSourceCompanyDesc">&mdash; paid from the studio account.</span>
+            <strong style="color:var(--color-text-secondary);" data-i18n="admin.expenses.modal.paymentSourceStaffLabel">Staff</strong> <span data-i18n="admin.expenses.modal.paymentSourceStaffDesc">&mdash; a team member paid out of pocket and the studio owes them a reimbursement.</span>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
             <button id="payCompany" class="type-toggle active" onclick="setPayBy('COMPANY')">
-              <div style="font-weight:600;font-size:13px;">Company</div>
-              <div style="font-size:11px;opacity:.7;">Paid from studio account</div>
+              <div style="font-weight:600;font-size:13px;" data-i18n="admin.expenses.modal.paymentSourceCompanyLabel">Company</div>
+              <div style="font-size:11px;opacity:.7;" data-i18n="admin.expenses.modal.payCompanySub">Paid from studio account</div>
             </button>
             <button id="payStaff" class="type-toggle" onclick="setPayBy('STAFF')">
-              <div style="font-weight:600;font-size:13px;">Staff</div>
-              <div style="font-size:11px;opacity:.7;">Needs reimbursement</div>
+              <div style="font-weight:600;font-size:13px;" data-i18n="admin.expenses.modal.paymentSourceStaffLabel">Staff</div>
+              <div style="font-size:11px;opacity:.7;" data-i18n="admin.expenses.modal.payStaffSub">Needs reimbursement</div>
             </button>
           </div>
           <div id="staffNameWrap" style="display:none;margin-top:10px;">
             <select class="form-control" id="exStaffName">
-              <option value="" disabled selected>Select a staff member…</option>
+              <option value="" disabled selected data-i18n="admin.expenses.modal.staffSelectPlaceholder">Select a staff member…</option>
             </select>
             <div id="staffEmptyHint" style="display:none;font-size:11px;color:var(--color-text-muted);margin-top:6px;">
-              No active staff on file. Add a staff member from <a href="/admin/staff" style="color:var(--color-brand-accent);">Staff & Payroll</a> first.
+              <span data-i18n="admin.expenses.modal.staffEmptyHintPre">No active staff on file. Add a staff member from</span>
+              <a href="/admin/staff" style="color:var(--color-brand-accent);" data-i18n="admin.expenses.modal.staffPayrollLinkText">Staff & Payroll</a>
+              <span data-i18n="admin.expenses.modal.staffEmptyHintPost">first.</span>
             </div>
           </div>
         </div>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
-        <button class="btn btn-primary" onclick="saveExpense()">Save</button>
+        <button class="btn btn-secondary" onclick="closeModal()" data-i18n="admin.expenses.modal.cancelBtn">Cancel</button>
+        <button class="btn btn-primary" onclick="saveExpense()" data-i18n="admin.expenses.modal.saveBtn">Save</button>
       </div>
     </div>
   </div>
@@ -453,36 +459,36 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   <div class="modal-overlay" id="settleModal">
     <div class="modal" style="max-width:560px;">
       <div class="modal-header">
-        <span class="modal-title">Settle reimbursements — <span id="settleStaffName">—</span></span>
-        <button class="modal-close" onclick="closeSettleModal()" aria-label="Close">
+        <span class="modal-title"><span data-i18n="admin.expenses.settleModal.titlePrefix">Settle reimbursements —</span> <span id="settleStaffName">—</span></span>
+        <button class="modal-close" onclick="closeSettleModal()" aria-label="Close" data-i18n-aria="admin.expenses.common.close">
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
       <div class="modal-body">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
           <div class="form-group" style="margin-bottom:0;">
-            <label class="form-label">Settle into year</label>
+            <label class="form-label" data-i18n="admin.expenses.settleModal.settleIntoYear">Settle into year</label>
             <input type="number" class="form-control" id="settleYear" min="2020" max="2100" />
           </div>
           <div class="form-group" style="margin-bottom:0;">
-            <label class="form-label">Month</label>
+            <label class="form-label" data-i18n="admin.expenses.settleModal.month">Month</label>
             <select class="form-control" id="settleMonth">
-              <option value="1">Jan</option><option value="2">Feb</option><option value="3">Mar</option>
-              <option value="4">Apr</option><option value="5">May</option><option value="6">Jun</option>
-              <option value="7">Jul</option><option value="8">Aug</option><option value="9">Sep</option>
-              <option value="10">Oct</option><option value="11">Nov</option><option value="12">Dec</option>
+              <option value="1" data-i18n="admin.expenses.months.jan">Jan</option><option value="2" data-i18n="admin.expenses.months.feb">Feb</option><option value="3" data-i18n="admin.expenses.months.mar">Mar</option>
+              <option value="4" data-i18n="admin.expenses.months.apr">Apr</option><option value="5" data-i18n="admin.expenses.months.may">May</option><option value="6" data-i18n="admin.expenses.months.jun">Jun</option>
+              <option value="7" data-i18n="admin.expenses.months.jul">Jul</option><option value="8" data-i18n="admin.expenses.months.aug">Aug</option><option value="9" data-i18n="admin.expenses.months.sep">Sep</option>
+              <option value="10" data-i18n="admin.expenses.months.oct">Oct</option><option value="11" data-i18n="admin.expenses.months.nov">Nov</option><option value="12" data-i18n="admin.expenses.months.dec">Dec</option>
             </select>
           </div>
         </div>
-        <div style="font-size:12px;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Outstanding expenses</div>
+        <div style="font-size:12px;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;" data-i18n="admin.expenses.settleModal.outstandingExpensesLabel">Outstanding expenses</div>
         <div id="settleList" style="max-height:300px;overflow-y:auto;border:1px solid var(--color-border);border-radius:6px;">
-          <div style="text-align:center;padding:30px;color:var(--color-text-muted);">Loading…</div>
+          <div style="text-align:center;padding:30px;color:var(--color-text-muted);" data-i18n="admin.expenses.common.loading">Loading…</div>
         </div>
         <div id="settleTotal" style="display:flex;justify-content:flex-end;margin-top:12px;font-weight:600;font-family:'Inter', -apple-system, sans-serif;font-size:18px;">0 ₫ selected</div>
         <div id="settleError" style="display:none;color:var(--color-danger);font-size:12px;margin-top:8px;"></div>
         <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
-          <button class="btn btn-secondary" onclick="closeSettleModal()">Cancel</button>
-          <button class="btn btn-primary" id="settleSubmitBtn">Settle selected</button>
+          <button class="btn btn-secondary" onclick="closeSettleModal()" data-i18n="admin.expenses.modal.cancelBtn">Cancel</button>
+          <button class="btn btn-primary" id="settleSubmitBtn" data-i18n="admin.expenses.settleModal.settleSelectedBtn">Settle selected</button>
         </div>
       </div>
     </div>
@@ -492,44 +498,44 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   <div class="modal-overlay" id="bonusModal">
     <div class="modal" style="max-width:520px;">
       <div class="modal-header">
-        <span class="modal-title">Record bonus</span>
-        <button class="modal-close" onclick="closeBonusModal()" aria-label="Close">
+        <span class="modal-title" data-i18n="admin.expenses.bonusModal.title">Record bonus</span>
+        <button class="modal-close" onclick="closeBonusModal()" aria-label="Close" data-i18n-aria="admin.expenses.common.close">
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
       <div class="modal-body">
         <div class="form-group">
-          <label class="form-label">Recipient <span style="color:var(--color-danger);">*</span></label>
-          <input type="text" class="form-control" id="bonusRecipient" list="bonusRecipientOptions" placeholder="e.g. Nhi" autocomplete="off" />
+          <label class="form-label"><span data-i18n="admin.expenses.bonusModal.recipientLabel">Recipient</span> <span style="color:var(--color-danger);">*</span></label>
+          <input type="text" class="form-control" id="bonusRecipient" list="bonusRecipientOptions" placeholder="e.g. Nhi" autocomplete="off" data-i18n-placeholder="admin.expenses.bonusModal.recipientPlaceholder" />
           <datalist id="bonusRecipientOptions"></datalist>
         </div>
         <div class="form-group" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
           <div>
-            <label class="form-label">Year</label>
+            <label class="form-label" data-i18n="admin.expenses.bonusModal.yearLabel">Year</label>
             <input type="number" class="form-control" id="bonusYear" min="2020" max="2100" />
           </div>
           <div>
-            <label class="form-label">Month</label>
+            <label class="form-label" data-i18n="admin.expenses.bonusModal.monthLabel">Month</label>
             <select class="form-control" id="bonusMonth">
-              <option value="1">Jan</option><option value="2">Feb</option><option value="3">Mar</option>
-              <option value="4">Apr</option><option value="5">May</option><option value="6">Jun</option>
-              <option value="7">Jul</option><option value="8">Aug</option><option value="9">Sep</option>
-              <option value="10">Oct</option><option value="11">Nov</option><option value="12">Dec</option>
+              <option value="1" data-i18n="admin.expenses.months.jan">Jan</option><option value="2" data-i18n="admin.expenses.months.feb">Feb</option><option value="3" data-i18n="admin.expenses.months.mar">Mar</option>
+              <option value="4" data-i18n="admin.expenses.months.apr">Apr</option><option value="5" data-i18n="admin.expenses.months.may">May</option><option value="6" data-i18n="admin.expenses.months.jun">Jun</option>
+              <option value="7" data-i18n="admin.expenses.months.jul">Jul</option><option value="8" data-i18n="admin.expenses.months.aug">Aug</option><option value="9" data-i18n="admin.expenses.months.sep">Sep</option>
+              <option value="10" data-i18n="admin.expenses.months.oct">Oct</option><option value="11" data-i18n="admin.expenses.months.nov">Nov</option><option value="12" data-i18n="admin.expenses.months.dec">Dec</option>
             </select>
           </div>
         </div>
         <div class="form-group">
-          <label class="form-label">Amount (VND) <span style="color:var(--color-danger);">*</span></label>
+          <label class="form-label"><span data-i18n="admin.expenses.bonusModal.amountLabel">Amount (VND)</span> <span style="color:var(--color-danger);">*</span></label>
           <input type="number" class="form-control" id="bonusAmount" placeholder="0" min="1" />
         </div>
         <div class="form-group">
-          <label class="form-label">Reason</label>
-          <input type="text" class="form-control" id="bonusReason" placeholder="e.g. Filming May 2026" />
+          <label class="form-label" data-i18n="admin.expenses.bonusModal.reasonLabel">Reason</label>
+          <input type="text" class="form-control" id="bonusReason" placeholder="e.g. Filming May 2026" data-i18n-placeholder="admin.expenses.bonusModal.reasonPlaceholder" />
         </div>
         <div id="bonusError" style="display:none;color:var(--color-danger);font-size:12px;margin-bottom:8px;"></div>
         <div style="display:flex;gap:8px;justify-content:flex-end;">
-          <button class="btn btn-secondary" onclick="closeBonusModal()">Cancel</button>
-          <button class="btn btn-primary" id="bonusSubmitBtn">Record</button>
+          <button class="btn btn-secondary" onclick="closeBonusModal()" data-i18n="admin.expenses.modal.cancelBtn">Cancel</button>
+          <button class="btn btn-primary" id="bonusSubmitBtn" data-i18n="admin.expenses.bonusModal.recordBtn">Record</button>
         </div>
       </div>
     </div>
@@ -706,6 +712,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 </style>
 
 <script>
+  import { t, getLocale, translatePage } from '/src/i18n/index.js';
   const API = import.meta.env.PUBLIC_API_URL;
   const token = localStorage.getItem("token");
   if (!token) window.location.href = '/login';
@@ -734,7 +741,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   });
 
   function onMonthChange() {
-    const label = new Date(selectedYear, selectedMonth - 1).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+    const label = new Date(selectedYear, selectedMonth - 1).toLocaleDateString(getLocale() === "vi" ? "vi-VN" : "en-US", { month: "long", year: "numeric" });
     document.getElementById("expenseMonthLabel").textContent = label;
     document.getElementById("bonusMonthLabel").textContent = label;
     // Reload active tab's data
@@ -779,17 +786,17 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   function recalcSalaryTotal() {
     let total = 0;
     document.querySelectorAll('.salary-input').forEach(i => { total += Number(i.value) || 0; });
-    document.getElementById('salaryTotalPill').textContent = 'Total: ' + Math.round(total).toLocaleString('en-US') + ' ₫';
+    document.getElementById('salaryTotalPill').textContent = t('admin.expenses.salaries.totalLabel', { amount: Math.round(total).toLocaleString('en-US') });
   }
   async function loadSalaries() {
     const { y, m } = salaryYm();
     const tbody = document.getElementById('salaryTable');
-    tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--color-text-muted);padding:20px;">Loading…</td></tr>';
+    tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;color:var(--color-text-muted);padding:20px;">${t('admin.expenses.common.loading')}</td></tr>`;
     try {
       const res = await fetch(`${API}/api/accounting/monthly-salaries?year=${y}&month=${m}`, { headers: { Authorization: 'Bearer ' + token } });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const rows = await res.json();
-      if (!rows.length) { tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--color-text-muted);padding:20px;">No active staff.</td></tr>'; return; }
+      if (!rows.length) { tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;color:var(--color-text-muted);padding:20px;">${t('admin.expenses.salaries.noActiveStaff')}</td></tr>`; return; }
       tbody.innerHTML = rows.map(r => `
         <tr>
           <td style="font-weight:650;">${escapeHtml(r.staffName)}</td>
@@ -802,14 +809,14 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       document.querySelectorAll('.salary-input').forEach(i => i.addEventListener('input', recalcSalaryTotal));
       recalcSalaryTotal();
     } catch (e) {
-      tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--color-danger);padding:20px;">Failed to load salaries.</td></tr>';
+      tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;color:var(--color-danger);padding:20px;">${t('admin.expenses.salaries.failedLoad')}</td></tr>`;
     }
   }
   async function saveSalaries() {
     const { y, m } = salaryYm();
     const btn = document.getElementById('saveSalariesBtn');
     const msg = document.getElementById('salarySaveMsg');
-    btn.disabled = true; btn.textContent = 'Saving…'; msg.style.display = 'none';
+    btn.disabled = true; btn.textContent = t('admin.expenses.salaries.saving'); msg.style.display = 'none';
     try {
       const inputs = Array.from(document.querySelectorAll('.salary-input'));
       for (const i of inputs) {
@@ -819,12 +826,12 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           body: JSON.stringify({ staffId: i.dataset.staffId, year: y, month: m, amount: Number(i.value) || 0 }),
         });
       }
-      msg.textContent = 'Saved ✓'; msg.style.color = 'var(--color-success)'; msg.style.display = 'inline';
+      msg.textContent = t('admin.expenses.salaries.saved'); msg.style.color = 'var(--color-success)'; msg.style.display = 'inline';
       setTimeout(() => { msg.style.display = 'none'; }, 2500);
     } catch (e) {
-      msg.textContent = 'Save failed'; msg.style.color = 'var(--color-danger)'; msg.style.display = 'inline';
+      msg.textContent = t('admin.expenses.salaries.saveFailed'); msg.style.color = 'var(--color-danger)'; msg.style.display = 'inline';
     } finally {
-      btn.disabled = false; btn.textContent = 'Save salaries';
+      btn.disabled = false; btn.textContent = t('admin.expenses.salaries.saveBtn');
     }
   }
   document.getElementById('saveSalariesBtn').addEventListener('click', saveSalaries);
@@ -865,7 +872,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   function openModal() {
     // Fresh "Log expense": clear edit state and default the date to today.
     editingExpenseId = null;
-    document.getElementById("expenseModalTitle").textContent = "Log expense";
+    document.getElementById("expenseModalTitle").textContent = t("admin.expenses.modal.logExpenseTitle");
     resetModal();
     document.getElementById("exDate").value = _todayISO();
     showExpenseModal();
@@ -875,7 +882,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     const e = (allExpenses || []).find(x => x.id === id);
     if (!e) return;
     editingExpenseId = id;
-    document.getElementById("expenseModalTitle").textContent = "Edit expense";
+    document.getElementById("expenseModalTitle").textContent = t("admin.expenses.modal.editExpenseTitle");
     setExpenseType(e.expenseType || "OPEX");
     setFundSource(e.fundSource || "OPERATIONS");
     setPayBy(e.paidBy || "COMPANY");
@@ -943,13 +950,13 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         const hint = document.getElementById("staffEmptyHint");
         const list = Array.isArray(rows) ? rows : [];
         if (!list.length) {
-          sel.innerHTML = `<option value="" disabled selected>No staff available</option>`;
+          sel.innerHTML = `<option value="" disabled selected>${t("admin.expenses.modal.noStaffOption")}</option>`;
           hint.style.display = "block";
           return;
         }
         list.sort((a, b) => String(a.name ?? "").localeCompare(String(b.name ?? "")));
         sel.innerHTML =
-          `<option value="" disabled selected>Select a staff member…</option>` +
+          `<option value="" disabled selected>${t("admin.expenses.modal.staffSelectPlaceholder")}</option>` +
           list.map(s => {
             const name = escapeHtml(s.name ?? "");
             return `<option value="${name}">${name}${s.role ? ` — ${escapeHtml(s.role)}` : ""}</option>`;
@@ -957,7 +964,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         hint.style.display = "none";
       })
       .catch(() => {
-        document.getElementById("exStaffName").innerHTML = `<option value="" disabled selected>Unable to load staff</option>`;
+        document.getElementById("exStaffName").innerHTML = `<option value="" disabled selected>${t("admin.expenses.modal.staffLoadError")}</option>`;
         document.getElementById("staffEmptyHint").style.display = "block";
       });
   }
@@ -994,11 +1001,11 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
               <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--color-surface-raised);border:1px solid var(--color-border-subtle);border-radius:8px;">
                 <div>
                   <div style="font-weight:600;">${escapeHtml(r.staffName)}</div>
-                  <div style="font-size:11px;color:var(--color-text-muted);">${r.expenseCount} expense${r.expenseCount === 1 ? "" : "s"} pending</div>
+                  <div style="font-size:11px;color:var(--color-text-muted);">${t(r.expenseCount === 1 ? "admin.expenses.reimb.pendingCountSingular" : "admin.expenses.reimb.pendingCountPlural", { count: r.expenseCount })}</div>
                 </div>
                 <div style="display:flex;align-items:center;gap:12px;">
                   <div style="font-family:'Inter', -apple-system, sans-serif;font-size:18px;font-weight:600;">${Number(r.totalAmount).toLocaleString()} ₫</div>
-                  <button class="btn btn-secondary btn-sm" data-settle-staff="${escapeHtml(r.staffName)}">Settle…</button>
+                  <button class="btn btn-secondary btn-sm" data-settle-staff="${escapeHtml(r.staffName)}">${t("admin.expenses.reimb.settleBtn")}</button>
                 </div>
               </div>`).join("")}
           </div>`;
@@ -1019,7 +1026,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       .sort((a, b) => new Date(b.dateIncurred) - new Date(a.dateIncurred));
 
     if (!filtered.length) {
-      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--color-text-muted);">No expenses for this month</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--color-text-muted);">${t("admin.expenses.log.noExpenses")}</td></tr>`;
       tfoot.style.display = "none";
       return;
     }
@@ -1027,16 +1034,16 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     tbody.innerHTML = filtered.map(e => {
       const paidStatus = e.paidStatus ?? "PAID";
       const paidBadge = paidStatus === "PAID"
-        ? `<span class="badge badge-success" style="font-size:10px;">Paid</span>`
-        : `<span class="badge badge-warning" style="font-size:10px;">Not paid</span>`;
+        ? `<span class="badge badge-success" style="font-size:10px;">${t("admin.expenses.log.paidBadge")}</span>`
+        : `<span class="badge badge-warning" style="font-size:10px;">${t("admin.expenses.log.notPaidBadge")}</span>`;
       const outstanding = Number(e.outstandingAmount ?? 0);
       const outstandingHint = outstanding > 0
-        ? `<div style="font-size:10px;color:var(--color-warning);margin-top:2px;">${outstanding.toLocaleString()} ₫ outstanding</div>`
+        ? `<div style="font-size:10px;color:var(--color-warning);margin-top:2px;">${t("admin.expenses.log.outstandingAmount", { amount: outstanding.toLocaleString() })}</div>`
         : "";
 
       const paidCell = paidStatus === "PAID"
-        ? `${paidBadge}${e.reimbursementSettled ? `<div style="font-size:10px;color:var(--color-success);margin-top:2px;">Reimbursed in ${e.settledForYear}-${String(e.settledForMonth).padStart(2,"0")}</div>` : ""}`
-        : `${paidBadge}${outstandingHint}<button class="btn btn-secondary btn-sm" style="margin-top:6px;font-size:10px;padding:3px 8px;" data-mark-paid="${e.id}" title="Mark this expense as paid to the vendor">Mark paid</button>`;
+        ? `${paidBadge}${e.reimbursementSettled ? `<div style="font-size:10px;color:var(--color-success);margin-top:2px;">${t("admin.expenses.log.reimbursedIn", { ym: `${e.settledForYear}-${String(e.settledForMonth).padStart(2,"0")}` })}</div>` : ""}`
+        : `${paidBadge}${outstandingHint}<button class="btn btn-secondary btn-sm" style="margin-top:6px;font-size:10px;padding:3px 8px;" data-mark-paid="${e.id}" title="${t("admin.expenses.log.markPaidTooltip")}">${t("admin.expenses.log.markPaid")}</button>`;
 
       const fs = e.fundSource || "OPERATIONS";
       const fundBadge = fs === "MARKETING"
@@ -1047,8 +1054,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
       return `
         <tr>
-          <td class="text-muted text-sm" style="white-space:nowrap;">${new Date(e.dateIncurred).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
-            <button class="btn btn-secondary btn-sm" style="margin-left:4px;font-size:10px;padding:2px 6px;" data-edit-expense="${e.id}" title="Edit this expense (amount, category, date…)">✎</button>
+          <td class="text-muted text-sm" style="white-space:nowrap;">${new Date(e.dateIncurred).toLocaleDateString(getLocale() === "vi" ? "vi-VN" : "en-US", { month: "short", day: "numeric" })}
+            <button class="btn btn-secondary btn-sm" style="margin-left:4px;font-size:10px;padding:2px 6px;" data-edit-expense="${e.id}" title="${t("admin.expenses.log.editTooltip")}">✎</button>
           </td>
           <td><span class="badge ${e.expenseType === "CAPEX" ? "badge-warning" : e.expenseType === "COGS" ? "badge-danger" : "badge-default"}" style="font-size:10px;">${e.expenseType ?? "OPEX"}</span></td>
           <td><span class="badge badge-default">${escapeHtml(e.category ?? "")}</span></td>
@@ -1057,7 +1064,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             ${e.vendorName ? `<div style="font-size:10px;color:var(--color-text-muted);margin-top:2px;">${escapeHtml(e.vendorName)}</div>` : ""}
           </td>
           <td class="hidden-mobile">${fundBadge}</td>
-          <td style="font-size:12px;">${e.paidBy === "STAFF" ? `⚠ ${escapeHtml(e.staffName ?? "Staff")} (reimburse)` : "Company"}</td>
+          <td style="font-size:12px;">${e.paidBy === "STAFF" ? `⚠ ${escapeHtml(e.staffName ?? t("admin.expenses.log.staffFallback"))} (${t("admin.expenses.log.reimburseSuffix")})` : t("admin.expenses.log.company")}</td>
           <td>${paidCell}</td>
           <td class="font-semibold" style="color:var(--color-danger);">−${e.amount?.toLocaleString()} ₫</td>
         </tr>`;
@@ -1110,20 +1117,20 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
     if (!category) {
       window.showToast
-        ? window.showToast("Please select a category.", "warning")
-        : alert("Please select a category.");
+        ? window.showToast(t("admin.expenses.toast.categoryRequired"), "warning")
+        : alert(t("admin.expenses.toast.categoryRequired"));
       return;
     }
     if (!amount || amount <= 0) {
       window.showToast
-        ? window.showToast("Please enter a valid amount.", "warning")
-        : alert("Please enter a valid amount.");
+        ? window.showToast(t("admin.expenses.toast.amountInvalid"), "warning")
+        : alert(t("admin.expenses.toast.amountInvalid"));
       return;
     }
     if (payBy === "STAFF" && !staffName) {
       window.showToast
-        ? window.showToast("Please select a staff member.", "warning")
-        : alert("Please select a staff member.");
+        ? window.showToast(t("admin.expenses.toast.staffRequired"), "warning")
+        : alert(t("admin.expenses.toast.staffRequired"));
       return;
     }
 
@@ -1161,7 +1168,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        const msg = body.message || `Save failed (${res.status})`;
+        const msg = body.message || t("admin.expenses.toast.saveFailedGeneric", { status: res.status });
         window.showToast ? window.showToast(msg, "error") : alert(msg);
         return;
       }
@@ -1171,9 +1178,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       resetModal();
       loadExpenses();
       loadPoolBalances();
-      window.showToast && window.showToast(wasEdit ? "Expense updated." : "Expense saved.", "success");
+      window.showToast && window.showToast(wasEdit ? t("admin.expenses.toast.expenseUpdated") : t("admin.expenses.toast.expenseSaved"), "success");
     } catch (err) {
-      const msg = "Could not reach server — check your connection.";
+      const msg = t("admin.expenses.toast.networkError");
       window.showToast ? window.showToast(msg, "error") : alert(msg);
     }
   }
@@ -1185,13 +1192,13 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       headers: { Authorization: "Bearer " + token },
     });
     if (!res.ok) {
-      const body = await res.json().catch(() => ({ message: "Could not mark paid" }));
+      const body = await res.json().catch(() => ({ message: t("admin.expenses.toast.markPaidFailed") }));
       window.showToast
-        ? window.showToast(body.message || "Could not mark paid", "error")
-        : alert(body.message || "Could not mark paid");
+        ? window.showToast(body.message || t("admin.expenses.toast.markPaidFailed"), "error")
+        : alert(body.message || t("admin.expenses.toast.markPaidFailed"));
       return;
     }
-    window.showToast && window.showToast("Marked as paid.", "success");
+    window.showToast && window.showToast(t("admin.expenses.toast.markedPaid"), "success");
     loadExpenses();
   }
 
@@ -1210,8 +1217,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     const url = `${API}/api/accounting/pnl-grid?endYear=${selectedYear}&endMonth=${selectedMonth}&months=${currentMonths}`;
     const r = await fetch(url, { headers: { Authorization: 'Bearer ' + token } });
     if (!r.ok) {
-      const err = await r.json().catch(() => ({ message: 'Failed to load P&L grid' }));
-      window.showToast?.(err.message || 'Failed to load P&L grid', 'error');
+      const err = await r.json().catch(() => ({ message: t('admin.expenses.pnl.failedToLoad') }));
+      window.showToast?.(err.message || t('admin.expenses.pnl.failedToLoad'), 'error');
       return;
     }
     gridCache = await r.json();
@@ -1232,14 +1239,14 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     document.getElementById('pnlTitle').textContent =
       `${gridCache.columns[0].label} → ${gridCache.columns[gridCache.columns.length - 1].label}`;
     document.getElementById('pnlSubtitle').textContent =
-      `${gridCache.months} months · all amounts in VND`;
+      t('admin.expenses.pnl.monthsSubtitle', { months: gridCache.months });
 
     const head = document.getElementById('pnlHead');
     head.innerHTML = `
       <tr>
-        <th class="label-cell">Line item</th>
+        <th class="label-cell">${t('admin.expenses.pnl.lineItem')}</th>
         ${gridCache.columns.map(c => `<th class="num">${escapeHtml(c.label)}</th>`).join('')}
-        <th class="num col-total">Total</th>
+        <th class="num col-total">${t('admin.expenses.pnl.total')}</th>
       </tr>
     `;
 
@@ -1288,7 +1295,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
-    window.showToast?.('CSV exported', 'success');
+    window.showToast?.(t('admin.expenses.pnl.csvExported'), 'success');
   }
 
   // ══════════════════════════════════════════════════════════════════
@@ -1307,11 +1314,11 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         document.getElementById("washoutEmpty").style.display = "none";
 
         document.getElementById("washoutKpis").innerHTML = `
-          <div class="kpi-card"><div class="kpi-label">Total Revenue</div><div class="kpi-value" style="font-size:18px;">${(w.totalSalesRevenue ?? 0).toLocaleString()} ₫</div></div>
-          <div class="kpi-card"><div class="kpi-label">Payroll (commissions)</div><div class="kpi-value" style="font-size:18px;color:var(--color-danger);">−${(w.totalPayroll ?? 0).toLocaleString()} ₫</div></div>
-          <div class="kpi-card"><div class="kpi-label">Salaries</div><div class="kpi-value" style="font-size:18px;color:var(--color-danger);">−${(w.totalSalaries ?? 0).toLocaleString()} ₫</div></div>
-          <div class="kpi-card"><div class="kpi-label">Fixed Expenses</div><div class="kpi-value" style="font-size:18px;color:var(--color-danger);">−${(w.totalFixedExpenses ?? 0).toLocaleString()} ₫</div></div>
-          <div class="kpi-card" style="border-color:${isPos ? "var(--color-success)" : "var(--color-danger)"}"><div class="kpi-label">Net Profit</div><div class="kpi-value" style="font-size:18px;color:${isPos ? "var(--color-success)" : "var(--color-danger)"};">${net.toLocaleString()} ₫</div></div>
+          <div class="kpi-card"><div class="kpi-label">${t("admin.expenses.washout.kpiTotalRevenue")}</div><div class="kpi-value" style="font-size:18px;">${(w.totalSalesRevenue ?? 0).toLocaleString()} ₫</div></div>
+          <div class="kpi-card"><div class="kpi-label">${t("admin.expenses.washout.kpiPayroll")}</div><div class="kpi-value" style="font-size:18px;color:var(--color-danger);">−${(w.totalPayroll ?? 0).toLocaleString()} ₫</div></div>
+          <div class="kpi-card"><div class="kpi-label">${t("admin.expenses.washout.kpiSalaries")}</div><div class="kpi-value" style="font-size:18px;color:var(--color-danger);">−${(w.totalSalaries ?? 0).toLocaleString()} ₫</div></div>
+          <div class="kpi-card"><div class="kpi-label">${t("admin.expenses.washout.kpiFixedExpenses")}</div><div class="kpi-value" style="font-size:18px;color:var(--color-danger);">−${(w.totalFixedExpenses ?? 0).toLocaleString()} ₫</div></div>
+          <div class="kpi-card" style="border-color:${isPos ? "var(--color-success)" : "var(--color-danger)"}"><div class="kpi-label">${t("admin.expenses.washout.kpiNetProfit")}</div><div class="kpi-value" style="font-size:18px;color:${isPos ? "var(--color-success)" : "var(--color-danger)"};">${net.toLocaleString()} ₫</div></div>
         `;
 
         const mktPct = w.marketingPercentageApplied ?? 5;
@@ -1323,22 +1330,22 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
         const mktCumBal = poolBalances ? poolBalances.marketing.balance : null;
         const savCumBal = poolBalances ? poolBalances.savings.balance : null;
-        const mktPoolHint = mktCumBal !== null ? `<div style="font-size:10px;color:var(--color-text-muted);margin-top:4px;">Pool balance: ${mktCumBal.toLocaleString()} ₫</div>` : "";
-        const savPoolHint = savCumBal !== null ? `<div style="font-size:10px;color:var(--color-text-muted);margin-top:4px;">Pool balance: ${savCumBal.toLocaleString()} ₫</div>` : "";
+        const mktPoolHint = mktCumBal !== null ? `<div style="font-size:10px;color:var(--color-text-muted);margin-top:4px;">${t("admin.expenses.washout.poolBalanceLabel", { amount: mktCumBal.toLocaleString() })}</div>` : "";
+        const savPoolHint = savCumBal !== null ? `<div style="font-size:10px;color:var(--color-text-muted);margin-top:4px;">${t("admin.expenses.washout.poolBalanceLabel", { amount: savCumBal.toLocaleString() })}</div>` : "";
 
         document.getElementById("washoutAlloc").innerHTML = `
           <div class="kpi-card" style="border-color:rgba(124,58,237,.3);">
-            <div class="kpi-label" style="font-size:10px;">📢 Marketing Fund (${mktPct}%)</div>
+            <div class="kpi-label" style="font-size:10px;">${t("admin.expenses.washout.marketingFundLabel", { pct: mktPct })}</div>
             <div class="kpi-value" style="font-size:17px;color:var(--color-brand-accent);">${marketing.toLocaleString()} ₫</div>
             ${mktPoolHint}
           </div>
           <div class="kpi-card" style="border-color:rgba(16,185,129,.3);">
-            <div class="kpi-label" style="font-size:10px;">🏦 Savings Reserve (${savPct}%)</div>
+            <div class="kpi-label" style="font-size:10px;">${t("admin.expenses.washout.savingsReserveLabel", { pct: savPct })}</div>
             <div class="kpi-value" style="font-size:17px;color:var(--color-success);">${savings.toLocaleString()} ₫</div>
             ${savPoolHint}
           </div>
           <div class="kpi-card" style="border-color:rgba(245,158,11,.3);">
-            <div class="kpi-label" style="font-size:10px;">👑 Owner Split (${ownPct}%)</div>
+            <div class="kpi-label" style="font-size:10px;">${t("admin.expenses.washout.ownerSplitLabel", { pct: ownPct })}</div>
             <div class="kpi-value" style="font-size:17px;color:var(--color-warning);">${ownerSplit.toLocaleString()} ₫</div>
           </div>
         `;
@@ -1400,9 +1407,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
   // ── Ledger modal ───────────────────────────────────────────────
   function openLedgerModal(poolType) {
-    const label = poolType === "MARKETING" ? "📢 Marketing Pool Ledger" : "🏦 Savings Reserve Ledger";
+    const label = poolType === "MARKETING" ? t("admin.expenses.ledger.marketingTitle") : t("admin.expenses.ledger.savingsTitle");
     document.getElementById("ledgerModalTitle").textContent = label;
-    document.getElementById("ledgerModalBody").innerHTML = `<div style="text-align:center;padding:40px;color:var(--color-text-muted);">Loading…</div>`;
+    document.getElementById("ledgerModalBody").innerHTML = `<div style="text-align:center;padding:40px;color:var(--color-text-muted);">${t("admin.expenses.common.loading")}</div>`;
     document.getElementById("ledgerModal").classList.add("open");
 
     fetch(`${API}/api/accounting/fund-pools/${poolType}/ledger`, {
@@ -1412,22 +1419,22 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       .then((ledger) => {
         const body = document.getElementById("ledgerModalBody");
         if (!ledger.entries || !ledger.entries.length) {
-          body.innerHTML = `<div style="text-align:center;padding:40px;color:var(--color-text-muted);">No entries yet. Compute a washout to generate the first allocation.</div>`;
+          body.innerHTML = `<div style="text-align:center;padding:40px;color:var(--color-text-muted);">${t("admin.expenses.ledger.noEntries")}</div>`;
           return;
         }
         body.innerHTML = `
           <div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
-            <div style="font-size:13px;color:var(--color-text-muted);">Total entries: ${ledger.entries.length}</div>
-            <div style="font-family:'Inter', -apple-system, sans-serif;font-size:20px;font-weight:700;color:${ledger.runningBalance >= 0 ? 'var(--color-success)' : 'var(--color-danger)'};">Balance: ${ledger.runningBalance.toLocaleString()} ₫</div>
+            <div style="font-size:13px;color:var(--color-text-muted);">${t("admin.expenses.ledger.totalEntries", { count: ledger.entries.length })}</div>
+            <div style="font-family:'Inter', -apple-system, sans-serif;font-size:20px;font-weight:700;color:${ledger.runningBalance >= 0 ? 'var(--color-success)' : 'var(--color-danger)'};">${t("admin.expenses.ledger.balance", { amount: ledger.runningBalance.toLocaleString() })}</div>
           </div>
           <table style="width:100%;font-size:12px;border-collapse:collapse;">
             <thead>
               <tr style="text-align:left;color:var(--color-text-muted);font-size:11px;border-bottom:2px solid var(--color-border);">
-                <th style="padding:6px 4px;">Date</th>
-                <th style="padding:6px 4px;">Type</th>
-                <th style="padding:6px 4px;">Description</th>
-                <th style="padding:6px 4px;text-align:right;">Amount</th>
-                <th style="padding:6px 4px;text-align:right;">Balance</th>
+                <th style="padding:6px 4px;">${t("admin.expenses.ledger.colDate")}</th>
+                <th style="padding:6px 4px;">${t("admin.expenses.ledger.colType")}</th>
+                <th style="padding:6px 4px;">${t("admin.expenses.ledger.colDescription")}</th>
+                <th style="padding:6px 4px;text-align:right;">${t("admin.expenses.ledger.colAmount")}</th>
+                <th style="padding:6px 4px;text-align:right;">${t("admin.expenses.ledger.colBalance")}</th>
               </tr>
             </thead>
             <tbody>
@@ -1438,10 +1445,10 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
                 const balColor = entry.runningBalanceAfter >= 0 ? "var(--color-success)" : "var(--color-danger)";
                 return `
                   <tr style="border-bottom:1px solid var(--color-border-subtle);">
-                    <td style="padding:8px 4px;color:var(--color-text-muted);">${new Date(entry.date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "2-digit" })}</td>
+                    <td style="padding:8px 4px;color:var(--color-text-muted);">${new Date(entry.date).toLocaleDateString(getLocale() === "vi" ? "vi-VN" : "en-US", { month: "short", day: "numeric", year: "2-digit" })}</td>
                     <td style="padding:8px 4px;">${isCredit
-                      ? '<span style="font-size:10px;background:rgba(16,185,129,.12);color:var(--color-success);padding:2px 6px;border-radius:4px;font-weight:600;">ALLOCATION</span>'
-                      : '<span style="font-size:10px;background:rgba(239,68,68,.08);color:var(--color-danger);padding:2px 6px;border-radius:4px;font-weight:600;">EXPENSE</span>'}</td>
+                      ? `<span style="font-size:10px;background:rgba(16,185,129,.12);color:var(--color-success);padding:2px 6px;border-radius:4px;font-weight:600;">${t("admin.expenses.ledger.allocation")}</span>`
+                      : `<span style="font-size:10px;background:rgba(239,68,68,.08);color:var(--color-danger);padding:2px 6px;border-radius:4px;font-weight:600;">${t("admin.expenses.ledger.expense")}</span>`}</td>
                     <td style="padding:8px 4px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(entry.description ?? "—")}${entry.category ? ` <span style="color:var(--color-text-muted);">[${escapeHtml(entry.category)}]</span>` : ""}</td>
                     <td style="padding:8px 4px;text-align:right;font-weight:600;color:${amtColor};">${sign}${entry.amount.toLocaleString()} ₫</td>
                     <td style="padding:8px 4px;text-align:right;font-weight:600;color:${balColor};">${entry.runningBalanceAfter.toLocaleString()} ₫</td>
@@ -1451,7 +1458,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           </table>`;
       })
       .catch(() => {
-        document.getElementById("ledgerModalBody").innerHTML = `<div style="text-align:center;padding:40px;color:var(--color-danger);">Failed to load ledger.</div>`;
+        document.getElementById("ledgerModalBody").innerHTML = `<div style="text-align:center;padding:40px;color:var(--color-danger);">${t("admin.expenses.ledger.failedLoad")}</div>`;
       });
   }
 
@@ -1488,7 +1495,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   function renderSettleList() {
     const list = document.getElementById("settleList");
     if (!settleExpenses.length) {
-      list.innerHTML = `<div style="text-align:center;padding:30px;color:var(--color-text-muted);">No outstanding expenses.</div>`;
+      list.innerHTML = `<div style="text-align:center;padding:30px;color:var(--color-text-muted);">${t("admin.expenses.settleModal.noOutstanding")}</div>`;
       return;
     }
     list.innerHTML = settleExpenses.map(e => `
@@ -1496,7 +1503,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         <input type="checkbox" data-settle-id="${e.id}" data-amount="${e.amount}" checked />
         <div style="flex:1;">
           <div style="font-size:13px;">${escapeHtml(e.description ?? "")}</div>
-          <div style="font-size:11px;color:var(--color-text-muted);">${new Date(e.dateIncurred).toLocaleDateString()} · ${escapeHtml(e.category ?? "")}</div>
+          <div style="font-size:11px;color:var(--color-text-muted);">${new Date(e.dateIncurred).toLocaleDateString(getLocale() === "vi" ? "vi-VN" : "en-US")} · ${escapeHtml(e.category ?? "")}</div>
         </div>
         <div style="font-weight:600;">${Number(e.amount).toLocaleString()} ₫</div>
       </label>`).join("");
@@ -1508,7 +1515,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   function recalcSettleTotal() {
     const total = Array.from(document.querySelectorAll("#settleList input[data-settle-id]:checked"))
       .reduce((s, cb) => s + (parseFloat(cb.getAttribute("data-amount")) || 0), 0);
-    document.getElementById("settleTotal").textContent = `${total.toLocaleString()} ₫ selected`;
+    document.getElementById("settleTotal").textContent = t("admin.expenses.settleModal.selectedTotal", { amount: total.toLocaleString() });
   }
 
   document.getElementById("settleSubmitBtn").addEventListener("click", async () => {
@@ -1517,7 +1524,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     const ids = Array.from(document.querySelectorAll("#settleList input[data-settle-id]:checked"))
       .map(cb => cb.getAttribute("data-settle-id"));
     if (!ids.length) {
-      errEl.textContent = "Select at least one expense to settle.";
+      errEl.textContent = t("admin.expenses.settleModal.selectAtLeastOne");
       errEl.style.display = "block";
       return;
     }
@@ -1533,13 +1540,13 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       body: JSON.stringify(payload),
     });
     if (!r.ok) {
-      const body = await r.json().catch(() => ({ message: "Settle failed" }));
-      errEl.textContent = body.message || "Settle failed";
+      const body = await r.json().catch(() => ({ message: t("admin.expenses.settleModal.settleFailed") }));
+      errEl.textContent = body.message || t("admin.expenses.settleModal.settleFailed");
       errEl.style.display = "block";
       return;
     }
     closeSettleModal();
-    window.showToast && window.showToast(`Settled into ${payload.year}-${String(payload.month).padStart(2,"0")} — run the washout to apply.`);
+    window.showToast && window.showToast(t("admin.expenses.settleModal.settledToast", { ym: `${payload.year}-${String(payload.month).padStart(2,"0")}` }));
     loadExpenses();
   });
 
@@ -1547,7 +1554,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   //  BONUSES
   // ══════════════════════════════════════════════════════════════════
   function loadBonuses() {
-    const monthLabel = new Date(selectedYear, selectedMonth - 1).toLocaleString("en-US", { month: "long", year: "numeric" });
+    const monthLabel = new Date(selectedYear, selectedMonth - 1).toLocaleString(getLocale() === "vi" ? "vi-VN" : "en-US", { month: "long", year: "numeric" });
     document.getElementById("bonusMonthLabel").textContent = monthLabel;
     fetch(`${API}/api/accounting/bonuses/${selectedYear}/${selectedMonth}`, {
       headers: { Authorization: "Bearer " + token },
@@ -1560,7 +1567,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   function renderBonusList(rows) {
     const body = document.getElementById("bonusBody");
     if (!rows.length) {
-      body.innerHTML = `<div style="color:var(--color-text-muted);text-align:center;padding:20px;">No bonuses recorded for this month.</div>`;
+      body.innerHTML = `<div style="color:var(--color-text-muted);text-align:center;padding:20px;">${t("admin.expenses.bonuses.noneRecorded")}</div>`;
       return;
     }
     const total = rows.reduce((s, r) => s + Number(r.amount || 0), 0);
@@ -1569,8 +1576,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         ${rows.map(r => {
           const paid = r.paidStatus === "PAID";
           const badge = paid
-            ? `<span class="badge badge-success" style="font-size:10px;">Paid</span>`
-            : `<span class="badge badge-warning" style="font-size:10px;">Pending</span>`;
+            ? `<span class="badge badge-success" style="font-size:10px;">${t("admin.expenses.bonuses.paidBadge")}</span>`
+            : `<span class="badge badge-warning" style="font-size:10px;">${t("admin.expenses.bonuses.pendingBadge")}</span>`;
           return `
             <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--color-surface-raised);border:1px solid var(--color-border-subtle);border-radius:8px;gap:12px;">
               <div style="flex:1;min-width:0;">
@@ -1580,14 +1587,14 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
               <div style="font-family:'Inter', -apple-system, sans-serif;font-size:18px;font-weight:600;">${Number(r.amount).toLocaleString()} ₫</div>
               <div>${badge}</div>
               <div style="display:flex;gap:6px;">
-                ${paid ? "" : `<button class="btn btn-secondary btn-sm" data-mark-paid="${r.id}">Mark paid</button>`}
-                <button class="btn btn-secondary btn-sm" data-delete-bonus="${r.id}" title="Delete (typo correction)" style="color:var(--color-danger);">×</button>
+                ${paid ? "" : `<button class="btn btn-secondary btn-sm" data-mark-paid="${r.id}">${t("admin.expenses.bonuses.markPaid")}</button>`}
+                <button class="btn btn-secondary btn-sm" data-delete-bonus="${r.id}" title="${t("admin.expenses.bonuses.deleteTooltip")}" style="color:var(--color-danger);">×</button>
               </div>
             </div>`;
         }).join("")}
       </div>
       <div style="display:flex;justify-content:flex-end;margin-top:12px;font-weight:600;font-family:'Inter', -apple-system, sans-serif;font-size:18px;">
-        Month total: ${total.toLocaleString()} ₫
+        ${t("admin.expenses.bonuses.monthTotal", { amount: total.toLocaleString() })}
       </div>`;
     body.querySelectorAll("[data-mark-paid]").forEach(b =>
       b.addEventListener("click", () => markBonusPaid(b.getAttribute("data-mark-paid"))));
@@ -1604,7 +1611,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   }
 
   async function deleteBonus(id) {
-    if (!confirm("Delete this bonus? The next washout recompute will clear the credit.")) return;
+    if (!confirm(t("admin.expenses.bonuses.deleteConfirm"))) return;
     const r = await fetch(`${API}/api/accounting/bonuses/${id}`, {
       method: "DELETE",
       headers: { Authorization: "Bearer " + token },
@@ -1649,7 +1656,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       reason: document.getElementById("bonusReason").value.trim() || null,
     };
     if (!payload.recipientStaffName || payload.amount <= 0) {
-      errEl.textContent = "Recipient and a positive amount are required.";
+      errEl.textContent = t("admin.expenses.bonusModal.recipientRequired");
       errEl.style.display = "block";
       return;
     }
@@ -1659,8 +1666,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       body: JSON.stringify(payload),
     });
     if (!r.ok) {
-      const body = await r.json().catch(() => ({ message: "Could not record bonus" }));
-      errEl.textContent = body.message || "Could not record bonus";
+      const body = await r.json().catch(() => ({ message: t("admin.expenses.bonusModal.couldNotRecord") }));
+      errEl.textContent = body.message || t("admin.expenses.bonusModal.couldNotRecord");
       errEl.style.display = "block";
       return;
     }
@@ -1694,6 +1701,17 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   loadCategories();
   loadStaffOptions();
   loadPoolBalances();
+
+  // Re-render dynamic (JS-templated) content on locale switch, since the
+  // generic translatePage() only updates [data-i18n] static elements.
+  window.addEventListener("sp-locale-change", () => {
+    translatePage();
+    renderExpenseTable();
+    loadReimbursementsSummary();
+    loadBonuses();
+    if (activeTab === "pnl" && gridCache) renderPnlGrid();
+    if (activeTab === "salaries") loadSalaries();
+  });
 
   // ── Global exports (for onclick handlers in HTML) ──
   window.openModal = openModal;

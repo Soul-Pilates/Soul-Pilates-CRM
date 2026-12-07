@@ -8,10 +8,16 @@
 <html>
 <head>
   <meta http-equiv="refresh" content="0;url=/admin/expenses" />
-  <title>Redirecting…</title>
+  <title data-i18n="admin.pnl.pageTitle">Redirecting…</title>
 </head>
 <body>
-  <p>Redirecting to <a href="/admin/expenses">Expenses & P&L</a>…</p>
-  <script>window.location.href = '/admin/expenses';</script>
+  <p>
+    <span data-i18n="admin.pnl.redirectingPrefix">Redirecting to </span><a href="/admin/expenses" data-i18n="admin.pnl.expensesPnlLink">Expenses & P&L</a><span data-i18n="admin.pnl.ellipsis">…</span>
+  </p>
+  <script>
+    import { translatePage } from '../../i18n/index.js';
+    translatePage();
+    window.location.href = '/admin/expenses';
+  </script>
 </body>
 </html>

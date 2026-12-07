@@ -1,0 +1,148 @@
+{
+  "admin": {
+    "classBlueprintForm": {
+      "backToBlueprints": "Quay lại danh sách mẫu lớp",
+      "titleNew": "Mẫu lớp mới",
+      "titleEdit": "Chỉnh sửa mẫu lớp",
+      "subtitle": "Thiết lập lớp học, giá và lịch lặp lại",
+      "tabs": {
+        "general": "Chung",
+        "pricing": "Giá",
+        "schedule": "Lịch học"
+      },
+      "general": {
+        "classBasics": {
+          "title": "Thông tin cơ bản",
+          "nameLabel": "Tên lớp",
+          "namePlaceholder": "Ví dụ: Reformer Foundations",
+          "formatLabel": "Hình thức",
+          "formatGroup": "Nhóm",
+          "formatMat": "Lớp nhóm Mat",
+          "formatPrivate": "Riêng tư (Private)",
+          "difficultyLabel": "Mức độ",
+          "difficultyAllLevels": "Mọi trình độ",
+          "difficultyBeginner": "Mới bắt đầu",
+          "difficultyIntermediate": "Trung cấp",
+          "difficultyAdvanced": "Nâng cao",
+          "focusAreaLabel": "Vùng tập trung",
+          "focusAreaPlaceholder": "FULL_BODY",
+          "durationLabel": "Thời lượng (phút)",
+          "capacityLabel": "Sức chứa mặc định",
+          "equipmentLabel": "Thiết bị",
+          "equipmentHint": "(có thể chọn nhiều)",
+          "equipmentLoading": "— Đang tải thiết bị… —",
+          "equipmentCustomPlaceholder": "Nhập tên thiết bị tùy chỉnh…",
+          "equipmentCustomAdd": "Thêm",
+          "equipmentCustomHint": "Dùng khi mẫu lớp cũ có giá trị thiết bị dạng văn bản tự do."
+        },
+        "marketingCopy": {
+          "title": "Nội dung marketing",
+          "descriptionLabel": "Mô tả",
+          "descriptionPlaceholder": "Một đoạn văn khách hàng sẽ đọc trên trang đặt lịch…",
+          "benefitsLabel": "Lợi ích",
+          "benefitsHint": "(cách nhau bằng dấu phẩy)",
+          "benefitsPlaceholder": "Tư thế, Linh hoạt, Sức mạnh cơ lõi",
+          "goodForLabel": "Phù hợp cho",
+          "goodForPlaceholder": "Người mới bắt đầu, Giảm đau lưng dưới",
+          "tagsLabel": "Thẻ (tags)",
+          "tagsPlaceholder": "Tư thế, Giảm căng cổ"
+        },
+        "muscleFocus": {
+          "title": "Nhóm cơ tập trung",
+          "instructions": "Nhấp vào các nhóm cơ trên hình để chọn vùng mà lớp này tập trung vào. Nhấp lại để bỏ chọn.",
+          "front": "Phía trước",
+          "back": "Phía sau",
+          "selectedLabel": "Nhóm cơ đã chọn:",
+          "noneSelected": "Chưa chọn — nhấp vào cơ thể bên trên để chọn",
+          "clickToRemove": "Nhấp để bỏ {name}"
+        },
+        "imagery": {
+          "title": "Hình ảnh",
+          "heroLabel": "Ảnh bìa (trang chi tiết đặt lịch)",
+          "heroDisabledMessage": "Hãy lưu mẫu lớp trước, sau đó tải ảnh bìa lên.",
+          "heroHint": "Kích thước đề xuất 1600 x 900. JPEG / PNG / WebP tối đa 10 MB. Sẽ được chuyển sang WebP."
+        }
+      },
+      "pricing": {
+        "dropIn": {
+          "title": "Giá vé lẻ (Drop-in)",
+          "priceLabel": "Giá vé lẻ (VND)",
+          "taxRateLabel": "Thuế (%)",
+          "hint": "Giá vé lẻ được lưu lại cho mỗi buổi học khi lịch được tạo ra. Hệ thống POS lấy giá từ đây. Đặt 0 cho lớp miễn phí."
+        }
+      },
+      "schedule": {
+        "settings": {
+          "title": "Cài đặt",
+          "defaultInstructorLabel": "Huấn luyện viên mặc định",
+          "noneOption": "— Không chọn —",
+          "statusLabel": "Trạng thái",
+          "activeOption": "Hoạt động",
+          "inactiveOption": "Ngừng hoạt động",
+          "validFromLabel": "Hiệu lực từ",
+          "validToLabel": "Hiệu lực đến",
+          "studioRentalLabel": "Lớp thuê phòng tập",
+          "publicByDefaultLabel": "Công khai theo mặc định",
+          "publicByDefaultHint": "Khi bỏ chọn, các buổi học mới từ lớp này sẽ mặc định bị ẩn trên trang đặt lịch công khai. Từng buổi học riêng vẫn có thể được chuyển sang công khai từ lịch."
+        },
+        "recurringSlots": {
+          "title": "Khung giờ lặp lại",
+          "addDayBtn": "+ Thêm ngày",
+          "hint": "Chọn một ngày, sau đó thêm nhiều khung giờ tùy ý dưới ngày đó. Mỗi khung giờ sẽ trở thành một buổi học lặp lại.",
+          "empty": "Chưa có khung giờ lặp lại. Thêm một ngày ở trên để bắt đầu tạo buổi học.",
+          "allDaysAdded": "Đã thêm tất cả các ngày",
+          "capLabel": "sức chứa",
+          "capPlaceholder": "Mặc định",
+          "removeDayTitle": "Xóa {day} và tất cả khung giờ của ngày này",
+          "removeTimeTitle": "Xóa khung giờ này",
+          "addTimeBtn": "+ Thêm khung giờ",
+          "days": {
+            "sunday": "Chủ Nhật",
+            "monday": "Thứ Hai",
+            "tuesday": "Thứ Ba",
+            "wednesday": "Thứ Tư",
+            "thursday": "Thứ Năm",
+            "friday": "Thứ Sáu",
+            "saturday": "Thứ Bảy"
+          }
+        },
+        "exceptions": {
+          "title": "Ngày ngoại lệ",
+          "hint": "Những ngày cụ thể cần bỏ qua khi tạo lịch (ví dụ: ngày lễ, huấn luyện viên nghỉ).",
+          "none": "Không có ngày ngoại lệ",
+          "removeTitle": "Nhấp để xóa",
+          "addBtn": "+ Thêm"
+        }
+      },
+      "footer": {
+        "cancelBtn": "Hủy",
+        "saveBtnNew": "Lưu mẫu lớp",
+        "saveBtnEdit": "Lưu thay đổi"
+      },
+      "syncModal": {
+        "title": "Lịch học & Giá đã thay đổi",
+        "description": "Bạn đã thay đổi lịch học hàng tuần hoặc giá. Hãy chọn cách xử lý các buổi học đã được lên lịch trong tương lai.",
+        "updateExistingLabel": "Cập nhật lịch học & giá đã được tạo trước đó",
+        "updateExistingDesc": "Các buổi học đã lên lịch sẽ được cập nhật trực tiếp với giờ, sức chứa, huấn luyện viên và giá mới.",
+        "noUpdateWarning": "Các buổi học hiện có sẽ không được cập nhật. Các buổi học mới sẽ được tạo thêm bên cạnh các buổi cũ theo giờ mới.",
+        "alsoUpdateOverridesLabel": "Cũng cập nhật các buổi học đã được chỉnh sửa riêng",
+        "alsoUpdateOverridesDesc": "Các buổi học đã được chỉnh sửa riêng trên lịch cũng sẽ được cập nhật. Bỏ chọn = giữ nguyên như hiện tại.",
+        "applyChangesFromLabel": "Áp dụng thay đổi từ",
+        "applyChangesFromHint": "Các buổi học bắt đầu trước ngày & giờ này sẽ không bị thay đổi. Các buổi học đã diễn ra luôn được giữ nguyên.",
+        "cancelBtn": "Hủy",
+        "confirmBtn": "Lưu mẫu lớp"
+      },
+      "equipmentDropdown": {
+        "addPlaceholder": "— Thêm thiết bị… —",
+        "customLegacyOption": "— Giá trị tùy chỉnh / cũ —",
+        "inactiveSuffix": " (ngừng hoạt động)",
+        "removeAriaLabel": "Xóa {name}"
+      },
+      "errors": {
+        "classNameRequired": "Vui lòng nhập tên lớp.",
+        "saveFailed": "Lưu thất bại: {message}",
+        "loadFailed": "Không thể tải mẫu lớp: {message}"
+      }
+    }
+  }
+}

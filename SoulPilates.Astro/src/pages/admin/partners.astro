@@ -4,17 +4,17 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 <AdminLayout title="Referrals" activePage="partners" accessModules="partners,promotions">
   <div class="page-header referrals-header">
     <div>
-      <div class="page-title">Referrals</div>
-      <div class="page-subtitle">Manage referral partners, voucher handoffs, and customer-facing promotion codes from one place.</div>
+      <div class="page-title" data-i18n="admin.partners.title">Referrals</div>
+      <div class="page-subtitle" data-i18n="admin.partners.subtitle">Manage referral partners, voucher handoffs, and customer-facing promotion codes from one place.</div>
     </div>
     <div class="referrals-actions">
       <a href="/admin/partner-form" class="btn btn-primary" id="addReferralPartnerBtn" style="display:none;">
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        Add referral partner
+        <span data-i18n="admin.partners.addPartner">Add referral partner</span>
       </a>
       <button id="newPromoBtn" class="btn btn-primary" type="button" style="display:none;">
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        New promo code
+        <span data-i18n="admin.partners.newPromoCode">New promo code</span>
       </button>
     </div>
   </div>
@@ -96,18 +96,18 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   </style>
 
   <div class="referrals-tabbar" id="referralsTabbar">
-    <button type="button" class="referrals-tab" data-tab="partners">Referral Partners</button>
-    <button type="button" class="referrals-tab" data-tab="promotions">Promotions</button>
-    <button type="button" class="referrals-tab" data-tab="vouchers">Vouchers</button>
+    <button type="button" class="referrals-tab" data-tab="partners" data-i18n="admin.partners.tabs.partners">Referral Partners</button>
+    <button type="button" class="referrals-tab" data-tab="promotions" data-i18n="admin.partners.tabs.promotions">Promotions</button>
+    <button type="button" class="referrals-tab" data-tab="vouchers" data-i18n="admin.partners.tabs.vouchers">Vouchers</button>
   </div>
 
   <section class="referrals-pane" id="partnersPane">
     <div class="section-toolbar">
       <div>
-        <div class="section-title">Referral partners</div>
-        <div class="section-copy">Track external businesses and affiliates that send clients into the studio.</div>
+        <div class="section-title" data-i18n="admin.partners.partnersSection.title">Referral partners</div>
+        <div class="section-copy" data-i18n="admin.partners.partnersSection.copy">Track external businesses and affiliates that send clients into the studio.</div>
       </div>
-      <div class="tab-card-note">Voucher drops are managed from each partner row.</div>
+      <div class="tab-card-note" data-i18n="admin.partners.partnersSection.note">Voucher drops are managed from each partner row.</div>
     </div>
 
     <div class="card">
@@ -116,11 +116,11 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           <table class="data-table">
             <thead>
               <tr>
-                <th>Business Name</th>
-                <th>Referral Code</th>
-                <th class="hidden-mobile">Contact</th>
-                <th>Status</th>
-                <th>Vouchers</th>
+                <th data-i18n="admin.partners.table.businessName">Business Name</th>
+                <th data-i18n="admin.partners.table.referralCode">Referral Code</th>
+                <th class="hidden-mobile" data-i18n="admin.partners.table.contact">Contact</th>
+                <th data-i18n="admin.partners.table.status">Status</th>
+                <th data-i18n="admin.partners.table.vouchers">Vouchers</th>
               </tr>
             </thead>
             <tbody id="partnerTableBody">
@@ -135,16 +135,16 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   <section class="referrals-pane" id="promotionsPane">
     <div class="section-toolbar">
       <div>
-        <div class="section-title">Promotions</div>
-        <div class="section-copy">Customer-entered discount codes for campaigns, launches, and limited offers.</div>
+        <div class="section-title" data-i18n="admin.partners.promotionsSection.title">Promotions</div>
+        <div class="section-copy" data-i18n="admin.partners.promotionsSection.copy">Customer-entered discount codes for campaigns, launches, and limited offers.</div>
       </div>
-      <div class="tab-card-note">Separate from partner voucher batches used in POS.</div>
+      <div class="tab-card-note" data-i18n="admin.partners.promotionsSection.note">Separate from partner voucher batches used in POS.</div>
     </div>
 
     <div class="filter-chip-row">
-      <button class="btn btn-secondary btn-sm filter-chip" data-filter="all" style="font-size:12px;">All</button>
-      <button class="btn btn-primary btn-sm filter-chip" data-filter="true" style="font-size:12px;">Active</button>
-      <button class="btn btn-secondary btn-sm filter-chip" data-filter="false" style="font-size:12px;">Inactive</button>
+      <button class="btn btn-secondary btn-sm filter-chip" data-filter="all" style="font-size:12px;" data-i18n="admin.partners.filters.all">All</button>
+      <button class="btn btn-primary btn-sm filter-chip" data-filter="true" style="font-size:12px;" data-i18n="admin.partners.filters.active">Active</button>
+      <button class="btn btn-secondary btn-sm filter-chip" data-filter="false" style="font-size:12px;" data-i18n="admin.partners.filters.inactive">Inactive</button>
     </div>
 
     <div id="loadingState" class="card">
@@ -157,33 +157,33 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   <section class="referrals-pane" id="vouchersPane">
     <div class="section-toolbar">
       <div>
-        <div class="section-title">Voucher locations &amp; promotions</div>
-        <div class="section-copy">Physical vouchers you leave at shops/cafes. Reception tags a POS sale with the location + promotion so you can see which spot drives the most traffic.</div>
+        <div class="section-title" data-i18n="admin.partners.vouchersSection.title">Voucher locations &amp; promotions</div>
+        <div class="section-copy" data-i18n="admin.partners.vouchersSection.copy">Physical vouchers you leave at shops/cafes. Reception tags a POS sale with the location + promotion so you can see which spot drives the most traffic.</div>
       </div>
     </div>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
       <div class="card"><div class="card-body">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <div style="font-weight:700;font-size:14px;">Locations</div>
-          <button class="btn btn-secondary btn-sm" type="button" onclick="addVoucherLocation()">+ Add location</button>
+          <div style="font-weight:700;font-size:14px;" data-i18n="admin.partners.vouchersSection.locations">Locations</div>
+          <button class="btn btn-secondary btn-sm" type="button" onclick="addVoucherLocation()" data-i18n="admin.partners.vouchersSection.addLocation">+ Add location</button>
         </div>
         <div id="voucherLocationList" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div></div>
 
       <div class="card"><div class="card-body">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <div style="font-weight:700;font-size:14px;">Promotions</div>
-          <button class="btn btn-secondary btn-sm" type="button" onclick="addVoucherPromotion()">+ Add promotion</button>
+          <div style="font-weight:700;font-size:14px;" data-i18n="admin.partners.vouchersSection.promotions">Promotions</div>
+          <button class="btn btn-secondary btn-sm" type="button" onclick="addVoucherPromotion()" data-i18n="admin.partners.vouchersSection.addPromotion">+ Add promotion</button>
         </div>
         <div id="voucherPromotionList" style="display:flex;flex-direction:column;gap:8px;"></div>
-        <div style="font-size:11px;color:var(--color-text-muted);margin-top:10px;">Tick "gives socks" so POS asks for the sock size &amp; colour and deducts stock.</div>
+        <div style="font-size:11px;color:var(--color-text-muted);margin-top:10px;" data-i18n="admin.partners.vouchersSection.socksHint">Tick "gives socks" so POS asks for the sock size &amp; colour and deducts stock.</div>
       </div></div>
     </div>
 
     <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;align-items:center;">
       <span id="voucherSaveMsg" style="font-size:12.5px;"></span>
-      <button class="btn btn-primary" type="button" id="voucherSaveBtn" onclick="saveVoucherConfig()">Save vouchers</button>
+      <button class="btn btn-primary" type="button" id="voucherSaveBtn" onclick="saveVoucherConfig()" data-i18n="admin.partners.vouchersSection.save">Save vouchers</button>
     </div>
   </section>
 
@@ -195,24 +195,24 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
           <div class="form-group" style="margin:0;">
-            <label class="form-label">Code <span style="color:var(--color-danger);">*</span></label>
+            <label class="form-label"><span data-i18n="admin.partners.modal.code">Code</span> <span style="color:var(--color-danger);">*</span></label>
             <input type="text" class="form-control" id="pCode" placeholder="WELCOME10" style="text-transform:uppercase;">
           </div>
           <div class="form-group" style="margin:0;">
-            <label class="form-label">Status</label>
+            <label class="form-label" data-i18n="admin.partners.modal.status">Status</label>
             <select class="form-control" id="pActive">
-              <option value="true">Active</option>
-              <option value="false">Inactive</option>
+              <option value="true" data-i18n="admin.partners.modal.active">Active</option>
+              <option value="false" data-i18n="admin.partners.modal.inactive">Inactive</option>
             </select>
           </div>
         </div>
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
           <div class="form-group" style="margin:0;">
-            <label class="form-label">Type <span style="color:var(--color-danger);">*</span></label>
+            <label class="form-label"><span data-i18n="admin.partners.modal.type">Type</span> <span style="color:var(--color-danger);">*</span></label>
             <select class="form-control" id="pType">
-              <option value="PERCENT_OFF">Percent off</option>
-              <option value="FIXED_OFF">Fixed VND off</option>
+              <option value="PERCENT_OFF" data-i18n="admin.partners.modal.percentOff">Percent off</option>
+              <option value="FIXED_OFF" data-i18n="admin.partners.modal.fixedOff">Fixed VND off</option>
             </select>
           </div>
           <div class="form-group" style="margin:0;">
@@ -222,53 +222,53 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         </div>
 
         <div class="form-group" style="margin-bottom:14px;">
-          <label class="form-label">Description</label>
-          <input type="text" class="form-control" id="pDescription" placeholder="Optional internal note">
+          <label class="form-label" data-i18n="admin.partners.modal.description">Description</label>
+          <input type="text" class="form-control" id="pDescription" placeholder="Optional internal note" data-i18n-placeholder="admin.partners.modal.descriptionPlaceholder">
         </div>
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
           <div class="form-group" style="margin:0;">
-            <label class="form-label">Valid from</label>
+            <label class="form-label" data-i18n="admin.partners.modal.validFrom">Valid from</label>
             <input type="date" class="form-control" id="pValidFrom">
           </div>
           <div class="form-group" style="margin:0;">
-            <label class="form-label">Valid until</label>
+            <label class="form-label" data-i18n="admin.partners.modal.validUntil">Valid until</label>
             <input type="date" class="form-control" id="pValidUntil">
           </div>
         </div>
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
           <div class="form-group" style="margin:0;">
-            <label class="form-label">Max redemptions <span style="color:var(--color-text-muted);font-weight:400;">(blank = unlimited)</span></label>
+            <label class="form-label"><span data-i18n="admin.partners.modal.maxRedemptions">Max redemptions</span> <span style="color:var(--color-text-muted);font-weight:400;" data-i18n="admin.partners.modal.blankUnlimited">(blank = unlimited)</span></label>
             <input type="number" class="form-control" id="pMaxRedemptions" placeholder="100">
           </div>
           <div class="form-group" style="margin:0;">
-            <label class="form-label">Per-client cap <span style="color:var(--color-text-muted);font-weight:400;">(blank = unlimited)</span></label>
+            <label class="form-label"><span data-i18n="admin.partners.modal.perClientCap">Per-client cap</span> <span style="color:var(--color-text-muted);font-weight:400;" data-i18n="admin.partners.modal.blankUnlimited">(blank = unlimited)</span></label>
             <input type="number" class="form-control" id="pPerClient" placeholder="1">
           </div>
         </div>
 
         <div class="form-group" style="margin-bottom:14px;">
-          <label class="form-label">Min cart subtotal (VND) <span style="color:var(--color-text-muted);font-weight:400;">(blank = no minimum)</span></label>
+          <label class="form-label"><span data-i18n="admin.partners.modal.minSubtotal">Min cart subtotal (VND)</span> <span style="color:var(--color-text-muted);font-weight:400;" data-i18n="admin.partners.modal.blankNoMinimum">(blank = no minimum)</span></label>
           <input type="number" class="form-control" id="pMinSubtotal" placeholder="500000">
         </div>
 
         <div class="form-group" style="margin-bottom:14px;">
-          <label class="form-label">Eligible product types <span style="color:var(--color-text-muted);font-weight:400;">(blank = all)</span></label>
+          <label class="form-label"><span data-i18n="admin.partners.modal.eligibleTypes">Eligible product types</span> <span style="color:var(--color-text-muted);font-weight:400;" data-i18n="admin.partners.modal.blankAll">(blank = all)</span></label>
           <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:13px;">
-            <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" class="ept" value="PACKAGE"> Packages</label>
-            <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" class="ept" value="CLASS"> Classes</label>
-            <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" class="ept" value="MERCHANDISE"> Merch</label>
+            <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" class="ept" value="PACKAGE"> <span data-i18n="admin.partners.modal.packages">Packages</span></label>
+            <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" class="ept" value="CLASS"> <span data-i18n="admin.partners.modal.classes">Classes</span></label>
+            <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" class="ept" value="MERCHANDISE"> <span data-i18n="admin.partners.modal.merch">Merch</span></label>
           </div>
         </div>
 
         <div id="modalError" style="display:none;background:var(--color-danger-soft);border:1px solid var(--color-danger);border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;color:var(--color-danger);margin-bottom:14px;"></div>
 
         <div class="flex items-center" style="justify-content:space-between;gap:10px;">
-          <button id="deactivateBtn" class="btn btn-ghost" type="button" style="display:none;color:var(--color-danger);">Deactivate</button>
+          <button id="deactivateBtn" class="btn btn-ghost" type="button" style="display:none;color:var(--color-danger);" data-i18n="admin.partners.modal.deactivate">Deactivate</button>
           <div style="display:flex;gap:10px;margin-left:auto;">
-            <button id="cancelBtn" class="btn btn-secondary" type="button">Cancel</button>
-            <button id="saveBtn" class="btn btn-primary" type="button">Save</button>
+            <button id="cancelBtn" class="btn btn-secondary" type="button" data-i18n="admin.partners.modal.cancel">Cancel</button>
+            <button id="saveBtn" class="btn btn-primary" type="button" data-i18n="admin.partners.modal.save">Save</button>
           </div>
         </div>
       </div>
@@ -277,10 +277,18 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 </AdminLayout>
 
 <script>
+  import { t, getLocale, translatePage } from '../../i18n/index.js';
+
   const API = import.meta.env.PUBLIC_API_URL;
   const token = localStorage.getItem('token');
   const headers = { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
   const $ = (id) => document.getElementById(id);
+
+  function statusLabel(status) {
+    if (status === 'ACTIVE') return t('admin.partners.status.active');
+    if (status === 'INACTIVE') return t('admin.partners.status.inactive');
+    return status;
+  }
 
   let promos = [];
   let editingId = null;
@@ -342,20 +350,20 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   async function loadPartners() {
     const tbody = $('partnerTableBody');
     if (!canViewPartners) {
-      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--color-text-muted);">Referral partners are available to admin users.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--color-text-muted);">${t('admin.partners.messages.adminOnly')}</td></tr>`;
       return;
     }
 
     try {
       const res = await fetch(`${API}/api/partner`, { headers: { 'Authorization': 'Bearer ' + token } });
       if (!res.ok) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--color-danger);">${res.status === 403 ? 'Referral partners require admin access.' : 'Error loading referral partners.'}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--color-danger);">${res.status === 403 ? t('admin.partners.messages.requiresAdmin') : t('admin.partners.messages.errorLoadingPartners')}</td></tr>`;
         return;
       }
 
       const partners = await res.json();
       if (!Array.isArray(partners) || partners.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--color-text-muted);">No referral partners found.${canEditPartners ? ` <a href="/admin/partner-form" style="color:var(--color-brand-accent);text-decoration:none;">Add one</a>.` : ''}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--color-text-muted);">${t('admin.partners.messages.noPartnersFound')}${canEditPartners ? ` <a href="/admin/partner-form" style="color:var(--color-brand-accent);text-decoration:none;">${t('admin.partners.messages.addOne')}</a>.` : ''}</td></tr>`;
         return;
       }
 
@@ -364,18 +372,18 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           <td ${canEditPartners ? `onclick="location.href='/admin/partner-form?id=${encodeURIComponent(p.id)}'"` : ''}><span style="font-weight:600;">${escapeHtml(p.businessName)}</span></td>
           <td ${canEditPartners ? `onclick="location.href='/admin/partner-form?id=${encodeURIComponent(p.id)}'"` : ''}>${p.referralCode ? `<span style="font-family:monospace;background:var(--color-surface-raised);padding:2px 6px;border-radius:4px;font-size:12px;">${escapeHtml(p.referralCode)}</span>` : '<span style="color:var(--color-text-muted);font-size:12px;">—</span>'}</td>
           <td ${canEditPartners ? `onclick="location.href='/admin/partner-form?id=${encodeURIComponent(p.id)}'"` : ''} class="hidden-mobile" style="color:var(--color-text-muted);">${escapeHtml(p.contactPerson || '—')}</td>
-          <td ${canEditPartners ? `onclick="location.href='/admin/partner-form?id=${encodeURIComponent(p.id)}'"` : ''}><span class="badge ${p.status === 'ACTIVE' ? 'badge-success' : 'badge-danger'}">${escapeHtml(p.status)}</span></td>
-          <td><a href="/admin/voucher-batches?partnerId=${encodeURIComponent(p.id)}" class="btn btn-ghost btn-sm" style="font-size:12px;" onclick="event.stopPropagation();">View batches →</a></td>
+          <td ${canEditPartners ? `onclick="location.href='/admin/partner-form?id=${encodeURIComponent(p.id)}'"` : ''}><span class="badge ${p.status === 'ACTIVE' ? 'badge-success' : 'badge-danger'}">${escapeHtml(statusLabel(p.status))}</span></td>
+          <td><a href="/admin/voucher-batches?partnerId=${encodeURIComponent(p.id)}" class="btn btn-ghost btn-sm" style="font-size:12px;" onclick="event.stopPropagation();">${t('admin.partners.messages.viewBatches')} →</a></td>
         </tr>
       `).join('');
     } catch {
-      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--color-danger);">Error loading referral partners.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--color-danger);">${t('admin.partners.messages.errorLoadingPartners')}</td></tr>`;
     }
   }
 
   async function loadPromotions() {
     if (!canViewPromotions) {
-      $('loadingState').innerHTML = `<div class="card-body" style="text-align:center;padding:32px;color:var(--color-text-muted);">Promotions are not available for this role.</div>`;
+      $('loadingState').innerHTML = `<div class="card-body" style="text-align:center;padding:32px;color:var(--color-text-muted);">${t('admin.partners.messages.promotionsNotAvailable')}</div>`;
       $('loadingState').style.display = 'block';
       $('tableContainer').style.display = 'none';
       return;
@@ -389,7 +397,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       promos = r.ok ? await r.json() : [];
       renderPromotions();
     } catch {
-      $('loadingState').innerHTML = `<div class="card-body" style="text-align:center;padding:32px;color:var(--color-danger);">Error loading promotions.</div>`;
+      $('loadingState').innerHTML = `<div class="card-body" style="text-align:center;padding:32px;color:var(--color-danger);">${t('admin.partners.messages.errorLoadingPromotions')}</div>`;
     }
   }
 
@@ -399,7 +407,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     c.style.display = 'block';
 
     if (!promos.length) {
-      c.innerHTML = `<div class="card"><div class="card-body" style="text-align:center;padding:48px;color:var(--color-text-muted);">No promo codes yet. Create one to start a campaign.</div></div>`;
+      c.innerHTML = `<div class="card"><div class="card-body" style="text-align:center;padding:48px;color:var(--color-text-muted);">${t('admin.partners.messages.noPromosYet')}</div></div>`;
       return;
     }
 
@@ -409,12 +417,12 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           <table class="data-table">
             <thead>
               <tr>
-                <th>Code</th>
-                <th>Type</th>
-                <th>Value</th>
-                <th>Window</th>
-                <th style="text-align:right;">Used / Cap</th>
-                <th>Status</th>
+                <th>${t('admin.partners.promoTable.code')}</th>
+                <th>${t('admin.partners.promoTable.type')}</th>
+                <th>${t('admin.partners.promoTable.value')}</th>
+                <th>${t('admin.partners.promoTable.window')}</th>
+                <th style="text-align:right;">${t('admin.partners.promoTable.usedCap')}</th>
+                <th>${t('admin.partners.promoTable.status')}</th>
               </tr>
             </thead>
             <tbody>
@@ -435,12 +443,12 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     const windowLabel = formatWindow(p);
     const cap = p.maxRedemptions ?? '∞';
     const status = p.isActive
-      ? `<span class="badge badge-success">Active</span>`
-      : `<span class="badge badge-secondary">Inactive</span>`;
+      ? `<span class="badge badge-success">${t('admin.partners.status.active')}</span>`
+      : `<span class="badge badge-secondary">${t('admin.partners.status.inactive')}</span>`;
     return `
       <tr data-id="${p.id}" style="cursor:pointer;">
         <td style="font-family:'JetBrains Mono',monospace;font-weight:600;">${escapeHtml(p.code)}</td>
-        <td><span class="badge badge-info">${p.type === 'PERCENT_OFF' ? 'Percent' : 'Fixed'}</span></td>
+        <td><span class="badge badge-info">${p.type === 'PERCENT_OFF' ? t('admin.partners.modal.percentShort') : t('admin.partners.modal.fixedShort')}</span></td>
         <td style="font-weight:600;">${value}</td>
         <td style="font-size:12px;color:var(--color-text-muted);">${windowLabel}</td>
         <td style="text-align:right;"><span style="color:var(--color-success);font-weight:600;">${p.redeemedCount}</span> / ${cap}</td>
@@ -452,9 +460,9 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   function formatWindow(p) {
     const from = p.validFrom ? new Date(p.validFrom).toISOString().slice(0, 10) : null;
     const until = p.validUntil ? new Date(p.validUntil).toISOString().slice(0, 10) : null;
-    if (!from && !until) return 'No limit';
-    if (from && !until) return `from ${from}`;
-    if (!from && until) return `until ${until}`;
+    if (!from && !until) return t('admin.partners.window.noLimit');
+    if (from && !until) return t('admin.partners.window.from', { date: from });
+    if (!from && until) return t('admin.partners.window.until', { date: until });
     return `${from} → ${until}`;
   }
 
@@ -468,8 +476,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     if (id) {
       const p = promos.find((x) => x.id === id);
       if (!p) return;
-      $('modalTitle').textContent = 'Edit promo code';
-      $('modalSubtitle').textContent = `${p.redeemedCount} redemption${p.redeemedCount === 1 ? '' : 's'} so far.`;
+      $('modalTitle').textContent = t('admin.partners.modal.editTitle');
+      $('modalSubtitle').textContent = t('admin.partners.modal.redemptionsSoFar', { n: p.redeemedCount });
       $('pCode').value = p.code;
       $('pActive').value = String(!!p.isActive);
       $('pType').value = p.type;
@@ -486,8 +494,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       });
       $('deactivateBtn').style.display = p.isActive ? 'inline-flex' : 'none';
     } else {
-      $('modalTitle').textContent = 'New promo code';
-      $('modalSubtitle').textContent = 'Codes are customer-entered and case-insensitive.';
+      $('modalTitle').textContent = t('admin.partners.modal.newTitle');
+      $('modalSubtitle').textContent = t('admin.partners.modal.newSubtitle');
       $('pCode').value = '';
       $('pActive').value = 'true';
       $('pType').value = 'PERCENT_OFF';
@@ -510,10 +518,10 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   }
 
   function updateValueLabel() {
-    const t = $('pType').value;
-    $('pValueLabel').innerHTML = t === 'PERCENT_OFF'
-      ? 'Percent (0–100) <span style="color:var(--color-danger);">*</span>'
-      : 'VND off <span style="color:var(--color-danger);">*</span>';
+    const type = $('pType').value;
+    $('pValueLabel').innerHTML = type === 'PERCENT_OFF'
+      ? `${t('admin.partners.modal.percentRange')} <span style="color:var(--color-danger);">*</span>`
+      : `${t('admin.partners.modal.vndOff')} <span style="color:var(--color-danger);">*</span>`;
   }
 
   function showErr(msg) {
@@ -526,9 +534,9 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     const code = $('pCode').value.trim().toUpperCase();
     const type = $('pType').value;
     const value = parseFloat($('pValue').value);
-    if (!code) return showErr('Code is required.');
-    if (!value || value <= 0) return showErr('Value must be a positive number.');
-    if (type === 'PERCENT_OFF' && value > 100) return showErr('Percent value cannot exceed 100.');
+    if (!code) return showErr(t('admin.partners.errors.codeRequired'));
+    if (!value || value <= 0) return showErr(t('admin.partners.errors.valuePositive'));
+    if (type === 'PERCENT_OFF' && value > 100) return showErr(t('admin.partners.errors.percentExceeds100'));
 
     const ept = Array.from(document.querySelectorAll('.ept:checked')).map((cb) => cb.value);
     const body = {
@@ -554,24 +562,24 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        return showErr(data.message || 'Save failed.');
+        return showErr(data.message || t('admin.partners.errors.saveFailed'));
       }
       closeModal();
       await loadPromotions();
     } catch {
-      showErr('Network error. Please try again.');
+      showErr(t('admin.partners.errors.networkErrorRetry'));
     }
   }
 
   async function deactivate() {
     if (!editingId) return;
-    if (!confirm('Deactivate this promo? Redemption history is preserved.')) return;
+    if (!confirm(t('admin.partners.confirm.deactivatePromo'))) return;
     try {
       await fetch(`${API}/api/promotions/${editingId}`, { method: 'DELETE', headers });
       closeModal();
       await loadPromotions();
     } catch {
-      showErr('Deactivate failed.');
+      showErr(t('admin.partners.errors.deactivateFailed'));
     }
   }
 
@@ -606,6 +614,13 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   loadPartners();
   loadPromotions();
 
+  // Re-render all translated, JS-built content when the language switches.
+  window.addEventListener('sp-locale-change', () => {
+    loadPartners();
+    loadPromotions();
+    if (_voucherLoaded) renderVoucherLists();
+  });
+
   // ── Vouchers (locations + promotions) ──────────────────────────────────────
   let _vLocations = [];
   let _vPromotions = [];
@@ -616,19 +631,19 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   function renderVoucherLists() {
     document.getElementById('voucherLocationList').innerHTML = _vLocations.map((l, i) => `
       <div style="display:flex;align-items:center;gap:8px;">
-        <input type="checkbox" class="vl-active" data-i="${i}" ${l.active !== false ? 'checked' : ''} title="Active" style="width:16px;height:16px;accent-color:var(--color-brand-accent);" />
-        <input type="text" class="form-control vl-name" data-i="${i}" value="${_vEsc(l.name)}" placeholder="Roots Cafe" style="flex:1;" />
+        <input type="checkbox" class="vl-active" data-i="${i}" ${l.active !== false ? 'checked' : ''} title="${t('admin.partners.status.active')}" style="width:16px;height:16px;accent-color:var(--color-brand-accent);" />
+        <input type="text" class="form-control vl-name" data-i="${i}" value="${_vEsc(l.name)}" placeholder="${t('admin.partners.vouchersSection.locationPlaceholder')}" style="flex:1;" />
         <button class="btn btn-ghost btn-sm" type="button" style="color:var(--color-danger);" onclick="removeVoucherLocation(${i})">×</button>
-      </div>`).join('') || '<div style="font-size:12px;color:var(--color-text-muted);">No locations yet.</div>';
+      </div>`).join('') || `<div style="font-size:12px;color:var(--color-text-muted);">${t('admin.partners.vouchersSection.noLocationsYet')}</div>`;
     document.getElementById('voucherPromotionList').innerHTML = _vPromotions.map((p, i) => `
       <div style="display:flex;align-items:center;gap:8px;">
-        <input type="checkbox" class="vp-active" data-i="${i}" ${p.active !== false ? 'checked' : ''} title="Active" style="width:16px;height:16px;accent-color:var(--color-brand-accent);" />
-        <input type="text" class="form-control vp-name" data-i="${i}" value="${_vEsc(p.name)}" placeholder="Free Socks Promotion" style="flex:1;" />
+        <input type="checkbox" class="vp-active" data-i="${i}" ${p.active !== false ? 'checked' : ''} title="${t('admin.partners.status.active')}" style="width:16px;height:16px;accent-color:var(--color-brand-accent);" />
+        <input type="text" class="form-control vp-name" data-i="${i}" value="${_vEsc(p.name)}" placeholder="${t('admin.partners.vouchersSection.promoPlaceholder')}" style="flex:1;" />
         <label style="display:flex;align-items:center;gap:5px;font-size:11.5px;white-space:nowrap;cursor:pointer;">
-          <input type="checkbox" class="vp-socks" data-i="${i}" ${p.givesSocks ? 'checked' : ''} style="accent-color:var(--color-brand-accent);" /> gives socks
+          <input type="checkbox" class="vp-socks" data-i="${i}" ${p.givesSocks ? 'checked' : ''} style="accent-color:var(--color-brand-accent);" /> ${t('admin.partners.vouchersSection.givesSocks')}
         </label>
         <button class="btn btn-ghost btn-sm" type="button" style="color:var(--color-danger);" onclick="removeVoucherPromotion(${i})">×</button>
-      </div>`).join('') || '<div style="font-size:12px;color:var(--color-text-muted);">No promotions yet.</div>';
+      </div>`).join('') || `<div style="font-size:12px;color:var(--color-text-muted);">${t('admin.partners.vouchersSection.noPromotionsYet')}</div>`;
   }
   function _collectVouchers() {
     const g = (cls, i) => document.querySelector(`.${cls}[data-i="${i}"]`);
@@ -661,18 +676,18 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     _vPromotions.forEach((p) => { if (!p.key) p.key = _slug(p.name); });
     const btn = document.getElementById('voucherSaveBtn');
     const msg = document.getElementById('voucherSaveMsg');
-    btn.disabled = true; msg.textContent = 'Saving…'; msg.style.color = 'var(--color-text-muted)';
+    btn.disabled = true; msg.textContent = t('admin.partners.vouchersSection.saving'); msg.style.color = 'var(--color-text-muted)';
     try {
       const r = await fetch(API + '/api/voucher-traffic/config', {
         method: 'PUT',
         headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
         body: JSON.stringify({ locations: _vLocations, promotions: _vPromotions }),
       });
-      if (!r.ok) throw new Error('Save failed (' + r.status + ')');
+      if (!r.ok) throw new Error(t('admin.partners.vouchersSection.saveFailedWithStatus', { status: r.status }));
       const d = await r.json();
       _vLocations = d.locations || _vLocations; _vPromotions = d.promotions || _vPromotions;
       renderVoucherLists();
-      msg.textContent = 'Saved ✓'; msg.style.color = 'var(--color-success)';
+      msg.textContent = t('admin.partners.vouchersSection.saved'); msg.style.color = 'var(--color-success)';
       setTimeout(() => (msg.textContent = ''), 2500);
     } catch (e) { msg.textContent = e.message; msg.style.color = 'var(--color-danger)'; }
     finally { btn.disabled = false; }

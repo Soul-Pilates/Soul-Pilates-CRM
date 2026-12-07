@@ -5,38 +5,38 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
   <div class="page-header">
     <div>
-      <div class="page-title">Email Log</div>
-      <div class="page-subtitle">Every email the system sent — recipient, subject, and delivery status.</div>
+      <div class="page-title" data-i18n="admin.emailLog.title">Email Log</div>
+      <div class="page-subtitle" data-i18n="admin.emailLog.subtitle">Every email the system sent — recipient, subject, and delivery status.</div>
     </div>
   </div>
 
   <div class="el-toolbar">
-    <input type="text" id="elSearch" placeholder="Search recipient or subject…" />
+    <input type="text" id="elSearch" placeholder="Search recipient or subject…" data-i18n-placeholder="admin.emailLog.searchPlaceholder" />
     <div class="el-chips" id="elChips">
-      <button class="el-chip active" data-status="">All</button>
-      <button class="el-chip" data-status="SENT">Sent</button>
-      <button class="el-chip" data-status="FAILED">Failed</button>
-      <button class="el-chip" data-status="REDIRECTED">Redirected</button>
-      <button class="el-chip" data-status="SUPPRESSED">Suppressed</button>
+      <button class="el-chip active" data-status="" data-i18n="admin.emailLog.chipAll">All</button>
+      <button class="el-chip" data-status="SENT" data-i18n="admin.emailLog.chipSent">Sent</button>
+      <button class="el-chip" data-status="FAILED" data-i18n="admin.emailLog.chipFailed">Failed</button>
+      <button class="el-chip" data-status="REDIRECTED" data-i18n="admin.emailLog.chipRedirected">Redirected</button>
+      <button class="el-chip" data-status="SUPPRESSED" data-i18n="admin.emailLog.chipSuppressed">Suppressed</button>
     </div>
-    <button class="el-refresh" id="elRefresh">↻ Refresh</button>
+    <button class="el-refresh" id="elRefresh">↻ <span data-i18n="admin.emailLog.refresh">Refresh</span></button>
   </div>
 
   <div class="el-card">
     <table class="el-table">
       <thead>
-        <tr><th style="width:170px;">When</th><th>Recipient</th><th>Subject</th><th style="width:120px;">Status</th></tr>
+        <tr><th style="width:170px;" data-i18n="admin.emailLog.colWhen">When</th><th data-i18n="admin.emailLog.colRecipient">Recipient</th><th data-i18n="admin.emailLog.colSubject">Subject</th><th style="width:120px;" data-i18n="admin.emailLog.colStatus">Status</th></tr>
       </thead>
       <tbody id="elBody">
-        <tr><td colspan="4" class="el-empty">Loading…</td></tr>
+        <tr><td colspan="4" class="el-empty" data-i18n="admin.emailLog.loading">Loading…</td></tr>
       </tbody>
     </table>
   </div>
 
   <div class="el-pager">
-    <button id="elPrev" class="el-pgbtn">‹ Prev</button>
+    <button id="elPrev" class="el-pgbtn">‹ <span data-i18n="admin.emailLog.prev">Prev</span></button>
     <span id="elPageInfo">—</span>
-    <button id="elNext" class="el-pgbtn">Next ›</button>
+    <button id="elNext" class="el-pgbtn"><span data-i18n="admin.emailLog.next">Next</span> ›</button>
   </div>
 
   <!-- Email preview modal -->
@@ -50,7 +50,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         <button class="el-modal-x" id="elModalClose">✕</button>
       </div>
       <div class="el-modal-body">
-        <div id="elmNoBody" class="el-empty" style="display:none;">This email was sent before body-logging was enabled, so its content wasn’t stored.</div>
+        <div id="elmNoBody" class="el-empty" style="display:none;" data-i18n="admin.emailLog.noBodyStored">This email was sent before body-logging was enabled, so its content wasn’t stored.</div>
         <iframe id="elmFrame" class="el-frame" sandbox=""></iframe>
       </div>
     </div>
@@ -100,17 +100,25 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 </style>
 
 <script>
+  import { t, getLocale, translatePage } from "../../i18n/index.js";
+
+  translatePage();
+
   const API = import.meta.env.PUBLIC_API_URL;
   const token = localStorage.getItem('token');
   const PAGE_SIZE = 50;
   let page = 1, status = '', search = '', total = 0;
 
   const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const fmt = iso => { const d = new Date(iso); return d.toLocaleString('en-GB',{ day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }); };
+  const fmt = iso => {
+    const d = new Date(iso);
+    const loc = getLocale() === 'vi' ? 'vi-VN' : 'en-GB';
+    return d.toLocaleString(loc, { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+  };
 
   async function load() {
     const body = document.getElementById('elBody');
-    body.innerHTML = '<tr><td colspan="4" class="el-empty">Loading…</td></tr>';
+    body.innerHTML = `<tr><td colspan="4" class="el-empty">${t('admin.emailLog.loading')}</td></tr>`;
     const qs = new URLSearchParams({ page:String(page), pageSize:String(PAGE_SIZE) });
     if (status) qs.set('status', status);
     if (search) qs.set('search', search);
@@ -118,15 +126,17 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     try {
       const r = await fetch(`${API}/api/email-logs?${qs}`, { headers: { Authorization: 'Bearer ' + token } });
       if (r.ok) data = await r.json();
-      else if (r.status === 403) { body.innerHTML = '<tr><td colspan="4" class="el-empty">You don’t have access to the email log.</td></tr>'; return; }
+      else if (r.status === 403) { body.innerHTML = `<tr><td colspan="4" class="el-empty">${t('admin.emailLog.noAccess')}</td></tr>`; return; }
     } catch (e) {}
     total = data.total || 0;
     if (!data.items || !data.items.length) {
-      body.innerHTML = '<tr><td colspan="4" class="el-empty">No emails found for this filter.</td></tr>';
+      body.innerHTML = `<tr><td colspan="4" class="el-empty">${t('admin.emailLog.noEmailsFound')}</td></tr>`;
     } else {
+      const deliveredToLabel = getLocale() === 'vi' ? 'đã gửi tới' : 'delivered to';
+      const testModeLabel = getLocale() === 'vi' ? '(chế độ thử nghiệm)' : '(test mode)';
       body.innerHTML = data.items.map(l => {
         const err = l.error ? `<span class="el-err">⚠ ${esc(l.error)}</span>` : '';
-        const redir = l.redirectedTo ? `<span class="el-redir">→ delivered to ${esc(l.redirectedTo)} (test mode)</span>` : '';
+        const redir = l.redirectedTo ? `<span class="el-redir">→ ${deliveredToLabel} ${esc(l.redirectedTo)} ${testModeLabel}</span>` : '';
         return `<tr class="el-row" data-id="${esc(l.id)}">
           <td class="el-when">${esc(fmt(l.createdAt))}</td>
           <td><span class="el-to">${esc(l.to)}</span>${redir}</td>
@@ -136,7 +146,10 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       }).join('');
     }
     const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-    document.getElementById('elPageInfo').textContent = `Page ${page} of ${pages} · ${total} email${total===1?'':'s'}`;
+    document.getElementById('elPageInfo').textContent = t('admin.emailLog.pageInfo', {
+      page, pages, total,
+      emailWord: total === 1 ? t('admin.emailLog.emailSingular') : t('admin.emailLog.emailPlural'),
+    });
     document.getElementById('elPrev').disabled = page <= 1;
     document.getElementById('elNext').disabled = page >= pages;
   }
@@ -166,7 +179,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   document.getElementById('elBody').addEventListener('click', async e => {
     const tr = e.target.closest('tr.el-row'); if (!tr) return;
     const id = tr.dataset.id;
-    document.getElementById('elmSubject').textContent = 'Loading…';
+    document.getElementById('elmSubject').textContent = t('admin.emailLog.loading');
     document.getElementById('elmMeta').textContent = '';
     document.getElementById('elmNoBody').style.display = 'none';
     frame.style.display = ''; frame.srcdoc = '';
@@ -175,9 +188,11 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       const r = await fetch(`${API}/api/email-logs/${id}`, { headers: { Authorization: 'Bearer ' + token } });
       if (!r.ok) throw new Error();
       const l = await r.json();
-      document.getElementById('elmSubject').textContent = l.subject || '(no subject)';
-      const redir = l.redirectedTo ? ` · delivered to ${l.redirectedTo}` : '';
-      document.getElementById('elmMeta').textContent = `${l.status} · to ${l.to} · ${fmt(l.createdAt)}${redir}`;
+      document.getElementById('elmSubject').textContent = l.subject || t('admin.emailLog.noSubject');
+      const toLabel = getLocale() === 'vi' ? 'đến' : 'to';
+      const deliveredToLabel = getLocale() === 'vi' ? 'đã gửi tới' : 'delivered to';
+      const redir = l.redirectedTo ? ` · ${deliveredToLabel} ${l.redirectedTo}` : '';
+      document.getElementById('elmMeta').textContent = `${l.status} · ${toLabel} ${l.to} · ${fmt(l.createdAt)}${redir}`;
       if (l.htmlBody) {
         frame.srcdoc = l.htmlBody;
       } else {
@@ -185,7 +200,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         document.getElementById('elmNoBody').style.display = '';
       }
     } catch (err) {
-      document.getElementById('elmSubject').textContent = 'Could not load email';
+      document.getElementById('elmSubject').textContent = t('admin.emailLog.couldNotLoadEmail');
       frame.style.display = 'none';
     }
   });

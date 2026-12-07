@@ -1,0 +1,37 @@
+{
+  "admin": {
+    "stockReceipts": {
+      "backToProducts": "Back to products",
+      "title": "Stock Receipts",
+      "subtitle": "Log incoming merchandise shipments and replenish per-variant stock",
+      "logReceiptBtn": "Log a receipt",
+      "newReceiptHeading": "New stock receipt",
+      "vendorLabel": "Vendor",
+      "vendorPlaceholder": "Sock Co.",
+      "referenceLabel": "Reference / PO",
+      "referencePlaceholder": "PO-001",
+      "receiptDateLabel": "Receipt date",
+      "notesLabel": "Notes",
+      "notesPlaceholder": "Optional",
+      "quantitiesHeading": "Quantities received",
+      "loadingVariants": "Loading variants…",
+      "cancelBtn": "Cancel",
+      "saveReceiptBtn": "Save receipt",
+      "colDate": "Date",
+      "colVendor": "Vendor",
+      "colReference": "Reference",
+      "colLines": "Lines",
+      "colTotalUnits": "Total units",
+      "loadingReceipts": "Loading…",
+      "noReceipts": "No stock receipts logged yet",
+      "noVariants": "No merchandise variants exist. Add a merchandise product first.",
+      "unknownProduct": "(unknown product)",
+      "variantFallback": "Variant",
+      "onHandLabel": "On hand:",
+      "errorEnterQuantity": "Enter a quantity for at least one variant.",
+      "toastSaved": "Stock receipt saved.",
+      "saveFailed": "Save failed",
+      "loadFailed": "Load failed"
+    }
+  }
+}

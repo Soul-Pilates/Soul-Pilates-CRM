@@ -1,0 +1,9 @@
+{
+  "admin": {
+    "loans": {
+      "title": "Owner loans retired",
+      "description": "This area is no longer used in the CRM. Please manage the business from the main dashboard and washout pages.",
+      "returnToDashboard": "Return to dashboard"
+    }
+  }
+}

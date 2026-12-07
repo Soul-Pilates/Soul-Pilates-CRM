@@ -18,15 +18,15 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         stroke="currentColor"
         stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg
       >
-      Back to products
+      <span data-i18n="admin.productForm.backToProducts">Back to products</span>
     </a>
   </div>
 
   <div>
     <div class="page-header" style="margin-bottom:24px;">
       <div>
-        <div class="page-title" id="formTitle">New product</div>
-        <div class="page-subtitle">
+        <div class="page-title" id="formTitle" data-i18n="admin.productForm.titleNew">New product</div>
+        <div class="page-subtitle" data-i18n="admin.productForm.subtitle">
           Define a package, rental item, or merchandise product
         </div>
       </div>
@@ -38,12 +38,13 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         <div style="margin-bottom:28px;">
           <div
             style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--color-text-muted);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--color-border-subtle);"
+            data-i18n="admin.productForm.sectionProductDetails"
           >
             Product details
           </div>
           <div class="form-group">
             <label class="form-label"
-              >Product name <span style="color:var(--color-danger);">*</span
+              ><span data-i18n="admin.productForm.labelProductName">Product name</span> <span style="color:var(--color-danger);">*</span
               ></label
             >
             <input
@@ -51,42 +52,44 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
               class="form-control"
               id="pName"
               placeholder="e.g. Group 10-Class Pack"
+              data-i18n-placeholder="admin.productForm.placeholderProductName"
             />
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
             <div class="form-group">
-              <label class="form-label">Category</label>
+              <label class="form-label" data-i18n="admin.productForm.labelCategory">Category</label>
               <select class="form-control" id="pType" onchange="onTypeChange()">
-                <option value="PACKAGE">Package</option>
-                <option value="SINGLE_CLASS">Single Class / Drop-In</option>
-                <option value="FREELANCE_PACKAGE">Studio Rental Package</option>
-                <option value="FREELANCE_SINGLE">Studio Rental Single Class</option>
-                <option value="MERCHANDISE">Merchandise</option>
+                <option value="PACKAGE" data-i18n="admin.productForm.optTypePackage">Package</option>
+                <option value="SINGLE_CLASS" data-i18n="admin.productForm.optTypeSingleClass">Single Class / Drop-In</option>
+                <option value="FREELANCE_PACKAGE" data-i18n="admin.productForm.optTypeFreelancePackage">Studio Rental Package</option>
+                <option value="FREELANCE_SINGLE" data-i18n="admin.productForm.optTypeFreelanceSingle">Studio Rental Single Class</option>
+                <option value="MERCHANDISE" data-i18n="admin.productForm.optTypeMerchandise">Merchandise</option>
               </select>
             </div>
             <div class="form-group" id="formatGroup">
-              <label class="form-label">Format</label>
+              <label class="form-label" data-i18n="admin.productForm.labelFormat">Format</label>
               <select class="form-control" id="pFormat">
-                <option value="GROUP">Group</option>
-                <option value="MAT">Mat Group Classes</option>
-                <option value="PRIVATE">Private</option>
-                <option value="DUO" id="pFormatDuo">Duo</option>
+                <option value="GROUP" data-i18n="admin.productForm.optFormatGroup">Group</option>
+                <option value="MAT" data-i18n="admin.productForm.optFormatMat">Mat Group Classes</option>
+                <option value="PRIVATE" data-i18n="admin.productForm.optFormatPrivate">Private</option>
+                <option value="DUO" id="pFormatDuo" data-i18n="admin.productForm.optFormatDuo">Duo</option>
               </select>
             </div>
           </div>
           <div class="form-group">
-            <label class="form-label">Description</label>
+            <label class="form-label" data-i18n="admin.productForm.labelDescription">Description</label>
             <textarea
               class="form-control"
               id="pDesc"
               rows="2"
-              placeholder="Visible on receipts and client portal"></textarea>
+              placeholder="Visible on receipts and client portal"
+              data-i18n-placeholder="admin.productForm.placeholderDescription"></textarea>
           </div>
           <div class="form-group">
-            <label class="form-label">Product icon</label>
+            <label class="form-label" data-i18n="admin.productForm.labelProductIcon">Product icon</label>
             <input type="hidden" id="pIconKey" value="package" />
             <div id="productIconPicker" class="product-icon-picker"></div>
-            <div class="product-icon-help">Used on product lists and POS tiles so staff can spot items faster.</div>
+            <div class="product-icon-help" data-i18n="admin.productForm.iconHelp">Used on product lists and POS tiles so staff can spot items faster.</div>
           </div>
         </div>
 
@@ -94,13 +97,14 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         <div style="margin-bottom:28px;">
           <div
             style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--color-text-muted);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--color-border-subtle);"
+            data-i18n="admin.productForm.sectionPricingTax"
           >
             Pricing & Tax
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
             <div class="form-group">
               <label class="form-label" id="pPriceLabel"
-                >Price (VND) <span style="color:var(--color-danger);">*</span
+                ><span data-i18n="admin.productForm.labelPrice">Price (VND)</span> <span style="color:var(--color-danger);">*</span
                 ></label
               >
               <input
@@ -108,16 +112,18 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
                 class="form-control"
                 id="pPrice"
                 placeholder="3500000"
+                data-i18n-placeholder="admin.productForm.placeholderPrice"
               />
               <div
                 id="pPriceHint"
                 style="display:none;font-size:11.5px;color:var(--color-text-muted);margin-top:4px;"
+                data-i18n="admin.productForm.priceHint"
               >
                 Studio rental prices can be prefilled from Settings and adjusted here per product.
               </div>
             </div>
             <div class="form-group">
-              <label class="form-label">Tax rate (%)</label>
+              <label class="form-label" data-i18n="admin.productForm.labelTaxRate">Tax rate (%)</label>
               <input
                 type="number"
                 class="form-control"
@@ -136,13 +142,14 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <div
             style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--color-text-muted);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--color-border-subtle);"
             id="packageFieldsTitle"
+            data-i18n="admin.productForm.sectionPackageSettings"
           >
             Package Settings
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
             <div class="form-group">
               <label class="form-label" id="pCreditsLabel"
-                >Credits (class sessions)</label
+                data-i18n="admin.productForm.labelCredits">Credits (class sessions)</label
               >
               <input
                 type="number"
@@ -152,7 +159,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
               />
             </div>
             <div class="form-group">
-              <label class="form-label">Valid for (days)</label>
+              <label class="form-label" data-i18n="admin.productForm.labelValidity">Valid for (days)</label>
               <input
                 type="number"
                 class="form-control"
@@ -160,12 +167,12 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
                 placeholder="90"
                 min="0"
               />
-              <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">Leave blank or set to 0 for packages that never expire.</div>
+              <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;" data-i18n="admin.productForm.validityHint">Leave blank or set to 0 for packages that never expire.</div>
             </div>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
             <div class="form-group">
-              <label class="form-label">Max freeze days</label>
+              <label class="form-label" data-i18n="admin.productForm.labelMaxFreeze">Max freeze days</label>
               <input
                 type="number"
                 class="form-control"
@@ -174,49 +181,49 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
               />
             </div>
             <div class="form-group" id="featuredGroup">
-              <label class="form-label">Feature on storefront</label>
+              <label class="form-label" data-i18n="admin.productForm.labelFeatured">Feature on storefront</label>
               <label style="display:flex;align-items:center;gap:10px;padding:9px 14px;background:var(--color-surface-raised);border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);cursor:pointer;font-size:13.5px;line-height:1.4;">
                 <input type="checkbox" id="pFeatured" style="width:16px;height:16px;cursor:pointer;" />
-                <span style="color:var(--color-text-muted);">Highlight on the home page and the top of the packages browse list</span>
+                <span style="color:var(--color-text-muted);" data-i18n="admin.productForm.featuredHelp">Highlight on the home page and the top of the packages browse list</span>
               </label>
             </div>
           </div>
           <!-- Package inclusions — shown on the public pricing cards -->
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
             <div class="form-group">
-              <label class="form-label" for="pFreeSocks">Free grip socks (pairs)</label>
+              <label class="form-label" for="pFreeSocks" data-i18n="admin.productForm.labelFreeSocks">Free grip socks (pairs)</label>
               <input type="number" min="0" step="1" class="form-control" id="pFreeSocks" placeholder="0" />
-              <span style="color:var(--color-text-muted);font-size:12px;">Number of complimentary sock pairs bundled with this package.</span>
+              <span style="color:var(--color-text-muted);font-size:12px;" data-i18n="admin.productForm.freeSocksHelp">Number of complimentary sock pairs bundled with this package.</span>
             </div>
             <div class="form-group">
-              <label class="form-label">Free private class</label>
+              <label class="form-label" data-i18n="admin.productForm.labelFreePrivateClass">Free private class</label>
               <label style="display:flex;align-items:center;gap:10px;padding:9px 14px;background:var(--color-surface-raised);border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);cursor:pointer;font-size:13.5px;line-height:1.4;">
                 <input type="checkbox" id="pIncludesFreePrivateClass" style="width:16px;height:16px;cursor:pointer;" />
-                <span style="color:var(--color-text-muted);">Includes one free private class (full-body assessment)</span>
+                <span style="color:var(--color-text-muted);" data-i18n="admin.productForm.freePrivateClassHelp">Includes one free private class (full-body assessment)</span>
               </label>
             </div>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
             <div class="form-group">
-              <label class="form-label">Hide from POS</label>
+              <label class="form-label" data-i18n="admin.productForm.labelHidePos">Hide from POS</label>
               <label style="display:flex;align-items:center;gap:10px;padding:9px 14px;background:var(--color-surface-raised);border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);cursor:pointer;font-size:13.5px;line-height:1.4;">
                 <input type="checkbox" id="pHiddenFromPos" style="width:16px;height:16px;cursor:pointer;" />
-                <span style="color:var(--color-text-muted);">Don't show this package as a tile in the in-store POS grid</span>
+                <span style="color:var(--color-text-muted);" data-i18n="admin.productForm.hidePosHelp">Don't show this package as a tile in the in-store POS grid</span>
               </label>
             </div>
             <div class="form-group">
-              <label class="form-label">Hide from online shop</label>
+              <label class="form-label" data-i18n="admin.productForm.labelHideOnline">Hide from online shop</label>
               <label style="display:flex;align-items:center;gap:10px;padding:9px 14px;background:var(--color-surface-raised);border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);cursor:pointer;font-size:13.5px;line-height:1.4;">
                 <input type="checkbox" id="pHiddenFromOnline" style="width:16px;height:16px;cursor:pointer;" />
-                <span style="color:var(--color-text-muted);">Don't list this package in the customer-facing online shop</span>
+                <span style="color:var(--color-text-muted);" data-i18n="admin.productForm.hideOnlineHelp">Don't list this package in the customer-facing online shop</span>
               </label>
             </div>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;">
             <div class="form-group">
-              <label class="form-label" for="pDisplayOrder">POS display order</label>
+              <label class="form-label" for="pDisplayOrder" data-i18n="admin.productForm.labelDisplayOrder">POS display order</label>
               <input type="number" id="pDisplayOrder" class="form-control" step="1" value="0" />
-              <span style="color:var(--color-text-muted);font-size:12px;">Lower numbers show first in the POS grid. Ties are sorted alphabetically.</span>
+              <span style="color:var(--color-text-muted);font-size:12px;" data-i18n="admin.productForm.displayOrderHelp">Lower numbers show first in the POS grid. Ties are sorted alphabetically.</span>
             </div>
           </div>
         </div>
@@ -225,11 +232,13 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         <div id="merchandiseFields" style="display:none;margin-bottom:28px;">
           <div
             style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--color-text-muted);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--color-border-subtle);"
+            data-i18n="admin.productForm.sectionMultiPack"
           >
             Multi-pack (optional)
           </div>
           <div
             style="font-size:12px;color:var(--color-text-muted);margin-bottom:12px;line-height:1.5;"
+            data-i18n="admin.productForm.multiPackHelp"
           >
             Sell a bundle of this item at a single price (e.g. a 3-pack of grip
             socks). The POS lets staff pick each pair's colour &amp; size; all
@@ -238,20 +247,22 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;">
             <div class="form-group" style="margin:0;">
-              <label class="form-label" for="pPackSize">Pack size (units)</label>
+              <label class="form-label" for="pPackSize" data-i18n="admin.productForm.labelPackSize">Pack size (units)</label>
               <input type="number" min="0" step="1" class="form-control" id="pPackSize" placeholder="0" />
             </div>
             <div class="form-group" style="margin:0;">
-              <label class="form-label" for="pPackPrice">Pack price (VND)</label>
-              <input type="number" min="0" step="1000" class="form-control" id="pPackPrice" placeholder="150000" />
+              <label class="form-label" for="pPackPrice" data-i18n="admin.productForm.labelPackPrice">Pack price (VND)</label>
+              <input type="number" min="0" step="1000" class="form-control" id="pPackPrice" placeholder="150000" data-i18n-placeholder="admin.productForm.placeholderPackPrice" />
             </div>
           </div>
           <div
             style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--color-text-muted);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--color-border-subtle);"
+            data-i18n="admin.productForm.sectionMerchandiseVariants"
           >
             Merchandise Variants
           </div>
           <div
+            id="merchandiseVariantsHelp"
             style="font-size:12px;color:var(--color-text-muted);margin-bottom:12px;line-height:1.5;"
           >
             Each row is one sellable variant (e.g. <em>Black / M</em>).
@@ -265,6 +276,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <button
             class="btn btn-secondary btn-sm"
             style="width:100%;font-weight:600;"
+            id="addSkuBtn"
+            data-i18n="admin.productForm.addVariant"
             onclick="addSku()">+ Add variant</button
           >
         </div>
@@ -279,7 +292,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         </div>
 
         <div class="flex items-center gap-3" style="justify-content:flex-end;">
-          <a href="/admin/products" class="btn btn-secondary">Cancel</a>
+          <a href="/admin/products" class="btn btn-secondary" data-i18n="admin.productForm.cancel">Cancel</a>
           <button class="btn btn-primary" id="saveBtn" onclick="save()">
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -291,7 +304,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
               stroke-width="2"
               ><polyline points="20 6 9 17 4 12"></polyline></svg
             >
-            Save product
+            <span id="saveBtnLabel" data-i18n="admin.productForm.saveProduct">Save product</span>
           </button>
         </div>
       </div>
@@ -348,6 +361,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 </style>
 
 <script>
+  import { t, getLocale, translatePage } from "/src/i18n/index.js";
+
   const API = import.meta.env.PUBLIC_API_URL;
   const token = localStorage.getItem("token");
   const params = new URLSearchParams(location.search);
@@ -355,16 +370,29 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   let rentalDefaults = null;
   let iconTouched = false;
 
-  const PRODUCT_ICON_OPTIONS = [
-    { key: "package", label: "Package" },
-    { key: "calendar", label: "Class" },
-    { key: "users", label: "Group" },
-    { key: "user", label: "Private" },
-    { key: "shopping-bag", label: "Merch" },
-    { key: "home", label: "Rental" },
-    { key: "gift", label: "Gift" },
-    { key: "sparkles", label: "Special" },
-  ];
+  // The "variant row" help text includes a nested <em> tag — translatePage()
+  // overwrites textContent and would destroy it, so this block is translated
+  // manually (innerHTML, not data-i18n) and kept in sync on locale change.
+  function applyMerchVariantsHelp() {
+    const el = document.getElementById("merchandiseVariantsHelp");
+    if (el) el.innerHTML = t("admin.productForm.merchandiseVariantsHelp");
+  }
+  applyMerchVariantsHelp();
+  window.addEventListener("sp-locale-change", applyMerchVariantsHelp);
+
+  function PRODUCT_ICON_OPTIONS_LIST() {
+    return [
+      { key: "package", label: t("admin.productForm.iconLabelPackage") },
+      { key: "calendar", label: t("admin.productForm.iconLabelClass") },
+      { key: "users", label: t("admin.productForm.iconLabelGroup") },
+      { key: "user", label: t("admin.productForm.iconLabelPrivate") },
+      { key: "shopping-bag", label: t("admin.productForm.iconLabelMerch") },
+      { key: "home", label: t("admin.productForm.iconLabelRental") },
+      { key: "gift", label: t("admin.productForm.iconLabelGift") },
+      { key: "sparkles", label: t("admin.productForm.iconLabelSpecial") },
+    ];
+  }
+  let PRODUCT_ICON_OPTIONS = PRODUCT_ICON_OPTIONS_LIST();
 
   function defaultIconForType(type) {
     switch (type) {
@@ -397,6 +425,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     const host = document.getElementById("productIconPicker");
     const current = document.getElementById("pIconKey").value || defaultIconForType(document.getElementById("pType").value);
     if (!host) return;
+    PRODUCT_ICON_OPTIONS = PRODUCT_ICON_OPTIONS_LIST();
     host.innerHTML = PRODUCT_ICON_OPTIONS.map((option) => `
       <button
         type="button"
@@ -409,6 +438,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       </button>
     `).join("");
   }
+  window.addEventListener("sp-locale-change", renderIconPicker);
 
   function selectProductIcon(key, markTouched = true) {
     document.getElementById("pIconKey").value = key;
@@ -426,9 +456,15 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   const _deletedSkuIds = [];
 
   // Studio grip-sock catalogue: fixed colour palette + sizes. Used to render
-  // the variant editor as dropdowns instead of free text.
+  // the variant editor as dropdowns instead of free text. The stored <option>
+  // VALUE stays the canonical English string (API payload shape); only the
+  // visible label is translated.
   const SOCK_COLOURS = ["Brown", "Pink", "Blue", "White", "Black", "Grey", "Purple", "Green"];
   const SOCK_SIZES = ["Small", "Medium"];
+  const SOCK_COLOUR_KEY = { Brown: "sockColourBrown", Pink: "sockColourPink", Blue: "sockColourBlue", White: "sockColourWhite", Black: "sockColourBlack", Grey: "sockColourGrey", Purple: "sockColourPurple", Green: "sockColourGreen" };
+  const SOCK_SIZE_KEY = { Small: "sockSizeSmall", Medium: "sockSizeMedium" };
+  const sockColourLabel = (c) => SOCK_COLOUR_KEY[c] ? t(`admin.productForm.${SOCK_COLOUR_KEY[c]}`) : c;
+  const sockSizeLabel = (z) => SOCK_SIZE_KEY[z] ? t(`admin.productForm.${SOCK_SIZE_KEY[z]}`) : z;
 
   // Tier rendering is intentionally absent from this form.
 
@@ -441,33 +477,34 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         (s, i) => `
       <div style="background:var(--color-surface-raised);border-radius:var(--radius-sm);padding:14px 16px;position:relative;margin-bottom:12px;">
         <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
-          <div style="font-size:12px;font-weight:600;color:var(--color-text-muted);">Variant ${i + 1}${s.id ? "" : " · new"}</div>
-          <button style="background:none;border:none;color:var(--color-danger);cursor:pointer;font-size:12px;" onclick="removeSku(${i})">Remove</button>
+          <div style="font-size:12px;font-weight:600;color:var(--color-text-muted);">${t("admin.productForm.variantLabel", { num: i + 1 })}${s.id ? "" : t("admin.productForm.variantNewSuffix")}</div>
+          <button style="background:none;border:none;color:var(--color-danger);cursor:pointer;font-size:12px;" onclick="removeSku(${i})">${t("admin.productForm.removeVariant")}</button>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:10px;">
-          <div class="form-group" style="margin:0;"><label class="form-label">Colour</label>
+          <div class="form-group" style="margin:0;"><label class="form-label">${t("admin.productForm.labelColour")}</label>
             <select class="form-control s-color" data-idx="${i}">
-              ${SOCK_COLOURS.map((c) => `<option value="${c}" ${(s.variantColor ?? "") === c ? "selected" : ""}>${c}</option>`).join("")}
+              ${SOCK_COLOURS.map((c) => `<option value="${c}" ${(s.variantColor ?? "") === c ? "selected" : ""}>${sockColourLabel(c)}</option>`).join("")}
               ${s.variantColor && !SOCK_COLOURS.includes(s.variantColor) ? `<option value="${s.variantColor}" selected>${s.variantColor}</option>` : ""}
             </select>
           </div>
-          <div class="form-group" style="margin:0;"><label class="form-label">Size</label>
+          <div class="form-group" style="margin:0;"><label class="form-label">${t("admin.productForm.labelSize")}</label>
             <select class="form-control s-size" data-idx="${i}">
-              ${SOCK_SIZES.map((z) => `<option value="${z}" ${(s.variantSize ?? "") === z ? "selected" : ""}>${z}</option>`).join("")}
+              ${SOCK_SIZES.map((z) => `<option value="${z}" ${(s.variantSize ?? "") === z ? "selected" : ""}>${sockSizeLabel(z)}</option>`).join("")}
               ${s.variantSize && !SOCK_SIZES.includes(s.variantSize) ? `<option value="${s.variantSize}" selected>${s.variantSize}</option>` : ""}
             </select>
           </div>
-          <div class="form-group" style="margin:0;"><label class="form-label">SKU code</label><input type="text" class="form-control s-sku" data-idx="${i}" value="${s.sku ?? ""}" placeholder="SP-SOCKS-BLK-M"></div>
+          <div class="form-group" style="margin:0;"><label class="form-label">${t("admin.productForm.labelSkuCode")}</label><input type="text" class="form-control s-sku" data-idx="${i}" value="${s.sku ?? ""}" placeholder="${t("admin.productForm.placeholderSkuCode")}"></div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-          <div class="form-group" style="margin:0;"><label class="form-label">Stock</label><input type="number" min="0" class="form-control s-stock" data-idx="${i}" value="${s.stockQuantity ?? 0}"></div>
-          <div class="form-group" style="margin:0;"><label class="form-label">Reorder threshold</label><input type="number" min="0" class="form-control s-reorder" data-idx="${i}" value="${s.reorderThreshold ?? 0}"></div>
+          <div class="form-group" style="margin:0;"><label class="form-label">${t("admin.productForm.labelStock")}</label><input type="number" min="0" class="form-control s-stock" data-idx="${i}" value="${s.stockQuantity ?? 0}"></div>
+          <div class="form-group" style="margin:0;"><label class="form-label">${t("admin.productForm.labelReorderThreshold")}</label><input type="number" min="0" class="form-control s-reorder" data-idx="${i}" value="${s.reorderThreshold ?? 0}"></div>
         </div>
       </div>
     `,
       )
       .join("");
   }
+  window.addEventListener("sp-locale-change", renderSkus);
 
   function addSku() {
     skus.push({
@@ -570,9 +607,14 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   }
 
   if (editId) {
-    document.getElementById("formTitle").textContent = "Edit product";
+    document.getElementById("formTitle").textContent = t("admin.productForm.titleEdit");
     document.getElementById("saveBtn").innerHTML =
-      `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Update product`;
+      `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> ${t("admin.productForm.updateProduct")}`;
+    window.addEventListener("sp-locale-change", () => {
+      document.getElementById("formTitle").textContent = t("admin.productForm.titleEdit");
+      document.getElementById("saveBtn").innerHTML =
+        `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> ${t("admin.productForm.updateProduct")}`;
+    });
 
     fetch(`${API}/api/product/${editId}`, {
       headers: { Authorization: "Bearer " + token },
@@ -638,7 +680,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     const errEl = document.getElementById("formError");
     const btn = document.getElementById("saveBtn");
     if (!name || isNaN(price)) {
-      errEl.textContent = "Name and price are required.";
+      errEl.textContent = t("admin.productForm.errorNameAndPrice");
       errEl.style.display = "block";
       return;
     }
@@ -664,8 +706,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             s.variantColor || s.variantSize || s.sku || s.stockQuantity > 0,
         );
       if (skus.length === 0) {
-        errEl.textContent =
-          "Merchandise products require at least one variant.";
+        errEl.textContent = t("admin.productForm.errorMerchandiseVariant");
         errEl.style.display = "block";
         return;
       }
@@ -784,7 +825,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       window.location.href = "/admin/products";
     } catch (e) {
       errEl.textContent =
-        e?.message?.slice(0, 240) || "An error occurred. Please try again.";
+        e?.message?.slice(0, 240) || t("admin.productForm.errorSaveFailedFallback");
       errEl.style.display = "block";
       btn.disabled = false;
     }

@@ -5,8 +5,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 <AdminLayout title="Washout" activePage="washout">
   <div class="page-header">
     <div>
-      <div class="page-title">Monthly Washout</div>
-      <div class="page-subtitle">
+      <div class="page-title" data-i18n="admin.washout.pageTitle">Monthly Washout</div>
+      <div class="page-subtitle" data-i18n="admin.washout.pageSubtitle">
         Visual money flow • Total Payable per payee • Outstanding loan balances
       </div>
     </div>
@@ -14,22 +14,22 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <input type="month" id="monthPicker" class="form-control" style="width:auto;" />
       <button class="btn btn-secondary" id="recomputeBtn" onclick="recompute()">
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-        Recompute
+        <span data-i18n="admin.washout.recompute">Recompute</span>
       </button>
       <button class="btn btn-primary" id="lockBtn" onclick="toggleLock()">
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        <span id="lockBtnLabel">Lock month</span>
+        <span id="lockBtnLabel" data-i18n="admin.washout.lockMonth">Lock month</span>
       </button>
     </div>
   </div>
 
   <!-- Empty state (no washout computed yet) -->
   <div class="card" id="emptyState" style="display:none;text-align:center;padding:48px 24px;">
-    <div style="font-family:'Inter', -apple-system, sans-serif;font-size:24px;margin-bottom:8px;">No washout yet</div>
-    <div style="color:var(--color-text-muted);margin-bottom:20px;">
+    <div style="font-family:'Inter', -apple-system, sans-serif;font-size:24px;margin-bottom:8px;" data-i18n="admin.washout.noWashoutYet">No washout yet</div>
+    <div style="color:var(--color-text-muted);margin-bottom:20px;" data-i18n="admin.washout.noWashoutDescription">
       This month hasn't been computed. Click below to generate the first washout from current data.
     </div>
-    <button class="btn btn-primary" onclick="recompute()">Compute washout</button>
+    <button class="btn btn-primary" onclick="recompute()" data-i18n="admin.washout.computeWashout">Compute washout</button>
   </div>
 
   <!-- Locked banner -->
@@ -37,8 +37,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     <div class="card-body" style="display:flex;align-items:center;gap:12px;">
       <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
       <div>
-        <div style="font-weight:600;">This month is locked.</div>
-        <div style="font-size:12px;color:var(--color-text-muted);">Recompute is disabled. Unlock to apply changes.</div>
+        <div style="font-weight:600;" data-i18n="admin.washout.monthLocked">This month is locked.</div>
+        <div style="font-size:12px;color:var(--color-text-muted);" data-i18n="admin.washout.recomputeDisabled">Recompute is disabled. Unlock to apply changes.</div>
       </div>
     </div>
   </div>
@@ -47,8 +47,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   <div class="card" id="flowCard" style="display:none;margin-bottom:16px;">
     <div class="card-header">
       <div>
-        <div class="card-title">Money Flow</div>
-        <div class="card-subtitle">Revenue → operating costs → fixed → capital → payroll → net → allocations</div>
+        <div class="card-title" data-i18n="admin.washout.moneyFlow">Money Flow</div>
+        <div class="card-subtitle" data-i18n="admin.washout.moneyFlowSubtitle">Revenue → operating costs → fixed → capital → payroll → net → allocations</div>
       </div>
     </div>
     <div class="card-body">
@@ -60,24 +60,24 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   <div class="card" id="payeeCard" style="display:none;margin-bottom:16px;">
     <div class="card-header">
       <div>
-        <div class="card-title">Total Payable per Payee</div>
-        <div class="card-subtitle">Owners + non-owner payables, broken down by line</div>
+        <div class="card-title" data-i18n="admin.washout.totalPayablePerPayee">Total Payable per Payee</div>
+        <div class="card-subtitle" data-i18n="admin.washout.payeeSubtitle">Owners + non-owner payables, broken down by line</div>
       </div>
     </div>
     <div class="card-body" style="overflow-x:auto;">
       <table class="data-table" id="payeeTable">
         <thead>
           <tr>
-            <th>Payee</th>
-            <th class="num">Salary</th>
-            <th class="num">Allocation</th>
-            <th class="num">− Stripe</th>
-            <th class="num">+ Reimbursements</th>
-            <th class="num">+ Bonuses</th>
-            <th class="num">+ Commissions</th>
-            <th class="num">± Loan Adj</th>
-            <th class="num"><strong>Total</strong></th>
-            <th>Status</th>
+            <th data-i18n="admin.washout.colPayee">Payee</th>
+            <th class="num" data-i18n="admin.washout.colSalary">Salary</th>
+            <th class="num" data-i18n="admin.washout.colAllocation">Allocation</th>
+            <th class="num" data-i18n="admin.washout.colStripe">− Stripe</th>
+            <th class="num" data-i18n="admin.washout.colReimbursements">+ Reimbursements</th>
+            <th class="num" data-i18n="admin.washout.colBonuses">+ Bonuses</th>
+            <th class="num" data-i18n="admin.washout.colCommissions">+ Commissions</th>
+            <th class="num" data-i18n="admin.washout.colLoanAdj">± Loan Adj</th>
+            <th class="num"><strong data-i18n="admin.washout.colTotal">Total</strong></th>
+            <th data-i18n="admin.washout.colStatus">Status</th>
             <th></th>
           </tr>
         </thead>
@@ -91,18 +91,18 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   <div class="card" id="partnerCard" style="display:none;margin-bottom:16px;">
     <div class="card-header">
       <div>
-        <div class="card-title">Partner Payouts</div>
-        <div class="card-subtitle">Referee commissions earned this month</div>
+        <div class="card-title" data-i18n="admin.washout.partnerPayouts">Partner Payouts</div>
+        <div class="card-subtitle" data-i18n="admin.washout.partnerSubtitle">Referee commissions earned this month</div>
       </div>
     </div>
     <div class="card-body" style="overflow-x:auto;">
       <table class="data-table" id="partnerTable">
         <thead>
           <tr>
-            <th>Partner</th>
-            <th class="num">Commission</th>
-            <th class="num"><strong>Total</strong></th>
-            <th>Status</th>
+            <th data-i18n="admin.washout.colPartner">Partner</th>
+            <th class="num" data-i18n="admin.washout.colCommission">Commission</th>
+            <th class="num"><strong data-i18n="admin.washout.colTotal">Total</strong></th>
+            <th data-i18n="admin.washout.colStatus">Status</th>
             <th></th>
           </tr>
         </thead>
@@ -239,6 +239,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 </style>
 
 <script>
+  import { t, getLocale, translatePage } from "../../i18n/index.js";
+
   const API = import.meta.env.PUBLIC_API_URL;
   const token = localStorage.getItem("token");
   if (!token) window.location.href = "/login";
@@ -246,6 +248,14 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   let currentYear, currentMonth;
   let summaryCache = null;
   let ownerRoster = [];
+
+  translatePage();
+  window.addEventListener("sp-locale-change", () => {
+    translatePage();
+    render();
+  });
+
+  const dateLocale = () => (getLocale() === "vi" ? "vi-VN" : "en-US");
 
   // ── Initial setup ───────────────────────────────────────────────
   const now = new Date();
@@ -317,7 +327,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     lockedBanner.style.display = locked ? "" : "none";
     recomputeBtn.disabled = locked;
     recomputeBtn.style.opacity = locked ? "0.4" : "";
-    lockBtnLabel.textContent = locked ? "Unlock month" : "Lock month";
+    lockBtnLabel.textContent = locked ? t("admin.washout.unlockMonth") : t("admin.washout.lockMonth");
 
     renderFlow(w);
     renderPayeeTable(summaryCache.distributions || [], summaryCache.staffPayables || [], locked);
@@ -346,16 +356,16 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
        </div>`;
 
     document.getElementById("flowDiagram").innerHTML = `
-      ${node("income", "Revenue", "Total earned this month", `${fmt(revenue)} ₫`)}
-      ${node("expense", "− Fixed Expenses", "Rent, utilities, supplies", `−${fmt(fixed)} ₫`)}
-      ${node("expense", "− Capital Depreciation", "Equipment write-off this month", `−${fmt(capital)} ₫`)}
-      ${node("expense", "− Payroll", "Commissions, bonuses & receptionist pay", `−${fmt(payroll)} ₫`)}
-      ${node("expense", "− Salaries", "Monthly staff & owner salaries", `−${fmt(salaries)} ₫`)}
-      ${node("net", "Total Net", "Distributable amount", `${fmt(net)} ₫`)}
+      ${node("income", t("admin.washout.nodeRevenue"), t("admin.washout.nodeRevenueSub"), `${fmt(revenue)} ₫`)}
+      ${node("expense", t("admin.washout.nodeFixedExpenses"), t("admin.washout.nodeFixedExpensesSub"), `−${fmt(fixed)} ₫`)}
+      ${node("expense", t("admin.washout.nodeCapitalDepreciation"), t("admin.washout.nodeCapitalDepreciationSub"), `−${fmt(capital)} ₫`)}
+      ${node("expense", t("admin.washout.nodePayroll"), t("admin.washout.nodePayrollSub"), `−${fmt(payroll)} ₫`)}
+      ${node("expense", t("admin.washout.nodeSalaries"), t("admin.washout.nodeSalariesSub"), `−${fmt(salaries)} ₫`)}
+      ${node("net", t("admin.washout.nodeTotalNet"), t("admin.washout.nodeTotalNetSub"), `${fmt(net)} ₫`)}
       <div class="flow-split">
-        ${node("", `Marketing (${Number(w.marketingPercentageApplied || 0)}%)`, "Brand/ads fund", `${fmt(mkt)} ₫`)}
-        ${node("", `Savings (${Number(w.savingsPercentageApplied || 0)}%)`, "Reserve", `${fmt(sav)} ₫`)}
-        ${node("", `Owners (${Number(w.ownersPercentageApplied || 0)}%)`, "Distributed pool", `${fmt(owners)} ₫`)}
+        ${node("", t("admin.washout.nodeMarketing", { pct: Number(w.marketingPercentageApplied || 0) }), t("admin.washout.nodeMarketingSub"), `${fmt(mkt)} ₫`)}
+        ${node("", t("admin.washout.nodeSavings", { pct: Number(w.savingsPercentageApplied || 0) }), t("admin.washout.nodeSavingsSub"), `${fmt(sav)} ₫`)}
+        ${node("", t("admin.washout.nodeOwners", { pct: Number(w.ownersPercentageApplied || 0) }), t("admin.washout.nodeOwnersSub"), `${fmt(owners)} ₫`)}
       </div>
       <div id="flowPoolBalances" style="display:none;margin-top:12px;max-width:520px;"></div>
     `;
@@ -378,19 +388,19 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         const savColor = data.savings.isOverdrawn ? "var(--color-danger)" : "var(--color-success)";
         el.innerHTML = `
           <div style="padding:10px 14px;border-radius:var(--radius-sm);border:1px solid rgba(124,58,237,.2);background:rgba(124,58,237,.04);">
-            <div style="font-size:11px;color:var(--color-text-muted);margin-bottom:4px;">📢 Marketing Pool Balance</div>
+            <div style="font-size:11px;color:var(--color-text-muted);margin-bottom:4px;">📢 ${t("admin.washout.marketingPoolBalance")}</div>
             <div style="font-family:'Inter', -apple-system, sans-serif;font-size:18px;font-weight:700;color:${mktColor};">${fmt(data.marketing.balance)} ₫</div>
             <div style="font-size:10px;color:var(--color-text-muted);margin-top:2px;">
-              Allocated: ${fmt(data.marketing.totalAllocated)} · Spent: ${fmt(data.marketing.totalSpent)}
-              ${data.marketing.isOverdrawn ? '<span style="color:var(--color-danger);font-weight:600;"> ⚠ Overdrawn</span>' : ''}
+              ${t("admin.washout.allocated")}: ${fmt(data.marketing.totalAllocated)} · ${t("admin.washout.spent")}: ${fmt(data.marketing.totalSpent)}
+              ${data.marketing.isOverdrawn ? `<span style="color:var(--color-danger);font-weight:600;"> ⚠ ${t("admin.washout.overdrawn")}</span>` : ''}
             </div>
           </div>
           <div style="padding:10px 14px;border-radius:var(--radius-sm);border:1px solid rgba(16,185,129,.2);background:rgba(16,185,129,.04);">
-            <div style="font-size:11px;color:var(--color-text-muted);margin-bottom:4px;">🏦 Savings Pool Balance</div>
+            <div style="font-size:11px;color:var(--color-text-muted);margin-bottom:4px;">🏦 ${t("admin.washout.savingsPoolBalance")}</div>
             <div style="font-family:'Inter', -apple-system, sans-serif;font-size:18px;font-weight:700;color:${savColor};">${fmt(data.savings.balance)} ₫</div>
             <div style="font-size:10px;color:var(--color-text-muted);margin-top:2px;">
-              Allocated: ${fmt(data.savings.totalAllocated)} · Spent: ${fmt(data.savings.totalSpent)}
-              ${data.savings.isOverdrawn ? '<span style="color:var(--color-danger);font-weight:600;"> ⚠ Overdrawn</span>' : ''}
+              ${t("admin.washout.allocated")}: ${fmt(data.savings.totalAllocated)} · ${t("admin.washout.spent")}: ${fmt(data.savings.totalSpent)}
+              ${data.savings.isOverdrawn ? `<span style="color:var(--color-danger);font-weight:600;"> ⚠ ${t("admin.washout.overdrawn")}</span>` : ''}
             </div>
           </div>`;
       })
@@ -437,12 +447,12 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     const allRows = [...ownerRows, ...staffRows];
 
     document.getElementById("payeeBody").innerHTML = allRows.length === 0
-      ? `<tr><td colspan="11" style="text-align:center;color:var(--color-text-muted);padding:24px;">No payables for this month yet.</td></tr>`
+      ? `<tr><td colspan="11" style="text-align:center;color:var(--color-text-muted);padding:24px;">${t("admin.washout.noPayablesYet")}</td></tr>`
       : allRows.map(r => `
         <tr class="${r.kind === "owner" ? "row-owner" : ""}">
           <td>
             <div style="font-weight:600;">${escapeHtml(r.payee)}</div>
-            <div style="font-size:11px;color:var(--color-text-muted);">${r.kind === "owner" ? "Owner" : "Staff"}</div>
+            <div style="font-size:11px;color:var(--color-text-muted);">${r.kind === "owner" ? t("admin.washout.owner") : t("admin.washout.staff")}</div>
           </td>
           <td class="num">${r.salary ? fmt(r.salary) : "—"}</td>
           <td class="num">${r.allocation ? fmt(r.allocation) : "—"}</td>
@@ -454,9 +464,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             ${r.loanAdj ? (r.loanAdj > 0 ? `+${fmt(r.loanAdj)}` : fmt(r.loanAdj)) : "—"}
           </td>
           <td class="num"><strong>${fmt(r.total)} ₫</strong></td>
-          <td>${r.status === "PAID" ? `<span class="badge-paid">Paid</span>` : `<span class="badge-pending">Pending</span>`}</td>
+          <td>${r.status === "PAID" ? `<span class="badge-paid">${t("admin.washout.paid")}</span>` : `<span class="badge-pending">${t("admin.washout.pending")}</span>`}</td>
           <td>
-            ${r.status === "PAID" ? "" : `<button class="btn btn-secondary btn-sm" data-mark-paid="${r.markPaidEndpoint}">Mark paid</button>`}
+            ${r.status === "PAID" ? "" : `<button class="btn btn-secondary btn-sm" data-mark-paid="${r.markPaidEndpoint}">${t("admin.washout.markPaid")}</button>`}
           </td>
         </tr>
       `).join("");
@@ -465,7 +475,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     const sum = (k) => allRows.reduce((s, r) => s + (Number(r[k]) || 0), 0);
     document.getElementById("payeeFoot").innerHTML = allRows.length === 0 ? "" : `
       <tr>
-        <td><strong>Totals</strong></td>
+        <td><strong>${t("admin.washout.totals")}</strong></td>
         <td class="num">${fmt(sum("salary"))}</td>
         <td class="num">${fmt(sum("allocation"))}</td>
         <td class="num">−${fmt(sum("stripe"))}</td>
@@ -500,13 +510,13 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       return `
         <tr>
           <td>
-            <div style="font-weight:600;">${escapeHtml(r.partnerBusinessName || "(unknown)")}</div>
-            <div style="font-size:11px;color:var(--color-text-muted);">Partner</div>
+            <div style="font-weight:600;">${escapeHtml(r.partnerBusinessName || t("admin.washout.unknown"))}</div>
+            <div style="font-size:11px;color:var(--color-text-muted);">${t("admin.washout.partner")}</div>
           </td>
           <td class="num">${fmt(amount)}</td>
           <td class="num"><strong>${fmt(total)} ₫</strong></td>
-          <td>${status === "PAID" ? `<span class="badge-paid">Paid</span>` : `<span class="badge-pending">Pending</span>`}</td>
-          <td>${status === "PAID" ? "" : `<button class="btn btn-secondary btn-sm" data-mark-paid="partner-payables/${r.id}/mark-paid">Mark paid</button>`}</td>
+          <td>${status === "PAID" ? `<span class="badge-paid">${t("admin.washout.paid")}</span>` : `<span class="badge-pending">${t("admin.washout.pending")}</span>`}</td>
+          <td>${status === "PAID" ? "" : `<button class="btn btn-secondary btn-sm" data-mark-paid="partner-payables/${r.id}/mark-paid">${t("admin.washout.markPaid")}</button>`}</td>
         </tr>
       `;
     }).join("");
@@ -514,7 +524,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     const sum = (k) => rows.reduce((s, r) => s + (Number(r[k]) || 0), 0);
     document.getElementById("partnerFoot").innerHTML = `
       <tr>
-        <td><strong>Totals</strong></td>
+        <td><strong>${t("admin.washout.totals")}</strong></td>
         <td class="num">${fmt(sum("commissionAmount"))}</td>
         <td class="num"><strong>${fmt(sum("totalPayable"))} ₫</strong></td>
         <td colspan="2"></td>
@@ -531,18 +541,18 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     const ownerNameById = Object.fromEntries(ownerRoster.map(o => [o.staffId, o.name]));
     const body = document.getElementById("loansBody");
     if (!loans.length) {
-      body.innerHTML = `<div style="color:var(--color-text-muted);text-align:center;padding:20px;">No outstanding loan balances. ✓</div>`;
+      body.innerHTML = `<div style="color:var(--color-text-muted);text-align:center;padding:20px;">${t("admin.washout.noOutstandingLoans")} ✓</div>`;
       return;
     }
     body.innerHTML = `
       <table class="data-table">
         <thead>
           <tr>
-            <th>Lender → Borrower</th>
-            <th class="num">Original</th>
-            <th class="num">Outstanding</th>
-            <th>Opened</th>
-            <th>Note</th>
+            <th>${t("admin.washout.lenderBorrower")}</th>
+            <th class="num">${t("admin.washout.original")}</th>
+            <th class="num">${t("admin.washout.outstanding")}</th>
+            <th>${t("admin.washout.opened")}</th>
+            <th>${t("admin.washout.note")}</th>
           </tr>
         </thead>
         <tbody>
@@ -554,7 +564,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
               </td>
               <td class="num">${fmt(l.originalPrincipal)} ₫</td>
               <td class="num"><strong>${fmt(l.outstandingPrincipal)} ₫</strong></td>
-              <td>${new Date(l.openedOn).toLocaleDateString()}</td>
+              <td>${new Date(l.openedOn).toLocaleDateString(dateLocale())}</td>
               <td style="color:var(--color-text-muted);font-size:12px;">${escapeHtml(l.note || "—")}</td>
             </tr>
           `).join("")}
@@ -570,12 +580,12 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       headers: { Authorization: "Bearer " + token },
     });
     if (r.status === 409) {
-      alert("This month is locked. Unlock it first to recompute.");
+      alert(t("admin.washout.monthLockedRecompute"));
       return;
     }
     if (!r.ok) {
-      const err = await r.json().catch(() => ({ message: "Recompute failed" }));
-      alert(err.message || "Recompute failed");
+      const err = await r.json().catch(() => ({ message: t("admin.washout.recomputeFailed") }));
+      alert(err.message || t("admin.washout.recomputeFailed"));
       return;
     }
     await loadSummary();
@@ -583,16 +593,17 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
   async function toggleLock() {
     const isLocked = summaryCache?.washout?.locked === true;
-    const verb = isLocked ? "unlock" : "lock";
-    if (!confirm(`${verb.charAt(0).toUpperCase() + verb.slice(1)} this month?\n\n${isLocked ? "Unlocking allows recompute and will overwrite any audit-trail edits made since the lock." : "Locking prevents recompute. Use this once distributions are paid out."}`)) return;
+    const verbLabel = isLocked ? t("admin.washout.unlock") : t("admin.washout.lock");
+    const confirmMsg = `${t("admin.washout.confirmLockTitle", { verb: verbLabel })}\n\n${isLocked ? t("admin.washout.unlockExplain") : t("admin.washout.lockExplain")}`;
+    if (!confirm(confirmMsg)) return;
     const r = await fetch(`${API}/api/accounting/washout/${currentYear}/${currentMonth}/lock`, {
       method: "POST",
       headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
       body: JSON.stringify({ locked: !isLocked }),
     });
     if (!r.ok) {
-      const err = await r.json().catch(() => ({ message: "Lock failed" }));
-      alert(err.message || "Lock failed");
+      const err = await r.json().catch(() => ({ message: t("admin.washout.lockFailed") }));
+      alert(err.message || t("admin.washout.lockFailed"));
       return;
     }
     await loadSummary();

@@ -1,0 +1,263 @@
+{
+  "admin": {
+    "pos": {
+      "saleMode": {
+        "client": "Bán cho khách hàng",
+        "rental": "Bán thuê phòng tập",
+        "switchToRentalWarning": "Vui lòng chuyển sang \"Bán thuê phòng tập\" để bán sản phẩm thuê phòng.",
+        "switchToClientWarning": "Thanh toán thuê phòng chỉ hỗ trợ sản phẩm thuê phòng.",
+        "finishCartFirst": "Hãy hoàn tất hoặc xóa giỏ hàng hiện tại trước khi đổi loại bán hàng."
+      },
+      "voucherBtn": "🎟 Ghi nhận voucher",
+      "client": {
+        "searchPlaceholderClient": "Tìm theo tên, email hoặc số điện thoại…",
+        "searchPlaceholderRental": "Tìm giáo viên tự do...",
+        "newBtn": "Mới",
+        "selectFirstForClasses": "Vui lòng chọn khách hàng trước khi tương tác với lớp học",
+        "selectClientFirst": "Vui lòng chọn khách hàng trước",
+        "selectInstructorFirst": "Vui lòng chọn giáo viên tự do trước",
+        "missingRentalProfile": "Giáo viên tự do này chưa có hồ sơ thanh toán thuê phòng được liên kết."
+      },
+      "credits": {
+        "label": "📦 Buổi còn lại:",
+        "group": "Nhóm: {count}",
+        "mat": "Mat: {count}",
+        "private": "Riêng: {count}"
+      },
+      "products": {
+        "title": "Sản phẩm",
+        "creditsBadge": "{count} buổi"
+      },
+      "tabs": {
+        "all": "Tất cả",
+        "packages": "Gói tập",
+        "classes": "Lớp học",
+        "studioRentals": "Thuê phòng",
+        "merch": "Phụ kiện"
+      },
+      "calendar": {
+        "previousWeek": "Tuần trước",
+        "nextWeek": "Tuần sau",
+        "today": "Hôm nay",
+        "allInstructors": "Tất cả giáo viên",
+        "class": "Lớp học",
+        "unknown": "—",
+        "classesCount": "{count} lớp",
+        "sessionsCount": "{count} buổi học",
+        "full": "Đã đầy",
+        "spotsLeft": "Còn {count}",
+        "booked": "✓ Đã đặt",
+        "unpaid": "⚠️ Chưa thanh toán",
+        "selectClientFirst": "Vui lòng chọn khách hàng trước khi tương tác với lớp học"
+      },
+      "popup": {
+        "bookingTitle": "📋 Lượt đặt của {name}{qty}",
+        "ref": "Mã: {ref}",
+        "paid": "✅ Đã thanh toán",
+        "unpaid": "⚠️ Chưa thanh toán",
+        "paymentCollected": "Đã thu thanh toán ✓",
+        "addToCartCollect": "💰 Thêm vào giỏ — Thu {amount}",
+        "payment": "Thanh toán",
+        "sessionFull": "Buổi học này đã đầy",
+        "close": "✕ Đóng",
+        "walkInSlot": "🎟️ Đặt chỗ vãng lai ({price})",
+        "additionalSeat": "(chỗ thêm)",
+        "missingPayment": "⚠️ Thiếu thanh toán{amount}",
+        "attendeesMissingPayment": "⚠️ {count} học viên{plural} chưa thanh toán"
+      },
+      "cart": {
+        "title": "Giỏ hàng",
+        "clear": "Xóa",
+        "emptyState": "Thêm sản phẩm để bắt đầu một giao dịch",
+        "collectTag": "THU TIỀN",
+        "balanceTag": "₫ CÒN NỢ",
+        "creditTag": "DÙNG BUỔI",
+        "partialInvoiceBalance": "⚠️ Số dư hóa đơn còn lại",
+        "useGroupCreditFallback": "📦 Dùng buổi Nhóm (thay thế)",
+        "useDuoPrivateCreditFallback": "📦 Dùng buổi Riêng Đôi (thay thế)",
+        "useCreditFormat": "📦 Dùng buổi {format}",
+        "formatPrivate": "Riêng",
+        "formatMat": "Mat",
+        "formatGroup": "Nhóm",
+        "creditsLeft": "(còn {count})",
+        "noCreditsRemaining": "Không còn buổi {format} nào.",
+        "alreadyInCart": "Buổi học này đã có trong giỏ hàng.",
+        "bookingAlreadyInCart": "Lượt đặt này đã có trong giỏ hàng.",
+        "invoiceAlreadyInCart": "Hóa đơn này đã có trong giỏ hàng.",
+        "noPaymentDue": "\"{name}\" không có khoản thanh toán nào cần thu.",
+        "collectAdded": "Đã thêm khoản thu cho {name}",
+        "invoiceBalanceAdded": "Đã thêm số dư hóa đơn: {amount} ₫",
+        "walkInAdded": "Đã thêm chỗ vãng lai cho {name}",
+        "invoiceBalanceName": "Số dư — {invoiceNumber}",
+        "classSession": "Buổi học"
+      },
+      "totals": {
+        "subtotal": "Tạm tính",
+        "discount": "Giảm giá",
+        "netTotal": "Tổng cộng"
+      },
+      "discount": {
+        "label": "Giảm giá",
+        "placeholder": "VND hoặc %",
+        "typeLabel": "Loại",
+        "typeVnd": "VND",
+        "typePercent": "%"
+      },
+      "voucher": {
+        "applyLabel": "Áp dụng voucher",
+        "batchNote": "(lô đối tác B2B)",
+        "none": "— Không —",
+        "contributes": "Voucher của {partner} giảm −{amount} ₫ cho giao dịch này.",
+        "recordOnly": "Đã chọn voucher của {partner}, nhưng không áp dụng giảm giá tự động (chỉ ghi nhận).",
+        "partnerFallback": "đối tác",
+        "modalTitle": "🎟 Ghi nhận voucher",
+        "whereFrom": "Voucher này từ đâu?",
+        "selectLocation": "Chọn địa điểm…",
+        "whichPromotion": "Chương trình khuyến mãi nào?",
+        "selectPromotion": "Chọn khuyến mãi…",
+        "socksHandedOver": "Vớ đã trao — kích cỡ & màu",
+        "selectSocks": "Chọn vớ…",
+        "socksOutOfStock": "hết hàng",
+        "socksLeft": "còn {count}",
+        "willBeLinkedTo": "Sẽ được liên kết với {name}.",
+        "anonymousNote": "Chưa chọn khách hàng — sẽ được ghi nhận ẩn danh để theo dõi lượt khách.",
+        "setUpFirst": "Hãy thiết lập địa điểm & khuyến mãi voucher trước (Giới thiệu → Voucher).",
+        "pickLocationAndPromotion": "Vui lòng chọn địa điểm và khuyến mãi.",
+        "pickSocksSizeColor": "Vui lòng chọn kích cỡ & màu vớ đã trao.",
+        "recording": "Đang ghi nhận…",
+        "recordBtn": "Ghi nhận voucher",
+        "recordedSuccess": "Đã ghi nhận voucher.",
+        "recordedSuccessSocks": "Đã ghi nhận voucher — đã trừ vớ trong kho.",
+        "recordFailed": "Không thể ghi nhận voucher.",
+        "recordedWithIssue": "Đã ghi nhận voucher nhưng có vấn đề: {reason}",
+        "redemptionFailed": "Ghi nhận voucher thất bại (giao dịch vẫn đã được lưu).",
+        "unknownReason": "không rõ"
+      },
+      "promo": {
+        "label": "Mã khuyến mãi",
+        "customerEnteredNote": "(khách hàng nhập)",
+        "placeholder": "ví dụ: WELCOME10",
+        "applyBtn": "Áp dụng",
+        "clearBtn": "Xóa",
+        "cannotBeUsed": "Mã này không thể dùng cho giỏ hàng này.",
+        "networkError": "Lỗi kết nối — vui lòng thử lại.",
+        "recordedWithIssue": "Đã ghi nhận khuyến mãi nhưng có vấn đề: {reason}",
+        "redemptionFailed": "Ghi nhận khuyến mãi thất bại (giao dịch vẫn đã được lưu)."
+      },
+      "referee": {
+        "label": "Đối tác / Người giới thiệu"
+      },
+      "checkout": {
+        "invoiceError": "Hóa đơn {invoiceNumber}: {reason}",
+        "networkErrorInvoice": "Lỗi kết nối khi thu hóa đơn {invoiceNumber}.",
+        "networkErrorCollect": "Lỗi kết nối khi thu \"{name}\".",
+        "classError": "Lớp \"{name}\": {reason}",
+        "networkErrorClass": "Lỗi kết nối cho \"{name}\".",
+        "bookingFailed": "Đặt lớp thất bại."
+      },
+      "note": {
+        "label": "Ghi chú giao dịch (không bắt buộc)",
+        "placeholder": "ví dụ: đi cùng bạn trai, mua 1 tặng 1 roots"
+      },
+      "payment": {
+        "amountPaidLabel": "Số tiền thanh toán ngay",
+        "amountPaidNote": "(để trống = thanh toán đủ)",
+        "amountPaidPlaceholder": "Nhập số tiền…",
+        "balanceDueLaterLabel": "Số dư còn lại:",
+        "methodLabel": "Phương thức thanh toán",
+        "completeSaleBtn": "Hoàn tất giao dịch",
+        "methods": {
+          "cash": "Tiền mặt",
+          "bankTransfer": "Chuyển khoản ngân hàng",
+          "momo": "MoMo",
+          "zalopay": "ZaloPay",
+          "creditCard": "Thẻ tín dụng",
+          "wise": "Wise",
+          "stripe": "Stripe"
+        },
+        "collectFailed": "Thanh toán thất bại. Vui lòng thử lại.",
+        "outOfStock": "Hết hàng{label}: còn {available}, cần {requested}.",
+        "cartEmpty": "Giỏ hàng trống"
+      },
+      "sale": {
+        "completed": "Giao dịch hoàn tất",
+        "completedToast": "Giao dịch hoàn tất{classMsg}{invoiceMsg} • Đã thu {amount} ₫{balMsg}",
+        "classBookingsCreated": " · đã tạo {count} lượt đặt lớp",
+        "invoiceBalancesSettled": " · đã thanh toán {count} số dư hóa đơn",
+        "balanceDueSuffix": " — Số dư còn lại: {amount} ₫",
+        "receiptEmailedTo": "Đã gửi biên nhận qua email đến"
+      },
+      "receipt": {
+        "printBtn": "In biên nhận",
+        "downloadBtn": "Tải PDF",
+        "newSaleBtn": "Giao dịch mới",
+        "fetchError": "Không thể tải biên nhận PDF"
+      },
+      "roster": {
+        "defaultClassName": "Lớp học",
+        "loading": "Đang tải…",
+        "loadError": "Không thể tải danh sách học viên.",
+        "free": "Miễn phí",
+        "paid": "✅ Đã thanh toán",
+        "partial": "Thanh toán một phần",
+        "unpaid": "Chưa thanh toán",
+        "checkedIn": "✓ Đã check-in",
+        "checkIn": "Check-in",
+        "collectBtn": "Thu tiền",
+        "useCreditBtn": "Dùng buổi",
+        "useCreditTitle": "Thanh toán bằng buổi tập trong gói",
+        "dueSuffix": " ₫ cần thu",
+        "unknownClient": "Không rõ",
+        "noAttendees": "Chưa có học viên nào đặt lớp này.",
+        "totalsLine": "{settled} đã thanh toán · {unpaid} cần thu{due}",
+        "dueTotalSuffix": " · cần thu {amount} ₫",
+        "collectAllBtn": "✅ Check-in & thu tất cả",
+        "processing": "Đang xử lý…",
+        "amountDiffersPrompt": "Số tiền ({amount} ₫) khác với số tiền cần thu ({expected} ₫).\nVui lòng nhập lý do:",
+        "confirmCollectAll": "Check-in và thu tiền {count} học viên qua {method}?\n\nThao tác này chỉ thu tiền mặt/chuyển khoản — hãy thanh toán riêng cho khách dùng gói bằng \"Dùng buổi\" trước.",
+        "paymentCollected": "Đã thu thanh toán",
+        "settledWithCredit": "Đã thanh toán bằng buổi tập trong gói",
+        "collectFailedGeneric": "Không thể thu thanh toán",
+        "collectFailedNamed": "Thu \"{name}\": {reason}",
+        "paymentFailedGeneric": "Thanh toán thất bại."
+      },
+      "variant": {
+        "pickVariant": "Chọn phân loại",
+        "pickVariantFor": "Chọn phân loại — {name}",
+        "loadingVariants": "Đang tải phân loại…",
+        "noVariants": "Sản phẩm này chưa có phân loại nào được thiết lập.",
+        "outOfStock": "Hết hàng",
+        "inStock": "Còn {count}",
+        "onlyNInStock": "Chỉ còn {count} \"{name}\" trong kho.",
+        "variantFallback": "Phân loại",
+        "loadFailed": "Không thể tải phân loại."
+      },
+      "sock": {
+        "single": "Lẻ",
+        "pack": "Gói {size}",
+        "reviewReward": "Quà tặng đánh giá",
+        "pair": "Cặp {n}",
+        "pickColour": "Chọn màu",
+        "googleReviewReward": "Quà tặng đánh giá Google",
+        "total": "Tổng",
+        "addToCart": "Thêm vào giỏ",
+        "addPackToCart": "Thêm gói vào giỏ",
+        "giveAwayPair": "Tặng cặp vớ",
+        "onlyNInStockColorSize": "Chỉ còn {count} vớ {color}/{size} trong kho.",
+        "giveawayFailed": "Tặng quà thất bại.",
+        "gaveAwaySuccess": "Đã tặng cặp vớ {color}/{size} (quà đánh giá)."
+      },
+      "quickAdd": {
+        "modalTitle": "Thêm khách hàng nhanh",
+        "cancelBtn": "Hủy",
+        "saveAndSelectBtn": "Lưu & chọn",
+        "savingBtn": "Đang lưu…",
+        "clientAddedAndSelected": "Đã thêm và chọn khách hàng \"{name}\"",
+        "saveFailed": "Không thể lưu khách hàng. Vui lòng thử lại."
+      },
+      "sessionPicker": {
+        "pickSession": "Chọn buổi học"
+      }
+    }
+  }
+}

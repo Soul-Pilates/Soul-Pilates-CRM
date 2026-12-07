@@ -1,0 +1,36 @@
+{
+  "admin": {
+    "products": {
+      "title": "Products & Packages",
+      "subtitle": "Manage packages, studio rental sales, merchandise, pricing, and low-stock signals.",
+      "stockReceipts": "Stock receipts",
+      "newProduct": "New product",
+      "totalProducts": "Total products",
+      "totalProductsDesc": "All active sale items in POS",
+      "classPackages": "Class packages",
+      "classPackagesDesc": "Group, mat, and private credit packs",
+      "studioRentals": "Studio rentals",
+      "studioRentalsDesc": "Packages and per-head rental items",
+      "restockAlerts": "Restock alerts",
+      "restockAlertsDesc": "Merchandise variants below threshold",
+      "searchPlaceholder": "Search products, packages, rentals...",
+      "tabAll": "All",
+      "tabPackages": "Packages",
+      "tabSingleClasses": "Single Classes",
+      "tabMerchandise": "Merchandise",
+      "tabStudioRentals": "Studio Rentals",
+      "catalog": "Catalog",
+      "sellableProducts": "Sellable products",
+      "catalogSubtitle": "Filtered by the same product data used by POS and product setup.",
+      "loading": "Loading",
+      "loadingProducts": "Loading...",
+      "colName": "Name",
+      "colCategory": "Category",
+      "colFormat": "Format",
+      "colPrice": "Price",
+      "colCredits": "Credits",
+      "colStatus": "Status",
+      "colActions": "Actions"
+    }
+  }
+}

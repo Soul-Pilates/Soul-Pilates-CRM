@@ -1,6 +1,8 @@
 ---
 import AdminLayout from '../../layouts/AdminLayout.astro';
 ---
+<!-- i18n page key: admin.dashboard -->
+
 
 <AdminLayout title="Dashboard" activePage="dashboard">
   <!-- Gridstack (drag/resize dashboard grid) -->
@@ -116,36 +118,38 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
   <!-- Toolbar -->
   <div class="dash-toolbar">
-    <div class="dash-toolbar-title">Dashboard <span class="dash-editing-hint">· editing — drag & resize, then Save</span></div>
+    <div class="dash-toolbar-title"><span data-i18n="admin.dashboard.title">Dashboard</span> <span class="dash-editing-hint" data-i18n="admin.dashboard.editingHint">· editing — drag &amp; resize, then Save</span></div>
     <div class="dash-toolbar-actions">
       <button class="dash-btn" id="btnCustomize">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        Customize
+        <span data-i18n="admin.dashboard.customize">Customize</span>
       </button>
       <button class="dash-btn" id="btnEdit">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-        Edit layout
+        <span data-i18n="admin.dashboard.editLayout">Edit layout</span>
       </button>
-      <button class="dash-btn primary" id="btnSave" style="display:none;">Save</button>
+      <button class="dash-btn primary" id="btnSave" style="display:none;" data-i18n="admin.dashboard.save">Save</button>
     </div>
   </div>
 
   <div class="grid-stack" id="dashGrid"></div>
   <div class="dash-empty" id="dashEmpty" style="display:none;">
-    No widgets to show. Click <strong>Customize</strong> to add metrics to your dashboard.
+    <span data-i18n="admin.dashboard.emptyPre">No widgets to show. Click</span>
+    <strong data-i18n="admin.dashboard.emptyCustomizeWord">Customize</strong>
+    <span data-i18n="admin.dashboard.emptyPost">to add metrics to your dashboard.</span>
   </div>
 
   <!-- Customize popup -->
   <div class="dash-modal-overlay" id="customizeModal">
     <div class="dash-modal">
       <div class="dash-modal-head">
-        <div class="dash-modal-title">Customize dashboard</div>
-        <button class="dash-btn" id="btnCloseCustomize" style="padding:4px 8px;">✕</button>
+        <div class="dash-modal-title" data-i18n="admin.dashboard.customizeModalTitle">Customize dashboard</div>
+        <button class="dash-btn" id="btnCloseCustomize" style="padding:4px 8px;" aria-label="Close" data-i18n-aria="admin.dashboard.closeAria">✕</button>
       </div>
       <div class="dash-modal-body" id="customizeList"></div>
       <div class="dash-modal-foot" style="display:flex;justify-content:space-between;gap:8px;">
-        <button class="dash-btn" id="btnResetLayout" title="Restore the recommended widgets and order">↺ Reset to default</button>
-        <button class="dash-btn primary" id="btnCloseCustomize2">Done</button>
+        <button class="dash-btn" id="btnResetLayout" title="Restore the recommended widgets and order" data-i18n="admin.dashboard.resetToDefault">↺ Reset to default</button>
+        <button class="dash-btn primary" id="btnCloseCustomize2" data-i18n="admin.dashboard.done">Done</button>
       </div>
     </div>
   </div>
@@ -153,9 +157,17 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   <script src="https://cdn.jsdelivr.net/npm/chart.js" is:inline></script>
   <script src="https://cdn.jsdelivr.net/npm/gridstack@10.3.1/dist/gridstack-all.js" is:inline></script>
   <script>
+    import { t, getLocale, translatePage } from '../../i18n/index.js';
+
     const token = localStorage.getItem('token');
     const API = import.meta.env.PUBLIC_API_URL;
     const authH = { Authorization: `Bearer ${token}` };
+
+    translatePage();
+    window.addEventListener('sp-locale-change', () => {
+      translatePage();
+      rerenderWidgets();
+    });
 
     // ── formatters ──
     const fmtVnd = (n) => `${Math.round(Number(n) || 0).toLocaleString('en-US')} VND`;
@@ -202,20 +214,20 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     const WIDGETS = {
       'business-summary': {
         render: () => `
-          <div class="wg-eyebrow">Overview</div>
+          <div class="wg-eyebrow">${t('admin.dashboard.overview')}</div>
           <div class="wg-title wg-title-row">
-            <span>Business Summary</span>
+            <span>${t('admin.dashboard.businessSummary')}</span>
             <span class="wg-seg" data-f="period">
-              <button type="button" data-p="today" class="active">Today</button>
-              <button type="button" data-p="week">This Week</button>
-              <button type="button" data-p="month">This Month</button>
+              <button type="button" data-p="today" class="active">${t('admin.dashboard.today')}</button>
+              <button type="button" data-p="week">${t('admin.dashboard.thisWeek')}</button>
+              <button type="button" data-p="month">${t('admin.dashboard.thisMonth')}</button>
             </span>
           </div>
           <div class="wg-subrow">
-            <span class="wg-sub" data-f="label">Loading…</span>
+            <span class="wg-sub" data-f="label">${t('admin.dashboard.loading')}</span>
             <span class="wg-seg wg-seg-sm" data-f="view">
-              <button type="button" data-v="numbers" class="active">Numbers</button>
-              <button type="button" data-v="chart">Chart</button>
+              <button type="button" data-v="numbers" class="active">${t('admin.dashboard.numbers')}</button>
+              <button type="button" data-v="chart">${t('admin.dashboard.chart')}</button>
             </span>
           </div>
           <div class="wg-body">
@@ -225,19 +237,19 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         load: async (el) => {
           let period = 'today', view = 'numbers', data = null;
           const METRICS = [
-            ['Revenue', d => fmtVnd(d.revenueVnd ?? 0), d => d.revenueVnd ?? 0, true],
-            ['Profit', d => fmtVnd(d.profitVnd ?? 0), d => d.profitVnd ?? 0, true],
-            ['New Clients', d => fmtInt(d.newClients ?? 0), d => d.newClients ?? 0, false],
-            ['Classes', d => fmtInt(d.classesHeld ?? 0), d => d.classesHeld ?? 0, false],
-            ['Packages Sold', d => fmtInt(d.packagesSold ?? 0), d => d.packagesSold ?? 0, false],
-            ['Bookings', d => fmtInt(d.bookings ?? 0), d => d.bookings ?? 0, false],
-            ['Website Visitors', d => fmtInt(d.visitors ?? 0), d => d.visitors ?? 0, false],
+            [t('admin.dashboard.metricRevenue'), d => fmtVnd(d.revenueVnd ?? 0), d => d.revenueVnd ?? 0, true],
+            [t('admin.dashboard.metricProfit'), d => fmtVnd(d.profitVnd ?? 0), d => d.profitVnd ?? 0, true],
+            [t('admin.dashboard.metricNewClients'), d => fmtInt(d.newClients ?? 0), d => d.newClients ?? 0, false],
+            [t('admin.dashboard.metricClasses'), d => fmtInt(d.classesHeld ?? 0), d => d.classesHeld ?? 0, false],
+            [t('admin.dashboard.metricPackagesSold'), d => fmtInt(d.packagesSold ?? 0), d => d.packagesSold ?? 0, false],
+            [t('admin.dashboard.metricBookings'), d => fmtInt(d.bookings ?? 0), d => d.bookings ?? 0, false],
+            [t('admin.dashboard.metricWebsiteVisitors'), d => fmtInt(d.visitors ?? 0), d => d.visitors ?? 0, false],
           ];
-          const labelFor = { today: 'Today', week: 'This week', month: 'This month' };
+          const labelFor = { today: t('admin.dashboard.labelToday'), week: t('admin.dashboard.labelThisWeek'), month: t('admin.dashboard.labelThisMonth') };
           const setActive = (wrap, attr, val) => wrap.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset[attr] === val));
           async function fetchData() {
             const { start, end } = periodRange(period);
-            el.querySelector('[data-f=label]').textContent = `${labelFor[period]} · loading…`;
+            el.querySelector('[data-f=label]').textContent = `${labelFor[period]} · ${t('admin.dashboard.loadingLower')}`;
             const [bs, vis] = await Promise.all([
               fetch(`${API}/api/analytics/business-summary?startDate=${start}&endDate=${end}`, { headers: authH }).then(r => r.ok ? r.json() : null).catch(() => null),
               fetch(`${API}/api/track/visitors/summary?start=${start}&end=${end}`, { headers: authH }).then(r => r.ok ? r.json() : null).catch(() => null),
@@ -273,7 +285,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         },
       },
       'occupancy-times': {
-        render: () => `<div class="wg-eyebrow">Operations</div><div class="wg-title">Occupancy by Time</div><div class="wg-sub">Best-attended slots this month · Group/Mat vs Private</div><div class="wg-body"><div class="wg-canvas-wrap"><canvas data-f="c"></canvas></div></div>`,
+        render: () => `<div class="wg-eyebrow">${t('admin.dashboard.operations')}</div><div class="wg-title">${t('admin.dashboard.occupancyByTime')}</div><div class="wg-sub">${t('admin.dashboard.occupancyByTimeSub')}</div><div class="wg-body"><div class="wg-canvas-wrap"><canvas data-f="c"></canvas></div></div>`,
         load: async (el) => {
           const { start, end } = monthRange();
           try {
@@ -289,8 +301,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
             el._chart = new Chart(ctx, {
               type: 'bar',
               data: { labels: hours.map(fmtHour), datasets: [
-                { label: 'Group / Mat', data: seriesFor(f => groupFmts.has(f)), backgroundColor: '#44be82', borderRadius: 5 },
-                { label: 'Private / Duo', data: seriesFor(f => !groupFmts.has(f)), backgroundColor: '#db7d3c', borderRadius: 5 },
+                { label: t('admin.dashboard.seriesGroupMat'), data: seriesFor(f => groupFmts.has(f)), backgroundColor: '#44be82', borderRadius: 5 },
+                { label: t('admin.dashboard.seriesPrivateDuo'), data: seriesFor(f => !groupFmts.has(f)), backgroundColor: '#db7d3c', borderRadius: 5 },
               ] },
               options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } }, tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${c.parsed.y}%` } } }, scales: { y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%', font: { size: 9 } } }, x: { ticks: { font: { size: 9 } } } } },
             });
@@ -298,92 +310,92 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         },
       },
       'revenue-kpi': {
-        render: () => `<div class="wg-eyebrow">Finance</div><div class="wg-title">Monthly Revenue</div><div class="wg-big" data-f="v">--</div><div class="wg-delta flat" data-f="d">Loading…</div><div class="wg-sub" data-f="f" style="margin-top:4px;">&nbsp;</div>`,
+        render: () => `<div class="wg-eyebrow">${t('admin.dashboard.finance')}</div><div class="wg-title">${t('admin.dashboard.monthlyRevenue')}</div><div class="wg-big" data-f="v">--</div><div class="wg-delta flat" data-f="d">${t('admin.dashboard.loading')}</div><div class="wg-sub" data-f="f" style="margin-top:4px;">&nbsp;</div>`,
         load: async (el) => { const d = await getKpis(); if (!d) return; el.querySelector('[data-f=v]').textContent = fmtVnd(d.monthlyRevenueVnd ?? 0);
           const de = el.querySelector('[data-f=d]'); const p = d.monthlyRevenueDeltaPct;
-          if (p == null || Math.abs(p) > 999) { de.textContent = 'New month baseline'; de.className = 'wg-delta flat'; }
-          else if (p >= 0) { de.textContent = `▲ ${p.toFixed(1)}% vs last month`; de.className = 'wg-delta up'; }
-          else { de.textContent = `▼ ${Math.abs(p).toFixed(1)}% vs last month`; de.className = 'wg-delta down'; }
+          if (p == null || Math.abs(p) > 999) { de.textContent = t('admin.dashboard.deltaNewMonth'); de.className = 'wg-delta flat'; }
+          else if (p >= 0) { de.textContent = `▲ ${t('admin.dashboard.deltaUp', { pct: p.toFixed(1) })}`; de.className = 'wg-delta up'; }
+          else { de.textContent = `▼ ${t('admin.dashboard.deltaDown', { pct: Math.abs(p).toFixed(1) })}`; de.className = 'wg-delta down'; }
           // Online (VAT) fees are a pass-through, excluded from the revenue above.
           const fee = d.onlineFeesReceivedVnd ?? 0;
           const fe = el.querySelector('[data-f=f]');
-          if (fe) fe.textContent = fee > 0 ? `+ ${fmtVnd(fee)} online fees collected (excl. from revenue)` : 'Revenue is net of online (VAT) fees'; },
+          if (fe) fe.textContent = fee > 0 ? `+ ${fmtVnd(fee)} ${t('admin.dashboard.feeCollected')}` : t('admin.dashboard.feeNetNote'); },
       },
       'payroll-estimate': {
-        render: () => `<div class="wg-eyebrow">Finance</div><div class="wg-title">Payroll Estimate</div><div class="wg-big" data-f="v">--</div><div class="wg-sub" data-f="s">&nbsp;</div>`,
+        render: () => `<div class="wg-eyebrow">${t('admin.dashboard.finance')}</div><div class="wg-title">${t('admin.dashboard.payrollEstimate')}</div><div class="wg-big" data-f="v">--</div><div class="wg-sub" data-f="s">&nbsp;</div>`,
         load: async (el) => { const d = await getKpis(); if (!d) return; el.querySelector('[data-f=v]').textContent = fmtVnd(d.payrollEstimateVnd ?? 0); if (d.payrollEstimatePeriodLabel) el.querySelector('[data-f=s]').textContent = d.payrollEstimatePeriodLabel; },
       },
       'active-clients': {
-        render: () => `<div class="wg-eyebrow">Clients</div><div class="wg-title">Active Clients (30d)</div><div class="wg-big" data-f="v">--</div><div class="wg-sub">Distinct clients active in the last 30 days</div>`,
+        render: () => `<div class="wg-eyebrow">${t('admin.dashboard.clients')}</div><div class="wg-title">${t('admin.dashboard.activeClients30d')}</div><div class="wg-big" data-f="v">--</div><div class="wg-sub">${t('admin.dashboard.activeClients30dSub')}</div>`,
         load: async (el) => { const d = await getKpis(); if (d) el.querySelector('[data-f=v]').textContent = fmtInt(d.activeClients30d ?? 0); },
       },
       'classes-week': {
-        render: () => `<div class="wg-eyebrow">Schedule</div><div class="wg-title">Classes This Week</div><div class="wg-big" data-f="v">--</div><div class="wg-sub">Scheduled classes this week</div>`,
+        render: () => `<div class="wg-eyebrow">${t('admin.dashboard.schedule')}</div><div class="wg-title">${t('admin.dashboard.classesThisWeek')}</div><div class="wg-big" data-f="v">--</div><div class="wg-sub">${t('admin.dashboard.classesThisWeekSub')}</div>`,
         load: async (el) => { const d = await getKpis(); if (d) el.querySelector('[data-f=v]').textContent = fmtInt(d.classesThisWeek ?? 0); },
       },
       'occupancy': {
-        render: () => `<div class="wg-eyebrow">Operations</div><div class="wg-title">Class Occupancy</div><div class="wg-big" data-f="v">--</div><div class="wg-sub">Average fill rate this month</div>`,
+        render: () => `<div class="wg-eyebrow">${t('admin.dashboard.operations')}</div><div class="wg-title">${t('admin.dashboard.classOccupancy')}</div><div class="wg-big" data-f="v">--</div><div class="wg-sub">${t('admin.dashboard.classOccupancySub')}</div>`,
         load: async (el) => { const d = await getSummary(); if (d) el.querySelector('[data-f=v]').textContent = fmtPctRaw(d.avgGroupClassOccupancy ?? 0); },
       },
       'classes-month': {
-        render: () => `<div class="wg-eyebrow">Classes</div><div class="wg-title">Classes This Month</div><div class="wg-body"><div class="wg-pulse-grid">
-          ${['Group|g','Private|p','Total|t'].map(x=>{const[l,k]=x.split('|');return `<div class="wg-pulse-cell"><div class="l">${l}</div><div class="v" data-k="${k}">--</div></div>`}).join('')}
-        </div><div class="wg-sub">Classes actually taught (arrived / checked-in) this month</div></div>`,
+        render: () => `<div class="wg-eyebrow">${t('admin.dashboard.classesLabel')}</div><div class="wg-title">${t('admin.dashboard.classesThisMonth')}</div><div class="wg-body"><div class="wg-pulse-grid">
+          ${[[t('admin.dashboard.metricGroup'),'g'],[t('admin.dashboard.metricPrivate'),'p'],[t('admin.dashboard.metricTotal'),'t']].map(([l,k])=>`<div class="wg-pulse-cell"><div class="l">${l}</div><div class="v" data-k="${k}">--</div></div>`).join('')}
+        </div><div class="wg-sub">${t('admin.dashboard.classesThisMonthSub')}</div></div>`,
         load: async (el) => { const d = await getSummary(); if(!d) return; const s=(k,v)=>{const e=el.querySelector(`[data-k=${k}]`); if(e)e.textContent=v;};
           s('g',fmtInt(d.totalGroupClasses??0)); s('p',fmtInt(d.totalPrivateClasses??0)); s('t',fmtInt(d.totalClasses??0)); },
       },
       'live-visitors': {
-        render: () => `<div class="wg-eyebrow">Web</div><div class="wg-title"><span class="wg-live-dot"></span>Live Visitors</div><div class="wg-big" data-f="v">--</div><div class="wg-sub">Active on the site in the last 5 min</div>`,
+        render: () => `<div class="wg-eyebrow">${t('admin.dashboard.web')}</div><div class="wg-title"><span class="wg-live-dot"></span>${t('admin.dashboard.liveVisitors')}</div><div class="wg-big" data-f="v">--</div><div class="wg-sub">${t('admin.dashboard.liveVisitorsSub')}</div>`,
         load: async (el) => {
           const hit = async () => { try { const r = await fetch(`${API}/api/track/visitors/live`, { headers: authH }); if (r.ok) { const d = await r.json(); el.querySelector('[data-f=v]').textContent = fmtInt(d.live ?? 0); } } catch {} };
-          hit(); const t = setInterval(() => { if (document.visibilityState === 'visible') hit(); }, 20000); el._timer = t;
+          hit(); const timerId = setInterval(() => { if (document.visibilityState === 'visible') hit(); }, 20000); el._timer = timerId;
         },
       },
       'studio-pulse': {
-        render: () => `<div class="wg-eyebrow">Operating notes</div><div class="wg-title">Studio Pulse</div><div class="wg-body"><div class="wg-pulse-grid">
-          ${['Month Revenue|r','Packages Sold|p','New Clients|n','Projection|j','Classes Held|c','Merch Revenue|m'].map(x=>{const[l,k]=x.split('|');return `<div class="wg-pulse-cell"><div class="l">${l}</div><div class="v" data-k="${k}">--</div></div>`}).join('')}
+        render: () => `<div class="wg-eyebrow">${t('admin.dashboard.operatingNotes')}</div><div class="wg-title">${t('admin.dashboard.studioPulse')}</div><div class="wg-body"><div class="wg-pulse-grid">
+          ${[[t('admin.dashboard.metricMonthRevenue'),'r'],[t('admin.dashboard.metricPackagesSold'),'p'],[t('admin.dashboard.metricNewClients'),'n'],[t('admin.dashboard.metricProjection'),'j'],[t('admin.dashboard.metricClassesHeld'),'c'],[t('admin.dashboard.metricMerchRevenue'),'m']].map(([l,k])=>`<div class="wg-pulse-cell"><div class="l">${l}</div><div class="v" data-k="${k}">--</div></div>`).join('')}
         </div></div>`,
         load: async (el) => { const d = await getSummary(); if (!d) return; const s=(k,v)=>{const e=el.querySelector(`[data-k=${k}]`); if(e)e.textContent=v;};
           s('r',fmtVnd(d.totalRevenueVnd??0)); s('p',fmtInt(d.packagesSold??0)); s('n',fmtInt(d.newClients??0)); s('j',fmtVnd(d.monthlyProjectionVnd??0)); s('c',fmtInt(d.totalClasses??0)); s('m',fmtVnd(d.merchandiseRevenueVnd??0)); },
       },
       'recent-invoices': {
-        render: () => `<div class="wg-eyebrow">Live activity</div><div class="wg-title">Recent Invoices</div><div class="wg-body"><table class="wg-table"><thead><tr><th>Client</th><th>Date</th><th class="num">Amount</th></tr></thead><tbody data-f="b"><tr><td colspan="3" class="wg-muted">Loading…</td></tr></tbody></table></div>`,
+        render: () => `<div class="wg-eyebrow">${t('admin.dashboard.liveActivity')}</div><div class="wg-title">${t('admin.dashboard.recentInvoices')}</div><div class="wg-body"><table class="wg-table"><thead><tr><th>${t('admin.dashboard.colClient')}</th><th>${t('admin.dashboard.colDate')}</th><th class="num">${t('admin.dashboard.colAmount')}</th></tr></thead><tbody data-f="b"><tr><td colspan="3" class="wg-muted">${t('admin.dashboard.loading')}</td></tr></tbody></table></div>`,
         load: async (el) => { try { const r = await fetch(`${API}/api/invoice/recent?limit=6`, { headers: authH }); const inv = r.ok ? await r.json() : []; const b = el.querySelector('[data-f=b]');
-          if (!inv?.length) { b.innerHTML = `<tr><td colspan="3" class="wg-muted">No invoices yet.</td></tr>`; return; }
-          b.innerHTML = inv.map(i => `<tr><td>${esc(i.clientName)}</td><td>${new Date(i.issueDate).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</td><td class="num">${fmtVnd(i.totalNet)}</td></tr>`).join(''); } catch {} },
+          if (!inv?.length) { b.innerHTML = `<tr><td colspan="3" class="wg-muted">${t('admin.dashboard.noInvoices')}</td></tr>`; return; }
+          b.innerHTML = inv.map(i => `<tr><td>${esc(i.clientName)}</td><td>${new Date(i.issueDate).toLocaleDateString(getLocale() === 'vi' ? 'vi-VN' : 'en-US',{month:'short',day:'numeric'})}</td><td class="num">${fmtVnd(i.totalNet)}</td></tr>`).join(''); } catch {} },
       },
       'top-clients': {
-        render: () => `<div class="wg-eyebrow">Operations</div><div class="wg-title">Top Clients</div><div class="wg-body"><table class="wg-table"><thead><tr><th>Client</th><th class="num">Revenue</th></tr></thead><tbody data-f="b"><tr><td colspan="2" class="wg-muted">Loading…</td></tr></tbody></table></div>`,
+        render: () => `<div class="wg-eyebrow">${t('admin.dashboard.operations')}</div><div class="wg-title">${t('admin.dashboard.topClients')}</div><div class="wg-body"><table class="wg-table"><thead><tr><th>${t('admin.dashboard.colClient')}</th><th class="num">${t('admin.dashboard.colRevenue')}</th></tr></thead><tbody data-f="b"><tr><td colspan="2" class="wg-muted">${t('admin.dashboard.loading')}</td></tr></tbody></table></div>`,
         load: async (el) => { const { start, end } = monthRange(); try { const r = await fetch(`${API}/api/analytics/top-clients?startDate=${start}&endDate=${end}&top=6`, { headers: authH }); const rows = r.ok ? await r.json() : []; const b = el.querySelector('[data-f=b]');
-          if (!rows?.length) { b.innerHTML = `<tr><td colspan="2" class="wg-muted">No data this month.</td></tr>`; return; }
+          if (!rows?.length) { b.innerHTML = `<tr><td colspan="2" class="wg-muted">${t('admin.dashboard.noDataMonth')}</td></tr>`; return; }
           b.innerHTML = rows.map(c => `<tr><td>${esc(c.fullName)}</td><td class="num">${fmtVnd(c.revenueVnd)}</td></tr>`).join(''); } catch {} },
       },
       'signup-source': {
-        render: () => `<div class="wg-eyebrow">Acquisition</div><div class="wg-title">Sign-up Source</div><div class="wg-body"><table class="wg-table"><thead><tr><th>Source</th><th class="num">Customers</th><th class="num">Share</th></tr></thead><tbody data-f="b"><tr><td colspan="3" class="wg-muted">Loading…</td></tr></tbody></table></div>`,
+        render: () => `<div class="wg-eyebrow">${t('admin.dashboard.acquisition')}</div><div class="wg-title">${t('admin.dashboard.signupSource')}</div><div class="wg-body"><table class="wg-table"><thead><tr><th>${t('admin.dashboard.colSource')}</th><th class="num">${t('admin.dashboard.colCustomers')}</th><th class="num">${t('admin.dashboard.colShare')}</th></tr></thead><tbody data-f="b"><tr><td colspan="3" class="wg-muted">${t('admin.dashboard.loading')}</td></tr></tbody></table></div>`,
         load: async (el) => { const { start, end } = monthRange(); try { const r = await fetch(`${API}/api/track/visitors/signup-sources?start=${start}&end=${end}`, { headers: authH }); const rows = r.ok ? await r.json() : []; const b = el.querySelector('[data-f=b]');
-          if (!rows?.length) { b.innerHTML = `<tr><td colspan="3" class="wg-muted">No sign-ups this month.</td></tr>`; return; }
+          if (!rows?.length) { b.innerHTML = `<tr><td colspan="3" class="wg-muted">${t('admin.dashboard.noSignups')}</td></tr>`; return; }
           b.innerHTML = rows.map(x => { const l = String(x.label||''); return `<tr><td>${esc(l.charAt(0).toUpperCase()+l.slice(1))}</td><td class="num">${fmtInt(x.visitors)}</td><td class="num">${x.percentage}%</td></tr>`; }).join(''); } catch {} },
       },
       'booking-funnel': {
-        render: () => `<div class="wg-eyebrow">Conversion</div><div class="wg-title">Booking Funnel</div><div class="wg-body" data-f="b"><div class="wg-muted">Loading…</div></div>`,
+        render: () => `<div class="wg-eyebrow">${t('admin.dashboard.conversion')}</div><div class="wg-title">${t('admin.dashboard.bookingFunnel')}</div><div class="wg-body" data-f="b"><div class="wg-muted">${t('admin.dashboard.loading')}</div></div>`,
         load: async (el) => { const { start, end } = monthRange(); try { const r = await fetch(`${API}/api/track/visitors/funnel?start=${start}&end=${end}`, { headers: authH }); const rows = r.ok ? await r.json() : []; const b = el.querySelector('[data-f=b]');
-          if (!rows?.length || rows[0]?.sessions === 0) { b.innerHTML = `<div class="wg-muted">No funnel activity this month.</div>`; return; }
+          if (!rows?.length || rows[0]?.sessions === 0) { b.innerHTML = `<div class="wg-muted">${t('admin.dashboard.noFunnelActivity')}</div>`; return; }
           b.innerHTML = rows.map(s => `<div class="wg-funnel-row"><div class="wg-funnel-bar-wrap"><div class="wg-funnel-bar" style="width:${Math.max(s.conversionFromStart,3)}%">${fmtInt(s.sessions)}</div></div><div class="wg-funnel-label">${esc(s.step)} · ${s.conversionFromStart}%</div></div>`).join(''); } catch {} },
       },
       'revenue-vs-expenses': {
-        render: () => `<div class="wg-eyebrow">Finance trend</div><div class="wg-title">Revenue vs Expenses</div><div class="wg-body"><div class="wg-canvas-wrap"><canvas data-f="c"></canvas></div></div>`,
+        render: () => `<div class="wg-eyebrow">${t('admin.dashboard.financeTrend')}</div><div class="wg-title">${t('admin.dashboard.revenueVsExpenses')}</div><div class="wg-body"><div class="wg-canvas-wrap"><canvas data-f="c"></canvas></div></div>`,
         load: async (el) => { try { const year = new Date().getFullYear(); const r = await fetch(`${API}/api/analytics/yearly-revenue-expense?year=${year}`, { headers: authH }); const rows = r.ok ? await r.json() : []; const ctx = el.querySelector('[data-f=c]').getContext('2d');
           if (el._chart) el._chart.destroy();
           el._chart = new Chart(ctx, { type: 'line', data: { labels: rows.map(x => x.monthLabel || x.month || ''), datasets: [
-            { label: 'Revenue', data: rows.map(x => x.revenueVnd ?? 0), borderColor: css('--color-brand-accent') || '#db7d3c', backgroundColor: 'rgba(219,125,60,0.15)', fill: true, tension: 0.35 },
-            { label: 'Expenses', data: rows.map(x => x.expensesVnd ?? 0), borderColor: '#4ea5d9', backgroundColor: 'rgba(78,165,217,0.12)', fill: true, tension: 0.35 } ] },
+            { label: t('admin.dashboard.seriesRevenue'), data: rows.map(x => x.revenueVnd ?? 0), borderColor: css('--color-brand-accent') || '#db7d3c', backgroundColor: 'rgba(219,125,60,0.15)', fill: true, tension: 0.35 },
+            { label: t('admin.dashboard.seriesExpenses'), data: rows.map(x => x.expensesVnd ?? 0), borderColor: '#4ea5d9', backgroundColor: 'rgba(78,165,217,0.12)', fill: true, tension: 0.35 } ] },
             options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { boxWidth: 12, font: { size: 10 } } } }, scales: { y: { ticks: { callback: v => (v/1e6).toFixed(0)+'M', font: { size: 9 } } }, x: { ticks: { font: { size: 9 } } } } } }); } catch {} },
       },
       'revenue-breakdown': {
-        render: () => `<div class="wg-eyebrow">Sales mix</div><div class="wg-title">What's Driving Revenue</div><div class="wg-body"><div class="wg-canvas-wrap"><canvas data-f="c"></canvas></div></div>`,
+        render: () => `<div class="wg-eyebrow">${t('admin.dashboard.salesMix')}</div><div class="wg-title">${t('admin.dashboard.revenueBreakdown')}</div><div class="wg-body"><div class="wg-canvas-wrap"><canvas data-f="c"></canvas></div></div>`,
         load: async (el) => { const { start, end } = monthRange(); try { const r = await fetch(`${API}/api/analytics/revenue-breakdown?startDate=${start}&endDate=${end}`, { headers: authH }); const d = r.ok ? await r.json() : null; if (!d) return; const ctx = el.querySelector('[data-f=c]').getContext('2d');
           if (el._chart) el._chart.destroy();
-          el._chart = new Chart(ctx, { type: 'doughnut', data: { labels: ['Classes','Packages','Merch','Rentals'], datasets: [{ data: [d.singleClassRevenueVnd??0, d.packageRevenueVnd??0, d.merchandiseRevenueVnd??0, d.rentalRevenueVnd??0], backgroundColor: ['#db7d3c','#4ea5d9','#44be82','#9b59b6'] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } } } }); } catch {} },
+          el._chart = new Chart(ctx, { type: 'doughnut', data: { labels: [t('admin.dashboard.breakdownClasses'),t('admin.dashboard.breakdownPackages'),t('admin.dashboard.breakdownMerch'),t('admin.dashboard.breakdownRentals')], datasets: [{ data: [d.singleClassRevenueVnd??0, d.packageRevenueVnd??0, d.merchandiseRevenueVnd??0, d.rentalRevenueVnd??0], backgroundColor: ['#db7d3c','#4ea5d9','#44be82','#9b59b6'] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } } } }); } catch {} },
       },
     };
 
@@ -424,7 +436,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         data = await r.json();
       } catch (e) {
-        document.getElementById('dashEmpty').textContent = 'Failed to load your dashboard. Please refresh.';
+        document.getElementById('dashEmpty').textContent = t('admin.dashboard.failedToLoad');
         document.getElementById('dashEmpty').style.display = 'block';
         return;
       }
@@ -505,6 +517,19 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       await persist();
     }
 
+    // ── re-render widgets in place on locale change (keeps data, swaps labels) ──
+    function rerenderWidgets() {
+      if (!grid) return;
+      gridEl.querySelectorAll('.grid-stack-item').forEach((item) => {
+        const id = item.getAttribute('gs-widget-id');
+        const w = WIDGETS[id];
+        const contentEl = item.querySelector('.grid-stack-item-content');
+        if (!w || !contentEl) return;
+        contentEl.innerHTML = widgetInner(id);
+        if (w.load) { try { w.load(contentEl); } catch (e) { console.warn('widget reload failed', id, e); } }
+      });
+    }
+
     // ── persist ──
     function collectLayout() {
       return grid.engine.nodes.map(n => ({
@@ -536,8 +561,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     // ── wire toolbar ──
     document.getElementById('btnCustomize').addEventListener('click', () => document.getElementById('customizeModal').classList.add('open'));
     document.getElementById('btnResetLayout').addEventListener('click', async (e) => {
-      const b = e.currentTarget; b.disabled = true; const t = b.textContent; b.textContent = 'Resetting…';
-      try { await resetLayout(); } finally { b.disabled = false; b.textContent = t; }
+      const b = e.currentTarget; b.disabled = true; const origText = b.textContent; b.textContent = t('admin.dashboard.resetting');
+      try { await resetLayout(); } finally { b.disabled = false; b.textContent = origText; }
     });
     document.getElementById('btnCloseCustomize').addEventListener('click', () => document.getElementById('customizeModal').classList.remove('open'));
     document.getElementById('btnCloseCustomize2').addEventListener('click', () => document.getElementById('customizeModal').classList.remove('open'));

@@ -5,72 +5,72 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
   <div class="page-header product-page-hero">
     <div>
-      <div class="page-title">Products & Packages</div>
-      <div class="page-subtitle">Manage packages, studio rental sales, merchandise, pricing, and low-stock signals.</div>
+      <div class="page-title" data-i18n="admin.products.title">Products & Packages</div>
+      <div class="page-subtitle" data-i18n="admin.products.subtitle">Manage packages, studio rental sales, merchandise, pricing, and low-stock signals.</div>
     </div>
     <div class="product-actions">
       <a href="/admin/stock-receipts" class="btn btn-secondary">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-6 9 6v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="3 9 12 15 21 9"/></svg>
-        Stock receipts
+        <span data-i18n="admin.products.stockReceipts">Stock receipts</span>
       </a>
       <button class="btn btn-primary" onclick="window.location.href='/admin/product-form'">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        New product
+        <span data-i18n="admin.products.newProduct">New product</span>
       </button>
     </div>
   </div>
 
   <section class="product-command-grid" aria-label="Product summary">
     <div class="product-stat-card">
-      <span>Total products</span>
+      <span data-i18n="admin.products.totalProducts">Total products</span>
       <strong id="productMetricTotal">--</strong>
-      <small>All active sale items in POS</small>
+      <small data-i18n="admin.products.totalProductsDesc">All active sale items in POS</small>
     </div>
     <div class="product-stat-card">
-      <span>Class packages</span>
+      <span data-i18n="admin.products.classPackages">Class packages</span>
       <strong id="productMetricPackages">--</strong>
-      <small>Group, mat, and private credit packs</small>
+      <small data-i18n="admin.products.classPackagesDesc">Group, mat, and private credit packs</small>
     </div>
     <div class="product-stat-card">
-      <span>Studio rentals</span>
+      <span data-i18n="admin.products.studioRentals">Studio rentals</span>
       <strong id="productMetricRentals">--</strong>
-      <small>Packages and per-head rental items</small>
+      <small data-i18n="admin.products.studioRentalsDesc">Packages and per-head rental items</small>
     </div>
     <div class="product-stat-card">
-      <span>Restock alerts</span>
+      <span data-i18n="admin.products.restockAlerts">Restock alerts</span>
       <strong id="productMetricLowStock">--</strong>
-      <small>Merchandise variants below threshold</small>
+      <small data-i18n="admin.products.restockAlertsDesc">Merchandise variants below threshold</small>
     </div>
   </section>
 
   <div class="product-toolbar">
     <div class="product-search">
       <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-      <input id="productSearch" type="search" placeholder="Search products, packages, rentals..." autocomplete="off" />
+      <input id="productSearch" type="search" placeholder="Search products, packages, rentals..." data-i18n-placeholder="admin.products.searchPlaceholder" autocomplete="off" />
     </div>
     <div class="product-tabs" id="typeTabs">
-      <button class="product-tab active-tab" onclick="filterType('')" data-type="">All</button>
-      <button class="product-tab" onclick="filterType('PACKAGE')" data-type="PACKAGE">Packages</button>
-      <button class="product-tab" onclick="filterType('SINGLE_CLASS')" data-type="SINGLE_CLASS">Single Classes</button>
-      <button class="product-tab" onclick="filterType('MERCHANDISE')" data-type="MERCHANDISE">Merchandise</button>
-      <button class="product-tab" onclick="filterType('STUDIO_RENTALS')" data-type="STUDIO_RENTALS">Studio Rentals</button>
+      <button class="product-tab active-tab" onclick="filterType('')" data-type="" data-i18n="admin.products.tabAll">All</button>
+      <button class="product-tab" onclick="filterType('PACKAGE')" data-type="PACKAGE" data-i18n="admin.products.tabPackages">Packages</button>
+      <button class="product-tab" onclick="filterType('SINGLE_CLASS')" data-type="SINGLE_CLASS" data-i18n="admin.products.tabSingleClasses">Single Classes</button>
+      <button class="product-tab" onclick="filterType('MERCHANDISE')" data-type="MERCHANDISE" data-i18n="admin.products.tabMerchandise">Merchandise</button>
+      <button class="product-tab" onclick="filterType('STUDIO_RENTALS')" data-type="STUDIO_RENTALS" data-i18n="admin.products.tabStudioRentals">Studio Rentals</button>
     </div>
   </div>
 
   <div class="card product-table-card">
     <div class="card-header">
       <div>
-        <div class="card-eyebrow">Catalog</div>
-        <div class="card-title">Sellable products</div>
-        <div class="card-subtitle">Filtered by the same product data used by POS and product setup.</div>
+        <div class="card-eyebrow" data-i18n="admin.products.catalog">Catalog</div>
+        <div class="card-title" data-i18n="admin.products.sellableProducts">Sellable products</div>
+        <div class="card-subtitle" data-i18n="admin.products.catalogSubtitle">Filtered by the same product data used by POS and product setup.</div>
       </div>
-      <span class="product-count-pill" id="productCountTop">Loading</span>
+      <span class="product-count-pill" id="productCountTop" data-i18n="admin.products.loading">Loading</span>
     </div>
     <div class="card-body no-pad">
       <div class="table-responsive">
         <table class="data-table">
-        <thead><tr><th>Name</th><th>Category</th><th class="hidden-mobile">Format</th><th>Price</th><th class="hidden-mobile">Credits</th><th>Status</th><th>Actions</th></tr></thead>
-        <tbody id="productTable"><tr><td colspan="7" class="text-muted text-sm" style="text-align:center;padding:40px;">Loading...</td></tr></tbody>
+        <thead><tr><th data-i18n="admin.products.colName">Name</th><th data-i18n="admin.products.colCategory">Category</th><th class="hidden-mobile" data-i18n="admin.products.colFormat">Format</th><th data-i18n="admin.products.colPrice">Price</th><th class="hidden-mobile" data-i18n="admin.products.colCredits">Credits</th><th data-i18n="admin.products.colStatus">Status</th><th data-i18n="admin.products.colActions">Actions</th></tr></thead>
+        <tbody id="productTable"><tr><td colspan="7" class="text-muted text-sm" style="text-align:center;padding:40px;" data-i18n="admin.products.loadingProducts">Loading...</td></tr></tbody>
       </table>
       </div>
     </div>
@@ -255,6 +255,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 </AdminLayout>
 
 <script>
+  import { t, getLocale, translatePage } from '/src/i18n/index.js';
   const API = import.meta.env.PUBLIC_API_URL;
   const token = localStorage.getItem('token');
   const PAGE_SIZE = 12;
@@ -342,30 +343,45 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     currentPage = page;
     const start = (page - 1) * PAGE_SIZE;
     const slice = filtered.slice(start, start + PAGE_SIZE);
-    document.getElementById('productCount').textContent = `${filtered.length} products`;
-    document.getElementById('productCountTop').textContent = `${filtered.length} shown`;
+    document.getElementById('productCount').textContent = getLocale() === 'vi' ? `${filtered.length} sản phẩm` : `${filtered.length} products`;
+    document.getElementById('productCountTop').textContent = getLocale() === 'vi' ? `Hiện ${filtered.length}` : `${filtered.length} shown`;
     const tbody = document.getElementById('productTable');
     if (!slice.length) {
-      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--color-text-muted);">No products found</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--color-text-muted);">${getLocale() === 'vi' ? 'Không tìm thấy sản phẩm' : 'No products found'}</td></tr>`;
     } else {
-      const typeLabel = {
+      const typeLabel = getLocale() === 'vi' ? {
+        PACKAGE: 'Gói tập',
+        SINGLE_CLASS: 'Lớp đơn',
+        MERCHANDISE: 'Hàng hóa',
+        FREELANCE_PACKAGE: 'Gói thuê phòng',
+        FREELANCE_SINGLE: 'Thuê phòng theo lớp',
+      } : {
         PACKAGE: 'Package',
         SINGLE_CLASS: 'Single Class',
         MERCHANDISE: 'Merch',
         FREELANCE_PACKAGE: 'Rental Package',
         FREELANCE_SINGLE: 'Rental Class',
       };
-      const formatLabel = {
+      const formatLabel = getLocale() === 'vi' ? {
+        GROUP: 'Nhóm',
+        MAT: 'Lớp nhóm trên sàn (Mat)',
+        PRIVATE: 'Riêng (1:1)',
+        DUO: 'Cặp đôi',
+        NONE: 'Bất kỳ',
+      } : {
         GROUP: 'Group',
         MAT: 'Mat Group Classes',
         PRIVATE: 'Private',
         DUO: 'Duo',
         NONE: 'Any',
       };
+      const restockLabel = getLocale() === 'vi' ? 'Cần nhập' : 'Restock';
+      const restockTitle = getLocale() === 'vi' ? 'variant(s) ở mức hoặc dưới ngưỡng đặt hàng lại' : 'variant(s) at or below reorder threshold';
+      const activeLabel = getLocale() === 'vi' ? 'Đang bán' : 'Active';
       tbody.innerHTML = slice.map(p => {
         const lowCount = lowStockByProduct[p.id] ?? 0;
         const pill = lowCount > 0
-          ? `<span class="badge" style="background:var(--color-warning-soft, #fef3c7);color:var(--color-warning, #b45309);font-size:11px;margin-left:8px;font-weight:600;" title="${lowCount} variant(s) at or below reorder threshold">Restock ${lowCount}</span>`
+          ? `<span class="badge" style="background:var(--color-warning-soft, #fef3c7);color:var(--color-warning, #b45309);font-size:11px;margin-left:8px;font-weight:600;" title="${lowCount} ${restockTitle}">${restockLabel} ${lowCount}</span>`
           : '';
         const iconKey = p.iconKey || defaultIconForType(p.type);
         // Encode the id during template rendering so the resulting onclick
@@ -388,7 +404,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           <td class="hidden-mobile">${p.type === 'MERCHANDISE' ? '<span class="text-muted text-sm">—</span>' : `<span class="badge badge-default">${formatLabel[p.formatRestriction] || p.formatRestriction || '—'}</span>`}</td>
           <td class="font-semibold">${(p.basePrice ?? 0).toLocaleString()} VND</td>
           <td class="text-muted text-sm">${p.credits ?? '-'}</td>
-          <td><span class="badge badge-success">Active</span></td>
+          <td><span class="badge badge-success">${activeLabel}</span></td>
           <td>
             <button class="btn btn-ghost btn-sm btn-icon" onclick="window.location.href='${editHref}'">
               <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
@@ -402,6 +418,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       ? Array.from({length: pages}, (_,i) => `<button class="page-btn ${i+1===currentPage?'active':''}" onclick="renderPage(${i+1})">${i+1}</button>`).join('') : '';
   }
 
+  translatePage();
   loadProducts();
 
   document.getElementById('productSearch')?.addEventListener('input', (event) => {

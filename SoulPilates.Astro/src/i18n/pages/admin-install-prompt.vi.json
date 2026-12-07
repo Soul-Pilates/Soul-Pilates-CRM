@@ -1,0 +1,18 @@
+{
+  "admin": {
+    "installPrompt": {
+      "title": "Cài đặt Soul Pilates",
+      "subtitle": "Thêm vào màn hình chính để truy cập nhanh và nhận nhắc nhở lớp học.",
+      "installBtn": "Cài đặt",
+      "dismiss": "Đóng",
+      "iosTitle": "Thêm vào màn hình chính",
+      "iosStep1": "Nhấn vào biểu tượng Chia sẻ",
+      "iosStep1Suffix": "ở dưới.",
+      "iosStep2Pre": "Cuộn xuống và nhấn",
+      "iosStep2Strong": "Thêm vào màn hình chính",
+      "iosStep3Pre": "Nhấn",
+      "iosStep3Strong": "Thêm",
+      "iosStep3Suffix": "Bạn sẽ có biểu tượng ứng dụng và nhận được thông báo."
+    }
+  }
+}

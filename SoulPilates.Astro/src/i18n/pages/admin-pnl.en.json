@@ -1,0 +1,10 @@
+{
+  "admin": {
+    "pnl": {
+      "pageTitle": "Redirecting…",
+      "redirectingPrefix": "Redirecting to ",
+      "expensesPnlLink": "Expenses & P&L",
+      "ellipsis": "…"
+    }
+  }
+}

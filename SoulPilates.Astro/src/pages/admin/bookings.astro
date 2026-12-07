@@ -5,11 +5,11 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
   <div class="page-header">
     <div>
-      <div class="page-title">Bookings</div>
-      <div class="page-subtitle">All class bookings &amp; attendance records</div>
+      <div class="page-title" data-i18n="admin.bookings.title">Bookings</div>
+      <div class="page-subtitle" data-i18n="admin.bookings.subtitle">All class bookings &amp; attendance records</div>
     </div>
     <div class="page-toolbar">
-      <button class="btn btn-secondary btn-sm" id="exportCsvBtn" title="Export CSV">📥 Export CSV</button>
+      <button class="btn btn-secondary btn-sm" id="exportCsvBtn" title="Export CSV" data-i18n="admin.bookings.exportCsv">📥 Export CSV</button>
     </div>
   </div>
 
@@ -17,15 +17,15 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   <div class="card" style="margin-bottom:var(--space-lg);">
     <div class="card-body" style="padding:var(--space-md) var(--space-lg);">
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
-        <strong style="font-size:14px;">Where bookings come from</strong>
+        <strong style="font-size:14px;" data-i18n="admin.bookings.sourcesTitle">Where bookings come from</strong>
         <select class="form-control" id="srcRange" style="width:auto;height:32px;padding:2px 8px;font-size:13px;">
-          <option value="7">Last 7 days</option>
-          <option value="30" selected>Last 30 days</option>
-          <option value="90">Last 90 days</option>
+          <option value="7" data-i18n="admin.bookings.rangeLast7">Last 7 days</option>
+          <option value="30" selected data-i18n="admin.bookings.rangeLast30">Last 30 days</option>
+          <option value="90" data-i18n="admin.bookings.rangeLast90">Last 90 days</option>
         </select>
       </div>
       <div id="srcBreakdown" style="display:flex;flex-wrap:wrap;gap:8px;">
-        <span class="text-muted text-sm">Loading…</span>
+        <span class="text-muted text-sm" data-i18n="admin.bookings.sourcesLoading">Loading…</span>
       </div>
     </div>
   </div>
@@ -34,34 +34,34 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   <div class="card" style="margin-bottom:var(--space-lg);">
     <div class="card-body" style="padding:var(--space-md) var(--space-lg);">
       <div class="bkg-filters">
-        <input type="search" class="form-control" id="fSearch" placeholder="Search client, booking ref…" style="min-width:180px;flex:1;" />
+        <input type="search" class="form-control" id="fSearch" placeholder="Search client, booking ref…" data-i18n-placeholder="admin.bookings.searchPlaceholder" style="min-width:180px;flex:1;" />
         <select class="form-control" id="fStatus" style="width:auto;">
-          <option value="">All statuses</option>
-          <option value="BOOKED">Booked</option>
-          <option value="RESERVED">Reserved</option>
-          <option value="ARRIVED">Arrived</option>
-          <option value="CHECKED_IN">Checked In</option>
-          <option value="NO_SHOW">No Show</option>
-          <option value="LATE_CANCEL">Late Cancel</option>
-          <option value="CANCELLED">Cancelled</option>
+          <option value="" data-i18n="admin.bookings.statusAll">All statuses</option>
+          <option value="BOOKED" data-i18n="admin.bookings.statusBooked">Booked</option>
+          <option value="RESERVED" data-i18n="admin.bookings.statusReserved">Reserved</option>
+          <option value="ARRIVED" data-i18n="admin.bookings.statusArrived">Arrived</option>
+          <option value="CHECKED_IN" data-i18n="admin.bookings.statusCheckedIn">Checked In</option>
+          <option value="NO_SHOW" data-i18n="admin.bookings.statusNoShow">No Show</option>
+          <option value="LATE_CANCEL" data-i18n="admin.bookings.statusLateCancel">Late Cancel</option>
+          <option value="CANCELLED" data-i18n="admin.bookings.statusCancelled">Cancelled</option>
         </select>
         <select class="form-control" id="fPayment" style="width:auto;">
-          <option value="">All payments</option>
-          <option value="paid">Paid</option>
-          <option value="partial">Partial</option>
-          <option value="unpaid">Unpaid</option>
-          <option value="free">Free</option>
+          <option value="" data-i18n="admin.bookings.paymentAll">All payments</option>
+          <option value="paid" data-i18n="admin.bookings.paymentPaid">Paid</option>
+          <option value="partial" data-i18n="admin.bookings.paymentPartial">Partial</option>
+          <option value="unpaid" data-i18n="admin.bookings.paymentUnpaid">Unpaid</option>
+          <option value="free" data-i18n="admin.bookings.paymentFree">Free</option>
         </select>
         <select class="form-control" id="fFormat" style="width:auto;">
-          <option value="">All formats</option>
-          <option value="GROUP">Group</option>
-          <option value="MAT">Mat Group Classes</option>
-          <option value="PRIVATE">Private</option>
-          <option value="DUO">Duo</option>
+          <option value="" data-i18n="admin.bookings.formatAll">All formats</option>
+          <option value="GROUP" data-i18n="admin.bookings.formatGroup">Group</option>
+          <option value="MAT" data-i18n="admin.bookings.formatMat">Mat Group Classes</option>
+          <option value="PRIVATE" data-i18n="admin.bookings.formatPrivate">Private</option>
+          <option value="DUO" data-i18n="admin.bookings.formatDuo">Duo</option>
         </select>
         <input type="date" class="form-control" id="fDateFrom" style="width:auto;" title="From date" />
         <input type="date" class="form-control" id="fDateTo" style="width:auto;" title="To date" />
-        <button class="btn btn-secondary btn-sm" id="fResetBtn">Reset</button>
+        <button class="btn btn-secondary btn-sm" id="fResetBtn" data-i18n="admin.bookings.resetBtn">Reset</button>
       </div>
     </div>
   </div>
@@ -73,20 +73,20 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         <table class="data-table" id="bookingTable">
           <thead>
             <tr>
-              <th>Ref</th>
-              <th class="sortable" data-sort="clientName">Client</th>
-              <th>Class</th>
-              <th>Instructor</th>
-              <th class="sortable" data-sort="bookedAt">Booked</th>
-              <th>Session</th>
-              <th class="sortable" data-sort="status">Status</th>
-              <th>Payment</th>
-              <th>Src</th>
-              <th>Link</th>
+              <th data-i18n="admin.bookings.colRef">Ref</th>
+              <th class="sortable" data-sort="clientName" data-i18n="admin.bookings.colClient">Client</th>
+              <th data-i18n="admin.bookings.colClass">Class</th>
+              <th data-i18n="admin.bookings.colInstructor">Instructor</th>
+              <th class="sortable" data-sort="bookedAt" data-i18n="admin.bookings.colBooked">Booked</th>
+              <th data-i18n="admin.bookings.colSession">Session</th>
+              <th class="sortable" data-sort="status" data-i18n="admin.bookings.colStatus">Status</th>
+              <th data-i18n="admin.bookings.colPayment">Payment</th>
+              <th data-i18n="admin.bookings.colSrc">Src</th>
+              <th data-i18n="admin.bookings.colLink">Link</th>
             </tr>
           </thead>
           <tbody id="bookingTableBody">
-            <tr><td colspan="10" style="text-align:center;padding:48px;color:var(--color-text-muted);">Loading bookings…</td></tr>
+            <tr><td colspan="10" style="text-align:center;padding:48px;color:var(--color-text-muted);" data-i18n="admin.bookings.loadingBookingsRow">Loading bookings…</td></tr>
           </tbody>
         </table>
       </div>
@@ -101,7 +101,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   <div class="detail-overlay" id="detailOverlay"></div>
   <aside class="detail-drawer" id="detailDrawer">
     <div class="detail-drawer-inner" id="detailContent">
-      <div style="padding:24px;color:var(--color-text-muted);text-align:center;">Select a booking to view details</div>
+      <div style="padding:24px;color:var(--color-text-muted);text-align:center;" data-i18n="admin.bookings.detailPlaceholder">Select a booking to view details</div>
     </div>
   </aside>
 
@@ -109,19 +109,19 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   <div class="resched-overlay" id="reschedOverlay">
     <div class="resched-modal" id="reschedModal">
       <div class="resched-header">
-        <div style="font-size:16px;font-weight:700;">Reschedule booking</div>
+        <div style="font-size:16px;font-weight:700;" data-i18n="admin.bookings.reschedTitle">Reschedule booking</div>
         <button class="detail-close" onclick="closeReschedModal()">✕</button>
       </div>
       <div class="resched-sub" id="reschedSub"></div>
       <div class="resched-range" style="display:flex;gap:8px;align-items:center;margin:12px 0 0;">
-        <label class="text-sm text-muted" style="font-size:11px;">From</label>
+        <label class="text-sm text-muted" style="font-size:11px;" data-i18n="admin.bookings.reschedFromLabel">From</label>
         <input type="date" class="form-control" id="reschedFrom" style="width:auto;" title="From date" />
-        <label class="text-sm text-muted" style="font-size:11px;">To</label>
+        <label class="text-sm text-muted" style="font-size:11px;" data-i18n="admin.bookings.reschedToLabel">To</label>
         <input type="date" class="form-control" id="reschedTo" style="width:auto;" title="To date" />
       </div>
-      <input type="search" class="form-control" id="reschedSearch" placeholder="Search target class by name or instructor…" style="margin:8px 0 12px;" />
+      <input type="search" class="form-control" id="reschedSearch" placeholder="Search target class by name or instructor…" data-i18n-placeholder="admin.bookings.reschedSearchPlaceholder" style="margin:8px 0 12px;" />
       <div class="resched-list" id="reschedList">
-        <div style="text-align:center;padding:24px;color:var(--color-text-muted);font-size:12px;">Loading available sessions…</div>
+        <div style="text-align:center;padding:24px;color:var(--color-text-muted);font-size:12px;" data-i18n="admin.bookings.reschedLoadingSessions">Loading available sessions…</div>
       </div>
     </div>
   </div>
@@ -244,14 +244,51 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 </style>
 
 <script>
+  import { t, getLocale, translatePage } from '/src/i18n/index.js';
+
   if (!localStorage.getItem('token')) window.location.href = '/admin/login';
 
   const token = localStorage.getItem('token');
   const API = import.meta.env.PUBLIC_API_URL;
   const fmt = (n) => `${Math.round(Number(n) || 0).toLocaleString('en-US')} ₫`;
 
+  // ── Tooltip titles (no data-i18n-title hook in the i18n engine, so these
+  // static tooltip attributes are kept in sync manually) ──
+  function applyTooltipTranslations() {
+    const exportBtn = document.getElementById('exportCsvBtn');
+    if (exportBtn) exportBtn.title = t('admin.bookings.exportCsvTitle');
+    const fFrom = document.getElementById('fDateFrom');
+    const fTo = document.getElementById('fDateTo');
+    const rFrom = document.getElementById('reschedFrom');
+    const rTo = document.getElementById('reschedTo');
+    if (fFrom) fFrom.title = t('admin.bookings.dateFromTitle');
+    if (fTo) fTo.title = t('admin.bookings.dateToTitle');
+    if (rFrom) rFrom.title = t('admin.bookings.dateFromTitle');
+    if (rTo) rTo.title = t('admin.bookings.dateToTitle');
+  }
+  applyTooltipTranslations();
+  window.addEventListener('sp-locale-change', applyTooltipTranslations);
+
   // ── Booking sources (marketing attribution) ──
-  const SRC_LABEL = { google_ads:'🎯 Google Ads', instagram:'📸 Instagram', facebook:'👍 Facebook', tiktok:'🎵 TikTok', google:'🔍 Google (organic)', youtube:'▶️ YouTube', zalo:'💬 Zalo', bing:'🔍 Bing', referral:'🤝 Referral', walk_by:'🚶 Walked by', direct:'🌐 Direct / Unknown', other:'❓ Other' };
+  function buildSrcLabel() {
+    return {
+      google_ads: '🎯 Google Ads',
+      instagram: '📸 Instagram',
+      facebook: '👍 Facebook',
+      tiktok: '🎵 TikTok',
+      google: t('admin.bookings.srcGoogleOrganic'),
+      youtube: '▶️ YouTube',
+      zalo: '💬 Zalo',
+      bing: '🔍 Bing',
+      referral: t('admin.bookings.srcReferral'),
+      walk_by: t('admin.bookings.srcWalkBy'),
+      direct: t('admin.bookings.srcDirect'),
+      other: t('admin.bookings.srcOther'),
+    };
+  }
+  let SRC_LABEL = buildSrcLabel();
+  window.addEventListener('sp-locale-change', () => { SRC_LABEL = buildSrcLabel(); });
+
   async function loadSources() {
     const days = Number(document.getElementById('srcRange').value || 30);
     const to = new Date(); const from = new Date(); from.setDate(from.getDate() - days);
@@ -260,7 +297,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     try {
       const r = await fetch(`${API}/api/scheduling/bookings/sources?from=${iso(from)}&to=${iso(to)}`, { headers: { Authorization: 'Bearer ' + token } });
       const d = await r.json();
-      if (!d.total) { wrap.innerHTML = '<span class="text-muted text-sm">No online bookings in this period yet.</span>'; return; }
+      if (!d.total) { wrap.innerHTML = `<span class="text-muted text-sm">${t('admin.bookings.sourcesNone')}</span>`; return; }
       wrap.innerHTML = d.sources.map(s => {
         const pct = Math.round((s.count / d.total) * 100);
         const label = SRC_LABEL[s.source] || s.source;
@@ -268,10 +305,11 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           <span style="font-weight:600;">${label}</span>
           <span style="font-weight:700;color:var(--color-brand-accent);">${s.count}</span>
           <span class="text-muted" style="font-size:11px;">${pct}%</span></div>`;
-      }).join('') + `<div style="display:flex;align-items:center;gap:6px;padding:6px 12px;font-size:13px;color:var(--color-text-muted);">Total: <strong>${d.total}</strong></div>`;
-    } catch (e) { wrap.innerHTML = '<span class="text-muted text-sm">Could not load sources.</span>'; }
+      }).join('') + `<div style="display:flex;align-items:center;gap:6px;padding:6px 12px;font-size:13px;color:var(--color-text-muted);">${t('admin.bookings.sourcesTotal')} <strong>${d.total}</strong></div>`;
+    } catch (e) { wrap.innerHTML = `<span class="text-muted text-sm">${t('admin.bookings.sourcesError')}</span>`; }
   }
   document.getElementById('srcRange')?.addEventListener('change', loadSources);
+  window.addEventListener('sp-locale-change', loadSources);
   loadSources();
   const esc = (s) => String(s || '').replace(/[<>&"']/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":"&#39;"}[c]));
 
@@ -330,7 +368,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       const a = document.createElement('a');
       a.href = url; a.download = `bookings-${new Date().toISOString().slice(0,10)}.csv`;
       document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-    } catch (e) { window.showToast?.('CSV export failed', 'error'); }
+    } catch (e) { window.showToast?.(t('admin.bookings.csvExportFailed'), 'error'); }
   });
 
   // ── Load ────────────────────────────────────────────────────────
@@ -349,12 +387,27 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   }
 
   function paymentBadge(b) {
-    if (b.isFreeClass) return `<span style="font-size:11px;color:var(--color-success);font-weight:600;">✅ FREE</span>`;
+    if (b.isFreeClass) return `<span style="font-size:11px;color:var(--color-success);font-weight:600;">${t('admin.bookings.badgeFree')}</span>`;
     const ps = b.paymentStatus;
-    if (ps === 'paid') return `<span style="font-size:11px;color:var(--color-success);font-weight:600;">✅ Paid</span>`;
-    if (ps === 'partial') return `<span style="font-size:11px;color:var(--color-warning);font-weight:600;">⚠️ ${fmt(b.amountDueAtStudio)} due</span>`;
-    if (b.paymentMethod === 'PACKAGE_CREDIT') return `<span style="font-size:11px;color:var(--color-brand-accent);font-weight:600;">💳 Package</span>`;
-    return `<span style="font-size:11px;color:var(--color-warning);font-weight:600;">⚠️ Unpaid</span>`;
+    if (ps === 'paid') return `<span style="font-size:11px;color:var(--color-success);font-weight:600;">${t('admin.bookings.badgePaidLabel')}</span>`;
+    if (ps === 'partial') return `<span style="font-size:11px;color:var(--color-warning);font-weight:600;">⚠️ ${fmt(b.amountDueAtStudio)} ${t('admin.bookings.badgeDueSuffix')}</span>`;
+    if (b.paymentMethod === 'PACKAGE_CREDIT') return `<span style="font-size:11px;color:var(--color-brand-accent);font-weight:600;">${t('admin.bookings.badgePackage')}</span>`;
+    return `<span style="font-size:11px;color:var(--color-warning);font-weight:600;">${t('admin.bookings.badgeUnpaid')}</span>`;
+  }
+
+  // Human-readable label for a raw booking status enum, matching the filter
+  // dropdown's translated options.
+  function statusLabel(status) {
+    const map = {
+      BOOKED: 'admin.bookings.statusBooked',
+      RESERVED: 'admin.bookings.statusReserved',
+      ARRIVED: 'admin.bookings.statusArrived',
+      CHECKED_IN: 'admin.bookings.statusCheckedIn',
+      NO_SHOW: 'admin.bookings.statusNoShow',
+      LATE_CANCEL: 'admin.bookings.statusLateCancel',
+      CANCELLED: 'admin.bookings.statusCancelled',
+    };
+    return map[status] ? t(map[status]) : (status || '—');
   }
 
   function sourceBadge(src) {
@@ -375,16 +428,16 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
   // Offer/promo attached to the booking.
   function offerBadge(b) {
-    if (b.isBringAFriend) return `<div style="font-size:9px;font-weight:700;color:var(--color-brand-accent);white-space:nowrap;margin-top:2px;">🎉 Bring-a-friend</div>`;
+    if (b.isBringAFriend) return `<div style="font-size:9px;font-weight:700;color:var(--color-brand-accent);white-space:nowrap;margin-top:2px;">${t('admin.bookings.offerBringAFriend')}</div>`;
     if (!b.promoCode) return '';
     const c = String(b.promoCode).toUpperCase();
-    const lbl = c === 'FREESOCKS' ? '🧦 Free socks' : c === 'BOGO' ? '🎁 Buy 1 Get 1' : ('🏷️ ' + esc(c));
+    const lbl = c === 'FREESOCKS' ? t('admin.bookings.offerFreeSocks') : c === 'BOGO' ? t('admin.bookings.offerBogo') : ('🏷️ ' + esc(c));
     return `<div style="font-size:9px;font-weight:700;color:var(--color-brand-accent);white-space:nowrap;margin-top:2px;">${lbl}</div>`;
   }
 
   async function loadBookings() {
     const tbody = document.getElementById('bookingTableBody');
-    tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:48px;color:var(--color-text-muted);">Loading…</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:48px;color:var(--color-text-muted);">${t('admin.bookings.loadingRow')}</td></tr>`;
 
     try {
       const res = await fetch(`${API}/api/scheduling/bookings?${buildQueryParams()}`, {
@@ -394,7 +447,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       const data = await res.json();
 
       if (!data.items || data.items.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:48px;color:var(--color-text-muted);">No bookings found</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:48px;color:var(--color-text-muted);">${t('admin.bookings.noBookingsFound')}</td></tr>`;
         renderPagination(data);
         return;
       }
@@ -413,7 +466,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           <td class="text-muted text-sm">${esc(b.instructorName || '—')}</td>
           <td class="text-muted text-sm">${bookedAt}</td>
           <td class="text-sm">${sessDate}</td>
-          <td><span class="badge ${statusCls}">${b.status}</span></td>
+          <td><span class="badge ${statusCls}">${statusLabel(b.status)}</span></td>
           <td>${paymentBadge(b)}</td>
           <td style="text-align:center;font-size:14px;" title="${b.bookingSource}${b.marketingSource ? ' · ' + b.marketingSource : ''}">
             <div>${sourceBadge(b.bookingSource)}</div>
@@ -431,7 +484,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       renderPagination(data);
     } catch (err) {
       console.error(err);
-      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:48px;color:var(--color-text-muted);">Failed to load bookings</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:48px;color:var(--color-text-muted);">${t('admin.bookings.failedLoadBookings')}</td></tr>`;
     }
   }
 
@@ -440,7 +493,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     const pag = document.getElementById('bkgPagination');
     const start = (data.page - 1) * data.pageSize + 1;
     const end = Math.min(data.page * data.pageSize, data.totalCount);
-    info.textContent = data.totalCount > 0 ? `${start}–${end} of ${data.totalCount}` : 'No results';
+    info.textContent = data.totalCount > 0 ? `${start}–${end} ${getLocale() === 'vi' ? 'trong' : 'of'} ${data.totalCount}` : t('admin.bookings.pagNoResults');
 
     if (data.totalPages <= 1) { pag.innerHTML = ''; return; }
     let html = `<button ${data.page <= 1 ? 'disabled' : ''} onclick="goPage(${data.page - 1})">‹</button>`;
@@ -488,7 +541,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     detailContent.innerHTML = `
       <div class="detail-header">
         <div>
-          <div style="font-size:18px;font-weight:700;">${esc(b.bookingReference || 'Booking')}</div>
+          <div style="font-size:18px;font-weight:700;">${esc(b.bookingReference || (getLocale() === 'vi' ? 'Lượt đặt lịch' : 'Booking'))}</div>
           <div class="text-muted text-sm">${esc(b.clientName)}</div>
         </div>
         <button class="detail-close" onclick="closeDetail()">✕</button>
@@ -496,88 +549,88 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
       <div class="detail-summary" style="margin-bottom:16px;">
         <div class="detail-summary-item">
-          <div class="detail-summary-label">Client</div>
+          <div class="detail-summary-label">${t('admin.bookings.detailClient')}</div>
           <div class="detail-summary-value"><a href="/admin/client-profile?id=${b.clientId}" style="color:var(--color-brand-accent);">${esc(b.clientName)}</a></div>
         </div>
         <div class="detail-summary-item">
-          <div class="detail-summary-label">Status</div>
-          <div class="detail-summary-value"><span class="badge ${statusCls}">${b.status}</span></div>
+          <div class="detail-summary-label">${t('admin.bookings.detailStatus')}</div>
+          <div class="detail-summary-value"><span class="badge ${statusCls}">${statusLabel(b.status)}</span></div>
         </div>
         <div class="detail-summary-item">
-          <div class="detail-summary-label">Class</div>
+          <div class="detail-summary-label">${t('admin.bookings.detailClass')}</div>
           <div class="detail-summary-value">${esc(b.className || '—')} ${b.format ? `<span class="badge badge-default" style="font-size:9px;">${b.format}</span>` : ''}</div>
         </div>
         <div class="detail-summary-item">
-          <div class="detail-summary-label">Instructor</div>
+          <div class="detail-summary-label">${t('admin.bookings.detailInstructor')}</div>
           <div class="detail-summary-value">${esc(b.instructorName || '—')}</div>
         </div>
         <div class="detail-summary-item">
-          <div class="detail-summary-label">Session Date</div>
+          <div class="detail-summary-label">${t('admin.bookings.detailSessionDate')}</div>
           <div class="detail-summary-value">${sessDate}</div>
         </div>
         <div class="detail-summary-item">
-          <div class="detail-summary-label">Booked At</div>
+          <div class="detail-summary-label">${t('admin.bookings.detailBookedAt')}</div>
           <div class="detail-summary-value">${new Date(b.bookedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</div>
         </div>
         <div class="detail-summary-item">
-          <div class="detail-summary-label">Source</div>
+          <div class="detail-summary-label">${t('admin.bookings.detailSource')}</div>
           <div class="detail-summary-value">${sourceBadge(b.bookingSource)} ${b.bookingSource}${b.bookingSource === 'ONLINE' ? ` · ${SRC_LABEL[(b.marketingSource || 'direct').toLowerCase()] || SRC_LABEL.direct}` : ''}</div>
         </div>
         ${(b.isBringAFriend || b.promoCode) ? `<div class="detail-summary-item">
-          <div class="detail-summary-label">Offer</div>
-          <div class="detail-summary-value">${b.isBringAFriend ? '🎉 Bring-a-friend' : (String(b.promoCode).toUpperCase() === 'FREESOCKS' ? '🧦 Free socks' : String(b.promoCode).toUpperCase() === 'BOGO' ? '🎁 Buy 1 Get 1' : '🏷️ ' + esc(b.promoCode))}</div>
+          <div class="detail-summary-label">${t('admin.bookings.detailOffer')}</div>
+          <div class="detail-summary-value">${b.isBringAFriend ? t('admin.bookings.offerBringAFriend') : (String(b.promoCode).toUpperCase() === 'FREESOCKS' ? t('admin.bookings.offerFreeSocks') : String(b.promoCode).toUpperCase() === 'BOGO' ? t('admin.bookings.offerBogo') : '🏷️ ' + esc(b.promoCode))}</div>
         </div>` : ''}
         <div class="detail-summary-item">
-          <div class="detail-summary-label">Phone</div>
+          <div class="detail-summary-label">${t('admin.bookings.detailPhone')}</div>
           <div class="detail-summary-value">${esc(b.clientPhone || '—')}</div>
         </div>
       </div>
 
       <div class="detail-section">
-        <div class="detail-section-title">Payment</div>
+        <div class="detail-section-title">${t('admin.bookings.detailPaymentSectionTitle')}</div>
         <div class="detail-summary">
           <div class="detail-summary-item">
-            <div class="detail-summary-label">Method</div>
+            <div class="detail-summary-label">${t('admin.bookings.detailMethod')}</div>
             <div class="detail-summary-value">${esc(b.paymentMethod || '—')}</div>
           </div>
           <div class="detail-summary-item">
-            <div class="detail-summary-label">Status</div>
+            <div class="detail-summary-label">${t('admin.bookings.detailPaymentStatus')}</div>
             <div class="detail-summary-value">${paymentBadge(b)}</div>
           </div>
           <div class="detail-summary-item">
-            <div class="detail-summary-label">Amount Paid</div>
+            <div class="detail-summary-label">${t('admin.bookings.detailAmountPaid')}</div>
             <div class="detail-summary-value">${fmt(b.amountPaid)}</div>
           </div>
           <div class="detail-summary-item">
-            <div class="detail-summary-label">Amount Due</div>
-            <div class="detail-summary-value" style="${b.amountDueAtStudio > 0 ? 'color:var(--color-warning);' : ''}">${b.amountDueAtStudio > 0 ? fmt(b.amountDueAtStudio) : '✅ Settled'}</div>
+            <div class="detail-summary-label">${t('admin.bookings.detailAmountDue')}</div>
+            <div class="detail-summary-value" style="${b.amountDueAtStudio > 0 ? 'color:var(--color-warning);' : ''}">${b.amountDueAtStudio > 0 ? fmt(b.amountDueAtStudio) : t('admin.bookings.detailSettled')}</div>
           </div>
         </div>
       </div>
 
       ${b.linkedInvoiceNumber ? `
       <div class="detail-section">
-        <div class="detail-section-title">Linked Invoice</div>
-        <a href="/admin/invoices?search=${encodeURIComponent(b.linkedInvoiceNumber)}" class="btn btn-secondary btn-sm">📄 ${esc(b.linkedInvoiceNumber)} →</a>
+        <div class="detail-section-title">${t('admin.bookings.detailLinkedInvoiceTitle')}</div>
+        <a href="/admin/invoices?search=${encodeURIComponent(b.linkedInvoiceNumber)}" class="btn btn-secondary btn-sm">${t('admin.bookings.detailViewInvoiceLink', { ref: esc(b.linkedInvoiceNumber) })}</a>
       </div>` : ''}
 
       ${b.calendarSessionId ? `
       <div class="detail-section">
-        <div class="detail-section-title">Session</div>
-        <a href="/admin/calendar" class="btn btn-secondary btn-sm">📅 View in Calendar →</a>
-        ${b.status === 'BOOKED' ? `<button class="btn btn-secondary btn-sm" style="margin-left:8px;" onclick="openReschedModal('${esc(b.attendanceId)}','${esc(b.calendarSessionId)}','${esc(b.format || '')}','${String(b.className || '').replace(/'/g, "\\'")}')">🔁 Reschedule</button>` : ''}
+        <div class="detail-section-title">${t('admin.bookings.detailSessionTitle')}</div>
+        <a href="/admin/calendar" class="btn btn-secondary btn-sm">${t('admin.bookings.detailViewCalendar')}</a>
+        ${b.status === 'BOOKED' ? `<button class="btn btn-secondary btn-sm" style="margin-left:8px;" onclick="openReschedModal('${esc(b.attendanceId)}','${esc(b.calendarSessionId)}','${esc(b.format || '')}','${String(b.className || '').replace(/'/g, "\\'")}')">${t('admin.bookings.detailReschedule')}</button>` : ''}
       </div>` : ''}
 
       ${needsPayment ? `
       <div class="detail-section">
-        <div class="detail-section-title">Collect Payment</div>
+        <div class="detail-section-title">${t('admin.bookings.detailCollectPaymentTitle')}</div>
         <div style="padding:12px;background:var(--color-surface-raised);border-radius:var(--radius-sm);border:1px solid var(--color-border-subtle);text-align:center;">
           <div style="font-size:12px;color:var(--color-text-muted);margin-bottom:10px;">
-            Outstanding balance: <strong style="color:var(--color-warning);">${fmt(b.amountDueAtStudio)}</strong>
+            ${t('admin.bookings.detailOutstandingBalance')} <strong style="color:var(--color-warning);">${fmt(b.amountDueAtStudio)}</strong>
           </div>
           ${b.linkedInvoiceId
-            ? `<a href="/admin/pos?collectInvoice=1&invoiceId=${esc(b.linkedInvoiceId)}&clientId=${esc(b.clientId)}&clientName=${encodeURIComponent(b.clientName)}&balanceDue=${b.amountDueAtStudio}&invoiceNumber=${encodeURIComponent(b.linkedInvoiceNumber || '')}" class="btn btn-primary btn-sm" style="text-decoration:none;">💳 Collect at POS →</a>`
-            : `<a href="/admin/pos?collectClass=1&clientId=${esc(b.clientId)}&clientName=${encodeURIComponent(b.clientName)}&sessionId=${esc(b.calendarSessionId || '')}&attendanceId=${esc(b.attendanceId)}&amount=${b.amountDueAtStudio}&className=${encodeURIComponent(b.className || 'Class')}&format=${encodeURIComponent(b.format || '')}" class="btn btn-primary btn-sm" style="text-decoration:none;">💳 Collect at POS →</a>`
+            ? `<a href="/admin/pos?collectInvoice=1&invoiceId=${esc(b.linkedInvoiceId)}&clientId=${esc(b.clientId)}&clientName=${encodeURIComponent(b.clientName)}&balanceDue=${b.amountDueAtStudio}&invoiceNumber=${encodeURIComponent(b.linkedInvoiceNumber || '')}" class="btn btn-primary btn-sm" style="text-decoration:none;">${t('admin.bookings.detailCollectAtPos')}</a>`
+            : `<a href="/admin/pos?collectClass=1&clientId=${esc(b.clientId)}&clientName=${encodeURIComponent(b.clientName)}&sessionId=${esc(b.calendarSessionId || '')}&attendanceId=${esc(b.attendanceId)}&amount=${b.amountDueAtStudio}&className=${encodeURIComponent(b.className || 'Class')}&format=${encodeURIComponent(b.format || '')}" class="btn btn-primary btn-sm" style="text-decoration:none;">${t('admin.bookings.detailCollectAtPos')}</a>`
           }
         </div>
       </div>` : ''}
@@ -624,7 +677,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     reschedState.to = toDateInput(end);
     reschedFrom.value = reschedState.from;
     reschedTo.value = reschedState.to;
-    reschedSub.textContent = `Moving "${className || 'booking'}" — pick a future ${format || ''} session with an open spot.`;
+    reschedSub.textContent = `${t('admin.bookings.reschedMovingPrefix')} "${className || t('admin.bookings.reschedDefaultBookingLabel')}" ${t('admin.bookings.reschedMovingSuffix', { format: format || '' })}`;
     reschedOverlay.classList.add('open');
     await loadReschedCandidates();
   };
@@ -634,10 +687,10 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     const from = reschedState.from;
     const to = reschedState.to;
     if (from && to && from > to) {
-      reschedList.innerHTML = `<div style="text-align:center;padding:24px;color:var(--color-text-muted);font-size:12px;">"From" date must be on or before "To" date.</div>`;
+      reschedList.innerHTML = `<div style="text-align:center;padding:24px;color:var(--color-text-muted);font-size:12px;">${t('admin.bookings.reschedDateOrderError')}</div>`;
       return;
     }
-    reschedList.innerHTML = `<div style="text-align:center;padding:24px;color:var(--color-text-muted);font-size:12px;">Loading available sessions…</div>`;
+    reschedList.innerHTML = `<div style="text-align:center;padding:24px;color:var(--color-text-muted);font-size:12px;">${t('admin.bookings.reschedLoadingSessions')}</div>`;
 
     try {
       const now = new Date();
@@ -662,7 +715,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       }).sort((a, b) => new Date(a.startTime) - new Date(b.startTime));
       renderReschedList();
     } catch (err) {
-      reschedList.innerHTML = `<div style="text-align:center;padding:24px;color:var(--color-text-muted);font-size:12px;">Failed to load sessions.</div>`;
+      reschedList.innerHTML = `<div style="text-align:center;padding:24px;color:var(--color-text-muted);font-size:12px;">${t('admin.bookings.reschedFailedLoad')}</div>`;
     }
   }
 
@@ -672,18 +725,19 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       !q || (s.className || '').toLowerCase().includes(q) || (s.instructorName || '').toLowerCase().includes(q)
     );
     if (!rows.length) {
-      reschedList.innerHTML = `<div style="text-align:center;padding:24px;color:var(--color-text-muted);font-size:12px;">No matching future sessions with open spots.</div>`;
+      reschedList.innerHTML = `<div style="text-align:center;padding:24px;color:var(--color-text-muted);font-size:12px;">${t('admin.bookings.reschedNoMatching')}</div>`;
       return;
     }
     reschedList.innerHTML = rows.slice(0, 50).map(s => {
       const when = new Date(s.startTime).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
       const spots = Math.max(0, (Number(s.capacity) || 0) - (Number(s.currentBookings) || 0));
+      const spotsText = t(spots === 1 ? 'admin.bookings.reschedSpotLeft' : 'admin.bookings.reschedSpotsLeft', { count: spots });
       return `<div class="resched-item" onclick="confirmReschedule('${esc(s.id)}')">
         <div>
           <div class="resched-item-main">${esc(s.className || 'Class')} <span class="badge badge-default" style="font-size:9px;">${esc(s.format || '')}</span></div>
           <div class="resched-item-sub">${esc(when)} · ${esc(s.instructorName || '—')}</div>
         </div>
-        <div class="resched-item-sub" style="white-space:nowrap;">${spots} spot${spots === 1 ? '' : 's'} left</div>
+        <div class="resched-item-sub" style="white-space:nowrap;">${spotsText}</div>
       </div>`;
     }).join('');
   }
@@ -702,12 +756,12 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.message || `HTTP ${res.status}`);
-      window.showToast?.(data.message || 'Booking rescheduled', 'success');
+      window.showToast?.(data.message || t('admin.bookings.toastRescheduled'), 'success');
       closeReschedModal();
       closeDetail();
       loadBookings();
     } catch (err) {
-      window.showToast?.(err.message || 'Failed to reschedule booking', 'error');
+      window.showToast?.(err.message || t('admin.bookings.toastRescheduleFailed'), 'error');
     }
   };
 

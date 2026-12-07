@@ -19,9 +19,9 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
       <div class="card" style="flex-shrink:0;">
         <div class="card-body" style="padding:12px 16px;">
           <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-secondary btn-sm" id="saleModeClientBtn" onclick="setSaleMode('CLIENT')">Client Sale</button>
-            <button type="button" class="btn btn-ghost btn-sm" id="saleModeRentalBtn" onclick="setSaleMode('STUDIO_RENTAL')">Studio Rental Sale</button>
-            <button type="button" class="btn btn-ghost btn-sm" id="voucherBtn" style="margin-left:auto;" onclick="openVoucherModal()">🎟 Record Voucher</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="saleModeClientBtn" onclick="setSaleMode('CLIENT')" data-i18n="admin.pos.saleMode.client">Client Sale</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="saleModeRentalBtn" onclick="setSaleMode('STUDIO_RENTAL')" data-i18n="admin.pos.saleMode.rental">Studio Rental Sale</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="voucherBtn" style="margin-left:auto;" onclick="openVoucherModal()" data-i18n="admin.pos.voucherBtn">🎟 Record Voucher</button>
           </div>
           <div class="pos-client-row">
             <div class="search-input-wrap" style="flex:1;">
@@ -62,7 +62,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
                 <line x1="19" y1="8" x2="19" y2="14"/>
                 <line x1="22" y1="11" x2="16" y2="11"/>
               </svg>
-              New
+              <span data-i18n="admin.pos.client.newBtn">New</span>
             </button>
             <div
               id="selectedClientBadge"
@@ -78,7 +78,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
           </div>
           <!-- Package credit info bar (shown when a client with active packages is selected) -->
           <div id="clientCreditBar" style="display:none;margin-top:8px;padding:8px 12px;border-radius:var(--radius-sm);background:linear-gradient(135deg,rgba(139,92,246,0.08) 0%,rgba(43,183,163,0.06) 100%);border:1px solid rgba(139,92,246,0.2);font-size:12px;display:none;align-items:center;gap:10px;flex-wrap:wrap;">
-            <span style="font-weight:600;color:var(--color-text-secondary);">📦 Credits:</span>
+            <span style="font-weight:600;color:var(--color-text-secondary);" data-i18n="admin.pos.credits.label">📦 Credits:</span>
             <span id="creditGroupCount" style="color:#2BB7A3;font-weight:600;"></span>
             <span id="creditMatCount" style="color:#7CC35C;font-weight:600;"></span>
             <span id="creditPrivateCount" style="color:#F4923C;font-weight:600;"></span>
@@ -89,7 +89,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
 
       <div class="card pos-products-card">
         <div class="card-header">
-          <div class="card-title">Products</div>
+          <div class="card-title" data-i18n="admin.pos.products.title">Products</div>
           <!-- V2: Only All, Packages, Classes, and Merchandise pills remain -->
           <div class="pos-tabs" id="posTabs">
             <button class="btn btn-secondary btn-sm pos-tab" onclick="filterPOS('')" data-type="">
@@ -100,7 +100,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
                 <rect x="3" y="14" width="7" height="7"/>
                 <rect x="14" y="14" width="7" height="7"/>
               </svg>
-              All
+              <span data-i18n="admin.pos.tabs.all">All</span>
             </button>
             <button class="btn btn-ghost btn-sm pos-tab" onclick="filterPOS('PACKAGE')" data-type="PACKAGE">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
@@ -109,7 +109,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
                 <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
                 <line x1="12" y1="22.08" x2="12" y2="12"/>
               </svg>
-              Packages
+              <span data-i18n="admin.pos.tabs.packages">Packages</span>
             </button>
             <!-- Classes tab retired: class check-in + payment now handled via the
                  mini-POS popup on the Schedule page. -->
@@ -119,7 +119,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
                 <circle cx="12" cy="7" r="4"/>
               </svg>
-              Classes
+              <span data-i18n="admin.pos.tabs.classes">Classes</span>
             </button>
             <button class="btn btn-ghost btn-sm pos-tab" onclick="filterPOS('STUDIO_RENTAL')" data-type="STUDIO_RENTAL">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
@@ -129,7 +129,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
                 <path d="M22 12h-6"/>
                 <path d="M19 9v6"/>
               </svg>
-              Studio Rentals
+              <span data-i18n="admin.pos.tabs.studioRentals">Studio Rentals</span>
             </button>
             <button class="btn btn-ghost btn-sm pos-tab" onclick="filterPOS('MERCHANDISE')" data-type="MERCHANDISE">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
@@ -138,7 +138,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
                 <line x1="3" y1="6" x2="21" y2="6"/>
                 <path d="M16 10a4 4 0 0 1-8 0"/>
               </svg>
-              Merch
+              <span data-i18n="admin.pos.tabs.merch">Merch</span>
             </button>
           </div>
         </div>
@@ -155,9 +155,9 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
               </button>
             </div>
-            <button class="btn btn-ghost btn-sm" onclick="posCalToday()" style="font-size:11px;">Today</button>
+            <button class="btn btn-ghost btn-sm" onclick="posCalToday()" style="font-size:11px;" data-i18n="admin.pos.calendar.today">Today</button>
             <select class="cal-filter-select" id="posCalFilter" onchange="renderPosCalendar()" style="font-size:11px;">
-              <option value="">All Instructors</option>
+              <option value="" data-i18n="admin.pos.calendar.allInstructors">All Instructors</option>
             </select>
           </div>
           <div class="pos-cal-headers" id="posCalHeaders"></div>
@@ -172,12 +172,12 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
     <div class="pos-col pos-col-right">
       <div class="card pos-cart-card">
         <div class="card-header pos-cart-header">
-          <div class="card-title">Cart</div>
-          <button class="btn btn-ghost btn-sm" onclick="clearCart()">Clear</button>
+          <div class="card-title" data-i18n="admin.pos.cart.title">Cart</div>
+          <button class="btn btn-ghost btn-sm" onclick="clearCart()" data-i18n="admin.pos.cart.clear">Clear</button>
         </div>
         <div id="cartItems" class="pos-cart-items">
           <div class="empty-state"
-               style="padding:40px 0;text-align:center;color:var(--color-text-muted);font-size:13px;">
+               style="padding:40px 0;text-align:center;color:var(--color-text-muted);font-size:13px;" data-i18n="admin.pos.cart.emptyState">
             Add a product to start a sale
           </div>
         </div>
@@ -200,7 +200,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
               stroke-width="2.5"
               ><polyline points="20 6 9 17 4 12"></polyline></svg
             >
-            Sale completed
+            <span data-i18n="admin.pos.sale.completed">Sale completed</span>
           </div>
           <div
             id="saleConfirmSummary"
@@ -223,7 +223,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
                 d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
               ></path><polyline points="22,6 12,13 2,6"></polyline></svg
             >
-            <span>Receipt emailed to <strong data-email></strong></span>
+            <span><span data-i18n="admin.pos.sale.receiptEmailedTo">Receipt emailed to</span> <strong data-email></strong></span>
           </div>
           <div style="display:flex;gap:8px;">
             <button
@@ -244,7 +244,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
                   d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"
                 ></path><rect x="6" y="14" width="12" height="8"></rect></svg
               >
-              Print receipt
+              <span data-i18n="admin.pos.receipt.printBtn">Print receipt</span>
             </button>
             <button
               id="downloadReceiptBtn"
@@ -267,12 +267,12 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
                   x2="12"
                   y2="3"></line></svg
               >
-              Download PDF
+              <span data-i18n="admin.pos.receipt.downloadBtn">Download PDF</span>
             </button>
             <button
               id="newSaleBtn"
               class="btn btn-primary btn-sm"
-              style="flex:1;">New sale</button
+              style="flex:1;" data-i18n="admin.pos.receipt.newSaleBtn">New sale</button
             >
           </div>
         </div>
@@ -286,24 +286,25 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
             style="display:grid;grid-template-columns:1fr 100px;gap:8px;align-items:center;"
           >
             <div class="form-group" style="margin:0;">
-              <label class="form-label">Discount</label>
+              <label class="form-label" data-i18n="admin.pos.discount.label">Discount</label>
               <input
                 type="number"
                 class="form-control"
                 id="discountAmt"
                 placeholder="VND or %"
+                data-i18n-placeholder="admin.pos.discount.placeholder"
                 oninput="recalc()"
               />
             </div>
             <div class="form-group" style="margin:0;">
-              <label class="form-label">Type</label>
+              <label class="form-label" data-i18n="admin.pos.discount.typeLabel">Type</label>
               <select
                 class="form-control"
                 id="discountType"
                 onchange="recalc()"
               >
-                <option value="VND">VND</option>
-                <option value="PCT">%</option>
+                <option value="VND" data-i18n="admin.pos.discount.typeVnd">VND</option>
+                <option value="PCT" data-i18n="admin.pos.discount.typePercent">%</option>
               </select>
             </div>
           </div>
@@ -311,13 +312,13 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
           <!-- Voucher row (P1-S12) -->
           <div class="form-group" style="margin:0;" id="voucherRow">
             <label class="form-label"
-              >Apply voucher <span
+              ><span data-i18n="admin.pos.voucher.applyLabel">Apply voucher</span> <span
                 style="color:var(--color-text-muted);font-weight:400;"
-                >(B2B partner batch)</span
+                data-i18n="admin.pos.voucher.batchNote">(B2B partner batch)</span
               ></label
             >
             <select class="form-control" id="voucherSelect" onchange="recalc()">
-              <option value="">— None —</option>
+              <option value="" data-i18n="admin.pos.voucher.none">— None —</option>
             </select>
             <div
               id="voucherHint"
@@ -329,9 +330,9 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
           <!-- Promo code row (P3-S12) -->
           <div class="form-group" style="margin:0;" id="promoRow">
             <label class="form-label"
-              >Promo code <span
+              ><span data-i18n="admin.pos.promo.label">Promo code</span> <span
                 style="color:var(--color-text-muted);font-weight:400;"
-                >(customer-entered)</span
+                data-i18n="admin.pos.promo.customerEnteredNote">(customer-entered)</span
               ></label
             >
             <div style="display:flex;gap:8px;">
@@ -340,19 +341,20 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
                 class="form-control"
                 id="promoCodeInput"
                 placeholder="e.g. WELCOME10"
+                data-i18n-placeholder="admin.pos.promo.placeholder"
                 style="flex:1;text-transform:uppercase;"
               />
               <button
                 type="button"
                 class="btn btn-secondary btn-sm"
                 id="applyPromoBtn"
-                style="flex-shrink:0;">Apply</button
+                style="flex-shrink:0;" data-i18n="admin.pos.promo.applyBtn">Apply</button
               >
               <button
                 type="button"
                 class="btn btn-ghost btn-sm"
                 id="clearPromoBtn"
-                style="flex-shrink:0;display:none;">Clear</button
+                style="flex-shrink:0;display:none;" data-i18n="admin.pos.promo.clearBtn">Clear</button
               >
             </div>
             <div
@@ -364,9 +366,9 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
 
           <!-- Referee row -->
           <div class="form-group" style="margin:0;" id="refereeRow">
-            <label class="form-label">Partner / Referee</label>
+            <label class="form-label" data-i18n="admin.pos.referee.label">Partner / Referee</label>
             <select class="form-control" id="refereeSelect">
-              <option value="">— None —</option>
+              <option value="" data-i18n="admin.pos.voucher.none">— None —</option>
             </select>
           </div>
 
@@ -375,12 +377,12 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
             style="background:var(--color-surface-raised);border-radius:var(--radius-sm);padding:10px 12px;font-size:13px;display:flex;flex-direction:column;gap:4px;"
           >
             <div class="flex justify-between">
-              <span class="text-muted">Subtotal</span><span id="subTotal"
+              <span class="text-muted" data-i18n="admin.pos.totals.subtotal">Subtotal</span><span id="subTotal"
                 >0 ₫</span
               >
             </div>
             <div class="flex justify-between">
-              <span class="text-muted">Discount</span><span
+              <span class="text-muted" data-i18n="admin.pos.totals.discount">Discount</span><span
                 id="discountLine"
                 style="color:var(--color-success);">—</span
               >
@@ -389,7 +391,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
               class="flex justify-between font-semibold"
               style="border-top:1px solid var(--color-border-subtle);padding-top:6px;margin-top:4px;"
             >
-              <span>Net total</span><span id="netTotal">0 ₫</span>
+              <span data-i18n="admin.pos.totals.netTotal">Net total</span><span id="netTotal">0 ₫</span>
             </div>
           </div>
 
@@ -398,21 +400,22 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
             class="form-group"
             style="padding-top:16px;border-top:1px dashed var(--color-border-subtle);margin-bottom:16px;"
           >
-            <label class="form-label">Transaction Note (Optional)</label>
+            <label class="form-label" data-i18n="admin.pos.note.label">Transaction Note (Optional)</label>
             <textarea
               class="form-control"
               id="posNote"
               rows="2"
               placeholder="e.g. came with boyfriend, buy 1 get 1 roots"
+              data-i18n-placeholder="admin.pos.note.placeholder"
             ></textarea>
           </div>
 
           <!-- Partial payment -->
           <div>
             <label class="form-label"
-              >Amount paid now <span
+              ><span data-i18n="admin.pos.payment.amountPaidLabel">Amount paid now</span> <span
                 style="color:var(--color-text-muted);font-weight:400;"
-                >(leave blank = full payment)</span
+                data-i18n="admin.pos.payment.amountPaidNote">(leave blank = full payment)</span
               ></label
             >
             <input
@@ -420,13 +423,14 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
               class="form-control"
               id="amountPaid"
               placeholder="Enter amount…"
+              data-i18n-placeholder="admin.pos.payment.amountPaidPlaceholder"
               oninput="recalc()"
             />
             <div
               id="balanceDue"
               style="display:none;margin-top:8px;padding:8px 12px;background:var(--color-warning-soft,rgba(245,158,11,.08));border:1px solid rgba(245,158,11,.3);border-radius:var(--radius-sm);font-size:13px;"
             >
-              <span class="text-muted">Balance due later: </span>
+              <span class="text-muted" data-i18n="admin.pos.payment.balanceDueLaterLabel">Balance due later: </span>
               <span
                 id="balanceAmt"
                 style="font-weight:600;color:var(--color-warning);"></span>
@@ -435,15 +439,15 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
 
           <!-- Payment method -->
           <div class="form-group" style="margin:0;">
-            <label class="form-label">Payment method</label>
+            <label class="form-label" data-i18n="admin.pos.payment.methodLabel">Payment method</label>
             <select class="form-control" id="paymentMethod">
-              <option value="CASH">Cash</option>
-              <option value="BANK_TRANSFER">Bank Transfer</option>
-              <option value="MOMO">MoMo</option>
-              <option value="ZALO_PAY">ZaloPay</option>
-              <option value="CREDIT_CARD">Credit Card</option>
-              <option value="WISE">Wise</option>
-              <option value="STRIPE">Stripe</option>
+              <option value="CASH" data-i18n="admin.pos.payment.methods.cash">Cash</option>
+              <option value="BANK_TRANSFER" data-i18n="admin.pos.payment.methods.bankTransfer">Bank Transfer</option>
+              <option value="MOMO" data-i18n="admin.pos.payment.methods.momo">MoMo</option>
+              <option value="ZALO_PAY" data-i18n="admin.pos.payment.methods.zalopay">ZaloPay</option>
+              <option value="CREDIT_CARD" data-i18n="admin.pos.payment.methods.creditCard">Credit Card</option>
+              <option value="WISE" data-i18n="admin.pos.payment.methods.wise">Wise</option>
+              <option value="STRIPE" data-i18n="admin.pos.payment.methods.stripe">Stripe</option>
             </select>
           </div>
 
@@ -451,6 +455,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
             class="btn btn-primary w-full"
             onclick="checkout()"
             style="padding:10px;"
+            data-i18n="admin.pos.payment.completeSaleBtn"
           >
             Complete Sale
           </button>
@@ -476,21 +481,21 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
       </button>
     </div>
     <div class="modal-body" id="posRosterBody">
-      <div style="text-align:center;color:var(--color-text-muted);padding:30px;">Loading…</div>
+      <div style="text-align:center;color:var(--color-text-muted);padding:30px;" data-i18n="admin.pos.roster.loading">Loading…</div>
     </div>
     <div class="modal-footer" style="justify-content:space-between;gap:12px;flex-wrap:wrap;">
       <div id="posRosterTotals" style="font-size:12px;color:var(--color-text-muted);"></div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <select class="form-control" id="posRosterBulkMethod" style="width:auto;font-size:12px;padding:6px 10px;">
-          <option value="CASH">Cash</option>
-          <option value="BANK_TRANSFER">Bank Transfer</option>
-          <option value="MOMO">MoMo</option>
-          <option value="ZALO_PAY">ZaloPay</option>
-          <option value="CREDIT_CARD">Credit Card</option>
-          <option value="WISE">Wise</option>
-          <option value="STRIPE">Stripe</option>
+          <option value="CASH" data-i18n="admin.pos.payment.methods.cash">Cash</option>
+          <option value="BANK_TRANSFER" data-i18n="admin.pos.payment.methods.bankTransfer">Bank Transfer</option>
+          <option value="MOMO" data-i18n="admin.pos.payment.methods.momo">MoMo</option>
+          <option value="ZALO_PAY" data-i18n="admin.pos.payment.methods.zalopay">ZaloPay</option>
+          <option value="CREDIT_CARD" data-i18n="admin.pos.payment.methods.creditCard">Credit Card</option>
+          <option value="WISE" data-i18n="admin.pos.payment.methods.wise">Wise</option>
+          <option value="STRIPE" data-i18n="admin.pos.payment.methods.stripe">Stripe</option>
         </select>
-        <button class="btn btn-primary btn-sm" id="posRosterCollectAll" onclick="posCollectAllMoney()">✅ Check in &amp; collect all</button>
+        <button class="btn btn-primary btn-sm" id="posRosterCollectAll" onclick="posCollectAllMoney()" data-i18n="admin.pos.roster.collectAllBtn">✅ Check in &amp; collect all</button>
       </div>
     </div>
   </div>
@@ -832,6 +837,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
 </style>
 
 <script>
+  import { t, getLocale, translatePage } from '/src/i18n/index.js';
   const API = import.meta.env.PUBLIC_API_URL;
   const token = localStorage.getItem("token");
   let allProducts = [],
@@ -981,7 +987,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
     document.getElementById("productGrid").innerHTML = list
       .map((p) => {
         const badge = p.credits
-          ? `<div style="font-size:11px;color:var(--color-text-muted);margin-top:3px;">${p.credits} credits</div>`
+          ? `<div style="font-size:11px;color:var(--color-text-muted);margin-top:3px;">${t('admin.pos.products.creditsBadge', { count: p.credits })}</div>`
           : "";
         const icon = productIconSvg(p.iconKey || defaultProductIcon(p.type));
         return `
@@ -993,6 +999,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
       </div>`;
       })
       .join("");
+    translatePage();
   }
 
   /**
@@ -1003,11 +1010,11 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
   function addToCart(p) {
     const isStudioRentalProduct = p.type === "FREELANCE_PACKAGE" || p.type === "FREELANCE_SINGLE";
     if (isStudioRentalProduct && saleMode !== "STUDIO_RENTAL") {
-      window.showToast && window.showToast("Switch to Studio Rental Sale to sell rental products.", "warning");
+      window.showToast && window.showToast(t("admin.pos.saleMode.switchToRentalWarning"), "warning");
       return;
     }
     if (!isStudioRentalProduct && saleMode === "STUDIO_RENTAL") {
-      window.showToast && window.showToast("Studio rental checkout only supports studio rental products.", "warning");
+      window.showToast && window.showToast(t("admin.pos.saleMode.switchToClientWarning"), "warning");
       return;
     }
     if (p.type === "MERCHANDISE") {
@@ -1030,12 +1037,12 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
 
   function addClassToCart(product, session) {
     const dt = new Date(session.startTime);
-    const sessionLabel = dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) +
+    const sessionLabel = dt.toLocaleDateString(getLocale()==='vi'?'vi-VN':'en-US', { weekday: 'short', month: 'short', day: 'numeric' }) +
       ' ' + dt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
     const lineKey = `class::${session.id}`;
     const existing = cart.find((c) => c.lineKey === lineKey);
     if (existing) {
-      window.showToast && window.showToast('This session is already in the cart.', 'warning');
+      window.showToast && window.showToast(t('admin.pos.cart.alreadyInCart'), 'warning');
       return;
     }
     cart.push({
@@ -1098,7 +1105,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
       .then(r => r.json())
       .then(staff => {
         const sel = document.getElementById('posCalFilter');
-        sel.innerHTML = '<option value="">All Instructors</option>' +
+        sel.innerHTML = `<option value="">${t('admin.pos.calendar.allInstructors')}</option>` +
           (staff || []).filter(s => s.isActive !== false && ['INSTRUCTOR','OWNER','FREELANCE'].includes(s.role))
           .map(s => `<option value="${s.id}">${_posEsc(s.name)}</option>`).join('');
       }).catch(() => {});
@@ -1122,8 +1129,8 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
     end.setDate(end.getDate() + 7);
 
     // Update label
-    const s = _posCalWeekStart.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    const e = new Date(end.getTime()-1).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const s = _posCalWeekStart.toLocaleDateString(getLocale()==='vi'?'vi-VN':'en-US', { month: 'short', day: 'numeric' });
+    const e = new Date(end.getTime()-1).toLocaleDateString(getLocale()==='vi'?'vi-VN':'en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     document.getElementById('posCalLabel').textContent = `${s} – ${e}`;
 
     // Fetch sessions
@@ -1172,7 +1179,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
         const d = new Date(_posCalWeekStart); d.setDate(d.getDate() + i);
         const isToday = d.toDateString() === todayStr;
         return `<div class="pos-cal-hdr">
-          <div class="pos-cal-hdr-wday">${d.toLocaleDateString('en-US', { weekday: 'short' })}</div>
+          <div class="pos-cal-hdr-wday">${d.toLocaleDateString(getLocale()==='vi'?'vi-VN':'en-US', { weekday: 'short' })}</div>
           <div class="pos-cal-hdr-num ${isToday ? 'today' : ''}">${d.getDate()}</div>
         </div>`;
       }).join('');
@@ -1216,7 +1223,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
           pill.className = 'pos-cal-multi';
           const hasUnpaid = cellSessions.some(s => unpaidSessionSet.has(s.id));
           if (hasUnpaid) pill.style.borderColor = 'var(--color-warning)';
-          pill.textContent = `${cellSessions.length} classes`;
+          pill.textContent = t('admin.pos.calendar.classesCount', { count: cellSessions.length });
           pill.addEventListener('click', e => {
             e.stopPropagation();
             _showPosMultiPopup(e, cellSessions, clientSessionSet, unpaidSessionSet);
@@ -1229,6 +1236,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
 
     // Update unpaid badge count on Classes tab
     _updateClassesTabBadge(unpaidSessionSet.size);
+    translatePage();
   }
 
   function _buildPosEventCard(s, clientSet, unpaidSet) {
@@ -1247,7 +1255,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
 
     ev.innerHTML = `
       <div class="pce-time">${_posFmtTime(st)} – ${_posFmtTime(et)}</div>
-      <div class="pce-name">${_posEsc(s.className || 'Class')}</div>
+      <div class="pce-name">${_posEsc(s.className || t('admin.pos.calendar.class'))}</div>
       <div class="pce-meta">
         <span>${_posEsc(s.instructorName || '—')}</span>
         <span>${s.currentBookings ?? 0}/${s.capacity ?? '?'}</span>
@@ -1269,11 +1277,11 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
   async function openClassRoster(session) {
     _posRoster.session = session;
     const st = new Date(session.startTime), et = new Date(session.endTime);
-    document.getElementById('posRosterTitle').textContent = session.className || 'Class';
+    document.getElementById('posRosterTitle').textContent = session.className || t('admin.pos.roster.defaultClassName');
     document.getElementById('posRosterSub').textContent =
-      `${st.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})} · ${_posFmtTime(st)}–${_posFmtTime(et)} · ${_posEsc(session.instructorName||'—')}`;
+      `${st.toLocaleDateString(getLocale()==='vi'?'vi-VN':'en-US',{weekday:'short',month:'short',day:'numeric'})} · ${_posFmtTime(st)}–${_posFmtTime(et)} · ${_posEsc(session.instructorName||'—')}`;
     document.getElementById('posRosterBody').innerHTML =
-      '<div style="text-align:center;color:var(--color-text-muted);padding:30px;">Loading…</div>';
+      `<div style="text-align:center;color:var(--color-text-muted);padding:30px;">${t('admin.pos.roster.loading')}</div>`;
     document.getElementById('posRosterModal').classList.add('open');
     await _refreshRoster();
   }
@@ -1291,12 +1299,12 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
       _renderRoster(detail);
     } catch (e) {
       document.getElementById('posRosterBody').innerHTML =
-        '<div style="text-align:center;color:var(--color-danger);padding:30px;">Could not load roster.</div>';
+        `<div style="text-align:center;color:var(--color-danger);padding:30px;">${t('admin.pos.roster.loadError')}</div>`;
     }
   }
 
-  const _ROSTER_METHODS = ['CASH:Cash','BANK_TRANSFER:Bank Transfer','MOMO:MoMo','ZALO_PAY:ZaloPay','CREDIT_CARD:Credit Card','WISE:Wise','STRIPE:Stripe'];
-  function _rosterMethodOptions(){ return _ROSTER_METHODS.map(m=>{const [v,l]=m.split(':');return `<option value="${v}">${l}</option>`;}).join(''); }
+  const _ROSTER_METHODS = ['CASH','BANK_TRANSFER','MOMO','ZALO_PAY','CREDIT_CARD','WISE','STRIPE'];
+  function _rosterMethodOptions(){ return _ROSTER_METHODS.map(v=>`<option value="${v}">${_posMethodLabel(v)}</option>`).join(''); }
 
   function _renderRoster(detail) {
     const drop = detail.dropInPrice || _posRoster.session?.dropInPrice || 0;
@@ -1309,33 +1317,34 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
       const due = a.amountDueAtStudio || 0;
       if (settled) settledCount++; else { unpaidCount++; dueTotal += (due || drop); }
       const badge = settled
-        ? `<span style="color:var(--color-success);font-size:11px;font-weight:700;">${ps==='free'?'Free':'✅ Paid'}</span>`
-        : `<span style="color:var(--color-warning);font-size:11px;font-weight:700;">⚠️ ${ps==='partial'?'Partial':'Unpaid'}</span>`;
-      const checkBtn = `<button class="btn btn-ghost btn-sm" style="font-size:10px;padding:3px 8px;${arrived?'color:var(--color-success);border-color:var(--color-success);':''}" onclick="posCheckIn('${a.attendanceId}')">${arrived?'✓ Checked in':'Check in'}</button>`;
+        ? `<span style="color:var(--color-success);font-size:11px;font-weight:700;">${ps==='free'?t('admin.pos.roster.free'):t('admin.pos.roster.paid')}</span>`
+        : `<span style="color:var(--color-warning);font-size:11px;font-weight:700;">⚠️ ${ps==='partial'?t('admin.pos.roster.partial'):t('admin.pos.roster.unpaid')}</span>`;
+      const checkBtn = `<button class="btn btn-ghost btn-sm" style="font-size:10px;padding:3px 8px;${arrived?'color:var(--color-success);border-color:var(--color-success);':''}" onclick="posCheckIn('${a.attendanceId}')">${arrived?t('admin.pos.roster.checkedIn'):t('admin.pos.roster.checkIn')}</button>`;
       const controls = settled ? '' : `
         <div style="display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap;">
           <select class="form-control roster-method" style="width:auto;font-size:11px;padding:4px 8px;">${_rosterMethodOptions()}</select>
           <input type="number" class="form-control roster-amount" value="${due||drop}" style="width:110px;font-size:11px;padding:4px 8px;" />
-          <button class="btn btn-primary btn-sm" style="font-size:11px;padding:4px 12px;" onclick="posCollectOne('${a.attendanceId}',this)">Collect</button>
-          <button class="btn btn-secondary btn-sm" style="font-size:11px;padding:4px 10px;" title="Settle with a package credit" onclick="posUseCredit('${a.attendanceId}',this)">Use credit</button>
+          <button class="btn btn-primary btn-sm" style="font-size:11px;padding:4px 12px;" onclick="posCollectOne('${a.attendanceId}',this)">${t('admin.pos.roster.collectBtn')}</button>
+          <button class="btn btn-secondary btn-sm" style="font-size:11px;padding:4px 10px;" title="Settle with a package credit" onclick="posUseCredit('${a.attendanceId}',this)">${t('admin.pos.roster.useCreditBtn')}</button>
         </div>`;
       return `<div class="roster-row" data-att="${a.attendanceId}" data-due="${due||drop}" data-settled="${settled?1:0}"
           style="border:1px solid var(--color-border-subtle);border-radius:10px;padding:10px 12px;margin-bottom:8px;">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
           <div>
-            <div style="font-weight:600;font-size:13px;">${_posEsc(a.clientName||'Unknown')}${(a.quantity??1)>1?` <span style="font-size:10px;color:var(--color-brand-accent);font-weight:700;">×${a.quantity}</span>`:''}</div>
-            <div style="font-size:11px;color:var(--color-text-muted);">${!settled&&(due||drop)>0?(due||drop).toLocaleString()+' ₫ due':''}</div>
+            <div style="font-weight:600;font-size:13px;">${_posEsc(a.clientName||t('admin.pos.roster.unknownClient'))}${(a.quantity??1)>1?` <span style="font-size:10px;color:var(--color-brand-accent);font-weight:700;">×${a.quantity}</span>`:''}</div>
+            <div style="font-size:11px;color:var(--color-text-muted);">${!settled&&(due||drop)>0?(due||drop).toLocaleString()+t('admin.pos.roster.dueSuffix'):''}</div>
           </div>
           <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">${badge}${checkBtn}</div>
         </div>${controls}
       </div>`;
     }).join('');
     document.getElementById('posRosterBody').innerHTML = rows ||
-      '<div style="text-align:center;color:var(--color-text-muted);padding:24px;">No attendees booked in this class.</div>';
+      `<div style="text-align:center;color:var(--color-text-muted);padding:24px;">${t('admin.pos.roster.noAttendees')}</div>`;
     document.getElementById('posRosterTotals').textContent =
-      `${settledCount} settled · ${unpaidCount} to collect${dueTotal>0?` · ${dueTotal.toLocaleString()} ₫ due`:''}`;
+      t('admin.pos.roster.totalsLine', { settled: settledCount, unpaid: unpaidCount, due: dueTotal>0?t('admin.pos.roster.dueTotalSuffix',{amount:dueTotal.toLocaleString()}):'' });
     const allBtn = document.getElementById('posRosterCollectAll');
     if (allBtn) allBtn.style.display = unpaidCount > 0 ? '' : 'none';
+    translatePage();
   }
 
   async function _rosterCollect(attendanceId, amount, method, notes) {
@@ -1347,11 +1356,11 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
       if (!r.ok) {
         let msg = 'HTTP ' + r.status;
         try { const b = await r.clone().json(); msg = b.detail || b.message || msg; } catch {}
-        window.showToast && window.showToast(msg, 'error');
+        window.showToast && window.showToast(msg, 'error'); // server-provided message, left as-is
         return false;
       }
       return true;
-    } catch (e) { window.showToast && window.showToast('Could not collect payment', 'error'); return false; }
+    } catch (e) { window.showToast && window.showToast(t('admin.pos.roster.collectFailedGeneric'), 'error'); return false; }
   }
 
   async function posCheckIn(attendanceId, silent) {
@@ -1373,13 +1382,13 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
     const expected = parseFloat(row.dataset.due) || 0;
     let notes = null;
     if (amount !== expected) {
-      notes = prompt(`Amount (${amount.toLocaleString()} ₫) differs from expected (${expected.toLocaleString()} ₫).\nEnter a reason:`);
+      notes = prompt(t('admin.pos.roster.amountDiffersPrompt', { amount: amount.toLocaleString(), expected: expected.toLocaleString() }));
       if (notes === null) return; // cancelled
     }
     btn.disabled = true; btn.textContent = '…';
     const ok = await _rosterCollect(attendanceId, amount, method, notes);
-    if (ok) { window.showToast && window.showToast('Payment collected', 'success'); await posCheckIn(attendanceId, true); }
-    else { btn.disabled = false; btn.textContent = 'Collect'; return; }
+    if (ok) { window.showToast && window.showToast(t('admin.pos.roster.paymentCollected'), 'success'); await posCheckIn(attendanceId, true); }
+    else { btn.disabled = false; btn.textContent = t('admin.pos.roster.collectBtn'); return; }
     await _refreshRoster(); _rosterReloadCalendar();
   }
   window.posCollectOne = posCollectOne;
@@ -1387,8 +1396,8 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
   async function posUseCredit(attendanceId, btn) {
     btn.disabled = true; btn.textContent = '…';
     const ok = await _rosterCollect(attendanceId, 0, 'PACKAGE_CREDIT', null);
-    if (ok) { window.showToast && window.showToast('Settled with package credit', 'success'); await posCheckIn(attendanceId, true); }
-    else { btn.disabled = false; btn.textContent = 'Use credit'; return; }
+    if (ok) { window.showToast && window.showToast(t('admin.pos.roster.settledWithCredit'), 'success'); await posCheckIn(attendanceId, true); }
+    else { btn.disabled = false; btn.textContent = t('admin.pos.roster.useCreditBtn'); return; }
     await _refreshRoster(); _rosterReloadCalendar();
   }
   window.posUseCredit = posUseCredit;
@@ -1397,16 +1406,29 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
     const method = document.getElementById('posRosterBulkMethod').value;
     const rows = [...document.querySelectorAll('#posRosterBody .roster-row')].filter(r => r.dataset.settled === '0');
     if (!rows.length) return;
-    if (!confirm(`Check in and collect ${rows.length} attendee(s) via ${method.replace(/_/g,' ')}?\n\nThis collects money only — settle any package clients individually with "Use credit" first.`)) return;
+    const methodLabel = _posMethodLabel(method);
+    if (!confirm(t('admin.pos.roster.confirmCollectAll', { count: rows.length, method: methodLabel }))) return;
     const btn = document.getElementById('posRosterCollectAll');
-    btn.disabled = true; btn.textContent = 'Processing…';
+    btn.disabled = true; btn.textContent = t('admin.pos.roster.processing');
     for (const row of rows) {
       const att = row.dataset.att, due = parseFloat(row.dataset.due) || 0;
       const ok = await _rosterCollect(att, due, method, 'Bulk class checkout');
       if (ok) await posCheckIn(att, true);
     }
-    btn.disabled = false; btn.textContent = '✅ Check in & collect all';
+    btn.disabled = false; btn.textContent = t('admin.pos.roster.collectAllBtn');
     await _refreshRoster(); _rosterReloadCalendar();
+  }
+  function _posMethodLabel(method) {
+    const map = {
+      CASH: 'admin.pos.payment.methods.cash',
+      BANK_TRANSFER: 'admin.pos.payment.methods.bankTransfer',
+      MOMO: 'admin.pos.payment.methods.momo',
+      ZALO_PAY: 'admin.pos.payment.methods.zalopay',
+      CREDIT_CARD: 'admin.pos.payment.methods.creditCard',
+      WISE: 'admin.pos.payment.methods.wise',
+      STRIPE: 'admin.pos.payment.methods.stripe',
+    };
+    return map[method] ? t(map[method]) : method.replace(/_/g, ' ');
   }
   window.posCollectAllMoney = posCollectAllMoney;
 
@@ -1415,13 +1437,13 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
   // -- Session popup interaction ---------------------------------------
   function _showPosSessionPopup(e, session) {
     if (!selectedClient) {
-      window.showToast && window.showToast('Select a client first to interact with classes', 'warning');
+      window.showToast && window.showToast(t('admin.pos.calendar.selectClientFirst'), 'warning');
       return;
     }
     const pop = document.getElementById('posSessionPopup');
     const content = document.getElementById('posSessionPopupContent');
     const st = new Date(session.startTime), et = new Date(session.endTime);
-    const dayStr = st.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    const dayStr = st.toLocaleDateString(getLocale()==='vi'?'vi-VN':'en-US', { weekday: 'short', month: 'short', day: 'numeric' });
     const timeStr = `${_posFmtTime(st)} - ${_posFmtTime(et)}`;
     const spotsLeft = Math.max(0, (session.capacity || 0) - (session.currentBookings || 0));
 
@@ -1445,14 +1467,14 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
         const qtyLabel = (cb.quantity ?? 1) > 1 ? ` ×${cb.quantity}` : '';
         return `
           <div class="pos-popup-session-card" style="margin-top:8px;">
-            <div style="font-size:11px;font-weight:600;color:var(--color-text-primary);margin-bottom:4px;">📋 ${_posEsc(selectedClient.name)}'s Booking${qtyLabel}</div>
+            <div style="font-size:11px;font-weight:600;color:var(--color-text-primary);margin-bottom:4px;">${t('admin.pos.popup.bookingTitle', { name: selectedClient.name, qty: qtyLabel })}</div>
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <div style="font-size:10px;color:var(--color-text-muted);">Ref: ${_posEsc(cb.bookingReference || cb.attendanceId?.substring(0,8))}</div>
-              <span style="font-size:10px;font-weight:600;color:${isPaid ? 'var(--color-success)' : 'var(--color-warning)'}">${isPaid ? '✅ Paid' : '⚠️ Unpaid'}</span>
+              <div style="font-size:10px;color:var(--color-text-muted);">${t('admin.pos.popup.ref', { ref: _posEsc(cb.bookingReference || cb.attendanceId?.substring(0,8)) })}</div>
+              <span style="font-size:10px;font-weight:600;color:${isPaid ? 'var(--color-success)' : 'var(--color-warning)'}">${isPaid ? t('admin.pos.popup.paid') : t('admin.pos.popup.unpaid')}</span>
             </div>
             ${!isPaid ? `<button class="pos-popup-action-btn primary" style="margin-top:8px;" onclick="addCollectPaymentToCart('${cb.attendanceId}', '${session.id}', ${amountDue}, '${_posEsc(session.className)}', '${dayStr} ${_posFmtTime(st)}', '${_posEsc(session.instructorName || '')}', '${(cb.format || session.format || 'GROUP').toUpperCase()}')">
-              💰 Add to Cart — Collect ${amountDue > 0 ? amountDue.toLocaleString() + ' ₫' : 'Payment'}
-            </button>` : '<div style="font-size:10px;color:var(--color-success);margin-top:6px;">Payment already collected ✓</div>'}
+              ${t('admin.pos.popup.addToCartCollect', { amount: amountDue > 0 ? amountDue.toLocaleString() + ' ₫' : t('admin.pos.popup.payment') })}
+            </button>` : `<div style="font-size:10px;color:var(--color-success);margin-top:6px;">${t('admin.pos.popup.paymentCollected')}</div>`}
           </div>
         `;
       }).join('');
@@ -1460,20 +1482,20 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
 
     content.innerHTML = `
       <div style="padding:12px 14px;border-bottom:1px solid var(--color-border-subtle);">
-        <div style="font-size:14px;font-weight:700;color:var(--color-text-primary);">${_posEsc(session.className || 'Class')}</div>
+        <div style="font-size:14px;font-weight:700;color:var(--color-text-primary);">${_posEsc(session.className || t('admin.pos.calendar.class'))}</div>
         <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">
           📅 ${dayStr} · ${timeStr}<br/>
-          👤 ${_posEsc(session.instructorName || '—')} · 👥 ${session.currentBookings ?? 0}/${session.capacity ?? '?'} (${spotsLeft} left)
+          👤 ${_posEsc(session.instructorName || '—')} · 👥 ${session.currentBookings ?? 0}/${session.capacity ?? '?'} (${t('admin.pos.calendar.spotsLeft', { count: spotsLeft })})
         </div>
         ${bookingHtml}
         <div id="posRosterUnpaid" data-session="${session.id}">${_buildPosRosterUnpaidHtml(_posSessionRosterCache[session.id])}</div>
       </div>
       <div style="padding:8px 10px;">
         ${spotsLeft > 0 ? `<button class="pos-popup-action-btn" onclick="addWalkInToCart('${session.id}', '${_posEsc(session.className)}', '${dayStr} ${_posFmtTime(st)}', '${_posEsc(session.instructorName || '')}', ${session.dropInPrice || 0}, '${session.format || 'GROUP'}')">
-          🎟️ Book Walk-in Slot (${(session.dropInPrice || 0).toLocaleString()} ₫)${clientBooking ? ' <span style="font-size:9px;opacity:0.7;">(additional seat)</span>' : ''}
-        </button>` : '<div style="padding:6px 10px;font-size:11px;color:var(--color-danger);">This session is full</div>'}
+          ${t('admin.pos.popup.walkInSlot', { price: (session.dropInPrice || 0).toLocaleString() + ' ₫' })}${clientBooking ? ` <span style="font-size:9px;opacity:0.7;">${t('admin.pos.popup.additionalSeat')}</span>` : ''}
+        </button>` : `<div style="padding:6px 10px;font-size:11px;color:var(--color-danger);">${t('admin.pos.popup.sessionFull')}</div>`}
         <button class="pos-popup-action-btn" onclick="hidePosSessionPopup()" style="color:var(--color-text-muted);">
-          ✕ Close
+          ${t('admin.pos.popup.close')}
         </button>
       </div>
     `;
@@ -1507,14 +1529,14 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
 
   function _showPosMultiPopup(e, sessions, clientSet, unpaidSet) {
     if (!selectedClient) {
-      window.showToast && window.showToast('Select a client first to interact with classes', 'warning');
+      window.showToast && window.showToast(t('admin.pos.calendar.selectClientFirst'), 'warning');
       return;
     }
     const pop = document.getElementById('posSessionPopup');
     const content = document.getElementById('posSessionPopupContent');
     content.innerHTML = `
       <div style="padding:10px 14px;border-bottom:1px solid var(--color-border-subtle);font-size:13px;font-weight:700;color:var(--color-text-primary);">
-        ${sessions.length} Sessions
+        ${t('admin.pos.calendar.sessionsCount', { count: sessions.length })}
       </div>
       <div style="padding:8px;display:flex;flex-direction:column;gap:6px;">
         ${sessions.map(s => {
@@ -1539,12 +1561,12 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
 
           // Status badge
           const badge = isUnpaid
-            ? `<span style="font-size:9px;font-weight:700;color:var(--color-warning);background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);border-radius:3px;padding:1px 5px;">⚠️ Unpaid</span>`
+            ? `<span style="font-size:9px;font-weight:700;color:var(--color-warning);background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);border-radius:3px;padding:1px 5px;">${t('admin.pos.calendar.unpaid')}</span>`
             : isMatch
-              ? `<span style="font-size:9px;font-weight:700;color:var(--color-brand-accent);background:rgba(201,123,75,0.12);border:1px solid rgba(201,123,75,0.3);border-radius:3px;padding:1px 5px;">✓ Booked</span>`
+              ? `<span style="font-size:9px;font-weight:700;color:var(--color-brand-accent);background:rgba(201,123,75,0.12);border:1px solid rgba(201,123,75,0.3);border-radius:3px;padding:1px 5px;">${t('admin.pos.calendar.booked')}</span>`
               : isFull
-                ? `<span style="font-size:9px;font-weight:700;color:var(--color-danger);background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);border-radius:3px;padding:1px 5px;">Full</span>`
-                : `<span style="font-size:9px;color:var(--color-text-muted);background:var(--color-surface);border:1px solid var(--color-border-subtle);border-radius:3px;padding:1px 5px;">${spotsLeft} left</span>`;
+                ? `<span style="font-size:9px;font-weight:700;color:var(--color-danger);background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);border-radius:3px;padding:1px 5px;">${t('admin.pos.calendar.full')}</span>`
+                : `<span style="font-size:9px;color:var(--color-text-muted);background:var(--color-surface);border:1px solid var(--color-border-subtle);border-radius:3px;padding:1px 5px;">${t('admin.pos.calendar.spotsLeft', { count: spotsLeft })}</span>`;
 
           return `<button
             onmousedown="_triggerSinglePopup(event,'${s.id}')"
@@ -1562,7 +1584,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
           >
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
               <span style="font-size:10px;font-weight:700;color:${color.text};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:65%;">
-                ${_posEsc(s.className || 'Class')}
+                ${_posEsc(s.className || t('admin.pos.calendar.class'))}
               </span>
               ${badge}
             </div>
@@ -1610,18 +1632,18 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
   // ── Add collect-payment item to cart ──────────────────────────────────
   function addCollectPaymentToCart(attendanceId, sessionId, amount, className, sessionLabel, instructorName, format) {
     if ((amount ?? 0) <= 0) {
-      window.showToast && window.showToast(`"${className || 'Class Session'}" does not have any payment due.`, 'warning');
+      window.showToast && window.showToast(t('admin.pos.cart.noPaymentDue', { name: className || t('admin.pos.cart.classSession') }), 'warning');
       return;
     }
     const lineKey = `collect::${attendanceId}`;
     if (cart.find(c => c.lineKey === lineKey)) {
-      window.showToast && window.showToast('This booking is already in the cart.', 'warning');
+      window.showToast && window.showToast(t('admin.pos.cart.bookingAlreadyInCart'), 'warning');
       return;
     }
     cart.push({
       id: attendanceId,
       lineKey,
-      name: className || 'Class Session',
+      name: className || t('admin.pos.cart.classSession'),
       type: 'CLASS',
       _isCollectPayment: true,
       _attendanceId: attendanceId,
@@ -1635,20 +1657,20 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
     });
     hidePosSessionPopup();
     renderCart();
-    window.showToast && window.showToast(`Added collect-payment for ${className}`, 'success');
+    window.showToast && window.showToast(t('admin.pos.cart.collectAdded', { name: className }), 'success');
   }
 
   // ── Add collect-invoice item to cart (partial invoice remaining balance) ──
   function addCollectInvoiceToCart(invoiceId, invoiceNumber, balanceDue, clientId, clientName) {
     const lineKey = `invoice::${invoiceId}`;
     if (cart.find(c => c.lineKey === lineKey)) {
-      window.showToast && window.showToast('This invoice is already in the cart.', 'warning');
+      window.showToast && window.showToast(t('admin.pos.cart.invoiceAlreadyInCart'), 'warning');
       return;
     }
     cart.push({
       id: invoiceId,
       lineKey,
-      name: `Balance — ${invoiceNumber}`,
+      name: t('admin.pos.cart.invoiceBalanceName', { invoiceNumber }),
       type: 'INVOICE_BALANCE',
       _isCollectInvoice: true,
       _invoiceId: invoiceId,
@@ -1657,20 +1679,20 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
       qty: 1,
     });
     renderCart();
-    window.showToast && window.showToast(`Invoice balance added: ${Math.round(balanceDue).toLocaleString()} ₫`, 'success');
+    window.showToast && window.showToast(t('admin.pos.cart.invoiceBalanceAdded', { amount: Math.round(balanceDue).toLocaleString() }), 'success');
   }
 
   // ── Add walk-in booking to cart ───────────────────────────────────────
   function addWalkInToCart(sessionId, className, sessionLabel, instructorName, price, format) {
     const lineKey = `class::${sessionId}`;
     if (cart.find(c => c.lineKey === lineKey)) {
-      window.showToast && window.showToast('This session is already in the cart.', 'warning');
+      window.showToast && window.showToast(t('admin.pos.cart.alreadyInCart'), 'warning');
       return;
     }
     cart.push({
       id: sessionId,
       lineKey,
-      name: className || 'Class Session',
+      name: className || t('admin.pos.cart.classSession'),
       type: 'CLASS',
       _classSessionId: sessionId,
       _classSessionLabel: `${sessionLabel} · ${instructorName}`,
@@ -1680,7 +1702,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
     });
     hidePosSessionPopup();
     renderCart();
-    window.showToast && window.showToast(`Walk-in slot added for ${className}`, 'success');
+    window.showToast && window.showToast(t('admin.pos.cart.walkInAdded', { name: className }), 'success');
   }
 
   // ── Unpaid badge on Classes tab ──────────────────────────────────────
@@ -1737,12 +1759,12 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
       const amountDue = a.amountDueAtStudio || 0;
       const dueLabel = amountDue > 0 ? ` · ${amountDue.toLocaleString()} ₫` : '';
       return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0;">
-        <span style="font-size:10px;color:var(--color-text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${_posEsc(a.clientName || 'Client')}</span>
-        <span style="flex-shrink:0;font-size:9px;font-weight:700;color:var(--color-warning);background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);border-radius:3px;padding:1px 5px;">⚠️ Missing payment${dueLabel}</span>
+        <span style="font-size:10px;color:var(--color-text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${_posEsc(a.clientName || t('admin.pos.roster.unknownClient'))}</span>
+        <span style="flex-shrink:0;font-size:9px;font-weight:700;color:var(--color-warning);background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);border-radius:3px;padding:1px 5px;">${t('admin.pos.popup.missingPayment', { amount: dueLabel })}</span>
       </div>`;
     }).join('');
     return `<div class="pos-popup-session-card" style="margin-top:8px;">
-      <div style="font-size:11px;font-weight:600;color:var(--color-warning);margin-bottom:4px;">⚠️ ${unpaid.length} attendee${unpaid.length > 1 ? 's' : ''} with missing payment</div>
+      <div style="font-size:11px;font-weight:600;color:var(--color-warning);margin-bottom:4px;">${t('admin.pos.popup.attendeesMissingPayment', { count: unpaid.length, plural: unpaid.length > 1 ? (getLocale()==='vi'?'':'s') : '' })}</div>
       ${rows}
     </div>`;
   }
@@ -1752,8 +1774,8 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
     const overlay = document.getElementById("variantPickerOverlay");
     const list = document.getElementById("variantPickerList");
     document.getElementById("variantPickerTitle").textContent =
-      `Pick a variant — ${product.name}`;
-    list.innerHTML = `<div style="padding:24px;text-align:center;color:var(--color-text-muted);font-size:13px;">Loading variants…</div>`;
+      t('admin.pos.variant.pickVariantFor', { name: product.name });
+    list.innerHTML = `<div style="padding:24px;text-align:center;color:var(--color-text-muted);font-size:13px;">${t('admin.pos.variant.loadingVariants')}</div>`;
     overlay.style.display = "flex";
 
     try {
@@ -1763,7 +1785,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
       if (!res.ok) throw new Error(`SKU load failed (${res.status})`);
       const skus = await res.json();
       if (!skus.length) {
-        list.innerHTML = `<div style="padding:24px;text-align:center;color:var(--color-text-muted);font-size:13px;">No variants configured for this product yet.</div>`;
+        list.innerHTML = `<div style="padding:24px;text-align:center;color:var(--color-text-muted);font-size:13px;">${t('admin.pos.variant.noVariants')}</div>`;
         return;
       }
       // Pack-enabled merchandise (e.g. grip socks) gets the richer configurator
@@ -1779,14 +1801,14 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
           const label =
             [s.variantColor, s.variantSize].filter(Boolean).join(" / ") ||
             s.sku ||
-            "Variant";
+            t('admin.pos.variant.variantFallback');
           return `
           <button class="variant-tile" ${oos ? "disabled" : ""} data-id="${s.id}" data-color="${s.variantColor ?? ""}" data-size="${s.variantSize ?? ""}" style="display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 14px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);background:${oos ? "var(--color-surface)" : "var(--color-surface-raised)"};color:var(--color-text-primary);margin-bottom:8px;cursor:${oos ? "not-allowed" : "pointer"};opacity:${oos ? 0.55 : 1};text-align:left;">
             <div>
               <div style="font-weight:600;font-size:13px;">${label}</div>
               ${s.sku ? `<div style="font-size:11px;color:var(--color-text-muted);margin-top:2px;">${s.sku}</div>` : ""}
             </div>
-            <div style="font-size:12px;color:${oos ? "var(--color-danger)" : "var(--color-text-muted)"};font-weight:600;">${oos ? "Out of stock" : s.stockQuantity + " in stock"}</div>
+            <div style="font-size:12px;color:${oos ? "var(--color-danger)" : "var(--color-text-muted)"};font-weight:600;">${oos ? t('admin.pos.variant.outOfStock') : t('admin.pos.variant.inStock', { count: s.stockQuantity })}</div>
           </button>`;
         })
         .join("");
@@ -1801,7 +1823,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
         });
       });
     } catch (e) {
-      list.innerHTML = `<div style="padding:24px;text-align:center;color:var(--color-danger);font-size:13px;">${e?.message ?? "Could not load variants."}</div>`;
+      list.innerHTML = `<div style="padding:24px;text-align:center;color:var(--color-danger);font-size:13px;">${e?.message ?? t('admin.pos.variant.loadFailed')}</div>`;
     }
   }
 
@@ -1856,9 +1878,9 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
 
     document.getElementById("variantPickerList").innerHTML = `
       <div style="display:flex;border-radius:var(--radius-sm);overflow:hidden;margin-bottom:16px;">
-        ${tab("single", "Single", true)}
-        ${tab("pack", `${product.packSize}-Pack`, packOn)}
-        ${tab("review", "Review reward", true)}
+        ${tab("single", t('admin.pos.sock.single'), true)}
+        ${tab("pack", t('admin.pos.sock.pack', { size: product.packSize }), packOn)}
+        ${tab("review", t('admin.pos.sock.reviewReward'), true)}
       </div>
       <div id="sockCfgBody"></div>
       <div id="sockCfgFooter" style="margin-top:16px;"></div>`;
@@ -1912,11 +1934,11 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
           })
           .join("");
         const chosen = sel.color
-          ? `${sel.color} · ${_sockStock(sel.color, sel.size) - _sockClaimedElsewhere(sel.color, sel.size, idx)} left`
-          : `<span style="color:var(--color-danger);">Pick a colour</span>`;
+          ? `${sel.color} · ${t('admin.pos.calendar.spotsLeft', { count: _sockStock(sel.color, sel.size) - _sockClaimedElsewhere(sel.color, sel.size, idx) })}`
+          : `<span style="color:var(--color-danger);">${t('admin.pos.sock.pickColour')}</span>`;
         return `
         <div style="border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);padding:12px;margin-bottom:10px;">
-          ${selections.length > 1 ? `<div style="font-size:11px;font-weight:700;color:var(--color-text-muted);margin-bottom:8px;">Pair ${idx + 1}</div>` : ""}
+          ${selections.length > 1 ? `<div style="font-size:11px;font-weight:700;color:var(--color-text-muted);margin-bottom:8px;">${t('admin.pos.sock.pair', { n: idx + 1 })}</div>` : ""}
           <div style="display:flex;gap:8px;margin-bottom:10px;">${sizeBtns}</div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px;">${swatches}</div>
           <div style="font-size:11.5px;color:var(--color-text-muted);">${chosen}</div>
@@ -1930,17 +1952,17 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
     let priceLabel, btnLabel;
     if (type === "single") {
       priceLabel = `${(_sockCfg.product.basePrice ?? 0).toLocaleString()} ₫`;
-      btnLabel = "Add to cart";
+      btnLabel = t('admin.pos.sock.addToCart');
     } else if (type === "pack") {
       priceLabel = `${(_sockCfg.product.packPrice ?? 0).toLocaleString()} ₫`;
-      btnLabel = "Add pack to cart";
+      btnLabel = t('admin.pos.sock.addPackToCart');
     } else {
-      priceLabel = `<span style="color:var(--color-success);">Free</span>`;
-      btnLabel = "Give away pair";
+      priceLabel = `<span style="color:var(--color-success);">${t('admin.pos.roster.free')}</span>`;
+      btnLabel = t('admin.pos.sock.giveAwayPair');
     }
     document.getElementById("sockCfgFooter").innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <span style="font-size:12px;color:var(--color-text-muted);">${type === "review" ? "Google review reward" : "Total"}</span>
+        <span style="font-size:12px;color:var(--color-text-muted);">${type === "review" ? t('admin.pos.sock.googleReviewReward') : t('admin.pos.sock.total')}</span>
         <span style="font-size:16px;font-weight:700;">${priceLabel}</span>
       </div>
       <button class="btn btn-primary" style="width:100%;font-weight:600;${allChosen ? "" : "opacity:0.5;pointer-events:none;"}"
@@ -1963,7 +1985,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
       if ((sku?.stockQuantity ?? 0) < qty) {
         window.showToast &&
           window.showToast(
-            `Only ${sku?.stockQuantity ?? 0} of ${sku?.variantColor}/${sku?.variantSize} in stock.`,
+            t('admin.pos.sock.onlyNInStockColorSize', { count: sku?.stockQuantity ?? 0, color: sku?.variantColor, size: sku?.variantSize }),
             "warning",
           );
         return;
@@ -1981,12 +2003,12 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
         );
         if (!r.ok) {
           const e = await r.json().catch(() => ({}));
-          throw new Error(e.error || "Giveaway failed.");
+          throw new Error(e.error || t('admin.pos.sock.giveawayFailed'));
         }
         window.showToast &&
-          window.showToast(`Gave away ${sel.color}/${sel.size} pair (review reward).`, "success");
+          window.showToast(t('admin.pos.sock.gaveAwaySuccess', { color: sel.color, size: sel.size }), "success");
       } catch (e) {
-        window.showToast && window.showToast(e.message || "Giveaway failed.", "error");
+        window.showToast && window.showToast(e.message || t('admin.pos.sock.giveawayFailed'), "error");
         return;
       }
       closeVariantPicker();
@@ -2027,7 +2049,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
     const label =
       [sku.variantColor, sku.variantSize].filter(Boolean).join(" / ") ||
       sku.sku ||
-      "Variant";
+      t('admin.pos.variant.variantFallback');
     const lineKey = `${product.id}::sku${sku.id}`;
     const existing = cart.find((c) => c.lineKey === lineKey);
     if (existing) {
@@ -2036,7 +2058,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
       if (existing.qty + 1 > (sku.stockQuantity ?? 0)) {
         window.showToast &&
           window.showToast(
-            `Only ${sku.stockQuantity} of "${label}" in stock.`,
+            t('admin.pos.variant.onlyNInStock', { count: sku.stockQuantity, name: label }),
             "warning",
           );
         return;
@@ -2066,7 +2088,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
   function renderCart() {
     const el = document.getElementById("cartItems");
     if (!cart.length) {
-      el.innerHTML = `<div class="empty-state" style="padding:40px 0;text-align:center;color:var(--color-text-muted);font-size:13px;">Add a product to start a sale</div>`;
+      el.innerHTML = `<div class="empty-state" style="padding:40px 0;text-align:center;color:var(--color-text-muted);font-size:13px;">${t('admin.pos.cart.emptyState')}</div>`;
       recalc();
       return;
     }
@@ -2080,9 +2102,9 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
           ? `<div style="font-size:11px;color:var(--color-text-muted);margin-top:2px;">📅 ${c._classSessionLabel}</div>`
           : '';
         const collectTag = c._isCollectPayment
-          ? `<span style="font-size:9px;font-weight:700;color:var(--color-warning);margin-left:4px;">COLLECT</span>`
+          ? `<span style="font-size:9px;font-weight:700;color:var(--color-warning);margin-left:4px;">${t('admin.pos.cart.collectTag')}</span>`
           : c._isCollectInvoice
-          ? `<span style="font-size:9px;font-weight:700;color:var(--color-warning);background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);border-radius:3px;padding:1px 5px;margin-left:4px;">₫ BALANCE</span>`
+          ? `<span style="font-size:9px;font-weight:700;color:var(--color-warning);background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);border-radius:3px;padding:1px 5px;margin-left:4px;">${t('admin.pos.cart.balanceTag')}</span>`
           : '';
 
         // Credit checkbox: walk-in class items AND collect-payment items (SPM-124).
@@ -2101,12 +2123,12 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
           if (pool > 0) {
             // For MAT/PRIVATE classes: show which type will actually be consumed
             // (specific format first, generic fallback second — MAT→Group, Private→Duo).
-            const fmtDisplay = fmt === 'PRIVATE' ? 'Private' : fmt === 'MAT' ? 'Mat' : 'Group';
+            const fmtDisplay = fmt === 'PRIVATE' ? t('admin.pos.cart.formatPrivate') : fmt === 'MAT' ? t('admin.pos.cart.formatMat') : t('admin.pos.cart.formatGroup');
             const creditLabel = fmt === 'MAT' && _clientMatCredits === 0
-              ? '📦 Use Group credit (fallback)'
+              ? t('admin.pos.cart.useGroupCreditFallback')
               : fmt === 'PRIVATE' && _clientPrivateCredits === 0
-              ? '📦 Use Duo Private credit (fallback)'
-              : `📦 Use ${fmtDisplay} credit`;
+              ? t('admin.pos.cart.useDuoPrivateCreditFallback')
+              : t('admin.pos.cart.useCreditFormat', { format: fmtDisplay });
             creditRow = `<div style="margin-top:4px;display:flex;align-items:center;gap:6px;">
               <label style="display:flex;align-items:center;gap:5px;cursor:${disabled ? 'not-allowed' : 'pointer'};opacity:${disabled ? '0.45' : '1'};">
                 <input type="checkbox" ${isChecked ? 'checked' : ''} ${disabled ? 'disabled' : ''}
@@ -2114,7 +2136,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
                   style="accent-color:#8B5CF6;width:14px;height:14px;" />
                 <span style="font-size:11px;font-weight:600;color:#8B5CF6;">${creditLabel}</span>
               </label>
-              <span style="font-size:10px;color:var(--color-text-muted);">(${remaining - (isChecked ? 1 : 0)} left)</span>
+              <span style="font-size:10px;color:var(--color-text-muted);">${t('admin.pos.cart.creditsLeft', { count: remaining - (isChecked ? 1 : 0) })}</span>
             </div>`;
           }
         }
@@ -2123,7 +2145,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
         const creditApplied = c._useCredit;
         const displayPrice = creditApplied ? 0 : ((c.unitPrice ?? c.basePrice ?? 0) * c.qty);
         const creditTag = creditApplied
-          ? `<span style="font-size:9px;font-weight:700;color:#8B5CF6;margin-left:4px;">CREDIT</span>`
+          ? `<span style="font-size:9px;font-weight:700;color:#8B5CF6;margin-left:4px;">${t('admin.pos.cart.creditTag')}</span>`
           : '';
 
         return `
@@ -2131,7 +2153,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
         <div style="flex:1;">
           <div class="cart-item-name">${c.name} ×${c.qty}${collectTag}${creditTag}</div>
           ${sessionHint}
-          ${c._isCollectInvoice ? `<div style="font-size:11px;color:var(--color-warning);margin-top:2px;">⚠️ Partial invoice balance</div>` : ''}
+          ${c._isCollectInvoice ? `<div style="font-size:11px;color:var(--color-warning);margin-top:2px;">${t('admin.pos.cart.partialInvoiceBalance')}</div>` : ''}
           ${creditRow}
         </div>
         <div class="cart-item-price" style="${creditApplied ? 'text-decoration:line-through;opacity:0.5;' : ''}">${displayPrice.toLocaleString()} ₫</div>
@@ -2141,6 +2163,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
       </div>`;
       })
       .join("");
+    translatePage();
     recalc();
   }
 
@@ -2186,7 +2209,8 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
       const pool = _getCreditPoolForFormat(fmt);
       const used = _getCreditsUsedInCart();
       if ((used[fmt] || 0) >= pool) {
-        window.showToast && window.showToast(`No ${fmt.toLowerCase()} credits remaining.`, 'warning');
+        const fmtLabel = fmt === 'PRIVATE' ? t('admin.pos.cart.formatPrivate') : fmt === 'MAT' ? t('admin.pos.cart.formatMat') : t('admin.pos.cart.formatGroup');
+        window.showToast && window.showToast(t('admin.pos.cart.noCreditsRemaining', { format: fmtLabel }), 'warning');
         return;
       }
     }
@@ -2275,12 +2299,12 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
     // Voucher hint reassures the receptionist about what was applied.
     const hintEl = document.getElementById("voucherHint");
     if (voucher) {
-      const partnerName = voucherPartners[voucher.partnerId] || "partner";
+      const partnerName = voucherPartners[voucher.partnerId] || t('admin.pos.voucher.partnerFallback');
       hintEl.style.display = "block";
       hintEl.textContent =
         voucherDiscount > 0
-          ? `${partnerName} voucher contributes −${voucherDiscount.toLocaleString()} ₫ to this sale.`
-          : `${partnerName} voucher selected, but no automatic discount applies (record-only).`;
+          ? t('admin.pos.voucher.contributes', { partner: partnerName, amount: voucherDiscount.toLocaleString() })
+          : t('admin.pos.voucher.recordOnly', { partner: partnerName });
     } else {
       hintEl.style.display = "none";
     }
@@ -2353,13 +2377,13 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
         hintEl.style.color = "var(--color-danger)";
         hintEl.dataset.kind = "error";
         hintEl.textContent =
-          data.reason || "This code can't be used on this cart.";
+          data.reason || t('admin.pos.promo.cannotBeUsed');
       }
     } catch {
       hintEl.style.display = "block";
       hintEl.style.color = "var(--color-danger)";
       hintEl.dataset.kind = "error";
-      hintEl.textContent = "Network error — please try again.";
+      hintEl.textContent = t('admin.pos.promo.networkError');
     }
     recalc();
   }
@@ -2450,8 +2474,8 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
     document.getElementById("saleModeClientBtn").className = mode === "CLIENT" ? "btn btn-secondary btn-sm" : "btn btn-ghost btn-sm";
     document.getElementById("saleModeRentalBtn").className = isRental ? "btn btn-secondary btn-sm" : "btn btn-ghost btn-sm";
     document.getElementById("clientSearch").placeholder = isRental
-      ? "Search freelance instructors..."
-      : "Search by name, email, or phone…";
+      ? t("admin.pos.client.searchPlaceholderRental")
+      : t("admin.pos.client.searchPlaceholderClient");
     document.getElementById("openQuickAddClientBtn").style.display = isRental ? "none" : "inline-flex";
     document.getElementById("voucherRow").style.display = isRental ? "none" : "";
     document.getElementById("promoRow").style.display = isRental ? "none" : "";
@@ -2470,7 +2494,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
   function setSaleMode(mode) {
     if (saleMode === mode) return;
     if (cart.length) {
-      window.showToast && window.showToast("Finish or clear the current cart before switching sale type.", "warning");
+      window.showToast && window.showToast(t("admin.pos.saleMode.finishCartFirst"), "warning");
       return;
     }
     saleMode = mode;
@@ -2505,11 +2529,11 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
     const total = _clientGroupCredits + _clientMatCredits + _clientPrivateCredits;
     if (total > 0) {
       document.getElementById('creditGroupCount').textContent =
-        _clientGroupCredits > 0 ? `Group: ${_clientGroupCredits}` : '';
+        _clientGroupCredits > 0 ? t('admin.pos.credits.group', { count: _clientGroupCredits }) : '';
       document.getElementById('creditMatCount').textContent =
-        _clientMatCredits > 0 ? `Mat: ${_clientMatCredits}` : '';
+        _clientMatCredits > 0 ? t('admin.pos.credits.mat', { count: _clientMatCredits }) : '';
       document.getElementById('creditPrivateCount').textContent =
-        _clientPrivateCredits > 0 ? `Private: ${_clientPrivateCredits}` : '';
+        _clientPrivateCredits > 0 ? t('admin.pos.credits.private', { count: _clientPrivateCredits }) : '';
       bar.style.display = 'flex';
     } else {
       bar.style.display = 'none';
@@ -2524,21 +2548,21 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
   async function checkout() {
     if (saleMode === "CLIENT" && !selectedClient) {
       window.showToast &&
-        window.showToast("Please select a client first", "warning");
+        window.showToast(t("admin.pos.client.selectClientFirst"), "warning");
       return;
     }
     if (saleMode === "STUDIO_RENTAL" && !selectedFreelance) {
       window.showToast &&
-        window.showToast("Please select a freelance instructor first", "warning");
+        window.showToast(t("admin.pos.client.selectInstructorFirst"), "warning");
       return;
     }
     if (saleMode === "STUDIO_RENTAL" && !selectedFreelance?.linkedClientId) {
       window.showToast &&
-        window.showToast("This freelance instructor is missing a linked rental billing profile.", "error");
+        window.showToast(t("admin.pos.client.missingRentalProfile"), "error");
       return;
     }
     if (!cart.length) {
-      window.showToast && window.showToast("Cart is empty", "warning");
+      window.showToast && window.showToast(t("admin.pos.payment.cartEmpty"), "warning");
       return;
     }
 
@@ -2626,11 +2650,11 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
         if (!r.ok) {
           const err = await r.json().catch(() => ({}));
           window.showToast && window.showToast(
-            `Invoice ${item._invoiceNumber}: ${err.error || err.message || 'Payment failed.'}`, 'error');
+            t('admin.pos.checkout.invoiceError', { invoiceNumber: item._invoiceNumber, reason: err.error || err.message || t('admin.pos.roster.paymentFailedGeneric') }), 'error');
           return;
         }
       } catch (e) {
-        window.showToast && window.showToast(`Network error collecting invoice ${item._invoiceNumber}.`, 'error');
+        window.showToast && window.showToast(t('admin.pos.checkout.networkErrorInvoice', { invoiceNumber: item._invoiceNumber }), 'error');
         return;
       }
     }
@@ -2667,12 +2691,12 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
         if (!r.ok) {
           const err = await r.json().catch(() => ({}));
           window.showToast && window.showToast(
-            `Collect "${item.name}": ${err.message || 'Payment failed.'}`, 'error');
+            t('admin.pos.roster.collectFailedNamed', { name: item.name, reason: err.message || t('admin.pos.roster.paymentFailedGeneric') }), 'error');
           return;
         }
         walkInResults.push(await r.json());
       } catch (e) {
-        window.showToast && window.showToast(`Network error collecting "${item.name}".`, 'error');
+        window.showToast && window.showToast(t('admin.pos.checkout.networkErrorCollect', { name: item.name }), 'error');
         return;
       }
     }
@@ -2699,12 +2723,12 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
         if (!r.ok) {
           const err = await r.json().catch(() => ({}));
           window.showToast && window.showToast(
-            `Class "${classItem.name}": ${err.message || 'Booking failed.'}`, 'error');
+            t('admin.pos.checkout.classError', { name: classItem.name, reason: err.message || t('admin.pos.checkout.bookingFailed') }), 'error');
           return;
         }
         walkInResults.push(await r.json());
       } catch (e) {
-        window.showToast && window.showToast(`Network error for "${classItem.name}".`, 'error');
+        window.showToast && window.showToast(t('admin.pos.checkout.networkErrorClass', { name: classItem.name }), 'error');
         return;
       }
     }
@@ -2783,13 +2807,13 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
             : "";
           window.showToast &&
             window.showToast(
-              `Out of stock${label}: ${body.available ?? 0} available, ${body.requested ?? 0} requested.`,
+              t('admin.pos.payment.outOfStock', { label, available: body.available ?? 0, requested: body.requested ?? 0 }),
               "error",
             );
           return;
         }
         window.showToast &&
-          window.showToast("Payment failed. Please try again.", "error");
+          window.showToast(t("admin.pos.payment.collectFailed"), "error");
         return;
       }
     }
@@ -2820,14 +2844,14 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
           const err = await redeemRes.json().catch(() => ({}));
           window.showToast &&
             window.showToast(
-              `Voucher recorded with issue: ${err.message || "unknown"}`,
+              t('admin.pos.voucher.recordedWithIssue', { reason: err.message || t('admin.pos.voucher.unknownReason') }),
               "warning",
             );
         }
       } catch (e) {
         window.showToast &&
           window.showToast(
-            "Voucher redemption failed (sale still saved).",
+            t('admin.pos.voucher.redemptionFailed'),
             "warning",
           );
       }
@@ -2856,30 +2880,30 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
           const err = await r.json().catch(() => ({}));
           window.showToast &&
             window.showToast(
-              `Promo recorded with issue: ${err.message || "unknown"}`,
+              t('admin.pos.promo.recordedWithIssue', { reason: err.message || t('admin.pos.voucher.unknownReason') }),
               "warning",
             );
         }
       } catch (e) {
         window.showToast &&
           window.showToast(
-            "Promo redemption failed (sale still saved).",
+            t('admin.pos.promo.redemptionFailed'),
             "warning",
           );
       }
     }
 
     const classMsg = walkInResults.length > 0
-      ? ` · ${walkInResults.length} class booking${walkInResults.length > 1 ? 's' : ''} created`
+      ? t('admin.pos.sale.classBookingsCreated', { count: walkInResults.length, plural: walkInResults.length > 1 ? (getLocale()==='vi'?'':'s') : '' })
       : '';
     const invoiceMsg = collectInvoiceItems.length > 0
-      ? ` · ${collectInvoiceItems.length} invoice balance${collectInvoiceItems.length > 1 ? 's' : ''} settled`
+      ? t('admin.pos.sale.invoiceBalancesSettled', { count: collectInvoiceItems.length, plural: collectInvoiceItems.length > 1 ? (getLocale()==='vi'?'':'s') : '' })
       : '';
     const balMsg =
-      nonClassItems.length > 0 && paid < net ? ` — Balance due: ${(net - paid).toLocaleString()} ₫` : "";
+      nonClassItems.length > 0 && paid < net ? t('admin.pos.sale.balanceDueSuffix', { amount: (net - paid).toLocaleString() }) : "";
     window.showToast &&
       window.showToast(
-        `Sale completed${classMsg}${invoiceMsg} • Paid ${paid.toLocaleString()} ₫${balMsg}`,
+        t('admin.pos.sale.completedToast', { classMsg, invoiceMsg, amount: paid.toLocaleString(), balMsg }),
         "success",
       );
 
@@ -2941,7 +2965,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
     );
     if (!res.ok) {
       window.showToast &&
-        window.showToast("Could not fetch receipt PDF", "error");
+        window.showToast(t("admin.pos.receipt.fetchError"), "error");
       return null;
     }
     return await res.blob();
@@ -3023,6 +3047,23 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
 
   syncSaleModeUI(saleMode);
 
+  // Re-render the dynamically-built sections (product grid, cart, calendar,
+  // roster) so they pick up the new language immediately — translatePage()
+  // alone only covers static [data-i18n] elements, not text baked into
+  // innerHTML by these render functions.
+  window.addEventListener('sp-locale-change', () => {
+    renderProductGrid();
+    renderCart();
+    syncSaleModeUI(saleMode);
+    if (document.getElementById('posCalendarView')?.classList.contains('active')) {
+      renderPosCalendar();
+    }
+    if (document.getElementById('posRosterModal')?.classList.contains('open')) {
+      _refreshRoster();
+    }
+    translatePage();
+  });
+
   // ─── Quick-Add Client modal (v1.1) ───────────────────────────────
   // Lets the receptionist create a client without leaving POS. The form
   // markup + validation live in the shared <ClientFormFields/> component;
@@ -3061,7 +3102,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
     }
     window.clientForm.clearError();
     btn.disabled = true;
-    btn.textContent = "Saving…";
+    btn.textContent = t("admin.pos.quickAdd.savingBtn");
 
     try {
       const res = await fetch(`${API}/api/client`, {
@@ -3082,13 +3123,13 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
       selectClient(created);
       closeQuickAddClient();
       window.showToast &&
-        window.showToast(`Client "${created.name}" added and selected`, "success");
+        window.showToast(t("admin.pos.quickAdd.clientAddedAndSelected", { name: created.name }), "success");
     } catch (err) {
-      window.clientForm.showError(err?.message || "Failed to save client. Please try again.");
+      window.clientForm.showError(err?.message || t("admin.pos.quickAdd.saveFailed"));
     } finally {
       btn.disabled = false;
       btn.innerHTML =
-        `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-2px;margin-right:4px;"><polyline points="20 6 9 17 4 12"/></svg>Save &amp; select`;
+        `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-2px;margin-right:4px;"><polyline points="20 6 9 17 4 12"/></svg>${t("admin.pos.quickAdd.saveAndSelectBtn")}`;
     }
   }
 
@@ -3114,8 +3155,8 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
     document.getElementById("voucherError").style.display = "none";
     document.getElementById("voucherSocksWrap").style.display = "none";
     document.getElementById("voucherClientNote").textContent = selectedClient
-      ? `Will be linked to ${selectedClient.name}.`
-      : "No client selected — will be recorded anonymously for traffic tracking.";
+      ? t('admin.pos.voucher.willBeLinkedTo', { name: selectedClient.name })
+      : t('admin.pos.voucher.anonymousNote');
     if (!_voucherCfg) {
       try { _voucherCfg = await fetch(`${API}/api/voucher-traffic/config`, { headers: { Authorization: "Bearer " + token } }).then(r => r.json()); }
       catch (e) { _voucherCfg = { locations: [], promotions: [] }; }
@@ -3123,7 +3164,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
     const locs = (_voucherCfg.locations || []).filter(l => l.active !== false);
     const promos = (_voucherCfg.promotions || []).filter(p => p.active !== false);
     if (!locs.length || !promos.length) {
-      window.showToast && window.showToast("Set up voucher locations & promotions first (Referrals → Vouchers).", "warning");
+      window.showToast && window.showToast(t("admin.pos.voucher.setUpFirst"), "warning");
       return;
     }
     document.getElementById("voucherLocation").innerHTML = '<option value="">Select location…</option>' +
@@ -3149,9 +3190,9 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
     }
     const opts = (_voucherSocksSkus || []).map(s => {
       const oos = (s.stockQuantity ?? 0) <= 0;
-      return `<option value="${s.id}" ${oos ? "disabled" : ""}>${_posEsc(s.variantColor)}/${_posEsc(s.variantSize)} — ${oos ? "out of stock" : s.stockQuantity + " left"}</option>`;
+      return `<option value="${s.id}" ${oos ? "disabled" : ""}>${_posEsc(s.variantColor)}/${_posEsc(s.variantSize)} — ${oos ? t('admin.pos.voucher.socksOutOfStock') : t('admin.pos.voucher.socksLeft', { count: s.stockQuantity })}</option>`;
     }).join("");
-    document.getElementById("voucherSocksPicker").innerHTML = `<select class="form-control" id="voucherSocksSku"><option value="">Select socks…</option>${opts}</select>`;
+    document.getElementById("voucherSocksPicker").innerHTML = `<select class="form-control" id="voucherSocksSku"><option value="">${t('admin.pos.voucher.selectSocks')}</option>${opts}</select>`;
   }
 
   async function submitVoucher() {
@@ -3159,25 +3200,25 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
     const locKey = document.getElementById("voucherLocation").value;
     const promoSel = document.getElementById("voucherPromotion");
     const promoKey = promoSel.value;
-    if (!locKey || !promoKey) { err.textContent = "Pick a location and a promotion."; err.style.display = "block"; return; }
+    if (!locKey || !promoKey) { err.textContent = t('admin.pos.voucher.pickLocationAndPromotion'); err.style.display = "block"; return; }
     const givesSocks = promoSel.options[promoSel.selectedIndex]?.dataset?.socks === "1";
     let socksSkuId = null;
     if (givesSocks) {
       socksSkuId = document.getElementById("voucherSocksSku")?.value || "";
-      if (!socksSkuId) { err.textContent = "Pick the socks size & colour handed over."; err.style.display = "block"; return; }
+      if (!socksSkuId) { err.textContent = t('admin.pos.voucher.pickSocksSizeColor'); err.style.display = "block"; return; }
     }
-    const btn = document.getElementById("voucherSubmitBtn"); btn.disabled = true; btn.textContent = "Recording…";
+    const btn = document.getElementById("voucherSubmitBtn"); btn.disabled = true; btn.textContent = t('admin.pos.voucher.recording');
     try {
       const body = { locationKey: locKey, promotionKey: promoKey, socksSkuId, clientId: selectedClient?.id || null, clientName: selectedClient?.name || null };
       const r = await fetch(`${API}/api/voucher-traffic/record`, { method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(d.error || "Failed to record.");
-      window.showToast && window.showToast("Voucher recorded" + (d.gaveSocks ? " — socks deducted from stock" : "") + ".", "success");
+      if (!r.ok) throw new Error(d.error || t('admin.pos.voucher.recordFailed'));
+      window.showToast && window.showToast(d.gaveSocks ? t("admin.pos.voucher.recordedSuccessSocks") : t("admin.pos.voucher.recordedSuccess"), "success");
       _voucherSocksSkus = []; // refresh stock next open
       closeVoucherModal();
     } catch (e) {
-      err.textContent = e.message || "Could not record the voucher."; err.style.display = "block";
-    } finally { btn.disabled = false; btn.textContent = "Record voucher"; }
+      err.textContent = e.message || t('admin.pos.voucher.recordFailed'); err.style.display = "block";
+    } finally { btn.disabled = false; btn.textContent = t('admin.pos.voucher.recordBtn'); }
   }
   window.openVoucherModal = openVoucherModal;
   window.closeVoucherModal = closeVoucherModal;
@@ -3261,7 +3302,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
         setTimeout(() => {
           addCollectPaymentToCart(
             attendanceId, sessionId, amount,
-            params.get('className') || 'Class Session',
+            params.get('className') || t('admin.pos.cart.classSession'),
             params.get('sessionLabel') || '',
             params.get('instructorName') || '',
             params.get('format') || 'GROUP'
@@ -3278,25 +3319,25 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
 <div id="voucherOverlay" style="display:none;position:fixed;inset:0;background:rgba(15,15,15,0.55);z-index:1000;align-items:center;justify-content:center;padding:16px;" onclick="if(event.target===this)closeVoucherModal()">
   <div style="background:var(--color-surface);border-radius:var(--radius-md);max-width:420px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:0 30px 80px rgba(0,0,0,0.35);">
     <div style="padding:16px 18px;border-bottom:1px solid var(--color-border-subtle);display:flex;justify-content:space-between;align-items:center;">
-      <div style="font-weight:700;font-size:15px;">🎟 Record a voucher</div>
+      <div style="font-weight:700;font-size:15px;" data-i18n="admin.pos.voucher.modalTitle">🎟 Record a voucher</div>
       <button class="btn btn-ghost btn-sm btn-icon" onclick="closeVoucherModal()" aria-label="Close">✕</button>
     </div>
     <div style="padding:16px 18px;display:flex;flex-direction:column;gap:14px;">
       <div>
-        <label class="form-label" style="font-size:12px;">Where is the voucher from?</label>
-        <select class="form-control" id="voucherLocation"><option value="">Select location…</option></select>
+        <label class="form-label" style="font-size:12px;" data-i18n="admin.pos.voucher.whereFrom">Where is the voucher from?</label>
+        <select class="form-control" id="voucherLocation"><option value="" data-i18n="admin.pos.voucher.selectLocation">Select location…</option></select>
       </div>
       <div>
-        <label class="form-label" style="font-size:12px;">Which promotion?</label>
-        <select class="form-control" id="voucherPromotion" onchange="onVoucherPromotionChange()"><option value="">Select promotion…</option></select>
+        <label class="form-label" style="font-size:12px;" data-i18n="admin.pos.voucher.whichPromotion">Which promotion?</label>
+        <select class="form-control" id="voucherPromotion" onchange="onVoucherPromotionChange()"><option value="" data-i18n="admin.pos.voucher.selectPromotion">Select promotion…</option></select>
       </div>
       <div id="voucherSocksWrap" style="display:none;">
-        <label class="form-label" style="font-size:12px;">Socks handed over — size &amp; colour</label>
+        <label class="form-label" style="font-size:12px;" data-i18n="admin.pos.voucher.socksHandedOver">Socks handed over — size &amp; colour</label>
         <div id="voucherSocksPicker"></div>
       </div>
       <div id="voucherClientNote" style="font-size:12px;color:var(--color-text-muted);"></div>
       <div id="voucherError" style="display:none;font-size:12.5px;color:var(--color-danger);"></div>
-      <button class="btn btn-primary" id="voucherSubmitBtn" style="width:100%;font-weight:600;" onclick="submitVoucher()">Record voucher</button>
+      <button class="btn btn-primary" id="voucherSubmitBtn" style="width:100%;font-weight:600;" onclick="submitVoucher()" data-i18n="admin.pos.voucher.recordBtn">Record voucher</button>
     </div>
   </div>
 </div>
@@ -3390,7 +3431,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
      onclick="if(event.target===this)closeQuickAddClient()">
   <div class="modal" style="max-width:1200px;max-height:90vh;">
     <div class="modal-header">
-      <span class="modal-title">Quick add client</span>
+      <span class="modal-title" data-i18n="admin.pos.quickAdd.modalTitle">Quick add client</span>
       <button type="button" class="modal-close" onclick="closeQuickAddClient()"
               aria-label="Close">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
@@ -3406,7 +3447,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
     </div>
     <div class="modal-footer">
       <button type="button" class="btn btn-secondary"
-              onclick="closeQuickAddClient()">Cancel</button>
+              onclick="closeQuickAddClient()" data-i18n="admin.pos.quickAdd.cancelBtn">Cancel</button>
       <button type="button" class="btn btn-primary" id="quickAddSaveBtn"
               onclick="saveQuickAddClient()">
         <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13"
@@ -3415,7 +3456,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
              aria-hidden="true">
           <polyline points="20 6 9 17 4 12"/>
         </svg>
-        Save &amp; select
+        <span data-i18n="admin.pos.quickAdd.saveAndSelectBtn">Save &amp; select</span>
       </button>
     </div>
   </div>

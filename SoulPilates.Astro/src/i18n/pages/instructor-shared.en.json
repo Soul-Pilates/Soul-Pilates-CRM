@@ -1,0 +1,22 @@
+{
+  "instructor": {
+    "shared": {
+      "brandSub": "Instructor",
+      "sectionMySpace": "My space",
+      "navSchedule": "My schedule",
+      "navEarnings": "My earnings",
+      "navHours": "My hours",
+      "navClientNotes": "Client notes",
+      "comingSoon": "Soon",
+      "sectionStudioPages": "Studio pages",
+      "mobileSchedule": "Schedule",
+      "mobileEarnings": "Earnings",
+      "mobileMenu": "Menu",
+      "mobileProfile": "Profile",
+      "viewAs": "View as",
+      "viewAsMeAdmin": "— Me (Admin) —",
+      "viewAsMeOwner": "— Me (Owner) —",
+      "viewAsAllInstructors": "★ All instructors"
+    }
+  }
+}

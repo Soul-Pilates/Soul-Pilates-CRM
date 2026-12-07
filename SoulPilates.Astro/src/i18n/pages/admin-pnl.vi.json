@@ -1,0 +1,10 @@
+{
+  "admin": {
+    "pnl": {
+      "pageTitle": "Đang chuyển hướng…",
+      "redirectingPrefix": "Đang chuyển đến ",
+      "expensesPnlLink": "Chi phí & Báo cáo Lãi/Lỗ",
+      "ellipsis": "…"
+    }
+  }
+}

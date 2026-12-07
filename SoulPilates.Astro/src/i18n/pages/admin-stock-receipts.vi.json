@@ -1,0 +1,37 @@
+{
+  "admin": {
+    "stockReceipts": {
+      "backToProducts": "Về trang sản phẩm",
+      "title": "Phiếu nhập hàng",
+      "subtitle": "Ghi nhận các lô hàng hóa nhập về và bổ sung tồn kho theo từng biến thể",
+      "logReceiptBtn": "Ghi nhận phiếu nhập",
+      "newReceiptHeading": "Phiếu nhập hàng mới",
+      "vendorLabel": "Nhà cung cấp",
+      "vendorPlaceholder": "Công ty Vớ ABC",
+      "referenceLabel": "Mã tham chiếu / Đơn mua",
+      "referencePlaceholder": "PO-001",
+      "receiptDateLabel": "Ngày nhập hàng",
+      "notesLabel": "Ghi chú",
+      "notesPlaceholder": "Không bắt buộc",
+      "quantitiesHeading": "Số lượng nhận được",
+      "loadingVariants": "Đang tải các biến thể…",
+      "cancelBtn": "Hủy",
+      "saveReceiptBtn": "Lưu phiếu nhập",
+      "colDate": "Ngày",
+      "colVendor": "Nhà cung cấp",
+      "colReference": "Mã tham chiếu",
+      "colLines": "Số dòng",
+      "colTotalUnits": "Tổng số lượng",
+      "loadingReceipts": "Đang tải…",
+      "noReceipts": "Chưa có phiếu nhập hàng nào được ghi nhận",
+      "noVariants": "Chưa có biến thể hàng hóa nào. Vui lòng thêm sản phẩm hàng hóa trước.",
+      "unknownProduct": "(sản phẩm không xác định)",
+      "variantFallback": "Biến thể",
+      "onHandLabel": "Tồn kho:",
+      "errorEnterQuantity": "Vui lòng nhập số lượng cho ít nhất một biến thể.",
+      "toastSaved": "Đã lưu phiếu nhập hàng.",
+      "saveFailed": "Lưu thất bại",
+      "loadFailed": "Tải thất bại"
+    }
+  }
+}

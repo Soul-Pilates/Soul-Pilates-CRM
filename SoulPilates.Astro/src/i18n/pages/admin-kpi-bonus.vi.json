@@ -1,0 +1,113 @@
+{
+  "admin": {
+    "kpiBonus": {
+      "header": {
+        "title": "Thưởng Hiệu Suất",
+        "subtitle": "Hoàn thành công việc, đạt mục tiêu và mở khóa thưởng hàng tháng của bạn.",
+        "loadingMonth": "Đang tải tháng",
+        "howItWorks": "Cách hoạt động"
+      },
+      "progress": {
+        "cardTitle": "Tiến Độ Thưởng Hàng Tháng",
+        "baseSalary": "Lương Cơ Bản",
+        "bonusPool": "Quỹ Thưởng",
+        "bonusUnlocked": "Thưởng KPI Đã Mở Khóa",
+        "totalEarning": "Tổng Thu Nhập",
+        "progressUpdate": "Cập nhật tiến độ",
+        "selectedMonth": "Tháng đã chọn",
+        "encouragementNone": "Cố gắng lên! Bạn đang tích lũy quỹ thưởng của tháng này."
+      },
+      "breakdown": {
+        "cardTitle": "Chi Tiết Thưởng",
+        "cardSubtitle": "Xem mỗi hạng mục KPI đóng góp bao nhiêu vào tổng mức thưởng.",
+        "total": "Tổng"
+      },
+      "projection": {
+        "cardTitle": "Dự Báo Thưởng",
+        "cardSubtitle": "Vị trí hiện tại, tốc độ, và mức thưởng tối đa có thể đạt được.",
+        "currentProgress": "Tiến Độ Hiện Tại",
+        "projectedByMonthEnd": "Dự Báo Cuối Tháng",
+        "maximumBonus": "Thưởng Tối Đa",
+        "axisStart": "Bắt đầu",
+        "axisMid": "Giữa tháng",
+        "axisEnd": "Cuối tháng"
+      },
+      "tasks": {
+        "cardTitle": "Công Việc Hàng Ngày",
+        "cardSubtitle": "Làm mới mỗi ngày vào lúc nửa đêm.",
+        "selectedDay": "Ngày đã chọn",
+        "rewardPending": "Phần thưởng công việc hàng ngày đang chờ",
+        "dailyTaskBonus": "Thưởng công việc hàng ngày",
+        "saveBtn": "Lưu Công Việc",
+        "saved": "Đã lưu"
+      },
+      "goals": {
+        "cardTitle": "Mục Tiêu Hàng Tháng",
+        "cardSubtitle": "Theo dõi các mốc mục tiêu hàng tháng theo từng hạng mục.",
+        "keepMoving": "Tiếp tục vượt qua từng mốc để mở khóa thêm phần thưởng hàng tháng."
+      },
+      "reviews": {
+        "cardTitle": "Đánh Giá Google",
+        "cardSubtitle": "Tải lên ảnh chụp màn hình của mỗi đánh giá Google. Các ảnh đã được duyệt sẽ được tính vào KPI Đánh Giá Google của tháng này.",
+        "uploadedSuffix": "đã tải lên",
+        "tapToChoose": "Chạm để chọn ảnh chụp màn hình",
+        "fileHint": "PNG, JPEG, WebP hoặc GIF — tối đa 10 MB",
+        "assignedTo": "Gán cho",
+        "reviewerNameLabel": "Tên người đánh giá",
+        "optional": "(không bắt buộc)",
+        "reviewerNamePlaceholder": "ví dụ: Linh Nguyễn",
+        "ratingLabel": "Số sao",
+        "noRating": "Không có số sao",
+        "notesLabel": "Ghi chú",
+        "notesPlaceholder": "Ghi chú (không bắt buộc)",
+        "uploadBtn": "Tải Lên Đánh Giá",
+        "uploaded": "Đã tải lên",
+        "noReviewsThisMonth": "Chưa có đánh giá nào được tải lên cho tháng này."
+      },
+      "approvals": {
+        "cardTitle": "Duyệt Đánh Giá",
+        "cardSubtitle": "Chỉ dành cho quản trị viên. Duyệt hoặc từ chối các ảnh đang chờ — chỉ những ảnh đã được duyệt mới được tính vào KPI Đánh Giá Google.",
+        "pendingSuffix": "đang chờ",
+        "noPendingReviews": "Không có ảnh đánh giá nào đang chờ duyệt."
+      },
+      "snapshot": {
+        "cardTitle": "Hồ Sơ Nhân Viên Lễ Tân",
+        "cardSubtitle": "Hồ sơ hiện tại, quỹ hoa hồng chuyên cần và trạng thái tháng.",
+        "teamAttendance": "Chuyên cần của nhóm",
+        "attendanceCommission": "Hoa hồng chuyên cần",
+        "commissionPool": "Quỹ hoa hồng",
+        "monthStatus": "Trạng thái tháng",
+        "active": "Đang hoạt động"
+      },
+      "monthControls": {
+        "cardTitle": "Cài Đặt Tháng",
+        "cardSubtitle": "Cài đặt chỉ dành cho quản trị viên cho chu kỳ KPI của tháng này.",
+        "enableToggle": "Kích hoạt thưởng KPI cho tháng này",
+        "googleReviewsLabel": "Số đánh giá Google trong tháng này",
+        "monthNoteLabel": "Ghi chú tháng",
+        "notePlaceholder": "Ghi chú (không bắt buộc)",
+        "saveBtn": "Lưu Cài Đặt Tháng",
+        "saved": "Đã lưu"
+      },
+      "achievements": {
+        "cardTitle": "Thành Tích Gần Đây",
+        "cardSubtitle": "Các mốc đã mở khóa và hoàn thành trong tháng này."
+      },
+      "badges": {
+        "cardTitle": "Huy Hiệu Đạt Được",
+        "cardSubtitle": "Dấu hiệu trực quan cho các hạng mục thưởng và mốc đang hoạt động."
+      },
+      "helpModal": {
+        "title": "Cách Thưởng KPI Hoạt Động",
+        "subtitle": "Hoàn thành công việc hàng ngày, mở khóa các mốc hàng tháng và tích lũy vào tổng quỹ thưởng.",
+        "close": "Đóng",
+        "step1Title": "Hoàn thành công việc hàng ngày",
+        "step1Body": "Hoàn tất toàn bộ danh sách công việc để nhận phần thưởng của ngày.",
+        "step2Title": "Đạt mục tiêu hàng tháng",
+        "step2Body": "Các mốc doanh thu, đánh giá và bán gói dịch vụ sẽ mở khóa thêm quỹ thưởng.",
+        "step3Title": "Nhận thưởng dựa trên tiến độ",
+        "step3Body": "Tỷ lệ phần trăm đã mở khóa quyết định số tiền từ quỹ KPI đã cài đặt mà bạn nhận được."
+      }
+    }
+  }
+}

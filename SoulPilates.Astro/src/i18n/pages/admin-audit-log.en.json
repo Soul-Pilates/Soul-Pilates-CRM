@@ -1,0 +1,33 @@
+{
+  "admin": {
+    "auditLog": {
+      "filterEntityLabel": "Entity",
+      "filterActionLabel": "Action",
+      "filterEntityIdLabel": "Entity ID",
+      "filterFromLabel": "From",
+      "filterToLabel": "To",
+      "entityOptionAll": "All",
+      "entityOptionInvoice": "Invoice",
+      "entityOptionPayment": "Payment",
+      "entityOptionExpense": "Expense",
+      "entityOptionDistribution": "Distribution",
+      "entityOptionBonus": "Bonus",
+      "entityOptionStaffPayable": "Staff payable",
+      "entityOptionWashout": "Washout",
+      "entityOptionClient": "Client",
+      "actionPlaceholder": "e.g. CREATE",
+      "entityIdPlaceholder": "ObjectId",
+      "resetBtn": "Reset",
+      "applyBtn": "Apply",
+      "loadingText": "Loading audit trail…",
+      "loadMoreBtn": "Load more",
+      "systemActor": "System",
+      "noDiff": "No structural diff (snapshot only).",
+      "emptyState": "No audit events match these filters.",
+      "showDetails": "Show details",
+      "hideDetails": "Hide details",
+      "showingOfTotal": "Showing {shown} of {total}",
+      "failedToLoad": "Failed to load: {message}"
+    }
+  }
+}

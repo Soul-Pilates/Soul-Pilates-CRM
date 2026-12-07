@@ -6,18 +6,18 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   <div style="margin-bottom:20px;">
     <a href="/admin/products" class="btn btn-ghost btn-sm" style="display:inline-flex;align-items:center;gap:6px;color:var(--color-text-muted);">
       <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
-      Back to products
+      <span data-i18n="admin.stockReceipts.backToProducts">Back to products</span>
     </a>
   </div>
 
   <div class="page-header">
     <div>
-      <div class="page-title">Stock Receipts</div>
-      <div class="page-subtitle">Log incoming merchandise shipments and replenish per-variant stock</div>
+      <div class="page-title" data-i18n="admin.stockReceipts.title">Stock Receipts</div>
+      <div class="page-subtitle" data-i18n="admin.stockReceipts.subtitle">Log incoming merchandise shipments and replenish per-variant stock</div>
     </div>
     <button class="btn btn-primary" id="toggleFormBtn">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      Log a receipt
+      <span data-i18n="admin.stockReceipts.logReceiptBtn">Log a receipt</span>
     </button>
   </div>
 
@@ -25,38 +25,38 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   <div id="receiptForm" style="display:none;margin-bottom:24px;">
     <div class="card">
       <div class="card-body">
-        <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--color-text-muted);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--color-border-subtle);">New stock receipt</div>
+        <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--color-text-muted);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--color-border-subtle);" data-i18n="admin.stockReceipts.newReceiptHeading">New stock receipt</div>
 
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;">
           <div class="form-group">
-            <label class="form-label">Vendor</label>
-            <input type="text" class="form-control" id="rVendor" placeholder="Sock Co.">
+            <label class="form-label" data-i18n="admin.stockReceipts.vendorLabel">Vendor</label>
+            <input type="text" class="form-control" id="rVendor" placeholder="Sock Co." data-i18n-placeholder="admin.stockReceipts.vendorPlaceholder">
           </div>
           <div class="form-group">
-            <label class="form-label">Reference / PO</label>
-            <input type="text" class="form-control" id="rRef" placeholder="PO-001">
+            <label class="form-label" data-i18n="admin.stockReceipts.referenceLabel">Reference / PO</label>
+            <input type="text" class="form-control" id="rRef" placeholder="PO-001" data-i18n-placeholder="admin.stockReceipts.referencePlaceholder">
           </div>
           <div class="form-group">
-            <label class="form-label">Receipt date</label>
+            <label class="form-label" data-i18n="admin.stockReceipts.receiptDateLabel">Receipt date</label>
             <input type="date" class="form-control" id="rDate">
           </div>
         </div>
 
         <div class="form-group">
-          <label class="form-label">Notes</label>
-          <textarea class="form-control" id="rNotes" rows="2" placeholder="Optional"></textarea>
+          <label class="form-label" data-i18n="admin.stockReceipts.notesLabel">Notes</label>
+          <textarea class="form-control" id="rNotes" rows="2" placeholder="Optional" data-i18n-placeholder="admin.stockReceipts.notesPlaceholder"></textarea>
         </div>
 
-        <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--color-text-muted);margin:20px 0 12px;">Quantities received</div>
+        <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--color-text-muted);margin:20px 0 12px;" data-i18n="admin.stockReceipts.quantitiesHeading">Quantities received</div>
         <div id="skuTable">
-          <div class="text-muted text-sm" style="padding:14px;text-align:center;">Loading variants…</div>
+          <div class="text-muted text-sm" style="padding:14px;text-align:center;" data-i18n="admin.stockReceipts.loadingVariants">Loading variants…</div>
         </div>
 
         <div id="receiptError" style="display:none;background:var(--color-danger-soft);border:1px solid var(--color-danger);border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;color:var(--color-danger);margin-top:16px;"></div>
 
         <div class="flex items-center gap-3" style="justify-content:flex-end;margin-top:16px;">
-          <button class="btn btn-secondary" id="cancelReceiptBtn">Cancel</button>
-          <button class="btn btn-primary" id="saveReceiptBtn">Save receipt</button>
+          <button class="btn btn-secondary" id="cancelReceiptBtn" data-i18n="admin.stockReceipts.cancelBtn">Cancel</button>
+          <button class="btn btn-primary" id="saveReceiptBtn" data-i18n="admin.stockReceipts.saveReceiptBtn">Save receipt</button>
         </div>
       </div>
     </div>
@@ -67,9 +67,15 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     <div class="card-body no-pad">
       <div class="table-responsive">
         <table class="data-table">
-          <thead><tr><th>Date</th><th>Vendor</th><th>Reference</th><th>Lines</th><th>Total units</th></tr></thead>
+          <thead><tr>
+            <th data-i18n="admin.stockReceipts.colDate">Date</th>
+            <th data-i18n="admin.stockReceipts.colVendor">Vendor</th>
+            <th data-i18n="admin.stockReceipts.colReference">Reference</th>
+            <th data-i18n="admin.stockReceipts.colLines">Lines</th>
+            <th data-i18n="admin.stockReceipts.colTotalUnits">Total units</th>
+          </tr></thead>
           <tbody id="receiptsTable">
-            <tr><td colspan="5" class="text-muted text-sm" style="text-align:center;padding:40px;">Loading…</td></tr>
+            <tr><td colspan="5" class="text-muted text-sm" style="text-align:center;padding:40px;" data-i18n="admin.stockReceipts.loadingReceipts">Loading…</td></tr>
           </tbody>
         </table>
       </div>
@@ -79,6 +85,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 </AdminLayout>
 
 <script>
+  import { t, translatePage } from '../../i18n/index.js';
+
   const API = import.meta.env.PUBLIC_API_URL;
   const token = localStorage.getItem('token');
 
@@ -105,10 +113,10 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     const tbody = document.getElementById('receiptsTable');
     try {
       const res = await fetch(`${API}/api/stock-receipts`, { headers: { 'Authorization': 'Bearer ' + token } });
-      if (!res.ok) throw new Error(`Load failed (${res.status})`);
+      if (!res.ok) throw new Error(`${t('admin.stockReceipts.loadFailed')} (${res.status})`);
       const data = await res.json();
       if (!data.length) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--color-text-muted);">No stock receipts logged yet</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--color-text-muted);">${t('admin.stockReceipts.noReceipts')}</td></tr>`;
         return;
       }
       tbody.innerHTML = data.map(r => {
@@ -132,7 +140,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   function renderSkuTable() {
     const host = document.getElementById('skuTable');
     if (!allSkus.length) {
-      host.innerHTML = `<div class="text-muted text-sm" style="padding:14px;text-align:center;">No merchandise variants exist. Add a merchandise product first.</div>`;
+      host.innerHTML = `<div class="text-muted text-sm" style="padding:14px;text-align:center;">${t('admin.stockReceipts.noVariants')}</div>`;
       return;
     }
 
@@ -143,14 +151,14 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       (byProduct[s.productId] ??= []).push(s);
     }
     const html = Object.entries(byProduct).map(([pid, skus]) => {
-      const pname = productsById[pid]?.name ?? '(unknown product)';
+      const pname = productsById[pid]?.name ?? t('admin.stockReceipts.unknownProduct');
       const rows = skus.map(s => {
-        const label = [s.variantColor, s.variantSize].filter(Boolean).join(' / ') || s.sku || 'Variant';
+        const label = [s.variantColor, s.variantSize].filter(Boolean).join(' / ') || s.sku || t('admin.stockReceipts.variantFallback');
         return `
           <tr>
             <td style="padding:8px 12px;">${label}</td>
             <td style="padding:8px 12px;color:var(--color-text-muted);font-size:12px;">${s.sku ?? ''}</td>
-            <td style="padding:8px 12px;color:var(--color-text-muted);font-size:12px;">On hand: ${s.stockQuantity ?? 0}</td>
+            <td style="padding:8px 12px;color:var(--color-text-muted);font-size:12px;">${t('admin.stockReceipts.onHandLabel')} ${s.stockQuantity ?? 0}</td>
             <td style="padding:8px 12px;width:140px;">
               <input type="number" min="0" class="form-control qty-in" data-sku-id="${s.id}" placeholder="0" style="margin:0;">
             </td>
@@ -197,7 +205,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       if (q > 0) lines.push({ merchandiseSkuId: input.dataset.skuId, quantityIn: q });
     });
     if (lines.length === 0) {
-      errEl.textContent = 'Enter a quantity for at least one variant.';
+      errEl.textContent = t('admin.stockReceipts.errorEnterQuantity');
       errEl.style.display = 'block';
       return;
     }
@@ -218,9 +226,9 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.error ?? `Save failed (${res.status})`);
+        throw new Error(err.error ?? `${t('admin.stockReceipts.saveFailed')} (${res.status})`);
       }
-      showToast('Stock receipt saved.', 'success');
+      showToast(t('admin.stockReceipts.toastSaved'), 'success');
       document.getElementById('receiptForm').style.display = 'none';
       // Reload both — the SKU list now has new on-hand counts, the receipt
       // list has the new row at the top.
@@ -232,5 +240,6 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     }
   });
 
+  translatePage();
   loadReceipts();
 </script>

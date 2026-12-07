@@ -5,23 +5,23 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
   <div class="page-header">
     <div>
-      <div class="page-title">Clients</div>
-      <div class="page-subtitle">Manage all studio clients and profiles</div>
+      <div class="page-title" data-i18n="admin.clients.title">Clients</div>
+      <div class="page-subtitle" data-i18n="admin.clients.subtitle">Manage all studio clients and profiles</div>
     </div>
     <button class="btn btn-primary" onclick="window.location.href='/admin/client-form'">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      New client
+      <span data-i18n="admin.clients.newClient">New client</span>
     </button>
   </div>
 
   <!-- Tabs: Clients | Packages -->
   <div class="cl-tabs" style="display:flex;gap:6px;margin-bottom:16px;border-bottom:1px solid var(--color-border-subtle);">
     <button class="cl-tab active" data-tab="clients" onclick="clSwitchTab('clients')"
-      style="background:none;border:none;padding:10px 4px;margin-right:14px;font-size:14px;font-weight:600;color:var(--color-text-primary);cursor:pointer;border-bottom:2px solid var(--color-brand-accent);">Clients</button>
+      style="background:none;border:none;padding:10px 4px;margin-right:14px;font-size:14px;font-weight:600;color:var(--color-text-primary);cursor:pointer;border-bottom:2px solid var(--color-brand-accent);" data-i18n="admin.clients.tabClients">Clients</button>
     <button class="cl-tab" data-tab="packages" onclick="clSwitchTab('packages')"
-      style="background:none;border:none;padding:10px 4px;margin-right:14px;font-size:14px;font-weight:600;color:var(--color-text-muted);cursor:pointer;border-bottom:2px solid transparent;">Packages</button>
+      style="background:none;border:none;padding:10px 4px;margin-right:14px;font-size:14px;font-weight:600;color:var(--color-text-muted);cursor:pointer;border-bottom:2px solid transparent;" data-i18n="admin.clients.tabPackages">Packages</button>
     <button class="cl-tab" data-tab="vip" onclick="clSwitchTab('vip')"
-      style="background:none;border:none;padding:10px 4px;font-size:14px;font-weight:600;color:var(--color-text-muted);cursor:pointer;border-bottom:2px solid transparent;">👑 VIPs</button>
+      style="background:none;border:none;padding:10px 4px;font-size:14px;font-weight:600;color:var(--color-text-muted);cursor:pointer;border-bottom:2px solid transparent;">👑 <span data-i18n="admin.clients.tabVips">VIPs</span></button>
   </div>
 
   <div id="clientsView">
@@ -31,39 +31,40 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         <div class="search-input-wrap" style="flex:1;min-width:220px;max-width:340px;">
           <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           <input type="search" id="searchInput" class="form-control search-input" placeholder="Search by name, email, or phone…"
+                 data-i18n-placeholder="admin.clients.searchPlaceholder"
                  name="client-search-nofill" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
                  data-lpignore="true" data-form-type="other" data-1p-ignore>
         </div>
 
-        <label class="text-sm text-muted" style="display:inline-flex;align-items:center;gap:5px;">Sort
+        <label class="text-sm text-muted" style="display:inline-flex;align-items:center;gap:5px;"><span data-i18n="admin.clients.sort">Sort</span>
           <select id="sortSelect" class="form-control" style="height:34px;padding:2px 8px;font-size:13px;width:auto;">
-            <option value="name_asc">Name A–Z</option>
-            <option value="name_desc">Name Z–A</option>
-            <option value="newest">Newest member</option>
-            <option value="oldest">Oldest member</option>
-            <option value="classes">Most classes</option>
-            <option value="value">Highest spend</option>
-            <option value="credits">Most credits</option>
+            <option value="name_asc" data-i18n="admin.clients.sortNameAsc">Name A–Z</option>
+            <option value="name_desc" data-i18n="admin.clients.sortNameDesc">Name Z–A</option>
+            <option value="newest" data-i18n="admin.clients.sortNewest">Newest member</option>
+            <option value="oldest" data-i18n="admin.clients.sortOldest">Oldest member</option>
+            <option value="classes" data-i18n="admin.clients.sortClasses">Most classes</option>
+            <option value="value" data-i18n="admin.clients.sortValue">Highest spend</option>
+            <option value="credits" data-i18n="admin.clients.sortCredits">Most credits</option>
           </select>
         </label>
 
         <select id="tierFilter" class="form-control" title="Filter by VIP tier" style="height:34px;padding:2px 8px;font-size:13px;width:auto;">
-          <option value="">All tiers</option>
-          <option value="vip">VIP &amp; above</option>
-          <option value="SUPER_VIP">Super VIP only</option>
+          <option value="" data-i18n="admin.clients.allTiers">All tiers</option>
+          <option value="vip" data-i18n="admin.clients.vipAndAbove">VIP &amp; above</option>
+          <option value="SUPER_VIP" data-i18n="admin.clients.superVipOnly">Super VIP only</option>
         </select>
 
         <select id="creditsFilter" class="form-control" title="Filter by remaining credits" style="height:34px;padding:2px 8px;font-size:13px;width:auto;">
-          <option value="">Any credits</option>
-          <option value="has">Has credits</option>
-          <option value="none">No credits</option>
+          <option value="" data-i18n="admin.clients.anyCredits">Any credits</option>
+          <option value="has" data-i18n="admin.clients.hasCredits">Has credits</option>
+          <option value="none" data-i18n="admin.clients.noCredits">No credits</option>
         </select>
 
         <select id="countryFilter" class="form-control" title="Filter by country" style="height:34px;padding:2px 8px;font-size:13px;width:auto;">
-          <option value="">All countries</option>
+          <option value="" data-i18n="admin.clients.allCountries">All countries</option>
         </select>
 
-        <button id="clearFilters" class="btn btn-ghost btn-sm" type="button" style="display:none;">Clear</button>
+        <button id="clearFilters" class="btn btn-ghost btn-sm" type="button" style="display:none;" data-i18n="admin.clients.clear">Clear</button>
 
         <span class="text-sm text-muted" style="margin-left:auto;" id="clientCount">0 clients</span>
       </div>
@@ -76,17 +77,17 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       <table class="data-table">
         <thead>
           <tr>
-            <th>Name</th>
-            <th>Phone</th>
-            <th class="hidden-mobile">Email</th>
-            <th class="hidden-mobile">Member since</th>
-            <th>Credits</th>
-            <th>Status</th>
-            <th>Actions</th>
+            <th data-i18n="admin.clients.colName">Name</th>
+            <th data-i18n="admin.clients.colPhone">Phone</th>
+            <th class="hidden-mobile" data-i18n="admin.clients.colEmail">Email</th>
+            <th class="hidden-mobile" data-i18n="admin.clients.colMemberSince">Member since</th>
+            <th data-i18n="admin.clients.colCredits">Credits</th>
+            <th data-i18n="admin.clients.colStatus">Status</th>
+            <th data-i18n="admin.clients.colActions">Actions</th>
           </tr>
         </thead>
         <tbody id="clientTable">
-          <tr><td colspan="7" class="text-muted text-sm" style="text-align:center;padding:40px;">Loading…</td></tr>
+          <tr><td colspan="7" class="text-muted text-sm" style="text-align:center;padding:40px;" data-i18n="admin.clients.loading">Loading…</td></tr>
         </tbody>
       </table>
       </div>
@@ -102,7 +103,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   <div id="packagesView" style="display:none;">
     <div class="card" style="margin-bottom:16px;">
       <div class="card-body" style="padding:12px 16px;font-size:13px;color:var(--color-text-muted);">
-        All active packages across clients. <strong>Expiring soon</strong> or <strong>low on credits</strong> appear first.
+        <span data-i18n="admin.clients.packagesIntroPre">All active packages across clients.</span> <strong data-i18n="admin.clients.expiringSoon">Expiring soon</strong> <span data-i18n="admin.clients.or">or</span> <strong data-i18n="admin.clients.lowOnCredits">low on credits</strong> <span data-i18n="admin.clients.appearFirst">appear first.</span>
       </div>
     </div>
     <div class="card">
@@ -111,16 +112,16 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           <table class="data-table">
             <thead>
               <tr>
-                <th>Client</th>
-                <th>Package</th>
-                <th>Credits</th>
-                <th class="hidden-mobile">Expires</th>
-                <th>Status</th>
+                <th data-i18n="admin.clients.colClient">Client</th>
+                <th data-i18n="admin.clients.colPackage">Package</th>
+                <th data-i18n="admin.clients.colCredits">Credits</th>
+                <th class="hidden-mobile" data-i18n="admin.clients.colExpires">Expires</th>
+                <th data-i18n="admin.clients.colStatus">Status</th>
                 <th></th>
               </tr>
             </thead>
             <tbody id="packagesTable">
-              <tr><td colspan="6" class="text-muted text-sm" style="text-align:center;padding:40px;">Loading…</td></tr>
+              <tr><td colspan="6" class="text-muted text-sm" style="text-align:center;padding:40px;" data-i18n="admin.clients.loading">Loading…</td></tr>
             </tbody>
           </table>
         </div>
@@ -132,7 +133,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   <div id="vipView" style="display:none;">
     <div class="card" style="margin-bottom:16px;">
       <div class="card-body" style="padding:12px 16px;font-size:13px;color:var(--color-text-muted);">
-        👑 Clients with a lifetime spend of <strong>₫10,000,000</strong> or more — highest first. VIP status updates automatically as clients spend.
+        👑 <span data-i18n="admin.clients.vipIntroPre">Clients with a lifetime spend of</span> <strong>₫10,000,000</strong> <span data-i18n="admin.clients.vipIntroPost">or more — highest first. VIP status updates automatically as clients spend.</span>
       </div>
     </div>
     <div class="card">
@@ -141,15 +142,15 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           <table class="data-table">
             <thead>
               <tr>
-                <th>Client</th>
-                <th>Phone</th>
-                <th class="hidden-mobile">Classes</th>
-                <th>Lifetime value</th>
+                <th data-i18n="admin.clients.colClient">Client</th>
+                <th data-i18n="admin.clients.colPhone">Phone</th>
+                <th class="hidden-mobile" data-i18n="admin.clients.colClasses">Classes</th>
+                <th data-i18n="admin.clients.colLifetimeValue">Lifetime value</th>
                 <th></th>
               </tr>
             </thead>
             <tbody id="vipTable">
-              <tr><td colspan="5" class="text-muted text-sm" style="text-align:center;padding:40px;">Loading…</td></tr>
+              <tr><td colspan="5" class="text-muted text-sm" style="text-align:center;padding:40px;" data-i18n="admin.clients.loading">Loading…</td></tr>
             </tbody>
           </table>
         </div>
@@ -160,6 +161,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 </AdminLayout>
 
 <script>
+  import { t, getLocale, translatePage } from '/src/i18n/index.js';
   const API = import.meta.env.PUBLIC_API_URL;
   const token = localStorage.getItem('token');
   const PAGE_SIZE = 25;
@@ -180,7 +182,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     const prev = sel.value;
     const countries = [...new Set(allClients.map(c => (c.country || '').trim()).filter(Boolean))]
       .sort((a, b) => a.localeCompare(b));
-    sel.innerHTML = '<option value="">All countries</option>' +
+    const allCountriesLabel = t('admin.clients.allCountries') || 'All countries';
+    sel.innerHTML = `<option value="">${allCountriesLabel}</option>` +
       countries.map(c => `<option value="${_clEsc(c)}">${_clEsc(c)}</option>`).join('');
     if (countries.includes(prev)) sel.value = prev;
   }
@@ -228,19 +231,25 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
   // Credits cell: small pills per format (group/mat/private), non-zero only.
   function _clCreditsCell(c) {
-    const pill = (label, n, bg, fg) => `<span title="${label} credits" style="display:inline-flex;align-items:center;font-size:10px;font-weight:700;background:${bg};color:${fg};padding:1px 7px;border-radius:999px;">${label} ${n}</span>`;
+    const vi = getLocale() === 'vi';
+    const pill = (label, suffixLabel, n, bg, fg) => `<span title="${label} ${suffixLabel}" style="display:inline-flex;align-items:center;font-size:10px;font-weight:700;background:${bg};color:${fg};padding:1px 7px;border-radius:999px;">${label} ${n}</span>`;
+    const creditsWord = vi ? 'tín dụng' : 'credits';
+    const groupLabel = vi ? 'Nhóm' : 'Group';
+    const matLabel = vi ? 'Mat' : 'Mat';
+    const privateLabel = vi ? 'Riêng' : 'Private';
     const parts = [];
-    if ((c.groupCredits || 0) > 0) parts.push(pill('Group', c.groupCredits, 'rgba(61,140,92,0.14)', '#2E6B46'));
-    if ((c.matCredits || 0) > 0) parts.push(pill('Mat', c.matCredits, 'rgba(70,110,190,0.14)', '#2f5ba8'));
-    if ((c.privateCredits || 0) > 0) parts.push(pill('Private', c.privateCredits, 'rgba(234,106,36,0.14)', '#b8541a'));
+    if ((c.groupCredits || 0) > 0) parts.push(pill(groupLabel, creditsWord, c.groupCredits, 'rgba(61,140,92,0.14)', '#2E6B46'));
+    if ((c.matCredits || 0) > 0) parts.push(pill(matLabel, creditsWord, c.matCredits, 'rgba(70,110,190,0.14)', '#2f5ba8'));
+    if ((c.privateCredits || 0) > 0) parts.push(pill(privateLabel, creditsWord, c.privateCredits, 'rgba(234,106,36,0.14)', '#b8541a'));
     if (!parts.length) return '<span class="text-muted text-sm">—</span>';
     return `<div style="display:flex;gap:4px;flex-wrap:wrap;">${parts.join('')}</div>`;
   }
 
   // Small VIP / Super VIP chip shown next to a client's name.
   function _clVipChip(tier) {
-    if (tier === 'SUPER_VIP') return ' <span style="display:inline-flex;align-items:center;font-size:9px;font-weight:800;letter-spacing:.03em;background:linear-gradient(135deg,#8E2DE2,#4A00E0);color:#fff;padding:1px 6px;border-radius:999px;vertical-align:middle;">💎 SUPER VIP</span>';
-    if (tier === 'VIP') return ' <span style="display:inline-flex;align-items:center;font-size:9px;font-weight:800;letter-spacing:.03em;background:linear-gradient(135deg,#F4C430,#E0A800);color:#4a3500;padding:1px 6px;border-radius:999px;vertical-align:middle;">👑 VIP</span>';
+    const vi = getLocale() === 'vi';
+    if (tier === 'SUPER_VIP') return ` <span style="display:inline-flex;align-items:center;font-size:9px;font-weight:800;letter-spacing:.03em;background:linear-gradient(135deg,#8E2DE2,#4A00E0);color:#fff;padding:1px 6px;border-radius:999px;vertical-align:middle;">💎 ${vi ? 'SUPER VIP' : 'SUPER VIP'}</span>`;
+    if (tier === 'VIP') return ` <span style="display:inline-flex;align-items:center;font-size:9px;font-weight:800;letter-spacing:.03em;background:linear-gradient(135deg,#F4C430,#E0A800);color:#4a3500;padding:1px 6px;border-radius:999px;vertical-align:middle;">👑 VIP</span>`;
     return '';
   }
 
@@ -264,30 +273,37 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   // ── VIP tab ──────────────────────────────────────────────────
   let _vipLoaded = false;
   function loadVips() {
+    const vi = getLocale() === 'vi';
     fetch(`${API}/api/client/vips`, { headers: { Authorization: 'Bearer ' + token } })
       .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
       .then(vips => {
         const tbody = document.getElementById('vipTable');
         if (!vips.length) {
-          tbody.innerHTML = '<tr><td colspan="5" class="text-muted text-sm" style="text-align:center;padding:40px;">No VIP clients yet — nobody has reached ₫10,000,000 in lifetime spend.</td></tr>';
+          const emptyMsg = vi
+            ? 'Chưa có khách VIP nào — chưa ai đạt ₫10.000.000 tổng chi tiêu.'
+            : 'No VIP clients yet — nobody has reached ₫10,000,000 in lifetime spend.';
+          tbody.innerHTML = `<tr><td colspan="5" class="text-muted text-sm" style="text-align:center;padding:40px;">${emptyMsg}</td></tr>`;
           return;
         }
+        const viewLabel = vi ? 'Xem →' : 'View →';
         tbody.innerHTML = vips.map(v => `
           <tr style="cursor:pointer;" onclick="location.href='/admin/client-profile?id=${_clEsc(v.id)}'">
             <td class="font-medium">${_clEsc(v.name)}${_clVipChip(v.vipTier)}</td>
             <td class="text-sm">${_clEsc(v.phone || '—')}</td>
             <td class="text-sm hidden-mobile">${v.attendedClasses ?? 0}</td>
             <td class="font-medium">₫${Math.round(v.lifetimeValue || 0).toLocaleString()}</td>
-            <td class="text-sm" style="color:var(--color-brand-accent);">View →</td>
+            <td class="text-sm" style="color:var(--color-brand-accent);">${viewLabel}</td>
           </tr>`).join('');
       })
       .catch(() => {
-        document.getElementById('vipTable').innerHTML = '<tr><td colspan="5" class="text-muted text-sm" style="text-align:center;padding:40px;">Could not load VIPs.</td></tr>';
+        const errMsg = vi ? 'Không thể tải danh sách VIP.' : 'Could not load VIPs.';
+        document.getElementById('vipTable').innerHTML = `<tr><td colspan="5" class="text-muted text-sm" style="text-align:center;padding:40px;">${errMsg}</td></tr>`;
       });
   }
   window.loadVips = loadVips;
 
   function loadPackages() {
+    const vi = getLocale() === 'vi';
     fetch(`${API}/api/wallet/active-packages`, { headers: { Authorization: 'Bearer ' + token } })
       .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
       .then(pkgs => {
@@ -303,32 +319,40 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
         const tbody = document.getElementById('packagesTable');
         if (!info.length) {
-          tbody.innerHTML = '<tr><td colspan="6" class="text-muted text-sm" style="text-align:center;padding:40px;">No active packages.</td></tr>';
+          const emptyMsg = vi ? 'Không có gói tập đang hoạt động.' : 'No active packages.';
+          tbody.innerHTML = `<tr><td colspan="6" class="text-muted text-sm" style="text-align:center;padding:40px;">${emptyMsg}</td></tr>`;
           return;
         }
+        const noExpiryLabel = vi ? 'Không hết hạn' : 'No expiry';
+        const expiredLabel = vi ? 'Đã hết hạn' : 'Expired';
+        const daysLeftLabel = vi ? (n) => `còn ${n} ngày` : (n) => `${n}d left`;
+        const lowLabel = vi ? 'Sắp hết' : 'Low';
+        const viewClientLabel = vi ? 'Xem khách hàng' : 'View client';
         tbody.innerHTML = info.map(p => {
           const expTxt = p.days === Infinity
-            ? '<span style="color:var(--color-success);">No expiry</span>'
-            : new Date(p.expiryDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            ? `<span style="color:var(--color-success);">${noExpiryLabel}</span>`
+            : new Date(p.expiryDate).toLocaleDateString(vi ? 'vi-VN' : 'en-US', { month: 'short', day: 'numeric', year: 'numeric' });
           const flags = [];
-          if (p.expSoon) flags.push(`<span class="badge badge-warning" style="font-size:10px;">⏳ ${p.days <= 0 ? 'Expired' : p.days + 'd left'}</span>`);
-          if (p.low) flags.push('<span class="badge badge-danger" style="font-size:10px;">⚠️ Low</span>');
+          if (p.expSoon) flags.push(`<span class="badge badge-warning" style="font-size:10px;">⏳ ${p.days <= 0 ? expiredLabel : daysLeftLabel(p.days)}</span>`);
+          if (p.low) flags.push(`<span class="badge badge-danger" style="font-size:10px;">⚠️ ${lowLabel}</span>`);
           return `<tr${p.urgent ? ' style="background:rgba(244,146,60,0.07);"' : ''}>
             <td><a href="/admin/client-profile?id=${p.clientId}" style="color:var(--color-brand-accent);font-weight:600;">${_clEsc(p.clientName)}</a></td>
             <td>${_clEsc(p.productName || p.format)}</td>
             <td><strong>${p.creditsRemaining}</strong> / ${p.totalCredits} ${flags.join(' ')}</td>
             <td class="hidden-mobile">${expTxt}</td>
             <td>${_clEsc(p.status || '')}</td>
-            <td><button class="btn btn-ghost btn-sm btn-icon" title="View client" onclick="window.location.href='/admin/client-profile?id=${p.clientId}'">→</button></td>
+            <td><button class="btn btn-ghost btn-sm btn-icon" title="${viewClientLabel}" onclick="window.location.href='/admin/client-profile?id=${p.clientId}'">→</button></td>
           </tr>`;
         }).join('');
       })
       .catch(() => {
-        document.getElementById('packagesTable').innerHTML = '<tr><td colspan="6" class="text-muted text-sm" style="text-align:center;padding:40px;">Could not load packages.</td></tr>';
+        const errMsg = vi ? 'Không thể tải danh sách gói tập.' : 'Could not load packages.';
+        document.getElementById('packagesTable').innerHTML = `<tr><td colspan="6" class="text-muted text-sm" style="text-align:center;padding:40px;">${errMsg}</td></tr>`;
       });
   }
 
   function renderPage(page) {
+    const vi = getLocale() === 'vi';
     const totalPages = Math.ceil(viewClients.length / PAGE_SIZE);
     if (page < 1) page = 1;
     if (page > totalPages) page = totalPages || 1;
@@ -336,31 +360,38 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     const start = (page - 1) * PAGE_SIZE;
     const slice = viewClients.slice(start, start + PAGE_SIZE);
     const filtered = viewClients.length !== allClients.length;
+    const clientsWord = vi ? 'khách hàng' : 'clients';
     document.getElementById('clientCount').textContent = filtered
-      ? `${viewClients.length} of ${allClients.length} clients`
-      : `${allClients.length} clients`;
+      ? (vi ? `${viewClients.length} / ${allClients.length} ${clientsWord}` : `${viewClients.length} of ${allClients.length} ${clientsWord}`)
+      : `${allClients.length} ${clientsWord}`;
     document.getElementById('paginationInfo').textContent = viewClients.length
-      ? `Showing ${start + 1}–${Math.min(start + PAGE_SIZE, viewClients.length)} of ${viewClients.length}`
-      : '0 results';
+      ? (vi
+          ? `Hiển thị ${start + 1}–${Math.min(start + PAGE_SIZE, viewClients.length)} / ${viewClients.length}`
+          : `Showing ${start + 1}–${Math.min(start + PAGE_SIZE, viewClients.length)} of ${viewClients.length}`)
+      : (vi ? '0 kết quả' : '0 results');
 
     const tbody = document.getElementById('clientTable');
     if (!slice.length) {
-      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--color-text-muted);">No clients found</td></tr>`;
+      const emptyMsg = vi ? 'Không tìm thấy khách hàng' : 'No clients found';
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--color-text-muted);">${emptyMsg}</td></tr>`;
     } else {
+      const activeLabel = vi ? 'Đang hoạt động' : 'Active';
+      const viewProfileLabel = vi ? 'Xem hồ sơ' : 'View profile';
+      const editLabel = vi ? 'Sửa' : 'Edit';
       tbody.innerHTML = slice.map(c => `
         <tr style="cursor:pointer;" onclick="window.location.href='/admin/client-profile?id=${c.id}'">
           <td><span class="font-medium">${c.name}</span>${_clVipChip(c.vipTier)}${c.email ? `<div class="text-muted" style="font-size:11.5px;margin-top:1px;opacity:0.7;">${c.email}</div>` : ''}</td>
           <td class="text-muted text-sm">${c.phone ? (c.phoneCountryCode ? c.phoneCountryCode + ' ' : '') + c.phone : '—'}</td>
           <td class="hidden-mobile text-muted text-sm">${c.email ?? '—'}</td>
-          <td class="hidden-mobile text-muted text-sm">${c.createdAt ? new Date(c.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : '—'}</td>
+          <td class="hidden-mobile text-muted text-sm">${c.createdAt ? new Date(c.createdAt).toLocaleDateString(vi ? 'vi-VN' : 'en-US', { month: 'short', year: 'numeric' }) : '—'}</td>
           <td>${_clCreditsCell(c)}</td>
-          <td><span class="badge badge-success">Active</span></td>
+          <td><span class="badge badge-success">${activeLabel}</span></td>
           <td onclick="event.stopPropagation()">
             <div style="display:flex;gap:4px;">
-              <button class="btn btn-ghost btn-sm btn-icon" title="View profile" onclick="window.location.href='/admin/client-profile?id=${c.id}'">
+              <button class="btn btn-ghost btn-sm btn-icon" title="${viewProfileLabel}" onclick="window.location.href='/admin/client-profile?id=${c.id}'">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
               </button>
-              <button class="btn btn-ghost btn-sm btn-icon" title="Edit" onclick="window.location.href='/admin/client-form?id='+encodeURIComponent('${c.id}')">
+              <button class="btn btn-ghost btn-sm btn-icon" title="${editLabel}" onclick="window.location.href='/admin/client-form?id='+encodeURIComponent('${c.id}')">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
               </button>
             </div>
@@ -371,6 +402,10 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   }
 
   function renderPagination() {
+    const vi = getLocale() === 'vi';
+    const prevLabel = vi ? 'Trang trước' : 'Previous page';
+    const nextLabel = vi ? 'Trang sau' : 'Next page';
+    const gotoLabel = vi ? 'Đến trang…' : 'Go to page…';
     const totalPages = Math.ceil(viewClients.length / PAGE_SIZE);
     const ctrl = document.getElementById('paginationCtrl');
     if (totalPages <= 1) { ctrl.innerHTML = ''; return; }
@@ -378,7 +413,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     let html = '';
 
     // Previous button
-    html += `<button class="page-btn${currentPage === 1 ? ' disabled' : ''}" ${currentPage === 1 ? 'disabled' : ''} onclick="renderPage(${currentPage - 1})" title="Previous page">‹</button>`;
+    html += `<button class="page-btn${currentPage === 1 ? ' disabled' : ''}" ${currentPage === 1 ? 'disabled' : ''} onclick="renderPage(${currentPage - 1})" title="${prevLabel}">‹</button>`;
 
     // Always show page 1
     html += `<button class="page-btn${currentPage === 1 ? ' active' : ''}" onclick="renderPage(1)">1</button>`;
@@ -413,7 +448,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
       // "Go to page" mini input
       html += `<span class="page-goto-wrap">
-        <input type="number" class="page-goto-input" id="pageGotoInput" min="1" max="${totalPages}" placeholder="#" title="Go to page…" aria-label="Go to page">
+        <input type="number" class="page-goto-input" id="pageGotoInput" min="1" max="${totalPages}" placeholder="#" title="${gotoLabel}" aria-label="${gotoLabel}">
       </span>`;
 
       // Always show last page
@@ -421,7 +456,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     }
 
     // Next button
-    html += `<button class="page-btn${currentPage === totalPages ? ' disabled' : ''}" ${currentPage === totalPages ? 'disabled' : ''} onclick="renderPage(${currentPage + 1})" title="Next page">›</button>`;
+    html += `<button class="page-btn${currentPage === totalPages ? ' disabled' : ''}" ${currentPage === totalPages ? 'disabled' : ''} onclick="renderPage(${currentPage + 1})" title="${nextLabel}">›</button>`;
 
     ctrl.innerHTML = html;
 
@@ -465,5 +500,15 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     loadClients();
   }
 
+  // Re-render dynamic table/pagination text (built via template strings, not
+  // data-i18n) when the user switches language without a page reload.
+  window.addEventListener('sp-locale-change', () => {
+    populateCountryFilter();
+    applyView(currentPage);
+    if (_packagesLoaded) loadPackages();
+    if (_vipLoaded) loadVips();
+  });
+
+  translatePage();
   window.renderPage = renderPage;
 </script>

@@ -1,0 +1,18 @@
+{
+  "admin": {
+    "login": {
+      "title": "Welcome back",
+      "subtitle": "Sign in to continue to your dashboard.",
+      "managementLabel": "Management",
+      "emailLabel": "Email",
+      "passwordLabel": "Password",
+      "signInBtn": "Sign in",
+      "signingIn": "Signing in…",
+      "footerTagline": "Soul Pilates · Studio Management",
+      "errorInvalidCredentials": "Invalid email or password. Please try again.",
+      "errorServiceUnavailable": "Sign-in is temporarily unavailable. Please try again in a moment.",
+      "errorNetworkError": "Couldn't reach the server. Check your connection and try again.",
+      "errorStorageBlocked": "Signed in, but this browser is blocking storage. If you're using Private Browsing, turn it off for this site and try again."
+    }
+  }
+}

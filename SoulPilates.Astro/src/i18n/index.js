@@ -17,6 +17,33 @@
 import en from './en.json';
 import vi from './vi.json';
 
+// ── Per-page namespace files (admin / instructor backend) ──────────────────
+// Each page owns its own pair of files under ./pages/ (e.g.
+// admin-clients.en.json / admin-clients.vi.json) so translating many pages
+// in parallel never means multiple edits landing on the same shared JSON
+// file. Every file's top-level key must be "admin" or "instructor" and its
+// second-level key must be that page's assigned page-key — deep-merged here
+// into the same dictionaries used by the public-site translations above.
+const enPages = import.meta.glob('./pages/*.en.json', { eager: true });
+const viPages = import.meta.glob('./pages/*.vi.json', { eager: true });
+
+function deepMerge(target, source) {
+  for (const key of Object.keys(source)) {
+    if (
+      source[key] && typeof source[key] === 'object' && !Array.isArray(source[key]) &&
+      target[key] && typeof target[key] === 'object' && !Array.isArray(target[key])
+    ) {
+      deepMerge(target[key], source[key]);
+    } else {
+      target[key] = source[key];
+    }
+  }
+  return target;
+}
+
+for (const mod of Object.values(enPages)) deepMerge(en, mod.default ?? mod);
+for (const mod of Object.values(viPages)) deepMerge(vi, mod.default ?? mod);
+
 const locales = { en, vi };
 const STORAGE_KEY = 'sp_lang';
 const DEFAULT_LOCALE = 'en';
@@ -101,6 +128,12 @@ export function translatePage() {
   document.querySelectorAll('[data-i18n-aria]').forEach(el => {
     const key = el.getAttribute('data-i18n-aria');
     el.setAttribute('aria-label', t(key));
+  });
+
+  // Also translate native title= tooltips
+  document.querySelectorAll('[data-i18n-title]').forEach(el => {
+    const key = el.getAttribute('data-i18n-title');
+    el.setAttribute('title', t(key));
   });
 }
 

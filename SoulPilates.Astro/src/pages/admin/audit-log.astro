@@ -155,47 +155,49 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
   <div class="al-shell">
     <div class="al-toolbar">
-      <label for="alFilterEntity">Entity</label>
+      <label for="alFilterEntity" data-i18n="admin.auditLog.filterEntityLabel">Entity</label>
       <select id="alFilterEntity">
-        <option value="">All</option>
-        <option value="Invoice">Invoice</option>
-        <option value="PaymentRecord">Payment</option>
-        <option value="Expense">Expense</option>
-        <option value="OwnerDistribution">Distribution</option>
-        <option value="Bonus">Bonus</option>
-        <option value="StaffPayable">Staff payable</option>
-        <option value="MonthlyWashout">Washout</option>
-        <option value="Client">Client</option>
+        <option value="" data-i18n="admin.auditLog.entityOptionAll">All</option>
+        <option value="Invoice" data-i18n="admin.auditLog.entityOptionInvoice">Invoice</option>
+        <option value="PaymentRecord" data-i18n="admin.auditLog.entityOptionPayment">Payment</option>
+        <option value="Expense" data-i18n="admin.auditLog.entityOptionExpense">Expense</option>
+        <option value="OwnerDistribution" data-i18n="admin.auditLog.entityOptionDistribution">Distribution</option>
+        <option value="Bonus" data-i18n="admin.auditLog.entityOptionBonus">Bonus</option>
+        <option value="StaffPayable" data-i18n="admin.auditLog.entityOptionStaffPayable">Staff payable</option>
+        <option value="MonthlyWashout" data-i18n="admin.auditLog.entityOptionWashout">Washout</option>
+        <option value="Client" data-i18n="admin.auditLog.entityOptionClient">Client</option>
       </select>
 
-      <label for="alFilterAction">Action</label>
-      <input id="alFilterAction" placeholder="e.g. CREATE" />
+      <label for="alFilterAction" data-i18n="admin.auditLog.filterActionLabel">Action</label>
+      <input id="alFilterAction" placeholder="e.g. CREATE" data-i18n-placeholder="admin.auditLog.actionPlaceholder" />
 
-      <label for="alFilterEntityId">Entity ID</label>
-      <input id="alFilterEntityId" placeholder="ObjectId" />
+      <label for="alFilterEntityId" data-i18n="admin.auditLog.filterEntityIdLabel">Entity ID</label>
+      <input id="alFilterEntityId" placeholder="ObjectId" data-i18n-placeholder="admin.auditLog.entityIdPlaceholder" />
 
-      <label for="alFilterFrom">From</label>
+      <label for="alFilterFrom" data-i18n="admin.auditLog.filterFromLabel">From</label>
       <input id="alFilterFrom" type="date" />
-      <label for="alFilterTo">To</label>
+      <label for="alFilterTo" data-i18n="admin.auditLog.filterToLabel">To</label>
       <input id="alFilterTo" type="date" />
 
-      <button class="btn btn-secondary" onclick="resetFilters()">Reset</button>
-      <button class="btn btn-primary" onclick="reload()">Apply</button>
+      <button class="btn btn-secondary" onclick="resetFilters()" data-i18n="admin.auditLog.resetBtn">Reset</button>
+      <button class="btn btn-primary" onclick="reload()" data-i18n="admin.auditLog.applyBtn">Apply</button>
     </div>
 
     <div id="alFeed" class="al-feed">
-      <div class="al-loading">Loading audit trail…</div>
+      <div class="al-loading" data-i18n="admin.auditLog.loadingText">Loading audit trail…</div>
     </div>
 
     <div id="alFooter" class="al-footer" style="display:none;">
       <span id="alFooterStatus"></span>
-      <button class="btn btn-secondary" onclick="loadMore()">Load more</button>
+      <button class="btn btn-secondary" onclick="loadMore()" data-i18n="admin.auditLog.loadMoreBtn">Load more</button>
     </div>
   </div>
 
 </AdminLayout>
 
 <script>
+  import { t, getLocale, translatePage } from '../../i18n/index.js';
+
   const API = import.meta.env.PUBLIC_API_URL;
   const token = localStorage.getItem('token');
 
@@ -219,7 +221,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   }
 
   function initials(name) {
-    if (!name) return 'S';
+    if (!name) return t('admin.auditLog.systemActor').charAt(0).toUpperCase();
     return name.trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase();
   }
 
@@ -252,13 +254,13 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <span class="a">${a === undefined ? '—' : escapeHtml(JSON.stringify(a))}</span>
         </div>`;
     }
-    return rows || '<div style="color:var(--color-text-muted);">No structural diff (snapshot only).</div>';
+    return rows || `<div style="color:var(--color-text-muted);">${escapeHtml(t('admin.auditLog.noDiff'))}</div>`;
   }
 
   function renderCards() {
     const root = document.getElementById('alFeed');
     if (loadedEvents.length === 0) {
-      root.innerHTML = '<div class="al-empty">No audit events match these filters.</div>';
+      root.innerHTML = `<div class="al-empty">${escapeHtml(t('admin.auditLog.emptyState'))}</div>`;
       return;
     }
     root.innerHTML = loadedEvents.map((ev, idx) => {
@@ -273,14 +275,14 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <div class="al-row-1">
             <span class="al-actor">
               <span class="al-avatar">${escapeHtml(initials(ev.actorName))}</span>
-              ${escapeHtml(ev.actorName || 'System')}
+              ${escapeHtml(ev.actorName || t('admin.auditLog.systemActor'))}
             </span>
             <span class="al-action ${cls}">${escapeHtml(ev.action)}</span>
             <span class="al-entity">${entityLine}</span>
             <span class="al-when" title="${escapeHtml(ev.correlationId || '')}">${formatTimestamp(ev.timestamp)}</span>
           </div>
           ${hasDiff ? `
-            <button type="button" class="al-toggle" onclick="toggleCard(${idx})">Show details</button>
+            <button type="button" class="al-toggle" onclick="toggleCard(${idx})">${escapeHtml(t('admin.auditLog.showDetails'))}</button>
             <div class="al-diff">${diffHtml}</div>
           ` : ''}
         </div>`;
@@ -293,7 +295,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     if (!card) return;
     const expanded = card.classList.toggle('expanded');
     const btn = card.querySelector('.al-toggle');
-    if (btn) btn.textContent = expanded ? 'Hide details' : 'Show details';
+    if (btn) btn.textContent = expanded ? t('admin.auditLog.hideDetails') : t('admin.auditLog.showDetails');
   };
 
   function buildQuery() {
@@ -325,11 +327,11 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
       const footer = document.getElementById('alFooter');
       const status = document.getElementById('alFooterStatus');
-      if (status) status.textContent = `Showing ${loadedEvents.length} of ${total}`;
+      if (status) status.textContent = t('admin.auditLog.showingOfTotal', { shown: loadedEvents.length, total });
       if (footer) footer.style.display = loadedEvents.length < total ? 'flex' : 'none';
     } catch (e) {
       document.getElementById('alFeed').innerHTML =
-        `<div class="al-empty" style="color:var(--color-danger);">Failed to load: ${escapeHtml(e.message)}</div>`;
+        `<div class="al-empty" style="color:var(--color-danger);">${escapeHtml(t('admin.auditLog.failedToLoad', { message: e.message }))}</div>`;
     }
   }
 

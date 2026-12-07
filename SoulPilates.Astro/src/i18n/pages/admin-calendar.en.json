@@ -1,0 +1,158 @@
+{
+  "admin": {
+    "calendar": {
+      "title": "Calendar",
+      "subtitle": "View and manage all classes, bookings",
+      "today": "Today",
+      "previous": "Previous",
+      "next": "Next",
+      "allInstructors": "All Instructors",
+      "hasAttendees": "Has attendees",
+      "block": "Block",
+      "addClass": "Add Class",
+      "colorByLabel": "Color by",
+      "all": "All",
+      "views": {
+        "week": "Week",
+        "day": "Day",
+        "month": "Month"
+      },
+      "groupBy": {
+        "timeline": "By Timeline",
+        "instructor": "By Instructor",
+        "difficulty": "By Difficulty",
+        "format": "By Format"
+      },
+      "colorBy": {
+        "format": "Format",
+        "equipment": "Equipment",
+        "instructor": "Instructor",
+        "difficulty": "Difficulty"
+      },
+      "difficulty": {
+        "allLevels": "All Levels",
+        "beginner": "Beginner",
+        "intermediate": "Intermediate",
+        "advanced": "Advanced"
+      },
+      "format": {
+        "group": "Group",
+        "private": "Private",
+        "duo": "Duo"
+      },
+      "weekday": {
+        "mon": "Mon",
+        "tue": "Tue",
+        "wed": "Wed",
+        "thu": "Thu",
+        "fri": "Fri",
+        "sat": "Sat",
+        "sun": "Sun"
+      },
+      "modal": {
+        "cancel": "Cancel",
+        "newSession": {
+          "title": "New class session",
+          "close": "Close",
+          "dateStart": "Date & Start time",
+          "duration": "Duration (min)",
+          "capacity": "Capacity",
+          "blueprint": "Class Blueprint",
+          "selectClass": "Select a class...",
+          "instructor": "Instructor",
+          "selectInstructor": "Select instructor...",
+          "create": "Create"
+        },
+        "block": {
+          "title": "Block Time Slot",
+          "close": "Close",
+          "startTime": "Start Time",
+          "duration": "Duration (min)",
+          "reason": "Reason",
+          "reasonPlaceholder": "e.g. Maintenance, Staff Training",
+          "scope": "Block Scope",
+          "global": "Global (all classes)",
+          "formatLabel": "Format",
+          "difficultyLabel": "Difficulty",
+          "blockBtn": "Block Time"
+        }
+      },
+      "popover": {
+        "quickActions": "Quick Actions",
+        "newSession": "New Session",
+        "blockTime": "Block Time",
+        "removeBlockTitle": "Remove Block",
+        "removeBlockConfirm": "Remove block: \"{reason}\"?",
+        "removeBlockBtn": "Remove Block",
+        "cancel": "Cancel",
+        "blockThisClass": "Block this class",
+        "unblockThisClass": "Unblock this class",
+        "blockClassConfirm": "Hide \"{name}\" from the public booking page and stop taking reservations? Only allowed when it has no booked attendees.",
+        "unblockClassConfirm": "Make \"{name}\" bookable again and return it to the public schedule?",
+        "blockClassBtn": "Block class",
+        "unblockClassBtn": "Unblock class"
+      },
+      "grid": {
+        "holiday": "Holiday",
+        "studioHoliday": "Studio Holiday",
+        "noClasses": "No Classes",
+        "moreCount": "+{count} more"
+      },
+      "legend": {
+        "noClassesInView": "No classes in view",
+        "holiday": "Holiday",
+        "blocked": "Blocked",
+        "waitlist": "Waitlist",
+        "completed": "Completed",
+        "noShow": "No-show",
+        "override": "Override",
+        "freelance": "Freelance"
+      },
+      "event": {
+        "studioBlocked": "Studio Blocked",
+        "classBlocked": "Class Blocked",
+        "clickToRemove": "Click to remove",
+        "blockedClickToUnblock": "Blocked · click to unblock",
+        "blockedFallback": "Blocked",
+        "hiddenFromPublic": "Hidden from the public booking page",
+        "classFallback": "Class"
+      },
+      "multiPill": {
+        "classSingular": "{count} class",
+        "classPlural": "{count} classes",
+        "needCompleteSingular": "{count} class to complete",
+        "needCompletePlural": "{count} classes to complete",
+        "sessionsSingular": "{count} session",
+        "sessionsPlural": "{count} sessions",
+        "spotsLeft": "left",
+        "completeBadge": "COMPLETE"
+      },
+      "toast": {
+        "classBlocked": "Class blocked",
+        "classUnblocked": "Class unblocked",
+        "failedBlockStatus": "Failed to update class block status",
+        "failedRemoveBlock": "Failed to remove block"
+      },
+      "pwa": {
+        "schedule": "Schedule",
+        "loading": "Loading…",
+        "todaySuffix": "— Today",
+        "noSessions": "No sessions",
+        "noClassesFound": "No classes found for this period.",
+        "emptyHiddenSingular": "{count} empty class hidden — turn off \"Has attendees\" to show them.",
+        "emptyHiddenPlural": "{count} empty classes hidden — turn off \"Has attendees\" to show them.",
+        "addAppointment": "Add appointment",
+        "blockATime": "Block a time",
+        "addAria": "Add",
+        "sessionsSingular": "{count} session",
+        "sessionsPlural": "{count} sessions",
+        "status": {
+          "scheduled": "Scheduled",
+          "completed": "Completed",
+          "cancelled": "Cancelled",
+          "noShow": "No Show"
+        }
+      }
+    }
+  }
+}

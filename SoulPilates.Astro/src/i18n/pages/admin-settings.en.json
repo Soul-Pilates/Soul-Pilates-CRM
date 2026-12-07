@@ -1,0 +1,392 @@
+{
+  "admin": {
+    "settings": {
+      "pageTitle": "Settings",
+      "pageSubtitle": "Configure studio operations, finance, access, communications, and scheduling.",
+      "overview": {
+        "eyebrow": "Control Center",
+        "title": "Studio control center",
+        "copy": "Core business settings are grouped by the way the studio works: money, operations, payments, communication, scheduling, and access.",
+        "statAreas": "areas",
+        "statBonusRules": "bonus rules",
+        "statSalesRules": "sales rules"
+      },
+      "tabs": {
+        "financial": "Financial",
+        "kpi": "KPI & Bonuses",
+        "payments": "Payments",
+        "operations": "Operations",
+        "notifications": "Notifications",
+        "schedule": "Schedule",
+        "integrations": "Integrations",
+        "equipment": "Equipment",
+        "emails": "Emails",
+        "roles": "Roles & Access",
+        "offers": "Offers"
+      },
+      "activeCard": {
+        "kicker": "Current workspace"
+      },
+      "accessDenied": {
+        "title": "Admin Access Required",
+        "body1": "Studio settings are restricted to administrators.",
+        "body2Pre": "Use your",
+        "body2Strong": "profile avatar",
+        "body2Post": "(top-right) to manage your personal notification preferences."
+      },
+      "financial": {
+        "splits": {
+          "title": "P&L Washout Splits",
+          "subtitlePre": "Marketing + Savings + Owners must total exactly",
+          "subtitleStrong": "100%",
+          "subtitlePost": ". Default: 5 / 10 / 85.",
+          "marketingLabel": "Marketing (%)",
+          "savingsLabel": "Savings (%)",
+          "ownersLabel": "Owners' Pool (%)"
+        },
+        "overrides": {
+          "title": "Monthly Allocation Overrides",
+          "subtitle": "When a row exists for a Year/Month, the washout engine uses these percentages instead of the global defaults above.",
+          "colYear": "Year",
+          "colMonth": "Month",
+          "colMarketing": "Marketing",
+          "colSavings": "Savings",
+          "colOwners": "Owners",
+          "colNote": "Note",
+          "addLabel": "Add or replace an override",
+          "mktPctLabel": "Mkt %",
+          "savPctLabel": "Sav %",
+          "ownPctLabel": "Own %",
+          "saveBtn": "Save Override"
+        },
+        "saveBtn": "Save Settings"
+      },
+      "common": {
+        "loading": "Loading",
+        "add": "Add",
+        "english": "English",
+        "vietnamese": "Vietnamese",
+        "date": "Date",
+        "label": "Label",
+        "addPlus": "+ Add",
+        "note": "Note",
+        "loadingEllipsis": "Loading…",
+        "name": "Name",
+        "description": "Description",
+        "active": "Active",
+        "remove": "Remove",
+        "save": "Save",
+        "cancel": "Cancel",
+        "close": "Close"
+      },
+      "toast": {
+        "savedSuccessfully": "Saved successfully!",
+        "saved": "Saved!"
+      },
+      "operations": {
+        "expenseCategories": {
+          "title": "Expense Categories",
+          "subtitle": "These appear in the expense form's category dropdown.",
+          "tip": "Tip: keep names short; this is a free-text list.",
+          "addPlaceholder": "Add category"
+        },
+        "cancelPolicy": {
+          "title": "Customer Cancellation Policy",
+          "subtitlePre": "Per-payment-method cancel windows. Hours before class start that a customer can self-cancel without penalty. Below the threshold, cancellations are recorded as",
+          "subtitlePost": "and the credit/payment is forfeited.",
+          "packageCreditTitle": "Package Credit",
+          "packageCreditNote": "Cancel within window = credit forfeited",
+          "groupHoursLabel": "Group (hours)",
+          "privateHoursLabel": "Private (hours)",
+          "onlineTitle": "Online Payment (Stripe)",
+          "onlineNote": "Cancel within window = non-refundable",
+          "onlineHint": "Set to 0 to make online payments always non-refundable.",
+          "studioTitle": "Pay at Studio",
+          "studioNote": "Cancel within window = counted as completed"
+        },
+        "reschedule": {
+          "title": "Late Reschedule Grace",
+          "enableLabel": "Enable late reschedule",
+          "maxLabel": "Max reschedules per period",
+          "trackingModeLabel": "Tracking mode",
+          "perAccount": "Per account (monthly)",
+          "perBooking": "Per booking (one-time)",
+          "eligibleMethodsLabel": "Eligible payment methods",
+          "onlineDeposit": "Online (Deposit)",
+          "onlineFull": "Online (Full)",
+          "hint": "Allows customers to move their booking to another class instead of forfeiting when they're within the late-cancel window. No refunds — the original credit/payment carries over."
+        },
+        "waitlist": {
+          "title": "Waitlist System",
+          "subtitle": "When enabled, customers can join a waitlist for fully-booked classes. If a slot opens up, the first person in queue is automatically promoted and notified by email. Disable to hide the waitlist option entirely.",
+          "enableLabel": "Enable waitlist system",
+          "enableHint": "Show \"Join Waitlist\" on full classes and email customers when a spot becomes available."
+        },
+        "reservation": {
+          "title": "Reservation System",
+          "subtitle": "When a customer enters the checkout page, a slot is temporarily held (\"reserved\") so it cannot be double-booked. Configure the hold duration and cleanup behaviour here. Disable to fall back to first-come-first-served at payment time.",
+          "enableLabel": "Enable reservation system",
+          "enableHint": "Hold a customer's slot for a configurable duration while they complete checkout. Duplicate reservations per client per session are automatically deduplicated.",
+          "holdLabel": "Reservation hold (minutes)",
+          "holdHint": "After this many minutes without completing payment, the reserved slot is automatically released.",
+          "cleanupLabel": "Cleanup sweep interval (minutes)",
+          "cleanupHint": "How often the background job checks for expired reservations. Lower = faster slot recovery, slightly more DB load."
+        },
+        "signupVerify": {
+          "title": "Customer Sign-Up Email Verification",
+          "subtitle": "When enabled, new customer accounts require email verification before they can log in. A verification link is sent to their inbox on sign-up. Disable to allow immediate login after registration (not recommended for production).",
+          "requireLabel": "Require email verification on sign-up",
+          "requireHint": "New customers must click the verification link in their inbox before they can log in. If disabled, accounts are auto-verified and customers can log in immediately.",
+          "warning": "⚠️ Email verification is disabled. Any email address can be used without confirmation — consider enabling this for production."
+        },
+        "saveBtn": "Save Operations Settings"
+      },
+      "payments": {
+        "stripeRouting": {
+          "title": "Stripe Routing",
+          "subtitlePre": "How Stripe processing fees are absorbed at washout time.",
+          "companyStrong": "Company account",
+          "subtitleMid": "(default) keeps fees inside Fixed Expenses;",
+          "ownerStrong": "owner-routed",
+          "subtitlePost": "deducts the month's fees from one chosen owner's distribution.",
+          "companyHint": "Stripe fees stay in Fixed Expenses; no per-owner deduction.",
+          "ownerRoutedStrong": "Owner-routed",
+          "ownerRoutedHint": "Fees are un-deducted from Fixed Expenses (pool grows), then routed to the chosen owner's distribution.",
+          "pickerLabel": "Stripe-payout owner",
+          "pickerPlaceholder": "Select an owner",
+          "pickerHint": "Exactly one active owner must be selected. Server validates on save."
+        },
+        "onlineFee": {
+          "title": "Online Payment Fee",
+          "subtitlePre": "A surcharge added to all Stripe online payments (deposit & full) to recover processing costs. Set to",
+          "subtitlePost": "to absorb fees internally.",
+          "feeLabel": "Fee (%)",
+          "examplePre": "e.g.",
+          "examplePost": "= customer charged 3% on top of session price for online payments only. Package credits and pay-at-studio are never surcharged."
+        },
+        "checkoutOptions": {
+          "title": "Checkout Options",
+          "subtitle": "Control which payment methods are available to customers at checkout and customise the deposit option label.",
+          "allowOnlineLabel": "Allow online payment (Stripe)",
+          "allowOnlineHint": "Show full-pay and deposit options at checkout.",
+          "allowPartialLabel": "Allow partial deposit payment",
+          "allowPartialHint": "Customers can secure their slot by paying only a deposit upfront.",
+          "allowPayAtStudioLabel": "Allow pay at studio",
+          "allowPayAtStudioHint": "Customers can book without upfront payment (slot not guaranteed).",
+          "depositPctLabel": "Deposit % (partial payment)",
+          "depositPctHint": "Percentage of session price charged upfront for deposit bookings.",
+          "depositLabelHeading": "Deposit option label (shown to customers)",
+          "depositLabelHint": "Leave blank to use the system default. e.g. \"Pay Deposit\" / \"Thanh Toán Cọc\"."
+        },
+        "guestCheckout": {
+          "title": "Guest Checkout",
+          "subtitle": "When disabled (default), customers must be logged in to complete any booking or reservation. When enabled, anonymous visitors can provide their name and phone at checkout without an account.",
+          "allowLabel": "Allow guest checkout (no login required)",
+          "allowHint": "Unauthenticated customers can book classes by entering their name and phone. Disabled by default — accounts are required.",
+          "warningTitle": "⚠ Guest mode is active",
+          "warningBody": "Bookings from unregistered visitors will auto-create minimal client records. Package credit matching still works, but full revenue attribution requires an account."
+        },
+        "upsell": {
+          "title": "Package Upsell at Checkout",
+          "subtitle": "Surface a smarter-value package suggestion on the booking checkout when the customer is paying for a single class. Helps recover margin and convert ad-hoc bookers into recurring members.",
+          "enableLabel": "Enable checkout package upsell",
+          "groupPackageLabel": "Group package",
+          "noUpsell": "— No upsell —",
+          "groupPackageHint": "Package to suggest when checking out a GROUP class.",
+          "privatePackageLabel": "Private package",
+          "privatePackageHint": "Package to suggest when checking out a PRIVATE class.",
+          "mixedPackageLabel": "Mixed / Duo package",
+          "mixedPackageHint": "Package to suggest when checking out a MIXED or DUO class.",
+          "hideActiveLabel": "Hide upsell when customer already has an active package",
+          "customHeadlineLabel": "Custom headline (optional)",
+          "customHeadlineHint": "Leave blank to use the default localized copy."
+        },
+        "stripeGateway": {
+          "title": "Stripe Gateway Configuration",
+          "subtitlePre": "Manage your Stripe API credentials. Keys are encrypted at rest and never displayed in full — only the first and last 4 characters are shown. Currency is permanently",
+          "enableLabel": "Enable Stripe Payments",
+          "enableHint": "When disabled, online payment options are hidden from checkout and webhooks return 503.",
+          "publishableKeyLabel": "Publishable Key",
+          "secretKeyLabel": "Secret Key",
+          "webhookSecretLabel": "Webhook Secret",
+          "keysHint": "💡 Leave a key field empty to keep the current saved value. Enter a new value to replace it. Keys are stored AES-256 encrypted — they never appear in API responses or browser logs.",
+          "saveBtn": "Save Stripe Configuration"
+        },
+        "studioRentals": {
+          "title": "Studio Rentals",
+          "subtitle": "Default pricing for freelance instructor rentals. These values are used as the operating defaults for rental class sales and rental package setup.",
+          "groupFeeLabel": "Group fixed fee per attendee (VND)",
+          "privateFeeLabel": "Private fixed fee per attendee (VND)",
+          "groupDefaultTitle": "Group rental package default",
+          "priceLabel": "Price (VND)",
+          "creditsLabel": "Credits",
+          "privateDefaultTitle": "Private rental package default"
+        },
+        "saveBtn": "Save Payment Settings"
+      },
+      "notifications": {
+        "matrix": {
+          "title": "Notification Matrix",
+          "subtitlePre": "Control which notification categories are active for each staff role.",
+          "lockedStrong": "Locked",
+          "subtitlePost": "categories ignore user preferences."
+        },
+        "retention": {
+          "title": "Retention Check-In Reminders",
+          "subtitle": "Email customers who own active packages but haven't checked in for a while. Each reminder window is sent at most once per package (idempotent), so adjusting these settings won't double-send.",
+          "enableLabel": "Enable retention reminders",
+          "inactivityLabel": "Inactivity threshold (days)",
+          "inactivityHint": "Days since last check-in before the customer becomes eligible.",
+          "tickLabel": "Tick frequency (hours)",
+          "tickHint": "How often the background job scans for eligible customers.",
+          "minCreditsLabel": "Min credits remaining",
+          "minCreditsHint": "Don't remind customers whose package is already exhausted.",
+          "windowsLabel": "Reminder windows",
+          "windowsHint": "Each window fires once. e.g. \"14d\" + \"30d\" = two reminders per package, first at 14 days of inactivity, second at 30 days.",
+          "saveBtn": "Save Retention Settings"
+        }
+      },
+      "schedule": {
+        "weeklyHours": {
+          "title": "Weekly Operating Hours",
+          "subtitlePre": "Studio-wide hours. All calendar views and the materialiser respect these. Unchecked days are",
+          "closedStrong": "closed",
+          "subtitleMid": "Click",
+          "breakStrong": "+ Break",
+          "subtitlePost": "to add a break window (e.g. lunch closure)."
+        },
+        "holidays": {
+          "title": "Holidays",
+          "subtitlePre": "Dates when the studio is",
+          "fullyClosedStrong": "fully closed",
+          "subtitlePost": "The materialiser will skip these dates and the calendar will show a full-day banner.",
+          "labelPlaceholder": "e.g. Christmas"
+        },
+        "dateOverrides": {
+          "title": "Date-Specific Overrides",
+          "subtitle": "Modified operating hours for specific dates (e.g., Christmas Eve closing early). These take precedence over the weekly hours above.",
+          "openLabel": "Open",
+          "closeLabel": "Close",
+          "notePlaceholder": "e.g. Xmas Eve"
+        },
+        "horizon": {
+          "title": "Materialisation Horizon",
+          "subtitle": "How far into the future class sessions are automatically created from blueprints. The background service runs every 6 hours and fills sessions up to this horizon. On blueprint save, sessions are immediately generated for this window.",
+          "daysLabel": "Horizon (days)",
+          "preset2Weeks": "2 weeks",
+          "preset1Month": "1 month",
+          "preset2Months": "2 months",
+          "preset3Months": "3 months",
+          "preset6Months": "6 months",
+          "preset1Year": "1 year",
+          "hint": "Lower values reduce calendar clutter but require bookings to happen closer to the class date. Higher values allow far-future bookings. Minimum 7 days, maximum 365 days."
+        },
+        "saveBtn": "Save Schedule Settings"
+      },
+      "integrations": {
+        "ga4": {
+          "title": "Google Analytics 4",
+          "subtitle": "Configure GA4 tracking for the customer-facing booking portal. When a valid Measurement ID is provided, page views and funnel events (view_class → begin_checkout → purchase) are automatically sent to your GA4 property.",
+          "measurementIdLabel": "Measurement ID",
+          "measurementIdHint": "Found in GA4 → Admin → Data Streams → Web stream details. Leave blank to disable tracking.",
+          "eventTrackingLabel": "Enable Funnel Event Tracking",
+          "eventTrackingHint": "Sends view_class, begin_checkout, and purchase events. Disable to send only page views."
+        },
+        "saveBtn": "Save Integrations",
+        "vip": {
+          "title": "👑 VIP Program",
+          "subtitlePre": "Automatically flag high-value clients as",
+          "vipStrong": "VIP",
+          "subtitleMid": "and top-tier ones as",
+          "superVipStrong": "Super VIP",
+          "subtitlePost": "(based on lifetime spend, plus a minimum number of attended classes for Super VIP). Badges appear on the client list and profile, and a dedicated VIP tab lists them all.",
+          "enableLabel": "Enable VIP program",
+          "enableHint": "Turn all VIP badges and the VIP tab on or off.",
+          "vipMinSpendLabel": "VIP — min lifetime spend (₫)",
+          "superVipMinSpendLabel": "Super VIP — min lifetime spend (₫)",
+          "superVipMinClassesLabel": "Super VIP — min classes attended",
+          "superVipMinClassesHint": "Super VIP requires the spend AND this many checked-in classes.",
+          "saveBtn": "Save VIP settings"
+        }
+      },
+      "equipment": {
+        "catalogue": {
+          "title": "Equipment Catalogue",
+          "subtitle": "Define the equipment available in your studio. Each item can have a name, description and image. Items appear as filter pills on the booking page and as selectable options inside the class blueprint editor.",
+          "addBtn": "Add Equipment"
+        },
+        "form": {
+          "sortOrderLabel": "Sort Order",
+          "sortOrderHint": "Lower = appears first in filters & dropdowns.",
+          "activeHint": "(inactive items are hidden from filter pills and dropdowns)",
+          "imageTitle": "Equipment Image",
+          "imageDisabledNote": "Save the equipment first, then upload an image.",
+          "dropzoneLabel": "Click or drag an image here",
+          "dropzoneHint": "JPEG / PNG / WebP up to 10 MB. Re-encoded to WebP.",
+          "descPlaceholder": "Short description shown to customers on the booking portal…"
+        }
+      },
+      "emails": {
+        "templates": {
+          "title": "Email Templates",
+          "subtitlePre": "Toggle auto-send on/off per email. Edit the subject and body — leave blank to use the built-in default. Use",
+          "subtitlePost": "tokens; required ones can't be removed.",
+          "availableVarsLabel": "Available Variables",
+          "clickToCopy": "(click to copy)",
+          "subjectLabel": "Subject",
+          "bodyLabel": "Body (HTML)",
+          "bodyHint": "This is the inner email body only. The Soul Pilates header, footer and studio address are added automatically and are not editable here.",
+          "saveBtn": "Save Template",
+          "resetBtn": "Reset to Default",
+          "subjectPlaceholder": "Leave blank to use the built-in default subject…",
+          "bodyPlaceholder": "Leave blank to use the built-in default body…"
+        },
+        "activation": {
+          "title": "Account Activation Invites",
+          "subtitle": "One-time migration tool. Emails existing clients a link to activate their new-system account by setting a password. Creates a portal account for every client who has an email and doesn't have one yet — safe to re-run (already-created accounts are skipped). Links are valid for 30 days.",
+          "testLabel": "Send a test to one client first (optional)",
+          "testHint": "Enter a single client's email to send only to them. Leave blank for the full migration send.",
+          "resendLabel": "Also re-send to clients invited before who haven't activated yet",
+          "sendBtn": "Send activation invites",
+          "testPlaceholder": "client email — leave blank to send to everyone"
+        }
+      },
+      "roles": {
+        "access": {
+          "title": "Role Access",
+          "subtitle": "Choose which admin pages each user type can access. Admin stays enabled so the studio never gets locked out of Settings.",
+          "savedWithOps": "Saved with Operations Settings.",
+          "saveBtn": "Save Role Settings"
+        }
+      },
+      "offers": {
+        "title": "Booking-page Offers",
+        "subtitlePre": "Promotions shown in the popup on the public booking page. Each offer's promo code must match an active code in",
+        "promotionsLink": "Promotions",
+        "showPopupLabel": "Show the offers popup on the booking page",
+        "saveBtn": "Save offers"
+      },
+      "kpi": {
+        "titlePrefix": "Receptionist KPI —",
+        "subtitle": "Each month has its own config. A new month automatically inherits the previous month's settings — change anything below and save to override just this month.",
+        "thisMonth": "This month",
+        "carriedNote": "↩ These settings were carried forward from the previous month. Save to lock them in for this month.",
+        "enableLabel": "Enable receptionist KPI bonus program for this month",
+        "bonusPoolLabel": "Full bonus pool (VND)",
+        "taskCompletionLabel": "Reward per full task day (%)",
+        "attendanceCommissionLabel": "Attendance commission per attendee (VND)",
+        "dailyTasksTitle": "Default daily task checklist",
+        "dailyTasksHint": "Recurring every day this month. One-off tasks for a specific day are added from the KPI Bonus page.",
+        "addTaskBtn": "Add Task",
+        "revenueTiersTitle": "Revenue tiers",
+        "revenueTiersHint": "Receptionists only see the tier labels, not the revenue amounts.",
+        "addTierBtn": "Add Tier",
+        "packageTiersTitle": "Package sales tiers",
+        "packageTiersHint": "Only qualifying studio packages count. Studio rental packages stay excluded.",
+        "reviewTiersTitle": "Google review tiers",
+        "reviewTiersHint": "Monthly review count is entered from the KPI Bonus page's month controls.",
+        "saveBtn": "Save KPI settings for this month"
+      }
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "instructor": {
+    "earnings": {
+      "title": "Thu nhập của tôi",
+      "loadingMonth": "Đang tải tháng hiện tại…",
+      "viewingMonth": "Xem theo tháng",
+      "periodLabel": "Thu nhập cho {month}. Được tính lại trực tiếp mỗi khi tải trang.",
+      "errorDefault": "Không thể tải dữ liệu thu nhập của bạn.",
+      "networkError": "Lỗi kết nối. Vui lòng kiểm tra đường truyền và thử lại.",
+      "adminView": {
+        "title": "Chế độ xem quản trị viên",
+        "bodyPre": "Bạn đang đăng nhập với vai trò quản trị viên. Dùng menu",
+        "viewAs": "Xem như",
+        "bodyPost": "ở thanh trên cùng để chọn một huấn luyện viên và xem thu nhập của họ.",
+        "backLink": "Về trang quản trị"
+      },
+      "unlinked": {
+        "title": "Hồ sơ chưa được liên kết",
+        "body": "Tài khoản đăng nhập của bạn chưa được liên kết với hồ sơ nhân viên. Vui lòng liên hệ quản lý studio."
+      },
+      "hero": {
+        "runningTotal": "Tổng thu nhập trong tháng này",
+        "totalFor": "Tổng thu nhập cho {month}",
+        "hint": "Trực tiếp — cập nhật khi các lớp học hoàn tất."
+      },
+      "classDays": {
+        "classesTaught": "Số buổi đã dạy",
+        "classesSuffix": "buổi"
+      },
+      "days": {
+        "mon": "T2",
+        "tue": "T3",
+        "wed": "T4",
+        "thu": "T5",
+        "fri": "T6",
+        "sat": "T7",
+        "sun": "CN"
+      },
+      "stats": {
+        "baseSalary": "Lương cơ bản",
+        "groupClasses": "Lớp nhóm",
+        "privateClasses": "Lớp cá nhân"
+      },
+      "headcount": {
+        "title": "Chi tiết thanh toán theo số học viên",
+        "studentsCounted": "Học viên được tính",
+        "groupClasses": "Lớp nhóm",
+        "payout": "Thanh toán theo số học viên",
+        "avgPerStudent": "TB mỗi học viên",
+        "ratePerStudent": "Mức mỗi học viên",
+        "marginalLadder": "Bậc lũy tiến",
+        "flatLadder": "Bậc cố định",
+        "flatRate": "Mức cố định mỗi học viên",
+        "hint": "Mỗi chỗ đã đặt được tính là một học viên; khách không đến được loại trừ."
+      },
+      "tier": {
+        "title": "Tiến độ bậc hoa hồng",
+        "earningRate": "Nhận {rate} cho mỗi buổi học cá nhân",
+        "classesThisMonth": "{n} buổi trong tháng này",
+        "classesToReach": "Cần {goal} buổi để đạt {rate}",
+        "topTierReached": "Đã đạt bậc cao nhất",
+        "moreToReach": "Cần thêm {n} buổi để đạt {rate}",
+        "atTopTier": "Bạn đã đạt bậc cao nhất 🎉"
+      }
+    }
+  }
+}

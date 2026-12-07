@@ -5,12 +5,12 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
   <div class="page-header">
     <div>
-      <div class="page-title">Invoices</div>
-      <div class="page-subtitle">All studio transactions &amp; billing records</div>
+      <div class="page-title" data-i18n="admin.invoices.pageTitle">Invoices</div>
+      <div class="page-subtitle" data-i18n="admin.invoices.pageSubtitle">All studio transactions &amp; billing records</div>
     </div>
     <div class="page-toolbar">
-      <a href="/admin/pos" class="btn btn-primary btn-sm">+ New in POS</a>
-      <button class="btn btn-secondary btn-sm" id="exportCsvBtn" title="Export CSV">📥 Export CSV</button>
+      <a href="/admin/pos" class="btn btn-primary btn-sm" data-i18n="admin.invoices.newInPos">+ New in POS</a>
+      <button class="btn btn-secondary btn-sm" id="exportCsvBtn" title="Export CSV"><span data-i18n="admin.invoices.exportCsv">📥 Export CSV</span></button>
     </div>
   </div>
 
@@ -18,23 +18,23 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   <div class="card" style="margin-bottom:var(--space-lg);">
     <div class="card-body" style="padding:var(--space-md) var(--space-lg);">
       <div class="inv-filters">
-        <input type="search" class="form-control" id="fSearch" placeholder="Search invoice #, client, notes…" style="min-width:200px;flex:1;" />
+        <input type="search" class="form-control" id="fSearch" placeholder="Search invoice #, client, notes…" data-i18n-placeholder="admin.invoices.searchPlaceholder" style="min-width:200px;flex:1;" />
         <select class="form-control" id="fStatus" style="width:auto;">
-          <option value="">All statuses</option>
-          <option value="PAID">Paid</option>
-          <option value="PARTIAL">Partial</option>
-          <option value="PENDING">Unpaid</option>
-          <option value="VOIDED">Voided</option>
-          <option value="REFUNDED">Refunded</option>
+          <option value="" data-i18n="admin.invoices.statusAll">All statuses</option>
+          <option value="PAID" data-i18n="admin.invoices.statusPaid">Paid</option>
+          <option value="PARTIAL" data-i18n="admin.invoices.statusPartial">Partial</option>
+          <option value="PENDING" data-i18n="admin.invoices.statusUnpaid">Unpaid</option>
+          <option value="VOIDED" data-i18n="admin.invoices.statusVoided">Voided</option>
+          <option value="REFUNDED" data-i18n="admin.invoices.statusRefunded">Refunded</option>
         </select>
         <input type="date" class="form-control" id="fDateFrom" style="width:auto;" title="From date" />
         <input type="date" class="form-control" id="fDateTo" style="width:auto;" title="To date" />
         <select class="form-control" id="fBookingLink" style="width:auto;">
-          <option value="">All invoices</option>
-          <option value="true">Linked to booking</option>
-          <option value="false">No booking link</option>
+          <option value="" data-i18n="admin.invoices.bookingLinkAll">All invoices</option>
+          <option value="true" data-i18n="admin.invoices.bookingLinkLinked">Linked to booking</option>
+          <option value="false" data-i18n="admin.invoices.bookingLinkNone">No booking link</option>
         </select>
-        <button class="btn btn-secondary btn-sm" id="fResetBtn">Reset</button>
+        <button class="btn btn-secondary btn-sm" id="fResetBtn" data-i18n="admin.invoices.reset">Reset</button>
       </div>
     </div>
   </div>
@@ -46,19 +46,19 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         <table class="data-table" id="invoiceTable">
           <thead>
             <tr>
-              <th class="sortable" data-sort="invoiceNumber">Invoice #</th>
-              <th>Client</th>
-              <th class="sortable" data-sort="issueDate">Date</th>
-              <th>Items</th>
-              <th class="sortable num" data-sort="totalNet">Total</th>
-              <th>Paid</th>
-              <th>Balance</th>
-              <th>Status</th>
-              <th>Link</th>
+              <th class="sortable" data-sort="invoiceNumber" data-i18n="admin.invoices.colInvoiceNumber">Invoice #</th>
+              <th data-i18n="admin.invoices.colClient">Client</th>
+              <th class="sortable" data-sort="issueDate" data-i18n="admin.invoices.colDate">Date</th>
+              <th data-i18n="admin.invoices.colItems">Items</th>
+              <th class="sortable num" data-sort="totalNet" data-i18n="admin.invoices.colTotal">Total</th>
+              <th data-i18n="admin.invoices.colPaid">Paid</th>
+              <th data-i18n="admin.invoices.colBalance">Balance</th>
+              <th data-i18n="admin.invoices.colStatus">Status</th>
+              <th data-i18n="admin.invoices.colLink">Link</th>
             </tr>
           </thead>
           <tbody id="invoiceTableBody">
-            <tr><td colspan="9" style="text-align:center;padding:48px;color:var(--color-text-muted);">Loading invoices…</td></tr>
+            <tr><td colspan="9" style="text-align:center;padding:48px;color:var(--color-text-muted);" data-i18n="admin.invoices.loadingInvoices">Loading invoices…</td></tr>
           </tbody>
         </table>
       </div>
@@ -73,7 +73,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   <div class="detail-overlay" id="detailOverlay"></div>
   <aside class="detail-drawer" id="detailDrawer">
     <div class="detail-drawer-inner" id="detailContent">
-      <div style="padding:24px;color:var(--color-text-muted);text-align:center;">Select an invoice to view details</div>
+      <div style="padding:24px;color:var(--color-text-muted);text-align:center;" data-i18n="admin.invoices.selectInvoice">Select an invoice to view details</div>
     </div>
   </aside>
 
@@ -169,12 +169,36 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 </style>
 
 <script>
+  import { t, getLocale, translatePage } from '../../i18n/index.js';
+
   if (!localStorage.getItem('token')) window.location.href = '/admin/login';
 
   const token = localStorage.getItem('token');
   const API = import.meta.env.PUBLIC_API_URL;
   const fmt = (n) => `${Math.round(Number(n) || 0).toLocaleString('en-US')} ₫`;
   const esc = (s) => String(s || '').replace(/[<>&"']/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":"&#39;"}[c]));
+  const dateLocale = () => (getLocale() === 'vi' ? 'vi-VN' : 'en-US');
+  const statusLabel = (s) => ({
+    PAID: t('admin.invoices.statusPaid'),
+    PARTIAL: t('admin.invoices.statusPartial'),
+    PENDING: t('admin.invoices.statusUnpaid'),
+    VOIDED: t('admin.invoices.statusVoided'),
+    REFUNDED: t('admin.invoices.statusRefunded'),
+  }[s] || s);
+
+  translatePage();
+  window.addEventListener('sp-locale-change', () => {
+    translatePage();
+    const exportBtn = document.getElementById('exportCsvBtn');
+    if (exportBtn) exportBtn.title = t('admin.invoices.exportCsv').replace(/^\S+\s/, '');
+    const dFrom = document.getElementById('fDateFrom'); if (dFrom) dFrom.title = t('admin.invoices.fromDate');
+    const dTo = document.getElementById('fDateTo'); if (dTo) dTo.title = t('admin.invoices.toDate');
+    loadInvoices();
+  });
+  {
+    const dFrom = document.getElementById('fDateFrom'); if (dFrom) dFrom.title = t('admin.invoices.fromDate');
+    const dTo = document.getElementById('fDateTo'); if (dTo) dTo.title = t('admin.invoices.toDate');
+  }
 
   // ── State ──────────────────────────────────────────────────────
   const state = {
@@ -236,7 +260,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       const a = document.createElement('a');
       a.href = url; a.download = `invoices-${new Date().toISOString().slice(0,10)}.csv`;
       document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-    } catch (e) { window.showToast?.('CSV export failed', 'error'); }
+    } catch (e) { window.showToast?.(t('admin.invoices.csvExportFailed'), 'error'); }
   });
 
   // ── Load ────────────────────────────────────────────────────────
@@ -255,7 +279,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
   async function loadInvoices() {
     const tbody = document.getElementById('invoiceTableBody');
-    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:48px;color:var(--color-text-muted);">Loading…</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:48px;color:var(--color-text-muted);">${t('admin.invoices.loading')}</td></tr>`;
 
     try {
       const res = await fetch(`${API}/api/invoice?${buildQueryParams()}`, {
@@ -265,16 +289,16 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       const data = await res.json();
 
       if (!data.items || data.items.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:48px;color:var(--color-text-muted);">No invoices found</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:48px;color:var(--color-text-muted);">${t('admin.invoices.noInvoicesFound')}</td></tr>`;
         renderPagination(data);
         return;
       }
 
       tbody.innerHTML = data.items.map(inv => {
-        const date = new Date(inv.issueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit' });
+        const date = new Date(inv.issueDate).toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric', year: '2-digit' });
         const statusCls = inv.status === 'PAID' ? 'badge-success' : inv.status === 'PARTIAL' || inv.status === 'PENDING' ? 'badge-warning' : inv.status === 'VOIDED' || inv.status === 'REFUNDED' ? 'badge-danger' : 'badge-default';
         const link = inv.linkedAttendanceId
-          ? `<a href="/admin/bookings?search=${encodeURIComponent(inv.linkedAttendanceId)}" title="View linked booking" style="color:var(--color-brand-accent);font-size:12px;">📅 Booking</a>`
+          ? `<a href="/admin/bookings?search=${encodeURIComponent(inv.linkedAttendanceId)}" title="${t('admin.invoices.viewLinkedBooking')}" style="color:var(--color-brand-accent);font-size:12px;">📅 ${t('admin.invoices.bookingLinkWord')}</a>`
           : '';
         return `<tr class="inv-row" data-id="${inv.id}" style="cursor:pointer;">
           <td class="font-medium text-sm">${esc(inv.invoiceNumber)}</td>
@@ -284,7 +308,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           <td class="text-sm font-semibold" style="font-variant-numeric:tabular-nums;">${fmt(inv.totalNet)}</td>
           <td class="text-sm" style="font-variant-numeric:tabular-nums;">${fmt(inv.totalPaid)}</td>
           <td class="text-sm" style="font-variant-numeric:tabular-nums;${inv.balanceDue > 0 ? 'color:var(--color-warning);font-weight:600;' : ''}">${inv.balanceDue > 0 ? fmt(inv.balanceDue) : '—'}</td>
-          <td><span class="badge ${statusCls}">${inv.status}</span></td>
+          <td><span class="badge ${statusCls}">${statusLabel(inv.status)}</span></td>
           <td>${link}</td>
         </tr>`;
       }).join('');
@@ -297,7 +321,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       renderPagination(data);
     } catch (err) {
       console.error(err);
-      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:48px;color:var(--color-text-muted);">Failed to load invoices</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:48px;color:var(--color-text-muted);">${t('admin.invoices.failedToLoadInvoices')}</td></tr>`;
     }
   }
 
@@ -306,7 +330,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     const pag = document.getElementById('invoicePagination');
     const start = (data.page - 1) * data.pageSize + 1;
     const end = Math.min(data.page * data.pageSize, data.totalCount);
-    info.textContent = data.totalCount > 0 ? `${start}–${end} of ${data.totalCount}` : 'No results';
+    info.textContent = data.totalCount > 0 ? t('admin.invoices.pagInfo', { start, end, total: data.totalCount }) : t('admin.invoices.noResults');
 
     if (data.totalPages <= 1) { pag.innerHTML = ''; return; }
     let html = `<button ${data.page <= 1 ? 'disabled' : ''} onclick="goPage(${data.page - 1})">‹</button>`;
@@ -342,7 +366,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     detailDrawer.classList.add('open');
     detailOverlay.classList.add('open');
     document.body.style.overflow = 'hidden';
-    detailContent.innerHTML = `<div style="padding:48px;text-align:center;color:var(--color-text-muted);">Loading…</div>`;
+    detailContent.innerHTML = `<div style="padding:48px;text-align:center;color:var(--color-text-muted);">${t('admin.invoices.loading')}</div>`;
 
     try {
       const res = await fetch(`${API}/api/invoice/${id}`, { headers: { Authorization: 'Bearer ' + token } });
@@ -350,11 +374,11 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       const inv = await res.json();
 
       const statusCls = inv.status === 'PAID' ? 'badge-success' : inv.status === 'PARTIAL' || inv.status === 'PENDING' ? 'badge-warning' : inv.status === 'VOIDED' || inv.status === 'REFUNDED' ? 'badge-danger' : 'badge-default';
-      const date = new Date(inv.issueDate).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+      const date = new Date(inv.issueDate).toLocaleDateString(dateLocale(), { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
 
       let linesHtml = inv.lines.map(l => `
         <tr>
-          <td class="text-sm">${esc(l.productName)}${l.attendanceId ? ' <span title="Linked to booking" style="font-size:10px;">📅</span>' : ''}${l.productTypeSnapshot ? `<div style="font-size:10px;color:var(--color-text-muted);">${l.productTypeSnapshot}</div>` : ''}</td>
+          <td class="text-sm">${esc(l.productName)}${l.attendanceId ? ` <span title="${t('admin.invoices.viewLinkedBooking')}" style="font-size:10px;">📅</span>` : ''}${l.productTypeSnapshot ? `<div style="font-size:10px;color:var(--color-text-muted);">${l.productTypeSnapshot}</div>` : ''}</td>
           <td class="text-sm" style="text-align:right;">${l.quantity}</td>
           <td class="text-sm" style="text-align:right;font-variant-numeric:tabular-nums;">${fmt(l.unitPrice)}</td>
           <td class="text-sm" style="text-align:right;font-variant-numeric:tabular-nums;">${l.lineDiscount > 0 ? '-' + fmt(l.lineDiscount) : '—'}</td>
@@ -368,23 +392,23 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         paymentsHtml = inv.payments.map(p => {
           const isStripe = (p.paymentMethod || '').toUpperCase().includes('STRIPE');
           const feeNote = (isStripe && inv.onlineFeeAmount > 0)
-            ? ` <span style="font-size:10px;color:var(--color-text-muted);">(incl. ${fmt(inv.onlineFeeAmount)} VAT)</span>`
+            ? ` <span style="font-size:10px;color:var(--color-text-muted);">(${t('admin.invoices.inclVat', { amount: fmt(inv.onlineFeeAmount) })})</span>`
             : '';
           return `
           <tr${p.amountPaid < 0 ? ' style="color:var(--color-danger);"' : ''}>
-            <td class="text-sm">${new Date(p.paymentDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</td>
+            <td class="text-sm">${new Date(p.paymentDate).toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric' })}</td>
             <td class="text-sm">${p.paymentMethod}</td>
             <td class="text-sm font-semibold" style="text-align:right;font-variant-numeric:tabular-nums;">${p.amountPaid < 0 ? '(' + fmt(-p.amountPaid) + ')' : fmt(p.amountPaid)}${feeNote}</td>
           </tr>`;
         }).join('');
       } else if (isCreditInvoice) {
         paymentsHtml = `<tr>
-          <td class="text-sm">${new Date(inv.issueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</td>
-          <td class="text-sm"><span style="display:inline-flex;align-items:center;gap:4px;background:rgba(99,102,241,0.15);color:#a5b4fc;border:1px solid rgba(99,102,241,0.3);border-radius:4px;padding:2px 8px;font-size:11px;font-weight:600;letter-spacing:0.03em;">🎫 PACKAGE CREDIT</span></td>
+          <td class="text-sm">${new Date(inv.issueDate).toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric' })}</td>
+          <td class="text-sm"><span style="display:inline-flex;align-items:center;gap:4px;background:rgba(99,102,241,0.15);color:#a5b4fc;border:1px solid rgba(99,102,241,0.3);border-radius:4px;padding:2px 8px;font-size:11px;font-weight:600;letter-spacing:0.03em;">🎫 ${t('admin.invoices.packageCredit')}</span></td>
           <td class="text-sm font-semibold" style="text-align:right;color:var(--color-text-muted);">—</td>
         </tr>`;
       } else {
-        paymentsHtml = `<tr><td colspan="3" class="text-muted text-sm" style="text-align:center;padding:12px;">No payments recorded</td></tr>`;
+        paymentsHtml = `<tr><td colspan="3" class="text-muted text-sm" style="text-align:center;padding:12px;">${t('admin.invoices.noPaymentsRecorded')}</td></tr>`;
       }
 
       const canVoid = inv.status !== 'VOIDED' && inv.status !== 'REFUNDED';
@@ -397,67 +421,67 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
             <div style="font-size:18px;font-weight:700;">${esc(inv.invoiceNumber)}</div>
             <div class="text-muted text-sm">${date}</div>
           </div>
-          <button class="detail-close" onclick="closeDetail()">✕</button>
+          <button class="detail-close" onclick="closeDetail()" aria-label="${t('admin.invoices.closeAria')}">✕</button>
         </div>
 
         <div class="detail-summary" style="margin-bottom:16px;">
           <div class="detail-summary-item">
-            <div class="detail-summary-label">Client</div>
+            <div class="detail-summary-label">${t('admin.invoices.colClient')}</div>
             <div class="detail-summary-value"><a href="/admin/client-profile?id=${inv.clientId}" style="color:var(--color-brand-accent);">${esc(inv.clientName)}</a></div>
           </div>
           <div class="detail-summary-item">
-            <div class="detail-summary-label">Status</div>
+            <div class="detail-summary-label">${t('admin.invoices.colStatus')}</div>
             <div class="detail-summary-value" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-              <span class="badge ${statusCls}">${inv.status}</span>
-              ${isCreditInvoice ? '<span style="display:inline-flex;align-items:center;gap:3px;background:rgba(99,102,241,0.15);color:#a5b4fc;border:1px solid rgba(99,102,241,0.3);border-radius:4px;padding:2px 7px;font-size:10px;font-weight:700;letter-spacing:0.04em;">🎫 PACKAGE CREDIT</span>' : ''}
+              <span class="badge ${statusCls}">${statusLabel(inv.status)}</span>
+              ${isCreditInvoice ? `<span style="display:inline-flex;align-items:center;gap:3px;background:rgba(99,102,241,0.15);color:#a5b4fc;border:1px solid rgba(99,102,241,0.3);border-radius:4px;padding:2px 7px;font-size:10px;font-weight:700;letter-spacing:0.04em;">🎫 ${t('admin.invoices.packageCredit')}</span>` : ''}
             </div>
           </div>
           <div class="detail-summary-item">
-            <div class="detail-summary-label">Total</div>
+            <div class="detail-summary-label">${t('admin.invoices.colTotal')}</div>
             <div class="detail-summary-value">${fmt(inv.totalNet)}</div>
           </div>
           <div class="detail-summary-item">
-            <div class="detail-summary-label">Paid</div>
+            <div class="detail-summary-label">${t('admin.invoices.colPaid')}</div>
             <div class="detail-summary-value">${fmt(inv.totalPaid)}</div>
           </div>
           <div class="detail-summary-item">
-            <div class="detail-summary-label">Balance Due</div>
-            <div class="detail-summary-value" style="${inv.balanceDue > 0 ? 'color:var(--color-warning);' : ''}">${inv.balanceDue > 0 ? fmt(inv.balanceDue) : '✅ Settled'}</div>
+            <div class="detail-summary-label">${t('admin.invoices.balanceDue')}</div>
+            <div class="detail-summary-value" style="${inv.balanceDue > 0 ? 'color:var(--color-warning);' : ''}">${inv.balanceDue > 0 ? fmt(inv.balanceDue) : `✅ ${t('admin.invoices.settled')}`}</div>
           </div>
-          ${inv.notes ? `<div class="detail-summary-item" style="grid-column:span 2;"><div class="detail-summary-label">Notes</div><div style="font-size:12px;white-space:pre-wrap;">${esc(inv.notes)}</div></div>` : ''}
+          ${inv.notes ? `<div class="detail-summary-item" style="grid-column:span 2;"><div class="detail-summary-label">${t('admin.invoices.notes')}</div><div style="font-size:12px;white-space:pre-wrap;">${esc(inv.notes)}</div></div>` : ''}
         </div>
 
         <div class="detail-section">
-          <div class="detail-section-title">Line Items</div>
+          <div class="detail-section-title">${t('admin.invoices.lineItems')}</div>
           <table class="data-table" style="font-size:13px;">
-            <thead><tr><th>Product</th><th style="text-align:right;">Qty</th><th style="text-align:right;">Price</th><th style="text-align:right;">Disc.</th><th style="text-align:right;">Total</th></tr></thead>
+            <thead><tr><th>${t('admin.invoices.product')}</th><th style="text-align:right;">${t('admin.invoices.qty')}</th><th style="text-align:right;">${t('admin.invoices.price')}</th><th style="text-align:right;">${t('admin.invoices.disc')}</th><th style="text-align:right;">${t('admin.invoices.colTotal')}</th></tr></thead>
             <tbody>${linesHtml}</tbody>
             <tfoot>
-              ${inv.onlineFeeAmount > 0 ? `<tr style="border-top:1px solid var(--color-border);"><td colspan="4" style="text-align:right;font-size:12px;color:var(--color-text-muted);padding:6px 12px;">VAT (online only)</td><td style="text-align:right;font-size:12px;color:var(--color-text-muted);font-variant-numeric:tabular-nums;padding:6px 12px;">${fmt(inv.onlineFeeAmount)}</td></tr>` : ''}
-              <tr style="border-top:2px solid var(--color-border);"><td colspan="4" style="text-align:right;font-weight:600;padding:8px 12px;">Net Total</td><td style="text-align:right;font-weight:700;font-variant-numeric:tabular-nums;padding:8px 12px;">${fmt(inv.totalNet)}</td></tr>
+              ${inv.onlineFeeAmount > 0 ? `<tr style="border-top:1px solid var(--color-border);"><td colspan="4" style="text-align:right;font-size:12px;color:var(--color-text-muted);padding:6px 12px;">${t('admin.invoices.vatOnlineOnly')}</td><td style="text-align:right;font-size:12px;color:var(--color-text-muted);font-variant-numeric:tabular-nums;padding:6px 12px;">${fmt(inv.onlineFeeAmount)}</td></tr>` : ''}
+              <tr style="border-top:2px solid var(--color-border);"><td colspan="4" style="text-align:right;font-weight:600;padding:8px 12px;">${t('admin.invoices.netTotal')}</td><td style="text-align:right;font-weight:700;font-variant-numeric:tabular-nums;padding:8px 12px;">${fmt(inv.totalNet)}</td></tr>
             </tfoot>
           </table>
         </div>
 
         <div class="detail-section">
-          <div class="detail-section-title">Payments</div>
+          <div class="detail-section-title">${t('admin.invoices.payments')}</div>
           <table class="data-table" style="font-size:13px;">
-            <thead><tr><th>Date</th><th>Method</th><th style="text-align:right;">Amount</th></tr></thead>
+            <thead><tr><th>${t('admin.invoices.colDate')}</th><th>${t('admin.invoices.method')}</th><th style="text-align:right;">${t('admin.invoices.amount')}</th></tr></thead>
             <tbody>${paymentsHtml}</tbody>
           </table>
         </div>
 
         <div class="inv-actions" style="flex-wrap:wrap;">
-          <button class="btn btn-secondary btn-sm" onclick="downloadReceipt('${id}', '${esc(inv.invoiceNumber)}')">🖨 Receipt</button>
-          ${canCollectRemaining ? `<a href="/admin/pos?collectInvoice=1&invoiceId=${id}&clientId=${esc(inv.clientId)}&clientName=${encodeURIComponent(inv.clientName)}&balanceDue=${inv.balanceDue}&invoiceNumber=${encodeURIComponent(inv.invoiceNumber)}" class="btn btn-primary btn-sm" style="text-decoration:none;">💳 Collect ${fmt(inv.balanceDue)} at POS →</a>` : ''}
-          ${canRefund ? `<button class="btn btn-secondary btn-sm" onclick="showRefundForm('${id}', ${inv.totalPaid})">↩ Refund</button>` : ''}
-          ${canVoid ? `<button class="btn btn-secondary btn-sm" style="color:var(--color-danger);" onclick="showVoidForm('${id}')">🚫 Void</button>` : ''}
+          <button class="btn btn-secondary btn-sm" onclick="downloadReceipt('${id}', '${esc(inv.invoiceNumber)}')">🖨 ${t('admin.invoices.receipt')}</button>
+          ${canCollectRemaining ? `<a href="/admin/pos?collectInvoice=1&invoiceId=${id}&clientId=${esc(inv.clientId)}&clientName=${encodeURIComponent(inv.clientName)}&balanceDue=${inv.balanceDue}&invoiceNumber=${encodeURIComponent(inv.invoiceNumber)}" class="btn btn-primary btn-sm" style="text-decoration:none;">💳 ${t('admin.invoices.collectAtPos', { amount: fmt(inv.balanceDue) })} →</a>` : ''}
+          ${canRefund ? `<button class="btn btn-secondary btn-sm" onclick="showRefundForm('${id}', ${inv.totalPaid})">↩ ${t('admin.invoices.refund')}</button>` : ''}
+          ${canVoid ? `<button class="btn btn-secondary btn-sm" style="color:var(--color-danger);" onclick="showVoidForm('${id}')">🚫 ${t('admin.invoices.void')}</button>` : ''}
         </div>
 
         <div id="actionForm" style="display:none;margin-top:16px;"></div>
       `;
     } catch (err) {
-      detailContent.innerHTML = `<div style="padding:48px;text-align:center;color:var(--color-text-muted);">Failed to load invoice</div>`;
+      detailContent.innerHTML = `<div style="padding:48px;text-align:center;color:var(--color-text-muted);">${t('admin.invoices.failedToLoadInvoice')}</div>`;
     }
   }
   window.closeDetail = closeDetail;
@@ -479,7 +503,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         document.body.appendChild(a); a.click(); a.remove();
       }
       setTimeout(() => URL.revokeObjectURL(url), 30000);
-    } catch (e) { window.showToast?.('Receipt failed to load', 'error'); }
+    } catch (e) { window.showToast?.(t('admin.invoices.receiptFailed'), 'error'); }
   };
 
   // ── Void Form ──────────────────────────────────────────────────
@@ -487,18 +511,18 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     document.getElementById('actionForm').style.display = 'block';
     document.getElementById('actionForm').innerHTML = `
       <div class="card" style="border:1px solid var(--color-danger);border-radius:var(--radius-sm);padding:16px;">
-        <div style="font-weight:600;color:var(--color-danger);margin-bottom:8px;">🚫 Void Invoice</div>
-        <input type="text" class="form-control" id="voidReason" placeholder="Reason for voiding (required)" style="margin-bottom:8px;" />
+        <div style="font-weight:600;color:var(--color-danger);margin-bottom:8px;">🚫 ${t('admin.invoices.voidInvoice')}</div>
+        <input type="text" class="form-control" id="voidReason" placeholder="${t('admin.invoices.voidReasonPlaceholder')}" style="margin-bottom:8px;" />
         <div style="display:flex;gap:8px;">
-          <button class="btn btn-primary btn-sm" style="background:var(--color-danger);border-color:var(--color-danger);" onclick="submitVoid('${id}')">Confirm Void</button>
-          <button class="btn btn-secondary btn-sm" onclick="document.getElementById('actionForm').style.display='none'">Cancel</button>
+          <button class="btn btn-primary btn-sm" style="background:var(--color-danger);border-color:var(--color-danger);" onclick="submitVoid('${id}')">${t('admin.invoices.confirmVoid')}</button>
+          <button class="btn btn-secondary btn-sm" onclick="document.getElementById('actionForm').style.display='none'">${t('admin.invoices.cancel')}</button>
         </div>
       </div>`;
   };
 
   window.submitVoid = async function(id) {
     const reason = document.getElementById('voidReason').value.trim();
-    if (!reason) { alert('A reason is required.'); return; }
+    if (!reason) { alert(t('admin.invoices.reasonRequired')); return; }
     try {
       const res = await fetch(`${API}/api/invoice/${id}/void`, {
         method: 'POST',
@@ -508,7 +532,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err.error || 'Failed'); }
       closeDetail();
       loadInvoices();
-      window.showToast?.('Invoice voided', 'success');
+      window.showToast?.(t('admin.invoices.invoiceVoided'), 'success');
     } catch (e) { alert(e.message); }
   };
 
@@ -517,25 +541,25 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     document.getElementById('actionForm').style.display = 'block';
     document.getElementById('actionForm').innerHTML = `
       <div class="card" style="border:1px solid var(--color-warning);border-radius:var(--radius-sm);padding:16px;">
-        <div style="font-weight:600;color:var(--color-warning);margin-bottom:8px;">↩ Refund Invoice</div>
+        <div style="font-weight:600;color:var(--color-warning);margin-bottom:8px;">↩ ${t('admin.invoices.refundInvoice')}</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
           <div>
-            <label style="font-size:11px;color:var(--color-text-muted);">Amount (max ${Math.round(maxRefund).toLocaleString()} ₫)</label>
+            <label style="font-size:11px;color:var(--color-text-muted);">${t('admin.invoices.amountMax', { amount: Math.round(maxRefund).toLocaleString() })}</label>
             <input type="number" class="form-control" id="refundAmount" value="${Math.round(maxRefund)}" max="${Math.round(maxRefund)}" />
           </div>
           <div>
-            <label style="font-size:11px;color:var(--color-text-muted);">Refund Method</label>
+            <label style="font-size:11px;color:var(--color-text-muted);">${t('admin.invoices.refundMethod')}</label>
             <select class="form-control" id="refundMethod">
-              <option value="CASH">Cash</option>
-              <option value="BANK_TRANSFER">Bank Transfer</option>
-              <option value="STRIPE_MANUAL">Stripe (manual)</option>
+              <option value="CASH">${t('admin.invoices.cash')}</option>
+              <option value="BANK_TRANSFER">${t('admin.invoices.bankTransfer')}</option>
+              <option value="STRIPE_MANUAL">${t('admin.invoices.stripeManual')}</option>
             </select>
           </div>
         </div>
-        <input type="text" class="form-control" id="refundReason" placeholder="Reason for refund (required)" style="margin-bottom:8px;" />
+        <input type="text" class="form-control" id="refundReason" placeholder="${t('admin.invoices.refundReasonPlaceholder')}" style="margin-bottom:8px;" />
         <div style="display:flex;gap:8px;">
-          <button class="btn btn-primary btn-sm" onclick="submitRefund('${id}')">Confirm Refund</button>
-          <button class="btn btn-secondary btn-sm" onclick="document.getElementById('actionForm').style.display='none'">Cancel</button>
+          <button class="btn btn-primary btn-sm" onclick="submitRefund('${id}')">${t('admin.invoices.confirmRefund')}</button>
+          <button class="btn btn-secondary btn-sm" onclick="document.getElementById('actionForm').style.display='none'">${t('admin.invoices.cancel')}</button>
         </div>
       </div>`;
   };
@@ -544,8 +568,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     const amount = parseFloat(document.getElementById('refundAmount').value);
     const refundMethod = document.getElementById('refundMethod').value;
     const reason = document.getElementById('refundReason').value.trim();
-    if (!amount || amount <= 0) { alert('Enter a valid amount.'); return; }
-    if (!reason) { alert('A reason is required.'); return; }
+    if (!amount || amount <= 0) { alert(t('admin.invoices.invalidAmount')); return; }
+    if (!reason) { alert(t('admin.invoices.reasonRequired')); return; }
     try {
       const res = await fetch(`${API}/api/invoice/${id}/refund`, {
         method: 'POST',
@@ -555,7 +579,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err.error || 'Failed'); }
       closeDetail();
       loadInvoices();
-      window.showToast?.('Refund processed', 'success');
+      window.showToast?.(t('admin.invoices.refundProcessed'), 'success');
     } catch (e) { alert(e.message); }
   };
 

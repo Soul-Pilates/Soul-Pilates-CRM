@@ -4,17 +4,17 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 <AdminLayout title="Team" activePage="staff" accessModules="staff,owners">
   <div class="page-header">
     <div>
-      <div class="page-title">Team</div>
-      <div class="page-subtitle">Manage studio staff, owner records, login status, payout routing, and active roster access from one page.</div>
+      <div class="page-title" data-i18n="admin.staff.title">Team</div>
+      <div class="page-subtitle" data-i18n="admin.staff.subtitle">Manage studio staff, owner records, login status, payout routing, and active roster access from one page.</div>
     </div>
     <div class="referrals-actions">
       <button class="btn btn-primary" id="addStaffBtn" style="display:none;">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        Add staff
+        <span data-i18n="admin.staff.addStaffBtn">Add staff</span>
       </button>
       <button class="btn btn-primary" id="addOwnerBtn" style="display:none;">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        Add owner
+        <span data-i18n="admin.staff.addOwnerBtn">Add owner</span>
       </button>
     </div>
   </div>
@@ -43,17 +43,17 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   </style>
 
   <div class="team-tabbar" id="teamTabbar">
-    <button type="button" class="team-tab" data-tab="staff">Staff</button>
-    <button type="button" class="team-tab" data-tab="owners">Owners</button>
+    <button type="button" class="team-tab" data-tab="staff" data-i18n="admin.staff.tabStaff">Staff</button>
+    <button type="button" class="team-tab" data-tab="owners" data-i18n="admin.staff.tabOwners">Owners</button>
   </div>
 
   <section class="team-pane" id="staffPane">
     <div class="section-toolbar">
       <div>
-        <div class="section-title">Staff roster</div>
-        <div class="section-copy">Roles, commission models, active status, and payroll-facing staff setup.</div>
+        <div class="section-title" data-i18n="admin.staff.staffRosterTitle">Staff roster</div>
+        <div class="section-copy" data-i18n="admin.staff.staffRosterCopy">Roles, commission models, active status, and payroll-facing staff setup.</div>
       </div>
-      <div class="tab-card-note">Use deactivate to remove someone from active operations without deleting their record.</div>
+      <div class="tab-card-note" data-i18n="admin.staff.staffDeactivateNote">Use deactivate to remove someone from active operations without deleting their record.</div>
     </div>
 
     <div class="card">
@@ -62,16 +62,16 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           <table class="data-table">
             <thead>
               <tr>
-                <th>Name</th>
-                <th>Role</th>
-                <th class="hidden-mobile">Commission model</th>
-                <th class="hidden-mobile">Base / Rate</th>
-                <th>Status</th>
-                <th>Actions</th>
+                <th data-i18n="admin.staff.colName">Name</th>
+                <th data-i18n="admin.staff.colRole">Role</th>
+                <th class="hidden-mobile" data-i18n="admin.staff.colCommissionModel">Commission model</th>
+                <th class="hidden-mobile" data-i18n="admin.staff.colBaseRate">Base / Rate</th>
+                <th data-i18n="admin.staff.colStatus">Status</th>
+                <th data-i18n="admin.staff.colActions">Actions</th>
               </tr>
             </thead>
             <tbody id="staffTable">
-              <tr><td colspan="6" style="text-align:center;padding:40px;color:var(--color-text-muted);">Loading staff...</td></tr>
+              <tr><td colspan="6" style="text-align:center;padding:40px;color:var(--color-text-muted);" data-i18n="admin.staff.loadingStaff">Loading staff...</td></tr>
             </tbody>
           </table>
         </div>
@@ -82,19 +82,19 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   <section class="team-pane" id="ownersPane">
     <div class="section-toolbar">
       <div>
-        <div class="section-title">Owner roster</div>
-        <div class="section-copy">Equity holders who participate in the monthly owners pool and salary washout.</div>
+        <div class="section-title" data-i18n="admin.staff.ownerRosterTitle">Owner roster</div>
+        <div class="section-copy" data-i18n="admin.staff.ownerRosterCopy">Equity holders who participate in the monthly owners pool and salary washout.</div>
       </div>
-      <div class="tab-card-note">Active owners should total 100% equity.</div>
+      <div class="tab-card-note" data-i18n="admin.staff.ownerEquityNote">Active owners should total 100% equity.</div>
     </div>
 
     <div id="equitySummary" class="card" style="margin-bottom:16px;">
       <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
         <div>
-          <div style="font-size:12px;color:var(--color-text-muted);text-transform:uppercase;">Active equity total</div>
+          <div style="font-size:12px;color:var(--color-text-muted);text-transform:uppercase;" data-i18n="admin.staff.activeEquityTotal">Active equity total</div>
           <div id="equitySumValue" style="font-size:24px;font-weight:600;font-family:'Inter', -apple-system, sans-serif;">—</div>
         </div>
-        <div id="equityBadge" class="badge badge-default" style="font-size:13px;padding:6px 14px;">Loading...</div>
+        <div id="equityBadge" class="badge badge-default" style="font-size:13px;padding:6px 14px;" data-i18n="admin.staff.loadingGeneric">Loading...</div>
       </div>
     </div>
 
@@ -104,16 +104,16 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           <table class="data-table">
             <thead>
               <tr>
-                <th>Name</th>
-                <th class="hidden-mobile">Bank</th>
-                <th style="text-align:right;">Equity</th>
-                <th>Stripe</th>
-                <th>Status</th>
+                <th data-i18n="admin.staff.colName">Name</th>
+                <th class="hidden-mobile" data-i18n="admin.staff.colBank">Bank</th>
+                <th style="text-align:right;" data-i18n="admin.staff.colEquity">Equity</th>
+                <th data-i18n="admin.staff.colStripe">Stripe</th>
+                <th data-i18n="admin.staff.colStatus">Status</th>
                 <th></th>
               </tr>
             </thead>
             <tbody id="ownersTable">
-              <tr><td colspan="6" style="text-align:center;padding:40px;color:var(--color-text-muted);">Loading owners...</td></tr>
+              <tr><td colspan="6" style="text-align:center;padding:40px;color:var(--color-text-muted);" data-i18n="admin.staff.loadingOwners">Loading owners...</td></tr>
             </tbody>
           </table>
         </div>
@@ -125,57 +125,57 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     <div class="card" style="max-width:520px;width:100%;max-height:90vh;overflow-y:auto;">
       <div class="card-header">
         <div>
-          <div class="card-title" id="modalTitle">Add Owner</div>
-          <div class="card-subtitle">Equity changes are validated against the active-pool sum.</div>
+          <div class="card-title" id="modalTitle" data-i18n="admin.staff.modalAddOwnerTitle">Add Owner</div>
+          <div class="card-subtitle" data-i18n="admin.staff.modalSubtitle">Equity changes are validated against the active-pool sum.</div>
         </div>
       </div>
       <div class="card-body">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
           <div class="form-group" style="grid-column:span 2;margin-bottom:0;">
-            <label class="form-label">Name</label>
-            <input type="text" class="form-control" id="fName" placeholder="e.g. Santino">
+            <label class="form-label" data-i18n="admin.staff.formName">Name</label>
+            <input type="text" class="form-control" id="fName" data-i18n-placeholder="admin.staff.namePlaceholder" placeholder="e.g. Santino">
           </div>
           <div class="form-group" style="margin-bottom:0;">
-            <label class="form-label">Email</label>
+            <label class="form-label" data-i18n="admin.staff.formEmail">Email</label>
             <input type="email" class="form-control" id="fEmail">
           </div>
           <div class="form-group" style="margin-bottom:0;">
-            <label class="form-label">Phone</label>
+            <label class="form-label" data-i18n="admin.staff.formPhone">Phone</label>
             <input type="text" class="form-control" id="fPhone">
           </div>
           <div class="form-group" style="margin-bottom:0;">
-            <label class="form-label">Bank Name</label>
+            <label class="form-label" data-i18n="admin.staff.formBankName">Bank Name</label>
             <input type="text" class="form-control" id="fBankName">
           </div>
           <div class="form-group" style="margin-bottom:0;">
-            <label class="form-label">Account Number</label>
+            <label class="form-label" data-i18n="admin.staff.formAccountNumber">Account Number</label>
             <input type="text" class="form-control" id="fBankAcct">
           </div>
           <div class="form-group" style="margin-bottom:0;">
-            <label class="form-label">Equity Share (%)</label>
+            <label class="form-label" data-i18n="admin.staff.formEquityShare">Equity Share (%)</label>
             <input type="number" step="0.01" min="0" max="100" class="form-control" id="fEquity">
           </div>
           <div class="form-group" style="margin-bottom:0;">
             <label class="form-label" style="display:flex;align-items:center;gap:8px;height:38px;">
               <input type="checkbox" id="fStripe">
-              Receives Stripe payouts
+              <span data-i18n="admin.staff.formReceivesStripe">Receives Stripe payouts</span>
             </label>
           </div>
           <div class="form-group" style="grid-column:span 2;margin-bottom:0;">
             <label class="form-label" style="display:flex;align-items:center;gap:8px;">
               <input type="checkbox" id="fActive" checked>
-              Active owner
+              <span data-i18n="admin.staff.formActiveOwner">Active owner</span>
             </label>
           </div>
           <div class="form-group" style="grid-column:span 2;margin-bottom:0;">
-            <label class="form-label">Note</label>
-            <input type="text" class="form-control" id="fNote" placeholder="Optional note">
+            <label class="form-label" data-i18n="admin.staff.formNote">Note</label>
+            <input type="text" class="form-control" id="fNote" data-i18n-placeholder="admin.staff.notePlaceholder" placeholder="Optional note">
           </div>
         </div>
         <div id="modalError" style="display:none;color:var(--color-danger);font-size:12px;margin-top:12px;"></div>
         <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;">
-          <button class="btn btn-secondary" id="cancelModalBtn">Cancel</button>
-          <button class="btn btn-primary" id="saveOwnerBtn">Save</button>
+          <button class="btn btn-secondary" id="cancelModalBtn" data-i18n="admin.staff.cancel">Cancel</button>
+          <button class="btn btn-primary" id="saveOwnerBtn" data-i18n="admin.staff.save">Save</button>
         </div>
       </div>
     </div>
@@ -183,6 +183,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 </AdminLayout>
 
 <script>
+  import { t, getLocale, translatePage } from '../../i18n/index.js';
+
   const API = import.meta.env.PUBLIC_API_URL;
   const token = localStorage.getItem('token');
 
@@ -235,38 +237,48 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   }
 
   function describeHeadcountRates(staff) {
+    const isVi = getLocale() === 'vi';
     const group = Array.isArray(staff.headcountTiers) && staff.headcountTiers.length > 0
-      ? `Group ${staff.headcountTiers.length} rung${staff.headcountTiers.length === 1 ? '' : 's'}${staff.useMarginalHeadcountTiers === false ? ', flat' : ''}`
-      : `Group ${(staff.ratePerHead ?? 0).toLocaleString()} VND/head`;
+      ? (isVi
+          ? `Nhóm ${staff.headcountTiers.length} bậc${staff.useMarginalHeadcountTiers === false ? ', cố định' : ''}`
+          : `Group ${staff.headcountTiers.length} rung${staff.headcountTiers.length === 1 ? '' : 's'}${staff.useMarginalHeadcountTiers === false ? ', flat' : ''}`)
+      : (isVi
+          ? `Nhóm ${(staff.ratePerHead ?? 0).toLocaleString()} VND/người`
+          : `Group ${(staff.ratePerHead ?? 0).toLocaleString()} VND/head`);
     const hasPrivateSpecific = (Array.isArray(staff.privateHeadcountTiers) && staff.privateHeadcountTiers.length > 0)
       || (staff.privateRatePerHead ?? 0) > 0;
     if (!hasPrivateSpecific) return group;
 
     const privateLabel = Array.isArray(staff.privateHeadcountTiers) && staff.privateHeadcountTiers.length > 0
-      ? `Private ${staff.privateHeadcountTiers.length} rung${staff.privateHeadcountTiers.length === 1 ? '' : 's'}`
-      : `Private ${(staff.privateRatePerHead ?? 0).toLocaleString()} VND/head`;
+      ? (isVi
+          ? `Riêng tư ${staff.privateHeadcountTiers.length} bậc`
+          : `Private ${staff.privateHeadcountTiers.length} rung${staff.privateHeadcountTiers.length === 1 ? '' : 's'}`)
+      : (isVi
+          ? `Riêng tư ${(staff.privateRatePerHead ?? 0).toLocaleString()} VND/người`
+          : `Private ${(staff.privateRatePerHead ?? 0).toLocaleString()} VND/head`);
     return `${group} | ${privateLabel}`;
   }
 
   function roleLabel(roleName) {
     return {
-      INSTRUCTOR: 'Instructor',
-      MANAGER: 'Studio Manager',
-      RECEPTIONIST: 'Receptionist',
-      FREELANCE: 'Freelance Instructor',
-      OWNER: 'Owner',
-    }[String(roleName || '').toUpperCase()] || (roleName || 'Instructor');
+      INSTRUCTOR: t('admin.staff.roleInstructor'),
+      MANAGER: t('admin.staff.roleManager'),
+      RECEPTIONIST: t('admin.staff.roleReceptionist'),
+      FREELANCE: t('admin.staff.roleFreelance'),
+      OWNER: t('admin.staff.roleOwner'),
+    }[String(roleName || '').toUpperCase()] || (roleName || t('admin.staff.roleInstructor'));
   }
 
   function statusBadge(isActive) {
     return isActive
-      ? '<span class="badge badge-success">Active</span>'
-      : '<span class="badge" style="background:rgba(148,163,184,0.14);color:#cbd5e1;border:1px solid rgba(148,163,184,0.28);">Inactive</span>';
+      ? `<span class="badge badge-success">${t('admin.staff.statusActive')}</span>`
+      : `<span class="badge" style="background:rgba(148,163,184,0.14);color:#cbd5e1;border:1px solid rgba(148,163,184,0.28);">${t('admin.staff.statusInactive')}</span>`;
   }
 
   async function toggleStaffStatus(id, nextIsActive) {
     const action = nextIsActive ? 'activate' : 'deactivate';
-    if (!confirm(`Are you sure you want to ${action} this staff member?`)) return;
+    const confirmMsg = nextIsActive ? t('admin.staff.confirmActivate') : t('admin.staff.confirmDeactivate');
+    if (!confirm(confirmMsg)) return;
 
     try {
       const res = await fetch(`${API}/api/staff/${id}/status`, {
@@ -280,14 +292,14 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       if (!res.ok) throw new Error();
       await loadStaff();
     } catch {
-      alert(`Could not ${action} this staff member. Please try again.`);
+      alert(nextIsActive ? t('admin.staff.errorActivate') : t('admin.staff.errorDeactivate'));
     }
   }
 
   async function loadStaff() {
     const table = document.getElementById('staffTable');
     if (!canViewStaff) {
-      table.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--color-text-muted);">Staff management is not available for this role.</td></tr>`;
+      table.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--color-text-muted);">${t('admin.staff.staffNotAvailable')}</td></tr>`;
       return;
     }
 
@@ -299,10 +311,10 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       table.innerHTML = Array.isArray(data) && data.length
         ? data.map((s) => {
             const modelLabel = {
-              PERCENTAGE_TIERED: 'Tiered %',
-              FIXED_HEADCOUNT: 'Fixed per head',
-              FIXED_SALARY: 'Fixed salary',
-              REVENUE_SPLIT: 'Revenue split',
+              PERCENTAGE_TIERED: t('admin.staff.modelTiered'),
+              FIXED_HEADCOUNT: t('admin.staff.modelFixedHeadcount'),
+              FIXED_SALARY: t('admin.staff.modelFixedSalary'),
+              REVENUE_SPLIT: t('admin.staff.modelRevenueSplit'),
             };
             return `
               <tr>
@@ -322,31 +334,31 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
                     onclick="toggleStaffStatus('${s.id}', ${s.isActive === false ? 'true' : 'false'})"
                     style="${s.isActive === false ? 'color:rgb(34,197,94);' : 'color:var(--color-danger);'}"
                   >
-                    ${s.isActive === false ? 'Activate' : 'Deactivate'}
+                    ${s.isActive === false ? t('admin.staff.activate') : t('admin.staff.deactivate')}
                   </button>
-                  <button class="btn btn-ghost btn-sm btn-icon" title="Edit" onclick="window.location.href='/admin/staff-form?id='+encodeURIComponent('${s.id}')">
+                  <button class="btn btn-ghost btn-sm btn-icon" title="${t('admin.staff.editTitle')}" onclick="window.location.href='/admin/staff-form?id='+encodeURIComponent('${s.id}')">
                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                   </button>
                 </td>
               </tr>`;
           }).join('')
-        : `<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--color-text-muted);">No staff members found</td></tr>`;
+        : `<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--color-text-muted);">${t('admin.staff.noStaffFound')}</td></tr>`;
     } catch {
-      table.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--color-danger);">Error loading staff.</td></tr>`;
+      table.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--color-danger);">${t('admin.staff.errorLoadingStaff')}</td></tr>`;
     }
   }
 
   function renderOwnersTable() {
     const tbody = document.getElementById('ownersTable');
     if (!canViewOwners) {
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--color-text-muted);">Owner records are available to admin users.</td></tr>';
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--color-text-muted);">${t('admin.staff.ownersAdminOnly')}</td></tr>`;
       document.getElementById('equitySumValue').textContent = '—';
-      document.getElementById('equityBadge').textContent = 'Admin only';
+      document.getElementById('equityBadge').textContent = t('admin.staff.adminOnly');
       return;
     }
 
     if (!owners.length) {
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--color-text-muted);">No owners yet. Click Add owner to get started.</td></tr>';
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--color-text-muted);">${t('admin.staff.noOwnersYet')}</td></tr>`;
     } else {
       tbody.innerHTML = owners.map((o) => `
         <tr>
@@ -359,11 +371,11 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
             <div style="font-size:12px;color:var(--color-text-muted);">${escapeHtml(o.bankAccountNumber || '')}</div>
           </td>
           <td style="text-align:right;font-weight:600;font-family:'Inter', -apple-system, sans-serif;font-size:18px;">${o.equitySharePercentage}%</td>
-          <td>${o.receivesStripePayouts ? '<span class="badge badge-success">Routed</span>' : '<span class="badge badge-default">—</span>'}</td>
-          <td>${o.isActiveOwner ? '<span class="badge badge-success">Active</span>' : '<span class="badge badge-default">Inactive</span>'}</td>
+          <td>${o.receivesStripePayouts ? `<span class="badge badge-success">${t('admin.staff.routed')}</span>` : '<span class="badge badge-default">—</span>'}</td>
+          <td>${o.isActiveOwner ? `<span class="badge badge-success">${t('admin.staff.statusActive')}</span>` : `<span class="badge badge-default">${t('admin.staff.statusInactive')}</span>`}</td>
           <td style="text-align:right;">
-            <button class="btn btn-ghost btn-sm" data-edit="${o.profileId}">Edit</button>
-            <button class="btn btn-ghost btn-sm" data-del="${o.profileId}" style="color:var(--color-danger);">Delete</button>
+            <button class="btn btn-ghost btn-sm" data-edit="${o.profileId}">${t('admin.staff.edit')}</button>
+            <button class="btn btn-ghost btn-sm" data-del="${o.profileId}" style="color:var(--color-danger);">${t('admin.staff.delete')}</button>
           </td>
         </tr>
       `).join('');
@@ -378,13 +390,13 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     const badge = document.getElementById('equityBadge');
     if (Math.abs(activeSum - 100) < 0.01) {
       badge.className = 'badge badge-success';
-      badge.textContent = 'Balanced ✓';
+      badge.textContent = t('admin.staff.balanced');
     } else if (activeSum === 0) {
       badge.className = 'badge badge-default';
-      badge.textContent = 'No active owners';
+      badge.textContent = t('admin.staff.noActiveOwners');
     } else {
       badge.className = 'badge badge-danger';
-      badge.textContent = `Off by ${(100 - activeSum).toFixed(2)}%`;
+      badge.textContent = t('admin.staff.offBy', { pct: (100 - activeSum).toFixed(2) });
     }
   }
 
@@ -400,9 +412,9 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       owners = await r.json();
       renderOwnersTable();
     } catch {
-      document.getElementById('ownersTable').innerHTML = '<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--color-danger);">Error loading owners.</td></tr>';
+      document.getElementById('ownersTable').innerHTML = `<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--color-danger);">${t('admin.staff.errorLoadingOwners')}</td></tr>`;
       document.getElementById('equitySumValue').textContent = '—';
-      document.getElementById('equityBadge').textContent = 'Load failed';
+      document.getElementById('equityBadge').textContent = t('admin.staff.loadFailed');
     }
   }
 
@@ -428,7 +440,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     const owner = owners.find((x) => x.profileId === profileId);
     if (!owner) return;
     editing = owner;
-    document.getElementById('modalTitle').textContent = 'Edit Owner';
+    document.getElementById('modalTitle').textContent = t('admin.staff.modalEditOwnerTitle');
     document.getElementById('fName').value = owner.name || '';
     document.getElementById('fEmail').value = owner.email || '';
     document.getElementById('fPhone').value = owner.phone || '';
@@ -463,18 +475,18 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       body: JSON.stringify(payload),
     });
     if (!r.ok) {
-      const body = await r.json().catch(() => ({ message: 'Save failed' }));
-      errEl.textContent = body.message || 'Save failed';
+      const body = await r.json().catch(() => ({ message: t('admin.staff.saveFailed') }));
+      errEl.textContent = body.message || t('admin.staff.saveFailed');
       errEl.style.display = 'block';
       return;
     }
     closeModal();
     await loadOwners();
-    window.showToast && window.showToast('Owner saved');
+    window.showToast && window.showToast(t('admin.staff.ownerSaved'));
   }
 
   async function deleteOwner(profileId) {
-    if (!confirm('Delete this owner profile? The underlying staff record will be preserved.')) return;
+    if (!confirm(t('admin.staff.confirmDeleteOwner'))) return;
     await fetch(`${API}/api/owners/${profileId}`, {
       method: 'DELETE',
       headers: { 'Authorization': 'Bearer ' + token },
@@ -490,7 +502,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   });
   document.getElementById('addOwnerBtn').addEventListener('click', () => {
     editing = null;
-    document.getElementById('modalTitle').textContent = 'Add Owner';
+    document.getElementById('modalTitle').textContent = t('admin.staff.modalAddOwnerTitle');
     clearForm();
     openModal();
   });
@@ -498,6 +510,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   document.getElementById('saveOwnerBtn').addEventListener('click', saveOwner);
 
   if (activeTab === 'owners' && !canViewOwners) activeTab = 'staff';
+  translatePage();
   setTab(activeTab);
   loadStaff();
   loadOwners();

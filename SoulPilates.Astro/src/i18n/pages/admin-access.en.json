@@ -1,0 +1,28 @@
+{
+  "admin": {
+    "access": {
+      "title": "Users & Access",
+      "subtitle": "Grant individual login accounts access to specific admin pages — for example, let one instructor open Clients while others cannot.",
+      "infoPart1": "Tick or untick any page to control exactly what each account can access. Saving switches that account to ",
+      "infoCustomAccess": "custom access",
+      "infoPart2": " — the ticked pages become the complete list (role defaults no longer apply). Use ",
+      "infoResetDefaults": "Reset to role defaults",
+      "infoPart3": " to hand control back to the account's role. Changes take effect the next time the user signs in.",
+      "loadingAccounts": "Loading accounts…",
+      "badgeYou": "You",
+      "badgeCustomAccess": "Custom access",
+      "badgeRoleDefaults": "Role defaults",
+      "cantLimitOwnAccess": "You can't limit your own access",
+      "resetToRoleDefaults": "Reset to role defaults",
+      "save": "Save",
+      "saving": "Saving…",
+      "savedNeedsSignIn": "Saved — user must sign in again for changes to apply.",
+      "saveFailed": "Could not save. Try again.",
+      "resetting": "Resetting…",
+      "resetNeedsSignIn": "Reset to role defaults — user must sign in again.",
+      "resetFailed": "Could not reset. Try again.",
+      "noAccountsFound": "No accounts found.",
+      "couldNotLoadAccounts": "Could not load accounts. You may not have permission."
+    }
+  }
+}

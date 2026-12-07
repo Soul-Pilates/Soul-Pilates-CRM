@@ -1,0 +1,16 @@
+{
+  "admin": {
+    "imageUploadField": {
+      "replace": "Replace",
+      "remove": "Remove",
+      "dropPlaceholder": "Drop an image or click to browse",
+      "uploading": "Uploading…",
+      "removing": "Removing…",
+      "saveFormFirst": "Save the form first to enable upload.",
+      "uploadEndpointNotConfigured": "Upload endpoint not configured.",
+      "uploadFailed": "Upload failed.",
+      "removeFailed": "Remove failed.",
+      "confirmRemove": "Remove this image?"
+    }
+  }
+}

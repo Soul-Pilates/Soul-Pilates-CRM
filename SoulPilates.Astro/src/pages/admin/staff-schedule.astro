@@ -5,29 +5,29 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
   <div class="page-header">
     <div>
-      <div class="page-title">Staff Schedule</div>
-      <div class="page-subtitle">Manage working hours, lunch breaks &amp; shifts — recurring weekly or one-off.</div>
+      <div class="page-title" data-i18n="admin.staffSchedule.title">Staff Schedule</div>
+      <div class="page-subtitle" data-i18n="admin.staffSchedule.subtitle">Manage working hours, lunch breaks &amp; shifts — recurring weekly or one-off.</div>
     </div>
     <button class="btn btn-primary" id="addShiftBtn">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px;height:16px;"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-      Add Shift
+      <span data-i18n="admin.staffSchedule.addShift">Add Shift</span>
     </button>
   </div>
 
   <div class="ss-toolbar">
     <div class="ss-nav">
-      <button class="ss-navbtn" id="prevBtn">‹</button>
-      <button class="ss-today" id="todayBtn">Today</button>
-      <button class="ss-navbtn" id="nextBtn">›</button>
+      <button class="ss-navbtn" id="prevBtn" aria-label="Previous" data-i18n-aria="admin.staffSchedule.previous">‹</button>
+      <button class="ss-today" id="todayBtn" data-i18n="admin.staffSchedule.today">Today</button>
+      <button class="ss-navbtn" id="nextBtn" aria-label="Next" data-i18n-aria="admin.staffSchedule.next">›</button>
       <span class="ss-period"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px;"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><strong id="periodLabel">—</strong></span>
       <div class="ss-viewtog">
-        <button type="button" class="ss-vt active" data-view="week">Week</button>
-        <button type="button" class="ss-vt" data-view="month">Month</button>
+        <button type="button" class="ss-vt active" data-view="week" data-i18n="admin.staffSchedule.week">Week</button>
+        <button type="button" class="ss-vt" data-view="month" data-i18n="admin.staffSchedule.month">Month</button>
       </div>
     </div>
     <div class="ss-filters">
       <div class="ss-chips" id="chips"></div>
-      <select id="staffFilter" class="ss-allsel"><option value="">All staff</option></select>
+      <select id="staffFilter" class="ss-allsel"><option value="" data-i18n="admin.staffSchedule.allStaff">All staff</option></select>
     </div>
   </div>
 
@@ -40,59 +40,59 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   </div>
 
   <div class="ss-month" id="monthCal" style="display:none;">
-    <div class="ss-mhead"><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div></div>
+    <div class="ss-mhead"><div data-i18n="admin.staffSchedule.dayMon">Mon</div><div data-i18n="admin.staffSchedule.dayTue">Tue</div><div data-i18n="admin.staffSchedule.dayWed">Wed</div><div data-i18n="admin.staffSchedule.dayThu">Thu</div><div data-i18n="admin.staffSchedule.dayFri">Fri</div><div data-i18n="admin.staffSchedule.daySat">Sat</div><div data-i18n="admin.staffSchedule.daySun">Sun</div></div>
     <div class="ss-mgrid" id="monthGrid"></div>
   </div>
 
   <div class="ss-overview">
-    <div class="ss-ov-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> <span id="ovTitle">Weekly Overview</span></div>
-    <div class="ss-ov-stat"><span>Total Staff</span><strong id="ovStaff">0</strong></div>
-    <div class="ss-ov-stat"><span>Total Shifts</span><strong id="ovShifts">0</strong></div>
-    <div class="ss-ov-stat"><span>Total Working Hours</span><strong id="ovWork">0h</strong></div>
-    <div class="ss-ov-stat"><span>Total Lunch Hours</span><strong id="ovLunch">0h</strong></div>
+    <div class="ss-ov-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> <span id="ovTitle" data-i18n="admin.staffSchedule.weeklyOverview">Weekly Overview</span></div>
+    <div class="ss-ov-stat"><span data-i18n="admin.staffSchedule.totalStaff">Total Staff</span><strong id="ovStaff">0</strong></div>
+    <div class="ss-ov-stat"><span data-i18n="admin.staffSchedule.totalShifts">Total Shifts</span><strong id="ovShifts">0</strong></div>
+    <div class="ss-ov-stat"><span data-i18n="admin.staffSchedule.totalWorkingHours">Total Working Hours</span><strong id="ovWork">0h</strong></div>
+    <div class="ss-ov-stat"><span data-i18n="admin.staffSchedule.totalLunchHours">Total Lunch Hours</span><strong id="ovLunch">0h</strong></div>
   </div>
-  <div class="ss-tip">💡 <strong>Tip:</strong> Click any day to add a shift, or click a shift to edit it.</div>
+  <div class="ss-tip">💡 <strong data-i18n="admin.staffSchedule.tipLabel">Tip:</strong> <span data-i18n="admin.staffSchedule.tipText">Click any day to add a shift, or click a shift to edit it.</span></div>
 
   <!-- Add/Edit shift modal -->
   <div id="shiftModal" class="ss-modal-bg" style="display:none;">
     <div class="ss-modal">
-      <div class="ss-modal-head"><span id="shiftModalTitle">Add Shift</span><button class="ss-modal-x" id="shiftModalClose">✕</button></div>
+      <div class="ss-modal-head"><span id="shiftModalTitle" data-i18n="admin.staffSchedule.addShift">Add Shift</span><button class="ss-modal-x" id="shiftModalClose" aria-label="Close" data-i18n-aria="admin.staffSchedule.close">✕</button></div>
       <div class="ss-modal-body">
         <input type="hidden" id="shiftId" />
-        <label class="ss-lbl">Staff member</label>
+        <label class="ss-lbl" data-i18n="admin.staffSchedule.staffMember">Staff member</label>
         <select id="fStaff" class="form-control"></select>
-        <label class="ss-lbl">Repeats</label>
+        <label class="ss-lbl" data-i18n="admin.staffSchedule.repeats">Repeats</label>
         <div class="ss-seg">
-          <button type="button" class="ss-seg-btn active" data-repeat="weekly">Every week</button>
-          <button type="button" class="ss-seg-btn" data-repeat="oneoff">One day only</button>
+          <button type="button" class="ss-seg-btn active" data-repeat="weekly" data-i18n="admin.staffSchedule.everyWeek">Every week</button>
+          <button type="button" class="ss-seg-btn" data-repeat="oneoff" data-i18n="admin.staffSchedule.oneDayOnly">One day only</button>
         </div>
         <div id="weeklyRow">
-          <label class="ss-lbl">Days of week</label>
+          <label class="ss-lbl" data-i18n="admin.staffSchedule.daysOfWeek">Days of week</label>
           <div class="ss-days" id="fDays">
-            <button type="button" class="ss-day" data-d="1">Mon</button><button type="button" class="ss-day" data-d="2">Tue</button>
-            <button type="button" class="ss-day" data-d="3">Wed</button><button type="button" class="ss-day" data-d="4">Thu</button>
-            <button type="button" class="ss-day" data-d="5">Fri</button><button type="button" class="ss-day" data-d="6">Sat</button>
-            <button type="button" class="ss-day" data-d="0">Sun</button>
+            <button type="button" class="ss-day" data-d="1" data-i18n="admin.staffSchedule.dayMon">Mon</button><button type="button" class="ss-day" data-d="2" data-i18n="admin.staffSchedule.dayTue">Tue</button>
+            <button type="button" class="ss-day" data-d="3" data-i18n="admin.staffSchedule.dayWed">Wed</button><button type="button" class="ss-day" data-d="4" data-i18n="admin.staffSchedule.dayThu">Thu</button>
+            <button type="button" class="ss-day" data-d="5" data-i18n="admin.staffSchedule.dayFri">Fri</button><button type="button" class="ss-day" data-d="6" data-i18n="admin.staffSchedule.daySat">Sat</button>
+            <button type="button" class="ss-day" data-d="0" data-i18n="admin.staffSchedule.daySun">Sun</button>
           </div>
           <div class="ss-dayquick">
-            <button type="button" class="ss-quick" data-set="1,2,3,4,5">Weekdays</button>
-            <button type="button" class="ss-quick" data-set="0,6">Weekend</button>
-            <button type="button" class="ss-quick" data-set="0,1,2,3,4,5,6">Every day</button>
+            <button type="button" class="ss-quick" data-set="1,2,3,4,5" data-i18n="admin.staffSchedule.weekdays">Weekdays</button>
+            <button type="button" class="ss-quick" data-set="0,6" data-i18n="admin.staffSchedule.weekend">Weekend</button>
+            <button type="button" class="ss-quick" data-set="0,1,2,3,4,5,6" data-i18n="admin.staffSchedule.everyDay">Every day</button>
           </div>
         </div>
-        <div id="oneoffRow" style="display:none;"><label class="ss-lbl">Date</label><input type="date" id="fDate" class="form-control" /></div>
-        <div class="ss-2col"><div><label class="ss-lbl">Start</label><input type="time" id="fStart" class="form-control" value="08:00" /></div><div><label class="ss-lbl">End</label><input type="time" id="fEnd" class="form-control" value="17:00" /></div></div>
-        <label class="ss-lbl">Breaks (e.g. lunch)</label>
+        <div id="oneoffRow" style="display:none;"><label class="ss-lbl" data-i18n="admin.staffSchedule.date">Date</label><input type="date" id="fDate" class="form-control" /></div>
+        <div class="ss-2col"><div><label class="ss-lbl" data-i18n="admin.staffSchedule.start">Start</label><input type="time" id="fStart" class="form-control" value="08:00" /></div><div><label class="ss-lbl" data-i18n="admin.staffSchedule.end">End</label><input type="time" id="fEnd" class="form-control" value="17:00" /></div></div>
+        <label class="ss-lbl" data-i18n="admin.staffSchedule.breaks">Breaks (e.g. lunch)</label>
         <div id="breaksList"></div>
-        <button type="button" class="btn btn-ghost btn-sm" id="addBreakBtn">+ Add break</button>
-        <div class="ss-2col" style="margin-top:4px;"><div><label class="ss-lbl">Label (optional)</label><input type="text" id="fLabel" class="form-control" placeholder="e.g. Reception" /></div><div><label class="ss-lbl">Colour</label><div class="ss-swatches" id="swatches"></div><input type="hidden" id="fColor" value="#EA6A24" /></div></div>
-        <div id="validRow" class="ss-2col"><div><label class="ss-lbl">Starts on (optional)</label><input type="date" id="fValidFrom" class="form-control" /></div><div><label class="ss-lbl">Ends on (optional)</label><input type="date" id="fValidTo" class="form-control" /></div></div>
+        <button type="button" class="btn btn-ghost btn-sm" id="addBreakBtn" data-i18n="admin.staffSchedule.addBreak">+ Add break</button>
+        <div class="ss-2col" style="margin-top:4px;"><div><label class="ss-lbl" data-i18n="admin.staffSchedule.labelOptional">Label (optional)</label><input type="text" id="fLabel" class="form-control" placeholder="e.g. Reception" data-i18n-placeholder="admin.staffSchedule.labelPlaceholder" /></div><div><label class="ss-lbl" data-i18n="admin.staffSchedule.colour">Colour</label><div class="ss-swatches" id="swatches"></div><input type="hidden" id="fColor" value="#EA6A24" /></div></div>
+        <div id="validRow" class="ss-2col"><div><label class="ss-lbl" data-i18n="admin.staffSchedule.startsOnOptional">Starts on (optional)</label><input type="date" id="fValidFrom" class="form-control" /></div><div><label class="ss-lbl" data-i18n="admin.staffSchedule.endsOnOptional">Ends on (optional)</label><input type="date" id="fValidTo" class="form-control" /></div></div>
         <div class="ss-err" id="shiftErr"></div>
       </div>
       <div class="ss-modal-foot">
-        <button class="btn btn-ghost" id="skipDayBtn" style="display:none;margin-right:auto;">Remove this day only</button>
-        <button class="btn btn-ghost" id="deleteShiftBtn" style="display:none;color:var(--color-danger);">Delete series</button>
-        <button class="btn btn-primary" id="saveShiftBtn">Save shift</button>
+        <button class="btn btn-ghost" id="skipDayBtn" style="display:none;margin-right:auto;" data-i18n="admin.staffSchedule.removeThisDayOnly">Remove this day only</button>
+        <button class="btn btn-ghost" id="deleteShiftBtn" style="display:none;color:var(--color-danger);" data-i18n="admin.staffSchedule.deleteSeries">Delete series</button>
+        <button class="btn btn-primary" id="saveShiftBtn" data-i18n="admin.staffSchedule.saveShift">Save shift</button>
       </div>
     </div>
   </div>
@@ -189,12 +189,15 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 </style>
 
 <script>
+  import { t, getLocale, translatePage } from '/src/i18n/index.js';
   const API = import.meta.env.PUBLIC_API_URL;
   const token = localStorage.getItem('token');
   const H = { headers: { Authorization: 'Bearer ' + token } };
   const HJ = { headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' } };
   const COLORS = ['#EA6A24','#3B82F6','#8B5CF6','#22C55E','#EAB308','#EC4899','#14B8A6','#F97316'];
   const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const DOW_VI = ['CN','Th 2','Th 3','Th 4','Th 5','Th 6','Th 7'];
+  const dowLabel = (idx) => (getLocale() === 'vi' ? DOW_VI[idx] : DOW[idx]);
   const DAY_START = 7, DAY_END = 20, HOUR_PX = 40;
 
   let weekStart = mondayOf(new Date());
@@ -219,8 +222,10 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     document.querySelectorAll('.ss-chip-f').forEach(c => c.addEventListener('click', () => {
       const id=c.dataset.id; hidden.has(id)?hidden.delete(id):hidden.add(id); c.classList.toggle('off', hidden.has(id)); load();
     }));
-    document.getElementById('staffFilter').innerHTML = `<option value="">All staff (${staffList.length})</option>` + staffList.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');
-    document.getElementById('fStaff').innerHTML = staffList.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('') || '<option value="">No staff</option>';
+    const allStaffLabel = getLocale() === 'vi' ? `Tất cả nhân viên (${staffList.length})` : `All staff (${staffList.length})`;
+    document.getElementById('staffFilter').innerHTML = `<option value="">${allStaffLabel}</option>` + staffList.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');
+    const noStaffLabel = getLocale() === 'vi' ? 'Chưa có nhân viên' : 'No staff';
+    document.getElementById('fStaff').innerHTML = staffList.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('') || `<option value="">${noStaffLabel}</option>`;
   }
 
   const monthGridStart = () => mondayOf(monthAnchor);
@@ -233,13 +238,15 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
   async function load() {
     if (viewMode === 'month') return loadMonth();
-    document.getElementById('periodLabel').textContent = addDays(weekStart,3).toLocaleDateString('en-US',{month:'long',year:'numeric'});
+    const loc = getLocale() === 'vi' ? 'vi-VN' : 'en-US';
+    document.getElementById('periodLabel').textContent = addDays(weekStart,3).toLocaleDateString(loc,{month:'long',year:'numeric'});
     const occ = await fetchOcc(iso(weekStart), iso(addDays(weekStart,6)));
     render(occ);
   }
 
   async function loadMonth() {
-    document.getElementById('periodLabel').textContent = monthAnchor.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+    const loc = getLocale() === 'vi' ? 'vi-VN' : 'en-US';
+    document.getElementById('periodLabel').textContent = monthAnchor.toLocaleDateString(loc,{month:'long',year:'numeric'});
     const gs = monthGridStart(), ge = addDays(gs,41);
     const occ = await fetchOcc(iso(gs), iso(ge));
     renderMonth(occ, gs);
@@ -259,7 +266,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         const col=o.color||staffColor(o.staffId);
         chips+=`<div class="ss-mchip" style="background:${hex2rgba(col,.14)};border-color:${hex2rgba(col,.45)};" data-o='${esc(JSON.stringify(o))}'><span class="d" style="background:${col}"></span><span class="nm">${esc(o.staffName||'')}</span><span class="tm">${fmtT(toMin(o.startTime))}</span></div>`;
       });
-      if(items.length>4) chips+=`<div class="ss-mmore">+${items.length-4} more</div>`;
+      if(items.length>4) chips+=`<div class="ss-mmore">+${items.length-4} ${getLocale()==='vi'?'nữa':'more'}</div>`;
       html+=`<div class="${cls.join(' ')}" data-date="${dIso}"><div class="ss-mdn">${d.getDate()}</div>${chips}</div>`;
     }
     const grid=document.getElementById('monthGrid'); grid.innerHTML=html;
@@ -290,7 +297,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     const todayIso = iso(new Date());
     // header
     let head = '<div></div>';
-    for(let i=0;i<7;i++){ const d=addDays(weekStart,i); head+=`<div class="${iso(d)===todayIso?'today':''}"><div class="dn">${DOW[d.getDay()]}</div><div class="dd">${d.getDate()}</div></div>`; }
+    for(let i=0;i<7;i++){ const d=addDays(weekStart,i); head+=`<div class="${iso(d)===todayIso?'today':''}"><div class="dn">${dowLabel(d.getDay())}</div><div class="dd">${d.getDate()}</div></div>`; }
     document.getElementById('calHead').innerHTML = head;
     // gutter
     let g=''; for(let h=DAY_START;h<DAY_END;h++){ const ap=h>=12?'PM':'AM',hh=h%12||12; g+=`<div class="ss-ghour">${hh} ${ap}</div>`; }
@@ -303,7 +310,9 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       const items=(byDay[dIso]||[]).slice().sort((a,b)=>toMin(a.startTime)-toMin(b.startTime));
       let inner=''; for(let h=DAY_START;h<DAY_END;h++) inner+='<div class="ss-hline"></div>';
       if(!items.length){
-        inner += `<div class="ss-empty"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg><div class="e1">No shifts</div><div class="e2">Day off</div></div>`;
+        const noShiftsLabel = getLocale()==='vi' ? 'Không có ca' : 'No shifts';
+        const dayOffLabel = getLocale()==='vi' ? 'Ngày nghỉ' : 'Day off';
+        inner += `<div class="ss-empty"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg><div class="e1">${noShiftsLabel}</div><div class="e2">${dayOffLabel}</div></div>`;
       } else {
         // lane assignment for overlapping shifts
         const lanes=[]; items.forEach(o=>{ const s=toMin(o.startTime),e=toMin(o.endTime); let pl=false; for(let l=0;l<lanes.length;l++){ if(lanes[l]<=s){ o._l=l; lanes[l]=e; pl=true; break; } } if(!pl){ o._l=lanes.length; lanes.push(e); } });
@@ -319,8 +328,9 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
                 <div class="sn"><span class="d" style="background:${col}"></span>${esc(o.staffName||'')}</div>
                 <div class="st">${fmtT(seg.s)} – ${fmtT(seg.e)}${o.label?' · '+esc(o.label):''}</div></div>`;
             } else {
+              const lunchBreakLabel = getLocale()==='vi' ? 'Nghỉ ăn trưa' : 'Lunch Break';
               inner+=`<div class="ss-seg-block ss-seg-break" style="${style}" data-o='${esc(JSON.stringify(o))}'>
-                <div class="bt">🍴 Lunch Break</div><div class="bh">${fmtT(seg.s)} – ${fmtT(seg.e)}</div></div>`;
+                <div class="bt">🍴 ${lunchBreakLabel}</div><div class="bh">${fmtT(seg.s)} – ${fmtT(seg.e)}</div></div>`;
             }
           });
         });
@@ -351,7 +361,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
   function openAdd(dateIso){
     const d=dateIso?new Date(dateIso+'T00:00:00'):new Date();
-    document.getElementById('shiftModalTitle').textContent='Add Shift'; document.getElementById('shiftId').value='';
+    document.getElementById('shiftModalTitle').textContent=t('admin.staffSchedule.addShift')||'Add Shift'; document.getElementById('shiftId').value='';
     document.getElementById('fStaff').selectedIndex=0; setRepeat('weekly');
     selectedDays=new Set([d.getDay()]); renderDays();
     document.getElementById('fDate').value=dateIso||iso(new Date());
@@ -359,13 +369,14 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     document.getElementById('fLabel').value=''; document.getElementById('fValidFrom').value=''; document.getElementById('fValidTo').value='';
     colorSel='#EA6A24'; document.getElementById('fColor').value=colorSel; breaksDraft=[{open:'12:00',close:'13:00'}]; editingOccDate=null;
     document.getElementById('deleteShiftBtn').style.display='none'; document.getElementById('skipDayBtn').style.display='none';
-    renderSwatches(); renderBreaks(); showErr(''); if(!staffList.length) showErr('No active staff — add staff in Team first.');
+    renderSwatches(); renderBreaks(); showErr('');
+    if(!staffList.length) showErr(getLocale()==='vi' ? 'Chưa có nhân viên nào đang hoạt động — hãy thêm nhân viên trong mục Đội ngũ trước.' : 'No active staff — add staff in Team first.');
     modal.style.display='flex';
   }
   async function openEdit(o){
     let raw=null; try{ raw=(await(await fetch(`${API}/api/staff-shifts/raw`,H)).json()).find(s=>s.id===o.shiftId); }catch(e){}
     if(!raw) return;
-    document.getElementById('shiftModalTitle').textContent='Edit Shift'; document.getElementById('shiftId').value=raw.id;
+    document.getElementById('shiftModalTitle').textContent=getLocale()==='vi' ? 'Sửa ca làm' : 'Edit Shift'; document.getElementById('shiftId').value=raw.id;
     document.getElementById('fStaff').value=raw.staffId; setRepeat(raw.isRecurring?'weekly':'oneoff');
     selectedDays=new Set((raw.daysOfWeek&&raw.daysOfWeek.length)?raw.daysOfWeek:[raw.dayOfWeek]); renderDays();
     document.getElementById('fDate').value=raw.specificDate||o.date;
@@ -377,16 +388,18 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   }
   function collect(){ const rec=repeatMode==='weekly'; return { staffId:document.getElementById('fStaff').value, isRecurring:rec, daysOfWeek:[...selectedDays], specificDate:rec?null:document.getElementById('fDate').value, startTime:document.getElementById('fStart').value, endTime:document.getElementById('fEnd').value, breaks:breaksDraft.filter(b=>b.open&&b.close), label:document.getElementById('fLabel').value||null, color:document.getElementById('fColor').value, validFrom:rec?(document.getElementById('fValidFrom').value||null):null, validTo:rec?(document.getElementById('fValidTo').value||null):null }; }
   async function save(){
+    const vi = getLocale()==='vi';
+    const saveLabel = t('admin.staffSchedule.saveShift') || 'Save shift';
     const id=document.getElementById('shiftId').value, body=collect();
-    if(!body.staffId) return showErr('Choose a staff member.');
-    if(body.endTime<=body.startTime) return showErr('End time must be after start time.');
-    if(body.isRecurring && !body.daysOfWeek.length) return showErr('Pick at least one day of the week.');
-    if(!body.isRecurring && !body.specificDate) return showErr('Choose a date.');
-    const btn=document.getElementById('saveShiftBtn'); btn.disabled=true; btn.textContent='Saving…';
+    if(!body.staffId) return showErr(vi ? 'Hãy chọn một nhân viên.' : 'Choose a staff member.');
+    if(body.endTime<=body.startTime) return showErr(vi ? 'Giờ kết thúc phải sau giờ bắt đầu.' : 'End time must be after start time.');
+    if(body.isRecurring && !body.daysOfWeek.length) return showErr(vi ? 'Hãy chọn ít nhất một ngày trong tuần.' : 'Pick at least one day of the week.');
+    if(!body.isRecurring && !body.specificDate) return showErr(vi ? 'Hãy chọn ngày.' : 'Choose a date.');
+    const btn=document.getElementById('saveShiftBtn'); btn.disabled=true; btn.textContent=vi ? 'Đang lưu…' : 'Saving…';
     try{ const res=id?await fetch(`${API}/api/staff-shifts/${id}`,{method:'PUT',...HJ,body:JSON.stringify(body)}):await fetch(`${API}/api/staff-shifts`,{method:'POST',...HJ,body:JSON.stringify(body)});
-      if(!res.ok){ const e=await res.json().catch(()=>({})); btn.disabled=false; btn.textContent='Save shift'; return showErr(e.message||`Could not save (HTTP ${res.status}).`); }
-      modal.style.display='none'; btn.disabled=false; btn.textContent='Save shift'; load();
-    }catch(e){ btn.disabled=false; btn.textContent='Save shift'; showErr('Network error.'); }
+      if(!res.ok){ const e=await res.json().catch(()=>({})); btn.disabled=false; btn.textContent=saveLabel; return showErr(e.message||(vi ? `Không thể lưu (HTTP ${res.status}).` : `Could not save (HTTP ${res.status}).`)); }
+      modal.style.display='none'; btn.disabled=false; btn.textContent=saveLabel; load();
+    }catch(e){ btn.disabled=false; btn.textContent=saveLabel; showErr(vi ? 'Lỗi kết nối mạng.' : 'Network error.'); }
   }
 
   document.getElementById('addShiftBtn').addEventListener('click', ()=>openAdd(iso(new Date())));
@@ -397,14 +410,15 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   document.querySelectorAll('.ss-quick').forEach(b=>b.addEventListener('click',()=>{selectedDays=new Set(b.dataset.set.split(',').map(Number));renderDays();}));
   document.getElementById('addBreakBtn').addEventListener('click', ()=>{breaksDraft.push({open:'12:00',close:'13:00'});renderBreaks();});
   document.getElementById('saveShiftBtn').addEventListener('click', save);
-  document.getElementById('deleteShiftBtn').addEventListener('click', async ()=>{ const id=document.getElementById('shiftId').value; if(!id||!confirm('Delete this entire shift (all occurrences)?'))return; await fetch(`${API}/api/staff-shifts/${id}`,{method:'DELETE',headers:H.headers}); modal.style.display='none'; load(); });
-  document.getElementById('skipDayBtn').addEventListener('click', async ()=>{ const id=document.getElementById('shiftId').value; if(!id||!editingOccDate||!confirm('Remove just this day?'))return; await fetch(`${API}/api/staff-shifts/${id}/skip`,{method:'POST',...HJ,body:JSON.stringify({date:editingOccDate})}); modal.style.display='none'; load(); });
+  document.getElementById('deleteShiftBtn').addEventListener('click', async ()=>{ const id=document.getElementById('shiftId').value; const msg = getLocale()==='vi' ? 'Xóa toàn bộ ca làm này (mọi lần lặp lại)?' : 'Delete this entire shift (all occurrences)?'; if(!id||!confirm(msg))return; await fetch(`${API}/api/staff-shifts/${id}`,{method:'DELETE',headers:H.headers}); modal.style.display='none'; load(); });
+  document.getElementById('skipDayBtn').addEventListener('click', async ()=>{ const id=document.getElementById('shiftId').value; const msg = getLocale()==='vi' ? 'Chỉ xóa ngày này?' : 'Remove just this day?'; if(!id||!editingOccDate||!confirm(msg))return; await fetch(`${API}/api/staff-shifts/${id}/skip`,{method:'POST',...HJ,body:JSON.stringify({date:editingOccDate})}); modal.style.display='none'; load(); });
   function setView(v){
     viewMode=v;
     document.querySelectorAll('.ss-vt').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
     document.querySelector('.ss-cal').style.display = v==='week'?'':'none';
     document.getElementById('monthCal').style.display = v==='month'?'':'none';
-    document.getElementById('ovTitle').textContent = v==='week'?'Weekly Overview':'Monthly Overview';
+    const vi = getLocale()==='vi';
+    document.getElementById('ovTitle').textContent = v==='week' ? (vi?'Tổng quan tuần':'Weekly Overview') : (vi?'Tổng quan tháng':'Monthly Overview');
     load();
   }
   document.querySelectorAll('.ss-vt').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
@@ -413,5 +427,10 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   document.getElementById('todayBtn').addEventListener('click', ()=>{ if(viewMode==='month'){ monthAnchor=new Date(); monthAnchor.setDate(1); monthAnchor.setHours(0,0,0,0); } else { weekStart=mondayOf(new Date()); } load(); });
   document.getElementById('staffFilter').addEventListener('change', load);
 
+  // Re-render dynamic calendar/overview text (built via template strings, not
+  // data-i18n) when the user switches language without a page reload.
+  window.addEventListener('sp-locale-change', () => { loadStaff(); load(); });
+
+  translatePage();
   (async function init(){ await loadStaff(); await load(); })();
 </script>

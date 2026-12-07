@@ -50,12 +50,14 @@ const {
         type="button"
         class="btn btn-secondary btn-sm"
         data-action="replace"
+        data-i18n="admin.imageUploadField.replace"
         id={`iuf-${id}-replace`}>Replace</button
       >
       <button
         type="button"
         class="btn btn-ghost btn-sm"
         data-action="remove"
+        data-i18n="admin.imageUploadField.remove"
         id={`iuf-${id}-remove`}
         style="color:var(--color-danger);">Remove</button
       >
@@ -82,12 +84,12 @@ const {
           cy="9"
           r="2"></circle><path d="M21 15l-5-5L5 21"></path></svg
       >
-      <div class="iuf-placeholder-title">Drop an image or click to browse</div>
+      <div class="iuf-placeholder-title" data-i18n="admin.imageUploadField.dropPlaceholder">Drop an image or click to browse</div>
       <div class="iuf-placeholder-hint">{hint}</div>
     </div>
   </label>
 
-  <div class="iuf-progress" id={`iuf-${id}-progress`} style="display:none;">
+  <div class="iuf-progress" id={`iuf-${id}-progress`} style="display:none;" data-i18n="admin.imageUploadField.uploading">
     Uploading…
   </div>
   <div class="iuf-error" id={`iuf-${id}-error`} style="display:none;"></div>
@@ -95,6 +97,7 @@ const {
     class="iuf-disabled-msg"
     id={`iuf-${id}-disabled`}
     style={disabled ? "" : "display:none;"}
+    data-i18n={disabledMessage === "Save the form first to enable upload." ? "admin.imageUploadField.saveFormFirst" : undefined}
   >
     {disabledMessage}
   </div>
@@ -180,6 +183,7 @@ const {
 
 <script>
   import { uploadImage, deleteImage } from "../../utils/upload.js";
+  import { t, getLocale } from "../../i18n/index.js";
 
   function init() {
     document.querySelectorAll(".image-upload-field").forEach((root) => {
@@ -208,12 +212,12 @@ const {
       async function handleFiles(files) {
         if (!files || files.length === 0) return;
         if (isDisabled()) {
-          showError("Save the form first to enable upload.");
+          showError(t("admin.imageUploadField.saveFormFirst"));
           return;
         }
         const url = root.dataset.upload;
         if (!url) {
-          showError("Upload endpoint not configured.");
+          showError(t("admin.imageUploadField.uploadEndpointNotConfigured"));
           return;
         }
 
@@ -228,7 +232,7 @@ const {
             new CustomEvent("iuf:uploaded", { detail: result, bubbles: true }),
           );
         } catch (e) {
-          showError(e.message || "Upload failed.");
+          showError(e.message || t("admin.imageUploadField.uploadFailed"));
         } finally {
           progress.style.display = "none";
         }
@@ -257,7 +261,7 @@ const {
       // Replace = re-trigger picker
       replaceBtn?.addEventListener("click", () => {
         if (isDisabled()) {
-          showError("Save the form first to enable upload.");
+          showError(t("admin.imageUploadField.saveFormFirst"));
           return;
         }
         fileInput.click();
@@ -267,11 +271,11 @@ const {
       removeBtn?.addEventListener("click", async () => {
         const url = root.dataset.delete;
         if (!url) return;
-        if (!confirm("Remove this image?")) return;
+        if (!confirm(t("admin.imageUploadField.confirmRemove"))) return;
 
         showError("");
         progress.style.display = "block";
-        progress.textContent = "Removing…";
+        progress.textContent = t("admin.imageUploadField.removing");
         try {
           await deleteImage(url);
           img.src = "";
@@ -279,10 +283,10 @@ const {
           zone.style.display = "";
           root.dispatchEvent(new CustomEvent("iuf:removed", { bubbles: true }));
         } catch (e) {
-          showError(e.message || "Remove failed.");
+          showError(e.message || t("admin.imageUploadField.removeFailed"));
         } finally {
           progress.style.display = "none";
-          progress.textContent = "Uploading…";
+          progress.textContent = t("admin.imageUploadField.uploading");
         }
       });
     });

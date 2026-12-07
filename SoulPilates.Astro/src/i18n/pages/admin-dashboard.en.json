@@ -1,0 +1,121 @@
+{
+  "admin": {
+    "dashboard": {
+      "title": "Dashboard",
+      "editingHint": "· editing — drag & resize, then Save",
+      "customize": "Customize",
+      "editLayout": "Edit layout",
+      "save": "Save",
+      "emptyPre": "No widgets to show. Click",
+      "emptyCustomizeWord": "Customize",
+      "emptyPost": "to add metrics to your dashboard.",
+      "customizeModalTitle": "Customize dashboard",
+      "closeAria": "Close",
+      "resetToDefault": "↺ Reset to default",
+      "done": "Done",
+      "resetting": "Resetting…",
+      "failedToLoad": "Failed to load your dashboard. Please refresh.",
+
+      "overview": "Overview",
+      "businessSummary": "Business Summary",
+      "today": "Today",
+      "thisWeek": "This Week",
+      "thisMonth": "This Month",
+      "loading": "Loading…",
+      "loadingLower": "loading…",
+      "numbers": "Numbers",
+      "chart": "Chart",
+
+      "metricRevenue": "Revenue",
+      "metricProfit": "Profit",
+      "metricNewClients": "New Clients",
+      "metricClasses": "Classes",
+      "metricPackagesSold": "Packages Sold",
+      "metricBookings": "Bookings",
+      "metricWebsiteVisitors": "Website Visitors",
+
+      "labelToday": "Today",
+      "labelThisWeek": "This week",
+      "labelThisMonth": "This month",
+
+      "operations": "Operations",
+      "occupancyByTime": "Occupancy by Time",
+      "occupancyByTimeSub": "Best-attended slots this month · Group/Mat vs Private",
+      "seriesGroupMat": "Group / Mat",
+      "seriesPrivateDuo": "Private / Duo",
+
+      "finance": "Finance",
+      "monthlyRevenue": "Monthly Revenue",
+      "deltaNewMonth": "New month baseline",
+      "deltaUp": "{pct}% vs last month",
+      "deltaDown": "{pct}% vs last month",
+      "feeCollected": "online fees collected (excl. from revenue)",
+      "feeNetNote": "Revenue is net of online (VAT) fees",
+
+      "payrollEstimate": "Payroll Estimate",
+
+      "clients": "Clients",
+      "activeClients30d": "Active Clients (30d)",
+      "activeClients30dSub": "Distinct clients active in the last 30 days",
+
+      "schedule": "Schedule",
+      "classesThisWeek": "Classes This Week",
+      "classesThisWeekSub": "Scheduled classes this week",
+
+      "classOccupancy": "Class Occupancy",
+      "classOccupancySub": "Average fill rate this month",
+
+      "classesLabel": "Classes",
+      "classesThisMonth": "Classes This Month",
+      "metricGroup": "Group",
+      "metricPrivate": "Private",
+      "metricTotal": "Total",
+      "classesThisMonthSub": "Classes actually taught (arrived / checked-in) this month",
+
+      "web": "Web",
+      "liveVisitors": "Live Visitors",
+      "liveVisitorsSub": "Active on the site in the last 5 min",
+
+      "operatingNotes": "Operating notes",
+      "studioPulse": "Studio Pulse",
+      "metricMonthRevenue": "Month Revenue",
+      "metricProjection": "Projection",
+      "metricClassesHeld": "Classes Held",
+      "metricMerchRevenue": "Merch Revenue",
+
+      "liveActivity": "Live activity",
+      "recentInvoices": "Recent Invoices",
+      "colClient": "Client",
+      "colDate": "Date",
+      "colAmount": "Amount",
+      "noInvoices": "No invoices yet.",
+
+      "topClients": "Top Clients",
+      "colRevenue": "Revenue",
+      "noDataMonth": "No data this month.",
+
+      "acquisition": "Acquisition",
+      "signupSource": "Sign-up Source",
+      "colSource": "Source",
+      "colCustomers": "Customers",
+      "colShare": "Share",
+      "noSignups": "No sign-ups this month.",
+
+      "conversion": "Conversion",
+      "bookingFunnel": "Booking Funnel",
+      "noFunnelActivity": "No funnel activity this month.",
+
+      "financeTrend": "Finance trend",
+      "revenueVsExpenses": "Revenue vs Expenses",
+      "seriesRevenue": "Revenue",
+      "seriesExpenses": "Expenses",
+
+      "salesMix": "Sales mix",
+      "revenueBreakdown": "What's Driving Revenue",
+      "breakdownClasses": "Classes",
+      "breakdownPackages": "Packages",
+      "breakdownMerch": "Merch",
+      "breakdownRentals": "Rentals"
+    }
+  }
+}

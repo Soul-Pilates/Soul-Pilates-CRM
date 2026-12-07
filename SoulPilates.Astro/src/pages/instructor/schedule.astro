@@ -740,45 +740,49 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
   <!-- Header -->
   <div class="ins-header">
     <div class="ins-header-left">
-      <h1 class="ins-header-title">My Schedule</h1>
-      <p class="ins-header-subtitle" id="insSubtitle">View your upcoming classes and recent bookings</p>
+      <h1 class="ins-header-title" data-i18n="instructor.schedule.header.title">My Schedule</h1>
+      <p class="ins-header-subtitle" id="insSubtitle" data-i18n="instructor.schedule.header.subtitle">View your upcoming classes and recent bookings</p>
     </div>
     <div class="ins-header-right">
       <button class="btn btn-primary btn-sm" onclick="insOpenNewSession()" style="display:inline-flex;align-items:center;gap:5px;">
         <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        Add Session
+        <span data-i18n="instructor.schedule.header.addSession">Add Session</span>
       </button>
     </div>
   </div>
 
   <!-- Admin Browse Banner -->
   <div id="insAdminBanner" class="ins-admin-banner" style="display:none;">
-    <h2>Administrator view</h2>
-    <p>You're signed in as an administrator. Use the <strong>View as</strong> dropdown in the top bar to select an instructor and view their schedule, classes, and earnings.</p>
+    <h2 data-i18n="instructor.schedule.adminBanner.title">Administrator view</h2>
+    <p>
+      <span data-i18n="instructor.schedule.adminBanner.bodyBefore">You're signed in as an administrator. Use the</span>
+      <strong data-i18n="instructor.schedule.adminBanner.viewAsLabel">View as</strong>
+      <span data-i18n="instructor.schedule.adminBanner.bodyAfter">dropdown in the top bar to select an instructor and view their schedule, classes, and earnings.</span>
+    </p>
     <div style="display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap;">
       <a href="/admin" class="btn btn-secondary" style="display:inline-flex;align-items:center;gap:6px;">
         <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
-        Back to admin dashboard
+        <span data-i18n="instructor.schedule.adminBanner.backToAdmin">Back to admin dashboard</span>
       </a>
     </div>
   </div>
 
   <!-- Unlinked Banner -->
   <div id="insUnlinkedBanner" style="display:none;text-align:center;padding:48px;color:var(--color-text-muted,rgba(255,255,255,.5));">
-    <h2 style="font-family:'Inter',sans-serif;font-size:1.4rem;margin:0 0 8px;">Profile setup pending</h2>
-    <p style="margin:0;">Your login isn't linked to a staff profile yet. Please contact your studio manager.</p>
+    <h2 style="font-family:'Inter',sans-serif;font-size:1.4rem;margin:0 0 8px;" data-i18n="instructor.schedule.unlinkedBanner.title">Profile setup pending</h2>
+    <p style="margin:0;" data-i18n="instructor.schedule.unlinkedBanner.body">Your login isn't linked to a staff profile yet. Please contact your studio manager.</p>
   </div>
 
   <!-- Tabs -->
   <div class="ins-tabs" id="insTabs" style="display:none;">
     <button class="ins-tab active" data-tab="classes" onclick="insSwitch('classes')">
-      My Classes <span class="ins-tab-badge" id="insClassCount">0</span>
+      <span data-i18n="instructor.schedule.tabs.myClasses">My Classes</span> <span class="ins-tab-badge" id="insClassCount">0</span>
     </button>
     <button class="ins-tab" data-tab="bookings" onclick="insSwitch('bookings')">
-      Recent Bookings <span class="ins-tab-badge" id="insBookingCount">0</span>
+      <span data-i18n="instructor.schedule.tabs.recentBookings">Recent Bookings</span> <span class="ins-tab-badge" id="insBookingCount">0</span>
     </button>
     <button class="ins-tab" data-tab="calendar" onclick="insSwitch('calendar')">
-      Calendar
+      <span data-i18n="instructor.schedule.tabs.calendar">Calendar</span>
     </button>
   </div>
 
@@ -786,20 +790,20 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
   <div class="ins-tab-panel active" id="insTabClasses">
     <!-- Filters -->
     <div class="ins-filters" id="insClassFilters" style="display:none;">
-      <input type="date" class="ins-filter-control" id="insDateFrom" title="From date" />
-      <input type="date" class="ins-filter-control" id="insDateTo" title="To date" />
+      <input type="date" class="ins-filter-control" id="insDateFrom" title="From date" data-i18n-aria="instructor.schedule.filters.fromDate" />
+      <input type="date" class="ins-filter-control" id="insDateTo" title="To date" data-i18n-aria="instructor.schedule.filters.toDate" />
       <select class="ins-filter-control" id="insStatusFilter">
-        <option value="">All statuses</option>
-        <option value="SCHEDULED">Scheduled</option>
-        <option value="COMPLETED">Completed</option>
-        <option value="NO_SHOW">No Show</option>
-        <option value="CANCELLED">Cancelled</option>
+        <option value="" data-i18n="instructor.schedule.filters.allStatuses">All statuses</option>
+        <option value="SCHEDULED" data-i18n="instructor.schedule.filters.scheduled">Scheduled</option>
+        <option value="COMPLETED" data-i18n="instructor.schedule.filters.completed">Completed</option>
+        <option value="NO_SHOW" data-i18n="instructor.schedule.filters.noShow">No Show</option>
+        <option value="CANCELLED" data-i18n="instructor.schedule.filters.cancelled">Cancelled</option>
       </select>
       <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--color-text-muted);cursor:pointer;">
-        <input type="checkbox" id="insHasAttendees" style="accent-color:var(--color-brand-accent,#c8a45d);cursor:pointer;" /> Has Attendees
+        <input type="checkbox" id="insHasAttendees" style="accent-color:var(--color-brand-accent,#c8a45d);cursor:pointer;" /> <span data-i18n="instructor.schedule.filters.hasAttendees">Has Attendees</span>
       </label>
       <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--color-text-muted);cursor:pointer;">
-        <input type="checkbox" id="insOnlyUpcoming" style="accent-color:var(--color-brand-accent,#c8a45d);cursor:pointer;" /> Only Upcoming
+        <input type="checkbox" id="insOnlyUpcoming" style="accent-color:var(--color-brand-accent,#c8a45d);cursor:pointer;" /> <span data-i18n="instructor.schedule.filters.onlyUpcoming">Only Upcoming</span>
       </label>
     </div>
 
@@ -818,8 +822,8 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
       <div class="ins-empty-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
       </div>
-      <h3>No classes found</h3>
-      <p>Try adjusting your date range or filters, or add a manual session.</p>
+      <h3 data-i18n="instructor.schedule.classEmpty.title">No classes found</h3>
+      <p data-i18n="instructor.schedule.classEmpty.body">Try adjusting your date range or filters, or add a manual session.</p>
     </div>
 
     <div class="ins-pagination" id="insClassPagination"></div>
@@ -834,20 +838,20 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
 
     <!-- Booking Header -->
     <div class="ins-bkg-row ins-bkg-header" id="insBkgHeader" style="display:none;">
-      <div>Client</div>
-      <div>Class</div>
-      <div>Session</div>
-      <div>Booked</div>
-      <div>Payment</div>
-      <div>Status</div>
+      <div data-i18n="instructor.schedule.bookingHeader.client">Client</div>
+      <div data-i18n="instructor.schedule.bookingHeader.class">Class</div>
+      <div data-i18n="instructor.schedule.bookingHeader.session">Session</div>
+      <div data-i18n="instructor.schedule.bookingHeader.booked">Booked</div>
+      <div data-i18n="instructor.schedule.bookingHeader.payment">Payment</div>
+      <div data-i18n="instructor.schedule.bookingHeader.status">Status</div>
     </div>
     <div id="insBookingList"></div>
     <div id="insBookingEmpty" class="ins-empty" style="display:none;">
       <div class="ins-empty-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
       </div>
-      <h3>No recent bookings</h3>
-      <p>Bookings from customers to your classes will appear here.</p>
+      <h3 data-i18n="instructor.schedule.bookingEmpty.title">No recent bookings</h3>
+      <p data-i18n="instructor.schedule.bookingEmpty.body">Bookings from customers to your classes will appear here.</p>
     </div>
     <div class="ins-pagination" id="insBookingPagination"></div>
   </div>
@@ -857,22 +861,22 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
     <div class="ic-wrap">
       <div class="ic-topbar">
         <div class="ic-topbar-left">
-          <button class="ic-today-btn" id="icTodayBtn">Today</button>
-          <button class="ic-nav-btn" id="icPrevBtn" title="Previous">
+          <button class="ic-today-btn" id="icTodayBtn" data-i18n="instructor.schedule.calendar.today">Today</button>
+          <button class="ic-nav-btn" id="icPrevBtn" title="Previous" data-i18n-aria="instructor.schedule.calendar.previous">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
           </button>
-          <button class="ic-nav-btn" id="icNextBtn" title="Next">
+          <button class="ic-nav-btn" id="icNextBtn" title="Next" data-i18n-aria="instructor.schedule.calendar.next">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
           </button>
           <span class="ic-date-label" id="icWeekLabel"></span>
         </div>
         <div class="ic-topbar-right">
           <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--color-text-muted);cursor:pointer;white-space:nowrap;">
-            <input type="checkbox" id="icHasAttendees" style="accent-color:var(--color-brand-accent,#c8a45d);cursor:pointer;" /> Has Attendees
+            <input type="checkbox" id="icHasAttendees" style="accent-color:var(--color-brand-accent,#c8a45d);cursor:pointer;" /> <span data-i18n="instructor.schedule.filters.hasAttendees">Has Attendees</span>
           </label>
           <div class="ic-seg">
-            <button class="ic-seg-btn active" data-icview="week" id="icViewWeek">Week</button>
-            <button class="ic-seg-btn" data-icview="day" id="icViewDay">Day</button>
+            <button class="ic-seg-btn active" data-icview="week" id="icViewWeek" data-i18n="instructor.schedule.calendar.week">Week</button>
+            <button class="ic-seg-btn" data-icview="day" id="icViewDay" data-i18n="instructor.schedule.calendar.day">Day</button>
           </div>
         </div>
       </div>
@@ -881,9 +885,9 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
         <div class="ic-grid" id="icGrid"></div>
       </div>
       <div class="ic-legend">
-        <div class="ic-legend-item"><span class="ic-legend-dot" style="background:#2BB7A3;"></span> Group</div>
-        <div class="ic-legend-item"><span class="ic-legend-dot" style="background:#F4923C;"></span> Private</div>
-        <div class="ic-legend-item"><span class="ic-legend-dot" style="background:#8B5CF6;"></span> Duo</div>
+        <div class="ic-legend-item"><span class="ic-legend-dot" style="background:#2BB7A3;"></span> <span data-i18n="instructor.schedule.calendar.legendGroup">Group</span></div>
+        <div class="ic-legend-item"><span class="ic-legend-dot" style="background:#F4923C;"></span> <span data-i18n="instructor.schedule.calendar.legendPrivate">Private</span></div>
+        <div class="ic-legend-item"><span class="ic-legend-dot" style="background:#8B5CF6;"></span> <span data-i18n="instructor.schedule.calendar.legendDuo">Duo</span></div>
       </div>
     </div>
   </div>
@@ -899,7 +903,7 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
 <div class="ins-drawer-overlay" id="insDrawerOverlay"></div>
 <div class="ins-drawer" id="insDrawer">
   <div class="ins-drawer-inner" id="insDrawerContent">
-    <div style="padding:48px 20px;text-align:center;color:var(--color-text-muted);font-size:13px;">
+    <div style="padding:48px 20px;text-align:center;color:var(--color-text-muted);font-size:13px;" data-i18n="instructor.schedule.drawer.selectPrompt">
       Select a class to view details
     </div>
   </div>
@@ -909,8 +913,8 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
 <div class="modal-overlay" id="insAttendeeModal">
   <div class="modal" style="max-width:400px;">
     <div class="modal-header">
-      <span class="modal-title" id="insAttModalName">Attendee</span>
-      <button class="modal-close" onclick="insCloseAttendee()">
+      <span class="modal-title" id="insAttModalName" data-i18n="instructor.schedule.attendeeModal.defaultName">Attendee</span>
+      <button class="modal-close" onclick="insCloseAttendee()" data-i18n-aria="instructor.schedule.common.close">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
@@ -919,11 +923,11 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
       <div id="insAttContact" style="display:flex;flex-direction:column;gap:8px;"></div>
 
       <!-- Full (limited) profile — hidden until requested -->
-      <button class="btn btn-secondary btn-sm" id="insViewProfileBtn" style="width:100%;margin-top:12px;font-size:12px;" onclick="insLoadFullProfile()">👤 View full profile</button>
+      <button class="btn btn-secondary btn-sm" id="insViewProfileBtn" style="width:100%;margin-top:12px;font-size:12px;" onclick="insLoadFullProfile()"><span data-i18n="instructor.schedule.attendeeModal.viewFullProfile">👤 View full profile</span></button>
       <div id="insAttProfile" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--color-border-subtle,rgba(255,255,255,.08));"></div>
 
       <!-- Remove from class -->
-      <button class="btn btn-sm" id="insRemoveAttBtn" style="display:none;width:100%;margin-top:14px;font-size:12px;background:var(--color-danger,#ef4444);border-color:var(--color-danger,#ef4444);color:#fff;" onclick="insRemoveAttendee()">🗑 Remove from class</button>
+      <button class="btn btn-sm" id="insRemoveAttBtn" style="display:none;width:100%;margin-top:14px;font-size:12px;background:var(--color-danger,#ef4444);border-color:var(--color-danger,#ef4444);color:#fff;" onclick="insRemoveAttendee()"><span data-i18n="instructor.schedule.attendeeModal.removeFromClass">🗑 Remove from class</span></button>
     </div>
   </div>
 </div>
@@ -932,34 +936,34 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
 <div class="modal-overlay" id="insNewSessionModal">
   <div class="modal" style="max-width:420px;">
     <div class="modal-header">
-      <span class="modal-title">Add manual session</span>
-      <button class="modal-close" onclick="insCloseNewSession()">
+      <span class="modal-title" data-i18n="instructor.schedule.newSessionModal.title">Add manual session</span>
+      <button class="modal-close" onclick="insCloseNewSession()" data-i18n-aria="instructor.schedule.common.close">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
     <div class="modal-body">
       <div class="form-group">
-        <label class="form-label">Date & Start time</label>
+        <label class="form-label" data-i18n="instructor.schedule.newSessionModal.dateTimeLabel">Date & Start time</label>
         <input type="datetime-local" class="form-control" id="insNsStart" />
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
         <div class="form-group">
-          <label class="form-label">Duration (min)</label>
+          <label class="form-label" data-i18n="instructor.schedule.newSessionModal.durationLabel">Duration (min)</label>
           <input type="number" class="form-control" id="insNsDuration" value="60" />
         </div>
         <div class="form-group">
-          <label class="form-label">Capacity</label>
+          <label class="form-label" data-i18n="instructor.schedule.newSessionModal.capacityLabel">Capacity</label>
           <input type="number" class="form-control" id="insNsCapacity" value="10" />
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label">Class Blueprint</label>
-        <select class="form-control" id="insNsBlueprintId"><option value="">Select a class…</option></select>
+        <label class="form-label" data-i18n="instructor.schedule.newSessionModal.blueprintLabel">Class Blueprint</label>
+        <select class="form-control" id="insNsBlueprintId"><option value="" data-i18n="instructor.schedule.newSessionModal.selectClass">Select a class…</option></select>
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn btn-secondary" onclick="insCloseNewSession()">Cancel</button>
-      <button class="btn btn-primary" onclick="insSaveNewSession()">Create</button>
+      <button class="btn btn-secondary" onclick="insCloseNewSession()" data-i18n="instructor.schedule.common.cancel">Cancel</button>
+      <button class="btn btn-primary" onclick="insSaveNewSession()" data-i18n="instructor.schedule.newSessionModal.createBtn">Create</button>
     </div>
   </div>
 </div>
@@ -968,25 +972,25 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
 <div class="modal-overlay" id="insTransferModal">
   <div class="modal" style="max-width:420px;">
     <div class="modal-header">
-      <span class="modal-title">Transfer session</span>
-      <button class="modal-close" onclick="insCloseTransfer()">
+      <span class="modal-title" data-i18n="instructor.schedule.transferModal.title">Transfer session</span>
+      <button class="modal-close" onclick="insCloseTransfer()" data-i18n-aria="instructor.schedule.common.close">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
     <div class="modal-body">
       <div id="insTransferSummary" style="font-size:12px;color:var(--color-text-muted);margin-bottom:12px;"></div>
       <div class="form-group">
-        <label class="form-label">Transfer to instructor</label>
-        <select class="form-control" id="insTransferInstructor"><option value="">Loading instructors…</option></select>
+        <label class="form-label" data-i18n="instructor.schedule.transferModal.transferToLabel">Transfer to instructor</label>
+        <select class="form-control" id="insTransferInstructor"><option value="" data-i18n="instructor.schedule.transferModal.loadingInstructors">Loading instructors…</option></select>
       </div>
       <div class="form-group">
-        <label class="form-label">Note (optional)</label>
-        <input type="text" class="form-control" id="insTransferNote" placeholder="Reason for transfer…" autocomplete="off" />
+        <label class="form-label" data-i18n="instructor.schedule.transferModal.noteLabel">Note (optional)</label>
+        <input type="text" class="form-control" id="insTransferNote" placeholder="Reason for transfer…" data-i18n-placeholder="instructor.schedule.transferModal.notePlaceholder" autocomplete="off" />
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn btn-secondary" onclick="insCloseTransfer()">Cancel</button>
-      <button class="btn btn-primary" id="insTransferConfirmBtn" onclick="insConfirmTransfer()">Transfer</button>
+      <button class="btn btn-secondary" onclick="insCloseTransfer()" data-i18n="instructor.schedule.common.cancel">Cancel</button>
+      <button class="btn btn-primary" id="insTransferConfirmBtn" onclick="insConfirmTransfer()" data-i18n="instructor.schedule.transferModal.transferBtn">Transfer</button>
     </div>
   </div>
 </div>
@@ -995,22 +999,22 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
 <div class="modal-overlay" id="insReschedModal">
   <div class="modal" style="max-width:520px;display:flex;flex-direction:column;max-height:85vh;">
     <div class="modal-header">
-      <span class="modal-title">Reschedule booking</span>
-      <button class="modal-close" onclick="insCloseResched()">
+      <span class="modal-title" data-i18n="instructor.schedule.reschedModal.title">Reschedule booking</span>
+      <button class="modal-close" onclick="insCloseResched()" data-i18n-aria="instructor.schedule.common.close">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
     <div class="modal-body" style="overflow:hidden;display:flex;flex-direction:column;min-height:0;">
       <div id="insReschedSub" style="font-size:12px;color:var(--color-text-muted);margin-bottom:8px;"></div>
       <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap;">
-        <label style="font-size:11px;color:var(--color-text-muted);">From</label>
-        <input type="date" class="ins-filter-control" id="insReschedFrom" title="From date" />
-        <label style="font-size:11px;color:var(--color-text-muted);">To</label>
-        <input type="date" class="ins-filter-control" id="insReschedTo" title="To date" />
+        <label style="font-size:11px;color:var(--color-text-muted);" data-i18n="instructor.schedule.reschedModal.fromLabel">From</label>
+        <input type="date" class="ins-filter-control" id="insReschedFrom" title="From date" data-i18n-aria="instructor.schedule.filters.fromDate" />
+        <label style="font-size:11px;color:var(--color-text-muted);" data-i18n="instructor.schedule.reschedModal.toLabel">To</label>
+        <input type="date" class="ins-filter-control" id="insReschedTo" title="To date" data-i18n-aria="instructor.schedule.filters.toDate" />
       </div>
-      <input type="search" class="ins-filter-control" id="insReschedSearch" placeholder="Search target class by name…" style="width:100%;box-sizing:border-box;margin-bottom:10px;" />
+      <input type="search" class="ins-filter-control" id="insReschedSearch" placeholder="Search target class by name…" data-i18n-placeholder="instructor.schedule.reschedModal.searchPlaceholder" style="width:100%;box-sizing:border-box;margin-bottom:10px;" />
       <div id="insReschedList" style="overflow-y:auto;flex:1;min-height:0;">
-        <div style="text-align:center;padding:24px;color:var(--color-text-muted);font-size:12px;">Loading available sessions…</div>
+        <div style="text-align:center;padding:24px;color:var(--color-text-muted);font-size:12px;" data-i18n="instructor.schedule.reschedModal.loadingSessions">Loading available sessions…</div>
       </div>
     </div>
   </div>
@@ -1019,11 +1023,52 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
 </InstructorLayout>
 
 <script>
+  import { t, getLocale, translatePage } from '/src/i18n/index.js';
+
   const API = import.meta.env.PUBLIC_API_URL || '';
   const token = localStorage.getItem('token');
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   const fmtMoney = (n) => `₫${Math.round(Number(n) || 0).toLocaleString()}`;
+  const dateLocale = () => (getLocale() === 'vi' ? 'vi-VN' : 'en-US');
+
+  // Translates a backend status/format code (e.g. "NO_SHOW", "PRIVATE") into the
+  // current locale's display word, falling back to a titled version of the raw
+  // code (spaces instead of underscores) when no translation key is defined.
+  const STATUS_WORD_KEYS = {
+    GROUP: 'instructor.schedule.status.group',
+    PRIVATE: 'instructor.schedule.status.private',
+    DUO: 'instructor.schedule.status.duo',
+    SCHEDULED: 'instructor.schedule.status.scheduled',
+    COMPLETED: 'instructor.schedule.status.completed',
+    NO_SHOW: 'instructor.schedule.status.noShow',
+    CANCELLED: 'instructor.schedule.status.cancelled',
+    BLOCKED: 'instructor.schedule.status.blocked',
+    ARRIVED: 'instructor.schedule.status.arrived',
+    CHECKED_IN: 'instructor.schedule.status.arrived',
+    LATE_CANCEL: 'instructor.schedule.status.lateCancel',
+    BOOKED: 'instructor.schedule.status.booked',
+    RESERVED: 'instructor.schedule.status.booked',
+    VOIDED: 'instructor.schedule.status.voided',
+    BEGINNER: 'instructor.schedule.status.beginner',
+    INTERMEDIATE: 'instructor.schedule.status.intermediate',
+    ADVANCED: 'instructor.schedule.status.advanced',
+  };
+  function statusWord(code) {
+    const key = STATUS_WORD_KEYS[(code || '').toUpperCase()];
+    if (key) return t(key);
+    return (code || '').replace(/_/g, ' ');
+  }
+
+  // Re-render any dynamically-built view that contains localized text when the
+  // instructor flips the language switcher mid-session.
+  window.addEventListener('sp-locale-change', () => {
+    translatePage();
+    loadClasses();
+    loadBookings();
+    if (_calInitialized) icRenderGrid();
+    if (_currentDrawerSession) renderDrawer(_currentDrawerSession);
+  });
 
   // ── Detect role from JWT ──
   let myRole = '';
@@ -1127,7 +1172,7 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
     // SPM-103 — aggregate view context for the owner / admin.
     if (_isAllInstructors) {
       const sub = document.getElementById('insSubtitle');
-      if (sub) sub.textContent = 'All instructors — whole-studio schedule and rosters';
+      if (sub) { sub.removeAttribute('data-i18n'); sub.textContent = t('instructor.schedule.header.allInstructorsSubtitle'); }
     }
 
     // Show tabs & filters
@@ -1240,8 +1285,8 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
         const gd = group.date;
         const isToday = gd.getFullYear() === today.getFullYear() && gd.getMonth() === today.getMonth() && gd.getDate() === today.getDate();
         const isTomorrow = gd.getFullYear() === tomorrow.getFullYear() && gd.getMonth() === tomorrow.getMonth() && gd.getDate() === tomorrow.getDate();
-        const label = gd.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-        const prefix = isToday ? 'Today · ' : isTomorrow ? 'Tomorrow · ' : '';
+        const label = gd.toLocaleDateString(dateLocale(), { weekday: 'long', month: 'long', day: 'numeric' });
+        const prefix = isToday ? `${t('instructor.schedule.dayGroup.today')} · ` : isTomorrow ? `${t('instructor.schedule.dayGroup.tomorrow')} · ` : '';
         html += `<div class="ins-day-header">${prefix}${label}</div>`;
 
         group.sessions.forEach(s => {
@@ -1267,19 +1312,19 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
     const end = new Date(s.endTime);
     const duration = Math.round((end - start) / 60000);
 
-    const timeStr = start.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+    const timeStr = start.toLocaleTimeString(dateLocale(), { hour: 'numeric', minute: '2-digit', hour12: true });
     const lastSpace = timeStr.lastIndexOf(' ');
     const hourPart = lastSpace > 0 ? timeStr.substring(0, lastSpace) : timeStr;
     const ampmPart = lastSpace > 0 ? timeStr.substring(lastSpace + 1) : '';
 
     // Format badge
     const fmt = (s.format || 'GROUP').toLowerCase();
-    const fmtLabel = s.format || 'GROUP';
+    const fmtLabel = statusWord(s.format || 'GROUP');
     const fmtClass = fmt === 'private' ? 'private' : fmt === 'duo' ? 'duo' : 'group';
 
     // Status badge
     const statusLower = (s.status || 'SCHEDULED').toLowerCase().replace(/ /g, '_');
-    const statusLabel = s.status === 'SCHEDULED' ? 'Upcoming' : (s.status || 'Scheduled').replace(/_/g, ' ');
+    const statusLabel = s.status === 'SCHEDULED' ? t('instructor.schedule.status.upcoming') : statusWord(s.status || 'SCHEDULED');
 
     // Capacity
     const booked = s.currentBookings || 0;
@@ -1288,7 +1333,7 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
     const fillCls = pct >= 100 ? 'full' : pct >= 75 ? 'high' : pct >= 40 ? 'mid' : 'low';
 
     // Difficulty + focus
-    const diff = (s.difficultyLevel || '').replace(/_/g, ' ');
+    const diff = s.difficultyLevel ? statusWord(s.difficultyLevel) : '';
     const focus = s.focusArea || '';
 
     // Commission (from commissionSnapshot if available)
@@ -1305,12 +1350,12 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
       <div class="ins-card-time">
         <div class="ins-card-time-main">${esc(hourPart)}</div>
         <div class="ins-card-time-ampm">${esc(ampmPart)}</div>
-        <div class="ins-card-time-dur">${duration} min</div>
+        <div class="ins-card-time-dur">${t('instructor.schedule.common.minutesShort', { n: duration })}</div>
       </div>
       <div class="ins-card-divider"></div>
       <div class="ins-card-info">
         <div class="ins-card-name-row">
-          <span class="ins-card-name">${esc(s.className || 'Class')}</span>
+          <span class="ins-card-name">${esc(s.className || t('instructor.schedule.common.classFallback'))}</span>
           <span class="ins-card-badge ${fmtClass}">${esc(fmtLabel)}</span>
           <span class="ins-card-badge ${statusLower}">${esc(statusLabel)}</span>
         </div>
@@ -1336,31 +1381,31 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
   function resolvePaymentPill(b) {
     let method = '';
     // Determine payment method tag
-    if (b.paymentMethod === 'PACKAGE_CREDIT') method = 'Package';
-    else if (b.paymentMethod && b.paymentMethod.startsWith('STRIPE')) method = 'Stripe';
+    if (b.paymentMethod === 'PACKAGE_CREDIT') method = t('instructor.schedule.payment.methodPackage');
+    else if (b.paymentMethod && b.paymentMethod.startsWith('STRIPE')) method = t('instructor.schedule.payment.methodStripe');
 
     // Cancelled/voided bookings
     if (b.status === 'CANCELLED' || b.status === 'VOIDED') {
-      return { cls: 'pay-void', label: 'Void', method };
+      return { cls: 'pay-void', label: t('instructor.schedule.payment.void'), method };
     }
     // Refunded
     if (b.paymentStatus === 'refund' || b.paymentStatus === 'refunded') {
-      return { cls: 'pay-refund', label: 'Refund', method };
+      return { cls: 'pay-refund', label: t('instructor.schedule.payment.refund'), method };
     }
     // Free class
     if (b.isFreeClass) {
-      return { cls: 'pay-free', label: 'Free', method: '' };
+      return { cls: 'pay-free', label: t('instructor.schedule.payment.free'), method: '' };
     }
     // Fully paid (includes package credit and stripe)
     if (b.paymentStatus === 'paid' || b.paymentMethod === 'PACKAGE_CREDIT') {
-      return { cls: 'pay-paid', label: 'Paid', method };
+      return { cls: 'pay-paid', label: t('instructor.schedule.payment.paid'), method };
     }
     // Partial
     if (b.paymentStatus === 'partial' || b.paymentMethod === 'STRIPE_DEPOSIT') {
-      return { cls: 'pay-partial', label: 'Partial', method };
+      return { cls: 'pay-partial', label: t('instructor.schedule.payment.partial'), method };
     }
     // Unpaid
-    return { cls: 'pay-unpaid', label: 'Unpaid', method: '' };
+    return { cls: 'pay-unpaid', label: t('instructor.schedule.payment.unpaid'), method: '' };
   }
 
   // ═══ Load Bookings ═══
@@ -1423,9 +1468,9 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
 
       header.style.display = '';
       list.innerHTML = data.items.map(b => {
-        const bookedAt = new Date(b.bookedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        const bookedAt = new Date(b.bookedAt).toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric' });
         const sessDate = b.sessionStartTime
-          ? new Date(b.sessionStartTime).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+          ? new Date(b.sessionStartTime).toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
           : '—';
         const statusCls = b.status === 'ARRIVED' || b.status === 'CHECKED_IN' ? 'badge-success'
           : b.status === 'NO_SHOW' || b.status === 'LATE_CANCEL' ? 'badge-danger'
@@ -1446,7 +1491,7 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
             <span class="ins-pay-pill ${pay.cls}">${pay.label}</span>${pay.method ? `<span class="ins-pay-method">${pay.method}</span>` : ''}
           </div>
           <div>
-            <span class="badge ${statusCls}" style="font-size:10px;">${esc((b.status || '').replace(/_/g, ' '))}</span>
+            <span class="badge ${statusCls}" style="font-size:10px;">${esc(statusWord(b.status || ''))}</span>
           </div>
         </div>`;
       }).join('');
@@ -1492,7 +1537,7 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
     drawer.classList.add('open');
     overlay.classList.add('open');
     document.body.style.overflow = 'hidden';
-    content.innerHTML = '<div style="padding:48px 20px;text-align:center;color:var(--color-text-muted);">Loading…</div>';
+    content.innerHTML = `<div style="padding:48px 20px;text-align:center;color:var(--color-text-muted);">${t('instructor.schedule.drawer.loading')}</div>`;
 
     try {
       const r = await fetch(vaUrl(`${API}/api/instructor/class/${sessionId}`), {
@@ -1503,7 +1548,7 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
       _currentDrawerSession = c;
       renderDrawer(c);
     } catch (err) {
-      content.innerHTML = '<div style="padding:48px 20px;text-align:center;color:var(--color-text-muted);">Failed to load class details.</div>';
+      content.innerHTML = `<div style="padding:48px 20px;text-align:center;color:var(--color-text-muted);">${t('instructor.schedule.drawer.failedLoad')}</div>`;
     }
   }
 
@@ -1519,14 +1564,14 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
     const el = document.getElementById('insDrawerContent');
     if (!el) return;
     const st = new Date(c.startTime), et = new Date(c.endTime);
-    const dateStr = st.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+    const dateStr = st.toLocaleDateString(dateLocale(), { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
     const timeStr = `${st.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} – ${et.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
     const duration = Math.round((et - st) / 60000);
     const spotsLeft = Math.max(0, (c.capacity || 0) - (c.currentBookings || 0));
     const statusCls = c.status === 'COMPLETED' ? 'badge-success'
       : c.status === 'CANCELLED' ? 'badge-danger'
       : c.status === 'NO_SHOW' ? 'badge-warning' : 'badge-default';
-    const statusLabel = c.status === 'SCHEDULED' ? 'Upcoming' : c.status;
+    const statusLabel = c.status === 'SCHEDULED' ? t('instructor.schedule.status.upcoming') : statusWord(c.status);
 
     // SPM-106 — Transfer is offered only for genuinely-upcoming SCHEDULED sessions
     // the instructor owns (admins/owners impersonating may transfer any session).
@@ -1540,77 +1585,77 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
     el.innerHTML = `
       <div class="ins-dp-header">
         <div style="flex:1;min-width:0;">
-          <div style="font-size:17px;font-weight:700;line-height:1.3;">${esc(c.className || 'Class')}</div>
+          <div style="font-size:17px;font-weight:700;line-height:1.3;">${esc(c.className || t('instructor.schedule.common.classFallback'))}</div>
           <div style="margin-top:6px;display:flex;gap:5px;flex-wrap:wrap;">
             <span class="badge ${statusCls}" style="font-size:10px;">${esc(statusLabel)}</span>
-            <span class="badge badge-default" style="font-size:10px;">${esc(c.format || 'GROUP')}</span>
-            ${c.isOverride ? '<span class="badge badge-warning" style="font-size:10px;">OVERRIDE</span>' : ''}
+            <span class="badge badge-default" style="font-size:10px;">${esc(statusWord(c.format || 'GROUP'))}</span>
+            ${c.isOverride ? `<span class="badge badge-warning" style="font-size:10px;">${t('instructor.schedule.drawer.override')}</span>` : ''}
           </div>
         </div>
-        <button class="ins-dp-close" onclick="insCloseDrawer()">✕</button>
+        <button class="ins-dp-close" onclick="insCloseDrawer()" aria-label="${t('instructor.schedule.common.close')}">✕</button>
       </div>
 
       <div class="ins-dp-meta">
         <div class="ins-dp-meta-row"><span class="dp-icon">📅</span> ${esc(dateStr)}</div>
-        <div class="ins-dp-meta-row"><span class="dp-icon">🕐</span> ${esc(timeStr)} <span class="dp-sub">(${duration} min)</span></div>
+        <div class="ins-dp-meta-row"><span class="dp-icon">🕐</span> ${esc(timeStr)} <span class="dp-sub">(${t('instructor.schedule.common.minutesShort', { n: duration })})</span></div>
         ${c.room ? `<div class="ins-dp-meta-row"><span class="dp-icon">📍</span> ${esc(c.room)}</div>` : ''}
         <div class="ins-dp-meta-row"><span class="dp-icon">👤</span> ${esc(c.instructorName || '—')}</div>
         <div class="ins-dp-meta-row">
           <span class="dp-icon">👥</span>
-          <span style="font-weight:600;">${c.currentBookings || 0} / ${c.capacity || '?'} booked</span>
-          <span style="font-size:11px;font-weight:600;margin-left:8px;color:${spotsLeft === 0 ? 'var(--color-danger,#ef4444)' : 'var(--color-brand-accent,#c8a45d)'};">${spotsLeft > 0 ? spotsLeft + ' spots remaining' : 'Full'}</span>
+          <span style="font-weight:600;">${t('instructor.schedule.drawer.bookedCount', { booked: c.currentBookings || 0, capacity: c.capacity || '?' })}</span>
+          <span style="font-size:11px;font-weight:600;margin-left:8px;color:${spotsLeft === 0 ? 'var(--color-danger,#ef4444)' : 'var(--color-brand-accent,#c8a45d)'};">${spotsLeft > 0 ? t('instructor.schedule.drawer.spotsRemaining', { n: spotsLeft }) : t('instructor.schedule.drawer.full')}</span>
         </div>
-        ${c.difficultyLevel ? `<div class="ins-dp-meta-row"><span class="dp-icon">⚡</span> ${esc(c.difficultyLevel.replace(/_/g, ' '))}${c.focusArea ? ` · ${esc(c.focusArea)}` : ''}</div>` : ''}
+        ${c.difficultyLevel ? `<div class="ins-dp-meta-row"><span class="dp-icon">⚡</span> ${esc(statusWord(c.difficultyLevel))}${c.focusArea ? ` · ${esc(c.focusArea)}` : ''}</div>` : ''}
         ${canTransfer ? `<div class="ins-dp-meta-row" style="margin-top:4px;">
           <button class="btn btn-secondary btn-sm" onclick="insOpenTransfer()" style="display:inline-flex;align-items:center;gap:6px;">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
-            Transfer to another instructor
+            ${t('instructor.schedule.drawer.transferToAnother')}
           </button>
         </div>` : ''}
         ${canBlock ? `<div class="ins-dp-meta-row" style="margin-top:4px;">
           <button class="btn btn-sm" onclick="insToggleBlock(${!isBlocked})" style="display:inline-flex;align-items:center;gap:6px;${isBlocked ? '' : 'background:var(--color-danger,#ef4444);border-color:var(--color-danger,#ef4444);color:#fff;'}">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${isBlocked ? '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>' : '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'}</svg>
-            ${isBlocked ? 'Unblock class' : 'Block this class'}
+            ${isBlocked ? t('instructor.schedule.drawer.unblockClass') : t('instructor.schedule.drawer.blockClass')}
           </button>
         </div>` : ''}
       </div>
 
       <div class="ins-dp-tabs">
         <button class="ins-dp-tab active" data-tab="attendees" onclick="insDrawerTab('attendees')">
-          Attendees <span id="insAttCount" style="opacity:0.6;">(${c.currentBookings || 0})</span>
+          ${t('instructor.schedule.drawer.tabAttendees')} <span id="insAttCount" style="opacity:0.6;">(${c.currentBookings || 0})</span>
         </button>
-        <button class="ins-dp-tab" data-tab="waitlist" onclick="insDrawerTab('waitlist')">Waitlist</button>
-        <button class="ins-dp-tab" data-tab="details" onclick="insDrawerTab('details')">Details</button>
+        <button class="ins-dp-tab" data-tab="waitlist" onclick="insDrawerTab('waitlist')">${t('instructor.schedule.drawer.tabWaitlist')}</button>
+        <button class="ins-dp-tab" data-tab="details" onclick="insDrawerTab('details')">${t('instructor.schedule.drawer.tabDetails')}</button>
       </div>
 
       <div class="ins-dp-tab-panel active" id="insTPAttendees">
         ${(!_isAllInstructors && c.status !== 'CANCELLED' && new Date(c.endTime) > new Date()) ? `
         <div class="ins-add-student">
-          <div class="ins-add-student-label">+ Add a client to this class (unpaid)</div>
-          <input type="text" id="insAddSearch" placeholder="Search client to add (unpaid)…"
+          <div class="ins-add-student-label">${t('instructor.schedule.addStudent.label')}</div>
+          <input type="text" id="insAddSearch" placeholder="${t('instructor.schedule.addStudent.searchPlaceholder')}"
             oninput="insSearchStudentDebounced(this.value)" autocomplete="off" />
           <div style="display:flex;align-items:center;gap:10px;margin-top:9px;">
-            <span style="font-size:12px;color:var(--color-text-muted);font-weight:600;">People (seats)</span>
+            <span style="font-size:12px;color:var(--color-text-muted);font-weight:600;">${t('instructor.schedule.addStudent.peopleSeats')}</span>
             <div class="ins-qty-stepper">
-              <button type="button" onclick="insAddQtyStep(-1)" aria-label="Fewer">−</button>
+              <button type="button" onclick="insAddQtyStep(-1)" aria-label="${t('instructor.schedule.addStudent.fewer')}">−</button>
               <input id="insAddQty" type="number" min="1" step="1" value="1" />
-              <button type="button" onclick="insAddQtyStep(1)" aria-label="More">+</button>
+              <button type="button" onclick="insAddQtyStep(1)" aria-label="${t('instructor.schedule.addStudent.more')}">+</button>
             </div>
-            <span style="font-size:11px;color:var(--color-text-muted);">then pick a client to add</span>
+            <span style="font-size:11px;color:var(--color-text-muted);">${t('instructor.schedule.addStudent.thenPickClient')}</span>
           </div>
           <div id="insAddResults"></div>
         </div>` : ''}
-        <div id="insRoster" style="padding:20px;text-align:center;color:var(--color-text-muted);font-size:12px;">Loading…</div>
+        <div id="insRoster" style="padding:20px;text-align:center;color:var(--color-text-muted);font-size:12px;">${t('instructor.schedule.common.loading')}</div>
       </div>
 
       <div class="ins-dp-tab-panel" id="insTPWaitlist">
-        <div id="insWaitlist" style="padding:20px;text-align:center;color:var(--color-text-muted);font-size:12px;">Loading…</div>
+        <div id="insWaitlist" style="padding:20px;text-align:center;color:var(--color-text-muted);font-size:12px;">${t('instructor.schedule.common.loading')}</div>
       </div>
 
       <div class="ins-dp-tab-panel" id="insTPDetails">
         <div class="ins-notes-card">
-          <div class="ins-notes-title">Notes</div>
-          <div class="ins-notes-body">${esc(c.notes || 'No notes added.')}</div>
+          <div class="ins-notes-title">${t('instructor.schedule.drawer.notesTitle')}</div>
+          <div class="ins-notes-body">${esc(c.notes || t('instructor.schedule.drawer.noNotes'))}</div>
         </div>
         ${renderDrawerFinancials(c)}
       </div>
@@ -1622,37 +1667,37 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
 
   function renderDrawerFinancials(c) {
     if (!c.commissionSnapshot) {
-      return '<div class="ins-fin-card"><div style="font-size:12px;color:var(--color-text-muted);">Financial data not available for this session.</div></div>';
+      return `<div class="ins-fin-card"><div style="font-size:12px;color:var(--color-text-muted);">${t('instructor.schedule.financials.notAvailable')}</div></div>`;
     }
     const snap = c.commissionSnapshot;
     const estimateNote = snap.isEstimate
-      ? '<div style="font-size:10px;color:var(--color-text-muted);margin-top:6px;">⚠️ Estimate — final amounts calculated after class completion</div>'
-      : '<div style="font-size:10px;color:var(--color-success,#4ade80);margin-top:6px;">✅ Class completed — commission finalised</div>';
+      ? `<div style="font-size:10px;color:var(--color-text-muted);margin-top:6px;">⚠️ ${t('instructor.schedule.financials.estimateNote')}</div>`
+      : `<div style="font-size:10px;color:var(--color-success,#4ade80);margin-top:6px;">✅ ${t('instructor.schedule.financials.finalisedNote')}</div>`;
 
     if (snap.commissionModel === 'PERCENTAGE_TIERED') {
       const pctDisplay = snap.commissionRate > 1 ? `${snap.commissionRate}%` : `${(snap.commissionRate * 100).toFixed(0)}%`;
       return `<div class="ins-fin-card">
-        <div class="ins-fin-title">My Commission</div>
-        <div class="ins-fin-row"><span>Model</span><span class="val">${esc(snap.commissionModel)}</span></div>
-        <div class="ins-fin-row"><span>Arrived attendees</span><span class="val">${snap.attendeeCount} pax</span></div>
-        <div class="ins-fin-row"><span>Class revenue</span><span class="val">${fmtMoney(snap.classRevenue)}</span></div>
-        <div class="ins-fin-row"><span>Month class #</span><span class="val">${snap.monthClassCount}</span></div>
-        <div class="ins-fin-row"><span>Commission tier</span><span class="val">${pctDisplay}</span></div>
-        <div class="ins-fin-row total"><span>Commission earned</span><span class="val">${fmtMoney(snap.commissionEarned)}</span></div>
+        <div class="ins-fin-title">${t('instructor.schedule.financials.title')}</div>
+        <div class="ins-fin-row"><span>${t('instructor.schedule.financials.model')}</span><span class="val">${esc(snap.commissionModel)}</span></div>
+        <div class="ins-fin-row"><span>${t('instructor.schedule.financials.arrivedAttendees')}</span><span class="val">${t('instructor.schedule.financials.pax', { n: snap.attendeeCount })}</span></div>
+        <div class="ins-fin-row"><span>${t('instructor.schedule.financials.classRevenue')}</span><span class="val">${fmtMoney(snap.classRevenue)}</span></div>
+        <div class="ins-fin-row"><span>${t('instructor.schedule.financials.monthClassNumber')}</span><span class="val">${snap.monthClassCount}</span></div>
+        <div class="ins-fin-row"><span>${t('instructor.schedule.financials.commissionTier')}</span><span class="val">${pctDisplay}</span></div>
+        <div class="ins-fin-row total"><span>${t('instructor.schedule.financials.commissionEarned')}</span><span class="val">${fmtMoney(snap.commissionEarned)}</span></div>
         ${estimateNote}
       </div>`;
     }
 
     const isPrivate = c.format === 'PRIVATE';
     return `<div class="ins-fin-card">
-      <div class="ins-fin-title">My Commission</div>
+      <div class="ins-fin-title">${t('instructor.schedule.financials.title')}</div>
       ${isPrivate
-        ? `<div class="ins-fin-row"><span>Model</span><span class="val">${esc(snap.commissionModel)}</span></div>
-           <div class="ins-fin-row"><span>Private commission</span><span style="color:var(--color-text-muted);font-size:11px;">Calculated after completion</span></div>`
-        : `<div class="ins-fin-row"><span>Model</span><span class="val">${esc(snap.commissionModel)}</span></div>
-           <div class="ins-fin-row"><span>Flat rate</span><span class="val">${fmtMoney(snap.flatRateEarned)}</span></div>
-           <div class="ins-fin-row"><span>Per-head (${snap.attendeeCount} pax)</span><span class="val">${fmtMoney(snap.perHeadEarned)}</span></div>
-           <div class="ins-fin-row total"><span>Total estimated</span><span class="val">${fmtMoney(snap.totalEstimated)}</span></div>`
+        ? `<div class="ins-fin-row"><span>${t('instructor.schedule.financials.model')}</span><span class="val">${esc(snap.commissionModel)}</span></div>
+           <div class="ins-fin-row"><span>${t('instructor.schedule.financials.privateCommission')}</span><span style="color:var(--color-text-muted);font-size:11px;">${t('instructor.schedule.financials.calculatedAfterCompletion')}</span></div>`
+        : `<div class="ins-fin-row"><span>${t('instructor.schedule.financials.model')}</span><span class="val">${esc(snap.commissionModel)}</span></div>
+           <div class="ins-fin-row"><span>${t('instructor.schedule.financials.flatRate')}</span><span class="val">${fmtMoney(snap.flatRateEarned)}</span></div>
+           <div class="ins-fin-row"><span>${t('instructor.schedule.financials.perHead', { n: snap.attendeeCount })}</span><span class="val">${fmtMoney(snap.perHeadEarned)}</span></div>
+           <div class="ins-fin-row total"><span>${t('instructor.schedule.financials.totalEstimated')}</span><span class="val">${fmtMoney(snap.totalEstimated)}</span></div>`
       }
       ${estimateNote}
     </div>`;
@@ -1688,7 +1733,7 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
     if (countEl) countEl.textContent = `(${attendees.length})`;
 
     if (!attendees.length) {
-      roster.innerHTML = '<div style="text-align:center;padding:32px 20px;color:var(--color-text-muted);font-size:12px;">No bookings for this session.</div>';
+      roster.innerHTML = `<div style="text-align:center;padding:32px 20px;color:var(--color-text-muted);font-size:12px;">${t('instructor.schedule.roster.noBookings')}</div>`;
       return;
     }
 
@@ -1713,32 +1758,32 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
 
       // Payment badge (read-only, no POS link)
       const payBadge = a.isFreeClass
-        ? '<span style="font-size:10px;color:var(--color-success,#4ade80);font-weight:600;">FREE</span>'
+        ? `<span style="font-size:10px;color:var(--color-success,#4ade80);font-weight:600;">${t('instructor.schedule.roster.payFree')}</span>`
         : a.paymentStatus === 'package'
-          ? '<span style="font-size:10px;color:var(--color-brand-accent,#c8a45d);font-weight:600;">📦 PKG</span>'
+          ? `<span style="font-size:10px;color:var(--color-brand-accent,#c8a45d);font-weight:600;">📦 ${t('instructor.schedule.roster.payPackage')}</span>`
           : a.paymentStatus === 'paid'
-            ? '<span style="font-size:10px;color:var(--color-success,#4ade80);font-weight:600;">✅ Paid</span>'
+            ? `<span style="font-size:10px;color:var(--color-success,#4ade80);font-weight:600;">✅ ${t('instructor.schedule.payment.paid')}</span>`
             : a.paymentStatus === 'partial'
-              ? '<span style="font-size:10px;color:var(--color-warning,#facc15);font-weight:600;">⚠️ Partial</span>'
-              : '<span style="font-size:10px;color:var(--color-warning,#facc15);font-weight:600;">Unpaid</span>';
+              ? `<span style="font-size:10px;color:var(--color-warning,#facc15);font-weight:600;">⚠️ ${t('instructor.schedule.payment.partial')}</span>`
+              : `<span style="font-size:10px;color:var(--color-warning,#facc15);font-weight:600;">${t('instructor.schedule.payment.unpaid')}</span>`;
 
       const statusSelect = `<select class="ins-status-select" data-status="${statusNorm}"
         onchange="insOnStatusChange(this,'${a.attendanceId}')">
-        <option value="ARRIVED"      ${statusNorm === 'ARRIVED'      ? 'selected' : ''}>✅ Arrived</option>
-        <option value="NO_SHOW"      ${statusNorm === 'NO_SHOW'      ? 'selected' : ''}>❌ No Show</option>
-        <option value="LATE_CANCEL"  ${statusNorm === 'LATE_CANCEL'  ? 'selected' : ''}>⚠️ Late Cancel</option>
-        <option value="BOOKED"       ${statusNorm === 'BOOKED' || statusNorm === 'RESERVED' ? 'selected' : ''}>📅 Booked</option>
+        <option value="ARRIVED"      ${statusNorm === 'ARRIVED'      ? 'selected' : ''}>✅ ${t('instructor.schedule.status.arrived')}</option>
+        <option value="NO_SHOW"      ${statusNorm === 'NO_SHOW'      ? 'selected' : ''}>❌ ${t('instructor.schedule.status.noShow')}</option>
+        <option value="LATE_CANCEL"  ${statusNorm === 'LATE_CANCEL'  ? 'selected' : ''}>⚠️ ${t('instructor.schedule.status.lateCancel')}</option>
+        <option value="BOOKED"       ${statusNorm === 'BOOKED' || statusNorm === 'RESERVED' ? 'selected' : ''}>📅 ${t('instructor.schedule.status.booked')}</option>
       </select>`;
 
       const commNote = !a.countsTowardsCommission
-        ? '<span title="Excluded from commission" style="font-size:10px;color:var(--color-text-muted);">⛔ No comm.</span>'
+        ? `<span title="${t('instructor.schedule.roster.excludedFromCommission')}" style="font-size:10px;color:var(--color-text-muted);">⛔ ${t('instructor.schedule.roster.noComm')}</span>`
         : '';
 
       // SPM-79 — only BOOKED/RESERVED attendees on an owned, upcoming session can
       // be moved (no payment requirement — unpaid bookings reschedule too).
       const reschedBtn = (canReschedule && (statusNorm === 'BOOKED' || statusNorm === 'RESERVED'))
         ? `<button class="btn btn-secondary btn-sm" style="font-size:11px;padding:3px 8px;"
-            onclick="insOpenResched('${a.attendanceId}')">🔁 Reschedule</button>`
+            onclick="insOpenResched('${a.attendanceId}')">🔁 ${t('instructor.schedule.roster.reschedule')}</button>`
         : '';
 
       return `<div class="ins-att-row">
@@ -1746,14 +1791,14 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
         <div class="ins-att-info">
           <div style="cursor:pointer;" onclick="insOpenAttendee('${a.attendanceId}')">
           <div class="ins-att-name">
-            ${esc(a.clientName || 'Unknown')}
-            ${a.isNew ? '<span title="First-ever visit to the studio" style="display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;background:rgba(74,222,128,.18);color:var(--color-success,#4ade80);border:1px solid rgba(74,222,128,.35);border-radius:999px;padding:1px 6px;margin-left:4px;letter-spacing:.04em;">NEW</span>' : '<span style="font-size:9px;font-weight:600;color:var(--color-text-muted);margin-left:4px;">Recurring</span>'}
+            ${esc(a.clientName || t('instructor.schedule.roster.unknown'))}
+            ${a.isNew ? `<span title="${t('instructor.schedule.roster.firstVisitTitle')}" style="display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;background:rgba(74,222,128,.18);color:var(--color-success,#4ade80);border:1px solid rgba(74,222,128,.35);border-radius:999px;padding:1px 6px;margin-left:4px;letter-spacing:.04em;">${t('instructor.schedule.roster.newTag')}</span>` : `<span style="font-size:9px;font-weight:600;color:var(--color-text-muted);margin-left:4px;">${t('instructor.schedule.roster.recurringTag')}</span>`}
             ${(a.quantity ?? 1) > 1 ? `<span style="display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;background:rgba(200,164,93,.18);color:var(--color-brand-accent,#c8a45d);border:1px solid rgba(200,164,93,.35);border-radius:999px;padding:1px 6px;margin-left:4px;">×${a.quantity}</span>` : ''}
             ${commNote}
           </div>
           <div class="ins-att-sub">
-            ${esc(a.clientPhone || a.clientEmail || '')}${(a.clientPhone || a.clientEmail) ? ' · ' : ''}${new Date(a.bookedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-            <span style="color:var(--color-brand-accent,#c8a45d);font-size:10px;font-weight:600;margin-left:4px;">ⓘ tap for info</span>
+            ${esc(a.clientPhone || a.clientEmail || '')}${(a.clientPhone || a.clientEmail) ? ' · ' : ''}${new Date(a.bookedAt).toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric' })}
+            <span style="color:var(--color-brand-accent,#c8a45d);font-size:10px;font-weight:600;margin-left:4px;">ⓘ ${t('instructor.schedule.roster.tapForInfo')}</span>
           </div>
           </div>
           <div style="margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -1787,7 +1832,7 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
       el.innerHTML = (clients || []).slice(0, 5).map(c =>
         `<div class="ins-asr-item" onclick="insAddStudent('${c.id}','${(c.name || '').replace(/'/g, "\\'")}','${(c.phone || '').replace(/'/g, "\\'")}')">
           <span>${esc(c.name)} <span style="color:var(--color-text-muted);font-size:11px;">${esc(c.phone || '')}</span></span>
-          <span style="color:var(--color-brand-accent,#c8a45d);font-size:11px;">+ Add</span>
+          <span style="color:var(--color-brand-accent,#c8a45d);font-size:11px;">+ ${t('instructor.schedule.addStudent.addBtn')}</span>
         </div>`
       ).join('');
     } catch { el.innerHTML = ''; }
@@ -1813,7 +1858,7 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
       });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(data.message || `HTTP ${r.status}`);
-      window.showToast?.(quantity > 1 ? `Added ×${quantity} (unpaid)` : 'Client added (unpaid)', 'success');
+      window.showToast?.(quantity > 1 ? t('instructor.schedule.toast.addedMultiple', { n: quantity }) : t('instructor.schedule.toast.clientAdded'), 'success');
       const searchEl = document.getElementById('insAddSearch');
       const resultsEl = document.getElementById('insAddResults');
       if (searchEl) searchEl.value = '';
@@ -1822,7 +1867,7 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
       insRefreshRoster(sessionId);
       loadClasses();
     } catch (err) {
-      window.showToast?.(err.message || 'Failed to add client', 'error');
+      window.showToast?.(err.message || t('instructor.schedule.toast.addClientFailed'), 'error');
     }
   }
   window.insAddStudent = insAddStudent;
@@ -1839,10 +1884,15 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
     if (noteEl) noteEl.value = '';
     if (summary) {
       const st = new Date(c.startTime);
-      summary.textContent = `${c.className || 'Class'} · ${st.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })} ${st.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · currently ${c.instructorName || '—'}`;
+      summary.textContent = t('instructor.schedule.transferModal.summary', {
+        className: c.className || t('instructor.schedule.common.classFallback'),
+        date: st.toLocaleDateString(dateLocale(), { weekday: 'short', month: 'short', day: 'numeric' }),
+        time: st.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        instructor: c.instructorName || '—',
+      });
     }
     modal.classList.add('open');
-    sel.innerHTML = '<option value="">Loading instructors…</option>';
+    sel.innerHTML = `<option value="">${t('instructor.schedule.transferModal.loadingInstructors')}</option>`;
     try {
       // Reuse the public active-instructor list; exclude the current instructor.
       const list = await fetch(`${API}/api/booking/instructors`, {
@@ -1851,13 +1901,13 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
       _insTransferInstructors = (Array.isArray(list) ? list : [])
         .filter(i => i.id !== c.instructorId);
       if (!_insTransferInstructors.length) {
-        sel.innerHTML = '<option value="">No other instructors available</option>';
+        sel.innerHTML = `<option value="">${t('instructor.schedule.transferModal.noOtherInstructors')}</option>`;
         return;
       }
-      sel.innerHTML = '<option value="">Select an instructor…</option>' +
+      sel.innerHTML = `<option value="">${t('instructor.schedule.transferModal.selectInstructor')}</option>` +
         _insTransferInstructors.map(i => `<option value="${esc(i.id)}">${esc(i.name)}</option>`).join('');
     } catch {
-      sel.innerHTML = '<option value="">Failed to load instructors</option>';
+      sel.innerHTML = `<option value="">${t('instructor.schedule.transferModal.failedLoad')}</option>`;
     }
   }
   window.insOpenTransfer = insOpenTransfer;
@@ -1879,10 +1929,10 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
     const sel = document.getElementById('insTransferInstructor');
     const btn = document.getElementById('insTransferConfirmBtn');
     const newInstructorId = sel?.value;
-    if (!newInstructorId) { window.showToast?.('Please choose an instructor', 'error'); return; }
+    if (!newInstructorId) { window.showToast?.(t('instructor.schedule.toast.chooseInstructor'), 'error'); return; }
     const chosen = _insTransferInstructors.find(i => i.id === newInstructorId);
     const note = (document.getElementById('insTransferNote')?.value || '').trim();
-    if (btn) { btn.disabled = true; btn.textContent = 'Transferring…'; }
+    if (btn) { btn.disabled = true; btn.textContent = t('instructor.schedule.transferModal.transferring'); }
     try {
       const r = await fetch(vaUrl(`${API}/api/instructor/session/${sessionId}/transfer`), {
         method: 'POST',
@@ -1895,14 +1945,14 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
       });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(data.message || `HTTP ${r.status}`);
-      window.showToast?.('Session transferred', 'success');
+      window.showToast?.(t('instructor.schedule.toast.sessionTransferred'), 'success');
       insCloseTransfer();
       insCloseDrawer();
       loadClasses();
     } catch (err) {
-      window.showToast?.(err.message || 'Failed to transfer session', 'error');
+      window.showToast?.(err.message || t('instructor.schedule.toast.transferFailed'), 'error');
     } finally {
-      if (btn) { btn.disabled = false; btn.textContent = 'Transfer'; }
+      if (btn) { btn.disabled = false; btn.textContent = t('instructor.schedule.transferModal.transferBtn'); }
     }
   }
 
@@ -1913,9 +1963,10 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
     if (!sessionId) return;
     if (block) {
       const booked = c.currentBookings || 0;
+      const className = c.className || t('instructor.schedule.common.thisClass');
       const msg = booked > 0
-        ? `Block "${c.className || 'this class'}"? It has ${booked} booking${booked === 1 ? '' : 's'} — they stay booked, but the class is hidden from the public booking page.`
-        : `Block "${c.className || 'this class'}"? It'll be hidden from the public booking page and stop taking new bookings.`;
+        ? t('instructor.schedule.confirm.blockWithBookings', { className, n: booked })
+        : t('instructor.schedule.confirm.blockNoBookings', { className });
       if (!confirm(msg)) return;
     }
     try {
@@ -1926,11 +1977,11 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
       });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(data.message || `HTTP ${r.status}`);
-      window.showToast?.(block ? 'Class blocked' : 'Class unblocked', 'success');
+      window.showToast?.(block ? t('instructor.schedule.toast.classBlocked') : t('instructor.schedule.toast.classUnblocked'), 'success');
       insCloseDrawer();
       loadClasses();
     } catch (err) {
-      window.showToast?.(err.message || 'Failed to update class', 'error');
+      window.showToast?.(err.message || t('instructor.schedule.toast.updateClassFailed'), 'error');
     }
   }
   window.insToggleBlock = insToggleBlock;
@@ -1976,7 +2027,10 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
     if (searchEl) searchEl.value = '';
 
     const sub = document.getElementById('insReschedSub');
-    if (sub) sub.textContent = `Moving "${c.className || 'booking'}" — pick a future ${_insResched.format || ''} session of yours with an open spot.`;
+    if (sub) sub.textContent = t('instructor.schedule.reschedModal.movingLabel', {
+      className: c.className || t('instructor.schedule.reschedModal.bookingFallback'),
+      format: _insResched.format ? statusWord(_insResched.format) : '',
+    });
 
     document.getElementById('insReschedModal')?.classList.add('open');
     insLoadReschedCandidates();
@@ -2004,10 +2058,10 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
     const from = _insResched.from;
     const to = _insResched.to;
     if (from && to && from > to) {
-      list.innerHTML = '<div style="text-align:center;padding:24px;color:var(--color-text-muted);font-size:12px;">"From" date must be on or before "To" date.</div>';
+      list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--color-text-muted);font-size:12px;">${t('instructor.schedule.reschedModal.fromAfterTo')}</div>`;
       return;
     }
-    list.innerHTML = '<div style="text-align:center;padding:24px;color:var(--color-text-muted);font-size:12px;">Loading available sessions…</div>';
+    list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--color-text-muted);font-size:12px;">${t('instructor.schedule.reschedModal.loadingSessions')}</div>`;
     try {
       const now = new Date();
       const startBound = from ? new Date(from + 'T00:00:00') : now;
@@ -2028,7 +2082,7 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
       }).sort((a, b) => new Date(a.startTime) - new Date(b.startTime));
       insRenderReschedList();
     } catch {
-      list.innerHTML = '<div style="text-align:center;padding:24px;color:var(--color-text-muted);font-size:12px;">Failed to load sessions.</div>';
+      list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--color-text-muted);font-size:12px;">${t('instructor.schedule.reschedModal.failedLoadSessions')}</div>`;
     }
   }
 
@@ -2040,18 +2094,18 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
       !q || (s.className || '').toLowerCase().includes(q)
     );
     if (!rows.length) {
-      list.innerHTML = '<div style="text-align:center;padding:24px;color:var(--color-text-muted);font-size:12px;">No matching future sessions with open spots.</div>';
+      list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--color-text-muted);font-size:12px;">${t('instructor.schedule.reschedModal.noMatching')}</div>`;
       return;
     }
     list.innerHTML = rows.slice(0, 50).map(s => {
-      const when = new Date(s.startTime).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      const when = new Date(s.startTime).toLocaleDateString(dateLocale(), { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
       const spots = Math.max(0, (Number(s.capacity) || 0) - (Number(s.currentBookings) || 0));
       return `<div class="ins-resched-item" onclick="insConfirmResched('${esc(s.id)}')">
         <div>
-          <div class="ins-resched-item-main">${esc(s.className || 'Class')} <span class="badge badge-default" style="font-size:9px;">${esc(s.format || '')}</span></div>
+          <div class="ins-resched-item-main">${esc(s.className || t('instructor.schedule.common.classFallback'))} <span class="badge badge-default" style="font-size:9px;">${esc(statusWord(s.format || ''))}</span></div>
           <div class="ins-resched-item-sub">${esc(when)}</div>
         </div>
-        <div class="ins-resched-item-sub" style="white-space:nowrap;">${spots} spot${spots === 1 ? '' : 's'} left</div>
+        <div class="ins-resched-item-sub" style="white-space:nowrap;">${t('instructor.schedule.reschedModal.spotsLeft', { n: spots })}</div>
       </div>`;
     }).join('');
   }
@@ -2076,12 +2130,12 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.message || `HTTP ${res.status}`);
-      window.showToast?.(data.message || 'Booking rescheduled', 'success');
+      window.showToast?.(data.message || t('instructor.schedule.toast.bookingRescheduled'), 'success');
       insCloseResched();
       insCloseDrawer();
       loadClasses();
     } catch (err) {
-      window.showToast?.(err.message || 'Failed to reschedule booking', 'error');
+      window.showToast?.(err.message || t('instructor.schedule.toast.rescheduleFailed'), 'error');
     }
   }
   window.insConfirmResched = insConfirmResched;
@@ -2097,12 +2151,12 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
         body: JSON.stringify({ status: newStatus }),
       });
       if (!r.ok) throw new Error('Failed');
-      window.showToast?.(`Status → ${newStatus.replace(/_/g, ' ')}`, 'success');
+      window.showToast?.(t('instructor.schedule.toast.statusChanged', { status: statusWord(newStatus) }), 'success');
       // Refresh roster and class list
       if (_currentDrawerSession) insRefreshRoster(_currentDrawerSession.id);
       loadClasses();
     } catch {
-      window.showToast?.('Failed to update status', 'error');
+      window.showToast?.(t('instructor.schedule.toast.statusUpdateFailed'), 'error');
     }
   }
 
@@ -2112,15 +2166,15 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
   function insOpenAttendee(attendanceId) {
     const a = (window._insRosterAtt || []).find(x => x.attendanceId === attendanceId);
     if (!a) return;
-    _insAttCurrent = { attendanceId, clientId: a.clientId, name: a.clientName || 'Attendee' };
-    document.getElementById('insAttModalName').textContent = a.clientName || 'Attendee';
+    _insAttCurrent = { attendanceId, clientId: a.clientId, name: a.clientName || t('instructor.schedule.attendeeModal.defaultName') };
+    document.getElementById('insAttModalName').textContent = a.clientName || t('instructor.schedule.attendeeModal.defaultName');
 
     const phone = a.clientPhone || '';
     const email = a.clientEmail || '';
     const rows = [];
     if (phone) rows.push(`<a href="tel:${esc(phone.replace(/\s+/g, ''))}" style="display:flex;align-items:center;gap:8px;color:var(--color-text-primary,#eee);text-decoration:none;font-size:14px;"><span>📞</span><span>${esc(phone)}</span></a>`);
     if (email) rows.push(`<a href="mailto:${esc(email)}" style="display:flex;align-items:center;gap:8px;color:var(--color-text-primary,#eee);text-decoration:none;font-size:14px;word-break:break-all;"><span>✉️</span><span>${esc(email)}</span></a>`);
-    if (!phone && !email) rows.push(`<div style="color:var(--color-text-muted);font-size:13px;">${_currentDrawerSession?.clientInfoRestricted ? 'Contact details are handled by reception.' : 'No contact details on file.'}</div>`);
+    if (!phone && !email) rows.push(`<div style="color:var(--color-text-muted);font-size:13px;">${_currentDrawerSession?.clientInfoRestricted ? t('instructor.schedule.attendeeModal.handledByReception') : t('instructor.schedule.attendeeModal.noContactOnFile')}</div>`);
     document.getElementById('insAttContact').innerHTML = rows.join('');
 
     const prof = document.getElementById('insAttProfile');
@@ -2141,7 +2195,7 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
     if (!_insAttCurrent) return;
     const prof = document.getElementById('insAttProfile');
     const btn = document.getElementById('insViewProfileBtn');
-    btn.disabled = true; btn.textContent = 'Loading…';
+    btn.disabled = true; btn.textContent = t('instructor.schedule.common.loading');
     try {
       const p = await fetch(vaUrl(`${API}/api/instructor/attendee/${_insAttCurrent.clientId}/profile`), {
         headers: { Authorization: 'Bearer ' + token },
@@ -2153,25 +2207,25 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
       if (p.email) cRows.push(`<a href="mailto:${esc(p.email)}" style="display:flex;align-items:center;gap:8px;color:var(--color-text-primary,#eee);text-decoration:none;font-size:14px;word-break:break-all;"><span>✉️</span><span>${esc(p.email)}</span></a>`);
       if (cRows.length) document.getElementById('insAttContact').innerHTML = cRows.join('');
 
-      const fmtDate = d => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
+      const fmtDate = d => d ? new Date(d).toLocaleDateString(dateLocale(), { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
       const line = (label, val) => `<div style="display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:3px 0;"><span style="color:var(--color-text-muted);">${label}</span><span style="text-align:right;">${val}</span></div>`;
       let html = '';
-      html += line('Total visits', `${p.totalVisits || 0}`);
-      html += line('Last visit', fmtDate(p.lastVisit));
-      html += line('Member since', fmtDate(p.memberSince));
-      if (p.dateOfBirth) html += line('Date of birth', fmtDate(p.dateOfBirth));
-      if (p.referralSource) html += line('Referral', esc(p.referralSource));
-      if (p.tags && p.tags.length) html += line('Tags', p.tags.map(esc).join(', '));
+      html += line(t('instructor.schedule.profile.totalVisits'), `${p.totalVisits || 0}`);
+      html += line(t('instructor.schedule.profile.lastVisit'), fmtDate(p.lastVisit));
+      html += line(t('instructor.schedule.profile.memberSince'), fmtDate(p.memberSince));
+      if (p.dateOfBirth) html += line(t('instructor.schedule.profile.dateOfBirth'), fmtDate(p.dateOfBirth));
+      if (p.referralSource) html += line(t('instructor.schedule.profile.referral'), esc(p.referralSource));
+      if (p.tags && p.tags.length) html += line(t('instructor.schedule.profile.tags'), p.tags.map(esc).join(', '));
       if (p.medicalHistory && p.medicalHistory.trim()) {
-        html += `<div style="margin-top:8px;padding:8px 10px;border:1px solid var(--color-warning,#facc15);border-radius:8px;background:rgba(250,204,21,.08);"><div style="font-size:11px;font-weight:700;color:var(--color-warning,#facc15);margin-bottom:4px;">⚕ Medical / health notes</div><div style="font-size:12.5px;line-height:1.5;">${esc(p.medicalHistory)}</div></div>`;
+        html += `<div style="margin-top:8px;padding:8px 10px;border:1px solid var(--color-warning,#facc15);border-radius:8px;background:rgba(250,204,21,.08);"><div style="font-size:11px;font-weight:700;color:var(--color-warning,#facc15);margin-bottom:4px;">⚕ ${t('instructor.schedule.profile.medicalNotes')}</div><div style="font-size:12.5px;line-height:1.5;">${esc(p.medicalHistory)}</div></div>`;
       }
-      prof.innerHTML = html || '<div style="color:var(--color-text-muted);font-size:13px;">No additional details.</div>';
+      prof.innerHTML = html || `<div style="color:var(--color-text-muted);font-size:13px;">${t('instructor.schedule.profile.noDetails')}</div>`;
       prof.style.display = '';
       btn.style.display = 'none';
     } catch {
-      window.showToast?.('Could not load profile', 'error');
+      window.showToast?.(t('instructor.schedule.toast.profileLoadFailed'), 'error');
     } finally {
-      btn.disabled = false; btn.textContent = '👤 View full profile';
+      btn.disabled = false; btn.textContent = t('instructor.schedule.attendeeModal.viewFullProfile');
     }
   }
   window.insLoadFullProfile = insLoadFullProfile;
@@ -2180,19 +2234,19 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
     if (!_insAttCurrent) return;
     const sessionId = _currentDrawerSession?.id;
     if (!sessionId) return;
-    if (!confirm(`Remove ${_insAttCurrent.name} from this class? This frees their seat and can't be undone.`)) return;
+    if (!confirm(t('instructor.schedule.confirm.removeAttendee', { name: _insAttCurrent.name }))) return;
     try {
       const r = await fetch(vaUrl(`${API}/api/instructor/session/${sessionId}/booking/${_insAttCurrent.attendanceId}`), {
         method: 'DELETE', headers: { Authorization: 'Bearer ' + token },
       });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(data.message || `HTTP ${r.status}`);
-      window.showToast?.('Attendee removed from class', 'success');
+      window.showToast?.(t('instructor.schedule.toast.attendeeRemoved'), 'success');
       insCloseAttendee();
       insRefreshRoster(sessionId);
       loadClasses();
     } catch (e) {
-      window.showToast?.(e.message || 'Failed to remove attendee', 'error');
+      window.showToast?.(e.message || t('instructor.schedule.toast.removeAttendeeFailed'), 'error');
     }
   }
   window.insRemoveAttendee = insRemoveAttendee;
@@ -2206,7 +2260,7 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
       const entries = await fetch(vaUrl(`${API}/api/instructor/session/${sessionId}/waitlist`),
         { headers: { Authorization: 'Bearer ' + token } }).then(r => r.json());
       if (!entries.length) {
-        el.innerHTML = '<div style="text-align:center;padding:32px 20px;color:var(--color-text-muted);font-size:12px;">No one on the waitlist.</div>';
+        el.innerHTML = `<div style="text-align:center;padding:32px 20px;color:var(--color-text-muted);font-size:12px;">${t('instructor.schedule.waitlist.empty')}</div>`;
         return;
       }
       const avatarColors = ['#2BB7A3','#8B5CF6','#F4923C','#3B82F6','#EC4899','#F59E0B','#10B981','#6366F1'];
@@ -2216,16 +2270,16 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
         return `<div class="ins-att-row">
           <div class="ins-att-avatar" style="background:${ac};">${esc(initials)}</div>
           <div class="ins-att-info">
-            <div class="ins-att-name">${esc(w.clientName || 'Unknown')}</div>
+            <div class="ins-att-name">${esc(w.clientName || t('instructor.schedule.roster.unknown'))}</div>
             <div class="ins-att-sub">${esc(w.clientPhone || w.clientEmail || '')}</div>
           </div>
           <span style="font-size:10px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--color-surface-raised,rgba(255,255,255,.06));color:var(--color-text-muted);">#${w.position}</span>
         </div>`;
       }).join('');
       const wTab = document.querySelector('.ins-dp-tab[data-tab="waitlist"]');
-      if (wTab) wTab.innerHTML = `Waitlist <span style="opacity:0.6;">(${entries.length})</span>`;
+      if (wTab) wTab.innerHTML = `${t('instructor.schedule.drawer.tabWaitlist')} <span style="opacity:0.6;">(${entries.length})</span>`;
     } catch {
-      el.innerHTML = '<div style="text-align:center;padding:32px 20px;color:var(--color-text-muted);font-size:12px;">Failed to load waitlist.</div>';
+      el.innerHTML = `<div style="text-align:center;padding:32px 20px;color:var(--color-text-muted);font-size:12px;">${t('instructor.schedule.waitlist.failedLoad')}</div>`;
     }
   }
 
@@ -2238,7 +2292,7 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
       fetch(vaUrl(`${API}/api/classblueprint`), { headers: { Authorization: 'Bearer ' + token } })
         .then(r => r.json())
         .then(bps => {
-          sel.innerHTML = '<option value="">Select a class…</option>' +
+          sel.innerHTML = `<option value="">${t('instructor.schedule.newSessionModal.selectClass')}</option>` +
             bps.map(p => `<option value="${p.id}">${esc(p.className)}</option>`).join('');
         }).catch(() => {});
     }
@@ -2257,11 +2311,11 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
 
   async function insSaveNewSession() {
     const start = new Date(document.getElementById('insNsStart').value);
-    if (isNaN(start.getTime())) { window.showToast?.('Please select a valid date and time', 'error'); return; }
+    if (isNaN(start.getTime())) { window.showToast?.(t('instructor.schedule.toast.selectValidDateTime'), 'error'); return; }
     const end = new Date(start);
     end.setMinutes(end.getMinutes() + (parseInt(document.getElementById('insNsDuration').value) || 60));
     const bpSel = document.getElementById('insNsBlueprintId');
-    const className = bpSel.options[bpSel.selectedIndex]?.text || 'Class';
+    const className = bpSel.options[bpSel.selectedIndex]?.text || t('instructor.schedule.common.classFallback');
 
     try {
       const res = await fetch(vaUrl(`${API}/api/instructor/session/manual`), {
@@ -2279,14 +2333,14 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        window.showToast?.(data.message || 'Failed to create session', 'error');
+        window.showToast?.(data.message || t('instructor.schedule.toast.createSessionFailed'), 'error');
         return;
       }
-      window.showToast?.('Session created', 'success');
+      window.showToast?.(t('instructor.schedule.toast.sessionCreated'), 'success');
       insCloseNewSession();
       loadClasses();
     } catch {
-      window.showToast?.('Network error — could not create session', 'error');
+      window.showToast?.(t('instructor.schedule.toast.networkErrorCreate'), 'error');
     }
   }
   window.insSaveNewSession = insSaveNewSession;
@@ -2311,7 +2365,13 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
   }
 
   function icFmtTime(d) { return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
-  function icFmtHour(h) { return h === 0 ? '12 AM' : h < 12 ? h + ' AM' : h === 12 ? '12 PM' : (h - 12) + ' PM'; }
+  function icFmtHour(h) {
+    // Vietnamese business convention uses "SA" (sáng/AM) and "CH" (chiều/PM)
+    // rather than the English AM/PM abbreviations.
+    const am = getLocale() === 'vi' ? 'SA' : 'AM';
+    const pm = getLocale() === 'vi' ? 'CH' : 'PM';
+    return h === 0 ? `12 ${am}` : h < 12 ? `${h} ${am}` : h === 12 ? `12 ${pm}` : `${h - 12} ${pm}`;
+  }
 
   let icWeekStart = icGetMonday(new Date());
   let icAllSessions = [];
@@ -2353,11 +2413,11 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
     const end = new Date(icWeekStart); end.setDate(end.getDate() + 7);
     const label = document.getElementById('icWeekLabel');
     if (icView === 'week') {
-      const s = icWeekStart.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-      const e = new Date(end.getTime()-1).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      const s = icWeekStart.toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric' });
+      const e = new Date(end.getTime()-1).toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric', year: 'numeric' });
       label.textContent = `${s} – ${e}`;
     } else {
-      label.textContent = icDayDate.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+      label.textContent = icDayDate.toLocaleDateString(dateLocale(), { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
     }
 
     icAllSessions = [];
@@ -2392,7 +2452,7 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
       const d = new Date(icWeekStart); d.setDate(d.getDate() + i);
       const isToday = d.toDateString() === new Date().toDateString();
       return `<div class="ic-col-header">
-        <div class="ch-wday">${d.toLocaleDateString('en-US', { weekday: 'short' })}</div>
+        <div class="ch-wday">${d.toLocaleDateString(dateLocale(), { weekday: 'short' })}</div>
         <div class="ch-num ${isToday ? 'today' : ''}">${d.getDate()}</div>
       </div>`;
     }).join('');
@@ -2440,7 +2500,7 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
     grid.style.gridTemplateColumns = gtc;
 
     headers.innerHTML = '<div></div>' + `<div class="ic-col-header">
-      <div class="ch-wday">${icDayDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</div>
+      <div class="ch-wday">${icDayDate.toLocaleDateString(dateLocale(), { weekday: 'short', month: 'short', day: 'numeric' })}</div>
     </div>`;
 
     // Pre-bucket sessions for this day by hour — O(n) instead of O(n × hours)
@@ -2490,7 +2550,7 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
       : '';
     ev.innerHTML = `
       <div class="ic-ev-time">${esc(icFmtTime(st))} – ${esc(icFmtTime(et))}</div>
-      <div class="ic-ev-name">${esc(s.className || 'Class')}</div>
+      <div class="ic-ev-name">${esc(s.className || t('instructor.schedule.common.classFallback'))}</div>
       ${instructorLine}
       <div class="ic-ev-cap">👥 ${s.currentBookings ?? 0} / ${s.capacity ?? '?'}</div>
       <div class="ic-ev-clients" data-icsid="${s.id}"></div>`;
@@ -2507,7 +2567,7 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
       return `<span class="ic-pill-dot" style="background:${c.accent};"></span>`;
     }).join('');
     pill.innerHTML = `<span class="ic-pill-dots">${dots}</span>
-      <span class="ic-pill-label">${sessions.length} class${sessions.length !== 1 ? 'es' : ''}</span>`;
+      <span class="ic-pill-label">${t('instructor.schedule.calendar.nClasses', { n: sessions.length })}</span>`;
     pill.addEventListener('click', e => { e.stopPropagation(); icShowMultiDD(e, sessions, date); });
     return pill;
   }
@@ -2518,15 +2578,15 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
     _icMultiSessions = sessions;
     const dd = document.getElementById('icMultiDropdown');
     document.getElementById('icMultiHeader').textContent =
-      `${date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} · ${sessions.length} sessions`;
+      `${date.toLocaleDateString(dateLocale(), { weekday: 'short', month: 'short', day: 'numeric' })} · ${t('instructor.schedule.calendar.nSessions', { n: sessions.length })}`;
     document.getElementById('icMultiList').innerHTML = sessions.map((s, i) => {
       const st = new Date(s.startTime), et = new Date(s.endTime);
       const color = icGetColor(s);
       const spots = Math.max(0, (s.capacity || 0) - (s.currentBookings || 0));
       return `<button class="ic-float-item" data-icidx="${i}" style="border-left-color:${color.accent};">
-        <div class="fi-name">${esc(s.className || 'Class')}</div>
+        <div class="fi-name">${esc(s.className || t('instructor.schedule.common.classFallback'))}</div>
         <div class="fi-time">${esc(icFmtTime(st))} – ${esc(icFmtTime(et))}</div>
-        <div class="fi-cap">👥 ${s.currentBookings ?? 0}/${s.capacity ?? '?'} · ${spots} left</div>
+        <div class="fi-cap">👥 ${s.currentBookings ?? 0}/${s.capacity ?? '?'} · ${t('instructor.schedule.calendar.nLeft', { n: spots })}</div>
       </button>`;
     }).join('');
     let top = e.clientY + 6, left = e.clientX + 6;
@@ -2574,11 +2634,11 @@ import InstructorLayout from "../../layouts/InstructorLayout.astro";
     if (!el || !bookings.length) return;
     const max = 3;
     const lines = bookings.slice(0, max).map(b => {
-      const parts = (b.clientName || 'Unknown').split(' ');
+      const parts = (b.clientName || t('instructor.schedule.roster.unknown')).split(' ');
       const abbr = parts.length > 1 ? `${parts[0]} ${parts[parts.length-1][0]}.` : parts[0];
       return `<div class="ic-ev-client-line">⬤ ${esc(abbr)}</div>`;
     });
-    if (bookings.length > max) lines.push(`<div class="ic-ev-more">+${bookings.length - max} more</div>`);
+    if (bookings.length > max) lines.push(`<div class="ic-ev-more">${t('instructor.schedule.calendar.nMore', { n: bookings.length - max })}</div>`);
     el.innerHTML = lines.join('');
   }
 

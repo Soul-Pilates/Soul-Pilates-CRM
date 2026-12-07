@@ -1,0 +1,18 @@
+{
+  "admin": {
+    "login": {
+      "title": "Chào mừng trở lại",
+      "subtitle": "Đăng nhập để tiếp tục vào trang quản trị của bạn.",
+      "managementLabel": "Quản lý",
+      "emailLabel": "Email",
+      "passwordLabel": "Mật khẩu",
+      "signInBtn": "Đăng nhập",
+      "signingIn": "Đang đăng nhập…",
+      "footerTagline": "Soul Pilates · Quản lý Studio",
+      "errorInvalidCredentials": "Email hoặc mật khẩu không đúng. Vui lòng thử lại.",
+      "errorServiceUnavailable": "Hệ thống đăng nhập đang tạm thời gián đoạn. Vui lòng thử lại sau.",
+      "errorNetworkError": "Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại.",
+      "errorStorageBlocked": "Đã đăng nhập thành công, nhưng trình duyệt này đang chặn lưu trữ dữ liệu. Nếu bạn đang dùng chế độ ẩn danh (Private Browsing), vui lòng tắt chế độ này cho trang web và thử lại."
+    }
+  }
+}

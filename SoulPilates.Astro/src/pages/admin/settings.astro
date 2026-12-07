@@ -5,8 +5,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 <AdminLayout title="Settings" activePage="settings">
   <div class="page-header settings-page-header">
     <div>
-      <div class="page-title">Settings</div>
-      <div class="page-subtitle">
+      <div class="page-title" data-i18n="admin.settings.pageTitle">Settings</div>
+      <div class="page-subtitle" data-i18n="admin.settings.pageSubtitle">
         Configure studio operations, finance, access, communications, and scheduling.
       </div>
     </div>
@@ -15,23 +15,23 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   <div class="settings-shell">
     <aside class="settings-sidebar-shell">
       <div class="settings-overview-card">
-        <div class="card-eyebrow">Control Center</div>
-        <div class="settings-overview-title">Studio control center</div>
-        <div class="settings-overview-copy">
+        <div class="card-eyebrow" data-i18n="admin.settings.overview.eyebrow">Control Center</div>
+        <div class="settings-overview-title" data-i18n="admin.settings.overview.title">Studio control center</div>
+        <div class="settings-overview-copy" data-i18n="admin.settings.overview.copy">
           Core business settings are grouped by the way the studio works: money, operations, payments, communication, scheduling, and access.
         </div>
         <div class="settings-overview-stats">
           <div class="settings-overview-stat">
             <strong>8</strong>
-            <span>areas</span>
+            <span data-i18n="admin.settings.overview.statAreas">areas</span>
           </div>
           <div class="settings-overview-stat">
             <strong>KPI</strong>
-            <span>bonus rules</span>
+            <span data-i18n="admin.settings.overview.statBonusRules">bonus rules</span>
           </div>
           <div class="settings-overview-stat">
             <strong>POS</strong>
-            <span>sales rules</span>
+            <span data-i18n="admin.settings.overview.statSalesRules">sales rules</span>
           </div>
         </div>
       </div>
@@ -52,11 +52,11 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         ><line x1="12" y1="1" x2="12" y2="23"></line><path
           d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg
       >
-      Financial
+      <span data-i18n="admin.settings.tabs.financial">Financial</span>
     </button>
     <button type="button" class="settings-tab" data-tab="kpi">
       <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"></path><path d="M18 20V4"></path><path d="M6 20v-4"></path></svg>
-      KPI &amp; Bonuses
+      <span data-i18n="admin.settings.tabs.kpi">KPI &amp; Bonuses</span>
     </button>
     <button type="button" class="settings-tab" data-tab="payments">
       <svg
@@ -75,7 +75,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           x2="23"
           y2="10"></line></svg
       >
-      Payments
+      <span data-i18n="admin.settings.tabs.payments">Payments</span>
     </button>
     <button type="button" class="settings-tab" data-tab="operations">
       <svg
@@ -92,7 +92,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"
         ></path></svg
       >
-      Operations
+      <span data-i18n="admin.settings.tabs.operations">Operations</span>
     </button>
     <button type="button" class="settings-tab" data-tab="notifications">
       <svg
@@ -108,7 +108,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         ><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path
           d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg
       >
-      Notifications
+      <span data-i18n="admin.settings.tabs.notifications">Notifications</span>
     </button>
     <button type="button" class="settings-tab" data-tab="schedule">
       <svg
@@ -123,7 +123,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         stroke-linejoin="round"
         ><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg
       >
-      Schedule
+      <span data-i18n="admin.settings.tabs.schedule">Schedule</span>
     </button>
     <button type="button" class="settings-tab" data-tab="integrations">
       <svg
@@ -138,7 +138,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         stroke-linejoin="round"
         ><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg
       >
-      Integrations
+      <span data-i18n="admin.settings.tabs.integrations">Integrations</span>
     </button>
     <button type="button" class="settings-tab" data-tab="equipment">
       <svg
@@ -153,7 +153,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         stroke-linejoin="round"
         ><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg
       >
-      Equipment
+      <span data-i18n="admin.settings.tabs.equipment">Equipment</span>
     </button>
     <button type="button" class="settings-tab" data-tab="emails">
       <svg
@@ -168,7 +168,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         stroke-linejoin="round"
         ><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg
       >
-      Emails
+      <span data-i18n="admin.settings.tabs.emails">Emails</span>
     </button>
     <button type="button" class="settings-tab" data-tab="roles">
       <svg
@@ -183,16 +183,16 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         stroke-linejoin="round"
         ><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg
       >
-      Roles &amp; Access
+      <span data-i18n="admin.settings.tabs.roles">Roles &amp; Access</span>
     </button>
     <button type="button" class="settings-tab" data-tab="offers">
       <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v10H4V12"></path><path d="M2 7h20v5H2z"></path><path d="M12 22V7"></path><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg>
-      Offers
+      <span data-i18n="admin.settings.tabs.offers">Offers</span>
     </button>
       </div>
 
       <div class="settings-active-card">
-        <div class="settings-active-kicker">Current workspace</div>
+        <div class="settings-active-kicker" data-i18n="admin.settings.activeCard.kicker">Current workspace</div>
         <div class="settings-active-title" id="settingsActiveTitle">Financial</div>
         <div class="settings-active-description" id="settingsActiveDescription">
           Revenue splits, payroll inputs, referral rules, receptionist bonus settings, and studio rental pricing.
@@ -221,15 +221,15 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           ><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path
             d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg
         >
-        <div style="font-size:16px;font-weight:600;margin-bottom:8px;">
+        <div style="font-size:16px;font-weight:600;margin-bottom:8px;" data-i18n="admin.settings.accessDenied.title">
           Admin Access Required
         </div>
         <div
           style="font-size:13px;color:var(--color-text-muted);max-width:340px;margin:0 auto;"
         >
-          Studio settings are restricted to administrators.<br />
-          Use your <strong>profile avatar</strong> (top-right) to manage your personal
-          notification preferences.
+          <span data-i18n="admin.settings.accessDenied.body1">Studio settings are restricted to administrators.</span><br />
+          <span data-i18n="admin.settings.accessDenied.body2Pre">Use your</span> <strong data-i18n="admin.settings.accessDenied.body2Strong">profile avatar</strong> <span data-i18n="admin.settings.accessDenied.body2Post">(top-right) to manage your personal
+          notification preferences.</span>
         </div>
       </div>
     </div>
@@ -244,18 +244,18 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">P&amp;L Washout Splits</div>
+            <div class="card-title" data-i18n="admin.settings.financial.splits.title">P&amp;L Washout Splits</div>
             <div class="card-subtitle">
-              Marketing + Savings + Owners must total exactly <strong
-                >100%</strong
-              >. Default: 5 / 10 / 85.
+              <span data-i18n="admin.settings.financial.splits.subtitlePre">Marketing + Savings + Owners must total exactly</span> <strong
+                data-i18n="admin.settings.financial.splits.subtitleStrong">100%</strong
+              ><span data-i18n="admin.settings.financial.splits.subtitlePost">. Default: 5 / 10 / 85.</span>
             </div>
           </div>
         </div>
         <div class="card-body">
           <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
             <div class="form-group" style="margin-bottom:0;">
-              <label class="form-label">Marketing (%)</label>
+              <label class="form-label" data-i18n="admin.settings.financial.splits.marketingLabel">Marketing (%)</label>
               <input
                 type="number"
                 step="0.01"
@@ -266,7 +266,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
               />
             </div>
             <div class="form-group" style="margin-bottom:0;">
-              <label class="form-label">Savings (%)</label>
+              <label class="form-label" data-i18n="admin.settings.financial.splits.savingsLabel">Savings (%)</label>
               <input
                 type="number"
                 step="0.01"
@@ -277,7 +277,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
               />
             </div>
             <div class="form-group" style="margin-bottom:0;">
-              <label class="form-label">Owners' Pool (%)</label>
+              <label class="form-label" data-i18n="admin.settings.financial.splits.ownersLabel">Owners' Pool (%)</label>
               <input
                 type="number"
                 step="0.01"
@@ -300,8 +300,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">Monthly Allocation Overrides</div>
-            <div class="card-subtitle">
+            <div class="card-title" data-i18n="admin.settings.financial.overrides.title">Monthly Allocation Overrides</div>
+            <div class="card-subtitle" data-i18n="admin.settings.financial.overrides.subtitle">
               When a row exists for a Year/Month, the washout engine uses these
               percentages instead of the global defaults above.
             </div>
@@ -316,12 +316,12 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
               <tr
                 style="text-align:left;color:var(--color-text-muted);font-size:12px;"
               >
-                <th style="padding:6px 4px;">Year</th>
-                <th style="padding:6px 4px;">Month</th>
-                <th style="padding:6px 4px;text-align:right;">Marketing</th>
-                <th style="padding:6px 4px;text-align:right;">Savings</th>
-                <th style="padding:6px 4px;text-align:right;">Owners</th>
-                <th style="padding:6px 4px;">Note</th>
+                <th style="padding:6px 4px;" data-i18n="admin.settings.financial.overrides.colYear">Year</th>
+                <th style="padding:6px 4px;" data-i18n="admin.settings.financial.overrides.colMonth">Month</th>
+                <th style="padding:6px 4px;text-align:right;" data-i18n="admin.settings.financial.overrides.colMarketing">Marketing</th>
+                <th style="padding:6px 4px;text-align:right;" data-i18n="admin.settings.financial.overrides.colSavings">Savings</th>
+                <th style="padding:6px 4px;text-align:right;" data-i18n="admin.settings.financial.overrides.colOwners">Owners</th>
+                <th style="padding:6px 4px;" data-i18n="admin.settings.financial.overrides.colNote">Note</th>
                 <th></th>
               </tr>
             </thead>
@@ -330,7 +330,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
                 ><td
                   colspan="7"
                   style="color:var(--color-text-muted);font-size:12px;padding:8px 4px;"
-                  >Loading</td
+                  data-i18n="admin.settings.common.loading">Loading</td
                 ></tr
               >
             </tbody>
@@ -340,6 +340,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           >
             <div
               style="font-size:12px;font-weight:600;color:var(--color-text-muted);margin-bottom:8px;"
+              data-i18n="admin.settings.financial.overrides.addLabel"
             >
               Add or replace an override
             </div>
@@ -347,7 +348,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
               style="display:grid;grid-template-columns:80px 80px 1fr 1fr 1fr 1.5fr auto;gap:6px;align-items:end;"
             >
               <div class="form-group" style="margin-bottom:0;">
-                <label class="form-label">Year</label>
+                <label class="form-label" data-i18n="admin.settings.financial.overrides.colYear">Year</label>
                 <input
                   type="number"
                   class="form-control"
@@ -356,7 +357,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
                 />
               </div>
               <div class="form-group" style="margin-bottom:0;">
-                <label class="form-label">Month</label>
+                <label class="form-label" data-i18n="admin.settings.financial.overrides.colMonth">Month</label>
                 <input
                   type="number"
                   min="1"
@@ -367,7 +368,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
                 />
               </div>
               <div class="form-group" style="margin-bottom:0;">
-                <label class="form-label">Mkt %</label>
+                <label class="form-label" data-i18n="admin.settings.financial.overrides.mktPctLabel">Mkt %</label>
                 <input
                   type="number"
                   step="0.01"
@@ -377,7 +378,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
                 />
               </div>
               <div class="form-group" style="margin-bottom:0;">
-                <label class="form-label">Sav %</label>
+                <label class="form-label" data-i18n="admin.settings.financial.overrides.savPctLabel">Sav %</label>
                 <input
                   type="number"
                   step="0.01"
@@ -387,7 +388,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
                 />
               </div>
               <div class="form-group" style="margin-bottom:0;">
-                <label class="form-label">Own %</label>
+                <label class="form-label" data-i18n="admin.settings.financial.overrides.ownPctLabel">Own %</label>
                 <input
                   type="number"
                   step="0.01"
@@ -397,7 +398,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
                 />
               </div>
               <div class="form-group" style="margin-bottom:0;">
-                <label class="form-label">Note</label>
+                <label class="form-label" data-i18n="admin.settings.financial.overrides.colNote">Note</label>
                 <input
                   type="text"
                   class="form-control"
@@ -409,7 +410,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
                 class="btn btn-secondary btn-sm"
                 id="addOverrideBtn"
                 type="button"
-                style="height:38px;">Save Override</button
+                style="height:38px;" data-i18n="admin.settings.financial.overrides.saveBtn">Save Override</button
               >
             </div>
             <div
@@ -425,11 +426,11 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
       <!-- Save row (financial) -->
       <div style="display:flex;align-items:center;gap:12px;">
-        <button class="btn btn-primary" id="saveBtn">Save Settings</button>
+        <button class="btn btn-primary" id="saveBtn" data-i18n="admin.settings.financial.saveBtn">Save Settings</button>
         <span
           id="saveMsg"
           style="display:none;color:var(--color-success);font-size:13px;font-weight:600;"
-          >Saved successfully!</span
+          data-i18n="admin.settings.toast.savedSuccessfully">Saved successfully!</span
         >
         <span
           id="saveErr"
@@ -448,8 +449,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <div class="card">
         <div class="card-header" style="cursor:pointer;user-select:none;" onclick="const b=document.getElementById('expenseCatBody');b.classList.toggle('_collapsed');document.getElementById('expenseCatChevron').style.transform=b.classList.contains('_collapsed')?'rotate(-90deg)':'rotate(0deg)'">
           <div>
-            <div class="card-title">Expense Categories</div>
-            <div class="card-subtitle">
+            <div class="card-title" data-i18n="admin.settings.operations.expenseCategories.title">Expense Categories</div>
+            <div class="card-subtitle" data-i18n="admin.settings.operations.expenseCategories.subtitle">
               These appear in the expense form's category dropdown.
             </div>
           </div>
@@ -460,7 +461,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             id="categoryList"
             style="list-style:none;padding:0;margin:0 0 12px 0;display:flex;flex-direction:column;gap:6px;"
           >
-            <li style="color:var(--color-text-muted);font-size:13px;">
+            <li style="color:var(--color-text-muted);font-size:13px;" data-i18n="admin.settings.common.loading">
               Loading
             </li>
           </ul>
@@ -470,16 +471,18 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
               class="form-control"
               id="newCategory"
               placeholder="Add category"
+              data-i18n-placeholder="admin.settings.operations.expenseCategories.addPlaceholder"
               style="flex:1;"
             />
             <button
               class="btn btn-secondary btn-sm"
               id="addCategoryBtn"
-              type="button">Add</button
+              type="button" data-i18n="admin.settings.common.add">Add</button
             >
           </div>
           <div
             style="font-size:11px;color:var(--color-text-muted);margin-top:8px;"
+            data-i18n="admin.settings.operations.expenseCategories.tip"
           >
             Tip: keep names short; this is a free-text list.
           </div>
@@ -490,12 +493,12 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">Customer Cancellation Policy</div>
+            <div class="card-title" data-i18n="admin.settings.operations.cancelPolicy.title">Customer Cancellation Policy</div>
             <div class="card-subtitle">
-              Per-payment-method cancel windows. Hours before class start that a
+              <span data-i18n="admin.settings.operations.cancelPolicy.subtitlePre">Per-payment-method cancel windows. Hours before class start that a
               customer can self-cancel without penalty. Below the threshold,
-              cancellations are recorded as <code>LATE_CANCEL</code> and the
-              credit/payment is forfeited.
+              cancellations are recorded as</span> <code>LATE_CANCEL</code> <span data-i18n="admin.settings.operations.cancelPolicy.subtitlePost">and the
+              credit/payment is forfeited.</span>
             </div>
           </div>
         </div>
@@ -508,16 +511,16 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <div style="margin-bottom:16px;">
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
               <span style="font-size:18px;">💳</span>
-              <strong style="font-size:13px;">Package Credit</strong>
-              <span style="font-size:11px;color:var(--color-text-muted);">Cancel within window = credit forfeited</span>
+              <strong style="font-size:13px;" data-i18n="admin.settings.operations.cancelPolicy.packageCreditTitle">Package Credit</strong>
+              <span style="font-size:11px;color:var(--color-text-muted);" data-i18n="admin.settings.operations.cancelPolicy.packageCreditNote">Cancel within window = credit forfeited</span>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
               <div class="form-group" style="margin-bottom:0;">
-                <label class="form-label">Group (hours)</label>
+                <label class="form-label" data-i18n="admin.settings.operations.cancelPolicy.groupHoursLabel">Group (hours)</label>
                 <input type="number" class="form-control" id="cancelHoursCreditGroup" min="0" max="168" placeholder="3" />
               </div>
               <div class="form-group" style="margin-bottom:0;">
-                <label class="form-label">Private (hours)</label>
+                <label class="form-label" data-i18n="admin.settings.operations.cancelPolicy.privateHoursLabel">Private (hours)</label>
                 <input type="number" class="form-control" id="cancelHoursCreditPrivate" min="0" max="168" placeholder="3" />
               </div>
             </div>
@@ -527,20 +530,20 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <div style="margin-bottom:16px;">
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
               <span style="font-size:18px;">🌐</span>
-              <strong style="font-size:13px;">Online Payment (Stripe)</strong>
-              <span style="font-size:11px;color:var(--color-text-muted);">Cancel within window = non-refundable</span>
+              <strong style="font-size:13px;" data-i18n="admin.settings.operations.cancelPolicy.onlineTitle">Online Payment (Stripe)</strong>
+              <span style="font-size:11px;color:var(--color-text-muted);" data-i18n="admin.settings.operations.cancelPolicy.onlineNote">Cancel within window = non-refundable</span>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
               <div class="form-group" style="margin-bottom:0;">
-                <label class="form-label">Group (hours)</label>
+                <label class="form-label" data-i18n="admin.settings.operations.cancelPolicy.groupHoursLabel">Group (hours)</label>
                 <input type="number" class="form-control" id="cancelHoursOnlineGroup" min="0" max="168" placeholder="3" />
               </div>
               <div class="form-group" style="margin-bottom:0;">
-                <label class="form-label">Private (hours)</label>
+                <label class="form-label" data-i18n="admin.settings.operations.cancelPolicy.privateHoursLabel">Private (hours)</label>
                 <input type="number" class="form-control" id="cancelHoursOnlinePrivate" min="0" max="168" placeholder="3" />
               </div>
             </div>
-            <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">
+            <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;" data-i18n="admin.settings.operations.cancelPolicy.onlineHint">
               Set to 0 to make online payments always non-refundable.
             </div>
           </div>
@@ -549,16 +552,16 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <div style="margin-bottom:16px;">
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
               <span style="font-size:18px;">🏢</span>
-              <strong style="font-size:13px;">Pay at Studio</strong>
-              <span style="font-size:11px;color:var(--color-text-muted);">Cancel within window = counted as completed</span>
+              <strong style="font-size:13px;" data-i18n="admin.settings.operations.cancelPolicy.studioTitle">Pay at Studio</strong>
+              <span style="font-size:11px;color:var(--color-text-muted);" data-i18n="admin.settings.operations.cancelPolicy.studioNote">Cancel within window = counted as completed</span>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
               <div class="form-group" style="margin-bottom:0;">
-                <label class="form-label">Group (hours)</label>
+                <label class="form-label" data-i18n="admin.settings.operations.cancelPolicy.groupHoursLabel">Group (hours)</label>
                 <input type="number" class="form-control" id="cancelHoursStudioGroup" min="0" max="168" placeholder="3" />
               </div>
               <div class="form-group" style="margin-bottom:0;">
-                <label class="form-label">Private (hours)</label>
+                <label class="form-label" data-i18n="admin.settings.operations.cancelPolicy.privateHoursLabel">Private (hours)</label>
                 <input type="number" class="form-control" id="cancelHoursStudioPrivate" min="0" max="168" placeholder="3" />
               </div>
             </div>
@@ -568,45 +571,45 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <div style="border-top:1px solid var(--color-border-subtle);padding-top:16px;margin-top:8px;">
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
               <span style="font-size:18px;">🔄</span>
-              <strong style="font-size:13px;">Late Reschedule Grace</strong>
+              <strong style="font-size:13px;" data-i18n="admin.settings.operations.reschedule.title">Late Reschedule Grace</strong>
             </div>
             <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
               <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;">
                 <input type="checkbox" id="chkEnableReschedule" />
-                Enable late reschedule
+                <span data-i18n="admin.settings.operations.reschedule.enableLabel">Enable late reschedule</span>
               </label>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
               <div class="form-group" style="margin-bottom:0;">
-                <label class="form-label">Max reschedules per period</label>
+                <label class="form-label" data-i18n="admin.settings.operations.reschedule.maxLabel">Max reschedules per period</label>
                 <input type="number" class="form-control" id="rescheduleMax" min="1" max="10" placeholder="1" />
               </div>
               <div class="form-group" style="margin-bottom:0;">
-                <label class="form-label">Tracking mode</label>
+                <label class="form-label" data-i18n="admin.settings.operations.reschedule.trackingModeLabel">Tracking mode</label>
                 <select class="form-control" id="rescheduleMode">
-                  <option value="ACCOUNT">Per account (monthly)</option>
-                  <option value="BOOKING">Per booking (one-time)</option>
+                  <option value="ACCOUNT" data-i18n="admin.settings.operations.reschedule.perAccount">Per account (monthly)</option>
+                  <option value="BOOKING" data-i18n="admin.settings.operations.reschedule.perBooking">Per booking (one-time)</option>
                 </select>
               </div>
             </div>
             <div style="margin-top:10px;">
-              <label class="form-label">Eligible payment methods</label>
+              <label class="form-label" data-i18n="admin.settings.operations.reschedule.eligibleMethodsLabel">Eligible payment methods</label>
               <div style="display:flex;flex-wrap:wrap;gap:8px;" id="rescheduleMethodsWrap">
                 <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;">
-                  <input type="checkbox" value="PACKAGE_CREDIT" class="reschedule-method" checked /> Package Credit
+                  <input type="checkbox" value="PACKAGE_CREDIT" class="reschedule-method" checked /> <span data-i18n="admin.settings.operations.cancelPolicy.packageCreditTitle">Package Credit</span>
                 </label>
                 <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;">
-                  <input type="checkbox" value="STRIPE_DEPOSIT" class="reschedule-method" checked /> Online (Deposit)
+                  <input type="checkbox" value="STRIPE_DEPOSIT" class="reschedule-method" checked /> <span data-i18n="admin.settings.operations.reschedule.onlineDeposit">Online (Deposit)</span>
                 </label>
                 <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;">
-                  <input type="checkbox" value="STRIPE_FULL" class="reschedule-method" checked /> Online (Full)
+                  <input type="checkbox" value="STRIPE_FULL" class="reschedule-method" checked /> <span data-i18n="admin.settings.operations.reschedule.onlineFull">Online (Full)</span>
                 </label>
                 <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;">
-                  <input type="checkbox" value="PAY_AT_STUDIO" class="reschedule-method" /> Pay at Studio
+                  <input type="checkbox" value="PAY_AT_STUDIO" class="reschedule-method" /> <span data-i18n="admin.settings.operations.cancelPolicy.studioTitle">Pay at Studio</span>
                 </label>
               </div>
             </div>
-            <div style="font-size:11px;color:var(--color-text-muted);margin-top:8px;">
+            <div style="font-size:11px;color:var(--color-text-muted);margin-top:8px;" data-i18n="admin.settings.operations.reschedule.hint">
               Allows customers to move their booking to another class instead of
               forfeiting when they're within the late-cancel window. No refunds
               — the original credit/payment carries over.
@@ -619,8 +622,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">Waitlist System</div>
-            <div class="card-subtitle">
+            <div class="card-title" data-i18n="admin.settings.operations.waitlist.title">Waitlist System</div>
+            <div class="card-subtitle" data-i18n="admin.settings.operations.waitlist.subtitle">
               When enabled, customers can join a waitlist for fully-booked classes.
               If a slot opens up, the first person in queue is automatically promoted
               and notified by email. Disable to hide the waitlist option entirely.
@@ -631,8 +634,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
             <input type="checkbox" id="chkEnableWaitlist" style="width:16px;height:16px;" checked />
             <span>
-              <strong>Enable waitlist system</strong>
-              <div style="font-size:12px;color:var(--color-text-muted);">
+              <strong data-i18n="admin.settings.operations.waitlist.enableLabel">Enable waitlist system</strong>
+              <div style="font-size:12px;color:var(--color-text-muted);" data-i18n="admin.settings.operations.waitlist.enableHint">
                 Show "Join Waitlist" on full classes and email customers when a spot becomes available.
               </div>
             </span>
@@ -644,8 +647,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">Reservation System</div>
-            <div class="card-subtitle">
+            <div class="card-title" data-i18n="admin.settings.operations.reservation.title">Reservation System</div>
+            <div class="card-subtitle" data-i18n="admin.settings.operations.reservation.subtitle">
               When a customer enters the checkout page, a slot is temporarily
               held ("reserved") so it cannot be double-booked. Configure the
               hold duration and cleanup behaviour here. Disable to fall back to
@@ -657,8 +660,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:16px;">
             <input type="checkbox" id="chkEnableReservation" style="width:16px;height:16px;" checked />
             <span>
-              <strong>Enable reservation system</strong>
-              <div style="font-size:12px;color:var(--color-text-muted);">
+              <strong data-i18n="admin.settings.operations.reservation.enableLabel">Enable reservation system</strong>
+              <div style="font-size:12px;color:var(--color-text-muted);" data-i18n="admin.settings.operations.reservation.enableHint">
                 Hold a customer's slot for a configurable duration while they
                 complete checkout. Duplicate reservations per client per session
                 are automatically deduplicated.
@@ -668,7 +671,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
           <div id="reservationSubSettings" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
             <div class="form-group" style="margin-bottom:0;">
-              <label class="form-label">Reservation hold (minutes)</label>
+              <label class="form-label" data-i18n="admin.settings.operations.reservation.holdLabel">Reservation hold (minutes)</label>
               <input
                 type="number"
                 class="form-control"
@@ -677,13 +680,13 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
                 max="120"
                 placeholder="15"
               />
-              <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">
+              <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;" data-i18n="admin.settings.operations.reservation.holdHint">
                 After this many minutes without completing payment, the reserved
                 slot is automatically released.
               </div>
             </div>
             <div class="form-group" style="margin-bottom:0;">
-              <label class="form-label">Cleanup sweep interval (minutes)</label>
+              <label class="form-label" data-i18n="admin.settings.operations.reservation.cleanupLabel">Cleanup sweep interval (minutes)</label>
               <input
                 type="number"
                 class="form-control"
@@ -692,7 +695,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
                 max="60"
                 placeholder="2"
               />
-              <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">
+              <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;" data-i18n="admin.settings.operations.reservation.cleanupHint">
                 How often the background job checks for expired reservations.
                 Lower = faster slot recovery, slightly more DB load.
               </div>
@@ -705,8 +708,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">Customer Sign-Up Email Verification</div>
-            <div class="card-subtitle">
+            <div class="card-title" data-i18n="admin.settings.operations.signupVerify.title">Customer Sign-Up Email Verification</div>
+            <div class="card-subtitle" data-i18n="admin.settings.operations.signupVerify.subtitle">
               When enabled, new customer accounts require email verification before they can log in.
               A verification link is sent to their inbox on sign-up. Disable to allow immediate login
               after registration (not recommended for production).
@@ -717,14 +720,14 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
             <input type="checkbox" id="chkEnableSignUpVerification" style="width:16px;height:16px;" />
             <span>
-              <strong>Require email verification on sign-up</strong>
-              <div style="font-size:12px;color:var(--color-text-muted);">
+              <strong data-i18n="admin.settings.operations.signupVerify.requireLabel">Require email verification on sign-up</strong>
+              <div style="font-size:12px;color:var(--color-text-muted);" data-i18n="admin.settings.operations.signupVerify.requireHint">
                 New customers must click the verification link in their inbox before they can log in.
                 If disabled, accounts are auto-verified and customers can log in immediately.
               </div>
             </span>
           </label>
-          <div id="signUpVerifyWarning" style="display:none;margin-top:12px;padding:10px 12px;background:rgba(255,170,0,0.08);border:1px solid rgba(255,170,0,0.25);border-radius:6px;font-size:12px;color:var(--color-warning,#f59e0b);">
+          <div id="signUpVerifyWarning" style="display:none;margin-top:12px;padding:10px 12px;background:rgba(255,170,0,0.08);border:1px solid rgba(255,170,0,0.25);border-radius:6px;font-size:12px;color:var(--color-warning,#f59e0b);" data-i18n="admin.settings.operations.signupVerify.warning">
             ⚠️ Email verification is disabled. Any email address can be used without confirmation — consider enabling this for production.
           </div>
         </div>
@@ -732,8 +735,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
       <!-- Save (Operations tab) -->
       <div style="display:flex;align-items:center;gap:12px;">
-        <button class="btn btn-primary" id="saveOperationsBtn" type="button">Save Operations Settings</button>
-        <span id="saveOperationsMsg" style="display:none;color:var(--color-success);font-size:13px;font-weight:600;">Saved!</span>
+        <button class="btn btn-primary" id="saveOperationsBtn" type="button" data-i18n="admin.settings.operations.saveBtn">Save Operations Settings</button>
+        <span id="saveOperationsMsg" style="display:none;color:var(--color-success);font-size:13px;font-weight:600;" data-i18n="admin.settings.toast.saved">Saved!</span>
         <span id="saveOperationsErr" style="display:none;color:var(--color-danger);font-size:13px;font-weight:600;"></span>
       </div>
     </div>
@@ -748,13 +751,13 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">Stripe Routing</div>
+            <div class="card-title" data-i18n="admin.settings.payments.stripeRouting.title">Stripe Routing</div>
             <div class="card-subtitle">
-              How Stripe processing fees are absorbed at washout time. <strong
-                >Company account</strong
-              > (default) keeps fees inside Fixed Expenses; <strong
-                >owner-routed</strong
-              > deducts the month's fees from one chosen owner's distribution.
+              <span data-i18n="admin.settings.payments.stripeRouting.subtitlePre">How Stripe processing fees are absorbed at washout time.</span> <strong
+                data-i18n="admin.settings.payments.stripeRouting.companyStrong">Company account</strong
+              > <span data-i18n="admin.settings.payments.stripeRouting.subtitleMid">(default) keeps fees inside Fixed Expenses;</span> <strong
+                data-i18n="admin.settings.payments.stripeRouting.ownerStrong">owner-routed</strong
+              > <span data-i18n="admin.settings.payments.stripeRouting.subtitlePost">deducts the month's fees from one chosen owner's distribution.</span>
             </div>
           </div>
         </div>
@@ -772,8 +775,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
                 id="stripeModeCompany"
               />
               <span>
-                <strong>Company account</strong>
-                <div style="font-size:12px;color:var(--color-text-muted);">
+                <strong data-i18n="admin.settings.payments.stripeRouting.companyStrong">Company account</strong>
+                <div style="font-size:12px;color:var(--color-text-muted);" data-i18n="admin.settings.payments.stripeRouting.companyHint">
                   Stripe fees stay in Fixed Expenses; no per-owner deduction.
                 </div>
               </span>
@@ -788,8 +791,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
                 id="stripeModeOwner"
               />
               <span>
-                <strong>Owner-routed</strong>
-                <div style="font-size:12px;color:var(--color-text-muted);">
+                <strong data-i18n="admin.settings.payments.stripeRouting.ownerRoutedStrong">Owner-routed</strong>
+                <div style="font-size:12px;color:var(--color-text-muted);" data-i18n="admin.settings.payments.stripeRouting.ownerRoutedHint">
                   Fees are un-deducted from Fixed Expenses (pool grows), then
                   routed to the chosen owner's distribution.
                 </div>
@@ -800,12 +803,13 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             id="stripeOwnerPickerWrap"
             style="display:none;border-top:1px solid var(--color-border-subtle);padding-top:12px;"
           >
-            <label class="form-label">Stripe-payout owner</label>
+            <label class="form-label" data-i18n="admin.settings.payments.stripeRouting.pickerLabel">Stripe-payout owner</label>
             <select class="form-control" id="stripeOwnerPicker">
-              <option value=""> Select an owner </option>
+              <option value="" data-i18n="admin.settings.payments.stripeRouting.pickerPlaceholder"> Select an owner </option>
             </select>
             <div
               style="font-size:11px;color:var(--color-text-muted);margin-top:6px;"
+              data-i18n="admin.settings.payments.stripeRouting.pickerHint"
             >
               Exactly one active owner must be selected. Server validates on
               save.
@@ -818,18 +822,18 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">Online Payment Fee</div>
+            <div class="card-title" data-i18n="admin.settings.payments.onlineFee.title">Online Payment Fee</div>
             <div class="card-subtitle">
-              A surcharge added to all Stripe online payments (deposit &amp; full)
-              to recover processing costs. Set to <strong>0</strong> to absorb
-              fees internally.
+              <span data-i18n="admin.settings.payments.onlineFee.subtitlePre">A surcharge added to all Stripe online payments (deposit &amp; full)
+              to recover processing costs. Set to</span> <strong>0</strong> <span data-i18n="admin.settings.payments.onlineFee.subtitlePost">to absorb
+              fees internally.</span>
             </div>
           </div>
         </div>
         <div class="card-body">
           <div style="display:flex;align-items:center;gap:10px;">
             <div class="form-group" style="margin:0;width:120px;">
-              <label class="form-label">Fee (%)</label>
+              <label class="form-label" data-i18n="admin.settings.payments.onlineFee.feeLabel">Fee (%)</label>
               <input
                 type="number"
                 step="0.1"
@@ -841,9 +845,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
               />
             </div>
             <div style="font-size:12px;color:var(--color-text-muted);padding-top:20px;">
-              e.g. <strong>3</strong> = customer charged 3% on top of session
+              <span data-i18n="admin.settings.payments.onlineFee.examplePre">e.g.</span> <strong>3</strong> <span data-i18n="admin.settings.payments.onlineFee.examplePost">= customer charged 3% on top of session
               price for online payments only. Package credits and pay-at-studio
-              are never surcharged.
+              are never surcharged.</span>
             </div>
           </div>
         </div>
@@ -853,8 +857,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">Checkout Options</div>
-            <div class="card-subtitle">
+            <div class="card-title" data-i18n="admin.settings.payments.checkoutOptions.title">Checkout Options</div>
+            <div class="card-subtitle" data-i18n="admin.settings.payments.checkoutOptions.subtitle">
               Control which payment methods are available to customers at checkout
               and customise the deposit option label.
             </div>
@@ -866,22 +870,22 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
               <input type="checkbox" id="chkAllowOnline" style="width:16px;height:16px;" />
               <span>
-                <strong>Allow online payment (Stripe)</strong>
-                <div style="font-size:12px;color:var(--color-text-muted);">Show full-pay and deposit options at checkout.</div>
+                <strong data-i18n="admin.settings.payments.checkoutOptions.allowOnlineLabel">Allow online payment (Stripe)</strong>
+                <div style="font-size:12px;color:var(--color-text-muted);" data-i18n="admin.settings.payments.checkoutOptions.allowOnlineHint">Show full-pay and deposit options at checkout.</div>
               </span>
             </label>
             <label id="partialToggleWrap" style="display:flex;align-items:center;gap:10px;cursor:pointer;padding-left:26px;">
               <input type="checkbox" id="chkAllowPartial" style="width:16px;height:16px;" />
               <span>
-                <strong>Allow partial deposit payment</strong>
-                <div style="font-size:12px;color:var(--color-text-muted);">Customers can secure their slot by paying only a deposit upfront.</div>
+                <strong data-i18n="admin.settings.payments.checkoutOptions.allowPartialLabel">Allow partial deposit payment</strong>
+                <div style="font-size:12px;color:var(--color-text-muted);" data-i18n="admin.settings.payments.checkoutOptions.allowPartialHint">Customers can secure their slot by paying only a deposit upfront.</div>
               </span>
             </label>
             <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
               <input type="checkbox" id="chkAllowPayAtStudio" style="width:16px;height:16px;" />
               <span>
-                <strong>Allow pay at studio</strong>
-                <div style="font-size:12px;color:var(--color-text-muted);">Customers can book without upfront payment (slot not guaranteed).</div>
+                <strong data-i18n="admin.settings.payments.checkoutOptions.allowPayAtStudioLabel">Allow pay at studio</strong>
+                <div style="font-size:12px;color:var(--color-text-muted);" data-i18n="admin.settings.payments.checkoutOptions.allowPayAtStudioHint">Customers can book without upfront payment (slot not guaranteed).</div>
               </span>
             </label>
           </div>
@@ -889,7 +893,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <!-- Deposit % -->
           <div id="depositPctWrap" style="border-top:1px solid var(--color-border-subtle);padding-top:16px;margin-bottom:16px;">
             <div class="form-group" style="margin:0;width:160px;">
-              <label class="form-label">Deposit % (partial payment)</label>
+              <label class="form-label" data-i18n="admin.settings.payments.checkoutOptions.depositPctLabel">Deposit % (partial payment)</label>
               <input
                 type="number"
                 min="1"
@@ -899,17 +903,17 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
                 placeholder="30"
               />
             </div>
-            <div style="font-size:11px;color:var(--color-text-muted);margin-top:6px;">
+            <div style="font-size:11px;color:var(--color-text-muted);margin-top:6px;" data-i18n="admin.settings.payments.checkoutOptions.depositPctHint">
               Percentage of session price charged upfront for deposit bookings.
             </div>
           </div>
 
           <!-- Label customisation -->
           <div id="partialLabelWrap" style="border-top:1px solid var(--color-border-subtle);padding-top:16px;">
-            <div style="font-size:12px;font-weight:600;color:var(--color-text-muted);margin-bottom:10px;">Deposit option label (shown to customers)</div>
+            <div style="font-size:12px;font-weight:600;color:var(--color-text-muted);margin-bottom:10px;" data-i18n="admin.settings.payments.checkoutOptions.depositLabelHeading">Deposit option label (shown to customers)</div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
               <div class="form-group" style="margin:0;">
-                <label class="form-label">English</label>
+                <label class="form-label" data-i18n="admin.settings.common.english">English</label>
                 <input
                   type="text"
                   class="form-control"
@@ -918,7 +922,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
                 />
               </div>
               <div class="form-group" style="margin:0;">
-                <label class="form-label">Vietnamese</label>
+                <label class="form-label" data-i18n="admin.settings.common.vietnamese">Vietnamese</label>
                 <input
                   type="text"
                   class="form-control"
@@ -927,7 +931,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
                 />
               </div>
             </div>
-            <div style="font-size:11px;color:var(--color-text-muted);margin-top:6px;">
+            <div style="font-size:11px;color:var(--color-text-muted);margin-top:6px;" data-i18n="admin.settings.payments.checkoutOptions.depositLabelHint">
               Leave blank to use the system default. e.g. "Pay Deposit" / "Thanh Toán Cọc".
             </div>
           </div>
@@ -938,8 +942,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">Guest Checkout</div>
-            <div class="card-subtitle">
+            <div class="card-title" data-i18n="admin.settings.payments.guestCheckout.title">Guest Checkout</div>
+            <div class="card-subtitle" data-i18n="admin.settings.payments.guestCheckout.subtitle">
               When disabled (default), customers must be logged in to complete
               any booking or reservation. When enabled, anonymous visitors can
               provide their name and phone at checkout without an account.
@@ -950,16 +954,16 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
             <input type="checkbox" id="chkAllowGuestCheckout" style="width:16px;height:16px;" />
             <span>
-              <strong>Allow guest checkout (no login required)</strong>
-              <div style="font-size:12px;color:var(--color-text-muted);">
+              <strong data-i18n="admin.settings.payments.guestCheckout.allowLabel">Allow guest checkout (no login required)</strong>
+              <div style="font-size:12px;color:var(--color-text-muted);" data-i18n="admin.settings.payments.guestCheckout.allowHint">
                 Unauthenticated customers can book classes by entering their
                 name and phone. Disabled by default — accounts are required.
               </div>
             </span>
           </label>
           <div id="guestCheckoutWarning" style="display:none;margin-top:12px;padding:10px 14px;background:rgba(234,179,8,0.08);border:1px solid rgba(234,179,8,0.3);border-radius:var(--radius-sm);">
-            <div style="font-size:12px;font-weight:600;color:var(--color-warning,#ca8a04);margin-bottom:4px;">⚠ Guest mode is active</div>
-            <div style="font-size:12px;color:var(--color-text-muted);">
+            <div style="font-size:12px;font-weight:600;color:var(--color-warning,#ca8a04);margin-bottom:4px;" data-i18n="admin.settings.payments.guestCheckout.warningTitle">⚠ Guest mode is active</div>
+            <div style="font-size:12px;color:var(--color-text-muted);" data-i18n="admin.settings.payments.guestCheckout.warningBody">
               Bookings from unregistered visitors will auto-create minimal client records.
               Package credit matching still works, but full revenue attribution requires an account.
             </div>
@@ -971,8 +975,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <div class="card" id="upsellCard">
         <div class="card-header">
           <div>
-            <div class="card-title">Package Upsell at Checkout</div>
-            <div class="card-subtitle">
+            <div class="card-title" data-i18n="admin.settings.payments.upsell.title">Package Upsell at Checkout</div>
+            <div class="card-subtitle" data-i18n="admin.settings.payments.upsell.subtitle">
               Surface a smarter-value package suggestion on the booking checkout
               when the customer is paying for a single class. Helps recover
               margin and convert ad-hoc bookers into recurring members.
@@ -989,36 +993,36 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
               id="chkEnableUpsell"
               style="width:16px;height:16px;"
             />
-            <label for="chkEnableUpsell" style="font-size:14px;font-weight:600;cursor:pointer;">
+            <label for="chkEnableUpsell" style="font-size:14px;font-weight:600;cursor:pointer;" data-i18n="admin.settings.payments.upsell.enableLabel">
               Enable checkout package upsell
             </label>
           </div>
 
           <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;">
             <div class="form-group">
-              <label class="form-label">Group package</label>
+              <label class="form-label" data-i18n="admin.settings.payments.upsell.groupPackageLabel">Group package</label>
               <select class="form-control" id="upsellPkgGroup">
-                <option value="">— No upsell —</option>
+                <option value="" data-i18n="admin.settings.payments.upsell.noUpsell">— No upsell —</option>
               </select>
-              <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">
+              <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;" data-i18n="admin.settings.payments.upsell.groupPackageHint">
                 Package to suggest when checking out a GROUP class.
               </div>
             </div>
             <div class="form-group">
-              <label class="form-label">Private package</label>
+              <label class="form-label" data-i18n="admin.settings.payments.upsell.privatePackageLabel">Private package</label>
               <select class="form-control" id="upsellPkgPrivate">
-                <option value="">— No upsell —</option>
+                <option value="" data-i18n="admin.settings.payments.upsell.noUpsell">— No upsell —</option>
               </select>
-              <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">
+              <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;" data-i18n="admin.settings.payments.upsell.privatePackageHint">
                 Package to suggest when checking out a PRIVATE class.
               </div>
             </div>
             <div class="form-group">
-              <label class="form-label">Mixed / Duo package</label>
+              <label class="form-label" data-i18n="admin.settings.payments.upsell.mixedPackageLabel">Mixed / Duo package</label>
               <select class="form-control" id="upsellPkgMixed">
-                <option value="">— No upsell —</option>
+                <option value="" data-i18n="admin.settings.payments.upsell.noUpsell">— No upsell —</option>
               </select>
-              <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">
+              <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;" data-i18n="admin.settings.payments.upsell.mixedPackageHint">
                 Package to suggest when checking out a MIXED or DUO class.
               </div>
             </div>
@@ -1036,16 +1040,17 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             <label
               for="chkUpsellHideActive"
               style="font-size:13px;cursor:pointer;"
+              data-i18n="admin.settings.payments.upsell.hideActiveLabel"
             >
               Hide upsell when customer already has an active package
             </label>
           </div>
 
           <div class="form-group">
-            <label class="form-label">Custom headline (optional)</label>
+            <label class="form-label" data-i18n="admin.settings.payments.upsell.customHeadlineLabel">Custom headline (optional)</label>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
               <div class="form-group" style="margin:0;">
-                <label class="form-label">English</label>
+                <label class="form-label" data-i18n="admin.settings.common.english">English</label>
                 <input
                   type="text"
                   class="form-control"
@@ -1054,7 +1059,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
                 />
               </div>
               <div class="form-group" style="margin:0;">
-                <label class="form-label">Vietnamese</label>
+                <label class="form-label" data-i18n="admin.settings.common.vietnamese">Vietnamese</label>
                 <input
                   type="text"
                   class="form-control"
@@ -1063,7 +1068,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
                 />
               </div>
             </div>
-            <div style="font-size:11px;color:var(--color-text-muted);margin-top:6px;">
+            <div style="font-size:11px;color:var(--color-text-muted);margin-top:6px;" data-i18n="admin.settings.payments.upsell.customHeadlineHint">
               Leave blank to use the default localized copy.
             </div>
           </div>
@@ -1081,12 +1086,12 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <div>
             <div class="card-title" style="display:flex;align-items:center;gap:8px;">
               <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-              Stripe Gateway Configuration
+              <span data-i18n="admin.settings.payments.stripeGateway.title">Stripe Gateway Configuration</span>
             </div>
             <div class="card-subtitle">
-              Manage your Stripe API credentials. Keys are encrypted at rest and never
+              <span data-i18n="admin.settings.payments.stripeGateway.subtitlePre">Manage your Stripe API credentials. Keys are encrypted at rest and never
               displayed in full &mdash; only the first and last 4 characters are shown.
-              Currency is permanently <strong>VND</strong>.
+              Currency is permanently</span> <strong>VND</strong>.
             </div>
           </div>
         </div>
@@ -1095,8 +1100,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:20px;">
             <input type="checkbox" id="stripeEnabledToggle" style="width:16px;height:16px;" />
             <span>
-              <strong>Enable Stripe Payments</strong>
-              <div style="font-size:12px;color:var(--color-text-muted);">
+              <strong data-i18n="admin.settings.payments.stripeGateway.enableLabel">Enable Stripe Payments</strong>
+              <div style="font-size:12px;color:var(--color-text-muted);" data-i18n="admin.settings.payments.stripeGateway.enableHint">
                 When disabled, online payment options are hidden from checkout and webhooks return 503.
               </div>
             </span>
@@ -1105,21 +1110,21 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <!-- Key inputs -->
           <div style="display:grid;grid-template-columns:1fr;gap:14px;">
             <div class="form-group" style="margin:0;">
-              <label class="form-label">Publishable Key</label>
+              <label class="form-label" data-i18n="admin.settings.payments.stripeGateway.publishableKeyLabel">Publishable Key</label>
               <input type="text" class="form-control" id="stripePublishableKey"
                      placeholder="pk_live_... or pk_test_..."
                      autocomplete="off" spellcheck="false" />
               <div id="stripePublishableKeyMask" style="font-size:11px;color:var(--color-text-muted);margin-top:4px;font-family:monospace;"></div>
             </div>
             <div class="form-group" style="margin:0;">
-              <label class="form-label">Secret Key</label>
+              <label class="form-label" data-i18n="admin.settings.payments.stripeGateway.secretKeyLabel">Secret Key</label>
               <input type="password" class="form-control" id="stripeSecretKey"
                      placeholder="sk_live_... or sk_test_..."
                      autocomplete="off" spellcheck="false" />
               <div id="stripeSecretKeyMask" style="font-size:11px;color:var(--color-text-muted);margin-top:4px;font-family:monospace;"></div>
             </div>
             <div class="form-group" style="margin:0;">
-              <label class="form-label">Webhook Secret</label>
+              <label class="form-label" data-i18n="admin.settings.payments.stripeGateway.webhookSecretLabel">Webhook Secret</label>
               <input type="password" class="form-control" id="stripeWebhookSecret"
                      placeholder="whsec_..."
                      autocomplete="off" spellcheck="false" />
@@ -1127,7 +1132,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             </div>
           </div>
 
-          <div style="font-size:11px;color:var(--color-text-muted);margin-top:10px;line-height:1.5;">
+          <div style="font-size:11px;color:var(--color-text-muted);margin-top:10px;line-height:1.5;" data-i18n="admin.settings.payments.stripeGateway.keysHint">
             💡 Leave a key field empty to keep the current saved value. Enter a new value to replace it.
             Keys are stored AES-256 encrypted — they never appear in API responses or browser logs.
           </div>
@@ -1136,9 +1141,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <div style="display:flex;align-items:center;gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid var(--color-border-subtle);">
             <button class="btn btn-primary" id="saveStripeKeysBtn" type="button">
               <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;vertical-align:-2px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              Save Stripe Configuration
+              <span data-i18n="admin.settings.payments.stripeGateway.saveBtn">Save Stripe Configuration</span>
             </button>
-            <span id="stripeKeysMsg" style="display:none;color:var(--color-success);font-size:13px;font-weight:600;">Saved!</span>
+            <span id="stripeKeysMsg" style="display:none;color:var(--color-success);font-size:13px;font-weight:600;" data-i18n="admin.settings.toast.saved">Saved!</span>
             <span id="stripeKeysErr" style="display:none;color:var(--color-danger);font-size:13px;font-weight:600;"></span>
           </div>
         </div>
@@ -1147,8 +1152,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">Studio Rentals</div>
-            <div class="card-subtitle">
+            <div class="card-title" data-i18n="admin.settings.payments.studioRentals.title">Studio Rentals</div>
+            <div class="card-subtitle" data-i18n="admin.settings.payments.studioRentals.subtitle">
               Default pricing for freelance instructor rentals. These values
               are used as the operating defaults for rental class sales and
               rental package setup.
@@ -1158,37 +1163,37 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         <div class="card-body">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px;">
             <div class="form-group" style="margin:0;">
-              <label class="form-label">Group fixed fee per attendee (VND)</label>
+              <label class="form-label" data-i18n="admin.settings.payments.studioRentals.groupFeeLabel">Group fixed fee per attendee (VND)</label>
               <input type="number" class="form-control" id="studioRentalGroupPerHeadFee" min="0" step="1000" placeholder="0" />
             </div>
             <div class="form-group" style="margin:0;">
-              <label class="form-label">Private fixed fee per attendee (VND)</label>
+              <label class="form-label" data-i18n="admin.settings.payments.studioRentals.privateFeeLabel">Private fixed fee per attendee (VND)</label>
               <input type="number" class="form-control" id="studioRentalPrivatePerHeadFee" min="0" step="1000" placeholder="0" />
             </div>
           </div>
           <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:16px;">
             <div style="padding:14px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);background:var(--color-surface-raised);">
-              <div style="font-size:12px;font-weight:600;margin-bottom:12px;">Group rental package default</div>
+              <div style="font-size:12px;font-weight:600;margin-bottom:12px;" data-i18n="admin.settings.payments.studioRentals.groupDefaultTitle">Group rental package default</div>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
                 <div class="form-group" style="margin:0;">
-                  <label class="form-label">Price (VND)</label>
+                  <label class="form-label" data-i18n="admin.settings.payments.studioRentals.priceLabel">Price (VND)</label>
                   <input type="number" class="form-control" id="studioRentalGroupPackagePrice" min="0" step="1000" placeholder="0" />
                 </div>
                 <div class="form-group" style="margin:0;">
-                  <label class="form-label">Credits</label>
+                  <label class="form-label" data-i18n="admin.settings.payments.studioRentals.creditsLabel">Credits</label>
                   <input type="number" class="form-control" id="studioRentalGroupPackageCredits" min="0" step="1" placeholder="0" />
                 </div>
               </div>
             </div>
             <div style="padding:14px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);background:var(--color-surface-raised);">
-              <div style="font-size:12px;font-weight:600;margin-bottom:12px;">Private rental package default</div>
+              <div style="font-size:12px;font-weight:600;margin-bottom:12px;" data-i18n="admin.settings.payments.studioRentals.privateDefaultTitle">Private rental package default</div>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
                 <div class="form-group" style="margin:0;">
-                  <label class="form-label">Price (VND)</label>
+                  <label class="form-label" data-i18n="admin.settings.payments.studioRentals.priceLabel">Price (VND)</label>
                   <input type="number" class="form-control" id="studioRentalPrivatePackagePrice" min="0" step="1000" placeholder="0" />
                 </div>
                 <div class="form-group" style="margin:0;">
-                  <label class="form-label">Credits</label>
+                  <label class="form-label" data-i18n="admin.settings.payments.studioRentals.creditsLabel">Credits</label>
                   <input type="number" class="form-control" id="studioRentalPrivatePackageCredits" min="0" step="1" placeholder="0" />
                 </div>
               </div>
@@ -1199,8 +1204,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
       <!-- Save (Payments tab) -->
       <div style="display:flex;align-items:center;gap:12px;">
-        <button class="btn btn-primary" id="savePaymentsBtn" type="button">Save Payment Settings</button>
-        <span id="savePaymentsMsg" style="display:none;color:var(--color-success);font-size:13px;font-weight:600;">Saved!</span>
+        <button class="btn btn-primary" id="savePaymentsBtn" type="button" data-i18n="admin.settings.payments.saveBtn">Save Payment Settings</button>
+        <span id="savePaymentsMsg" style="display:none;color:var(--color-success);font-size:13px;font-weight:600;" data-i18n="admin.settings.toast.saved">Saved!</span>
         <span id="savePaymentsErr" style="display:none;color:var(--color-danger);font-size:13px;font-weight:600;"></span>
       </div>
     </div>
@@ -1221,11 +1226,11 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <div class="card" id="notifMatrixCard">
         <div class="card-header">
           <div>
-            <div class="card-title">Notification Matrix</div>
+            <div class="card-title" data-i18n="admin.settings.notifications.matrix.title">Notification Matrix</div>
             <div class="card-subtitle">
-              Control which notification categories are active for each staff
-              role.
-              <strong>Locked</strong> categories ignore user preferences.
+              <span data-i18n="admin.settings.notifications.matrix.subtitlePre">Control which notification categories are active for each staff
+              role.</span>
+              <strong data-i18n="admin.settings.notifications.matrix.lockedStrong">Locked</strong> <span data-i18n="admin.settings.notifications.matrix.subtitlePost">categories ignore user preferences.</span>
             </div>
           </div>
         </div>
@@ -1240,7 +1245,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
                 ><td
                   colspan="8"
                   style="color:var(--color-text-muted);font-size:12px;padding:12px 6px;"
-                  >Loading</td
+                  data-i18n="admin.settings.common.loading">Loading</td
                 ></tr
               >
             </tbody>
@@ -1253,8 +1258,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <div class="card" id="retentionCard">
         <div class="card-header">
           <div>
-            <div class="card-title">Retention Check-In Reminders</div>
-            <div class="card-subtitle">
+            <div class="card-title" data-i18n="admin.settings.notifications.retention.title">Retention Check-In Reminders</div>
+            <div class="card-subtitle" data-i18n="admin.settings.notifications.retention.subtitle">
               Email customers who own active packages but haven't checked in for
               a while. Each reminder window is sent at most once per package
               (idempotent), so adjusting these settings won't double-send.
@@ -1274,6 +1279,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             <label
               for="chkEnableRetention"
               style="font-size:14px;font-weight:600;cursor:pointer;"
+              data-i18n="admin.settings.notifications.retention.enableLabel"
             >
               Enable retention reminders
             </label>
@@ -1281,7 +1287,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
           <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;">
             <div class="form-group">
-              <label class="form-label">Inactivity threshold (days)</label>
+              <label class="form-label" data-i18n="admin.settings.notifications.retention.inactivityLabel">Inactivity threshold (days)</label>
               <input
                 type="number"
                 class="form-control"
@@ -1289,12 +1295,12 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
                 min="1"
                 placeholder="14"
               />
-              <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">
+              <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;" data-i18n="admin.settings.notifications.retention.inactivityHint">
                 Days since last check-in before the customer becomes eligible.
               </div>
             </div>
             <div class="form-group">
-              <label class="form-label">Tick frequency (hours)</label>
+              <label class="form-label" data-i18n="admin.settings.notifications.retention.tickLabel">Tick frequency (hours)</label>
               <input
                 type="number"
                 class="form-control"
@@ -1303,12 +1309,12 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
                 max="168"
                 placeholder="12"
               />
-              <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">
+              <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;" data-i18n="admin.settings.notifications.retention.tickHint">
                 How often the background job scans for eligible customers.
               </div>
             </div>
             <div class="form-group">
-              <label class="form-label">Min credits remaining</label>
+              <label class="form-label" data-i18n="admin.settings.notifications.retention.minCreditsLabel">Min credits remaining</label>
               <input
                 type="number"
                 class="form-control"
@@ -1316,30 +1322,31 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
                 min="0"
                 placeholder="1"
               />
-              <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">
+              <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;" data-i18n="admin.settings.notifications.retention.minCreditsHint">
                 Don't remind customers whose package is already exhausted.
               </div>
             </div>
           </div>
 
           <div class="form-group">
-            <label class="form-label">Reminder windows</label>
+            <label class="form-label" data-i18n="admin.settings.notifications.retention.windowsLabel">Reminder windows</label>
             <div style="display:flex;flex-wrap:wrap;gap:8px;" id="retentionWindows">
               <!-- Chips injected via JS so the labels stay in one place. -->
             </div>
-            <div style="font-size:11px;color:var(--color-text-muted);margin-top:6px;">
+            <div style="font-size:11px;color:var(--color-text-muted);margin-top:6px;" data-i18n="admin.settings.notifications.retention.windowsHint">
               Each window fires once. e.g. "14d" + "30d" = two reminders per
               package, first at 14 days of inactivity, second at 30 days.
             </div>
           </div>
 
           <div style="display:flex;align-items:center;gap:12px;margin-top:8px;">
-            <button class="btn btn-primary" id="saveRetentionBtn" type="button">
+            <button class="btn btn-primary" id="saveRetentionBtn" type="button" data-i18n="admin.settings.notifications.retention.saveBtn">
               Save Retention Settings
             </button>
             <span
               id="saveRetentionMsg"
               style="display:none;color:var(--color-success);font-size:13px;font-weight:600;"
+              data-i18n="admin.settings.toast.saved"
             >Saved!</span>
             <span
               id="saveRetentionErr"
@@ -1368,10 +1375,10 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">Weekly Operating Hours</div>
+              <div class="card-title" data-i18n="admin.settings.schedule.weeklyHours.title">Weekly Operating Hours</div>
               <div class="card-subtitle">
-                Studio-wide hours. All calendar views and the materialiser respect these. Unchecked days
-                are <strong>closed</strong>. Click <strong>+ Break</strong> to add a break window (e.g. lunch closure).
+                <span data-i18n="admin.settings.schedule.weeklyHours.subtitlePre">Studio-wide hours. All calendar views and the materialiser respect these. Unchecked days
+                are</span> <strong data-i18n="admin.settings.schedule.weeklyHours.closedStrong">closed</strong>. <span data-i18n="admin.settings.schedule.weeklyHours.subtitleMid">Click</span> <strong data-i18n="admin.settings.schedule.weeklyHours.breakStrong">+ Break</strong> <span data-i18n="admin.settings.schedule.weeklyHours.subtitlePost">to add a break window (e.g. lunch closure).</span>
               </div>
             </div>
           </div>
@@ -1384,11 +1391,11 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">Holidays</div>
+              <div class="card-title" data-i18n="admin.settings.schedule.holidays.title">Holidays</div>
               <div class="card-subtitle">
-                Dates when the studio is <strong>fully closed</strong>. The
+                <span data-i18n="admin.settings.schedule.holidays.subtitlePre">Dates when the studio is</span> <strong data-i18n="admin.settings.schedule.holidays.fullyClosedStrong">fully closed</strong>. <span data-i18n="admin.settings.schedule.holidays.subtitlePost">The
                 materialiser will skip these dates and the calendar will show a
-                full-day banner.
+                full-day banner.</span>
               </div>
             </div>
           </div>
@@ -1396,14 +1403,14 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             <div id="holidaysList" style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;"></div>
             <div style="display:flex;gap:6px;align-items:end;">
               <div class="form-group" style="margin:0;">
-                <label class="form-label">Date</label>
+                <label class="form-label" data-i18n="admin.settings.common.date">Date</label>
                 <input type="date" class="form-control" id="newHolidayDate" />
               </div>
               <div class="form-group" style="margin:0;flex:1;">
-                <label class="form-label">Label</label>
-                <input type="text" class="form-control" id="newHolidayLabel" placeholder="e.g. Christmas" />
+                <label class="form-label" data-i18n="admin.settings.common.label">Label</label>
+                <input type="text" class="form-control" id="newHolidayLabel" placeholder="e.g. Christmas" data-i18n-placeholder="admin.settings.schedule.holidays.labelPlaceholder" />
               </div>
-              <button class="btn btn-secondary btn-sm" id="addHolidayBtn" type="button" style="height:38px;">+ Add</button>
+              <button class="btn btn-secondary btn-sm" id="addHolidayBtn" type="button" style="height:38px;" data-i18n="admin.settings.common.addPlus">+ Add</button>
             </div>
           </div>
         </div>
@@ -1412,8 +1419,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">Date-Specific Overrides</div>
-              <div class="card-subtitle">
+              <div class="card-title" data-i18n="admin.settings.schedule.dateOverrides.title">Date-Specific Overrides</div>
+              <div class="card-subtitle" data-i18n="admin.settings.schedule.dateOverrides.subtitle">
                 Modified operating hours for specific dates (e.g., Christmas Eve
                 closing early). These take precedence over the weekly hours above.
               </div>
@@ -1423,22 +1430,22 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             <div id="overridesList" style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;"></div>
             <div style="display:grid;grid-template-columns:auto auto auto 1fr auto;gap:6px;align-items:end;">
               <div class="form-group" style="margin:0;">
-                <label class="form-label">Date</label>
+                <label class="form-label" data-i18n="admin.settings.common.date">Date</label>
                 <input type="date" class="form-control" id="newOverrideDate" />
               </div>
               <div class="form-group" style="margin:0;">
-                <label class="form-label">Open</label>
+                <label class="form-label" data-i18n="admin.settings.schedule.dateOverrides.openLabel">Open</label>
                 <input type="time" class="form-control" id="newOverrideOpen" value="07:00" />
               </div>
               <div class="form-group" style="margin:0;">
-                <label class="form-label">Close</label>
+                <label class="form-label" data-i18n="admin.settings.schedule.dateOverrides.closeLabel">Close</label>
                 <input type="time" class="form-control" id="newOverrideClose" value="15:00" />
               </div>
               <div class="form-group" style="margin:0;">
-                <label class="form-label">Note</label>
-                <input type="text" class="form-control" id="newOverrideNote" placeholder="e.g. Xmas Eve" />
+                <label class="form-label" data-i18n="admin.settings.common.note">Note</label>
+                <input type="text" class="form-control" id="newOverrideNote" placeholder="e.g. Xmas Eve" data-i18n-placeholder="admin.settings.schedule.dateOverrides.notePlaceholder" />
               </div>
-              <button class="btn btn-secondary btn-sm" id="addOverrideDateBtn" type="button" style="height:38px;">+ Add</button>
+              <button class="btn btn-secondary btn-sm" id="addOverrideDateBtn" type="button" style="height:38px;" data-i18n="admin.settings.common.addPlus">+ Add</button>
             </div>
           </div>
         </div>
@@ -1450,8 +1457,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">Materialisation Horizon</div>
-            <div class="card-subtitle">
+            <div class="card-title" data-i18n="admin.settings.schedule.horizon.title">Materialisation Horizon</div>
+            <div class="card-subtitle" data-i18n="admin.settings.schedule.horizon.subtitle">
               How far into the future class sessions are automatically created
               from blueprints. The background service runs every 6 hours and
               fills sessions up to this horizon. On blueprint save, sessions
@@ -1462,7 +1469,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         <div class="card-body">
           <div style="display:flex;align-items:end;gap:16px;flex-wrap:wrap;">
             <div class="form-group" style="margin:0;width:160px;">
-              <label class="form-label">Horizon (days)</label>
+              <label class="form-label" data-i18n="admin.settings.schedule.horizon.daysLabel">Horizon (days)</label>
               <input
                 type="number"
                 class="form-control"
@@ -1478,14 +1485,14 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             </div>
           </div>
           <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-secondary btn-sm horizon-preset" data-days="14">2 weeks</button>
-            <button type="button" class="btn btn-secondary btn-sm horizon-preset" data-days="30">1 month</button>
-            <button type="button" class="btn btn-secondary btn-sm horizon-preset" data-days="60">2 months</button>
-            <button type="button" class="btn btn-secondary btn-sm horizon-preset" data-days="90">3 months</button>
-            <button type="button" class="btn btn-secondary btn-sm horizon-preset" data-days="180">6 months</button>
-            <button type="button" class="btn btn-secondary btn-sm horizon-preset" data-days="365">1 year</button>
+            <button type="button" class="btn btn-secondary btn-sm horizon-preset" data-days="14" data-i18n="admin.settings.schedule.horizon.preset2Weeks">2 weeks</button>
+            <button type="button" class="btn btn-secondary btn-sm horizon-preset" data-days="30" data-i18n="admin.settings.schedule.horizon.preset1Month">1 month</button>
+            <button type="button" class="btn btn-secondary btn-sm horizon-preset" data-days="60" data-i18n="admin.settings.schedule.horizon.preset2Months">2 months</button>
+            <button type="button" class="btn btn-secondary btn-sm horizon-preset" data-days="90" data-i18n="admin.settings.schedule.horizon.preset3Months">3 months</button>
+            <button type="button" class="btn btn-secondary btn-sm horizon-preset" data-days="180" data-i18n="admin.settings.schedule.horizon.preset6Months">6 months</button>
+            <button type="button" class="btn btn-secondary btn-sm horizon-preset" data-days="365" data-i18n="admin.settings.schedule.horizon.preset1Year">1 year</button>
           </div>
-          <div style="font-size:11px;color:var(--color-text-muted);margin-top:8px;">
+          <div style="font-size:11px;color:var(--color-text-muted);margin-top:8px;" data-i18n="admin.settings.schedule.horizon.hint">
             Lower values reduce calendar clutter but require bookings to happen closer to the class date.
             Higher values allow far-future bookings. Minimum 7 days, maximum 365 days.
           </div>
@@ -1495,8 +1502,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
     <!-- Save (Schedule tab — applies to all sub-tabs) -->
     <div style="display:flex;align-items:center;gap:12px;margin-top:16px;">
-      <button class="btn btn-primary" id="saveScheduleBtn" type="button">Save Schedule Settings</button>
-      <span id="saveScheduleMsg" style="display:none;color:var(--color-success);font-size:13px;font-weight:600;">Saved!</span>
+      <button class="btn btn-primary" id="saveScheduleBtn" type="button" data-i18n="admin.settings.schedule.saveBtn">Save Schedule Settings</button>
+      <span id="saveScheduleMsg" style="display:none;color:var(--color-success);font-size:13px;font-weight:600;" data-i18n="admin.settings.toast.saved">Saved!</span>
       <span id="saveScheduleErr" style="display:none;color:var(--color-danger);font-size:13px;font-weight:600;"></span>
     </div>
   </div>
@@ -1505,8 +1512,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   <div id="tabPanelIntegrations" class="settings-tab-panel" style="display:none;">
     <div class="card" style="margin-bottom:18px;">
       <div class="card-body">
-        <div class="card-title" style="margin-bottom:4px;">Google Analytics 4</div>
-        <p style="font-size:13px;color:var(--color-text-muted);margin:0 0 16px;">
+        <div class="card-title" style="margin-bottom:4px;" data-i18n="admin.settings.integrations.ga4.title">Google Analytics 4</div>
+        <p style="font-size:13px;color:var(--color-text-muted);margin:0 0 16px;" data-i18n="admin.settings.integrations.ga4.subtitle">
           Configure GA4 tracking for the customer-facing booking portal. When a valid
           Measurement ID is provided, page views and funnel events (view_class → begin_checkout → purchase)
           are automatically sent to your GA4 property.
@@ -1515,13 +1522,13 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         <div style="display:grid;grid-template-columns:1fr;gap:14px;max-width:540px;">
           <!-- GA Measurement ID -->
           <div>
-            <label for="gaIdInput" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--color-text-secondary);">
+            <label for="gaIdInput" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--color-text-secondary);" data-i18n="admin.settings.integrations.ga4.measurementIdLabel">
               Measurement ID
             </label>
             <input type="text" id="gaIdInput" class="form-control"
               placeholder="G-XXXXXXXXXX" style="margin-top:4px;font-family:monospace;"
               autocomplete="off" />
-            <span style="font-size:11px;color:var(--color-text-muted);">
+            <span style="font-size:11px;color:var(--color-text-muted);" data-i18n="admin.settings.integrations.ga4.measurementIdHint">
               Found in GA4 → Admin → Data Streams → Web stream details. Leave blank to disable tracking.
             </span>
           </div>
@@ -1533,8 +1540,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
               <span class="toggle-switch-slider"></span>
             </label>
             <div>
-              <span style="font-size:13px;font-weight:500;">Enable Funnel Event Tracking</span>
-              <div style="font-size:11px;color:var(--color-text-muted);">
+              <span style="font-size:13px;font-weight:500;" data-i18n="admin.settings.integrations.ga4.eventTrackingLabel">Enable Funnel Event Tracking</span>
+              <div style="font-size:11px;color:var(--color-text-muted);" data-i18n="admin.settings.integrations.ga4.eventTrackingHint">
                 Sends view_class, begin_checkout, and purchase events. Disable to send only page views.
               </div>
             </div>
@@ -1542,8 +1549,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         </div>
 
         <div style="display:flex;align-items:center;gap:12px;margin-top:18px;">
-          <button class="btn btn-primary" id="saveIntegrationsBtn" type="button">Save Integrations</button>
-          <span id="saveIntegrationsMsg" style="display:none;color:var(--color-success);font-size:13px;font-weight:600;">Saved!</span>
+          <button class="btn btn-primary" id="saveIntegrationsBtn" type="button" data-i18n="admin.settings.integrations.saveBtn">Save Integrations</button>
+          <span id="saveIntegrationsMsg" style="display:none;color:var(--color-success);font-size:13px;font-weight:600;" data-i18n="admin.settings.toast.saved">Saved!</span>
           <span id="saveIntegrationsErr" style="display:none;color:var(--color-danger);font-size:13px;font-weight:600;"></span>
         </div>
       </div>
@@ -1552,12 +1559,12 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     <!-- VIP Program -->
     <div class="card">
       <div class="card-body">
-        <div class="card-title" style="margin-bottom:4px;">👑 VIP Program</div>
+        <div class="card-title" style="margin-bottom:4px;" data-i18n="admin.settings.integrations.vip.title">👑 VIP Program</div>
         <p style="font-size:13px;color:var(--color-text-muted);margin:0 0 16px;">
-          Automatically flag high-value clients as <strong>VIP</strong> and top-tier ones as
-          <strong>Super VIP</strong> (based on lifetime spend, plus a minimum number of attended
+          <span data-i18n="admin.settings.integrations.vip.subtitlePre">Automatically flag high-value clients as</span> <strong data-i18n="admin.settings.integrations.vip.vipStrong">VIP</strong> <span data-i18n="admin.settings.integrations.vip.subtitleMid">and top-tier ones as</span>
+          <strong data-i18n="admin.settings.integrations.vip.superVipStrong">Super VIP</strong> <span data-i18n="admin.settings.integrations.vip.subtitlePost">(based on lifetime spend, plus a minimum number of attended
           classes for Super VIP). Badges appear on the client list and profile, and a dedicated
-          VIP tab lists them all.
+          VIP tab lists them all.</span>
         </p>
 
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
@@ -1566,30 +1573,30 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             <span class="toggle-switch-slider"></span>
           </label>
           <div>
-            <span style="font-size:13px;font-weight:500;">Enable VIP program</span>
-            <div style="font-size:11px;color:var(--color-text-muted);">Turn all VIP badges and the VIP tab on or off.</div>
+            <span style="font-size:13px;font-weight:500;" data-i18n="admin.settings.integrations.vip.enableLabel">Enable VIP program</span>
+            <div style="font-size:11px;color:var(--color-text-muted);" data-i18n="admin.settings.integrations.vip.enableHint">Turn all VIP badges and the VIP tab on or off.</div>
           </div>
         </div>
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;max-width:720px;">
           <div>
-            <label for="vipMinSpend" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--color-text-secondary);">VIP — min lifetime spend (₫)</label>
+            <label for="vipMinSpend" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--color-text-secondary);" data-i18n="admin.settings.integrations.vip.vipMinSpendLabel">VIP — min lifetime spend (₫)</label>
             <input type="number" id="vipMinSpend" class="form-control" min="0" step="500000" style="margin-top:4px;" placeholder="10000000" />
           </div>
           <div>
-            <label for="superVipMinSpend" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--color-text-secondary);">Super VIP — min lifetime spend (₫)</label>
+            <label for="superVipMinSpend" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--color-text-secondary);" data-i18n="admin.settings.integrations.vip.superVipMinSpendLabel">Super VIP — min lifetime spend (₫)</label>
             <input type="number" id="superVipMinSpend" class="form-control" min="0" step="500000" style="margin-top:4px;" placeholder="20000000" />
           </div>
           <div>
-            <label for="superVipMinClasses" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--color-text-secondary);">Super VIP — min classes attended</label>
+            <label for="superVipMinClasses" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--color-text-secondary);" data-i18n="admin.settings.integrations.vip.superVipMinClassesLabel">Super VIP — min classes attended</label>
             <input type="number" id="superVipMinClasses" class="form-control" min="0" step="1" style="margin-top:4px;" placeholder="20" />
-            <span style="font-size:11px;color:var(--color-text-muted);">Super VIP requires the spend AND this many checked-in classes.</span>
+            <span style="font-size:11px;color:var(--color-text-muted);" data-i18n="admin.settings.integrations.vip.superVipMinClassesHint">Super VIP requires the spend AND this many checked-in classes.</span>
           </div>
         </div>
 
         <div style="display:flex;align-items:center;gap:12px;margin-top:18px;">
-          <button class="btn btn-primary" id="saveVipBtn" type="button">Save VIP settings</button>
-          <span id="saveVipMsg" style="display:none;color:var(--color-success);font-size:13px;font-weight:600;">Saved!</span>
+          <button class="btn btn-primary" id="saveVipBtn" type="button" data-i18n="admin.settings.integrations.vip.saveBtn">Save VIP settings</button>
+          <span id="saveVipMsg" style="display:none;color:var(--color-success);font-size:13px;font-weight:600;" data-i18n="admin.settings.toast.saved">Saved!</span>
           <span id="saveVipErr" style="display:none;color:var(--color-danger);font-size:13px;font-weight:600;"></span>
         </div>
       </div>
@@ -1604,8 +1611,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">Equipment Catalogue</div>
-            <div class="card-subtitle">
+            <div class="card-title" data-i18n="admin.settings.equipment.catalogue.title">Equipment Catalogue</div>
+            <div class="card-subtitle" data-i18n="admin.settings.equipment.catalogue.subtitle">
               Define the equipment available in your studio. Each item can have a name,
               description and image. Items appear as filter pills on the booking page and
               as selectable options inside the class blueprint editor.
@@ -1613,12 +1620,12 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           </div>
           <button class="btn btn-primary btn-sm" id="equipNewBtn" type="button">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            Add Equipment
+            <span data-i18n="admin.settings.equipment.catalogue.addBtn">Add Equipment</span>
           </button>
         </div>
         <div class="card-body">
           <div id="equipList" style="display:grid;gap:12px;">
-            <div style="color:var(--color-text-muted);font-size:13px;">Loading…</div>
+            <div style="color:var(--color-text-muted);font-size:13px;" data-i18n="admin.settings.common.loadingEllipsis">Loading…</div>
           </div>
         </div>
       </div>
@@ -1633,47 +1640,47 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
             <div class="form-group" style="margin:0;">
-              <label class="form-label">Name <span style="color:var(--color-danger);">*</span></label>
+              <label class="form-label"><span data-i18n="admin.settings.common.name">Name</span> <span style="color:var(--color-danger);">*</span></label>
               <input type="text" class="form-control" id="equipName" placeholder="e.g. Reformer" />
             </div>
             <div class="form-group" style="margin:0;">
-              <label class="form-label">Sort Order</label>
+              <label class="form-label" data-i18n="admin.settings.equipment.form.sortOrderLabel">Sort Order</label>
               <input type="number" class="form-control" id="equipSortOrder" value="0" min="0" />
-              <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">Lower = appears first in filters &amp; dropdowns.</div>
+              <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;" data-i18n="admin.settings.equipment.form.sortOrderHint">Lower = appears first in filters &amp; dropdowns.</div>
             </div>
           </div>
 
           <div class="form-group" style="margin-bottom:16px;">
-            <label class="form-label">Description</label>
+            <label class="form-label" data-i18n="admin.settings.common.description">Description</label>
             <textarea class="form-control" id="equipDesc" rows="3"
-              placeholder="Short description shown to customers on the booking portal…"></textarea>
+              placeholder="Short description shown to customers on the booking portal…" data-i18n-placeholder="admin.settings.equipment.form.descPlaceholder"></textarea>
           </div>
 
           <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
             <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;">
               <input type="checkbox" id="equipIsActive" checked />
-              <span>Active <span style="color:var(--color-text-muted);font-size:11px;">(inactive items are hidden from filter pills and dropdowns)</span></span>
+              <span><span data-i18n="admin.settings.common.active">Active</span> <span style="color:var(--color-text-muted);font-size:11px;" data-i18n="admin.settings.equipment.form.activeHint">(inactive items are hidden from filter pills and dropdowns)</span></span>
             </label>
           </div>
 
           <!-- Image upload (enabled only when editing an existing record) -->
           <div style="margin-bottom:16px;">
-            <div style="font-size:12px;font-weight:600;color:var(--color-text-muted);margin-bottom:8px;">Equipment Image</div>
+            <div style="font-size:12px;font-weight:600;color:var(--color-text-muted);margin-bottom:8px;" data-i18n="admin.settings.equipment.form.imageTitle">Equipment Image</div>
             <div id="equipImgWrap">
-              <div id="equipImgDisabledNote" style="font-size:12px;color:var(--color-text-muted);padding:10px;background:var(--color-surface-raised);border-radius:var(--radius-sm);">
+              <div id="equipImgDisabledNote" style="font-size:12px;color:var(--color-text-muted);padding:10px;background:var(--color-surface-raised);border-radius:var(--radius-sm);" data-i18n="admin.settings.equipment.form.imageDisabledNote">
                 Save the equipment first, then upload an image.
               </div>
               <div id="equipImgUploader" style="display:none;">
                 <div id="equipImgPreview" style="display:none;position:relative;margin-bottom:8px;">
                   <img id="equipImgEl" src="" alt="Equipment image" style="width:100%;max-width:320px;height:180px;object-fit:cover;border-radius:var(--radius-sm);border:1px solid var(--color-border-subtle);" />
                   <button type="button" id="equipImgDeleteBtn"
-                    style="position:absolute;top:6px;right:6px;border:none;background:rgba(0,0,0,.6);color:#fff;border-radius:4px;padding:4px 8px;font-size:11px;cursor:pointer;">
+                    style="position:absolute;top:6px;right:6px;border:none;background:rgba(0,0,0,.6);color:#fff;border-radius:4px;padding:4px 8px;font-size:11px;cursor:pointer;" data-i18n="admin.settings.common.remove">
                     Remove
                   </button>
                 </div>
                 <div id="equipImgZone" style="border:2px dashed var(--color-border);border-radius:var(--radius-sm);padding:24px;text-align:center;cursor:pointer;">
-                  <div style="font-size:13px;color:var(--color-text-muted);margin-bottom:8px;">Click or drag an image here</div>
-                  <div style="font-size:11px;color:var(--color-text-muted);">JPEG / PNG / WebP up to 10 MB. Re-encoded to WebP.</div>
+                  <div style="font-size:13px;color:var(--color-text-muted);margin-bottom:8px;" data-i18n="admin.settings.equipment.form.dropzoneLabel">Click or drag an image here</div>
+                  <div style="font-size:11px;color:var(--color-text-muted);" data-i18n="admin.settings.equipment.form.dropzoneHint">JPEG / PNG / WebP up to 10 MB. Re-encoded to WebP.</div>
                   <input type="file" id="equipImgInput" accept="image/*" style="display:none;" />
                 </div>
               </div>
@@ -1683,8 +1690,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <div id="equipFormError" style="display:none;color:var(--color-danger);font-size:13px;margin-bottom:12px;"></div>
 
           <div style="display:flex;gap:8px;">
-            <button class="btn btn-primary" id="equipSaveBtn" type="button">Save</button>
-            <button class="btn btn-secondary" id="equipCancelBtn" type="button">Cancel</button>
+            <button class="btn btn-primary" id="equipSaveBtn" type="button" data-i18n="admin.settings.common.save">Save</button>
+            <button class="btn btn-secondary" id="equipCancelBtn" type="button" data-i18n="admin.settings.common.cancel">Cancel</button>
           </div>
         </div>
       </div>
@@ -1705,16 +1712,16 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">Email Templates</div>
+            <div class="card-title" data-i18n="admin.settings.emails.templates.title">Email Templates</div>
             <div class="card-subtitle">
-              Toggle auto-send on/off per email. Edit the subject and body — leave blank to use the built-in default.
-              Use <code style="font-family:monospace;">&#123;Variable&#125;</code> tokens; required ones can't be removed.
+              <span data-i18n="admin.settings.emails.templates.subtitlePre">Toggle auto-send on/off per email. Edit the subject and body — leave blank to use the built-in default.
+              Use</span> <code style="font-family:monospace;">&#123;Variable&#125;</code> <span data-i18n="admin.settings.emails.templates.subtitlePost">tokens; required ones can't be removed.</span>
             </div>
           </div>
         </div>
         <div class="card-body">
           <div id="emailTplList" style="display:grid;gap:10px;">
-            <div style="color:var(--color-text-muted);font-size:13px;">Loading…</div>
+            <div style="color:var(--color-text-muted);font-size:13px;" data-i18n="admin.settings.common.loadingEllipsis">Loading…</div>
           </div>
         </div>
       </div>
@@ -1733,24 +1740,24 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <!-- Available variables reference -->
           <div style="margin-bottom:16px;">
             <div style="font-size:12px;font-weight:600;color:var(--color-text-muted);margin-bottom:8px;">
-              Available Variables <span style="font-weight:400;">(click to copy)</span>
+              <span data-i18n="admin.settings.emails.templates.availableVarsLabel">Available Variables</span> <span style="font-weight:400;" data-i18n="admin.settings.emails.templates.clickToCopy">(click to copy)</span>
             </div>
             <div id="emailTplVars" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
             <div id="emailTplRequiredNote" style="font-size:11px;color:var(--color-text-muted);margin-top:8px;"></div>
           </div>
 
           <div class="form-group" style="margin-bottom:16px;">
-            <label class="form-label">Subject</label>
+            <label class="form-label" data-i18n="admin.settings.emails.templates.subjectLabel">Subject</label>
             <input type="text" class="form-control" id="emailTplSubject"
-              placeholder="Leave blank to use the built-in default subject…" />
+              placeholder="Leave blank to use the built-in default subject…" data-i18n-placeholder="admin.settings.emails.templates.subjectPlaceholder" />
           </div>
 
           <div class="form-group" style="margin-bottom:16px;">
-            <label class="form-label">Body (HTML)</label>
+            <label class="form-label" data-i18n="admin.settings.emails.templates.bodyLabel">Body (HTML)</label>
             <textarea class="form-control" id="emailTplBody" rows="16"
               style="font-family:monospace;font-size:12px;line-height:1.5;"
-              placeholder="Leave blank to use the built-in default body…"></textarea>
-            <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">
+              placeholder="Leave blank to use the built-in default body…" data-i18n-placeholder="admin.settings.emails.templates.bodyPlaceholder"></textarea>
+            <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;" data-i18n="admin.settings.emails.templates.bodyHint">
               This is the inner email body only. The Soul Pilates header, footer and studio
               address are added automatically and are not editable here.
             </div>
@@ -1760,9 +1767,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <div id="emailTplSuccess" style="display:none;color:var(--color-success);font-size:13px;margin-bottom:12px;"></div>
 
           <div style="display:flex;gap:8px;">
-            <button class="btn btn-primary" id="emailTplSaveBtn" type="button">Save Template</button>
-            <button class="btn btn-secondary" id="emailTplResetBtn" type="button">Reset to Default</button>
-            <button class="btn btn-ghost" id="emailTplCancelBtn" type="button">Close</button>
+            <button class="btn btn-primary" id="emailTplSaveBtn" type="button" data-i18n="admin.settings.emails.templates.saveBtn">Save Template</button>
+            <button class="btn btn-secondary" id="emailTplResetBtn" type="button" data-i18n="admin.settings.emails.templates.resetBtn">Reset to Default</button>
+            <button class="btn btn-ghost" id="emailTplCancelBtn" type="button" data-i18n="admin.settings.common.close">Close</button>
           </div>
         </div>
       </div>
@@ -1773,8 +1780,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     <div class="card" style="margin-top:16px;">
       <div class="card-header">
         <div>
-          <div class="card-title">Account Activation Invites</div>
-          <div class="card-subtitle">
+          <div class="card-title" data-i18n="admin.settings.emails.activation.title">Account Activation Invites</div>
+          <div class="card-subtitle" data-i18n="admin.settings.emails.activation.subtitle">
             One-time migration tool. Emails existing clients a link to activate their new-system account by
             setting a password. Creates a portal account for every client who has an email and doesn't have
             one yet — safe to re-run (already-created accounts are skipped). Links are valid for 30 days.
@@ -1784,24 +1791,24 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <div class="card-body">
 
         <div class="form-group" style="margin-bottom:14px;max-width:420px;">
-          <label class="form-label">Send a test to one client first (optional)</label>
+          <label class="form-label" data-i18n="admin.settings.emails.activation.testLabel">Send a test to one client first (optional)</label>
           <input type="email" class="form-control" id="activationTestEmail"
-            placeholder="client email — leave blank to send to everyone" />
-          <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;">
+            placeholder="client email — leave blank to send to everyone" data-i18n-placeholder="admin.settings.emails.activation.testPlaceholder" />
+          <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;" data-i18n="admin.settings.emails.activation.testHint">
             Enter a single client's email to send only to them. Leave blank for the full migration send.
           </div>
         </div>
 
         <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:16px;cursor:pointer;">
           <input type="checkbox" id="activationResend" />
-          <span>Also re-send to clients invited before who haven't activated yet</span>
+          <span data-i18n="admin.settings.emails.activation.resendLabel">Also re-send to clients invited before who haven't activated yet</span>
         </label>
 
         <div id="activationError" style="display:none;color:var(--color-danger);font-size:13px;margin-bottom:12px;"></div>
         <div id="activationResult" style="display:none;font-size:13px;margin-bottom:12px;"></div>
 
         <div style="display:flex;gap:8px;align-items:center;">
-          <button class="btn btn-primary" id="activationSendBtn" type="button">Send activation invites</button>
+          <button class="btn btn-primary" id="activationSendBtn" type="button" data-i18n="admin.settings.emails.activation.sendBtn">Send activation invites</button>
         </div>
       </div>
     </div>
@@ -1817,8 +1824,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">Role Access</div>
-            <div class="card-subtitle">
+            <div class="card-title" data-i18n="admin.settings.roles.access.title">Role Access</div>
+            <div class="card-subtitle" data-i18n="admin.settings.roles.access.subtitle">
               Choose which admin pages each user type can access. Admin stays enabled so the studio never gets locked out of Settings.
             </div>
           </div>
@@ -1828,18 +1835,18 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             <thead id="roleAccessHead"></thead>
             <tbody id="roleAccessBody">
               <tr>
-                <td colspan="7" style="color:var(--color-text-muted);font-size:12px;padding:12px 6px;">Loading</td>
+                <td colspan="7" style="color:var(--color-text-muted);font-size:12px;padding:12px 6px;" data-i18n="admin.settings.common.loading">Loading</td>
               </tr>
             </tbody>
           </table>
-          <div style="font-size:11px;color:var(--color-text-muted);margin-top:10px;">
+          <div style="font-size:11px;color:var(--color-text-muted);margin-top:10px;" data-i18n="admin.settings.roles.access.savedWithOps">
             Saved with Operations Settings.
           </div>
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:12px;">
-        <button class="btn btn-primary" id="saveRolesBtn" type="button" onclick="document.getElementById('saveOperationsBtn').click()">Save Role Settings</button>
-        <span id="saveRolesMsg" style="display:none;color:var(--color-success);font-size:13px;font-weight:600;">Saved!</span>
+        <button class="btn btn-primary" id="saveRolesBtn" type="button" onclick="document.getElementById('saveOperationsBtn').click()" data-i18n="admin.settings.roles.access.saveBtn">Save Role Settings</button>
+        <span id="saveRolesMsg" style="display:none;color:var(--color-success);font-size:13px;font-weight:600;" data-i18n="admin.settings.toast.saved">Saved!</span>
       </div>
     </div>
 
@@ -1850,20 +1857,20 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     <div style="display:grid;grid-template-columns:1fr;gap:16px;">
       <div class="card">
         <div class="card-header">
-          <div class="card-title">Booking-page Offers</div>
+          <div class="card-title" data-i18n="admin.settings.offers.title">Booking-page Offers</div>
           <div class="card-subtitle" style="font-size:12.5px;color:var(--color-text-muted);margin-top:4px;">
-            Promotions shown in the popup on the public booking page. Each offer's promo code must match an active code in
-            <a href="/admin/partners" style="color:var(--color-brand-accent);">Promotions</a>.
+            <span data-i18n="admin.settings.offers.subtitlePre">Promotions shown in the popup on the public booking page. Each offer's promo code must match an active code in</span>
+            <a href="/admin/partners" style="color:var(--color-brand-accent);" data-i18n="admin.settings.offers.promotionsLink">Promotions</a>.
           </div>
         </div>
         <div class="card-body">
           <label style="display:flex;align-items:center;gap:10px;margin-bottom:16px;cursor:pointer;">
             <input type="checkbox" id="offersPopupEnabled" style="width:18px;height:18px;accent-color:var(--color-brand-accent);" />
-            <span style="font-size:14px;font-weight:600;">Show the offers popup on the booking page</span>
+            <span style="font-size:14px;font-weight:600;" data-i18n="admin.settings.offers.showPopupLabel">Show the offers popup on the booking page</span>
           </label>
           <div id="offersList" style="display:flex;flex-direction:column;gap:14px;"></div>
           <div style="margin-top:18px;display:flex;justify-content:flex-end;">
-            <button type="button" class="btn btn-primary" id="offersSaveBtn" onclick="saveOffers()">Save offers</button>
+            <button type="button" class="btn btn-primary" id="offersSaveBtn" onclick="saveOffers()" data-i18n="admin.settings.offers.saveBtn">Save offers</button>
           </div>
           <div id="offersSaveMsg" style="font-size:12.5px;margin-top:8px;text-align:right;"></div>
         </div>
@@ -1880,34 +1887,34 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <div class="card">
         <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
           <div>
-            <div class="card-title">Receptionist KPI — <span id="kpiMonthLabel">—</span></div>
-            <div class="card-subtitle">Each month has its own config. A new month automatically inherits the previous month's settings — change anything below and save to override just this month.</div>
+            <div class="card-title"><span data-i18n="admin.settings.kpi.titlePrefix">Receptionist KPI —</span> <span id="kpiMonthLabel">—</span></div>
+            <div class="card-subtitle" data-i18n="admin.settings.kpi.subtitle">Each month has its own config. A new month automatically inherits the previous month's settings — change anything below and save to override just this month.</div>
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
             <button type="button" class="btn btn-secondary btn-sm" id="kpiPrevMonth">‹</button>
-            <button type="button" class="btn btn-secondary btn-sm" id="kpiThisMonth">This month</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="kpiThisMonth" data-i18n="admin.settings.kpi.thisMonth">This month</button>
             <button type="button" class="btn btn-secondary btn-sm" id="kpiNextMonth">›</button>
           </div>
         </div>
         <div class="card-body">
-          <div id="kpiCarriedNote" style="display:none;margin-bottom:14px;padding:8px 12px;border-radius:8px;background:var(--color-brand-soft,rgba(234,106,36,.1));color:var(--color-brand-accent);font-size:12.5px;">↩ These settings were carried forward from the previous month. Save to lock them in for this month.</div>
+          <div id="kpiCarriedNote" style="display:none;margin-bottom:14px;padding:8px 12px;border-radius:8px;background:var(--color-brand-soft,rgba(234,106,36,.1));color:var(--color-brand-accent);font-size:12.5px;" data-i18n="admin.settings.kpi.carriedNote">↩ These settings were carried forward from the previous month. Save to lock them in for this month.</div>
 
           <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:18px;">
             <input type="checkbox" id="enableReceptionistKpiProgram" style="width:16px;height:16px;" />
-            <span><strong>Enable receptionist KPI bonus program for this month</strong></span>
+            <span><strong data-i18n="admin.settings.kpi.enableLabel">Enable receptionist KPI bonus program for this month</strong></span>
           </label>
 
           <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:18px;">
             <div class="form-group" style="margin:0;">
-              <label class="form-label">Full bonus pool (VND)</label>
+              <label class="form-label" data-i18n="admin.settings.kpi.bonusPoolLabel">Full bonus pool (VND)</label>
               <input type="number" id="receptionistKpiBonusPoolAmount" class="form-control" min="0" step="1000" placeholder="5000000" />
             </div>
             <div class="form-group" style="margin:0;">
-              <label class="form-label">Reward per full task day (%)</label>
+              <label class="form-label" data-i18n="admin.settings.kpi.taskCompletionLabel">Reward per full task day (%)</label>
               <input type="number" id="receptionistDailyTaskCompletionPercent" class="form-control" min="0" step="0.1" placeholder="1" />
             </div>
             <div class="form-group" style="margin:0;">
-              <label class="form-label">Attendance commission per attendee (VND)</label>
+              <label class="form-label" data-i18n="admin.settings.kpi.attendanceCommissionLabel">Attendance commission per attendee (VND)</label>
               <input type="number" id="receptionistAttendanceCommissionPerHead" class="form-control" min="0" step="500" placeholder="0" />
             </div>
           </div>
@@ -1916,10 +1923,10 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             <div style="padding:14px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);background:var(--color-surface-raised);">
               <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px;">
                 <div>
-                  <div style="font-size:13px;font-weight:600;">Default daily task checklist</div>
-                  <div style="font-size:12px;color:var(--color-text-muted);">Recurring every day this month. One-off tasks for a specific day are added from the KPI Bonus page.</div>
+                  <div style="font-size:13px;font-weight:600;" data-i18n="admin.settings.kpi.dailyTasksTitle">Default daily task checklist</div>
+                  <div style="font-size:12px;color:var(--color-text-muted);" data-i18n="admin.settings.kpi.dailyTasksHint">Recurring every day this month. One-off tasks for a specific day are added from the KPI Bonus page.</div>
                 </div>
-                <button type="button" class="btn btn-secondary btn-sm" id="addReceptionistTaskBtn">Add Task</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="addReceptionistTaskBtn" data-i18n="admin.settings.kpi.addTaskBtn">Add Task</button>
               </div>
               <div id="receptionistTaskList" style="display:flex;flex-direction:column;gap:10px;"></div>
             </div>
@@ -1927,10 +1934,10 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             <div style="padding:14px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);background:var(--color-surface-raised);">
               <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px;">
                 <div>
-                  <div style="font-size:13px;font-weight:600;">Revenue tiers</div>
-                  <div style="font-size:12px;color:var(--color-text-muted);">Receptionists only see the tier labels, not the revenue amounts.</div>
+                  <div style="font-size:13px;font-weight:600;" data-i18n="admin.settings.kpi.revenueTiersTitle">Revenue tiers</div>
+                  <div style="font-size:12px;color:var(--color-text-muted);" data-i18n="admin.settings.kpi.revenueTiersHint">Receptionists only see the tier labels, not the revenue amounts.</div>
                 </div>
-                <button type="button" class="btn btn-secondary btn-sm" id="addReceptionistRevenueTierBtn">Add Tier</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="addReceptionistRevenueTierBtn" data-i18n="admin.settings.kpi.addTierBtn">Add Tier</button>
               </div>
               <div id="receptionistRevenueTierList" style="display:flex;flex-direction:column;gap:10px;"></div>
             </div>
@@ -1938,10 +1945,10 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             <div style="padding:14px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);background:var(--color-surface-raised);">
               <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px;">
                 <div>
-                  <div style="font-size:13px;font-weight:600;">Package sales tiers</div>
-                  <div style="font-size:12px;color:var(--color-text-muted);">Only qualifying studio packages count. Studio rental packages stay excluded.</div>
+                  <div style="font-size:13px;font-weight:600;" data-i18n="admin.settings.kpi.packageTiersTitle">Package sales tiers</div>
+                  <div style="font-size:12px;color:var(--color-text-muted);" data-i18n="admin.settings.kpi.packageTiersHint">Only qualifying studio packages count. Studio rental packages stay excluded.</div>
                 </div>
-                <button type="button" class="btn btn-secondary btn-sm" id="addReceptionistPackageTierBtn">Add Tier</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="addReceptionistPackageTierBtn" data-i18n="admin.settings.kpi.addTierBtn">Add Tier</button>
               </div>
               <div id="receptionistPackageTierList" style="display:flex;flex-direction:column;gap:10px;"></div>
             </div>
@@ -1949,10 +1956,10 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             <div style="padding:14px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);background:var(--color-surface-raised);">
               <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px;">
                 <div>
-                  <div style="font-size:13px;font-weight:600;">Google review tiers</div>
-                  <div style="font-size:12px;color:var(--color-text-muted);">Monthly review count is entered from the KPI Bonus page's month controls.</div>
+                  <div style="font-size:13px;font-weight:600;" data-i18n="admin.settings.kpi.reviewTiersTitle">Google review tiers</div>
+                  <div style="font-size:12px;color:var(--color-text-muted);" data-i18n="admin.settings.kpi.reviewTiersHint">Monthly review count is entered from the KPI Bonus page's month controls.</div>
                 </div>
-                <button type="button" class="btn btn-secondary btn-sm" id="addReceptionistReviewTierBtn">Add Tier</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="addReceptionistReviewTierBtn" data-i18n="admin.settings.kpi.addTierBtn">Add Tier</button>
               </div>
               <div id="receptionistReviewTierList" style="display:flex;flex-direction:column;gap:10px;"></div>
             </div>
@@ -1961,8 +1968,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       </div>
 
       <div style="display:flex;align-items:center;gap:12px;">
-        <button class="btn btn-primary" id="saveKpiBtn" type="button">Save KPI settings for this month</button>
-        <span id="saveKpiMsg" style="display:none;color:var(--color-success);font-size:13px;font-weight:600;">Saved!</span>
+        <button class="btn btn-primary" id="saveKpiBtn" type="button" data-i18n="admin.settings.kpi.saveBtn">Save KPI settings for this month</button>
+        <span id="saveKpiMsg" style="display:none;color:var(--color-success);font-size:13px;font-weight:600;" data-i18n="admin.settings.toast.saved">Saved!</span>
         <span id="saveKpiErr" style="display:none;color:var(--color-danger);font-size:13px;font-weight:600;"></span>
       </div>
     </div>
@@ -2141,6 +2148,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
    * Admin-only: non-admin users see an access-denied card.
    * Push notification device management has moved to the profile modal.
    */
+  import { t, getLocale, translatePage } from '/src/i18n/index.js';
   const API = import.meta.env.PUBLIC_API_URL;
   const token = localStorage.getItem("token");
 
@@ -2188,67 +2196,84 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     roles: document.getElementById("tabPanelRoles"),
     offers: document.getElementById("tabPanelOffers"),
   };
-  const tabMeta = {
-    financial: {
-      title: "Financial",
-      description:
-        "Revenue splits, payroll inputs, referrals, and studio rental pricing.",
-    },
-    kpi: {
-      title: "KPI & Bonuses",
-      description:
-        "Per-month receptionist KPI: bonus pool, daily tasks, tiers, and attendance commission. Each month inherits the previous month and can be overridden.",
-    },
-    operations: {
-      title: "Operations",
-      description:
-        "Expense categories, staff controls, and daily operating structure.",
-    },
-    payments: {
-      title: "Payments",
-      description:
-        "Payment methods, checkout behavior, invoice settings, and POS support preferences.",
-    },
-    notifications: {
-      title: "Notifications",
-      description:
-        "Push rules, messaging controls, and the system alerts your team depends on.",
-    },
-    schedule: {
-      title: "Schedule",
-      description:
-        "Booking windows, class availability, attendance flow, and schedule defaults.",
-    },
-    integrations: {
-      title: "Integrations",
-      description:
-        "Third-party links, API-connected services, and external channels that feed the CRM.",
-    },
-    equipment: {
-      title: "Equipment",
-      description:
-        "Studio machine setup, asset visibility, and maintenance-ready equipment records.",
-    },
-    emails: {
-      title: "Emails",
-      description:
-        "Auto-send toggles and message templates for every studio email.",
-    },
-    roles: {
-      title: "Roles & Access",
-      description:
-        "Choose which admin pages each staff role can access. Saved with Operations settings.",
-    },
-    offers: {
-      title: "Offers",
-      description:
-        "The promotional offers shown in the booking-page popup. Toggle each on/off, edit the copy, and set which promo code applies.",
-    },
-  };
+  function tabMetaFor(key) {
+    const isVi = getLocale() === "vi";
+    const data = {
+      financial: {
+        title: isVi ? "Tài chính" : "Financial",
+        description: isVi
+          ? "Tỷ lệ phân chia doanh thu, dữ liệu lương, giới thiệu và giá thuê studio."
+          : "Revenue splits, payroll inputs, referrals, and studio rental pricing.",
+      },
+      kpi: {
+        title: isVi ? "KPI & Thưởng" : "KPI & Bonuses",
+        description: isVi
+          ? "KPI lễ tân theo từng tháng: quỹ thưởng, công việc hàng ngày, các mốc thưởng và hoa hồng theo lượt tham gia. Mỗi tháng kế thừa tháng trước và có thể ghi đè."
+          : "Per-month receptionist KPI: bonus pool, daily tasks, tiers, and attendance commission. Each month inherits the previous month and can be overridden.",
+      },
+      operations: {
+        title: isVi ? "Vận hành" : "Operations",
+        description: isVi
+          ? "Danh mục chi phí, kiểm soát nhân viên và cấu trúc vận hành hàng ngày."
+          : "Expense categories, staff controls, and daily operating structure.",
+      },
+      payments: {
+        title: isVi ? "Thanh toán" : "Payments",
+        description: isVi
+          ? "Phương thức thanh toán, hành vi thanh toán, cấu hình hóa đơn và tùy chọn hỗ trợ POS."
+          : "Payment methods, checkout behavior, invoice settings, and POS support preferences.",
+      },
+      notifications: {
+        title: isVi ? "Thông báo" : "Notifications",
+        description: isVi
+          ? "Quy tắc push, kiểm soát tin nhắn và các cảnh báo hệ thống mà đội ngũ của bạn cần."
+          : "Push rules, messaging controls, and the system alerts your team depends on.",
+      },
+      schedule: {
+        title: isVi ? "Lịch" : "Schedule",
+        description: isVi
+          ? "Khung giờ đặt lịch, tình trạng lớp học, luồng điểm danh và mặc định lịch."
+          : "Booking windows, class availability, attendance flow, and schedule defaults.",
+      },
+      integrations: {
+        title: isVi ? "Tích hợp" : "Integrations",
+        description: isVi
+          ? "Liên kết bên thứ ba, dịch vụ kết nối API và các kênh bên ngoài kết nối với CRM."
+          : "Third-party links, API-connected services, and external channels that feed the CRM.",
+      },
+      equipment: {
+        title: isVi ? "Thiết bị" : "Equipment",
+        description: isVi
+          ? "Thiết lập máy tập của studio, hiển thị tài sản và hồ sơ thiết bị sẵn sàng bảo trì."
+          : "Studio machine setup, asset visibility, and maintenance-ready equipment records.",
+      },
+      emails: {
+        title: isVi ? "Email" : "Emails",
+        description: isVi
+          ? "Bật/tắt gửi tự động và mẫu nội dung cho từng email của studio."
+          : "Auto-send toggles and message templates for every studio email.",
+      },
+      roles: {
+        title: isVi ? "Vai trò & Quyền truy cập" : "Roles & Access",
+        description: isVi
+          ? "Chọn những trang quản trị mà mỗi vai trò nhân viên được truy cập. Lưu cùng với Cài đặt Vận hành."
+          : "Choose which admin pages each staff role can access. Saved with Operations settings.",
+      },
+      offers: {
+        title: isVi ? "Ưu đãi" : "Offers",
+        description: isVi
+          ? "Các ưu đãi hiển thị trong popup trên trang đặt lịch. Bật/tắt từng ưu đãi, chỉnh nội dung và chọn mã khuyến mãi áp dụng."
+          : "The promotional offers shown in the booking-page popup. Toggle each on/off, edit the copy, and set which promo code applies.",
+      },
+    };
+    return data[key];
+  }
 
+  let _currentSettingsTab = "financial";
   function syncSettingsMeta(target) {
-    const meta = tabMeta[target];
+    const meta = tabMetaFor(target);
     if (!meta) return;
+    _currentSettingsTab = target;
     const titleEl = document.getElementById("settingsActiveTitle");
     const descEl = document.getElementById("settingsActiveDescription");
     if (titleEl) titleEl.textContent = meta.title;
@@ -2286,37 +2311,45 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   let receptionistGoogleReviewTiers = [];
   let roleAccessSettings = [];
 
-  const ROLE_ACCESS_ROLES = [
-    { key: "admin", label: "Admin" },
-    { key: "superadmin", label: "Super Admin" },
-    { key: "owner", label: "Owner" },
-    { key: "manager", label: "Manager" },
-    { key: "receptionist", label: "Receptionist" },
-    { key: "accountant", label: "Accountant" },
-  ];
+  function ROLE_ACCESS_ROLES_LIST() {
+    const isVi = getLocale() === "vi";
+    return [
+      { key: "admin", label: isVi ? "Quản trị viên" : "Admin" },
+      { key: "superadmin", label: isVi ? "Quản trị viên cấp cao" : "Super Admin" },
+      { key: "owner", label: isVi ? "Chủ sở hữu" : "Owner" },
+      { key: "manager", label: isVi ? "Quản lý" : "Manager" },
+      { key: "receptionist", label: isVi ? "Lễ tân" : "Receptionist" },
+      { key: "accountant", label: isVi ? "Kế toán" : "Accountant" },
+    ];
+  }
+  let ROLE_ACCESS_ROLES = ROLE_ACCESS_ROLES_LIST();
 
-  const ROLE_ACCESS_MODULES = [
-    { key: "dashboard", label: "Dashboard" },
-    { key: "calendar", label: "Schedule" },
-    { key: "classes", label: "Classes" },
-    { key: "clients", label: "Clients" },
-    { key: "products", label: "Products" },
-    { key: "studio-rentals", label: "Studio Rentals" },
-    { key: "class-blueprints", label: "Class Blueprints" },
-    { key: "pos", label: "POS" },
-    { key: "invoices", label: "Invoices" },
-    { key: "bookings", label: "Bookings" },
-    { key: "expenses", label: "Expenses & P&L" },
-    { key: "washout", label: "Washout" },
-    { key: "analytics", label: "Analytics" },
-    { key: "kpi-bonus", label: "KPI Bonus" },
-    { key: "staff", label: "Team" },
-    { key: "partners", label: "Referrals" },
-    { key: "promotions", label: "Promotions tab" },
-    { key: "owners", label: "Owners" },
-    { key: "audit-log", label: "Audit Log" },
-    { key: "settings", label: "Settings" },
-  ];
+  function ROLE_ACCESS_MODULES_LIST() {
+    const isVi = getLocale() === "vi";
+    return [
+      { key: "dashboard", label: isVi ? "Tổng quan" : "Dashboard" },
+      { key: "calendar", label: isVi ? "Lịch" : "Schedule" },
+      { key: "classes", label: isVi ? "Lớp học" : "Classes" },
+      { key: "clients", label: isVi ? "Khách hàng" : "Clients" },
+      { key: "products", label: isVi ? "Sản phẩm" : "Products" },
+      { key: "studio-rentals", label: isVi ? "Thuê Studio" : "Studio Rentals" },
+      { key: "class-blueprints", label: isVi ? "Mẫu lớp học" : "Class Blueprints" },
+      { key: "pos", label: "POS" },
+      { key: "invoices", label: isVi ? "Hóa đơn" : "Invoices" },
+      { key: "bookings", label: isVi ? "Đặt lịch" : "Bookings" },
+      { key: "expenses", label: isVi ? "Chi phí & Lãi lỗ" : "Expenses & P&L" },
+      { key: "washout", label: isVi ? "Washout" : "Washout" },
+      { key: "analytics", label: isVi ? "Phân tích" : "Analytics" },
+      { key: "kpi-bonus", label: isVi ? "Thưởng KPI" : "KPI Bonus" },
+      { key: "staff", label: isVi ? "Đội ngũ" : "Team" },
+      { key: "partners", label: isVi ? "Giới thiệu" : "Referrals" },
+      { key: "promotions", label: isVi ? "Tab Khuyến mãi" : "Promotions tab" },
+      { key: "owners", label: isVi ? "Chủ sở hữu" : "Owners" },
+      { key: "audit-log", label: isVi ? "Nhật ký hoạt động" : "Audit Log" },
+      { key: "settings", label: isVi ? "Cài đặt" : "Settings" },
+    ];
+  }
+  let ROLE_ACCESS_MODULES = ROLE_ACCESS_MODULES_LIST();
 
   function uid(prefix) {
     return `${prefix}-${Math.random().toString(36).slice(2, 10)}`;
@@ -2495,7 +2528,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       kpiLoaded = true;
     } catch (e) {
       const lbl = document.getElementById("kpiMonthLabel");
-      if (lbl) lbl.textContent = "(failed to load)";
+      if (lbl) lbl.textContent = getLocale() === "vi" ? "(tải không thành công)" : "(failed to load)";
     }
   }
 
@@ -2503,8 +2536,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     const btn = document.getElementById("saveKpiBtn");
     const msg = document.getElementById("saveKpiMsg");
     const err = document.getElementById("saveKpiErr");
+    const isVi = getLocale() === "vi";
     msg.style.display = "none"; err.style.display = "none";
-    btn.disabled = true; btn.textContent = "Saving…";
+    btn.disabled = true; btn.textContent = isVi ? "Đang lưu…" : "Saving…";
     try {
       const r = await fetch(`${API}/api/receptionist-kpi/month-settings`, {
         method: "PUT",
@@ -2516,9 +2550,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       msg.style.display = "";
       setTimeout(() => { msg.style.display = "none"; }, 2500);
     } catch (e) {
-      err.textContent = e.message || "Could not save."; err.style.display = "";
+      err.textContent = e.message || (isVi ? "Không thể lưu." : "Could not save."); err.style.display = "";
     } finally {
-      btn.disabled = false; btn.textContent = "Save KPI settings for this month";
+      btn.disabled = false; btn.textContent = isVi ? "Lưu cài đặt KPI cho tháng này" : "Save KPI settings for this month";
     }
   }
 
@@ -2610,9 +2644,10 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     const body = document.getElementById("roleAccessBody");
     if (!head || !body) return;
 
+    const isVi = getLocale() === "vi";
     head.innerHTML = `
       <tr style="text-align:left;color:var(--color-text-muted);font-size:11px;text-transform:uppercase;letter-spacing:0.5px;">
-        <th style="padding:8px 6px;min-width:180px;">Page</th>
+        <th style="padding:8px 6px;min-width:180px;">${isVi ? "Trang" : "Page"}</th>
         ${ROLE_ACCESS_ROLES.map((role) => `
           <th style="padding:8px 6px;text-align:center;min-width:120px;">
             <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
@@ -2625,7 +2660,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
                   ${roleAccessSettings.find((row) => row.roleKey === role.key)?.isEnabled !== false ? "checked" : ""}
                   ${isRoleMasterLocked(role.key) ? "disabled" : ""}
                 />
-                Active
+                ${isVi ? "Kích hoạt" : "Active"}
               </label>
             </div>
           </th>
@@ -2706,12 +2741,13 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     const o = parseFloat(document.getElementById("splitOwn").value) || 0;
     const sum = m + s + o;
     const el = document.getElementById("splitSumIndicator");
+    const sumLabel = getLocale() === "vi" ? "Tổng" : "Sum";
     if (Math.abs(sum - 100) < 0.01) {
       el.style.color = "var(--color-success)";
-      el.textContent = `Sum: ${sum.toFixed(2)}%`;
+      el.textContent = `${sumLabel}: ${sum.toFixed(2)}%`;
     } else {
       el.style.color = "var(--color-danger)";
-      el.textContent = `Sum: ${sum.toFixed(2)}% must equal 100`;
+      el.textContent = `${sumLabel}: ${sum.toFixed(2)}% ${getLocale() === "vi" ? "phải bằng 100" : "must equal 100"}`;
     }
   }
   ["splitMkt", "splitSav", "splitOwn"].forEach((id) => {
@@ -2721,9 +2757,10 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   // Category list
   function renderCategories() {
     const ul = document.getElementById("categoryList");
+    const isVi = getLocale() === "vi";
     if (!categories.length) {
       ul.innerHTML =
-        '<li style="color:var(--color-text-muted);font-size:13px;">No categories yet add the first one below.</li>';
+        `<li style="color:var(--color-text-muted);font-size:13px;">${isVi ? "Chưa có danh mục nào — thêm danh mục đầu tiên bên dưới." : "No categories yet add the first one below."}</li>`;
       return;
     }
     ul.innerHTML = categories
@@ -2731,7 +2768,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         (c, idx) => `
       <li style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);background:var(--color-surface-raised);">
         <span style="flex:1;font-size:13px;">${escapeHtml(c)}</span>
-        <button type="button" class="btn-icon" data-remove="${idx}" title="Remove" aria-label="Remove ${escapeHtml(c)}"
+        <button type="button" class="btn-icon" data-remove="${idx}" title="${isVi ? "Xóa" : "Remove"}" aria-label="${isVi ? "Xóa" : "Remove"} ${escapeHtml(c)}"
           style="border:none;background:none;cursor:pointer;color:var(--color-text-muted);padding:4px;">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
@@ -2818,26 +2855,16 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
   function renderOverrides() {
     const tbody = document.getElementById("overridesBody");
+    const isVi = getLocale() === "vi";
     if (!overrides.length) {
       tbody.innerHTML =
-        '<tr><td colspan="7" style="color:var(--color-text-muted);font-size:12px;padding:8px 4px;">No overrides  every month uses the global defaults above.</td></tr>';
+        `<tr><td colspan="7" style="color:var(--color-text-muted);font-size:12px;padding:8px 4px;">${isVi ? "Không có ghi đè nào — mỗi tháng dùng mặc định chung ở trên." : "No overrides  every month uses the global defaults above."}</td></tr>`;
       return;
     }
+    const monthNamesEn = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    const monthNamesVi = ["Th1","Th2","Th3","Th4","Th5","Th6","Th7","Th8","Th9","Th10","Th11","Th12"];
     const monthName = (m) =>
-      [
-        "Jan",
-        "Feb",
-        "Mar",
-        "Apr",
-        "May",
-        "Jun",
-        "Jul",
-        "Aug",
-        "Sep",
-        "Oct",
-        "Nov",
-        "Dec",
-      ][m - 1] || m;
+      (isVi ? monthNamesVi : monthNamesEn)[m - 1] || m;
     tbody.innerHTML = overrides
       .map(
         (o) => `
@@ -2849,7 +2876,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         <td style="padding:8px 4px;text-align:right;">${o.ownersPercentage}%</td>
         <td style="padding:8px 4px;color:var(--color-text-muted);">${escapeHtml(o.note || "")}</td>
         <td style="padding:8px 4px;text-align:right;">
-          <button class="btn-icon" data-del="${o.id}" title="Delete" aria-label="Delete override"
+          <button class="btn-icon" data-del="${o.id}" title="${isVi ? "Xóa" : "Delete"}" aria-label="${isVi ? "Xóa ghi đè" : "Delete override"}"
             style="border:none;background:none;cursor:pointer;color:var(--color-text-muted);padding:4px;">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
@@ -2861,7 +2888,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     tbody.querySelectorAll("[data-del]").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const id = btn.getAttribute("data-del");
-        if (!confirm("Delete this override?")) return;
+        if (!confirm(getLocale() === "vi" ? "Xóa ghi đè này?" : "Delete this override?")) return;
         await fetch(`${API}/api/settings/allocation-overrides/${id}`, {
           method: "DELETE",
           headers: { Authorization: "Bearer " + token },
@@ -2903,10 +2930,11 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         body: JSON.stringify(payload),
       });
       if (!r.ok) {
+        const failMsg = getLocale() === "vi" ? "Lưu ghi đè thất bại" : "Failed to save override";
         const body = await r
           .json()
-          .catch(() => ({ message: "Failed to save override" }));
-        errEl.textContent = body.message || "Failed to save override";
+          .catch(() => ({ message: failMsg }));
+        errEl.textContent = body.message || failMsg;
         errEl.style.display = "block";
         return;
       }
@@ -3184,7 +3212,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
       if (stripeMode === "OWNER_ROUTED") {
         if (!stripeOwnerStaffId) {
-          errMsg.textContent = "Select the Stripe-payout owner before saving.";
+          errMsg.textContent = getLocale() === "vi"
+            ? "Vui lòng chọn chủ sở hữu nhận thanh toán Stripe trước khi lưu."
+            : "Select the Stripe-payout owner before saving.";
           errMsg.style.display = "inline";
           return;
         }
@@ -3279,8 +3309,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         }),
       });
       if (!r.ok) {
-        const body = await r.json().catch(() => ({ message: "Save failed" }));
-        errMsg.textContent = body.message || "Save failed";
+        const failMsg = getLocale() === "vi" ? "Lưu thất bại" : "Save failed";
+        const body = await r.json().catch(() => ({ message: failMsg }));
+        errMsg.textContent = body.message || failMsg;
         errMsg.style.display = "inline";
         return;
       }
@@ -3374,8 +3405,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         }),
       });
       if (!r.ok) {
-        const body = await r.json().catch(() => ({ message: "Save failed" }));
-        errMsg.textContent = body.message || "Save failed";
+        const failMsg = getLocale() === "vi" ? "Lưu thất bại" : "Save failed";
+        const body = await r.json().catch(() => ({ message: failMsg }));
+        errMsg.textContent = body.message || failMsg;
         errMsg.style.display = "inline";
         return;
       }
@@ -3417,8 +3449,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       });
 
       if (!r.ok) {
-        const body = await r.json().catch(() => ({ message: "Save failed" }));
-        errMsg.textContent = body.message || "Save failed";
+        const failMsg = getLocale() === "vi" ? "Lưu thất bại" : "Save failed";
+        const body = await r.json().catch(() => ({ message: failMsg }));
+        errMsg.textContent = body.message || failMsg;
         errMsg.style.display = "inline";
         return;
       }
@@ -3525,8 +3558,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         }),
       });
       if (!r.ok) {
-        const body = await r.json().catch(() => ({ message: "Save failed" }));
-        errMsg.textContent = body.message || "Save failed";
+        const failMsg = getLocale() === "vi" ? "Lưu thất bại" : "Save failed";
+        const body = await r.json().catch(() => ({ message: failMsg }));
+        errMsg.textContent = body.message || failMsg;
         errMsg.style.display = "inline";
         return;
       }
@@ -3600,8 +3634,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         }),
       });
       if (!r.ok) {
-        const body = await r.json().catch(() => ({ message: "Save failed" }));
-        errMsg.textContent = body.message || "Save failed";
+        const failMsg = getLocale() === "vi" ? "Lưu thất bại" : "Save failed";
+        const body = await r.json().catch(() => ({ message: failMsg }));
+        errMsg.textContent = body.message || failMsg;
         errMsg.style.display = "inline";
         return;
       }
@@ -3613,25 +3648,32 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   });
 
   // Notification Matrix
-  const CATEGORY_LABELS = {
-    NewBooking: "New Booking",
-    ClassReminder: "Class Reminder",
-    NoShow: "No-Show",
-    PaymentReceived: "Payment Received",
-    NewClient: "New Client",
-    ReimbursementSettled: "Reimbursement Settled",
-    LowStock: "Low Stock",
-    Test: "Test",
-  };
+  function CATEGORY_LABELS_MAP() {
+    const isVi = getLocale() === "vi";
+    return {
+      NewBooking: isVi ? "Đặt lịch mới" : "New Booking",
+      ClassReminder: isVi ? "Nhắc nhở lớp học" : "Class Reminder",
+      NoShow: isVi ? "Vắng không báo" : "No-Show",
+      PaymentReceived: isVi ? "Đã nhận thanh toán" : "Payment Received",
+      NewClient: isVi ? "Khách hàng mới" : "New Client",
+      ReimbursementSettled: isVi ? "Đã hoàn tiền" : "Reimbursement Settled",
+      LowStock: isVi ? "Sắp hết hàng" : "Low Stock",
+      Test: isVi ? "Thử nghiệm" : "Test",
+    };
+  }
+  let CATEGORY_LABELS = CATEGORY_LABELS_MAP();
+  const ROLE_NAMES_VI = { Admin: "Quản trị viên", SuperAdmin: "QTV cấp cao", Owner: "Chủ sở hữu", Manager: "Quản lý", Receptionist: "Lễ tân", Accountant: "Kế toán", Instructor: "Giáo viên" };
   const ROLES = ["Admin", "SuperAdmin", "Owner", "Manager", "Receptionist", "Accountant", "Instructor"];
+  const roleDisplay = (role) => getLocale() === "vi" ? (ROLE_NAMES_VI[role] || role) : role;
 
   function renderMatrixHeader() {
     const head = document.getElementById("matrixHead");
     if (!head) return;
+    const isVi = getLocale() === "vi";
     head.innerHTML = `
       <tr style="text-align:left;color:var(--color-text-muted);font-size:11px;text-transform:uppercase;letter-spacing:0.5px;">
-        <th style="padding:8px 6px;">Category</th>
-        ${ROLES.map((role) => `<th style="padding:8px 6px;text-align:center;">${role}</th>`).join("")}
+        <th style="padding:8px 6px;">${isVi ? "Loại" : "Category"}</th>
+        ${ROLES.map((role) => `<th style="padding:8px 6px;text-align:center;">${roleDisplay(role)}</th>`).join("")}
       </tr>
     `;
   }
@@ -3647,7 +3689,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       });
       if (!res.ok) {
         tbody.innerHTML =
-          `<tr><td colspan="${colspan}" style="color:var(--color-danger);font-size:12px;padding:8px;">Failed to load matrix.</td></tr>`;
+          `<tr><td colspan="${colspan}" style="color:var(--color-danger);font-size:12px;padding:8px;">${getLocale() === "vi" ? "Không thể tải bảng thông báo." : "Failed to load matrix."}</td></tr>`;
         return;
       }
       const rules = await res.json();
@@ -3662,6 +3704,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       }
 
       let html = "";
+      const isViMatrix = getLocale() === "vi";
       for (const [cat, label] of Object.entries(CATEGORY_LABELS)) {
         html += `<tr style="border-top:1px solid var(--color-border-subtle);">`;
         html += `<td style="padding:10px 6px;font-weight:500;">${label}</td>`;
@@ -3676,28 +3719,28 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           // indicator with an explaining tooltip instead of toggles.
           if (rule?.isHardLocked) {
             const lockTitle = (cat === "PaymentReceived" && role === "Instructor")
-              ? "Locked by policy: instructors never receive payment notifications"
-              : "Locked by policy: this notification can't be enabled";
+              ? (isViMatrix ? "Khóa theo chính sách: giáo viên không bao giờ nhận thông báo thanh toán" : "Locked by policy: instructors never receive payment notifications")
+              : (isViMatrix ? "Khóa theo chính sách: thông báo này không thể được bật" : "Locked by policy: this notification can't be enabled");
             html += `<td style="padding:10px 6px;text-align:center;color:var(--color-text-muted);" title="${lockTitle}">
               <span aria-hidden="true">🔒</span>
-              <div style="font-size:10px;margin-top:2px;">Locked</div>
+              <div style="font-size:10px;margin-top:2px;">${isViMatrix ? "Đã khóa" : "Locked"}</div>
             </td>`;
             continue;
           }
 
           html += `<td style="padding:10px 6px;text-align:center;">
             <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
-              <label style="display:flex;align-items:center;gap:4px;cursor:pointer;font-size:12px;" title="Enable push for ${role}">
+              <label style="display:flex;align-items:center;gap:4px;cursor:pointer;font-size:12px;" title="${isViMatrix ? `Bật push cho ${roleDisplay(role)}` : `Enable push for ${role}`}">
                 <input type="checkbox" ${isOn ? "checked" : ""} data-cat="${cat}" data-role="${role}" data-field="isEnabled" class="matrix-toggle" />
-                Push
+                ${isViMatrix ? "Push" : "Push"}
               </label>
-              <label style="display:flex;align-items:center;gap:4px;cursor:pointer;font-size:11px;color:var(--color-text-muted);" title="Lock: user cannot override">
+              <label style="display:flex;align-items:center;gap:4px;cursor:pointer;font-size:11px;color:var(--color-text-muted);" title="${isViMatrix ? "Khóa: người dùng không thể ghi đè" : "Lock: user cannot override"}">
                 <input type="checkbox" ${locked ? "checked" : ""} data-cat="${cat}" data-role="${role}" data-field="isLocked" class="matrix-toggle" />
-                Lock
+                ${isViMatrix ? "Khóa" : "Lock"}
               </label>
-              <label style="display:flex;align-items:center;gap:4px;cursor:pointer;font-size:11px;color:var(--color-text-muted);" title="Email fallback if push fails">
+              <label style="display:flex;align-items:center;gap:4px;cursor:pointer;font-size:11px;color:var(--color-text-muted);" title="${isViMatrix ? "Email dự phòng nếu push thất bại" : "Email fallback if push fails"}">
                 <input type="checkbox" ${emailFb ? "checked" : ""} data-cat="${cat}" data-role="${role}" data-field="emailFallbackEnabled" class="matrix-toggle" />
-                Email
+                ${isViMatrix ? "Email" : "Email"}
               </label>
             </div>
           </td>`;
@@ -3720,7 +3763,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             state[c.dataset.field] = c.checked;
           });
 
-          msg.textContent = "Saving";
+          const isViMx = getLocale() === "vi";
+          msg.textContent = isViMx ? "Đang lưu" : "Saving";
           msg.style.color = "var(--color-text-muted)";
           try {
             const r = await fetch(
@@ -3734,14 +3778,14 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
                 body: JSON.stringify(state),
               },
             );
-            if (!r.ok) throw new Error("Save failed");
-            msg.textContent = `${cat} → ${role} updated`;
+            if (!r.ok) throw new Error(isViMx ? "Lưu thất bại" : "Save failed");
+            msg.textContent = isViMx ? `${cat} → ${role} đã cập nhật` : `${cat} → ${role} updated`;
             msg.style.color = "var(--color-success)";
             setTimeout(() => {
               msg.textContent = "";
             }, 2000);
           } catch {
-            msg.textContent = "Failed to save";
+            msg.textContent = isViMx ? "Lưu thất bại" : "Failed to save";
             msg.style.color = "var(--color-danger)";
           }
         });
@@ -3752,7 +3796,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   }
   loadMatrix();
   // ── Schedule Tab Logic ─────────────────────────────────────────────────
-  const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const DAY_NAMES_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const DAY_NAMES_VI = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+  function dayName(idx) { return (getLocale() === 'vi' ? DAY_NAMES_VI : DAY_NAMES_EN)[idx]; }
   let scheduleConfig = { weeklyHours: {}, holidays: [], dateOverrides: {} };
 
   // ── Load Schedule Config ──
@@ -3796,14 +3842,15 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     const label = document.getElementById('horizonMonthsLabel');
     if (!input || !label) return;
     const days = parseInt(input.value, 10) || 30;
+    const isViH = getLocale() === 'vi';
     if (days < 14) {
-      label.textContent = `~${days} day${days !== 1 ? 's' : ''}`;
+      label.textContent = isViH ? `~${days} ngày` : `~${days} day${days !== 1 ? 's' : ''}`;
     } else if (days < 30) {
       const weeks = Math.round(days / 7);
-      label.textContent = `~${weeks} week${weeks !== 1 ? 's' : ''}`;
+      label.textContent = isViH ? `~${weeks} tuần` : `~${weeks} week${weeks !== 1 ? 's' : ''}`;
     } else {
       const months = (days / 30.44).toFixed(1).replace(/\.0$/, '');
-      label.textContent = `~${months} month${parseFloat(months) !== 1 ? 's' : ''}`;
+      label.textContent = isViH ? `~${months} tháng` : `~${months} month${parseFloat(months) !== 1 ? 's' : ''}`;
     }
   }
 
@@ -3823,6 +3870,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   // ── Shared: Render day-hour row with multi-window breaks ──
   function renderDayHoursRow(dayIdx, hours, prefix) {
     const isOpen = !!hours;
+    const isViDay = getLocale() === 'vi';
     // Resolve windows: use windows array if present, else single open/close
     let windows = [];
     if (isOpen) {
@@ -3840,21 +3888,21 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         <input type="time" class="form-control ${prefix}_wOpen" value="${w.open}" ${!isOpen ? 'disabled' : ''} style="width:110px;" />
         <span style="color:var(--color-text-muted);font-size:12px;">—</span>
         <input type="time" class="form-control ${prefix}_wClose" value="${w.close}" ${!isOpen ? 'disabled' : ''} style="width:110px;" />
-        ${wi > 0 ? `<button type="button" class="${prefix}_removeBreak" data-day="${dayIdx}" data-wi="${wi}" title="Remove window" style="border:none;background:none;cursor:pointer;color:var(--color-danger);padding:2px;font-size:16px;">×</button>` : ''}
+        ${wi > 0 ? `<button type="button" class="${prefix}_removeBreak" data-day="${dayIdx}" data-wi="${wi}" title="${isViDay ? 'Xóa khung giờ' : 'Remove window'}" style="border:none;background:none;cursor:pointer;color:var(--color-danger);padding:2px;font-size:16px;">×</button>` : ''}
       </div>
     `).join('');
 
     return `
       <div style="display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-top:1px solid var(--color-border-subtle);">
-        <div style="min-width:100px;font-weight:500;font-size:13px;padding-top:6px;">${DAY_NAMES[dayIdx]}</div>
+        <div style="min-width:100px;font-weight:500;font-size:13px;padding-top:6px;">${dayName(dayIdx)}</div>
         <div style="display:flex;flex-direction:column;gap:4px;flex:1;">
           ${windowsHtml}
         </div>
         <div style="display:flex;align-items:center;gap:8px;padding-top:4px;">
-          <button type="button" class="${prefix}_addBreak btn btn-secondary btn-sm" data-day="${dayIdx}" ${!isOpen ? 'disabled' : ''} style="font-size:11px;padding:4px 8px;white-space:nowrap;">+ Break</button>
+          <button type="button" class="${prefix}_addBreak btn btn-secondary btn-sm" data-day="${dayIdx}" ${!isOpen ? 'disabled' : ''} style="font-size:11px;padding:4px 8px;white-space:nowrap;">${isViDay ? '+ Nghỉ' : '+ Break'}</button>
           <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;">
             <input type="checkbox" class="${prefix}_toggle" data-day="${dayIdx}" ${isOpen ? 'checked' : ''} />
-            <span style="color:${isOpen ? 'var(--color-success)' : 'var(--color-text-muted)'};font-weight:600;">${isOpen ? 'Open' : 'Closed'}</span>
+            <span style="color:${isOpen ? 'var(--color-success)' : 'var(--color-text-muted)'};font-weight:600;">${isOpen ? (isViDay ? 'Mở' : 'Open') : (isViDay ? 'Đóng' : 'Closed')}</span>
           </label>
         </div>
       </div>
@@ -3881,13 +3929,14 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         const row = chk.closest('div[style*="border-top"]') || chk.closest('div');
         const label = chk.parentElement.querySelector('span');
         const inputs = row.querySelectorAll('input[type="time"], button.' + prefix + '_addBreak');
+        const isViToggle = getLocale() === 'vi';
         if (chk.checked) {
           inputs.forEach(el => el.disabled = false);
-          label.textContent = 'Open';
+          label.textContent = isViToggle ? 'Mở' : 'Open';
           label.style.color = 'var(--color-success)';
         } else {
           inputs.forEach(el => el.disabled = true);
-          label.textContent = 'Closed';
+          label.textContent = isViToggle ? 'Đóng' : 'Closed';
           label.style.color = 'var(--color-text-muted)';
         }
       });
@@ -3938,14 +3987,14 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     const container = document.getElementById('holidaysList');
     const list = scheduleConfig.holidays || [];
     if (!list.length) {
-      container.innerHTML = '<div style="color:var(--color-text-muted);font-size:12px;">No holidays defined yet.</div>';
+      container.innerHTML = `<div style="color:var(--color-text-muted);font-size:12px;">${getLocale() === 'vi' ? 'Chưa có ngày lễ nào được định nghĩa.' : 'No holidays defined yet.'}</div>`;
       return;
     }
     container.innerHTML = list.map((h, i) => `
       <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);background:var(--color-surface-raised);">
         <span style="font-size:13px;font-weight:600;min-width:100px;">${escapeHtml(h.date)}</span>
         <span style="flex:1;font-size:13px;">${escapeHtml(h.label)}</span>
-        <button type="button" class="remove-holiday-btn" data-idx="${i}" title="Remove" style="border:none;background:none;cursor:pointer;color:var(--color-text-muted);padding:4px;">
+        <button type="button" class="remove-holiday-btn" data-idx="${i}" title="${getLocale() === 'vi' ? 'Xóa' : 'Remove'}" style="border:none;background:none;cursor:pointer;color:var(--color-text-muted);padding:4px;">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
@@ -3966,7 +4015,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     if (!date) return;
     if (!scheduleConfig.holidays) scheduleConfig.holidays = [];
     if (scheduleConfig.holidays.some(h => h.date === date)) return;
-    scheduleConfig.holidays.push({ date, label: label || 'Holiday' });
+    scheduleConfig.holidays.push({ date, label: label || (getLocale() === 'vi' ? 'Ngày lễ' : 'Holiday') });
     dateEl.value = '';
     labelEl.value = '';
     renderHolidaysList();
@@ -3978,7 +4027,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     const container = document.getElementById('overridesList');
     const list = scheduleConfig.dateOverrides || [];
     if (!list.length) {
-      container.innerHTML = '<div style="color:var(--color-text-muted);font-size:12px;">No date overrides defined yet.</div>';
+      container.innerHTML = `<div style="color:var(--color-text-muted);font-size:12px;">${getLocale() === 'vi' ? 'Chưa có ghi đè ngày nào được định nghĩa.' : 'No date overrides defined yet.'}</div>`;
       return;
     }
     container.innerHTML = list.map((o, i) => `
@@ -3986,7 +4035,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         <span style="font-size:13px;font-weight:600;min-width:100px;">${escapeHtml(o.date)}</span>
         <span style="font-size:12px;color:var(--color-text-muted);">${escapeHtml(o.open)} – ${escapeHtml(o.close)}</span>
         <span style="flex:1;font-size:13px;">${escapeHtml(o.note || '')}</span>
-        <button type="button" class="remove-override-btn" data-idx="${i}" title="Remove" style="border:none;background:none;cursor:pointer;color:var(--color-text-muted);padding:4px;">
+        <button type="button" class="remove-override-btn" data-idx="${i}" title="${getLocale() === 'vi' ? 'Xóa' : 'Remove'}" style="border:none;background:none;cursor:pointer;color:var(--color-text-muted);padding:4px;">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
@@ -4089,16 +4138,16 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         });
         if (!horizonRes.ok) {
           const data = await horizonRes.json().catch(() => ({}));
-          throw new Error(data.message || `Failed to save horizon: HTTP ${horizonRes.status}`);
+          throw new Error(data.message || (getLocale() === 'vi' ? `Không thể lưu khoảng thời gian: HTTP ${horizonRes.status}` : `Failed to save horizon: HTTP ${horizonRes.status}`));
         }
         updateHorizonLabel();
       }
 
-      msg.textContent = 'Schedule saved!';
+      msg.textContent = getLocale() === 'vi' ? 'Đã lưu lịch!' : 'Schedule saved!';
       msg.style.display = '';
       setTimeout(() => { msg.style.display = 'none'; }, 3000);
     } catch (e) {
-      err.textContent = e.message || 'Failed to save';
+      err.textContent = e.message || (getLocale() === 'vi' ? 'Lưu thất bại' : 'Failed to save');
       err.style.display = '';
     }
   });
@@ -4151,11 +4200,11 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       });
-      if (!res.ok) throw new Error(`Save failed: ${res.status}`);
+      if (!res.ok) throw new Error(`${getLocale() === 'vi' ? 'Lưu thất bại' : 'Save failed'}: ${res.status}`);
       msg.style.display = 'inline';
       setTimeout(() => { msg.style.display = 'none'; }, 2500);
     } catch (e) {
-      err.textContent = e.message || 'Could not save.';
+      err.textContent = e.message || (getLocale() === 'vi' ? 'Không thể lưu.' : 'Could not save.');
       err.style.display = 'inline';
     }
   });
@@ -4191,11 +4240,11 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         const data = await saveRes.json().catch(() => ({}));
         throw new Error(data.message || `HTTP ${saveRes.status}`);
       }
-      msg.textContent = 'Saved!';
+      msg.textContent = getLocale() === 'vi' ? 'Đã lưu!' : 'Saved!';
       msg.style.display = '';
       setTimeout(() => { msg.style.display = 'none'; }, 3000);
     } catch (e) {
-      err.textContent = e.message || 'Failed to save';
+      err.textContent = e.message || (getLocale() === 'vi' ? 'Lưu thất bại' : 'Failed to save');
       err.style.display = '';
     }
   });
@@ -4210,7 +4259,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     // ── Load & render list ──
     async function loadEquipment() {
       const list = document.getElementById('equipList');
-      list.innerHTML = '<div style="color:var(--color-text-muted);font-size:13px;">Loading…</div>';
+      list.innerHTML = `<div style="color:var(--color-text-muted);font-size:13px;">${getLocale() === 'vi' ? 'Đang tải…' : 'Loading…'}</div>`;
       try {
         const res = await fetch(`${API}/api/equipment`, {
           headers: { Authorization: 'Bearer ' + token },
@@ -4218,14 +4267,15 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         equipmentCache = await res.json();
         renderEquipmentList();
       } catch (e) {
-        list.innerHTML = '<div style="color:var(--color-danger);font-size:13px;">Failed to load equipment.</div>';
+        list.innerHTML = `<div style="color:var(--color-danger);font-size:13px;">${getLocale() === 'vi' ? 'Không thể tải thiết bị.' : 'Failed to load equipment.'}</div>`;
       }
     }
 
     function renderEquipmentList() {
       const list = document.getElementById('equipList');
+      const isViEq = getLocale() === 'vi';
       if (!equipmentCache.length) {
-        list.innerHTML = '<div style="color:var(--color-text-muted);font-size:13px;padding:8px 0;">No equipment defined yet. Add the first item above.</div>';
+        list.innerHTML = `<div style="color:var(--color-text-muted);font-size:13px;padding:8px 0;">${isViEq ? 'Chưa có thiết bị nào. Thêm mục đầu tiên ở trên.' : 'No equipment defined yet. Add the first item above.'}</div>`;
         return;
       }
       list.innerHTML = equipmentCache.map(eq => `
@@ -4238,13 +4288,13 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           }
           <div style="flex:1;min-width:0;">
             <div style="font-size:13px;font-weight:600;">${escapeHtml(eq.name)}
-              ${ !eq.isActive ? '<span style="margin-left:6px;font-size:10px;padding:2px 7px;background:var(--color-surface);border:1px solid var(--color-border-subtle);border-radius:999px;color:var(--color-text-muted);">Inactive</span>' : '' }
+              ${ !eq.isActive ? `<span style="margin-left:6px;font-size:10px;padding:2px 7px;background:var(--color-surface);border:1px solid var(--color-border-subtle);border-radius:999px;color:var(--color-text-muted);">${isViEq ? 'Không hoạt động' : 'Inactive'}</span>` : '' }
             </div>
             ${ eq.description ? `<div style="font-size:12px;color:var(--color-text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(eq.description)}</div>` : '' }
           </div>
           <div style="display:flex;gap:6px;flex-shrink:0;">
-            <button class="btn btn-secondary btn-sm" data-equip-edit="${eq.id}" type="button">Edit</button>
-            <button class="btn btn-ghost btn-sm" data-equip-del="${eq.id}" type="button" style="color:var(--color-danger);">Delete</button>
+            <button class="btn btn-secondary btn-sm" data-equip-edit="${eq.id}" type="button">${isViEq ? 'Sửa' : 'Edit'}</button>
+            <button class="btn btn-ghost btn-sm" data-equip-del="${eq.id}" type="button" style="color:var(--color-danger);">${isViEq ? 'Xóa' : 'Delete'}</button>
           </div>
         </div>
       `).join('');
@@ -4263,7 +4313,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     function openNewForm() {
       equipEditId = null;
       document.getElementById('equipEditId').value = '';
-      document.getElementById('equipFormTitle').textContent = 'New Equipment';
+      document.getElementById('equipFormTitle').textContent = getLocale() === 'vi' ? 'Thiết bị mới' : 'New Equipment';
       document.getElementById('equipName').value = '';
       document.getElementById('equipDesc').value = '';
       document.getElementById('equipSortOrder').value = '0';
@@ -4280,7 +4330,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       if (!eq) return;
       equipEditId = id;
       document.getElementById('equipEditId').value = id;
-      document.getElementById('equipFormTitle').textContent = 'Edit Equipment';
+      document.getElementById('equipFormTitle').textContent = getLocale() === 'vi' ? 'Sửa thiết bị' : 'Edit Equipment';
       document.getElementById('equipName').value = eq.name;
       document.getElementById('equipDesc').value = eq.description || '';
       document.getElementById('equipSortOrder').value = eq.sortOrder ?? 0;
@@ -4311,7 +4361,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       const name = document.getElementById('equipName').value.trim();
       if (!name) {
         const err = document.getElementById('equipFormError');
-        err.textContent = 'Equipment name is required.';
+        err.textContent = getLocale() === 'vi' ? 'Vui lòng nhập tên thiết bị.' : 'Equipment name is required.';
         err.style.display = '';
         return;
       }
@@ -4339,7 +4389,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         if (!equipEditId) {
           equipEditId = saved.id;
           document.getElementById('equipEditId').value = saved.id;
-          document.getElementById('equipFormTitle').textContent = 'Edit Equipment';
+          document.getElementById('equipFormTitle').textContent = getLocale() === 'vi' ? 'Sửa thiết bị' : 'Edit Equipment';
           document.getElementById('equipImgDisabledNote').style.display = 'none';
           document.getElementById('equipImgUploader').style.display = '';
           document.getElementById('equipImgPreview').style.display = 'none';
@@ -4358,7 +4408,10 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     async function deleteEquipment(id) {
       const eq = equipmentCache.find(e => e.id === id);
       if (!eq) return;
-      if (!confirm(`Delete "${eq.name}"? This cannot be undone.`)) return;
+      const confirmMsg = getLocale() === 'vi'
+        ? `Xóa "${eq.name}"? Hành động này không thể hoàn tác.`
+        : `Delete "${eq.name}"? This cannot be undone.`;
+      if (!confirm(confirmMsg)) return;
       await fetch(`${API}/api/equipment/${id}`, {
         method: 'DELETE',
         headers: { Authorization: 'Bearer ' + token },
@@ -4411,7 +4464,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           headers: { Authorization: 'Bearer ' + token },
           body: fd,
         });
-        if (!res.ok) throw new Error('Upload failed');
+        if (!res.ok) throw new Error(getLocale() === 'vi' ? 'Tải lên thất bại' : 'Upload failed');
         const { url } = await res.json();
         document.getElementById('equipImgEl').src = url;
         document.getElementById('equipImgPreview').style.display = '';
@@ -4421,7 +4474,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         if (eq) eq.imageUrl = url;
         renderEquipmentList();
       } catch (e) {
-        alert('Image upload failed: ' + e.message);
+        alert((getLocale() === 'vi' ? 'Tải ảnh lên thất bại: ' : 'Image upload failed: ') + e.message);
       }
     }
 
@@ -4430,6 +4483,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     document.getElementById('equipSaveBtn').addEventListener('click', saveEquipment);
     document.getElementById('equipCancelBtn').addEventListener('click', closeForm);
     setupImageUploader();
+    window.addEventListener('sp-locale-change', () => renderEquipmentList());
 
     // Load on first mount (also fires when the tab is clicked later via normal flow)
     loadEquipment();
@@ -4460,7 +4514,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
     async function loadTemplates() {
       const list = document.getElementById('emailTplList');
-      list.innerHTML = '<div style="color:var(--color-text-muted);font-size:13px;">Loading…</div>';
+      list.innerHTML = `<div style="color:var(--color-text-muted);font-size:13px;">${getLocale() === 'vi' ? 'Đang tải…' : 'Loading…'}</div>`;
       try {
         const res = await fetch(`${API}/api/settings/email-templates`, {
           headers: { Authorization: 'Bearer ' + token },
@@ -4469,7 +4523,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         templatesCache = await res.json();
         renderTemplateList();
       } catch (e) {
-        list.innerHTML = '<div style="color:var(--color-danger);font-size:13px;">Failed to load email templates.</div>';
+        list.innerHTML = `<div style="color:var(--color-danger);font-size:13px;">${getLocale() === 'vi' ? 'Không thể tải mẫu email.' : 'Failed to load email templates.'}</div>`;
       }
     }
 
@@ -4491,22 +4545,23 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
     function renderTemplateList() {
       const list = document.getElementById('emailTplList');
+      const isViTpl = getLocale() === 'vi';
       if (!templatesCache.length) {
-        list.innerHTML = '<div style="color:var(--color-text-muted);font-size:13px;">No templates found.</div>';
+        list.innerHTML = `<div style="color:var(--color-text-muted);font-size:13px;">${isViTpl ? 'Không tìm thấy mẫu nào.' : 'No templates found.'}</div>`;
         return;
       }
       list.innerHTML = templatesCache.map((t) => {
         const customised = !!t.isCustomised;
         const isEnabled = t.isEnabled !== false;
         const badge = customised
-          ? '<span style="margin-left:8px;font-size:10px;padding:2px 8px;background:var(--color-brand-subtle,#eef0ff);border:1px solid var(--color-border-subtle);border-radius:999px;color:var(--color-brand,#635bff);">Customised</span>'
-          : '<span style="margin-left:8px;font-size:10px;padding:2px 8px;background:var(--color-surface);border:1px solid var(--color-border-subtle);border-radius:999px;color:var(--color-text-muted);">Using default</span>';
+          ? `<span style="margin-left:8px;font-size:10px;padding:2px 8px;background:var(--color-brand-subtle,#eef0ff);border:1px solid var(--color-border-subtle);border-radius:999px;color:var(--color-brand,#635bff);">${isViTpl ? 'Đã tùy chỉnh' : 'Customised'}</span>`
+          : `<span style="margin-left:8px;font-size:10px;padding:2px 8px;background:var(--color-surface);border:1px solid var(--color-border-subtle);border-radius:999px;color:var(--color-text-muted);">${isViTpl ? 'Dùng mặc định' : 'Using default'}</span>`;
         const securityNote = (t.id === 'password-reset' || t.id === 'email-verification')
-          ? '<span style="font-size:10px;color:var(--color-text-muted);">(security — always sent)</span>' : '';
+          ? `<span style="font-size:10px;color:var(--color-text-muted);">${isViTpl ? '(bảo mật — luôn được gửi)' : '(security — always sent)'}</span>` : '';
         const toggleDisabled = (t.id === 'password-reset' || t.id === 'email-verification') ? 'disabled' : '';
         return `
           <div style="display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);background:var(--color-surface-raised);${!isEnabled ? 'opacity:0.6;' : ''}">
-            <label class="toggle-switch" title="${isEnabled ? 'Auto-send ON' : 'Auto-send OFF'}" style="flex-shrink:0;">
+            <label class="toggle-switch" title="${isEnabled ? (isViTpl ? 'Tự gửi: BẬT' : 'Auto-send ON') : (isViTpl ? 'Tự gửi: TẮT' : 'Auto-send OFF')}" style="flex-shrink:0;">
               <input type="checkbox" class="tpl-enabled-toggle" data-tpl-id="${escapeHtml(t.id)}" ${isEnabled ? 'checked' : ''} ${toggleDisabled} />
               <span class="toggle-switch-slider"></span>
             </label>
@@ -4514,7 +4569,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
               <div style="font-size:13px;font-weight:600;">${escapeHtml(t.name || t.id)}${badge} ${securityNote}</div>
               <div style="font-size:11px;color:var(--color-text-muted);font-family:monospace;">${escapeHtml(t.id)}</div>
             </div>
-            <button class="btn btn-secondary btn-sm" data-tpl-edit="${escapeHtml(t.id)}" type="button">Edit</button>
+            <button class="btn btn-secondary btn-sm" data-tpl-edit="${escapeHtml(t.id)}" type="button">${isViTpl ? 'Sửa' : 'Edit'}</button>
           </div>`;
       }).join('');
 
@@ -4535,10 +4590,12 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       if (!t) return;
       currentId = id;
       currentTpl = t;
+      const isViEditor = getLocale() === 'vi';
       document.getElementById('emailTplEditId').value = id;
-      document.getElementById('emailTplEditorTitle').textContent = `Edit: ${t.name || t.id}`;
-      document.getElementById('emailTplEditorSubtitle').textContent =
-        'Showing the built-in default — edit and Save to customise, or Reset to default to restore it. Highlighted chips are variables present in your text.';
+      document.getElementById('emailTplEditorTitle').textContent = `${isViEditor ? 'Sửa' : 'Edit'}: ${t.name || t.id}`;
+      document.getElementById('emailTplEditorSubtitle').textContent = isViEditor
+        ? 'Đang hiển thị nội dung mặc định — chỉnh sửa và Lưu để tùy chỉnh, hoặc Đặt lại về mặc định để khôi phục. Các chip được tô sáng là biến đang có trong nội dung của bạn.'
+        : 'Showing the built-in default — edit and Save to customise, or Reset to default to restore it. Highlighted chips are variables present in your text.';
       // Show the RESOLVED content (defaults filled in) so the editor is never blank.
       document.getElementById('emailTplSubject').value = t.subject || '';
       document.getElementById('emailTplBody').value = t.bodyHtml || '';
@@ -4560,8 +4617,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       });
 
       document.getElementById('emailTplRequiredNote').textContent = required.length
-        ? `Required variables (marked *): ${required.map((v) => '{' + v + '}').join(', ')}`
-        : 'This template has no required variables.';
+        ? `${isViEditor ? 'Biến bắt buộc (đánh dấu *)' : 'Required variables (marked *)'}: ${required.map((v) => '{' + v + '}').join(', ')}`
+        : (isViEditor ? 'Mẫu này không có biến bắt buộc.' : 'This template has no required variables.');
 
       updateVarChips();
       document.getElementById('emailTplEditorCard').style.display = '';
@@ -4642,7 +4699,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         const combined = (subjectOut.trim() ? subjectOut : defSubject) + '\n' + (bodyOut.trim() ? bodyOut : defBody);
         const missing = required.filter((v) => combined.indexOf('{' + v + '}') === -1);
         if (missing.length) {
-          errEl.textContent = `Missing required variable ${'{' + missing[0] + '}'} — it must appear in the subject or body.`;
+          errEl.textContent = getLocale() === 'vi'
+            ? `Thiếu biến bắt buộc ${'{' + missing[0] + '}'} — biến này phải xuất hiện trong chủ đề hoặc nội dung.`
+            : `Missing required variable ${'{' + missing[0] + '}'} — it must appear in the subject or body.`;
           errEl.style.display = '';
           return;
         }
@@ -4659,7 +4718,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           throw new Error(d.message || `HTTP ${res.status}`);
         }
         await res.json().catch(() => ({}));
-        okEl.textContent = 'Template saved.';
+        okEl.textContent = getLocale() === 'vi' ? 'Đã lưu mẫu.' : 'Template saved.';
         okEl.style.display = '';
         // Reload so the list badge ("Customised" / "Using default") and the
         // editor reflect exactly what is now stored.
@@ -4672,7 +4731,10 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
     async function resetTemplate() {
       if (!currentId) return;
-      if (!confirm('Reset this template to the built-in default? Your custom subject and body will be cleared.')) return;
+      const resetConfirmMsg = getLocale() === 'vi'
+        ? 'Đặt lại mẫu này về mặc định có sẵn? Chủ đề và nội dung tùy chỉnh của bạn sẽ bị xóa.'
+        : 'Reset this template to the built-in default? Your custom subject and body will be cleared.';
+      if (!confirm(resetConfirmMsg)) return;
       const errEl = document.getElementById('emailTplError');
       const okEl = document.getElementById('emailTplSuccess');
       errEl.style.display = 'none';
@@ -4692,7 +4754,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         document.getElementById('emailTplSubject').value = (currentTpl && currentTpl.defaultSubject) || '';
         document.getElementById('emailTplBody').value = (currentTpl && currentTpl.defaultBodyHtml) || '';
         updateVarChips();
-        okEl.textContent = 'Reset to default.';
+        okEl.textContent = getLocale() === 'vi' ? 'Đã đặt lại về mặc định.' : 'Reset to default.';
         okEl.style.display = '';
         await loadTemplates();
       } catch (e) {
@@ -4709,6 +4771,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     document.getElementById('emailTplSaveBtn').addEventListener('click', saveTemplate);
     document.getElementById('emailTplResetBtn').addEventListener('click', resetTemplate);
     document.getElementById('emailTplCancelBtn').addEventListener('click', closeEditor);
+    window.addEventListener('sp-locale-change', () => renderTemplateList());
 
     loadTemplates();
   })();
@@ -4726,14 +4789,16 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       const email = document.getElementById("activationTestEmail").value.trim();
       const resend = document.getElementById("activationResend").checked;
 
-      const scope = email
-        ? `send an activation invite to ${email}`
-        : "send activation invites to ALL clients who have an email and no account yet";
-      if (!confirm(`This will ${scope}. Continue?`)) return;
+      const isViAct = getLocale() === "vi";
+      const scope = isViAct
+        ? (email ? `gửi lời mời kích hoạt đến ${email}` : "gửi lời mời kích hoạt đến TẤT CẢ khách hàng có email và chưa có tài khoản")
+        : (email ? `send an activation invite to ${email}` : "send activation invites to ALL clients who have an email and no account yet");
+      const confirmText = isViAct ? `Hành động này sẽ ${scope}. Tiếp tục?` : `This will ${scope}. Continue?`;
+      if (!confirm(confirmText)) return;
 
       btn.disabled = true;
       const orig = btn.textContent;
-      btn.textContent = "Sending…";
+      btn.textContent = isViAct ? "Đang gửi…" : "Sending…";
       try {
         const res = await fetch(`${API}/api/customer-migration/send-invites`, {
           method: "POST",
@@ -4741,10 +4806,12 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           body: JSON.stringify({ email: email || null, resend }),
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.message || "Request failed.");
-        resEl.innerHTML =
-          `<strong>Done.</strong> Created ${data.created}, re-sent ${data.resent}, ` +
-          `skipped ${data.skipped} (already have an account), ${data.noEmail} had no email.`;
+        if (!res.ok) throw new Error(data.message || (isViAct ? "Yêu cầu thất bại." : "Request failed."));
+        resEl.innerHTML = isViAct
+          ? `<strong>Hoàn tất.</strong> Đã tạo ${data.created}, gửi lại ${data.resent}, ` +
+            `bỏ qua ${data.skipped} (đã có tài khoản), ${data.noEmail} không có email.`
+          : `<strong>Done.</strong> Created ${data.created}, re-sent ${data.resent}, ` +
+            `skipped ${data.skipped} (already have an account), ${data.noEmail} had no email.`;
         resEl.style.color = "var(--color-success)";
         resEl.style.display = "";
       } catch (e) {
@@ -4760,17 +4827,22 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   // ── Offers tab (booking-page popup promotions) ──────────────────────────────
   (function () {
     let _offers = [];
-    const TYPE_LABELS = {
-      BRING_A_FRIEND: "Bring a friend (2 seats, friend free)",
-      BOGO: "Buy 1 Get 1 (free class credit)",
-      FREE_SOCKS: "Free grip socks (given at studio)",
-      DISCOUNT: "Discount code (% or fixed off)",
-    };
+    function TYPE_LABELS_MAP() {
+      const isVi = getLocale() === "vi";
+      return {
+        BRING_A_FRIEND: isVi ? "Mang theo bạn (2 chỗ, bạn miễn phí)" : "Bring a friend (2 seats, friend free)",
+        BOGO: isVi ? "Mua 1 Tặng 1 (tặng 1 buổi miễn phí)" : "Buy 1 Get 1 (free class credit)",
+        FREE_SOCKS: isVi ? "Tặng vớ tập miễn phí (nhận tại studio)" : "Free grip socks (given at studio)",
+        DISCOUNT: isVi ? "Mã giảm giá (% hoặc số tiền cố định)" : "Discount code (% or fixed off)",
+      };
+    }
     function esc(s) { const d = document.createElement("div"); d.textContent = s == null ? "" : String(s); return d.innerHTML; }
 
     function renderOffers() {
       const host = document.getElementById("offersList");
       if (!host) return;
+      const isViOf = getLocale() === "vi";
+      const TYPE_LABELS = TYPE_LABELS_MAP();
       host.innerHTML = _offers.map((o, i) => `
         <div style="border:1px solid var(--color-border-subtle);border-radius:10px;padding:14px 16px;background:var(--color-surface-raised);">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
@@ -4781,16 +4853,16 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             ${o.imageUrl ? `<img src="${esc(o.imageUrl)}" alt="" style="width:34px;height:34px;object-fit:cover;border-radius:6px;" />` : ""}
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-            <div><label class="form-label" style="font-size:11px;">Promo code</label><input type="text" class="form-control of-code" data-i="${i}" value="${esc(o.promoCode || "")}" /></div>
-            <div><label class="form-label" style="font-size:11px;">Image URL (optional)</label><input type="text" class="form-control of-img" data-i="${i}" value="${esc(o.imageUrl || "")}" placeholder="/grip-socks-pink.jpg" /></div>
-            <div><label class="form-label" style="font-size:11px;">Headline (EN)</label><input type="text" class="form-control of-hen" data-i="${i}" value="${esc(o.headlineEn || "")}" /></div>
-            <div><label class="form-label" style="font-size:11px;">Headline (VI)</label><input type="text" class="form-control of-hvi" data-i="${i}" value="${esc(o.headlineVi || "")}" /></div>
-            <div><label class="form-label" style="font-size:11px;">Subtext (EN)</label><input type="text" class="form-control of-sen" data-i="${i}" value="${esc(o.subEn || "")}" /></div>
-            <div><label class="form-label" style="font-size:11px;">Subtext (VI)</label><input type="text" class="form-control of-svi" data-i="${i}" value="${esc(o.subVi || "")}" /></div>
+            <div><label class="form-label" style="font-size:11px;">${isViOf ? "Mã khuyến mãi" : "Promo code"}</label><input type="text" class="form-control of-code" data-i="${i}" value="${esc(o.promoCode || "")}" /></div>
+            <div><label class="form-label" style="font-size:11px;">${isViOf ? "URL hình ảnh (không bắt buộc)" : "Image URL (optional)"}</label><input type="text" class="form-control of-img" data-i="${i}" value="${esc(o.imageUrl || "")}" placeholder="/grip-socks-pink.jpg" /></div>
+            <div><label class="form-label" style="font-size:11px;">${isViOf ? "Tiêu đề (EN)" : "Headline (EN)"}</label><input type="text" class="form-control of-hen" data-i="${i}" value="${esc(o.headlineEn || "")}" /></div>
+            <div><label class="form-label" style="font-size:11px;">${isViOf ? "Tiêu đề (VI)" : "Headline (VI)"}</label><input type="text" class="form-control of-hvi" data-i="${i}" value="${esc(o.headlineVi || "")}" /></div>
+            <div><label class="form-label" style="font-size:11px;">${isViOf ? "Phụ đề (EN)" : "Subtext (EN)"}</label><input type="text" class="form-control of-sen" data-i="${i}" value="${esc(o.subEn || "")}" /></div>
+            <div><label class="form-label" style="font-size:11px;">${isViOf ? "Phụ đề (VI)" : "Subtext (VI)"}</label><input type="text" class="form-control of-svi" data-i="${i}" value="${esc(o.subVi || "")}" /></div>
           </div>
           <label style="display:inline-flex;align-items:center;gap:7px;margin-top:10px;cursor:pointer;font-size:12px;color:var(--color-text-muted);">
             <input type="checkbox" class="of-fto" data-i="${i}" ${o.firstTimeOnly ? "checked" : ""} style="accent-color:var(--color-brand-accent);" />
-            Show to first-time visitors only
+            ${isViOf ? "Chỉ hiện cho khách truy cập lần đầu" : "Show to first-time visitors only"}
           </label>
         </div>`).join("");
     }
@@ -4824,7 +4896,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       collect();
       const btn = document.getElementById("offersSaveBtn");
       const msg = document.getElementById("offersSaveMsg");
-      btn.disabled = true; msg.textContent = "Saving…"; msg.style.color = "var(--color-text-muted)";
+      const isViSave = getLocale() === "vi";
+      btn.disabled = true; msg.textContent = isViSave ? "Đang lưu…" : "Saving…"; msg.style.color = "var(--color-text-muted)";
       try {
         const body = { popupEnabled: document.getElementById("offersPopupEnabled").checked, offers: _offers };
         const r = await fetch(API + "/api/offers", {
@@ -4832,10 +4905,10 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
           body: JSON.stringify(body),
         });
-        if (!r.ok) throw new Error("Save failed (" + r.status + ")");
+        if (!r.ok) throw new Error((isViSave ? "Lưu thất bại (" : "Save failed (") + r.status + ")");
         const data = await r.json();
         _offers = data.offers || _offers;
-        msg.textContent = "Saved ✓"; msg.style.color = "var(--color-success)";
+        msg.textContent = isViSave ? "Đã lưu ✓" : "Saved ✓"; msg.style.color = "var(--color-success)";
         setTimeout(() => (msg.textContent = ""), 2500);
       } catch (e) {
         msg.textContent = e.message; msg.style.color = "var(--color-danger)";
@@ -4846,6 +4919,25 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     let _loaded = false;
     document.querySelectorAll('.settings-tab[data-tab="offers"]').forEach((b) =>
       b.addEventListener("click", () => { if (!_loaded) { _loaded = true; loadOffers(); } }));
+    window.addEventListener('sp-locale-change', () => renderOffers());
   })();
+
+  // ── Re-render locale-sensitive dynamic content when the language switcher changes ──
+  window.addEventListener('sp-locale-change', () => {
+    ROLE_ACCESS_ROLES = ROLE_ACCESS_ROLES_LIST();
+    ROLE_ACCESS_MODULES = ROLE_ACCESS_MODULES_LIST();
+    CATEGORY_LABELS = CATEGORY_LABELS_MAP();
+    syncSettingsMeta(_currentSettingsTab);
+    renderCategories();
+    renderRoleAccessTable();
+    renderAllReceptionistKpiEditors();
+    renderOverrides();
+    loadMatrix();
+    renderCompanyHours();
+    renderHolidaysList();
+    renderDateOverridesList();
+    updateHorizonLabel();
+    renderRetentionWindows();
+  });
 
 </script>

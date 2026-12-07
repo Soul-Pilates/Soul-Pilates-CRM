@@ -19,7 +19,9 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
         stroke="currentColor"
         stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg
       >
-      Back to blueprints
+      <span data-i18n="admin.classBlueprintForm.backToBlueprints"
+        >Back to blueprints</span
+      >
     </a>
   </div>
 
@@ -28,8 +30,14 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
       style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:24px;"
     >
       <div>
-        <div class="page-title" id="formTitle">New class blueprint</div>
-        <div class="page-subtitle">
+        <div
+          class="page-title"
+          id="formTitle"
+          data-i18n="admin.classBlueprintForm.titleNew"
+        >
+          New class blueprint
+        </div>
+        <div class="page-subtitle" data-i18n="admin.classBlueprintForm.subtitle">
           Configure the class, pricing and recurring schedule
         </div>
       </div>
@@ -57,7 +65,7 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
             height="7"></rect><rect x="14" y="14" width="7" height="7"
           ></rect><rect x="3" y="14" width="7" height="7"></rect></svg
         >
-        General
+        <span data-i18n="admin.classBlueprintForm.tabs.general">General</span>
       </button>
       <button class="bp-tab" data-tab="pricing" onclick="switchTab('pricing')">
         <svg
@@ -71,7 +79,7 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
           ><line x1="12" y1="1" x2="12" y2="23"></line><path
             d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg
         >
-        Pricing
+        <span data-i18n="admin.classBlueprintForm.tabs.pricing">Pricing</span>
       </button>
       <button
         class="bp-tab"
@@ -96,7 +104,7 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
             x2="21"
             y2="10"></line></svg
         >
-        Schedule
+        <span data-i18n="admin.classBlueprintForm.tabs.schedule">Schedule</span>
       </button>
     </div>
 
@@ -105,11 +113,19 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
       <!-- Class basics -->
       <div class="card" style="margin-bottom:16px;">
         <div class="card-body">
-          <div class="bp-section-title">Class basics</div>
+          <div
+            class="bp-section-title"
+            data-i18n="admin.classBlueprintForm.general.classBasics.title"
+          >
+            Class basics
+          </div>
 
           <div class="form-group">
             <label class="form-label"
-              >Class name <span style="color:var(--color-danger);">*</span
+              ><span
+                data-i18n="admin.classBlueprintForm.general.classBasics.nameLabel"
+                >Class name</span
+              > <span style="color:var(--color-danger);">*</span
               ></label
             >
             <input
@@ -117,41 +133,87 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
               class="form-control"
               id="bName"
               placeholder="e.g. Reformer Foundations"
+              data-i18n-placeholder="admin.classBlueprintForm.general.classBasics.namePlaceholder"
             />
           </div>
 
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
             <div class="form-group">
-              <label class="form-label">Format</label>
+              <label
+                class="form-label"
+                data-i18n="admin.classBlueprintForm.general.classBasics.formatLabel"
+                >Format</label
+              >
               <select class="form-control" id="bFormat">
-                <option value="GROUP">Group</option>
-                <option value="MAT">Mat Group Classes</option>
-                <option value="PRIVATE">Private</option>
+                <option
+                  value="GROUP"
+                  data-i18n="admin.classBlueprintForm.general.classBasics.formatGroup"
+                  >Group</option
+                >
+                <option
+                  value="MAT"
+                  data-i18n="admin.classBlueprintForm.general.classBasics.formatMat"
+                  >Mat Group Classes</option
+                >
+                <option
+                  value="PRIVATE"
+                  data-i18n="admin.classBlueprintForm.general.classBasics.formatPrivate"
+                  >Private</option
+                >
               </select>
             </div>
             <div class="form-group">
-              <label class="form-label">Difficulty</label>
+              <label
+                class="form-label"
+                data-i18n="admin.classBlueprintForm.general.classBasics.difficultyLabel"
+                >Difficulty</label
+              >
               <select class="form-control" id="bDiff">
-                <option value="ALL_LEVELS">All levels</option>
-                <option value="BEGINNER">Beginner</option>
-                <option value="INTERMEDIATE">Intermediate</option>
-                <option value="ADVANCED">Advanced</option>
+                <option
+                  value="ALL_LEVELS"
+                  data-i18n="admin.classBlueprintForm.general.classBasics.difficultyAllLevels"
+                  >All levels</option
+                >
+                <option
+                  value="BEGINNER"
+                  data-i18n="admin.classBlueprintForm.general.classBasics.difficultyBeginner"
+                  >Beginner</option
+                >
+                <option
+                  value="INTERMEDIATE"
+                  data-i18n="admin.classBlueprintForm.general.classBasics.difficultyIntermediate"
+                  >Intermediate</option
+                >
+                <option
+                  value="ADVANCED"
+                  data-i18n="admin.classBlueprintForm.general.classBasics.difficultyAdvanced"
+                  >Advanced</option
+                >
               </select>
             </div>
           </div>
 
           <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;">
             <div class="form-group">
-              <label class="form-label">Focus area</label>
+              <label
+                class="form-label"
+                data-i18n="admin.classBlueprintForm.general.classBasics.focusAreaLabel"
+                >Focus area</label
+              >
               <input
                 type="text"
                 class="form-control"
                 id="bFocus"
                 placeholder="FULL_BODY"
+                data-i18n-placeholder="admin.classBlueprintForm.general.classBasics.focusAreaPlaceholder"
               />
             </div>
             <div class="form-group">
-              <label class="form-label">Duration (min)</label>
+              <label
+                class="form-label"
+                data-i18n="admin.classBlueprintForm.general.classBasics.durationLabel"
+                >Duration (min)</label
+              >
               <input
                 type="number"
                 class="form-control"
@@ -160,7 +222,11 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
               />
             </div>
             <div class="form-group">
-              <label class="form-label">Default capacity</label>
+              <label
+                class="form-label"
+                data-i18n="admin.classBlueprintForm.general.classBasics.capacityLabel"
+                >Default capacity</label
+              >
               <input
                 type="number"
                 class="form-control"
@@ -172,14 +238,23 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
 
           <div class="form-group">
             <label class="form-label"
-              >Equipment <span
+              ><span
+                data-i18n="admin.classBlueprintForm.general.classBasics.equipmentLabel"
+                >Equipment</span
+              >
+              <span
                 style="font-weight:400;color:var(--color-text-muted);"
+                data-i18n="admin.classBlueprintForm.general.classBasics.equipmentHint"
                 >(add one or more)</span
               ></label
             >
             <!-- SPM-71 — multi-select-to-pills. Picking an item adds a pill; pills are removable with the × button. -->
             <select class="form-control" id="bEquipment">
-              <option value="">— Loading equipment… —</option>
+              <option
+                value=""
+                data-i18n="admin.classBlueprintForm.general.classBasics.equipmentLoading"
+                >— Loading equipment… —</option
+              >
             </select>
             <div id="bEquipmentCustomWrap" style="margin-top:6px;display:none;">
               <div style="display:flex;gap:6px;">
@@ -188,15 +263,19 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
                   class="form-control"
                   id="bEquipmentCustom"
                   placeholder="Enter custom equipment name…"
+                  data-i18n-placeholder="admin.classBlueprintForm.general.classBasics.equipmentCustomPlaceholder"
                 />
                 <button
                   type="button"
                   class="btn btn-secondary btn-sm"
-                  id="bEquipmentCustomAdd">Add</button
+                  id="bEquipmentCustomAdd"
+                  data-i18n="admin.classBlueprintForm.general.classBasics.equipmentCustomAdd"
+                  >Add</button
                 >
               </div>
               <div
                 style="font-size:11px;color:var(--color-text-muted);margin-top:4px;"
+                data-i18n="admin.classBlueprintForm.general.classBasics.equipmentCustomHint"
               >
                 Used when legacy blueprints have a free-text equipment value.
               </div>
@@ -213,20 +292,35 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
       <!-- Marketing copy -->
       <div class="card" style="margin-bottom:16px;">
         <div class="card-body">
-          <div class="bp-section-title">Marketing copy</div>
+          <div
+            class="bp-section-title"
+            data-i18n="admin.classBlueprintForm.general.marketingCopy.title"
+          >
+            Marketing copy
+          </div>
           <div class="form-group">
-            <label class="form-label">Description</label>
+            <label
+              class="form-label"
+              data-i18n="admin.classBlueprintForm.general.marketingCopy.descriptionLabel"
+              >Description</label
+            >
             <textarea
               class="form-control"
               id="bDesc"
               rows="3"
               placeholder="One paragraph the customer reads on the booking page…"
+              data-i18n-placeholder="admin.classBlueprintForm.general.marketingCopy.descriptionPlaceholder"
             ></textarea>
           </div>
           <div class="form-group">
             <label class="form-label"
-              >Benefits <span
+              ><span
+                data-i18n="admin.classBlueprintForm.general.marketingCopy.benefitsLabel"
+                >Benefits</span
+              >
+              <span
                 style="font-weight:400;color:var(--color-text-muted);"
+                data-i18n="admin.classBlueprintForm.general.marketingCopy.benefitsHint"
                 >(comma-separated)</span
               ></label
             >
@@ -235,12 +329,18 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
               class="form-control"
               id="bBenefits"
               placeholder="Posture, Mobility, Core strength"
+              data-i18n-placeholder="admin.classBlueprintForm.general.marketingCopy.benefitsPlaceholder"
             />
           </div>
           <div class="form-group">
             <label class="form-label"
-              >Good for <span
+              ><span
+                data-i18n="admin.classBlueprintForm.general.marketingCopy.goodForLabel"
+                >Good for</span
+              >
+              <span
                 style="font-weight:400;color:var(--color-text-muted);"
+                data-i18n="admin.classBlueprintForm.general.marketingCopy.benefitsHint"
                 >(comma-separated)</span
               ></label
             >
@@ -249,11 +349,18 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
               class="form-control"
               id="bGoodFor"
               placeholder="Beginners, Lower back relief"
+              data-i18n-placeholder="admin.classBlueprintForm.general.marketingCopy.goodForPlaceholder"
             />
           </div>
           <div class="form-group">
             <label class="form-label"
-              >Tags <span style="font-weight:400;color:var(--color-text-muted);"
+              ><span
+                data-i18n="admin.classBlueprintForm.general.marketingCopy.tagsLabel"
+                >Tags</span
+              >
+              <span
+                style="font-weight:400;color:var(--color-text-muted);"
+                data-i18n="admin.classBlueprintForm.general.marketingCopy.benefitsHint"
                 >(comma-separated)</span
               ></label
             >
@@ -262,6 +369,7 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
               class="form-control"
               id="bTags"
               placeholder="Posture, Neck Relief"
+              data-i18n-placeholder="admin.classBlueprintForm.general.marketingCopy.tagsPlaceholder"
             />
           </div>
         </div>
@@ -270,9 +378,15 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
       <!-- Muscle Focus -->
       <div class="card" style="margin-bottom:16px;">
         <div class="card-body">
-          <div class="bp-section-title">Muscle focus</div>
+          <div
+            class="bp-section-title"
+            data-i18n="admin.classBlueprintForm.general.muscleFocus.title"
+          >
+            Muscle focus
+          </div>
           <div
             style="font-size:12px;color:var(--color-text-muted);margin-bottom:16px;"
+            data-i18n="admin.classBlueprintForm.general.muscleFocus.instructions"
           >
             Click muscles on the body to select which areas this class targets.
             Click again to deselect.
@@ -286,6 +400,7 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
             >
               <span
                 style="font-size:11px;font-weight:600;letter-spacing:.5px;color:var(--color-text-muted);text-transform:uppercase;"
+                data-i18n="admin.classBlueprintForm.general.muscleFocus.front"
                 >Front</span
               >
               <div id="mmPickerFront" style="width:200px;height:340px;"></div>
@@ -295,6 +410,7 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
             >
               <span
                 style="font-size:11px;font-weight:600;letter-spacing:.5px;color:var(--color-text-muted);text-transform:uppercase;"
+                data-i18n="admin.classBlueprintForm.general.muscleFocus.back"
                 >Back</span
               >
               <div id="mmPickerBack" style="width:200px;height:340px;"></div>
@@ -303,6 +419,7 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
           <div style="margin-top:16px;">
             <div
               style="font-size:12px;font-weight:600;color:var(--color-text-muted);margin-bottom:8px;"
+              data-i18n="admin.classBlueprintForm.general.muscleFocus.selectedLabel"
             >
               Selected muscles:
             </div>
@@ -313,6 +430,7 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
               <span
                 id="muscleChipsEmpty"
                 style="font-size:12px;color:var(--color-text-muted);font-style:italic;"
+                data-i18n="admin.classBlueprintForm.general.muscleFocus.noneSelected"
                 >None selected — click muscles on the body above</span
               >
             </div>
@@ -324,7 +442,12 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
       <!-- Imagery -->
       <div class="card" style="margin-bottom:16px;">
         <div class="card-body">
-          <div class="bp-section-title">Imagery</div>
+          <div
+            class="bp-section-title"
+            data-i18n="admin.classBlueprintForm.general.imagery.title"
+          >
+            Imagery
+          </div>
           <ImageUploadField
             id="hero"
             label="Hero image (booking detail)"
@@ -343,10 +466,19 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
     <div id="tab-pricing" class="bp-tab-panel" style="display:none;">
       <div class="card" style="margin-bottom:16px;">
         <div class="card-body">
-          <div class="bp-section-title">Drop-in pricing</div>
+          <div
+            class="bp-section-title"
+            data-i18n="admin.classBlueprintForm.pricing.dropIn.title"
+          >
+            Drop-in pricing
+          </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
             <div class="form-group">
-              <label class="form-label">Drop-in price (VND)</label>
+              <label
+                class="form-label"
+                data-i18n="admin.classBlueprintForm.pricing.dropIn.priceLabel"
+                >Drop-in price (VND)</label
+              >
               <input
                 type="number"
                 class="form-control"
@@ -357,7 +489,11 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
               />
             </div>
             <div class="form-group">
-              <label class="form-label">Tax rate (%)</label>
+              <label
+                class="form-label"
+                data-i18n="admin.classBlueprintForm.pricing.dropIn.taxRateLabel"
+                >Tax rate (%)</label
+              >
               <input
                 type="number"
                 class="form-control"
@@ -371,6 +507,7 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
           </div>
           <div
             style="font-size:11px;color:var(--color-text-muted);margin-top:4px;"
+            data-i18n="admin.classBlueprintForm.pricing.dropIn.hint"
           >
             The walk-in / drop-in price snapshotted onto each session when
             materialised. POS reads from here. Set to 0 for free classes.
@@ -384,19 +521,44 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
       <!-- Meta -->
       <div class="card" style="margin-bottom:16px;">
         <div class="card-body">
-          <div class="bp-section-title">Settings</div>
+          <div
+            class="bp-section-title"
+            data-i18n="admin.classBlueprintForm.schedule.settings.title"
+          >
+            Settings
+          </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
             <div class="form-group">
-              <label class="form-label">Default instructor</label>
+              <label
+                class="form-label"
+                data-i18n="admin.classBlueprintForm.schedule.settings.defaultInstructorLabel"
+                >Default instructor</label
+              >
               <select class="form-control" id="bDefaultInstructor">
-                <option value="">— None —</option>
+                <option
+                  value=""
+                  data-i18n="admin.classBlueprintForm.schedule.settings.noneOption"
+                  >— None —</option
+                >
               </select>
             </div>
             <div class="form-group">
-              <label class="form-label">Status</label>
+              <label
+                class="form-label"
+                data-i18n="admin.classBlueprintForm.schedule.settings.statusLabel"
+                >Status</label
+              >
               <select class="form-control" id="bIsActive">
-                <option value="true">Active</option>
-                <option value="false">Inactive</option>
+                <option
+                  value="true"
+                  data-i18n="admin.classBlueprintForm.schedule.settings.activeOption"
+                  >Active</option
+                >
+                <option
+                  value="false"
+                  data-i18n="admin.classBlueprintForm.schedule.settings.inactiveOption"
+                  >Inactive</option
+                >
               </select>
             </div>
           </div>
@@ -404,11 +566,19 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
             style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:4px;"
           >
             <div class="form-group">
-              <label class="form-label">Valid from</label>
+              <label
+                class="form-label"
+                data-i18n="admin.classBlueprintForm.schedule.settings.validFromLabel"
+                >Valid from</label
+              >
               <input type="date" class="form-control" id="bValidFrom" />
             </div>
             <div class="form-group">
-              <label class="form-label">Valid to</label>
+              <label
+                class="form-label"
+                data-i18n="admin.classBlueprintForm.schedule.settings.validToLabel"
+                >Valid to</label
+              >
               <input type="date" class="form-control" id="bValidTo" />
             </div>
             <div class="form-group">
@@ -417,7 +587,10 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
                 style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;margin-top:8px;"
               >
                 <input type="checkbox" id="bIsFreelance" />
-                Studio rental class
+                <span
+                  data-i18n="admin.classBlueprintForm.schedule.settings.studioRentalLabel"
+                  >Studio rental class</span
+                >
               </label>
             </div>
           </div>
@@ -426,10 +599,14 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
               style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;"
             >
               <input type="checkbox" id="bDefaultIsPublic" checked />
-              Public by default
+              <span
+                data-i18n="admin.classBlueprintForm.schedule.settings.publicByDefaultLabel"
+                >Public by default</span
+              >
             </label>
             <div
               style="font-size:12px;color:var(--color-text-muted);margin-top:4px;"
+              data-i18n="admin.classBlueprintForm.schedule.settings.publicByDefaultHint"
             >
               When unchecked, new sessions from this class are hidden from the
               public booking page by default. Individual sessions can still be
@@ -445,7 +622,11 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
           <div
             style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap;"
           >
-            <div class="bp-section-title" style="margin-bottom:0;">
+            <div
+              class="bp-section-title"
+              style="margin-bottom:0;"
+              data-i18n="admin.classBlueprintForm.schedule.recurringSlots.title"
+            >
               Recurring slots
             </div>
             <div style="display:flex;gap:6px;align-items:center;">
@@ -457,12 +638,15 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
               <button
                 type="button"
                 class="btn btn-secondary btn-sm"
-                id="addDayBtn">+ Add day</button
+                id="addDayBtn"
+                data-i18n="admin.classBlueprintForm.schedule.recurringSlots.addDayBtn"
+                >+ Add day</button
               >
             </div>
           </div>
           <div
             style="font-size:12px;color:var(--color-text-muted);margin-bottom:12px;"
+            data-i18n="admin.classBlueprintForm.schedule.recurringSlots.hint"
           >
             Pick a day once, then add as many times as you like under it. Each
             time becomes a recurring session.
@@ -471,6 +655,7 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
           <div
             id="slotsEmpty"
             style="color:var(--color-text-muted);font-size:12px;padding:8px 0;"
+            data-i18n="admin.classBlueprintForm.schedule.recurringSlots.empty"
           >
             No recurring slots. Add a day above to start materialising sessions.
           </div>
@@ -480,9 +665,15 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
       <!-- Exception Dates -->
       <div class="card" style="margin-bottom:16px;">
         <div class="card-body">
-          <div class="bp-section-title">Exception dates</div>
+          <div
+            class="bp-section-title"
+            data-i18n="admin.classBlueprintForm.schedule.exceptions.title"
+          >
+            Exception dates
+          </div>
           <div
             style="font-size:12px;color:var(--color-text-muted);margin-bottom:10px;"
+            data-i18n="admin.classBlueprintForm.schedule.exceptions.hint"
           >
             Specific dates to skip during materialisation (e.g., public
             holidays, instructor leave).
@@ -503,7 +694,9 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
               type="button"
               class="btn btn-secondary btn-sm"
               id="addExceptionBtn"
-              style="height:38px;">+ Add</button
+              style="height:38px;"
+              data-i18n="admin.classBlueprintForm.schedule.exceptions.addBtn"
+              >+ Add</button
             >
           </div>
         </div>
@@ -518,7 +711,11 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
     </div>
 
     <div class="flex items-center gap-3" style="justify-content:flex-end;">
-      <a href="/admin/class-blueprints" class="btn btn-secondary">Cancel</a>
+      <a
+        href="/admin/class-blueprints"
+        class="btn btn-secondary"
+        data-i18n="admin.classBlueprintForm.footer.cancelBtn">Cancel</a
+      >
       <button class="btn btn-primary" id="saveBtn" onclick="save()">
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -529,7 +726,11 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
           stroke="currentColor"
           stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg
         >
-        <span id="saveLabel">Save blueprint</span>
+        <span
+          id="saveLabel"
+          data-i18n="admin.classBlueprintForm.footer.saveBtnNew"
+          >Save blueprint</span
+        >
       </button>
     </div>
   </div>
@@ -566,11 +767,13 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
         <span
           id="syncModalTitle"
           style="font-size:15px;font-weight:700;color:var(--color-text);"
+          data-i18n="admin.classBlueprintForm.syncModal.title"
           >Schedule &amp; Pricing Changed</span
         >
       </div>
       <p
         style="font-size:13px;color:var(--color-text-muted);margin-bottom:20px;line-height:1.55;"
+        data-i18n="admin.classBlueprintForm.syncModal.description"
       >
         You've modified the weekly schedule or pricing. Choose how existing
         future sessions should be handled.
@@ -586,9 +789,12 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
         <span>
           <span
             style="font-size:13px;font-weight:600;display:block;color:var(--color-text);"
+            data-i18n="admin.classBlueprintForm.syncModal.updateExistingLabel"
             >Update existing materialised schedule &amp; pricing</span
           >
-          <span style="font-size:12px;color:var(--color-text-muted);"
+          <span
+            style="font-size:12px;color:var(--color-text-muted);"
+            data-i18n="admin.classBlueprintForm.syncModal.updateExistingDesc"
             >Existing scheduled sessions will be updated in-place with the new
             slot times, capacity, instructor and pricing.</span
           >
@@ -599,8 +805,10 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
         id="syncNoUpdateWarning"
         style="display:none;background:var(--color-warning-soft,#fff8e1);border:1px solid var(--color-warning,#e6a817);border-radius:var(--radius-sm,6px);padding:10px 12px;font-size:12px;color:var(--color-warning-dark,#7a5800);margin-bottom:14px;line-height:1.5;"
       >
-        ⚠️ Existing sessions will <strong>not</strong> be updated. New sessions will
-        be created alongside the old ones at the new times.
+        ⚠️ <span data-i18n="admin.classBlueprintForm.syncModal.noUpdateWarning"
+          >Existing sessions will not be updated. New sessions will be created
+          alongside the old ones at the new times.</span
+        >
       </div>
 
       <div
@@ -616,9 +824,12 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
           <span>
             <span
               style="font-size:13px;font-weight:600;display:block;color:var(--color-text);"
+              data-i18n="admin.classBlueprintForm.syncModal.alsoUpdateOverridesLabel"
               >Also update manually overridden sessions</span
             >
-            <span style="font-size:12px;color:var(--color-text-muted);"
+            <span
+              style="font-size:12px;color:var(--color-text-muted);"
+              data-i18n="admin.classBlueprintForm.syncModal.alsoUpdateOverridesDesc"
               >Sessions that were individually edited on the calendar will also
               be updated. Unchecked = keep them as-is.</span
             >
@@ -628,6 +839,7 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
         <div>
           <label
             style="font-size:13px;font-weight:600;display:block;color:var(--color-text);margin-bottom:6px;"
+            data-i18n="admin.classBlueprintForm.syncModal.applyChangesFromLabel"
             >Apply changes from</label
           >
           <input
@@ -638,6 +850,7 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
           />
           <div
             style="font-size:11px;color:var(--color-text-muted);margin-top:4px;"
+            data-i18n="admin.classBlueprintForm.syncModal.applyChangesFromHint"
           >
             Sessions starting before this date &amp; time will not be changed.
             Past sessions are always preserved.
@@ -648,7 +861,11 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
       <div
         style="display:flex;justify-content:flex-end;gap:10px;margin-top:24px;"
       >
-        <button type="button" class="btn btn-secondary" id="syncCancelBtn"
+        <button
+          type="button"
+          class="btn btn-secondary"
+          id="syncCancelBtn"
+          data-i18n="admin.classBlueprintForm.syncModal.cancelBtn"
           >Cancel</button
         >
         <button type="button" class="btn btn-primary" id="syncConfirmBtn">
@@ -661,7 +878,9 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
             stroke="currentColor"
             stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg
           >
-          Save blueprint
+          <span data-i18n="admin.classBlueprintForm.syncModal.confirmBtn"
+            >Save blueprint</span
+          >
         </button>
       </div>
     </div>
@@ -872,6 +1091,7 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
     MuscleMapWidget,
     getMuscleName,
   } from "../../lib/MuscleMapJS/src/index";
+  import { t } from "../../i18n/index.js";
 
   const API = import.meta.env.PUBLIC_API_URL;
   const token = localStorage.getItem("token");
@@ -933,15 +1153,18 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
   }
 
   // ── V2: Weekly slots state ──
-  const DAY_NAMES = [
-    "Sunday",
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday",
+  const DAY_KEYS = [
+    "sunday",
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+    "friday",
+    "saturday",
   ];
+  function dayName(d: number): string {
+    return t(`admin.classBlueprintForm.schedule.recurringSlots.days.${DAY_KEYS[d]}`);
+  }
   let weeklySlots: Array<{
     dayOfWeek: number;
     timeOfDay: string;
@@ -970,7 +1193,12 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
       const x = document.createElement("button");
       x.type = "button";
       x.textContent = "×";
-      x.setAttribute("aria-label", "Remove " + eq.name);
+      x.setAttribute(
+        "aria-label",
+        t("admin.classBlueprintForm.equipmentDropdown.removeAriaLabel", {
+          name: eq.name,
+        }),
+      );
       x.style.cssText =
         "border:none;background:none;cursor:pointer;font-size:16px;line-height:1;color:#8A0000;padding:0;";
       x.addEventListener("click", () => {
@@ -1128,8 +1356,7 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
     wrap.innerHTML = "";
 
     if (selectedMuscles.size === 0) {
-      wrap.innerHTML =
-        '<span style="font-size:12px;color:var(--color-text-muted);font-style:italic;">None selected — click muscles on the body above</span>';
+      wrap.innerHTML = `<span style="font-size:12px;color:var(--color-text-muted);font-style:italic;">${t("admin.classBlueprintForm.general.muscleFocus.noneSelected")}</span>`;
       return;
     }
 
@@ -1139,7 +1366,9 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
       const chip = document.createElement("span");
       chip.className = "muscle-chip";
       chip.style.background = color;
-      chip.title = `Click to remove ${label}`;
+      chip.title = t("admin.classBlueprintForm.general.muscleFocus.clickToRemove", {
+        name: label,
+      });
       chip.innerHTML = `${label}<span class="chip-x" aria-label="remove">×</span>`;
       chip.addEventListener("click", () => toggleMuscle(muscle));
       wrap.appendChild(chip);
@@ -1187,7 +1416,7 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
       document.getElementById("bName") as HTMLInputElement
     ).value.trim();
     if (!name) {
-      setError("Class name is required.");
+      setError(t("admin.classBlueprintForm.errors.classNameRequired"));
       return;
     }
     setError("");
@@ -1357,9 +1586,7 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
             "",
             `/admin/class-blueprint-form?id=${encodeURIComponent(editId)}`,
           );
-          document.getElementById("formTitle")!.textContent =
-            "Edit class blueprint";
-          document.getElementById("saveLabel")!.textContent = "Save changes";
+          setEditModeLabels();
           configureUploadFields();
           snapshotOriginal(); // update snapshot after successful save
         } else {
@@ -1371,7 +1598,9 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
         return;
       }
     } catch (e: any) {
-      setError("Save failed: " + e.message);
+      setError(
+        t("admin.classBlueprintForm.errors.saveFailed", { message: e.message }),
+      );
     } finally {
       closeSyncModal();
       btn.disabled = false;
@@ -1390,10 +1619,20 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
     zone.style.display = "none";
   }
 
+  // Switch the page title and save button to "edit" wording and keep their
+  // data-i18n keys in sync so a later locale change still translates them.
+  function setEditModeLabels() {
+    const titleEl = document.getElementById("formTitle")!;
+    titleEl.setAttribute("data-i18n", "admin.classBlueprintForm.titleEdit");
+    titleEl.textContent = t("admin.classBlueprintForm.titleEdit");
+    const saveEl = document.getElementById("saveLabel")!;
+    saveEl.setAttribute("data-i18n", "admin.classBlueprintForm.footer.saveBtnEdit");
+    saveEl.textContent = t("admin.classBlueprintForm.footer.saveBtnEdit");
+  }
+
   async function loadIfEditing() {
     if (!editId) return;
-    document.getElementById("formTitle")!.textContent = "Edit class blueprint";
-    document.getElementById("saveLabel")!.textContent = "Save changes";
+    setEditModeLabels();
     try {
       const res = await fetch(`${API}/api/classblueprint/${editId}`, {
         headers: { Authorization: "Bearer " + token },
@@ -1512,7 +1751,9 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
       // Snapshot the original state so we can detect changes when saving
       snapshotOriginal();
     } catch (e: any) {
-      setError("Failed to load blueprint: " + e.message);
+      setError(
+        t("admin.classBlueprintForm.errors.loadFailed", { message: e.message }),
+      );
     }
   }
 
@@ -1578,8 +1819,8 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
         (g) => `
       <div class="day-group" data-day="${g.dayOfWeek}">
         <div class="day-group-head">
-          <span class="day-group-title">${DAY_NAMES[g.dayOfWeek]}</span>
-          <button type="button" class="icon-btn remove-day-btn" data-day="${g.dayOfWeek}" title="Remove ${DAY_NAMES[g.dayOfWeek]} and all its times">
+          <span class="day-group-title">${dayName(g.dayOfWeek)}</span>
+          <button type="button" class="icon-btn remove-day-btn" data-day="${g.dayOfWeek}" title="${t("admin.classBlueprintForm.schedule.recurringSlots.removeDayTitle", { day: dayName(g.dayOfWeek) })}">
             <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
           </button>
         </div>
@@ -1590,16 +1831,16 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
               return `
             <div class="day-time-row">
               <input type="time" class="form-control" data-slot-time="${i}" value="${s.timeOfDay}" style="width:110px;" />
-              <span class="slot-cap-label">cap</span>
-              <input type="number" class="form-control" data-slot-cap="${i}" value="${s.capacityOverride ?? ""}" placeholder="Default" min="1" style="width:90px;" />
-              <button type="button" class="icon-btn remove-slot-btn" data-idx="${i}" title="Remove this time">
+              <span class="slot-cap-label">${t("admin.classBlueprintForm.schedule.recurringSlots.capLabel")}</span>
+              <input type="number" class="form-control" data-slot-cap="${i}" value="${s.capacityOverride ?? ""}" placeholder="${t("admin.classBlueprintForm.schedule.recurringSlots.capPlaceholder")}" min="1" style="width:90px;" />
+              <button type="button" class="icon-btn remove-slot-btn" data-idx="${i}" title="${t("admin.classBlueprintForm.schedule.recurringSlots.removeTimeTitle")}">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
               </button>
             </div>`;
             })
             .join("")}
         </div>
-        <button type="button" class="day-add-time-btn" data-day="${g.dayOfWeek}" style="margin-top:8px;">+ Add time</button>
+        <button type="button" class="day-add-time-btn" data-day="${g.dayOfWeek}" style="margin-top:8px;">${t("admin.classBlueprintForm.schedule.recurringSlots.addTimeBtn")}</button>
       </div>
     `,
       )
@@ -1710,14 +1951,14 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
     ) as HTMLSelectElement | null;
     if (!select) return;
     const used = new Set(weeklySlots.map((s) => s.dayOfWeek));
-    const available = DAY_NAMES.map((name, d) => ({ name, d })).filter(
+    const available = DAY_KEYS.map((_key, d) => ({ name: dayName(d), d })).filter(
       (o) => !used.has(o.d),
     );
     const btn = document.getElementById(
       "addDayBtn",
     ) as HTMLButtonElement | null;
     if (!available.length) {
-      select.innerHTML = '<option value="">All days added</option>';
+      select.innerHTML = `<option value="">${t("admin.classBlueprintForm.schedule.recurringSlots.allDaysAdded")}</option>`;
       select.disabled = true;
       if (btn) btn.disabled = true;
       return;
@@ -1740,14 +1981,13 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
   function renderExceptionChips() {
     const wrap = document.getElementById("exceptionChips")!;
     if (!exceptionDates.length) {
-      wrap.innerHTML =
-        '<span style="font-size:12px;color:var(--color-text-muted);font-style:italic;">No exception dates</span>';
+      wrap.innerHTML = `<span style="font-size:12px;color:var(--color-text-muted);font-style:italic;">${t("admin.classBlueprintForm.schedule.exceptions.none")}</span>`;
       return;
     }
     wrap.innerHTML = exceptionDates
       .map(
         (d, i) => `
-      <span class="exception-chip" data-idx="${i}" style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:500;background:var(--color-surface-raised);border:1px solid var(--color-border-subtle);cursor:pointer;" title="Click to remove">
+      <span class="exception-chip" data-idx="${i}" style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:500;background:var(--color-surface-raised);border:1px solid var(--color-border-subtle);cursor:pointer;" title="${t("admin.classBlueprintForm.schedule.exceptions.removeTitle")}">
         ${d}
         <span style="font-size:14px;opacity:0.6;">×</span>
       </span>
@@ -1780,17 +2020,23 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
       if (!res.ok) return;
       equipmentList = await res.json();
       const select = document.getElementById("bEquipment") as HTMLSelectElement;
-      select.innerHTML = '<option value="">— Add equipment… —</option>';
+      select.innerHTML = `<option value="">${t("admin.classBlueprintForm.equipmentDropdown.addPlaceholder")}</option>`;
       equipmentList.forEach((e) => {
         const opt = document.createElement("option");
         opt.value = e.id;
-        opt.textContent = e.name + (!e.isActive ? " (inactive)" : "");
+        opt.textContent =
+          e.name +
+          (!e.isActive
+            ? t("admin.classBlueprintForm.equipmentDropdown.inactiveSuffix")
+            : "");
         select.appendChild(opt);
       });
       // Add a custom / legacy entry at the bottom
       const customOpt = document.createElement("option");
       customOpt.value = "__custom__";
-      customOpt.textContent = "— Custom / legacy value —";
+      customOpt.textContent = t(
+        "admin.classBlueprintForm.equipmentDropdown.customLegacyOption",
+      );
       select.appendChild(customOpt);
       // SPM-71 — picking an item adds a pill; show the custom text field for "__custom__".
       const customWrap = document.getElementById("bEquipmentCustomWrap")!;
@@ -1897,4 +2143,16 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
         fromUtc: fromValue || null,
       });
     });
+
+  // ── Re-render locale-dependent dynamic content on language switch ──
+  // AdminLayout already calls translatePage() for static [data-i18n] text;
+  // this page also builds some markup (day names, chip titles, dropdown
+  // option text) directly via t(), so those need an explicit re-render.
+  window.addEventListener("sp-locale-change", () => {
+    renderSlots();
+    renderExceptionChips();
+    renderEquipmentPills();
+    renderChips();
+    if (editId) setEditModeLabels();
+  });
 </script>

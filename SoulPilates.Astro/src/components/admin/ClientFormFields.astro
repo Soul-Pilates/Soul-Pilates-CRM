@@ -30,39 +30,40 @@
      edit mode after fetching the entity. -->
 <div id="lifecycleStats" class="lifecycle-stats" hidden>
   <div class="lifecycle-stat">
-    <span class="lifecycle-stat-label">Created</span>
+    <span class="lifecycle-stat-label" data-i18n="admin.clientFormFields.created">Created</span>
     <span class="lifecycle-stat-value" id="statCreatedAt">—</span>
   </div>
   <div class="lifecycle-stat">
-    <span class="lifecycle-stat-label">First visit</span>
+    <span class="lifecycle-stat-label" data-i18n="admin.clientFormFields.firstVisit">First visit</span>
     <span class="lifecycle-stat-value" id="statFirstVisit">—</span>
   </div>
   <div class="lifecycle-stat">
-    <span class="lifecycle-stat-label">Lifetime value</span>
+    <span class="lifecycle-stat-label" data-i18n="admin.clientFormFields.lifetimeValue">Lifetime value</span>
     <span class="lifecycle-stat-value lifecycle-stat-value-strong" id="statLifetimeValue">—</span>
   </div>
 </div>
 
 <!-- Identity -->
 <div class="cff-section">
-  <div class="cff-section-title">Identity</div>
+  <div class="cff-section-title" data-i18n="admin.clientFormFields.identity">Identity</div>
   <div class="cff-grid-2">
     <div class="form-group">
-      <label class="form-label">Full name <span style="color:var(--color-danger);">*</span></label>
+      <label class="form-label"><span data-i18n="admin.clientFormFields.fullName">Full name</span> <span style="color:var(--color-danger);">*</span></label>
       <input type="text" class="form-control" id="cName" placeholder="Nguyen Thi Lan" />
     </div>
     <div class="form-group">
-      <label class="form-label">Date of birth</label>
+      <label class="form-label" data-i18n="admin.clientFormFields.dateOfBirth">Date of birth</label>
       <input type="date" class="form-control" id="cDob" />
     </div>
   </div>
   <div class="cff-grid-2">
     <div class="form-group">
-      <label class="form-label">Phone <span style="color:var(--color-danger);">*</span></label>
+      <label class="form-label"><span data-i18n="admin.clientFormFields.phone">Phone</span> <span style="color:var(--color-danger);">*</span></label>
       <div style="display:grid;grid-template-columns:220px 1fr;gap:8px;">
         <div class="cc-combo" style="position:relative;">
           <input type="text" class="form-control cc-combo-input" id="cPhoneCCInput"
-                 autocomplete="off" aria-label="Country code"
+                 autocomplete="off" data-i18n-aria="admin.clientFormFields.countryCode" aria-label="Country code"
+                 data-i18n-placeholder="admin.clientFormFields.searchCountryCode"
                  placeholder="Search country / code" />
           <input type="hidden" id="cPhoneCC" value="+84" />
           <div class="cc-combo-menu" id="cPhoneCCMenu" role="listbox" hidden></div>
@@ -70,30 +71,30 @@
         <input type="tel" class="form-control" id="cPhone" placeholder="901 234 567" />
       </div>
       <span style="font-size:11px;color:var(--color-text-muted);margin-top:4px;display:block;">
-        Local number only — drop the leading <code>0</code>.
+        <span data-i18n="admin.clientFormFields.localNumberOnly">Local number only — drop the leading</span> <code>0</code>.
       </span>
     </div>
     <div class="form-group">
-      <label class="form-label">Email</label>
+      <label class="form-label" data-i18n="admin.clientFormFields.email">Email</label>
       <input type="email" class="form-control" id="cEmail" placeholder="email@example.com" />
     </div>
   </div>
   <div class="cff-grid-2">
     <div class="form-group">
-      <label class="form-label">Country of Origin</label>
+      <label class="form-label" data-i18n="admin.clientFormFields.countryOfOrigin">Country of Origin</label>
       <select class="form-control" id="cCountry">
-        <option value="">— Select country —</option>
-        <option value="VN">Vietnam (Local) 🇻🇳</option>
+        <option value="" data-i18n="admin.clientFormFields.selectCountry">— Select country —</option>
+        <option value="VN" data-i18n="admin.clientFormFields.vietnamLocal">Vietnam (Local) 🇻🇳</option>
       </select>
     </div>
     <div class="form-group">
-      <label class="form-label">Preferred Contact Platform</label>
+      <label class="form-label" data-i18n="admin.clientFormFields.preferredContactPlatform">Preferred Contact Platform</label>
       <select class="form-control" id="cContactPlatform">
         <option value="ZALO">Zalo</option>
         <option value="WHATSAPP">WhatsApp</option>
         <option value="INSTAGRAM">Instagram</option>
         <option value="SMS">SMS</option>
-        <option value="EMAIL">Email</option>
+        <option value="EMAIL" data-i18n="admin.clientFormFields.email">Email</option>
       </select>
     </div>
   </div>
@@ -101,62 +102,68 @@
 
 <!-- Tags -->
 <div class="cff-section">
-  <div class="cff-section-title">Tags</div>
+  <div class="cff-section-title" data-i18n="admin.clientFormFields.tags">Tags</div>
   <div class="form-group">
-    <label class="form-label">Client tags</label>
+    <label class="form-label" data-i18n="admin.clientFormFields.clientTags">Client tags</label>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;" id="tagChips"></div>
     <div style="display:flex;gap:8px;">
       <input type="text" class="form-control" id="tagInput"
+             data-i18n-placeholder="admin.clientFormFields.tagInputPlaceholder"
              placeholder="Type a tag and press Enter… e.g. VIP, Tourist, B2B"
              style="flex:1;" />
-      <button type="button" class="btn btn-secondary btn-sm" data-cff-action="add-tag">Add</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-cff-action="add-tag" data-i18n="admin.clientFormFields.add">Add</button>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
       <button type="button" class="tag-preset" data-cff-tag="VIP">VIP</button>
-      <button type="button" class="tag-preset" data-cff-tag="Tourist">Tourist</button>
-      <button type="button" class="tag-preset" data-cff-tag="Local">Local</button>
+      <button type="button" class="tag-preset" data-cff-tag="Tourist" data-i18n="admin.clientFormFields.tagTourist">Tourist</button>
+      <button type="button" class="tag-preset" data-cff-tag="Local" data-i18n="admin.clientFormFields.tagLocal">Local</button>
       <button type="button" class="tag-preset" data-cff-tag="B2B">B2B</button>
-      <button type="button" class="tag-preset" data-cff-tag="Expat">Expat</button>
-      <button type="button" class="tag-preset" data-cff-tag="Unlimited">Unlimited</button>
+      <button type="button" class="tag-preset" data-cff-tag="Expat" data-i18n="admin.clientFormFields.tagExpat">Expat</button>
+      <button type="button" class="tag-preset" data-cff-tag="Unlimited" data-i18n="admin.clientFormFields.tagUnlimited">Unlimited</button>
     </div>
   </div>
 </div>
 
 <!-- Health & Notes -->
 <div class="cff-section">
-  <div class="cff-section-title">Health &amp; Notes</div>
+  <div class="cff-section-title" data-i18n="admin.clientFormFields.healthAndNotes">Health &amp; Notes</div>
   <div class="form-group">
-    <label class="form-label">Medical history / injuries</label>
+    <label class="form-label" data-i18n="admin.clientFormFields.medicalHistory">Medical history / injuries</label>
     <textarea class="form-control" id="cMedical" rows="3"
+              data-i18n-placeholder="admin.clientFormFields.medicalHistoryPlaceholder"
               placeholder="Any relevant health conditions, injuries, or contraindications…"></textarea>
   </div>
   <div class="form-group">
-    <label class="form-label">Internal notes</label>
+    <label class="form-label" data-i18n="admin.clientFormFields.internalNotes">Internal notes</label>
     <textarea class="form-control" id="cNotes" rows="2"
+              data-i18n-placeholder="admin.clientFormFields.internalNotesPlaceholder"
               placeholder="Staff notes about this client…"></textarea>
   </div>
 </div>
 
 <!-- B2B -->
 <div class="cff-section">
-  <div class="cff-section-title">Partner / B2B</div>
+  <div class="cff-section-title" data-i18n="admin.clientFormFields.partnerB2b">Partner / B2B</div>
   <div class="form-group">
-    <label class="form-label" for="cPartnerSearch">Referred by partner</label>
+    <label class="form-label" for="cPartnerSearch" data-i18n="admin.clientFormFields.referredByPartner">Referred by partner</label>
     <div class="partner-combo" id="partnerCombo">
       <div class="partner-combo-control">
         <input type="text" class="form-control partner-combo-input" id="cPartnerSearch"
+               data-i18n-placeholder="admin.clientFormFields.searchPartners"
                placeholder="Search partners by name or referral code…" autocomplete="off"
                role="combobox" aria-autocomplete="list" aria-controls="partnerComboList"
                aria-expanded="false" />
         <button type="button" class="partner-combo-clear" id="partnerComboClear"
+                data-i18n-aria="admin.clientFormFields.clearPartnerSelection"
                 aria-label="Clear partner selection" hidden>×</button>
       </div>
       <div class="partner-combo-list" id="partnerComboList" role="listbox"
+           data-i18n-aria="admin.clientFormFields.matchingPartners"
            aria-label="Matching partners" hidden></div>
       <div class="partner-combo-selected" id="partnerComboSelected" hidden></div>
       <input type="hidden" id="cPartner" />
     </div>
-    <span style="font-size:11px;color:var(--color-text-muted);margin-top:4px;display:block;">
+    <span style="font-size:11px;color:var(--color-text-muted);margin-top:4px;display:block;" data-i18n="admin.clientFormFields.partnerOptionalHint">
       Optional — leave empty if this client was not referred.
     </span>
   </div>
@@ -399,6 +406,7 @@
 
 <script>
   // ─── Configuration ─────────────────────────────────────────────────
+  import { t, getLocale } from "../../i18n/index.js";
   const API = import.meta.env.PUBLIC_API_URL;
   const token = localStorage.getItem("token");
 
@@ -660,12 +668,12 @@
 
     if (countrySel) {
       countrySel.innerHTML = [
-        `<option value="">— Select country —</option>`,
-        `<option value="VN">Vietnam (Local) 🇻🇳</option>`,
+        `<option value="">${t("admin.clientFormFields.selectCountry")}</option>`,
+        `<option value="VN">${t("admin.clientFormFields.vietnamLocal")}</option>`,
         ...sorted.map(
           (c) => `<option value="${c.code}">${c.name} ${flagEmoji(c.code)}</option>`,
         ),
-        `<option value="OTHER">Other 🌍</option>`,
+        `<option value="OTHER">${t("admin.clientFormFields.otherCountry")}</option>`,
       ].join("");
     }
 
@@ -720,7 +728,7 @@
       );
     });
     if (matches.length === 0) {
-      menu.innerHTML = `<div class="cc-combo-empty">No match</div>`;
+      menu.innerHTML = `<div class="cc-combo-empty">${t("admin.clientFormFields.noMatch")}</div>`;
     } else {
       menu.innerHTML = matches
         .map(
@@ -878,7 +886,7 @@
     const input = document.getElementById("cPartnerSearch");
     if (!list || !input) return;
     if (matches.length === 0) {
-      list.innerHTML = '<div class="partner-combo-empty">No partners match your search.</div>';
+      list.innerHTML = `<div class="partner-combo-empty">${t("admin.clientFormFields.noPartnersMatch")}</div>`;
     } else {
       list.innerHTML = matches
         .map((p, i) => {
@@ -888,7 +896,7 @@
           }
           if (p.type) meta.push(escapeHtml(p.type));
           if (p.discountPercentage && Number(p.discountPercentage) > 0) {
-            meta.push(`${Number(p.discountPercentage).toFixed(0)}% discount`);
+            meta.push(`${Number(p.discountPercentage).toFixed(0)}% ${t("admin.clientFormFields.discount")}`);
           }
           return (
             `<div class="partner-combo-option${i === partnerActiveIdx ? " is-active" : ""}" ` +
@@ -1118,7 +1126,7 @@
     const name = (document.getElementById("cName")?.value || "").trim();
     const phone = (document.getElementById("cPhone")?.value || "").trim();
     if (!name || !phone) {
-      return { ok: false, error: "Name and phone are required." };
+      return { ok: false, error: t("admin.clientFormFields.nameAndPhoneRequired") };
     }
     const partnerId = (document.getElementById("cPartner")?.value || "").trim();
     const dobValue = document.getElementById("cDob")?.value;
@@ -1151,7 +1159,7 @@
     const first = document.getElementById("statFirstVisit");
     const ltv = document.getElementById("statLifetimeValue");
     if (created) created.textContent = fmtDate(c?.createdAt);
-    if (first) first.textContent = c?.firstVisitDate ? fmtDate(c.firstVisitDate) : "No visits yet";
+    if (first) first.textContent = c?.firstVisitDate ? fmtDate(c.firstVisitDate) : t("admin.clientFormFields.noVisitsYet");
     if (ltv) ltv.textContent = fmtVnd(c?.lifetimeValue);
   }
 
@@ -1163,7 +1171,7 @@
   function showError(msg) {
     const el = document.getElementById("formError");
     if (!el) return;
-    el.textContent = msg || "An error occurred.";
+    el.textContent = msg || t("admin.clientFormFields.anErrorOccurred");
     el.style.display = "block";
   }
   function clearError() {

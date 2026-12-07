@@ -6,8 +6,9 @@ export interface Props {
   title: string;
   activePage?: string;
   accessModules?: string;
+  titleKey?: string;
 }
-const { title, activePage = '', accessModules = '' } = Astro.props;
+const { title, activePage = '', accessModules = '', titleKey = '' } = Astro.props;
 const pageGroups: Record<string, string> = {
   dashboard: 'Studio overview',
   calendar: 'Scheduling',
@@ -31,6 +32,7 @@ const pageGroups: Record<string, string> = {
   settings: 'System settings',
 };
 const pageGroup = pageGroups[activePage] ?? 'Workspace';
+const pageGroupKey = `admin.shared.pageGroups.${pageGroups[activePage] ? activePage : 'workspace'}`;
 ---
 
 <!DOCTYPE html>
@@ -61,6 +63,16 @@ const pageGroup = pageGroups[activePage] ?? 'Workspace';
       } catch (e) {
         document.documentElement.dataset.theme = 'light';
       }
+    })();
+  </script>
+
+  {/* Pre-paint language — sets html[lang] before paint; the i18n module below re-translates text after hydration */}
+  <script is:inline>
+    (function() {
+      try {
+        var lang = localStorage.getItem('sp_lang') || 'en';
+        document.documentElement.setAttribute('lang', lang);
+      } catch (e) {}
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -271,128 +283,128 @@ const pageGroup = pageGroups[activePage] ?? 'Workspace';
         </div>
         <div>
           <div class="sidebar-logo-text">Soul Pilates</div>
-          <div class="sidebar-logo-sub">Management</div>
+          <div class="sidebar-logo-sub" data-i18n="admin.shared.brandSub">Management</div>
         </div>
       </a>
-      <button class="collapse-toggle" id="collapseToggle" onclick="toggleSidebar()" title="Collapse sidebar" aria-label="Collapse sidebar">
+      <button class="collapse-toggle" id="collapseToggle" onclick="toggleSidebar()" title="Collapse sidebar" aria-label="Collapse sidebar" data-i18n-aria="admin.shared.collapseSidebar"
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
       </button>
     </div>
     <nav class="sidebar-nav">
       <!-- Instructor's own portal — revealed only for instructor accounts that
            were granted admin pages, so they can always get back to Schedule/Earnings. -->
-      <div class="nav-section-label instructor-portal-link staff-portal-link" style="display:none;">My portal</div>
+      <div class="nav-section-label instructor-portal-link staff-portal-link" style="display:none;" data-i18n="admin.shared.myPortal">My portal</div>
       <a href="/instructor/hours" class="nav-item staff-portal-link" style="display:none;">
         <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
-        <span class="nav-item-label">My hours</span>
+        <span class="nav-item-label" data-i18n="admin.shared.myHours">My hours</span>
       </a>
       <a href="/instructor/schedule" class="nav-item instructor-portal-link" style="display:none;">
         <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        <span class="nav-item-label">My schedule</span>
+        <span class="nav-item-label" data-i18n="admin.shared.mySchedule">My schedule</span>
       </a>
       <a href="/instructor/earnings" class="nav-item instructor-portal-link" style="display:none;">
         <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-        <span class="nav-item-label">My earnings</span>
+        <span class="nav-item-label" data-i18n="admin.shared.myEarnings">My earnings</span>
       </a>
 
       <!-- Core -->
-      <div class="nav-section-label">Core</div>
+      <div class="nav-section-label" data-i18n="admin.shared.sectionCore">Core</div>
       <a href="/admin" class={`nav-item ${activePage === 'dashboard' ? 'active' : ''}`} data-roles="admin,receptionist,accountant,headinstructor" data-module="dashboard">
         <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
-        <span class="nav-item-label">Dashboard</span>
+        <span class="nav-item-label" data-i18n="admin.shared.navDashboard">Dashboard</span>
       </a>
       <a href="/admin/calendar" class={`nav-item ${activePage === 'calendar' ? 'active' : ''}`} data-roles="admin,receptionist,accountant,headinstructor" data-module="calendar">
         <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        <span class="nav-item-label">Schedule</span>
+        <span class="nav-item-label" data-i18n="admin.shared.navSchedule">Schedule</span>
       </a>
       <a href="/admin/classes" class={`nav-item ${activePage === 'classes' ? 'active' : ''}`} data-roles="admin,receptionist,accountant" data-module="classes">
         <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-        <span class="nav-item-label">Classes</span>
+        <span class="nav-item-label" data-i18n="admin.shared.navClasses">Classes</span>
       </a>
 
       <!-- Studio -->
-      <div class="nav-section-label">Studio</div>
+      <div class="nav-section-label" data-i18n="admin.shared.sectionStudio">Studio</div>
       <a href="/admin/clients" class={`nav-item ${activePage === 'clients' ? 'active' : ''}`} data-roles="admin,receptionist,headinstructor" data-module="clients">
         <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        <span class="nav-item-label">Clients</span>
+        <span class="nav-item-label" data-i18n="admin.shared.navClients">Clients</span>
       </a>
       <a href="/admin/products" class={`nav-item ${activePage === 'products' ? 'active' : ''}`} data-roles="admin,receptionist" data-module="products">
         <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-        <span class="nav-item-label">Products</span>
+        <span class="nav-item-label" data-i18n="admin.shared.navProducts">Products</span>
       </a>
       <a href="/admin/studio-rentals" class={`nav-item ${activePage === 'studio-rentals' ? 'active' : ''}`} data-roles="admin,receptionist,manager,owner,superadmin,headinstructor" data-module="studio-rentals">
         <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 12h-6"/><path d="M19 9v6"/></svg>
-        <span class="nav-item-label">Studio Rentals</span>
+        <span class="nav-item-label" data-i18n="admin.shared.navStudioRentals">Studio Rentals</span>
       </a>
       <a href="/admin/class-blueprints" class={`nav-item ${activePage === 'class-blueprints' ? 'active' : ''}`} data-roles="admin" data-module="class-blueprints">
         <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-        <span class="nav-item-label">Class Blueprints</span>
+        <span class="nav-item-label" data-i18n="admin.shared.navClassBlueprints">Class Blueprints</span>
       </a>
 
       <!-- Finance -->
-      <div class="nav-section-label">Finance</div>
+      <div class="nav-section-label" data-i18n="admin.shared.sectionFinance">Finance</div>
       <a href="/admin/pos" class={`nav-item ${activePage === 'pos' ? 'active' : ''}`} data-roles="admin,receptionist,headinstructor" data-module="pos">
         <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-        <span class="nav-item-label">Point of Sale</span>
+        <span class="nav-item-label" data-i18n="admin.shared.navPos">Point of Sale</span>
       </a>
       <a href="/admin/invoices" class={`nav-item ${activePage === 'invoices' ? 'active' : ''}`} data-roles="admin,receptionist,accountant" data-module="invoices">
         <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-        <span class="nav-item-label">Invoices</span>
+        <span class="nav-item-label" data-i18n="admin.shared.navInvoices">Invoices</span>
       </a>
       <a href="/admin/bookings" class={`nav-item ${activePage === 'bookings' ? 'active' : ''}`} data-roles="admin,receptionist,accountant,headinstructor" data-module="bookings">
         <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
-        <span class="nav-item-label">Bookings</span>
+        <span class="nav-item-label" data-i18n="admin.shared.navBookings">Bookings</span>
       </a>
       <a href="/admin/expenses" class={`nav-item ${activePage === 'expenses' ? 'active' : ''}`} data-roles="admin,accountant" data-module="expenses">
         <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-        <span class="nav-item-label">Expenses & P&L</span>
+        <span class="nav-item-label" data-i18n="admin.shared.navExpenses">Expenses & P&L</span>
       </a>
       <a href="/admin/washout" class={`nav-item ${activePage === 'washout' ? 'active' : ''}`} data-roles="admin,accountant" data-module="washout">
         <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-7"/></svg>
-        <span class="nav-item-label">Washout</span>
+        <span class="nav-item-label" data-i18n="admin.shared.navWashout">Washout</span>
       </a>
       <a href="/admin/analytics" class={`nav-item ${activePage === 'analytics' ? 'active' : ''}`} data-roles="admin,accountant" data-module="analytics">
         <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 14l3-3 4 4 7-7"/><circle cx="7" cy="14" r="1" fill="currentColor"/><circle cx="10" cy="11" r="1" fill="currentColor"/><circle cx="14" cy="15" r="1" fill="currentColor"/><circle cx="21" cy="8" r="1" fill="currentColor"/></svg>
-        <span class="nav-item-label">Analytics</span>
+        <span class="nav-item-label" data-i18n="admin.shared.navAnalytics">Analytics</span>
       </a>
       <a href="/admin/kpi-bonus" class={`nav-item ${activePage === 'kpi-bonus' ? 'active' : ''}`} data-roles="admin,receptionist,headinstructor" data-module="kpi-bonus">
         <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-6"/><path d="M3 20h18"/></svg>
-        <span class="nav-item-label">KPI Bonus</span>
+        <span class="nav-item-label" data-i18n="admin.shared.navKpiBonus">KPI Bonus</span>
       </a>
 
       <!-- People -->
-      <div class="nav-section-label">People</div>
+      <div class="nav-section-label" data-i18n="admin.shared.sectionPeople">People</div>
       <a href="/admin/staff" class={`nav-item ${activePage === 'staff' ? 'active' : ''}`} data-roles="admin,accountant" data-module="staff,owners">
         <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        <span class="nav-item-label">Team</span>
+        <span class="nav-item-label" data-i18n="admin.shared.navTeam">Team</span>
       </a>
       <a href="/admin/staff-schedule" class={`nav-item ${activePage === 'staff-schedule' ? 'active' : ''}`} data-roles="admin,manager,receptionist,headinstructor" data-module="staff,owners,staff-schedule">
         <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="14" x2="16" y2="14"/></svg>
-        <span class="nav-item-label">Staff Schedule</span>
+        <span class="nav-item-label" data-i18n="admin.shared.navStaffSchedule">Staff Schedule</span>
       </a>
       <a href="/admin/partners" class={`nav-item ${activePage === 'partners' ? 'active' : ''}`} data-roles="admin,receptionist" data-module="partners,promotions">
         <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
-        <span class="nav-item-label">Referrals</span>
+        <span class="nav-item-label" data-i18n="admin.shared.navReferrals">Referrals</span>
       </a>
       <a href="/admin/audit-log" class={`nav-item ${activePage === 'audit-log' ? 'active' : ''}`} data-roles="admin" data-module="audit-log">
         <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
-        <span class="nav-item-label">Audit Log</span>
+        <span class="nav-item-label" data-i18n="admin.shared.navAuditLog">Audit Log</span>
       </a>
       <a href="/admin/email-log" class={`nav-item ${activePage === 'email-log' ? 'active' : ''}`} data-roles="admin" data-module="audit-log">
         <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7"/></svg>
-        <span class="nav-item-label">Email Log</span>
+        <span class="nav-item-label" data-i18n="admin.shared.navEmailLog">Email Log</span>
       </a>
       <a href="/admin/export" class={`nav-item ${activePage === 'export' ? 'active' : ''}`} data-roles="admin" data-module="settings">
         <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        <span class="nav-item-label">Data Export</span>
+        <span class="nav-item-label" data-i18n="admin.shared.navDataExport">Data Export</span>
       </a>
       <a href="/admin/settings" class={`nav-item ${activePage === 'settings' ? 'active' : ''}`} data-roles="admin" data-module="settings">
         <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        <span class="nav-item-label">Settings</span>
+        <span class="nav-item-label" data-i18n="admin.shared.navSettings">Settings</span>
       </a>
       <a href="/admin/access" class={`nav-item ${activePage === 'user-access' ? 'active' : ''}`} data-roles="admin,superadmin,owner" data-module="user-access">
         <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        <span class="nav-item-label">Users &amp; Access</span>
+        <span class="nav-item-label" data-i18n="admin.shared.navUsersAccess">Users &amp; Access</span>
       </a>
     </nav>
 
@@ -400,18 +412,22 @@ const pageGroup = pageGroups[activePage] ?? 'Workspace';
       <div class="sidebar-status-card">
         <div class="sidebar-status-indicator" aria-hidden="true"></div>
         <div class="sidebar-status-copy">
-          <div class="sidebar-status-title">System live</div>
-          <div class="sidebar-status-sub">Ready for daily studio operations</div>
+          <div class="sidebar-status-title" data-i18n="admin.shared.systemLive">System live</div>
+          <div class="sidebar-status-sub" data-i18n="admin.shared.systemLiveSub">Ready for daily studio operations</div>
         </div>
       </div>
       <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Toggle theme">
         <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-        <span class="nav-item-label" id="themeToggleLabel">Dark mode</span>
+        <span class="nav-item-label" id="themeToggleLabel" data-i18n="admin.shared.darkMode">Dark mode</span>
+      </button>
+      <button class="theme-toggle" id="langToggle" onclick="toggleLang()" aria-label="Switch language">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span class="nav-item-label" id="langToggleLabel">Tiếng Việt</span>
       </button>
       <button onclick="logout()" class="theme-toggle" aria-label="Sign out">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-        <span class="nav-item-label">Sign out</span>
+        <span class="nav-item-label" data-i18n="admin.shared.signOut">Sign out</span>
       </button>
     </div>
   </aside>
@@ -424,18 +440,18 @@ const pageGroup = pageGroups[activePage] ?? 'Workspace';
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
         <div class="topbar-context">
-          <span class="topbar-kicker">{pageGroup}</span>
-          <span class="topbar-breadcrumb">{title}</span>
+          <span class="topbar-kicker" data-i18n={pageGroupKey}>{pageGroup}</span>
+          <span class="topbar-breadcrumb" data-i18n={titleKey || undefined}>{title}</span>
         </div>
       </div>
       <div class="topbar-right">
         <div class="client-quick-search" id="clientQuickSearch">
           <svg class="cqs-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input id="clientSearchInput" type="text" placeholder="Search clients…" autocomplete="off" aria-label="Search clients" />
+          <input id="clientSearchInput" type="text" placeholder="Search clients…" autocomplete="off" aria-label="Search clients" data-i18n-placeholder="admin.shared.searchClientsPlaceholder" data-i18n-aria="admin.shared.searchClientsPlaceholder" />
           <div class="cqs-results" id="clientSearchResults"></div>
         </div>
         <span class="text-sm text-muted hidden-mobile" id="topbar-date"></span>
-        <button class="topbar-avatar" id="topbarAvatar" title="My Profile" type="button" style="cursor:pointer;border:none;font-family:inherit;">
+        <button class="topbar-avatar" id="topbarAvatar" title="My Profile" type="button" style="cursor:pointer;border:none;font-family:inherit;" data-i18n-aria="admin.shared.myProfile">
           <span id="topbarAvatarInner">A</span>
         </button>
       </div>
@@ -986,6 +1002,10 @@ const pageGroup = pageGroups[activePage] ?? 'Workspace';
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       <span id="themeToggleLabelMobile">Toggle theme</span>
     </button>
+    <button class="mobile-more-item" onclick="toggleLang()" style="width:100%;border:none;background:none;cursor:pointer;font-family:'Inter',sans-serif;text-align:left;">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span id="langToggleLabelMobile">Tiếng Việt</span>
+    </button>
     <div class="divider" style="margin:var(--space-sm) var(--space-3xl);"></div>
     <button onclick="logout()" class="mobile-more-item danger" style="width:100%;border:none;background:none;cursor:pointer;font-family:'Inter',sans-serif;text-align:left;">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
@@ -1004,6 +1024,35 @@ const pageGroup = pageGroups[activePage] ?? 'Workspace';
 <script>
   import '/src/scripts/register-sw.js';
   // update-monitor removed
+</script>
+
+<script>
+  import { getLocale, setLocale, translatePage, getLocaleDisplayName } from '/src/i18n/index.js';
+
+  function updateLangLabels() {
+    const locale = getLocale();
+    const nextLocale = locale === 'vi' ? 'en' : 'vi';
+    const label = getLocaleDisplayName(nextLocale);
+    const a = document.getElementById('langToggleLabel');
+    const b = document.getElementById('langToggleLabelMobile');
+    if (a) a.textContent = label;
+    if (b) b.textContent = label;
+  }
+
+  window.toggleLang = function toggleLang() {
+    const next = getLocale() === 'vi' ? 'en' : 'vi';
+    setLocale(next);
+    translatePage();
+    updateLangLabels();
+  };
+
+  // Re-translate whenever any script on the page swaps the locale, and
+  // whenever new content gets injected into the DOM after an async fetch
+  // (tables, modals, etc. rendered by individual admin pages).
+  window.addEventListener('sp-locale-change', () => { translatePage(); updateLangLabels(); });
+
+  translatePage();
+  updateLangLabels();
 </script>
 
 <script is:inline>

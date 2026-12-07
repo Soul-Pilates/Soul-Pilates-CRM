@@ -1,0 +1,128 @@
+{
+  "admin": {
+    "partners": {
+      "title": "Giới thiệu & Ưu đãi",
+      "subtitle": "Quản lý đối tác giới thiệu, bàn giao voucher và mã khuyến mãi dành cho khách hàng tại một nơi.",
+      "addPartner": "Thêm đối tác giới thiệu",
+      "newPromoCode": "Mã khuyến mãi mới",
+      "tabs": {
+        "partners": "Đối tác giới thiệu",
+        "promotions": "Khuyến mãi",
+        "vouchers": "Voucher"
+      },
+      "partnersSection": {
+        "title": "Đối tác giới thiệu",
+        "copy": "Theo dõi các đơn vị và cộng tác viên bên ngoài giới thiệu khách hàng đến studio.",
+        "note": "Việc phát voucher được quản lý ngay trên từng dòng đối tác."
+      },
+      "table": {
+        "businessName": "Tên doanh nghiệp",
+        "referralCode": "Mã giới thiệu",
+        "contact": "Liên hệ",
+        "status": "Trạng thái",
+        "vouchers": "Voucher"
+      },
+      "promotionsSection": {
+        "title": "Khuyến mãi",
+        "copy": "Mã giảm giá khách hàng tự nhập, dùng cho chiến dịch, ra mắt và ưu đãi có hạn.",
+        "note": "Tách biệt với các lô voucher đối tác dùng trong POS."
+      },
+      "filters": {
+        "all": "Tất cả",
+        "active": "Đang hoạt động",
+        "inactive": "Ngừng hoạt động"
+      },
+      "vouchersSection": {
+        "title": "Địa điểm &amp; khuyến mãi voucher",
+        "copy": "Voucher giấy bạn để lại ở các cửa hàng/cà phê. Lễ tân gắn địa điểm + khuyến mãi vào mỗi giao dịch POS để bạn thấy điểm nào mang lại lượng khách nhiều nhất.",
+        "locations": "Địa điểm",
+        "addLocation": "+ Thêm địa điểm",
+        "promotions": "Khuyến mãi",
+        "addPromotion": "+ Thêm khuyến mãi",
+        "socksHint": "Chọn \"tặng vớ\" để POS hỏi size &amp; màu vớ và trừ tồn kho.",
+        "save": "Lưu voucher",
+        "locationPlaceholder": "Roots Cafe",
+        "promoPlaceholder": "Khuyến mãi tặng vớ miễn phí",
+        "givesSocks": "tặng vớ",
+        "noLocationsYet": "Chưa có địa điểm nào.",
+        "noPromotionsYet": "Chưa có khuyến mãi nào.",
+        "saving": "Đang lưu…",
+        "saved": "Đã lưu ✓",
+        "saveFailedWithStatus": "Lưu thất bại ({status})"
+      },
+      "status": {
+        "active": "Đang hoạt động",
+        "inactive": "Ngừng hoạt động"
+      },
+      "messages": {
+        "adminOnly": "Đối tác giới thiệu chỉ khả dụng cho quản trị viên.",
+        "requiresAdmin": "Đối tác giới thiệu yêu cầu quyền quản trị viên.",
+        "errorLoadingPartners": "Lỗi khi tải danh sách đối tác giới thiệu.",
+        "noPartnersFound": "Không tìm thấy đối tác giới thiệu nào.",
+        "addOne": "Thêm một đối tác",
+        "viewBatches": "Xem lô voucher",
+        "promotionsNotAvailable": "Khuyến mãi không khả dụng cho vai trò này.",
+        "errorLoadingPromotions": "Lỗi khi tải danh sách khuyến mãi.",
+        "noPromosYet": "Chưa có mã khuyến mãi nào. Tạo một mã để bắt đầu chiến dịch."
+      },
+      "promoTable": {
+        "code": "Mã",
+        "type": "Loại",
+        "value": "Giá trị",
+        "window": "Thời hạn",
+        "usedCap": "Đã dùng / Giới hạn",
+        "status": "Trạng thái"
+      },
+      "window": {
+        "noLimit": "Không giới hạn",
+        "from": "từ {date}",
+        "until": "đến {date}"
+      },
+      "modal": {
+        "code": "Mã",
+        "status": "Trạng thái",
+        "active": "Đang hoạt động",
+        "inactive": "Ngừng hoạt động",
+        "type": "Loại",
+        "percentOff": "Giảm theo phần trăm",
+        "fixedOff": "Giảm VND cố định",
+        "percentShort": "Phần trăm",
+        "fixedShort": "Cố định",
+        "description": "Mô tả",
+        "descriptionPlaceholder": "Ghi chú nội bộ (không bắt buộc)",
+        "validFrom": "Hiệu lực từ",
+        "validUntil": "Hiệu lực đến",
+        "maxRedemptions": "Số lượt sử dụng tối đa",
+        "blankUnlimited": "(để trống = không giới hạn)",
+        "perClientCap": "Giới hạn mỗi khách hàng",
+        "minSubtotal": "Giá trị đơn hàng tối thiểu (VND)",
+        "blankNoMinimum": "(để trống = không yêu cầu tối thiểu)",
+        "eligibleTypes": "Loại sản phẩm áp dụng",
+        "blankAll": "(để trống = tất cả)",
+        "packages": "Gói",
+        "classes": "Lớp học",
+        "merch": "Phụ kiện",
+        "deactivate": "Ngừng hoạt động",
+        "cancel": "Hủy",
+        "save": "Lưu",
+        "editTitle": "Sửa mã khuyến mãi",
+        "newTitle": "Mã khuyến mãi mới",
+        "newSubtitle": "Mã do khách hàng tự nhập và không phân biệt hoa thường.",
+        "redemptionsSoFar": "Đã có {n} lượt sử dụng.",
+        "percentRange": "Phần trăm (0–100)",
+        "vndOff": "Giảm VND"
+      },
+      "errors": {
+        "codeRequired": "Vui lòng nhập mã.",
+        "valuePositive": "Giá trị phải là số dương.",
+        "percentExceeds100": "Giá trị phần trăm không được vượt quá 100.",
+        "saveFailed": "Lưu thất bại.",
+        "networkErrorRetry": "Lỗi kết nối. Vui lòng thử lại.",
+        "deactivateFailed": "Ngừng hoạt động thất bại."
+      },
+      "confirm": {
+        "deactivatePromo": "Ngừng hoạt động mã khuyến mãi này? Lịch sử sử dụng vẫn được lưu giữ."
+      }
+    }
+  }
+}

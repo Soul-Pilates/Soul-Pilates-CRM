@@ -1,0 +1,33 @@
+{
+  "admin": {
+    "auditLog": {
+      "filterEntityLabel": "Đối tượng",
+      "filterActionLabel": "Hành động",
+      "filterEntityIdLabel": "ID đối tượng",
+      "filterFromLabel": "Từ ngày",
+      "filterToLabel": "Đến ngày",
+      "entityOptionAll": "Tất cả",
+      "entityOptionInvoice": "Hóa đơn",
+      "entityOptionPayment": "Thanh toán",
+      "entityOptionExpense": "Chi phí",
+      "entityOptionDistribution": "Phân phối",
+      "entityOptionBonus": "Tiền thưởng",
+      "entityOptionStaffPayable": "Phải trả nhân viên",
+      "entityOptionWashout": "Quyết toán",
+      "entityOptionClient": "Khách hàng",
+      "actionPlaceholder": "VD: CREATE",
+      "entityIdPlaceholder": "ObjectId",
+      "resetBtn": "Đặt lại",
+      "applyBtn": "Áp dụng",
+      "loadingText": "Đang tải lịch sử hoạt động…",
+      "loadMoreBtn": "Tải thêm",
+      "systemActor": "Hệ thống",
+      "noDiff": "Không có thay đổi cấu trúc (chỉ có bản ghi).",
+      "emptyState": "Không có hoạt động nào khớp với bộ lọc này.",
+      "showDetails": "Xem chi tiết",
+      "hideDetails": "Ẩn chi tiết",
+      "showingOfTotal": "Hiển thị {shown} trong {total}",
+      "failedToLoad": "Tải thất bại: {message}"
+    }
+  }
+}

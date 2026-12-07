@@ -1,0 +1,21 @@
+{
+  "admin": {
+    "export": {
+      "title": "Xuất dữ liệu",
+      "subtitle": "Tải xuống dữ liệu phòng tập của bạn để phục vụ kế toán, báo cáo hoặc sao lưu toàn bộ.",
+      "businessDataTitle": "Dữ liệu kinh doanh",
+      "businessDataSubtitle": "Khách hàng, lịch đặt lớp, hóa đơn, thanh toán, gói tập, lương nhân viên và nhiều hơn nữa — mỗi tập dữ liệu một bảng gọn gàng.",
+      "businessNote": "Chọn một định dạng. Excel cho ra một tệp workbook với mỗi tập dữ liệu là một tab; CSV cho ra một tệp zip chứa từng tệp riêng cho mỗi tập dữ liệu; JSON có cấu trúc phù hợp cho các công cụ khác.",
+      "excelBtn": "Excel (.xlsx)",
+      "csvBtn": "CSV (.zip)",
+      "jsonBtn": "JSON",
+      "backupTitle": "Sao lưu toàn bộ cơ sở dữ liệu",
+      "backupSubtitle": "Bản sao thô đầy đủ của mọi collection — một bản sao lưu kỹ thuật thực sự có thể dùng để khôi phục.",
+      "backupNote1": "Bản sao lưu này bao gồm ",
+      "backupNoteStrong": "toàn bộ dữ liệu",
+      "backupNote2": " (tất cả bản ghi, tất cả collection). Mật khẩu và các khóa mã hóa được ẩn đi để đảm bảo an toàn. Với phòng tập lớn, tệp có thể lên đến vài MB.",
+      "backupZipBtn": "Sao lưu (.zip)",
+      "backupJsonBtn": "Sao lưu (.json)"
+    }
+  }
+}
