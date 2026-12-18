@@ -1897,6 +1897,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           </div>
         </div>
         <div class="card-body">
+          <div id="legacyKpiRetiredNote" style="display:none;padding:10px 12px;border-radius:8px;background:var(--color-border);font-size:13px;">This month uses the new Reception KPI structure below instead — the daily tasks / revenue tiers / attendance-commission model stays in place only through December 2026.</div>
+          <div id="legacyKpiFieldsWrap">
           <div id="kpiCarriedNote" style="display:none;margin-bottom:14px;padding:8px 12px;border-radius:8px;background:var(--color-brand-soft,rgba(234,106,36,.1));color:var(--color-brand-accent);font-size:12.5px;" data-i18n="admin.settings.kpi.carriedNote">↩ These settings were carried forward from the previous month. Save to lock them in for this month.</div>
 
           <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:18px;">
@@ -1964,10 +1966,11 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
               <div id="receptionistReviewTierList" style="display:flex;flex-direction:column;gap:10px;"></div>
             </div>
           </div>
+          </div>
         </div>
       </div>
 
-      <div style="display:flex;align-items:center;gap:12px;">
+      <div id="legacyKpiSaveRow" style="display:flex;align-items:center;gap:12px;">
         <button class="btn btn-primary" id="saveKpiBtn" type="button" data-i18n="admin.settings.kpi.saveBtn">Save KPI settings for this month</button>
         <span id="saveKpiMsg" style="display:none;color:var(--color-success);font-size:13px;font-weight:600;" data-i18n="admin.settings.toast.saved">Saved!</span>
         <span id="saveKpiErr" style="display:none;color:var(--color-danger);font-size:13px;font-weight:600;"></span>
@@ -2609,7 +2612,22 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     renderAllReceptionistKpiEditors();
   }
 
+  // The legacy daily-tasks/revenue-tiers/attendance-commission reception
+  // model is retired from Jan 2027 onward — that's when the new headcount
+  // + custom-KPI structure below takes over. Dec 2026 and earlier keep the
+  // legacy fields untouched (Linh's already-started month stays as-is).
+  function syncLegacyKpiGate() {
+    const retired = kpiYear * 100 + kpiMonth >= 202701;
+    const fieldsWrap = document.getElementById("legacyKpiFieldsWrap");
+    const retiredNote = document.getElementById("legacyKpiRetiredNote");
+    const saveRow = document.getElementById("legacyKpiSaveRow");
+    if (fieldsWrap) fieldsWrap.style.display = retired ? "none" : "";
+    if (retiredNote) retiredNote.style.display = retired ? "" : "none";
+    if (saveRow) saveRow.style.display = retired ? "none" : "flex";
+  }
+
   async function loadKpiMonthSettings() {
+    syncLegacyKpiGate();
     try {
       const r = await fetch(`${API}/api/receptionist-kpi/month-settings?year=${kpiYear}&month=${kpiMonth}`, {
         headers: { Authorization: "Bearer " + token },
