@@ -1,0 +1,302 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+---
+
+<AdminLayout title="Money Tracker" activePage="money-tracker">
+  <div class="page-header">
+    <div>
+      <div class="page-title" data-i18n="admin.moneyTracker.pageTitle">Money Tracker</div>
+      <div class="page-subtitle" id="mtPeriodLabel" data-i18n="admin.moneyTracker.pageSubtitle">
+        Real money in, by payment method
+      </div>
+    </div>
+    <div class="mt-seg" id="mtPeriodToggle">
+      <button type="button" data-p="today" class="active" data-i18n="admin.moneyTracker.today">Today</button>
+      <button type="button" data-p="week" data-i18n="admin.moneyTracker.week">This Week</button>
+      <button type="button" data-p="month" data-i18n="admin.moneyTracker.month">This Month</button>
+    </div>
+  </div>
+
+  <div class="mt-cards-grid" id="mtCardsGrid">
+    <div class="card mt-card mt-card--hero">
+      <div class="card-body">
+        <div class="kpi-label" data-i18n="admin.moneyTracker.totalMoney">Total Money In</div>
+        <div class="kpi-value" id="mtTotalMoney">—</div>
+      </div>
+    </div>
+    <div class="card mt-card mt-card--cash">
+      <div class="card-body">
+        <div class="kpi-label" data-i18n="admin.moneyTracker.totalCash">Total Cash</div>
+        <div class="kpi-value" id="mtTotalCash">—</div>
+      </div>
+    </div>
+    <div id="mtMethodCards" class="mt-method-cards"></div>
+  </div>
+
+  <div class="card" style="margin-top:24px;">
+    <div class="card-header">
+      <div class="card-title" data-i18n="admin.moneyTracker.reconTitle">Daily Cash Reconciliation</div>
+      <div class="card-subtitle" data-i18n="admin.moneyTracker.reconSubtitle">
+        Count the till at close and compare it against the system's cash total for that day.
+      </div>
+    </div>
+    <div class="card-body">
+      <div style="display:flex;gap:20px;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" data-i18n="admin.moneyTracker.reconDate">Date</label>
+          <input type="date" id="reconDate" class="form-control" style="width:auto;" />
+        </div>
+        <div>
+          <div class="form-label" data-i18n="admin.moneyTracker.reconSystemTotal">System cash total</div>
+          <div id="reconSystemCash" style="font-family:'Inter',sans-serif;font-size:22px;font-weight:700;">—</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" data-i18n="admin.moneyTracker.reconCountedLabel">Counted cash (VND)</label>
+          <input type="number" id="reconCountedInput" class="form-control" style="width:220px;" min="0" step="1000" />
+        </div>
+        <div class="form-group" style="flex:1;min-width:220px;margin-bottom:0;">
+          <label class="form-label" data-i18n="admin.moneyTracker.reconNoteLabel">Note (optional)</label>
+          <input type="text" id="reconNoteInput" class="form-control" data-i18n-placeholder="admin.moneyTracker.reconNotePlaceholder" placeholder="e.g. 50,000 short — cause unknown" />
+        </div>
+        <button class="btn btn-primary" id="reconSubmitBtn" data-i18n="admin.moneyTracker.reconSubmit">Submit count</button>
+      </div>
+      <div id="reconResult" class="mt-recon-result" style="display:none;"></div>
+    </div>
+  </div>
+</AdminLayout>
+
+<style>
+  .mt-seg {
+    display: inline-flex;
+    gap: 2px;
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 10px;
+    padding: 3px;
+  }
+  .mt-seg button {
+    border: none;
+    background: transparent;
+    color: var(--color-text-muted);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all var(--transition-base);
+  }
+  .mt-seg button.active {
+    background: var(--color-brand-accent);
+    color: #fff;
+  }
+  .mt-cards-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .mt-method-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 14px;
+  }
+  .mt-card .kpi-value {
+    font-size: 26px;
+  }
+  .mt-card--hero .kpi-value {
+    font-size: 36px;
+    color: var(--color-brand-accent);
+  }
+  .mt-card--cash {
+    border: 1px solid var(--color-success);
+    background: var(--color-success-soft);
+  }
+  .mt-card--cash .kpi-value {
+    color: var(--color-success);
+  }
+  .mt-method-card {
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .mt-recon-result {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+  .mt-recon-result.match {
+    background: var(--color-success-soft);
+    color: var(--color-success);
+  }
+  .mt-recon-result.mismatch {
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
+  }
+</style>
+
+<script>
+  import { t, translatePage } from "../../i18n/index.js";
+  translatePage();
+  window.addEventListener("sp-locale-change", () => {
+    translatePage();
+    renderAll();
+  });
+
+  const token = localStorage.getItem("token");
+  const API = import.meta.env.PUBLIC_API_URL;
+  const authH = { Authorization: `Bearer ${token}` };
+  const fmtVnd = (n) => `${Math.round(Number(n) || 0).toLocaleString("en-US")} VND`;
+
+  const METHOD_LABEL_KEYS = {
+    CASH: "admin.moneyTracker.methods.cash",
+    BANK_TRANSFER: "admin.moneyTracker.methods.bankTransfer",
+    MOMO: "admin.moneyTracker.methods.momo",
+    ZALO_PAY: "admin.moneyTracker.methods.zaloPay",
+    CREDIT_CARD: "admin.moneyTracker.methods.creditCard",
+    STRIPE: "admin.moneyTracker.methods.stripe",
+    WISE: "admin.moneyTracker.methods.wise",
+    UNKNOWN: "admin.moneyTracker.methods.unknown",
+  };
+  const methodLabel = (m) => t(METHOD_LABEL_KEYS[m] || "admin.moneyTracker.methods.unknown") || m;
+
+  function _dayStr(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+  function todayRange() {
+    const now = new Date();
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const nx = new Date(d);
+    nx.setDate(nx.getDate() + 1);
+    return { start: _dayStr(d), end: _dayStr(nx) };
+  }
+  function weekRange() {
+    const now = new Date();
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const dow = (d.getDay() + 6) % 7;
+    const mon = new Date(d);
+    mon.setDate(mon.getDate() - dow);
+    const nextMon = new Date(mon);
+    nextMon.setDate(nextMon.getDate() + 7);
+    return { start: _dayStr(mon), end: _dayStr(nextMon) };
+  }
+  function monthRange() {
+    const now = new Date();
+    const start = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
+    const nx = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+    const end = `${nx.getFullYear()}-${String(nx.getMonth() + 1).padStart(2, "0")}-01`;
+    return { start, end };
+  }
+  const periodRange = (p) => (p === "today" ? todayRange() : p === "week" ? weekRange() : monthRange());
+
+  let period = "today";
+
+  async function loadCards() {
+    const { start, end } = periodRange(period);
+    const labelKey = { today: "admin.moneyTracker.todaySubtitle", week: "admin.moneyTracker.weekSubtitle", month: "admin.moneyTracker.monthSubtitle" }[period];
+    document.getElementById("mtPeriodLabel").textContent = t(labelKey);
+
+    const grid = document.getElementById("mtMethodCards");
+    try {
+      const res = await fetch(`${API}/api/analytics/payment-method-distribution?startDate=${start}&endDate=${end}`, { headers: authH });
+      const rows = res.ok ? await res.json() : [];
+
+      const total = rows.reduce((s, r) => s + (r.revenueVnd || 0), 0);
+      const cash = rows.find((r) => r.method === "CASH")?.revenueVnd || 0;
+
+      document.getElementById("mtTotalMoney").textContent = fmtVnd(total);
+      document.getElementById("mtTotalCash").textContent = fmtVnd(cash);
+
+      const others = rows.filter((r) => r.method !== "CASH").sort((a, b) => (b.revenueVnd || 0) - (a.revenueVnd || 0));
+      grid.innerHTML = others
+        .map(
+          (r) => `
+        <div class="mt-method-card">
+          <div class="kpi-label">${methodLabel(r.method)}</div>
+          <div class="kpi-value" style="font-size:20px;">${fmtVnd(r.revenueVnd)}</div>
+        </div>`,
+        )
+        .join("") || `<div class="mt-method-card" style="color:var(--color-text-muted);">${t("admin.moneyTracker.noOtherMethods")}</div>`;
+    } catch (e) {
+      console.warn("[money-tracker] load failed:", e);
+    }
+  }
+
+  document.getElementById("mtPeriodToggle").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    period = b.dataset.p;
+    document.querySelectorAll("#mtPeriodToggle button").forEach((x) => x.classList.toggle("active", x === b));
+    loadCards();
+  });
+
+  // ── Daily cash reconciliation ──────────────────────────────────────
+  const reconDateInput = document.getElementById("reconDate");
+  reconDateInput.value = _dayStr(new Date());
+
+  async function loadRecon() {
+    const resultEl = document.getElementById("reconResult");
+    resultEl.style.display = "none";
+    try {
+      const res = await fetch(`${API}/api/cash-reconciliation/day?date=${reconDateInput.value}`, { headers: authH });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const d = await res.json();
+      document.getElementById("reconSystemCash").textContent = fmtVnd(d.systemCashAmountVnd);
+      document.getElementById("reconCountedInput").value = d.countedCashAmountVnd ?? "";
+      document.getElementById("reconNoteInput").value = d.note ?? "";
+      if (d.isReconciled) {
+        renderReconResult(d.systemCashAmountAtReconciliationVnd, d.countedCashAmountVnd, d.varianceVnd, d.reconciledByName, d.reconciledAt);
+      }
+    } catch (e) {
+      console.warn("[money-tracker] recon load failed:", e);
+    }
+  }
+
+  function renderReconResult(systemAmt, countedAmt, variance, byName, atIso) {
+    const resultEl = document.getElementById("reconResult");
+    const match = Math.abs(variance) < 1;
+    resultEl.className = `mt-recon-result ${match ? "match" : "mismatch"}`;
+    const varianceLabel = match
+      ? t("admin.moneyTracker.reconMatch")
+      : `${variance > 0 ? "+" : ""}${fmtVnd(variance)} ${t(variance < 0 ? "admin.moneyTracker.reconShort" : "admin.moneyTracker.reconOver")}`;
+    const when = atIso ? new Date(atIso).toLocaleString() : "";
+    resultEl.innerHTML = `
+      <div style="font-weight:700;margin-bottom:4px;">${varianceLabel}</div>
+      <div style="font-size:12px;opacity:0.85;">${t("admin.moneyTracker.reconCountedWas")}: ${fmtVnd(countedAmt)} · ${t("admin.moneyTracker.reconSystemWas")}: ${fmtVnd(systemAmt)}${byName ? ` · ${t("admin.moneyTracker.reconBy")} ${byName}${when ? ` (${when})` : ""}` : ""}</div>`;
+    resultEl.style.display = "";
+  }
+
+  reconDateInput.addEventListener("change", loadRecon);
+
+  document.getElementById("reconSubmitBtn").addEventListener("click", async () => {
+    const counted = parseFloat(document.getElementById("reconCountedInput").value);
+    if (isNaN(counted) || counted < 0) {
+      alert(t("admin.moneyTracker.reconInvalidAmount"));
+      return;
+    }
+    const note = document.getElementById("reconNoteInput").value.trim();
+    try {
+      const res = await fetch(`${API}/api/cash-reconciliation/day`, {
+        method: "POST",
+        headers: { ...authH, "Content-Type": "application/json" },
+        body: JSON.stringify({ date: reconDateInput.value, countedCashAmountVnd: counted, note: note || null }),
+      });
+      if (!res.ok) {
+        const b = await res.json().catch(() => ({}));
+        throw new Error(b.message || b.error || "Failed to submit.");
+      }
+      const d = await res.json();
+      renderReconResult(d.systemCashAmountAtReconciliationVnd, d.countedCashAmountVnd, d.varianceVnd, d.reconciledByName, d.reconciledAt);
+    } catch (e) {
+      alert(e.message || "Failed to submit cash count.");
+    }
+  });
+
+  function renderAll() {
+    loadCards();
+    loadRecon();
+  }
+  renderAll();
+</script>

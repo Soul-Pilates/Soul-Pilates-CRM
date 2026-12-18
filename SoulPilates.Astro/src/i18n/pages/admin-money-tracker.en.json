@@ -1,0 +1,42 @@
+{
+  "admin": {
+    "moneyTracker": {
+      "pageTitle": "Money Tracker",
+      "pageSubtitle": "Real money in, by payment method",
+      "todaySubtitle": "Today",
+      "weekSubtitle": "This week",
+      "monthSubtitle": "This month",
+      "today": "Today",
+      "week": "This Week",
+      "month": "This Month",
+      "totalMoney": "Total Money In",
+      "totalCash": "Total Cash",
+      "noOtherMethods": "No other payments in this period yet.",
+      "reconTitle": "Daily Cash Reconciliation",
+      "reconSubtitle": "Count the till at close and compare it against the system's cash total for that day.",
+      "reconDate": "Date",
+      "reconSystemTotal": "System cash total",
+      "reconCountedLabel": "Counted cash (VND)",
+      "reconNoteLabel": "Note (optional)",
+      "reconNotePlaceholder": "e.g. 50,000 short — cause unknown",
+      "reconSubmit": "Submit count",
+      "reconInvalidAmount": "Enter a valid counted cash amount.",
+      "reconMatch": "Counted cash matches the system total.",
+      "reconShort": "short",
+      "reconOver": "over",
+      "reconCountedWas": "Counted",
+      "reconSystemWas": "System",
+      "reconBy": "by",
+      "methods": {
+        "cash": "Cash",
+        "bankTransfer": "Bank Transfer",
+        "momo": "MoMo",
+        "zaloPay": "ZaloPay",
+        "creditCard": "Credit Card",
+        "stripe": "Stripe",
+        "wise": "Wise",
+        "unknown": "Unknown"
+      }
+    }
+  }
+}

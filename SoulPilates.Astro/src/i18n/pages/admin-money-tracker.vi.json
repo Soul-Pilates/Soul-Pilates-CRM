@@ -1,0 +1,42 @@
+{
+  "admin": {
+    "moneyTracker": {
+      "pageTitle": "Theo dõi tiền",
+      "pageSubtitle": "Tiền thực nhận, theo phương thức thanh toán",
+      "todaySubtitle": "Hôm nay",
+      "weekSubtitle": "Tuần này",
+      "monthSubtitle": "Tháng này",
+      "today": "Hôm nay",
+      "week": "Tuần này",
+      "month": "Tháng này",
+      "totalMoney": "Tổng tiền thu về",
+      "totalCash": "Tổng tiền mặt",
+      "noOtherMethods": "Chưa có khoản thanh toán nào khác trong kỳ này.",
+      "reconTitle": "Đối soát tiền mặt cuối ngày",
+      "reconSubtitle": "Đếm tiền trong két lúc đóng cửa và so sánh với tổng tiền mặt hệ thống ghi nhận cho ngày đó.",
+      "reconDate": "Ngày",
+      "reconSystemTotal": "Tổng tiền mặt hệ thống",
+      "reconCountedLabel": "Tiền mặt đã đếm (VND)",
+      "reconNoteLabel": "Ghi chú (tùy chọn)",
+      "reconNotePlaceholder": "VD: thiếu 50.000 — chưa rõ nguyên nhân",
+      "reconSubmit": "Gửi số liệu",
+      "reconInvalidAmount": "Nhập số tiền mặt đã đếm hợp lệ.",
+      "reconMatch": "Tiền mặt đã đếm khớp với tổng hệ thống.",
+      "reconShort": "thiếu",
+      "reconOver": "dư",
+      "reconCountedWas": "Đã đếm",
+      "reconSystemWas": "Hệ thống",
+      "reconBy": "bởi",
+      "methods": {
+        "cash": "Tiền mặt",
+        "bankTransfer": "Chuyển khoản",
+        "momo": "MoMo",
+        "zaloPay": "ZaloPay",
+        "creditCard": "Thẻ tín dụng",
+        "stripe": "Stripe",
+        "wise": "Wise",
+        "unknown": "Không xác định"
+      }
+    }
+  }
+}

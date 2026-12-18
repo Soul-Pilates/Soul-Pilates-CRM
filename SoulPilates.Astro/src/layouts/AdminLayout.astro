@@ -363,6 +363,10 @@ const pageGroupKey = `admin.shared.pageGroups.${pageGroups[activePage] ? activeP
         <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-7"/></svg>
         <span class="nav-item-label" data-i18n="admin.shared.navWashout">Washout</span>
       </a>
+      <a href="/admin/money-tracker" class={`nav-item ${activePage === 'money-tracker' ? 'active' : ''}`} data-roles="admin,accountant" data-module="money-tracker">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 2.5-1.5c1.4 0 2.5.9 2.5 2s-1.1 2-2.5 2-2.5.9-2.5 2 1.1 2 2.5 2a2.5 2.5 0 0 0 2.5-1.5"/><line x1="12" y1="6" x2="12" y2="7.5"/><line x1="12" y1="16.5" x2="12" y2="18"/></svg>
+        <span class="nav-item-label" data-i18n="admin.shared.navMoneyTracker">Money Tracker</span>
+      </a>
       <a href="/admin/analytics" class={`nav-item ${activePage === 'analytics' ? 'active' : ''}`} data-roles="admin,accountant" data-module="analytics">
         <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 14l3-3 4 4 7-7"/><circle cx="7" cy="14" r="1" fill="currentColor"/><circle cx="10" cy="11" r="1" fill="currentColor"/><circle cx="14" cy="15" r="1" fill="currentColor"/><circle cx="21" cy="8" r="1" fill="currentColor"/></svg>
         <span class="nav-item-label" data-i18n="admin.shared.navAnalytics">Analytics</span>
