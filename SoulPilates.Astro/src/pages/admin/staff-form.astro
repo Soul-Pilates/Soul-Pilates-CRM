@@ -90,6 +90,15 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
                   Inactive staff stay in the system but can be hidden from active workflows.
                 </div>
               </div>
+              <div class="form-group">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                  <input type="checkbox" id="sKpiEligible" style="margin:0;" />
+                  <span class="form-label" style="margin:0;" data-i18n="admin.staffForm.fields.kpiEligible">Instructor KPI eligible</span>
+                </label>
+                <div style="font-size:12px;color:var(--color-text-muted);margin-top:6px;" data-i18n="admin.staffForm.fields.kpiEligibleHelp">
+                  Default for every month. Override a specific month from the Instructor KPI page.
+                </div>
+              </div>
             </div>
           </div>
 
@@ -805,6 +814,7 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
   const params = new URLSearchParams(location.search);
   let editId = params.get("id");
   let currentPhotoUrl = null;
+  let loadedKpiEligibilityByMonth = {};
 
   // ── Tab navigation ──────────────────────────────────────────────
   document.querySelectorAll(".staff-tab").forEach((btn) => {
@@ -1078,6 +1088,8 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
         document.getElementById("sName").value = s.name ?? "";
         document.getElementById("sRole").value = s.role ?? "INSTRUCTOR";
         document.getElementById("sIsActive").value = s.isActive === false ? "false" : "true";
+        document.getElementById("sKpiEligible").checked = s.kpiEligible === true;
+        loadedKpiEligibilityByMonth = s.kpiEligibilityByMonth ?? {};
         document.getElementById("sPhone").value = s.phone ?? "";
         document.getElementById("sEmail").value = s.email ?? "";
         document.getElementById("sModel").value = s.commissionModel ?? "PERCENTAGE_TIERED";
@@ -1198,6 +1210,8 @@ import ImageUploadField from "../../components/admin/ImageUploadField.astro";
       name,
       role: document.getElementById("sRole").value,
       isActive: document.getElementById("sIsActive").value === "true",
+      kpiEligible: document.getElementById("sKpiEligible").checked,
+      kpiEligibilityByMonth: loadedKpiEligibilityByMonth,
       phone: document.getElementById("sPhone").value,
       email: document.getElementById("sEmail").value,
       commissionModel: model,

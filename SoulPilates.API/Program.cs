@@ -111,6 +111,7 @@ try
     builder.Services.AddScoped<IStaffShiftService, StaffShiftService>();
     builder.Services.AddScoped<IStudioRentalService, StudioRentalService>();
     builder.Services.AddScoped<IReceptionistKpiService, ReceptionistKpiService>();
+    builder.Services.AddScoped<IStaffKpiService, StaffKpiService>();
     builder.Services.AddScoped<IReviewUploadService, ReviewUploadService>();
     builder.Services.AddScoped<IPartnerService, PartnerService>();
     builder.Services.AddScoped<IVoucherService, VoucherService>();

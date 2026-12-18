@@ -58,6 +58,10 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"></path><path d="M18 20V4"></path><path d="M6 20v-4"></path></svg>
       <span data-i18n="admin.settings.tabs.kpi">KPI &amp; Bonuses</span>
     </button>
+    <button type="button" class="settings-tab" data-tab="staffkpi">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"></circle><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"></path><path d="M19 8v6"></path><path d="M22 11h-6"></path></svg>
+      <span data-i18n="admin.settings.tabs.staffkpi">Staff KPI (New)</span>
+    </button>
     <button type="button" class="settings-tab" data-tab="payments">
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -1975,6 +1979,91 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     </div>
   </div>
 
+  <!--
+       TAB: STAFF KPI (new) — per-staff, per-month. Reception configs only
+       apply from 2027-01 onward (Dec 2026 stays on the legacy tab above so
+       nothing mid-month changes); Instructor KPI is brand new, open now.
+        -->
+  <div id="tabPanelStaffKpi" class="settings-tab-panel" style="display:none;">
+    <div style="display:flex;gap:8px;margin-bottom:14px;">
+      <button type="button" class="btn btn-secondary btn-sm skpi-subtab active" data-subtab="RECEPTION">Reception</button>
+      <button type="button" class="btn btn-secondary btn-sm skpi-subtab" data-subtab="INSTRUCTOR">Instructor</button>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-body" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+        <div class="form-group" style="margin:0;min-width:220px;">
+          <label class="form-label">Staff member</label>
+          <select class="form-control" id="skpiStaffSelect"></select>
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label class="form-label">Month</label>
+          <input type="month" class="form-control" id="skpiMonthPicker" />
+        </div>
+        <div id="skpiEligibilityWrap" style="display:none;align-items:center;gap:8px;margin-top:18px;">
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
+            <input type="checkbox" id="skpiEligibleThisMonth" />
+            Eligible for KPI this month
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div id="skpiReceptionPanel" class="card" style="margin-bottom:16px;">
+      <div class="card-header"><div class="card-title">Headcount KPI ladder</div><div class="card-subtitle">"10 clients → 100,000", etc. Flat VND amount unlocked once the goal is hit this month.</div></div>
+      <div class="card-body">
+        <div id="skpiHeadcountTierList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;"></div>
+        <button type="button" class="btn btn-secondary btn-sm" id="skpiAddHeadcountTier">+ Add tier</button>
+        <div class="form-group" style="margin-top:14px;max-width:260px;">
+          <label class="form-label">Unique clients checked out this month (admin-entered)</label>
+          <input type="number" class="form-control" id="skpiHeadcountAchieved" min="0" />
+        </div>
+      </div>
+    </div>
+
+    <div id="skpiCustomPanelReception" class="card" style="margin-bottom:16px;">
+      <div class="card-header"><div class="card-title">Custom KPIs</div><div class="card-subtitle">Free-text KPI with its own dedicated amount. Mark achieved manually.</div></div>
+      <div class="card-body">
+        <div id="skpiCustomList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;"></div>
+        <button type="button" class="btn btn-secondary btn-sm" id="skpiAddCustom">+ Add custom KPI</button>
+      </div>
+    </div>
+
+    <div id="skpiInstructorPanel" style="display:none;">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-body" style="display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;">
+          <div class="form-group" style="margin:0;max-width:220px;">
+            <label class="form-label">Max KPI amount (VND)</label>
+            <input type="number" class="form-control" id="skpiMaxKpiAmount" min="0" step="10000" />
+          </div>
+          <div id="skpiBalanceNote" style="font-size:12.5px;color:var(--color-text-muted);"></div>
+        </div>
+      </div>
+
+      <div id="skpiCategoryList" style="display:flex;flex-direction:column;gap:16px;"></div>
+      <button type="button" class="btn btn-secondary btn-sm" id="skpiAddCategory" style="margin-top:4px;">+ Add category</button>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="card-header"><div class="card-title">Class-count bonus</div><div class="card-subtitle">"80 classes → 200,000", etc. On top of the max KPI amount.</div></div>
+        <div class="card-body">
+          <div id="skpiClassBonusTierList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;"></div>
+          <button type="button" class="btn btn-secondary btn-sm" id="skpiAddClassBonusTier">+ Add tier</button>
+          <div class="form-group" style="margin-top:14px;max-width:220px;">
+            <label class="form-label">Classes taught this month (admin-entered)</label>
+            <input type="number" class="form-control" id="skpiClassesTaught" min="0" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:12px;margin-top:16px;">
+      <button class="btn btn-primary" id="skpiSaveBtn" type="button">Save</button>
+      <span id="skpiSaveMsg" style="display:none;color:var(--color-success);font-size:13px;font-weight:600;">Saved!</span>
+      <span id="skpiSaveErr" style="display:none;color:var(--color-danger);font-size:13px;font-weight:600;"></span>
+      <span style="font-size:13px;font-weight:600;" id="skpiTotalAchieved"></span>
+    </div>
+  </div>
+
     </div>
   </div>
 
@@ -2195,6 +2284,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     emails: document.getElementById("tabPanelEmails"),
     roles: document.getElementById("tabPanelRoles"),
     offers: document.getElementById("tabPanelOffers"),
+    staffkpi: document.getElementById("tabPanelStaffKpi"),
   };
   function tabMetaFor(key) {
     const isVi = getLocale() === "vi";
@@ -2264,6 +2354,12 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         description: isVi
           ? "Các ưu đãi hiển thị trong popup trên trang đặt lịch. Bật/tắt từng ưu đãi, chỉnh nội dung và chọn mã khuyến mãi áp dụng."
           : "The promotional offers shown in the booking-page popup. Toggle each on/off, edit the copy, and set which promo code applies.",
+      },
+      staffkpi: {
+        title: isVi ? "KPI nhân viên (Mới)" : "Staff KPI (New)",
+        description: isVi
+          ? "Cấu hình KPI riêng cho từng nhân viên lễ tân/huấn luyện viên theo tháng. Lễ tân: áp dụng từ 01/2027. Huấn luyện viên: áp dụng ngay."
+          : "Per-staff, per-month KPI config for reception and instructors. Reception applies from Jan 2027 onward; December 2026 keeps using the legacy KPI tab. Instructor KPI is brand new and open now.",
       },
     };
     return data[key];
@@ -4939,5 +5035,298 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     updateHorizonLabel();
     renderRetentionWindows();
   });
+
+  // ══════════════════════════════════════════════════════════════════
+  // STAFF KPI (new) — per-staff, per-month. Reception from 2027-01 on;
+  // Instructor open now. See tabPanelStaffKpi above.
+  // ══════════════════════════════════════════════════════════════════
+  let skpiType = "RECEPTION";
+  let skpiYear, skpiMonth;
+  let skpiConfig = null;
+  let skpiLoaded = false;
+
+  function skpiEarliest(type) {
+    return type === "INSTRUCTOR" ? { y: 2026, m: 12 } : { y: 2027, m: 1 };
+  }
+  function skpiClampToEarliest() {
+    const e = skpiEarliest(skpiType);
+    if (skpiYear < e.y || (skpiYear === e.y && skpiMonth < e.m)) {
+      skpiYear = e.y; skpiMonth = e.m;
+    }
+  }
+  function skpiSyncMonthPicker() {
+    document.getElementById("skpiMonthPicker").value = `${skpiYear}-${String(skpiMonth).padStart(2, "0")}`;
+  }
+
+  function skpiNewTier() { return { label: "", goal: 0, rewardAmount: 0 }; }
+
+  function renderTierList(containerEl, tiers, onChange) {
+    containerEl.innerHTML = tiers.map((t, i) => `
+      <div style="display:flex;gap:8px;align-items:center;" data-idx="${i}">
+        <input type="text" class="form-control skpi-tier-label" placeholder="Label" value="${t.label ?? ""}" style="flex:2;">
+        <input type="number" class="form-control skpi-tier-goal" placeholder="Goal" value="${t.goal ?? 0}" style="flex:1;">
+        <input type="number" class="form-control skpi-tier-reward" placeholder="Reward VND" value="${t.rewardAmount ?? 0}" style="flex:1.4;">
+        <button type="button" class="btn btn-secondary btn-sm skpi-tier-remove" style="flex:0;">✕</button>
+      </div>`).join("");
+    containerEl.querySelectorAll("[data-idx]").forEach((row) => {
+      const i = parseInt(row.dataset.idx, 10);
+      row.querySelector(".skpi-tier-label").addEventListener("input", (e) => { tiers[i].label = e.target.value; onChange && onChange(); });
+      row.querySelector(".skpi-tier-goal").addEventListener("input", (e) => { tiers[i].goal = parseInt(e.target.value) || 0; onChange && onChange(); });
+      row.querySelector(".skpi-tier-reward").addEventListener("input", (e) => { tiers[i].rewardAmount = parseFloat(e.target.value) || 0; onChange && onChange(); });
+      row.querySelector(".skpi-tier-remove").addEventListener("click", () => { tiers.splice(i, 1); renderTierList(containerEl, tiers, onChange); onChange && onChange(); });
+    });
+  }
+
+  function renderCustomList() {
+    const el = document.getElementById("skpiCustomList");
+    const items = skpiConfig.customKpis;
+    el.innerHTML = items.map((c, i) => `
+      <div style="display:flex;gap:8px;align-items:center;" data-idx="${i}">
+        <input type="text" class="form-control skpi-custom-label" placeholder="KPI name" value="${c.label ?? ""}" style="flex:2;">
+        <input type="number" class="form-control skpi-custom-max" placeholder="Max VND" value="${c.maxAmount ?? 0}" style="flex:1;">
+        <input type="number" class="form-control skpi-custom-achieved" placeholder="Achieved VND" value="${c.achievedAmount ?? 0}" style="flex:1;">
+        <button type="button" class="btn btn-secondary btn-sm skpi-custom-remove" style="flex:0;">✕</button>
+      </div>`).join("");
+    el.querySelectorAll("[data-idx]").forEach((row) => {
+      const i = parseInt(row.dataset.idx, 10);
+      row.querySelector(".skpi-custom-label").addEventListener("input", (e) => { items[i].label = e.target.value; });
+      row.querySelector(".skpi-custom-max").addEventListener("input", (e) => { items[i].maxAmount = parseFloat(e.target.value) || 0; });
+      row.querySelector(".skpi-custom-achieved").addEventListener("input", (e) => { items[i].achievedAmount = parseFloat(e.target.value) || 0; });
+      row.querySelector(".skpi-custom-remove").addEventListener("click", () => { items.splice(i, 1); renderCustomList(); });
+    });
+  }
+
+  function skpiBalanceNote() {
+    const sum = (skpiConfig.categories || []).reduce((s, c) => s + (parseFloat(c.maxAmount) || 0), 0);
+    const max = parseFloat(skpiConfig.maxKpiAmount) || 0;
+    const el = document.getElementById("skpiBalanceNote");
+    const diff = max - sum;
+    el.textContent = diff === 0
+      ? `✓ Categories sum to the max (${max.toLocaleString()} VND).`
+      : `Categories sum to ${sum.toLocaleString()} VND, max is ${max.toLocaleString()} VND (${diff > 0 ? "under" : "over"} by ${Math.abs(diff).toLocaleString()}).`;
+    el.style.color = diff === 0 ? "var(--color-success)" : "var(--color-text-muted)";
+  }
+
+  function renderCategoryList() {
+    const wrap = document.getElementById("skpiCategoryList");
+    wrap.innerHTML = skpiConfig.categories.map((cat, ci) => `
+      <div class="card" data-cat-idx="${ci}">
+        <div class="card-header" style="display:flex;gap:8px;align-items:center;">
+          <input type="text" class="form-control skpi-cat-name" value="${cat.name ?? ""}" style="flex:2;font-weight:600;">
+          <input type="number" class="form-control skpi-cat-max" placeholder="Category max VND" value="${cat.maxAmount ?? 0}" style="flex:1;">
+          <button type="button" class="btn btn-secondary btn-sm skpi-cat-remove">Remove category</button>
+        </div>
+        <div class="card-body">
+          <div class="skpi-line-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+          <button type="button" class="btn btn-secondary btn-sm skpi-add-line" style="margin-top:8px;">+ Add line</button>
+        </div>
+      </div>`).join("");
+
+    wrap.querySelectorAll("[data-cat-idx]").forEach((catEl) => {
+      const ci = parseInt(catEl.dataset.catIdx, 10);
+      const cat = skpiConfig.categories[ci];
+      catEl.querySelector(".skpi-cat-name").addEventListener("input", (e) => { cat.name = e.target.value; });
+      catEl.querySelector(".skpi-cat-max").addEventListener("input", (e) => { cat.maxAmount = parseFloat(e.target.value) || 0; skpiBalanceNote(); });
+      catEl.querySelector(".skpi-cat-remove").addEventListener("click", () => { skpiConfig.categories.splice(ci, 1); renderCategoryList(); skpiBalanceNote(); });
+
+      const lineListEl = catEl.querySelector(".skpi-line-list");
+      function renderLines() {
+        lineListEl.innerHTML = cat.lines.map((line, li) => `
+          <div style="border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);padding:10px;" data-line-idx="${li}">
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+              <input type="text" class="form-control skpi-line-label" placeholder="Line label" value="${line.label ?? ""}" style="flex:2;">
+              <input type="number" class="form-control skpi-line-max" placeholder="Max VND" value="${line.maxAmount ?? 0}" style="flex:1;">
+              <input type="number" class="form-control skpi-line-achieved" placeholder="Achieved VND" value="${line.achievedAmount ?? 0}" style="flex:1;">
+              <button type="button" class="btn btn-secondary btn-sm skpi-line-remove">✕</button>
+            </div>
+            <div style="font-size:11px;color:var(--color-text-muted);margin-bottom:6px;">Optional goal tiers (leave empty for a plain manually-checked line):</div>
+            <div class="skpi-line-tiers"></div>
+            <button type="button" class="btn btn-secondary btn-sm skpi-line-add-tier" style="margin-top:6px;">+ Add tier</button>
+          </div>`).join("");
+
+        lineListEl.querySelectorAll("[data-line-idx]").forEach((lineEl) => {
+          const li = parseInt(lineEl.dataset.lineIdx, 10);
+          const line = cat.lines[li];
+          lineEl.querySelector(".skpi-line-label").addEventListener("input", (e) => { line.label = e.target.value; });
+          lineEl.querySelector(".skpi-line-max").addEventListener("input", (e) => { line.maxAmount = parseFloat(e.target.value) || 0; });
+          lineEl.querySelector(".skpi-line-achieved").addEventListener("input", (e) => { line.achievedAmount = parseFloat(e.target.value) || 0; });
+          lineEl.querySelector(".skpi-line-remove").addEventListener("click", () => { cat.lines.splice(li, 1); renderLines(); });
+          const tiersEl = lineEl.querySelector(".skpi-line-tiers");
+          if (!line.tiers) line.tiers = [];
+          renderTierList(tiersEl, line.tiers);
+          lineEl.querySelector(".skpi-line-add-tier").addEventListener("click", () => { line.tiers.push(skpiNewTier()); renderTierList(tiersEl, line.tiers); });
+        });
+      }
+      renderLines();
+      catEl.querySelector(".skpi-add-line").addEventListener("click", () => {
+        cat.lines.push({ label: "", maxAmount: 0, tiers: [], achievedAmount: 0 });
+        renderLines();
+      });
+    });
+  }
+
+  function renderSkpiAll() {
+    renderTierList(document.getElementById("skpiHeadcountTierList"), skpiConfig.headcountTiers, null);
+    document.getElementById("skpiHeadcountAchieved").value = skpiConfig.headcountAchieved ?? 0;
+    renderCustomList();
+    document.getElementById("skpiMaxKpiAmount").value = skpiConfig.maxKpiAmount ?? 0;
+    renderCategoryList();
+    renderTierList(document.getElementById("skpiClassBonusTierList"), skpiConfig.classCountBonusTiers, null);
+    document.getElementById("skpiClassesTaught").value = skpiConfig.classesTaughtThisMonth ?? 0;
+    skpiBalanceNote();
+    document.getElementById("skpiTotalAchieved").textContent = `Total achieved so far: ${(skpiConfig.totalAchievedAmount ?? 0).toLocaleString()} VND`;
+  }
+
+  async function skpiLoadEligibleStaff() {
+    const sel = document.getElementById("skpiStaffSelect");
+    const res = await fetch(`${API}/api/staff-kpi/eligible-staff?staffType=${skpiType}&year=${skpiYear}&month=${skpiMonth}`, {
+      headers: { Authorization: "Bearer " + token },
+    });
+    const list = res.ok ? await res.json() : [];
+    sel.innerHTML = list.map((s) => `<option value="${s.staffId}">${s.staffName || s.staffId}</option>`).join("")
+      || `<option value="">No eligible staff</option>`;
+  }
+
+  async function skpiLoadConfig() {
+    const staffId = document.getElementById("skpiStaffSelect").value;
+    if (!staffId) return;
+    const errEl = document.getElementById("skpiSaveErr");
+    errEl.style.display = "none";
+    try {
+      const res = await fetch(`${API}/api/staff-kpi/config?staffId=${staffId}&staffType=${skpiType}&year=${skpiYear}&month=${skpiMonth}`, {
+        headers: { Authorization: "Bearer " + token },
+      });
+      if (!res.ok) { const b = await res.json().catch(() => ({})); throw new Error(b.message || "Failed to load."); }
+      skpiConfig = await res.json();
+      renderSkpiAll();
+
+      if (skpiType === "INSTRUCTOR") {
+        document.getElementById("skpiEligibilityWrap").style.display = "flex";
+        const staffRes = await fetch(`${API}/api/staff/${staffId}`, { headers: { Authorization: "Bearer " + token } });
+        const staff = staffRes.ok ? await staffRes.json() : {};
+        const key = `${skpiYear}-${String(skpiMonth).padStart(2, "0")}`;
+        const overrides = staff.kpiEligibilityByMonth || {};
+        document.getElementById("skpiEligibleThisMonth").checked = key in overrides ? overrides[key] : !!staff.kpiEligible;
+      } else {
+        document.getElementById("skpiEligibilityWrap").style.display = "none";
+      }
+    } catch (e) {
+      errEl.textContent = e.message || "Failed to load KPI config.";
+      errEl.style.display = "block";
+    }
+  }
+
+  function skpiSwitchType(type) {
+    skpiType = type;
+    document.querySelectorAll(".skpi-subtab").forEach((b) => b.classList.toggle("active", b.dataset.subtab === type));
+    document.getElementById("skpiReceptionPanel").style.display = type === "RECEPTION" ? "" : "none";
+    document.getElementById("skpiCustomPanelReception").style.display = type === "RECEPTION" ? "" : "none";
+    document.getElementById("skpiInstructorPanel").style.display = type === "INSTRUCTOR" ? "" : "none";
+    skpiClampToEarliest();
+    skpiSyncMonthPicker();
+    skpiLoadEligibleStaff().then(skpiLoadConfig);
+  }
+
+  document.querySelectorAll(".skpi-subtab").forEach((btn) => {
+    btn.addEventListener("click", () => skpiSwitchType(btn.dataset.subtab));
+  });
+
+  document.getElementById("skpiMonthPicker").addEventListener("change", (e) => {
+    const [y, m] = e.target.value.split("-").map(Number);
+    skpiYear = y; skpiMonth = m;
+    const earliest = skpiEarliest(skpiType);
+    if (y < earliest.y || (y === earliest.y && m < earliest.m)) {
+      skpiClampToEarliest();
+      skpiSyncMonthPicker();
+      document.getElementById("skpiSaveErr").textContent =
+        `${skpiType === "INSTRUCTOR" ? "Instructor" : "Reception"} KPI starts ${earliest.y}-${String(earliest.m).padStart(2, "0")}.`;
+      document.getElementById("skpiSaveErr").style.display = "block";
+    } else {
+      document.getElementById("skpiSaveErr").style.display = "none";
+    }
+    skpiLoadConfig();
+  });
+
+  document.getElementById("skpiStaffSelect").addEventListener("change", skpiLoadConfig);
+  document.getElementById("skpiAddHeadcountTier").addEventListener("click", () => {
+    skpiConfig.headcountTiers.push(skpiNewTier());
+    renderTierList(document.getElementById("skpiHeadcountTierList"), skpiConfig.headcountTiers, null);
+  });
+  document.getElementById("skpiAddCustom").addEventListener("click", () => {
+    skpiConfig.customKpis.push({ label: "", maxAmount: 0, achievedAmount: 0 });
+    renderCustomList();
+  });
+  document.getElementById("skpiAddCategory").addEventListener("click", () => {
+    skpiConfig.categories.push({ name: "New category", maxAmount: 0, lines: [] });
+    renderCategoryList();
+    skpiBalanceNote();
+  });
+  document.getElementById("skpiAddClassBonusTier").addEventListener("click", () => {
+    skpiConfig.classCountBonusTiers.push(skpiNewTier());
+    renderTierList(document.getElementById("skpiClassBonusTierList"), skpiConfig.classCountBonusTiers, null);
+  });
+  document.getElementById("skpiMaxKpiAmount").addEventListener("input", (e) => {
+    skpiConfig.maxKpiAmount = parseFloat(e.target.value) || 0;
+    skpiBalanceNote();
+  });
+
+  document.getElementById("skpiSaveBtn").addEventListener("click", async () => {
+    const staffId = document.getElementById("skpiStaffSelect").value;
+    if (!staffId) return;
+    const msgEl = document.getElementById("skpiSaveMsg");
+    const errEl = document.getElementById("skpiSaveErr");
+    msgEl.style.display = "none"; errEl.style.display = "none";
+    const payload = {
+      staffId, staffType: skpiType, year: skpiYear, month: skpiMonth,
+      note: skpiConfig.note || "",
+      headcountTiers: skpiConfig.headcountTiers,
+      headcountAchieved: parseInt(document.getElementById("skpiHeadcountAchieved").value) || 0,
+      customKpis: skpiConfig.customKpis,
+      maxKpiAmount: parseFloat(document.getElementById("skpiMaxKpiAmount").value) || 0,
+      categories: skpiConfig.categories,
+      classCountBonusTiers: skpiConfig.classCountBonusTiers,
+      classesTaughtThisMonth: parseInt(document.getElementById("skpiClassesTaught").value) || 0,
+    };
+    try {
+      const res = await fetch(`${API}/api/staff-kpi/config`, {
+        method: "PUT",
+        headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) { const b = await res.json().catch(() => ({})); throw new Error(b.message || "Save failed."); }
+
+      if (skpiType === "INSTRUCTOR") {
+        const key = `${skpiYear}-${String(skpiMonth).padStart(2, "0")}`;
+        const staffRes = await fetch(`${API}/api/staff/${staffId}`, { headers: { Authorization: "Bearer " + token } });
+        const staff = staffRes.ok ? await staffRes.json() : {};
+        const overrides = staff.kpiEligibilityByMonth || {};
+        overrides[key] = document.getElementById("skpiEligibleThisMonth").checked;
+        await fetch(`${API}/api/staff-kpi/eligibility`, {
+          method: "PUT",
+          headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+          body: JSON.stringify({ staffId, kpiEligibilityByMonth: overrides }),
+        });
+      }
+
+      skpiConfig = await res.json();
+      renderSkpiAll();
+      msgEl.style.display = "inline";
+      setTimeout(() => (msgEl.style.display = "none"), 2500);
+    } catch (e) {
+      errEl.textContent = e.message || "Save failed.";
+      errEl.style.display = "block";
+    }
+  });
+
+  document.querySelectorAll('.settings-tab[data-tab="staffkpi"]').forEach((b) =>
+    b.addEventListener("click", () => {
+      if (skpiLoaded) return;
+      skpiLoaded = true;
+      const n = new Date();
+      skpiYear = n.getFullYear(); skpiMonth = n.getMonth() + 1;
+      skpiClampToEarliest();
+      skpiSyncMonthPicker();
+      skpiLoadEligibleStaff().then(skpiLoadConfig);
+    }));
 
 </script>

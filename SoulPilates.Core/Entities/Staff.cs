@@ -136,4 +136,15 @@ public class Staff : BaseEntity
 
     [BsonRepresentation(BsonType.ObjectId)]
     public string? StudioRentalClientId { get; set; }
+
+    /// <summary>
+    /// Admin-toggled default on the staff member's individual settings page —
+    /// whether they're scored on the Instructor KPI at all. Not all instructors
+    /// qualify. <see cref="KpiEligibilityByMonth"/> overrides this per "yyyy-MM"
+    /// key for a specific month; months with no override fall back to this flag.
+    /// </summary>
+    public bool KpiEligible { get; set; } = false;
+
+    /// <summary>Per-month override of <see cref="KpiEligible"/>, keyed "yyyy-MM".</summary>
+    public Dictionary<string, bool> KpiEligibilityByMonth { get; set; } = new();
 }
