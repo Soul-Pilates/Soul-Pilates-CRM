@@ -468,9 +468,19 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           </div>
         </div>
         <div class="card-body">
-          <div id="instructorKpiClassBonusTiers" style="display:flex;flex-direction:column;gap:6px;"></div>
+          <div id="instructorKpiClassBonusTiers" style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;"></div>
+          <div class="form-group" style="max-width:220px;margin:0;">
+            <label class="form-label">Classes taught this month</label>
+            <input type="number" class="form-control" id="instructorKpiClassesTaughtInput" min="0" />
+          </div>
         </div>
       </section>
+
+      <div style="display:flex;align-items:center;gap:12px;margin-top:16px;">
+        <button class="btn btn-primary" id="instructorKpiSaveBtn" type="button">Save</button>
+        <span id="instructorKpiSaveMsg" style="display:none;color:var(--color-success);font-size:13px;font-weight:600;">Saved!</span>
+        <span id="instructorKpiSaveErr" style="display:none;color:var(--color-danger);font-size:13px;font-weight:600;"></span>
+      </div>
     </div>
   </div>
 
@@ -1708,6 +1718,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   let currentDashboard = null;
   let currentGoalKey = "";
   let instructorOptions = []; // [{id, name}] eligible instructors for the selected month, appended onto staffPicker
+  let instructorKpiRaw = null; // last-loaded instructor config DTO; edited in place by the achieved-amount inputs, then PUT on save
 
   const monthPicker = document.getElementById("monthPicker");
   const dayPicker = document.getElementById("dayPicker");
@@ -1785,7 +1796,11 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     } catch {
       instructorOptions = [];
     }
-    syncInstructorOptionsIntoPicker();
+    // Deliberately doesn't sync into the picker here: on first page load
+    // (loadRole, before the legacy dashboard fetch has populated any
+    // receptionist options yet) that would make an instructor the only
+    // <option> in the dropdown, auto-selecting them as the default staff.
+    // Callers sync explicitly once reception options already exist.
   }
 
   // renderStaffOptions() rebuilds staffPicker's innerHTML from the legacy
@@ -2044,6 +2059,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   async function loadInstructorDashboard() {
     setInstructorViewVisible(true);
     const { year, month } = selectedYearMonth();
+    document.getElementById("monthRangeText").textContent = formatMonthRange(year, month);
     const params = new URLSearchParams({
       staffId: staffPicker.value,
       staffType: "INSTRUCTOR",
@@ -2059,12 +2075,68 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   }
 
   function renderInstructorDashboard(data) {
+    instructorKpiRaw = data;
     const isVi = getLocale() === "vi";
-    const fmt = (n) => Math.round(Number(n || 0)).toLocaleString();
 
     document.getElementById("instructorKpiStaffName").textContent = `${data.staffName} — Instructor KPI`;
     const monthLabel = new Date(data.year, data.month - 1, 1).toLocaleDateString(isVi ? "vi-VN" : "en-US", { month: "long", year: "numeric" });
     document.getElementById("instructorKpiMonthLabel").textContent = monthLabel;
+
+    document.getElementById("instructorKpiCategoryCards").innerHTML = (data.categories || [])
+      .map((cat, ci) => {
+        const lines = (cat.lines || [])
+          .map(
+            (l, li) => `
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;padding:4px 0;">
+                <span>${escapeHtml(l.label)}</span>
+                <span style="display:flex;align-items:center;gap:6px;">
+                  <input type="number" class="form-control instructor-kpi-line-input" data-ci="${ci}" data-li="${li}" value="${Number(l.achievedAmount || 0)}" min="0" style="width:120px;text-align:right;" />
+                  <span style="font-weight:600;color:var(--color-text-muted);">/ ${Math.round(Number(l.maxAmount || 0)).toLocaleString()}</span>
+                </span>
+              </div>`
+          )
+          .join("");
+        return `
+          <section class="card">
+            <div class="card-body">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;">
+                <span style="font-weight:700;">${escapeHtml(cat.name)}</span>
+                <span style="font-size:13px;color:var(--color-text-muted);" id="instructorKpiCatSummary-${ci}"></span>
+              </div>
+              <div style="height:8px;border-radius:5px;background:var(--color-border);overflow:hidden;margin-bottom:8px;">
+                <div style="height:100%;background:var(--color-primary);width:0%;" id="instructorKpiCatBar-${ci}"></div>
+              </div>
+              ${lines}
+            </div>
+          </section>`;
+      })
+      .join("");
+
+    document.getElementById("instructorKpiClassesTaughtInput").value = Number(data.classesTaughtThisMonth || 0);
+
+    document.querySelectorAll(".instructor-kpi-line-input").forEach((input) => {
+      input.addEventListener("input", (e) => {
+        const ci = Number(e.target.dataset.ci);
+        const li = Number(e.target.dataset.li);
+        instructorKpiRaw.categories[ci].lines[li].achievedAmount = parseFloat(e.target.value) || 0;
+        recomputeInstructorTotals();
+      });
+    });
+    document.getElementById("instructorKpiClassesTaughtInput").addEventListener("input", (e) => {
+      instructorKpiRaw.classesTaughtThisMonth = parseInt(e.target.value, 10) || 0;
+      recomputeInstructorTotals();
+    });
+
+    recomputeInstructorTotals();
+  }
+
+  // Re-derives every displayed number/bar from instructorKpiRaw without a
+  // refetch, so typing an achieved amount updates progress immediately.
+  function recomputeInstructorTotals() {
+    if (!instructorKpiRaw) return;
+    const data = instructorKpiRaw;
+    const isVi = getLocale() === "vi";
+    const fmt = (n) => Math.round(Number(n || 0)).toLocaleString();
 
     const categoriesAchieved = (data.categories || []).reduce(
       (sum, cat) => sum + (cat.lines || []).reduce((s, l) => s + Number(l.achievedAmount || 0), 0),
@@ -2077,44 +2149,25 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     document.getElementById("instructorKpiOverallBar").style.width = `${pct}%`;
 
     const balanceNote = document.getElementById("instructorKpiBalanceNote");
-    if (!data.categoriesBalanced) {
+    const categoryMaxSum = (data.categories || []).reduce((s, cat) => s + Number(cat.maxAmount || 0), 0);
+    if (categoryMaxSum !== maxAmount) {
       balanceNote.textContent = isVi
-        ? `Lưu ý: tổng các hạng mục (${fmt(data.categoryMaxSum)}) khác với mức tối đa (${fmt(maxAmount)}).`
-        : `Note: category maximums add up to ${fmt(data.categoryMaxSum)}, which doesn't match the max KPI amount (${fmt(maxAmount)}). Adjust in Settings if that's unintentional.`;
+        ? `Lưu ý: tổng các hạng mục (${fmt(categoryMaxSum)}) khác với mức tối đa (${fmt(maxAmount)}).`
+        : `Note: category maximums add up to ${fmt(categoryMaxSum)}, which doesn't match the max KPI amount (${fmt(maxAmount)}). Adjust in Settings if that's unintentional.`;
       balanceNote.style.display = "";
     } else {
       balanceNote.style.display = "none";
     }
 
-    document.getElementById("instructorKpiCategoryCards").innerHTML = (data.categories || [])
-      .map((cat) => {
-        const catAchieved = (cat.lines || []).reduce((s, l) => s + Number(l.achievedAmount || 0), 0);
-        const catMax = Number(cat.maxAmount || 0);
-        const catPct = catMax > 0 ? Math.min(100, Math.round((catAchieved / catMax) * 100)) : 0;
-        const lines = (cat.lines || [])
-          .map(
-            (l) => `
-              <div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0;">
-                <span>${escapeHtml(l.label)}</span>
-                <span style="font-weight:600;">${fmt(l.achievedAmount)} / ${fmt(l.maxAmount)}</span>
-              </div>`
-          )
-          .join("");
-        return `
-          <section class="card">
-            <div class="card-body">
-              <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;">
-                <span style="font-weight:700;">${escapeHtml(cat.name)}</span>
-                <span style="font-size:13px;color:var(--color-text-muted);">${fmt(catAchieved)} / ${fmt(catMax)}</span>
-              </div>
-              <div style="height:8px;border-radius:5px;background:var(--color-border);overflow:hidden;margin-bottom:8px;">
-                <div style="height:100%;background:var(--color-primary);width:${catPct}%;"></div>
-              </div>
-              ${lines}
-            </div>
-          </section>`;
-      })
-      .join("");
+    (data.categories || []).forEach((cat, ci) => {
+      const catAchieved = (cat.lines || []).reduce((s, l) => s + Number(l.achievedAmount || 0), 0);
+      const catMax = Number(cat.maxAmount || 0);
+      const catPct = catMax > 0 ? Math.min(100, Math.round((catAchieved / catMax) * 100)) : 0;
+      const summary = document.getElementById(`instructorKpiCatSummary-${ci}`);
+      const bar = document.getElementById(`instructorKpiCatBar-${ci}`);
+      if (summary) summary.textContent = `${fmt(catAchieved)} / ${fmt(catMax)}`;
+      if (bar) bar.style.width = `${catPct}%`;
+    });
 
     const classesTaught = Number(data.classesTaughtThisMonth || 0);
     const tiers = data.classCountBonusTiers || [];
@@ -2135,6 +2188,42 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       })
       .join("");
   }
+
+  async function saveInstructorKpi() {
+    if (!instructorKpiRaw) return;
+    const btn = document.getElementById("instructorKpiSaveBtn");
+    const msg = document.getElementById("instructorKpiSaveMsg");
+    const err = document.getElementById("instructorKpiSaveErr");
+    const isVi = getLocale() === "vi";
+    msg.style.display = "none"; err.style.display = "none";
+    btn.disabled = true; btn.textContent = isVi ? "Đang lưu…" : "Saving…";
+    try {
+      const res = await fetch(`${API}/api/staff-kpi/config`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          staffId: instructorKpiRaw.staffId,
+          staffType: "INSTRUCTOR",
+          year: instructorKpiRaw.year,
+          month: instructorKpiRaw.month,
+          categories: instructorKpiRaw.categories,
+          classesTaughtThisMonth: instructorKpiRaw.classesTaughtThisMonth,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || `HTTP ${res.status}`);
+      renderInstructorDashboard(data);
+      msg.style.display = "";
+      setTimeout(() => { msg.style.display = "none"; }, 2500);
+    } catch (e) {
+      err.textContent = e.message || (isVi ? "Không thể lưu." : "Could not save.");
+      err.style.display = "";
+    } finally {
+      btn.disabled = false; btn.textContent = isVi ? "Lưu" : "Save";
+    }
+  }
+
+  document.getElementById("instructorKpiSaveBtn").addEventListener("click", saveInstructorKpi);
 
   function renderDashboard(data) {
     const { year, month } = selectedYearMonth();
@@ -2624,7 +2713,10 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
   monthPicker.addEventListener("change", async () => {
     syncDayToMonth();
-    if (isAdmin) await loadInstructorOptions();
+    if (isAdmin) {
+      await loadInstructorOptions();
+      syncInstructorOptionsIntoPicker();
+    }
     await loadDashboard();
   });
 

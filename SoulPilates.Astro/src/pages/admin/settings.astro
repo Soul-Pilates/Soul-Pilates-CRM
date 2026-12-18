@@ -1881,111 +1881,15 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   <!--
        TAB: KPI & BONUSES (per-month receptionist KPI config)
         -->
-  <div id="tabPanelKpi" class="settings-tab-panel" style="display:none;">
-    <div style="display:grid;grid-template-columns:1fr;gap:16px;">
-
-      <div class="card">
-        <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-          <div>
-            <div class="card-title"><span data-i18n="admin.settings.kpi.titlePrefix">Receptionist KPI —</span> <span id="kpiMonthLabel">—</span></div>
-            <div class="card-subtitle" data-i18n="admin.settings.kpi.subtitle">Each month has its own config. A new month automatically inherits the previous month's settings — change anything below and save to override just this month.</div>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <button type="button" class="btn btn-secondary btn-sm" id="kpiPrevMonth">‹</button>
-            <button type="button" class="btn btn-secondary btn-sm" id="kpiThisMonth" data-i18n="admin.settings.kpi.thisMonth">This month</button>
-            <button type="button" class="btn btn-secondary btn-sm" id="kpiNextMonth">›</button>
-          </div>
-        </div>
-        <div class="card-body">
-          <div id="legacyKpiRetiredNote" style="display:none;padding:10px 12px;border-radius:8px;background:var(--color-border);font-size:13px;">This month uses the new Reception KPI structure below instead — the daily tasks / revenue tiers / attendance-commission model stays in place only through December 2026.</div>
-          <div id="legacyKpiFieldsWrap">
-          <div id="kpiCarriedNote" style="display:none;margin-bottom:14px;padding:8px 12px;border-radius:8px;background:var(--color-brand-soft,rgba(234,106,36,.1));color:var(--color-brand-accent);font-size:12.5px;" data-i18n="admin.settings.kpi.carriedNote">↩ These settings were carried forward from the previous month. Save to lock them in for this month.</div>
-
-          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:18px;">
-            <input type="checkbox" id="enableReceptionistKpiProgram" style="width:16px;height:16px;" />
-            <span><strong data-i18n="admin.settings.kpi.enableLabel">Enable receptionist KPI bonus program for this month</strong></span>
-          </label>
-
-          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:18px;">
-            <div class="form-group" style="margin:0;">
-              <label class="form-label" data-i18n="admin.settings.kpi.bonusPoolLabel">Full bonus pool (VND)</label>
-              <input type="number" id="receptionistKpiBonusPoolAmount" class="form-control" min="0" step="1000" placeholder="5000000" />
-            </div>
-            <div class="form-group" style="margin:0;">
-              <label class="form-label" data-i18n="admin.settings.kpi.taskCompletionLabel">Reward per full task day (%)</label>
-              <input type="number" id="receptionistDailyTaskCompletionPercent" class="form-control" min="0" step="0.1" placeholder="1" />
-            </div>
-            <div class="form-group" style="margin:0;">
-              <label class="form-label" data-i18n="admin.settings.kpi.attendanceCommissionLabel">Attendance commission per attendee (VND)</label>
-              <input type="number" id="receptionistAttendanceCommissionPerHead" class="form-control" min="0" step="500" placeholder="0" />
-            </div>
-          </div>
-
-          <div style="display:grid;grid-template-columns:1fr;gap:16px;">
-            <div style="padding:14px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);background:var(--color-surface-raised);">
-              <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px;">
-                <div>
-                  <div style="font-size:13px;font-weight:600;" data-i18n="admin.settings.kpi.dailyTasksTitle">Default daily task checklist</div>
-                  <div style="font-size:12px;color:var(--color-text-muted);" data-i18n="admin.settings.kpi.dailyTasksHint">Recurring every day this month. One-off tasks for a specific day are added from the KPI Bonus page.</div>
-                </div>
-                <button type="button" class="btn btn-secondary btn-sm" id="addReceptionistTaskBtn" data-i18n="admin.settings.kpi.addTaskBtn">Add Task</button>
-              </div>
-              <div id="receptionistTaskList" style="display:flex;flex-direction:column;gap:10px;"></div>
-            </div>
-
-            <div style="padding:14px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);background:var(--color-surface-raised);">
-              <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px;">
-                <div>
-                  <div style="font-size:13px;font-weight:600;" data-i18n="admin.settings.kpi.revenueTiersTitle">Revenue tiers</div>
-                  <div style="font-size:12px;color:var(--color-text-muted);" data-i18n="admin.settings.kpi.revenueTiersHint">Receptionists only see the tier labels, not the revenue amounts.</div>
-                </div>
-                <button type="button" class="btn btn-secondary btn-sm" id="addReceptionistRevenueTierBtn" data-i18n="admin.settings.kpi.addTierBtn">Add Tier</button>
-              </div>
-              <div id="receptionistRevenueTierList" style="display:flex;flex-direction:column;gap:10px;"></div>
-            </div>
-
-            <div style="padding:14px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);background:var(--color-surface-raised);">
-              <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px;">
-                <div>
-                  <div style="font-size:13px;font-weight:600;" data-i18n="admin.settings.kpi.packageTiersTitle">Package sales tiers</div>
-                  <div style="font-size:12px;color:var(--color-text-muted);" data-i18n="admin.settings.kpi.packageTiersHint">Only qualifying studio packages count. Studio rental packages stay excluded.</div>
-                </div>
-                <button type="button" class="btn btn-secondary btn-sm" id="addReceptionistPackageTierBtn" data-i18n="admin.settings.kpi.addTierBtn">Add Tier</button>
-              </div>
-              <div id="receptionistPackageTierList" style="display:flex;flex-direction:column;gap:10px;"></div>
-            </div>
-
-            <div style="padding:14px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);background:var(--color-surface-raised);">
-              <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px;">
-                <div>
-                  <div style="font-size:13px;font-weight:600;" data-i18n="admin.settings.kpi.reviewTiersTitle">Google review tiers</div>
-                  <div style="font-size:12px;color:var(--color-text-muted);" data-i18n="admin.settings.kpi.reviewTiersHint">Monthly review count is entered from the KPI Bonus page's month controls.</div>
-                </div>
-                <button type="button" class="btn btn-secondary btn-sm" id="addReceptionistReviewTierBtn" data-i18n="admin.settings.kpi.addTierBtn">Add Tier</button>
-              </div>
-              <div id="receptionistReviewTierList" style="display:flex;flex-direction:column;gap:10px;"></div>
-            </div>
-          </div>
-          </div>
-        </div>
-      </div>
-
-      <div id="legacyKpiSaveRow" style="display:flex;align-items:center;gap:12px;">
-        <button class="btn btn-primary" id="saveKpiBtn" type="button" data-i18n="admin.settings.kpi.saveBtn">Save KPI settings for this month</button>
-        <span id="saveKpiMsg" style="display:none;color:var(--color-success);font-size:13px;font-weight:600;" data-i18n="admin.settings.toast.saved">Saved!</span>
-        <span id="saveKpiErr" style="display:none;color:var(--color-danger);font-size:13px;font-weight:600;"></span>
-      </div>
-    </div>
-  </div>
+  <div id="tabPanelKpi" class="settings-tab-panel" style="display:none;"></div>
 
   <!--
-       New per-staff, per-month KPI structure (reception from 2027-01
-       onward — Dec 2026 stays on the legacy section above so nothing
-       mid-month changes; instructor KPI is brand new, open now). Lives
-       inside this same KPI & Bonuses tab, not a separate top-level tab.
+       Per-staff, per-month KPI structure — the only KPI & Bonuses editor.
+       Reception applies from 2027-01 onward (December 2026 already ran
+       under the old model and isn't reconfigurable here anymore; that
+       month's own commission math is untouched). Instructor is open now.
         -->
-  <div id="tabPanelStaffKpi" style="display:none;border-top:1px solid var(--color-border);margin-top:24px;padding-top:20px;">
-    <div style="font-size:15px;font-weight:700;margin-bottom:4px;">Per-staff KPI (new structure)</div>
+  <div id="tabPanelStaffKpi" style="display:none;">
     <div style="font-size:12.5px;color:var(--color-text-muted);margin-bottom:14px;">Reception applies from Jan 2027 onward. Instructor is open now.</div>
     <div style="display:flex;gap:8px;margin-bottom:14px;">
       <button type="button" class="btn btn-secondary btn-sm skpi-subtab active" data-subtab="RECEPTION">Reception</button>
@@ -2931,33 +2835,11 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     }
   });
 
-  document.getElementById("addReceptionistTaskBtn").addEventListener("click", () => {
-    receptionistDailyTasks.push(normaliseTask(null));
-    renderReceptionistTasks();
-  });
-  document.getElementById("addReceptionistRevenueTierBtn").addEventListener("click", () => {
-    receptionistRevenueTiers.push(normaliseTier(null, "revenue"));
-    renderAllReceptionistKpiEditors();
-  });
-  document.getElementById("addReceptionistPackageTierBtn").addEventListener("click", () => {
-    receptionistPackageSalesTiers.push(normaliseTier(null, "package"));
-    renderAllReceptionistKpiEditors();
-  });
-  document.getElementById("addReceptionistReviewTierBtn").addEventListener("click", () => {
-    receptionistGoogleReviewTiers.push(normaliseTier(null, "review"));
-    renderAllReceptionistKpiEditors();
-  });
-
-  // KPI month controls
-  document.getElementById("saveKpiBtn").addEventListener("click", saveKpiMonthSettings);
-  document.getElementById("kpiPrevMonth").addEventListener("click", () => kpiShiftMonth(-1));
-  document.getElementById("kpiNextMonth").addEventListener("click", () => kpiShiftMonth(1));
-  document.getElementById("kpiThisMonth").addEventListener("click", () => {
-    const n = new Date(); kpiYear = n.getFullYear(); kpiMonth = n.getMonth() + 1; loadKpiMonthSettings();
-  });
-  // Load the KPI month config the first time the tab is opened.
-  document.querySelectorAll('.settings-tab[data-tab="kpi"]').forEach((b) =>
-    b.addEventListener("click", () => { if (!kpiLoaded) loadKpiMonthSettings(); }));
+  // Legacy per-month receptionist KPI editor (daily tasks / revenue tiers /
+  // package tiers / review tiers / attendance commission) has been removed
+  // from this tab — replaced entirely by the per-staff KPI structure below.
+  // December 2026's already-run numbers are untouched in the database;
+  // there's just no editor for them here anymore.
 
   // Allocation overrides
   let overrides = [];
