@@ -1954,10 +1954,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         <div class="card-body">
           <div id="skpiClassBonusTierList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;"></div>
           <button type="button" class="btn btn-secondary btn-sm" id="skpiAddClassBonusTier">+ Add tier</button>
-          <div class="form-group" style="margin-top:14px;max-width:220px;">
-            <label class="form-label">Classes taught this month (admin-entered)</label>
-            <input type="number" class="form-control" id="skpiClassesTaught" min="0" />
-          </div>
+          <div style="margin-top:14px;font-size:13px;color:var(--color-text-muted);">Classes taught this month: <strong id="skpiClassesTaughtDisplay" style="color:var(--color-text);">0</strong> (from actual completed classes, not admin-entered)</div>
         </div>
       </div>
     </div>
@@ -5067,7 +5064,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     document.getElementById("skpiMaxKpiAmount").value = skpiConfig.maxKpiAmount ?? 0;
     renderCategoryList();
     renderTierList(document.getElementById("skpiClassBonusTierList"), skpiConfig.classCountBonusTiers, null);
-    document.getElementById("skpiClassesTaught").value = skpiConfig.classesTaughtThisMonth ?? 0;
+    document.getElementById("skpiClassesTaughtDisplay").textContent = skpiConfig.classesTaughtThisMonth ?? 0;
     skpiBalanceNote();
     document.getElementById("skpiTotalAchieved").textContent = `Total achieved so far: ${(skpiConfig.totalAchievedAmount ?? 0).toLocaleString()} VND`;
   }
@@ -5180,7 +5177,6 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       maxKpiAmount: parseFloat(document.getElementById("skpiMaxKpiAmount").value) || 0,
       categories: skpiConfig.categories,
       classCountBonusTiers: skpiConfig.classCountBonusTiers,
-      classesTaughtThisMonth: parseInt(document.getElementById("skpiClassesTaught").value) || 0,
     };
     try {
       const res = await fetch(`${API}/api/staff-kpi/config`, {

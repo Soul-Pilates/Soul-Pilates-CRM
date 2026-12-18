@@ -23,11 +23,13 @@ public class StaffKpiService : IStaffKpiService
 
     private readonly IMongoCollection<Staff> _staff;
     private readonly IMongoCollection<StaffKpiConfig> _configs;
+    private readonly IMongoCollection<CalendarSession> _sessions;
 
     public StaffKpiService(MongoDbContext db)
     {
         _staff = db.GetCollection<Staff>("Staff");
         _configs = db.GetCollection<StaffKpiConfig>("StaffKpiConfigs");
+        _sessions = db.GetCollection<CalendarSession>("CalendarSessions");
 
         _configs.Indexes.CreateOne(new CreateIndexModel<StaffKpiConfig>(
             Builders<StaffKpiConfig>.IndexKeys
@@ -113,7 +115,7 @@ public class StaffKpiService : IStaffKpiService
             await _configs.InsertOneAsync(existing, cancellationToken: ct);
         }
 
-        return ToDto(existing, staff);
+        return await ToDtoAsync(existing, staff, ct);
     }
 
     public async Task<StaffKpiConfigDto> UpdateConfigAsync(UpdateStaffKpiConfigRequest request, CancellationToken ct = default)
@@ -137,7 +139,6 @@ public class StaffKpiService : IStaffKpiService
         if (request.MaxKpiAmount is not null) update = update.Set(c => c.MaxKpiAmount, request.MaxKpiAmount.Value);
         if (request.Categories is not null) update = update.Set(c => c.Categories, request.Categories);
         if (request.ClassCountBonusTiers is not null) update = update.Set(c => c.ClassCountBonusTiers, request.ClassCountBonusTiers);
-        if (request.ClassesTaughtThisMonth is not null) update = update.Set(c => c.ClassesTaughtThisMonth, request.ClassesTaughtThisMonth.Value);
 
         await _configs.UpdateOneAsync(
             c => c.StaffId == request.StaffId && c.StaffType == request.StaffType && c.Year == request.Year && c.Month == request.Month,
@@ -145,7 +146,7 @@ public class StaffKpiService : IStaffKpiService
 
         var saved = await _configs.Find(c => c.StaffId == request.StaffId && c.StaffType == request.StaffType && c.Year == request.Year && c.Month == request.Month)
             .FirstAsync(ct);
-        return ToDto(saved, staff);
+        return await ToDtoAsync(saved, staff, ct);
     }
 
     public async Task UpdateEligibilityAsync(UpdateStaffKpiEligibilityRequest request, CancellationToken ct = default)
@@ -158,12 +159,31 @@ public class StaffKpiService : IStaffKpiService
 
     // ── Helpers ────────────────────────────────────────────────────
 
-    private static StaffKpiConfigDto ToDto(StaffKpiConfig c, Staff staff)
+    // Classes taught is never admin-entered — it mirrors PayrollService's own
+    // instructor session scope exactly (CompletedSessions in the month) so
+    // this always matches what payroll/the instructor portal already count.
+    private async Task<int> ComputeClassesTaughtAsync(string staffId, int year, int month, CancellationToken ct)
     {
+        var start = new DateTime(year, month, 1, 0, 0, 0, DateTimeKind.Utc);
+        var end = start.AddMonths(1).AddTicks(-1);
+        return (int)await _sessions.CountDocumentsAsync(
+            s => s.InstructorId == staffId
+                && s.StartTime >= start && s.StartTime <= end
+                && s.Status == "COMPLETED"
+                && s.Origin != "BLOCK",
+            cancellationToken: ct);
+    }
+
+    private async Task<StaffKpiConfigDto> ToDtoAsync(StaffKpiConfig c, Staff staff, CancellationToken ct)
+    {
+        var classesTaught = c.StaffType == "INSTRUCTOR"
+            ? await ComputeClassesTaughtAsync(c.StaffId, c.Year, c.Month, ct)
+            : 0;
+
         var achieved = c.HeadcountAchievedAmount()
             + c.CustomKpis.Sum(x => x.AchievedAmount)
             + c.Categories.Sum(cat => cat.Lines.Sum(l => l.AchievedAmount))
-            + c.ClassCountBonusAchievedAmount();
+            + c.ClassCountBonusTiers.Where(t => classesTaught >= t.Goal).OrderByDescending(t => t.Goal).Select(t => t.RewardAmount).FirstOrDefault();
 
         var categoryMaxSum = c.Categories.Sum(cat => cat.MaxAmount);
 
@@ -182,7 +202,7 @@ public class StaffKpiService : IStaffKpiService
             MaxKpiAmount = c.MaxKpiAmount,
             Categories = c.Categories,
             ClassCountBonusTiers = c.ClassCountBonusTiers,
-            ClassesTaughtThisMonth = c.ClassesTaughtThisMonth,
+            ClassesTaughtThisMonth = classesTaught,
             TotalAchievedAmount = achieved,
             CategoryMaxSum = categoryMaxSum,
             CategoriesBalanced = categoryMaxSum == c.MaxKpiAmount,
@@ -289,12 +309,6 @@ internal static class StaffKpiConfigExtensions
     public static decimal HeadcountAchievedAmount(this StaffKpiConfig c)
     {
         var hit = c.HeadcountTiers.Where(t => c.HeadcountAchieved >= t.Goal).OrderByDescending(t => t.Goal).FirstOrDefault();
-        return hit?.RewardAmount ?? 0m;
-    }
-
-    public static decimal ClassCountBonusAchievedAmount(this StaffKpiConfig c)
-    {
-        var hit = c.ClassCountBonusTiers.Where(t => c.ClassesTaughtThisMonth >= t.Goal).OrderByDescending(t => t.Goal).FirstOrDefault();
         return hit?.RewardAmount ?? 0m;
     }
 }

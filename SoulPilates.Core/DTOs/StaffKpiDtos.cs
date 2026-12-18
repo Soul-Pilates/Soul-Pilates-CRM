@@ -42,7 +42,6 @@ public class UpdateStaffKpiConfigRequest
     public decimal? MaxKpiAmount { get; set; }
     public List<InstructorKpiCategory>? Categories { get; set; }
     public List<KpiTier>? ClassCountBonusTiers { get; set; }
-    public int? ClassesTaughtThisMonth { get; set; }
 }
 
 public class StaffKpiEligibilityDto
