@@ -436,6 +436,42 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       </section>
       </div>
     </div>
+
+    <div id="instructorKpiView" style="display:none;">
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title" id="instructorKpiStaffName">Instructor KPI</div>
+            <div class="card-subtitle" id="instructorKpiMonthLabel"></div>
+          </div>
+          <a href="/admin/settings" class="btn btn-secondary btn-sm" style="text-decoration:none;">Edit in Settings</a>
+        </div>
+        <div class="card-body">
+          <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:8px;">
+            <span style="font-size:28px;font-weight:800;" id="instructorKpiTotalAchieved">0</span>
+            <span style="font-size:14px;color:var(--color-text-muted);">/ <span id="instructorKpiTotalMax">0</span> VND this month</span>
+          </div>
+          <div class="kpi-progress-track" style="height:10px;border-radius:6px;background:var(--color-border);overflow:hidden;margin-bottom:4px;">
+            <div id="instructorKpiOverallBar" style="height:100%;background:var(--color-primary);width:0%;transition:width .3s;"></div>
+          </div>
+          <div id="instructorKpiBalanceNote" style="font-size:12px;color:var(--color-text-muted);margin-top:4px;"></div>
+        </div>
+      </section>
+
+      <div id="instructorKpiCategoryCards" style="display:flex;flex-direction:column;gap:14px;margin-top:16px;"></div>
+
+      <section class="card" style="margin-top:16px;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Class-count bonus</div>
+            <div class="card-subtitle" id="instructorKpiClassBonusSubtitle"></div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="instructorKpiClassBonusTiers" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+      </section>
+    </div>
   </div>
 
   <div id="howItWorksModal" class="kpi-modal-backdrop" style="display:none;">
@@ -1671,6 +1707,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   let isAdmin = false;
   let currentDashboard = null;
   let currentGoalKey = "";
+  let instructorOptions = []; // [{id, name}] eligible instructors for the selected month, appended onto staffPicker
 
   const monthPicker = document.getElementById("monthPicker");
   const dayPicker = document.getElementById("dayPicker");
@@ -1731,6 +1768,55 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   function selectedYearMonth() {
     const [year, month] = (monthPicker.value || "").split("-").map(Number);
     return { year, month };
+  }
+
+  async function loadInstructorOptions() {
+    const { year, month } = selectedYearMonth();
+    if (!year || !month) return;
+    try {
+      const res = await fetch(
+        `${API}/api/staff-kpi/eligible-staff?staffType=INSTRUCTOR&year=${year}&month=${month}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      const data = await res.json().catch(() => []);
+      instructorOptions = res.ok && Array.isArray(data)
+        ? data.map((s) => ({ id: s.staffId, name: s.staffName }))
+        : [];
+    } catch {
+      instructorOptions = [];
+    }
+    syncInstructorOptionsIntoPicker();
+  }
+
+  // renderStaffOptions() rebuilds staffPicker's innerHTML from the legacy
+  // receptionist list alone, so re-append the instructor options every time
+  // it runs (idempotent: strips any previous instructor <option>s first).
+  function syncInstructorOptionsIntoPicker() {
+    const previousValue = staffPicker.value;
+    Array.from(staffPicker.querySelectorAll('option[data-type="instructor"]')).forEach((o) => o.remove());
+    instructorOptions.forEach((person) => {
+      const opt = document.createElement("option");
+      opt.value = person.id;
+      opt.dataset.type = "instructor";
+      opt.textContent = `${person.name} (Instructor)`;
+      staffPicker.appendChild(opt);
+    });
+    if (Array.from(staffPicker.options).some((o) => o.value === previousValue)) {
+      staffPicker.value = previousValue;
+    }
+  }
+
+  function selectedStaffIsInstructor() {
+    const opt = staffPicker.options[staffPicker.selectedIndex];
+    return !!(opt && opt.dataset.type === "instructor");
+  }
+
+  const LEGACY_KPI_SECTION_SELECTOR = ".kpi-dashboard-grid, .kpi-detail-grid, .kpi-reviews-stack, .kpi-support-grid";
+  function setInstructorViewVisible(show) {
+    document.querySelectorAll(LEGACY_KPI_SECTION_SELECTOR).forEach((el) => {
+      el.style.display = show ? "none" : "";
+    });
+    document.getElementById("instructorKpiView").style.display = show ? "" : "none";
   }
 
   function parseJwtPayload(rawToken) {
@@ -1926,11 +2012,17 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     isAdmin = role === "admin";
     document.getElementById("adminMonthCard").style.display = isAdmin ? "" : "none";
     document.getElementById("staffPickerWrap").style.display = isAdmin ? "" : "none";
+    if (isAdmin) await loadInstructorOptions();
   }
 
   async function loadDashboard() {
     const { year, month } = selectedYearMonth();
     if (!year || !month) return;
+
+    if (isAdmin && staffPicker.value && selectedStaffIsInstructor()) {
+      return loadInstructorDashboard();
+    }
+    setInstructorViewVisible(false);
 
     const params = new URLSearchParams({
       year: String(year),
@@ -1947,6 +2039,101 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
     currentDashboard = data;
     renderDashboard(data);
+  }
+
+  async function loadInstructorDashboard() {
+    setInstructorViewVisible(true);
+    const { year, month } = selectedYearMonth();
+    const params = new URLSearchParams({
+      staffId: staffPicker.value,
+      staffType: "INSTRUCTOR",
+      year: String(year),
+      month: String(month),
+    });
+    const res = await fetch(`${API}/api/staff-kpi/config?${params.toString()}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || `Failed to load instructor KPI (${res.status})`);
+    renderInstructorDashboard(data);
+  }
+
+  function renderInstructorDashboard(data) {
+    const isVi = getLocale() === "vi";
+    const fmt = (n) => Math.round(Number(n || 0)).toLocaleString();
+
+    document.getElementById("instructorKpiStaffName").textContent = `${data.staffName} — Instructor KPI`;
+    const monthLabel = new Date(data.year, data.month - 1, 1).toLocaleDateString(isVi ? "vi-VN" : "en-US", { month: "long", year: "numeric" });
+    document.getElementById("instructorKpiMonthLabel").textContent = monthLabel;
+
+    const categoriesAchieved = (data.categories || []).reduce(
+      (sum, cat) => sum + (cat.lines || []).reduce((s, l) => s + Number(l.achievedAmount || 0), 0),
+      0
+    );
+    const maxAmount = Number(data.maxKpiAmount || 0);
+    document.getElementById("instructorKpiTotalAchieved").textContent = fmt(categoriesAchieved);
+    document.getElementById("instructorKpiTotalMax").textContent = fmt(maxAmount);
+    const pct = maxAmount > 0 ? Math.min(100, Math.round((categoriesAchieved / maxAmount) * 100)) : 0;
+    document.getElementById("instructorKpiOverallBar").style.width = `${pct}%`;
+
+    const balanceNote = document.getElementById("instructorKpiBalanceNote");
+    if (!data.categoriesBalanced) {
+      balanceNote.textContent = isVi
+        ? `Lưu ý: tổng các hạng mục (${fmt(data.categoryMaxSum)}) khác với mức tối đa (${fmt(maxAmount)}).`
+        : `Note: category maximums add up to ${fmt(data.categoryMaxSum)}, which doesn't match the max KPI amount (${fmt(maxAmount)}). Adjust in Settings if that's unintentional.`;
+      balanceNote.style.display = "";
+    } else {
+      balanceNote.style.display = "none";
+    }
+
+    document.getElementById("instructorKpiCategoryCards").innerHTML = (data.categories || [])
+      .map((cat) => {
+        const catAchieved = (cat.lines || []).reduce((s, l) => s + Number(l.achievedAmount || 0), 0);
+        const catMax = Number(cat.maxAmount || 0);
+        const catPct = catMax > 0 ? Math.min(100, Math.round((catAchieved / catMax) * 100)) : 0;
+        const lines = (cat.lines || [])
+          .map(
+            (l) => `
+              <div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0;">
+                <span>${escapeHtml(l.label)}</span>
+                <span style="font-weight:600;">${fmt(l.achievedAmount)} / ${fmt(l.maxAmount)}</span>
+              </div>`
+          )
+          .join("");
+        return `
+          <section class="card">
+            <div class="card-body">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;">
+                <span style="font-weight:700;">${escapeHtml(cat.name)}</span>
+                <span style="font-size:13px;color:var(--color-text-muted);">${fmt(catAchieved)} / ${fmt(catMax)}</span>
+              </div>
+              <div style="height:8px;border-radius:5px;background:var(--color-border);overflow:hidden;margin-bottom:8px;">
+                <div style="height:100%;background:var(--color-primary);width:${catPct}%;"></div>
+              </div>
+              ${lines}
+            </div>
+          </section>`;
+      })
+      .join("");
+
+    const classesTaught = Number(data.classesTaughtThisMonth || 0);
+    const tiers = data.classCountBonusTiers || [];
+    const hitTier = tiers
+      .filter((t) => classesTaught >= t.goal)
+      .sort((a, b) => b.goal - a.goal)[0];
+    document.getElementById("instructorKpiClassBonusSubtitle").textContent = isVi
+      ? `${classesTaught} buổi đã dạy tháng này${hitTier ? ` · đã đạt ${fmt(hitTier.rewardAmount)}` : ""}`
+      : `${classesTaught} classes taught this month${hitTier ? ` · ${fmt(hitTier.rewardAmount)} unlocked` : ""}`;
+    document.getElementById("instructorKpiClassBonusTiers").innerHTML = tiers
+      .map((t) => {
+        const hit = classesTaught >= t.goal;
+        return `
+          <div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0;${hit ? "font-weight:700;color:var(--color-success);" : ""}">
+            <span>${escapeHtml(t.label)} (${t.goal}+)</span>
+            <span>${fmt(t.rewardAmount)}${hit ? " ✓" : ""}</span>
+          </div>`;
+      })
+      .join("");
   }
 
   function renderDashboard(data) {
@@ -2014,6 +2201,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
     if (isAdmin) {
       renderStaffOptions(data.receptionists || [], data.staff?.id || "");
+      syncInstructorOptionsIntoPicker();
     }
   }
 
@@ -2436,6 +2624,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
   monthPicker.addEventListener("change", async () => {
     syncDayToMonth();
+    if (isAdmin) await loadInstructorOptions();
     await loadDashboard();
   });
 
