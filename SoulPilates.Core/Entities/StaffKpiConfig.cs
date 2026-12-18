@@ -56,6 +56,10 @@ public class InstructorKpiCategory
 /// start from 2027-01; instructor KPI is brand new so it can start immediately
 /// (see StaffKpiService.EarliestSelectableMonth).
 /// </summary>
+// Fields get retired over time (e.g. HeadcountAchieved, once stored, now
+// computed live) — ignore whatever's left over in old documents instead of
+// throwing on deserialize.
+[BsonIgnoreExtraElements]
 public class StaffKpiConfig : BaseEntity
 {
     [BsonRepresentation(BsonType.ObjectId)]
