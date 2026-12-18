@@ -22,7 +22,8 @@
         "equipment": "Equipment",
         "emails": "Emails",
         "roles": "Roles & Access",
-        "offers": "Offers"
+        "offers": "Offers",
+        "staffkpi": "Staff KPI (New)"
       },
       "activeCard": {
         "kicker": "Current workspace"

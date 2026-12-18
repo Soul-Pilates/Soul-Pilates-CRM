@@ -59,9 +59,11 @@ public class StaffKpiService : IStaffKpiService
         var staffList = await _staff.Find(filter).ToListAsync(ct);
         return staffList
             .Where(s => staffType != "INSTRUCTOR" || IsEligibleForMonth(s, year, month))
+            .OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase)
             .Select(s => new StaffKpiEligibilityDto
             {
                 StaffId = s.Id!,
+                StaffName = s.Name,
                 KpiEligible = s.KpiEligible,
                 KpiEligibilityByMonth = s.KpiEligibilityByMonth,
             })

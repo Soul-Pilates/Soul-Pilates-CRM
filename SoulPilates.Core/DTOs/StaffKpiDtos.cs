@@ -48,6 +48,7 @@ public class UpdateStaffKpiConfigRequest
 public class StaffKpiEligibilityDto
 {
     public string StaffId { get; set; } = null!;
+    public string StaffName { get; set; } = string.Empty;
     public bool KpiEligible { get; set; }
     public Dictionary<string, bool> KpiEligibilityByMonth { get; set; } = new();
 }
