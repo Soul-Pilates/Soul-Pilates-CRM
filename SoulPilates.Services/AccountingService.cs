@@ -621,6 +621,11 @@ public class AccountingService : IAccountingService
         await _payrollService.CalculatePayrollAsync(start, end);
 
         var monthPayrolls = await _payrolls.Find(p => p.PeriodEnd >= start && p.PeriodEnd <= end).ToListAsync();
+        // Always runs — it also carries the shift-based attendance commission,
+        // which the new per-staff KPI system has no equivalent for. The KPI-bonus
+        // half of what this computes is zeroed internally from
+        // StaffKpiService.ReceptionEarliestMonth onward (see that method), so the
+        // new system's StaffKpiBonusAmount is never doubled up with it.
         await _receptionistKpi.ApplyReceptionistCompToPayablesAsync(year, month);
         // Remove pay for anyone not yet employed this month BEFORE totals are summed.
         await PruneNotYetEmployedPayablesAsync(year, month);

@@ -72,20 +72,21 @@ public class StaffKpiConfig : BaseEntity
     public string Note { get; set; } = string.Empty;
 
     // ── Reception ──────────────────────────────────────────────────
-    /// <summary>"10 clients -> 100,000", "20 -> 200,000", etc. Goal = unique clients checked out this month.</summary>
+    // Achieved counts (headcount/package sales/Google reviews) are never
+    // stored — they're computed live from real data every read (see
+    // StaffKpiService.ComputeAchievedAsync) so they can never go stale or be
+    // typed in wrong. Only the tier ladders themselves are admin-configured.
+    /// <summary>"10 clients -> 100,000", "20 -> 200,000", etc. Goal = unique clients checked in this month (studio-wide).</summary>
     public List<KpiTier> HeadcountTiers { get; set; } = new();
-    public int HeadcountAchieved { get; set; }
-    /// <summary>Goal = qualifying packages sold this month (kept from the legacy reception KPI).</summary>
+    /// <summary>Goal = qualifying packages sold this month (studio-wide; kept from the legacy reception KPI).</summary>
     public List<KpiTier> PackageSalesTiers { get; set; } = new();
-    public int PackageSalesAchieved { get; set; }
-    /// <summary>Goal = Google reviews this month (kept from the legacy reception KPI).</summary>
+    /// <summary>Goal = Google reviews credited to this staff member this month (kept from the legacy reception KPI).</summary>
     public List<KpiTier> GoogleReviewTiers { get; set; } = new();
-    public int GoogleReviewAchieved { get; set; }
     public List<CustomKpiItem> CustomKpis { get; set; } = new();
 
     // ── Instructor ─────────────────────────────────────────────────
     public decimal MaxKpiAmount { get; set; } = 2_000_000m;
     public List<InstructorKpiCategory> Categories { get; set; } = new();
+    /// <summary>Goal = classes this instructor taught this month — also computed live, never stored.</summary>
     public List<KpiTier> ClassCountBonusTiers { get; set; } = new();
-    public int ClassesTaughtThisMonth { get; set; }
 }

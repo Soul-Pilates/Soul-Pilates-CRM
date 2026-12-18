@@ -1920,10 +1920,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <div class="card-body">
         <div id="skpiHeadcountTierList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;"></div>
         <button type="button" class="btn btn-secondary btn-sm" id="skpiAddHeadcountTier">+ Add tier</button>
-        <div class="form-group" style="margin-top:14px;max-width:260px;">
-          <label class="form-label">Unique clients checked out this month (admin-entered)</label>
-          <input type="number" class="form-control" id="skpiHeadcountAchieved" min="0" />
-        </div>
+        <div style="margin-top:14px;font-size:13px;color:var(--color-text-muted);">Unique clients checked in this month: <strong id="skpiHeadcountDisplay" style="color:var(--color-text);">0</strong> (from real check-ins, studio-wide)</div>
       </div>
     </div>
 
@@ -1932,10 +1929,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <div class="card-body">
         <div id="skpiPackageSalesTierList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;"></div>
         <button type="button" class="btn btn-secondary btn-sm" id="skpiAddPackageSalesTier">+ Add tier</button>
-        <div class="form-group" style="margin-top:14px;max-width:260px;">
-          <label class="form-label">Qualifying packages sold this month (admin-entered)</label>
-          <input type="number" class="form-control" id="skpiPackageSalesAchieved" min="0" />
-        </div>
+        <div style="margin-top:14px;font-size:13px;color:var(--color-text-muted);">Qualifying packages sold this month: <strong id="skpiPackageSalesDisplay" style="color:var(--color-text);">0</strong> (from real paid invoices, studio-wide)</div>
       </div>
     </div>
 
@@ -1944,10 +1938,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       <div class="card-body">
         <div id="skpiGoogleReviewTierList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;"></div>
         <button type="button" class="btn btn-secondary btn-sm" id="skpiAddGoogleReviewTier">+ Add tier</button>
-        <div class="form-group" style="margin-top:14px;max-width:260px;">
-          <label class="form-label">Google reviews this month (admin-entered)</label>
-          <input type="number" class="form-control" id="skpiGoogleReviewAchieved" min="0" />
-        </div>
+        <div style="margin-top:14px;font-size:13px;color:var(--color-text-muted);">Google reviews credited to this staff member this month: <strong id="skpiGoogleReviewDisplay" style="color:var(--color-text);">0</strong> (approved review uploads)</div>
       </div>
     </div>
 
@@ -5083,11 +5074,11 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
   function renderSkpiAll() {
     renderTierList(document.getElementById("skpiHeadcountTierList"), skpiConfig.headcountTiers, null);
-    document.getElementById("skpiHeadcountAchieved").value = skpiConfig.headcountAchieved ?? 0;
+    document.getElementById("skpiHeadcountDisplay").textContent = skpiConfig.headcountAchieved ?? 0;
     renderTierList(document.getElementById("skpiPackageSalesTierList"), skpiConfig.packageSalesTiers, null);
-    document.getElementById("skpiPackageSalesAchieved").value = skpiConfig.packageSalesAchieved ?? 0;
+    document.getElementById("skpiPackageSalesDisplay").textContent = skpiConfig.packageSalesAchieved ?? 0;
     renderTierList(document.getElementById("skpiGoogleReviewTierList"), skpiConfig.googleReviewTiers, null);
-    document.getElementById("skpiGoogleReviewAchieved").value = skpiConfig.googleReviewAchieved ?? 0;
+    document.getElementById("skpiGoogleReviewDisplay").textContent = skpiConfig.googleReviewAchieved ?? 0;
     renderCustomList();
     document.getElementById("skpiMaxKpiAmount").value = skpiConfig.maxKpiAmount ?? 0;
     renderCategoryList();
@@ -5210,11 +5201,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       staffId, staffType: skpiType, year: skpiYear, month: skpiMonth,
       note: skpiConfig.note || "",
       headcountTiers: skpiConfig.headcountTiers,
-      headcountAchieved: parseInt(document.getElementById("skpiHeadcountAchieved").value) || 0,
       packageSalesTiers: skpiConfig.packageSalesTiers,
-      packageSalesAchieved: parseInt(document.getElementById("skpiPackageSalesAchieved").value) || 0,
       googleReviewTiers: skpiConfig.googleReviewTiers,
-      googleReviewAchieved: parseInt(document.getElementById("skpiGoogleReviewAchieved").value) || 0,
       customKpis: skpiConfig.customKpis,
       maxKpiAmount: parseFloat(document.getElementById("skpiMaxKpiAmount").value) || 0,
       categories: skpiConfig.categories,

@@ -18,14 +18,27 @@ namespace SoulPilates.Services;
 /// </summary>
 public class StaffKpiService : IStaffKpiService
 {
-    private static readonly DateTime ReceptionEarliestMonth = new(2027, 1, 1);
+    /// <summary>
+    /// First month the new system pays reception. AccountingService must stop
+    /// calling the legacy <see cref="IReceptionistKpiService.ApplyReceptionistCompToPayablesAsync"/>
+    /// for this month and onward, or Linh (and any other receptionist) gets paid
+    /// a reception bonus twice — once by each system — since nothing else makes
+    /// the two mutually exclusive.
+    /// </summary>
+    public static readonly DateTime ReceptionEarliestMonth = new(2027, 1, 1);
     private static readonly DateTime InstructorEarliestMonth = new(2026, 12, 1);
+
+    private static readonly string[] CountingAttendanceStatuses = { "CHECKED_IN", "ARRIVED" };
 
     private readonly IMongoCollection<Staff> _staff;
     private readonly IMongoCollection<StaffKpiConfig> _configs;
     private readonly IMongoCollection<CalendarSession> _sessions;
     private readonly IMongoCollection<StaffPayable> _staffPayables;
     private readonly IMongoCollection<OwnerDistribution> _distributions;
+    private readonly IMongoCollection<Invoice> _invoices;
+    private readonly IMongoCollection<Product> _products;
+    private readonly IMongoCollection<Attendance> _attendances;
+    private readonly IMongoCollection<ReviewUpload> _reviewUploads;
     private readonly IOwnerService _owners;
 
     public StaffKpiService(MongoDbContext db, IOwnerService owners)
@@ -35,6 +48,10 @@ public class StaffKpiService : IStaffKpiService
         _sessions = db.GetCollection<CalendarSession>("CalendarSessions");
         _staffPayables = db.GetCollection<StaffPayable>("StaffPayables");
         _distributions = db.GetCollection<OwnerDistribution>("OwnerDistributions");
+        _invoices = db.GetCollection<Invoice>("Invoices");
+        _products = db.GetCollection<Product>("Products");
+        _attendances = db.GetCollection<Attendance>("Attendances");
+        _reviewUploads = db.GetCollection<ReviewUpload>("ReviewUploads");
         _owners = owners;
 
         _configs.Indexes.CreateOne(new CreateIndexModel<StaffKpiConfig>(
@@ -117,10 +134,6 @@ public class StaffKpiService : IStaffKpiService
             // Achieved amounts never carry forward — each month starts unachieved.
             foreach (var c in existing.Categories) foreach (var l in c.Lines) l.AchievedAmount = 0;
             foreach (var t in existing.CustomKpis) t.AchievedAmount = 0;
-            existing.HeadcountAchieved = 0;
-            existing.PackageSalesAchieved = 0;
-            existing.GoogleReviewAchieved = 0;
-            existing.ClassesTaughtThisMonth = 0;
 
             await _configs.InsertOneAsync(existing, cancellationToken: ct);
         }
@@ -144,11 +157,8 @@ public class StaffKpiService : IStaffKpiService
         var update = Builders<StaffKpiConfig>.Update.Set(c => c.UpdatedAt, DateTime.UtcNow);
         if (request.Note is not null) update = update.Set(c => c.Note, request.Note);
         if (request.HeadcountTiers is not null) update = update.Set(c => c.HeadcountTiers, request.HeadcountTiers);
-        if (request.HeadcountAchieved is not null) update = update.Set(c => c.HeadcountAchieved, request.HeadcountAchieved.Value);
         if (request.PackageSalesTiers is not null) update = update.Set(c => c.PackageSalesTiers, request.PackageSalesTiers);
-        if (request.PackageSalesAchieved is not null) update = update.Set(c => c.PackageSalesAchieved, request.PackageSalesAchieved.Value);
         if (request.GoogleReviewTiers is not null) update = update.Set(c => c.GoogleReviewTiers, request.GoogleReviewTiers);
-        if (request.GoogleReviewAchieved is not null) update = update.Set(c => c.GoogleReviewAchieved, request.GoogleReviewAchieved.Value);
         if (request.CustomKpis is not null) update = update.Set(c => c.CustomKpis, request.CustomKpis);
         if (request.MaxKpiAmount is not null) update = update.Set(c => c.MaxKpiAmount, request.MaxKpiAmount.Value);
         if (request.Categories is not null) update = update.Set(c => c.Categories, request.Categories);
@@ -184,7 +194,7 @@ public class StaffKpiService : IStaffKpiService
             var staff = await _staff.Find(s => s.Id == config.StaffId).FirstOrDefaultAsync(ct);
             if (staff is null) continue;
 
-            var (achieved, _) = await ComputeAchievedAsync(config, ct);
+            var (achieved, _, _, _, _) = await ComputeAchievedAsync(config, ct);
             var bonus = Math.Round(achieved, 0, MidpointRounding.AwayFromZero);
 
             if (ownerStaffIds.Contains(config.StaffId))
@@ -257,30 +267,97 @@ public class StaffKpiService : IStaffKpiService
     private static decimal TierRewardFor(List<KpiTier> tiers, int achieved) =>
         tiers.Where(t => achieved >= t.Goal).OrderByDescending(t => t.Goal).Select(t => t.RewardAmount).FirstOrDefault();
 
+    // Studio-wide (not per-receptionist) — there is no data linking a specific
+    // checked-in attendee or package sale to the receptionist who handled it,
+    // so every reception staff member sees the same real number for the month,
+    // exactly like the legacy ReceptionistKpiService's revenue/package tiers.
+    private async Task<int> ComputeHeadcountAsync(int year, int month, CancellationToken ct)
+    {
+        var start = new DateTime(year, month, 1, 0, 0, 0, DateTimeKind.Utc);
+        var end = start.AddMonths(1);
+        var sessionIds = await _sessions
+            .Find(s => s.StartTime >= start && s.StartTime < end && s.Status == "COMPLETED")
+            .Project(s => s.Id)
+            .ToListAsync(ct);
+        if (sessionIds.Count == 0) return 0;
+
+        var clientIds = await _attendances
+            .Find(Builders<Attendance>.Filter.And(
+                Builders<Attendance>.Filter.In(a => a.CalendarSessionId, sessionIds),
+                Builders<Attendance>.Filter.In(a => a.Status, CountingAttendanceStatuses)))
+            .Project(a => a.ClientId)
+            .ToListAsync(ct);
+        return clientIds.Distinct().Count();
+    }
+
+    // Mirrors ReceptionistKpiService.CountPackageSalesAsync exactly (same
+    // ProductTypeSnapshot/ProductId fallback) — studio-wide, same reason as headcount.
+    private async Task<int> ComputePackageSalesAsync(int year, int month, CancellationToken ct)
+    {
+        var start = new DateTime(year, month, 1, 0, 0, 0, DateTimeKind.Utc);
+        var end = start.AddMonths(1);
+        var paidInvoices = await _invoices
+            .Find(i => i.Status == "PAID" && i.IssueDate >= start && i.IssueDate < end)
+            .ToListAsync(ct);
+
+        var legacyProductIds = paidInvoices
+            .SelectMany(i => i.Lines)
+            .Where(l => string.IsNullOrWhiteSpace(l.ProductTypeSnapshot) && !string.IsNullOrWhiteSpace(l.ProductId))
+            .Select(l => l.ProductId!)
+            .Distinct()
+            .ToList();
+        var legacyProducts = legacyProductIds.Count == 0
+            ? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            : (await _products.Find(p => legacyProductIds.Contains(p.Id!)).ToListAsync(ct))
+                .ToDictionary(p => p.Id!, p => p.Type ?? string.Empty, StringComparer.OrdinalIgnoreCase);
+
+        return paidInvoices
+            .SelectMany(i => i.Lines)
+            .Count(line =>
+            {
+                var productType = line.ProductTypeSnapshot;
+                if (string.IsNullOrWhiteSpace(productType) && !string.IsNullOrWhiteSpace(line.ProductId))
+                    legacyProducts.TryGetValue(line.ProductId, out productType);
+                return string.Equals(productType, "PACKAGE", StringComparison.OrdinalIgnoreCase);
+            });
+    }
+
+    // Per-receptionist — ReviewUpload.StaffId credits a specific person, unlike
+    // headcount/package sales which have no such attribution.
+    private async Task<int> ComputeGoogleReviewAsync(string staffId, int year, int month, CancellationToken ct)
+    {
+        return (int)await _reviewUploads.CountDocumentsAsync(
+            r => r.StaffId == staffId && r.Year == year && r.Month == month && r.Status == ReviewApprovalStatus.Approved,
+            cancellationToken: ct);
+    }
+
     /// <summary>
     /// Single source of truth for "how much has this config achieved" — used both
     /// for display (ToDtoAsync) and for the real payable amount applied to
     /// washout (ApplyKpiBonusToPayablesAsync), so the two can never disagree.
     /// </summary>
-    private async Task<(decimal achieved, int classesTaught)> ComputeAchievedAsync(StaffKpiConfig c, CancellationToken ct)
+    private async Task<(decimal achieved, int classesTaught, int headcount, int packageSales, int googleReviews)> ComputeAchievedAsync(StaffKpiConfig c, CancellationToken ct)
     {
         var classesTaught = c.StaffType == "INSTRUCTOR"
             ? await ComputeClassesTaughtAsync(c.StaffId, c.Year, c.Month, ct)
             : 0;
+        var headcount = c.StaffType == "RECEPTION" ? await ComputeHeadcountAsync(c.Year, c.Month, ct) : 0;
+        var packageSales = c.StaffType == "RECEPTION" ? await ComputePackageSalesAsync(c.Year, c.Month, ct) : 0;
+        var googleReviews = c.StaffType == "RECEPTION" ? await ComputeGoogleReviewAsync(c.StaffId, c.Year, c.Month, ct) : 0;
 
-        var achieved = c.HeadcountAchievedAmount()
-            + TierRewardFor(c.PackageSalesTiers, c.PackageSalesAchieved)
-            + TierRewardFor(c.GoogleReviewTiers, c.GoogleReviewAchieved)
+        var achieved = TierRewardFor(c.HeadcountTiers, headcount)
+            + TierRewardFor(c.PackageSalesTiers, packageSales)
+            + TierRewardFor(c.GoogleReviewTiers, googleReviews)
             + c.CustomKpis.Sum(x => x.AchievedAmount)
             + c.Categories.Sum(cat => cat.Lines.Sum(l => l.AchievedAmount))
             + TierRewardFor(c.ClassCountBonusTiers, classesTaught);
 
-        return (achieved, classesTaught);
+        return (achieved, classesTaught, headcount, packageSales, googleReviews);
     }
 
     private async Task<StaffKpiConfigDto> ToDtoAsync(StaffKpiConfig c, Staff staff, CancellationToken ct)
     {
-        var (achieved, classesTaught) = await ComputeAchievedAsync(c, ct);
+        var (achieved, classesTaught, headcount, packageSales, googleReviews) = await ComputeAchievedAsync(c, ct);
         var categoryMaxSum = c.Categories.Sum(cat => cat.MaxAmount);
 
         return new StaffKpiConfigDto
@@ -293,11 +370,11 @@ public class StaffKpiService : IStaffKpiService
             Month = c.Month,
             Note = c.Note,
             HeadcountTiers = c.HeadcountTiers,
-            HeadcountAchieved = c.HeadcountAchieved,
+            HeadcountAchieved = headcount,
             PackageSalesTiers = c.PackageSalesTiers,
-            PackageSalesAchieved = c.PackageSalesAchieved,
+            PackageSalesAchieved = packageSales,
             GoogleReviewTiers = c.GoogleReviewTiers,
-            GoogleReviewAchieved = c.GoogleReviewAchieved,
+            GoogleReviewAchieved = googleReviews,
             CustomKpis = c.CustomKpis,
             MaxKpiAmount = c.MaxKpiAmount,
             Categories = c.Categories,
@@ -414,13 +491,4 @@ public class StaffKpiService : IStaffKpiService
             },
         },
     };
-}
-
-internal static class StaffKpiConfigExtensions
-{
-    public static decimal HeadcountAchievedAmount(this StaffKpiConfig c)
-    {
-        var hit = c.HeadcountTiers.Where(t => c.HeadcountAchieved >= t.Goal).OrderByDescending(t => t.Goal).FirstOrDefault();
-        return hit?.RewardAmount ?? 0m;
-    }
 }

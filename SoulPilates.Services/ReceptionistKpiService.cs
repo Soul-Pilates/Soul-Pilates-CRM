@@ -84,7 +84,10 @@ public class ReceptionistKpiService : IReceptionistKpiService
         var packagePercent = ComputeTierReward(monthMetrics.PackageSalesCount, monthConfig.PackageSalesTiers);
         var reviewPercent = ComputeTierReward(EffectiveGoogleReviewCount(monthConfig, monthMetrics), monthConfig.GoogleReviewTiers);
         var taskPercent = completedTaskDays * Math.Max(0m, monthConfig.DailyTaskCompletionPercent);
-        var rewardsEnabled = monthConfig.KpiEnabled;
+        // Superseded by StaffKpiService from ReceptionEarliestMonth onward — see
+        // the matching note in ApplyReceptionistCompToPayablesAsync.
+        var legacyKpiSuperseded = new DateTime(year, month, 1, 0, 0, 0, DateTimeKind.Utc) >= StaffKpiService.ReceptionEarliestMonth;
+        var rewardsEnabled = monthConfig.KpiEnabled && !legacyKpiSuperseded;
         var effectiveRevenuePercent = rewardsEnabled ? revenuePercent : 0m;
         var effectivePackagePercent = rewardsEnabled ? packagePercent : 0m;
         var effectiveReviewPercent = rewardsEnabled ? reviewPercent : 0m;
@@ -322,7 +325,12 @@ public class ReceptionistKpiService : IReceptionistKpiService
         {
             var completedTaskDays = await CountCompletedTaskDaysAsync(receptionist.Id!, year, month, monthConfig, ct);
             var taskPercent = completedTaskDays * Math.Max(0m, monthConfig.DailyTaskCompletionPercent);
-            var unlockedPercent = monthConfig.KpiEnabled
+            // The new per-staff KPI system (StaffKpiService) pays the reception KPI
+            // bonus from ReceptionEarliestMonth onward — zero this one out so it's
+            // never paid twice. Attendance commission below is untouched: the new
+            // system has no equivalent for it.
+            var legacyKpiSuperseded = new DateTime(year, month, 1, 0, 0, 0, DateTimeKind.Utc) >= StaffKpiService.ReceptionEarliestMonth;
+            var unlockedPercent = monthConfig.KpiEnabled && !legacyKpiSuperseded
                 ? Math.Min(100m, revenuePercent + packagePercent + reviewPercent + taskPercent)
                 : 0m;
             var kpiBonus = RoundVnd(bonusPool * unlockedPercent / 100m);

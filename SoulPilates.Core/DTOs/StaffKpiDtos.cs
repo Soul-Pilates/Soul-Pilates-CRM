@@ -40,11 +40,8 @@ public class UpdateStaffKpiConfigRequest
     public string Note { get; set; } = string.Empty;
 
     public List<KpiTier>? HeadcountTiers { get; set; }
-    public int? HeadcountAchieved { get; set; }
     public List<KpiTier>? PackageSalesTiers { get; set; }
-    public int? PackageSalesAchieved { get; set; }
     public List<KpiTier>? GoogleReviewTiers { get; set; }
-    public int? GoogleReviewAchieved { get; set; }
     public List<CustomKpiItem>? CustomKpis { get; set; }
 
     public decimal? MaxKpiAmount { get; set; }
