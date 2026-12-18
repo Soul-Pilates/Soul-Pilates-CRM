@@ -48,8 +48,9 @@ public class AccountingService : IAccountingService
     private readonly IMongoCollection<Staff> _staffCollection;
     private readonly IPayrollService _payrollService;
     private readonly IReceptionistKpiService _receptionistKpi;
+    private readonly IStaffKpiService _staffKpi;
 
-    public AccountingService(MongoDbContext dbContext, ISettingsService settings, IOwnerService owners, IOwnerLoanService loans, IAuditLogger audit, INotificationPublisher notifications, IPayrollService payrollService, IReceptionistKpiService receptionistKpi)
+    public AccountingService(MongoDbContext dbContext, ISettingsService settings, IOwnerService owners, IOwnerLoanService loans, IAuditLogger audit, INotificationPublisher notifications, IPayrollService payrollService, IReceptionistKpiService receptionistKpi, IStaffKpiService staffKpi)
     {
         _expenses = dbContext.GetCollection<Expense>("Expenses");
         _capital = dbContext.GetCollection<CapitalInvestment>("CapitalInvestments");
@@ -75,6 +76,7 @@ public class AccountingService : IAccountingService
         _notifications = notifications;
         _payrollService = payrollService;
         _receptionistKpi = receptionistKpi;
+        _staffKpi = staffKpi;
 
         // Compound index on (Year, Month, OwnerStaffId) — distributions are queried
         // either per-month or per-owner-per-month, both well-covered by this key.
@@ -702,6 +704,7 @@ public class AccountingService : IAccountingService
         await ApplyReimbursementsAsync(washout);
         await ApplyBonusesAsync(washout);
         await ApplyPartnerPayoutsAsync(washout);
+        await _staffKpi.ApplyKpiBonusToPayablesAsync(washout.Year, washout.Month);
         await NormalisePayableBalancesAsync(washout);
 
         return washout;
@@ -1485,8 +1488,9 @@ public class AccountingService : IAccountingService
                         && d.OwnerStaffId == owner.StaffId)
                 .FirstOrDefaultAsync();
             if (dist is null) continue;
-            dist.BonusAmount = amount;
-            dist.TotalPayable += amount;
+            dist.TotalPayable -= dist.BonusAmount;
+            dist.BonusAmount = dist.StaffKpiBonusAmount + amount;
+            dist.TotalPayable += dist.BonusAmount;
             dist.UpdatedAt = DateTime.UtcNow;
             await _distributions.ReplaceOneAsync(d => d.Id == dist.Id, dist);
         }
@@ -1508,6 +1512,7 @@ public class AccountingService : IAccountingService
 
             existingByName.TryGetValue(name, out var prior);
             var receptionistBonus = prior?.ReceptionistKpiBonusAmount ?? 0m;
+            var staffKpiBonus = prior?.StaffKpiBonusAmount ?? 0m;
             var payable = new StaffPayable
             {
                 Id = prior?.Id,
@@ -1517,13 +1522,15 @@ public class AccountingService : IAccountingService
                 SalaryAmount = prior?.SalaryAmount ?? 0,
                 ReimbursementAmount = prior?.ReimbursementAmount ?? 0,
                 CommissionAmount = prior?.CommissionAmount ?? 0,
-                BonusAmount = receptionistBonus + amount,
+                BonusAmount = receptionistBonus + staffKpiBonus + amount,
                 ReceptionistAttendanceCommissionAmount = prior?.ReceptionistAttendanceCommissionAmount ?? 0m,
                 ReceptionistKpiBonusAmount = receptionistBonus,
+                StaffKpiBonusAmount = staffKpiBonus,
                 TotalPayable = (prior?.SalaryAmount ?? 0)
                               + (prior?.ReimbursementAmount ?? 0)
                               + (prior?.CommissionAmount ?? 0)
                               + receptionistBonus
+                              + staffKpiBonus
                               + amount,
                 PaidStatus = prior?.PaidStatus ?? "PENDING",
                 PaidAt = prior?.PaidAt,
@@ -1553,7 +1560,7 @@ public class AccountingService : IAccountingService
             var key = row.StaffName.Trim();
             var adHocBonus = sumByRecipient.GetValueOrDefault(key, 0m);
             var receptionistBonus = row.ReceptionistKpiBonusAmount;
-            var expectedBonusTotal = receptionistBonus + adHocBonus;
+            var expectedBonusTotal = receptionistBonus + row.StaffKpiBonusAmount + adHocBonus;
 
             if (row.BonusAmount != expectedBonusTotal)
             {

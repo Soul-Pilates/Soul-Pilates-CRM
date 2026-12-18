@@ -24,12 +24,18 @@ public class StaffKpiService : IStaffKpiService
     private readonly IMongoCollection<Staff> _staff;
     private readonly IMongoCollection<StaffKpiConfig> _configs;
     private readonly IMongoCollection<CalendarSession> _sessions;
+    private readonly IMongoCollection<StaffPayable> _staffPayables;
+    private readonly IMongoCollection<OwnerDistribution> _distributions;
+    private readonly IOwnerService _owners;
 
-    public StaffKpiService(MongoDbContext db)
+    public StaffKpiService(MongoDbContext db, IOwnerService owners)
     {
         _staff = db.GetCollection<Staff>("Staff");
         _configs = db.GetCollection<StaffKpiConfig>("StaffKpiConfigs");
         _sessions = db.GetCollection<CalendarSession>("CalendarSessions");
+        _staffPayables = db.GetCollection<StaffPayable>("StaffPayables");
+        _distributions = db.GetCollection<OwnerDistribution>("OwnerDistributions");
+        _owners = owners;
 
         _configs.Indexes.CreateOne(new CreateIndexModel<StaffKpiConfig>(
             Builders<StaffKpiConfig>.IndexKeys
@@ -101,6 +107,8 @@ public class StaffKpiService : IStaffKpiService
                 Month = month,
                 ConfigInitialized = true,
                 HeadcountTiers = prior is not null ? CloneTiers(prior.HeadcountTiers) : DefaultHeadcountTiers(),
+                PackageSalesTiers = prior is not null ? CloneTiers(prior.PackageSalesTiers) : DefaultPackageSalesTiers(),
+                GoogleReviewTiers = prior is not null ? CloneTiers(prior.GoogleReviewTiers) : DefaultGoogleReviewTiers(),
                 CustomKpis = prior is not null ? CloneCustom(prior.CustomKpis) : new List<CustomKpiItem>(),
                 MaxKpiAmount = prior?.MaxKpiAmount ?? 2_000_000m,
                 Categories = prior is not null ? CloneCategories(prior.Categories) : DefaultInstructorCategories(),
@@ -110,6 +118,8 @@ public class StaffKpiService : IStaffKpiService
             foreach (var c in existing.Categories) foreach (var l in c.Lines) l.AchievedAmount = 0;
             foreach (var t in existing.CustomKpis) t.AchievedAmount = 0;
             existing.HeadcountAchieved = 0;
+            existing.PackageSalesAchieved = 0;
+            existing.GoogleReviewAchieved = 0;
             existing.ClassesTaughtThisMonth = 0;
 
             await _configs.InsertOneAsync(existing, cancellationToken: ct);
@@ -135,6 +145,10 @@ public class StaffKpiService : IStaffKpiService
         if (request.Note is not null) update = update.Set(c => c.Note, request.Note);
         if (request.HeadcountTiers is not null) update = update.Set(c => c.HeadcountTiers, request.HeadcountTiers);
         if (request.HeadcountAchieved is not null) update = update.Set(c => c.HeadcountAchieved, request.HeadcountAchieved.Value);
+        if (request.PackageSalesTiers is not null) update = update.Set(c => c.PackageSalesTiers, request.PackageSalesTiers);
+        if (request.PackageSalesAchieved is not null) update = update.Set(c => c.PackageSalesAchieved, request.PackageSalesAchieved.Value);
+        if (request.GoogleReviewTiers is not null) update = update.Set(c => c.GoogleReviewTiers, request.GoogleReviewTiers);
+        if (request.GoogleReviewAchieved is not null) update = update.Set(c => c.GoogleReviewAchieved, request.GoogleReviewAchieved.Value);
         if (request.CustomKpis is not null) update = update.Set(c => c.CustomKpis, request.CustomKpis);
         if (request.MaxKpiAmount is not null) update = update.Set(c => c.MaxKpiAmount, request.MaxKpiAmount.Value);
         if (request.Categories is not null) update = update.Set(c => c.Categories, request.Categories);
@@ -157,6 +171,72 @@ public class StaffKpiService : IStaffKpiService
         await _staff.UpdateOneAsync(s => s.Id == request.StaffId, update, cancellationToken: ct);
     }
 
+    public async Task ApplyKpiBonusToPayablesAsync(int year, int month, CancellationToken ct = default)
+    {
+        var configs = await _configs.Find(c => c.Year == year && c.Month == month).ToListAsync(ct);
+        if (configs.Count == 0) return;
+
+        var roster = await _owners.ListAsync(ct);
+        var ownerStaffIds = roster.Where(o => o.IsActiveOwner).Select(o => o.StaffId).ToHashSet();
+
+        foreach (var config in configs)
+        {
+            var staff = await _staff.Find(s => s.Id == config.StaffId).FirstOrDefaultAsync(ct);
+            if (staff is null) continue;
+
+            var (achieved, _) = await ComputeAchievedAsync(config, ct);
+            var bonus = Math.Round(achieved, 0, MidpointRounding.AwayFromZero);
+
+            if (ownerStaffIds.Contains(config.StaffId))
+            {
+                var dist = await _distributions
+                    .Find(d => d.Year == year && d.Month == month && d.OwnerStaffId == config.StaffId)
+                    .FirstOrDefaultAsync(ct);
+                if (dist is null) continue; // No distribution row yet for this month — washout hasn't been computed.
+
+                var preservedOtherBonus = dist.BonusAmount - dist.StaffKpiBonusAmount;
+                dist.TotalPayable -= dist.BonusAmount;
+                dist.StaffKpiBonusAmount = bonus;
+                dist.BonusAmount = preservedOtherBonus + bonus;
+                dist.TotalPayable += dist.BonusAmount;
+                dist.UpdatedAt = DateTime.UtcNow;
+                await _distributions.ReplaceOneAsync(d => d.Id == dist.Id, dist, cancellationToken: ct);
+            }
+            else
+            {
+                var prior = await _staffPayables
+                    .Find(p => p.Year == year && p.Month == month && p.StaffName == staff.Name.Trim())
+                    .FirstOrDefaultAsync(ct);
+
+                var preservedOtherBonus = (prior?.BonusAmount ?? 0m) - (prior?.StaffKpiBonusAmount ?? 0m);
+                var row = new StaffPayable
+                {
+                    Id = prior?.Id,
+                    StaffName = staff.Name.Trim(),
+                    Year = year,
+                    Month = month,
+                    SalaryAmount = prior?.SalaryAmount ?? 0m,
+                    ReimbursementAmount = prior?.ReimbursementAmount ?? 0m,
+                    CommissionAmount = prior?.CommissionAmount ?? 0m,
+                    ReceptionistAttendanceCommissionAmount = prior?.ReceptionistAttendanceCommissionAmount ?? 0m,
+                    ReceptionistKpiBonusAmount = prior?.ReceptionistKpiBonusAmount ?? 0m,
+                    StaffKpiBonusAmount = bonus,
+                    BonusAmount = preservedOtherBonus + bonus,
+                    PaidStatus = prior?.PaidStatus ?? "PENDING",
+                    PaidAt = prior?.PaidAt,
+                    CreatedAt = prior?.CreatedAt ?? DateTime.UtcNow,
+                    UpdatedAt = DateTime.UtcNow,
+                };
+                row.TotalPayable = row.SalaryAmount + row.ReimbursementAmount + row.CommissionAmount + row.BonusAmount;
+
+                if (prior is null)
+                    await _staffPayables.InsertOneAsync(row, cancellationToken: ct);
+                else
+                    await _staffPayables.ReplaceOneAsync(p => p.Id == prior.Id, row, cancellationToken: ct);
+            }
+        }
+    }
+
     // ── Helpers ────────────────────────────────────────────────────
 
     // Classes taught is never admin-entered — it mirrors PayrollService's own
@@ -174,17 +254,33 @@ public class StaffKpiService : IStaffKpiService
             cancellationToken: ct);
     }
 
-    private async Task<StaffKpiConfigDto> ToDtoAsync(StaffKpiConfig c, Staff staff, CancellationToken ct)
+    private static decimal TierRewardFor(List<KpiTier> tiers, int achieved) =>
+        tiers.Where(t => achieved >= t.Goal).OrderByDescending(t => t.Goal).Select(t => t.RewardAmount).FirstOrDefault();
+
+    /// <summary>
+    /// Single source of truth for "how much has this config achieved" — used both
+    /// for display (ToDtoAsync) and for the real payable amount applied to
+    /// washout (ApplyKpiBonusToPayablesAsync), so the two can never disagree.
+    /// </summary>
+    private async Task<(decimal achieved, int classesTaught)> ComputeAchievedAsync(StaffKpiConfig c, CancellationToken ct)
     {
         var classesTaught = c.StaffType == "INSTRUCTOR"
             ? await ComputeClassesTaughtAsync(c.StaffId, c.Year, c.Month, ct)
             : 0;
 
         var achieved = c.HeadcountAchievedAmount()
+            + TierRewardFor(c.PackageSalesTiers, c.PackageSalesAchieved)
+            + TierRewardFor(c.GoogleReviewTiers, c.GoogleReviewAchieved)
             + c.CustomKpis.Sum(x => x.AchievedAmount)
             + c.Categories.Sum(cat => cat.Lines.Sum(l => l.AchievedAmount))
-            + c.ClassCountBonusTiers.Where(t => classesTaught >= t.Goal).OrderByDescending(t => t.Goal).Select(t => t.RewardAmount).FirstOrDefault();
+            + TierRewardFor(c.ClassCountBonusTiers, classesTaught);
 
+        return (achieved, classesTaught);
+    }
+
+    private async Task<StaffKpiConfigDto> ToDtoAsync(StaffKpiConfig c, Staff staff, CancellationToken ct)
+    {
+        var (achieved, classesTaught) = await ComputeAchievedAsync(c, ct);
         var categoryMaxSum = c.Categories.Sum(cat => cat.MaxAmount);
 
         return new StaffKpiConfigDto
@@ -198,6 +294,10 @@ public class StaffKpiService : IStaffKpiService
             Note = c.Note,
             HeadcountTiers = c.HeadcountTiers,
             HeadcountAchieved = c.HeadcountAchieved,
+            PackageSalesTiers = c.PackageSalesTiers,
+            PackageSalesAchieved = c.PackageSalesAchieved,
+            GoogleReviewTiers = c.GoogleReviewTiers,
+            GoogleReviewAchieved = c.GoogleReviewAchieved,
             CustomKpis = c.CustomKpis,
             MaxKpiAmount = c.MaxKpiAmount,
             Categories = c.Categories,
@@ -236,6 +336,18 @@ public class StaffKpiService : IStaffKpiService
         new KpiTier { Label = "30 clients", Goal = 30, RewardAmount = 300_000m },
         new KpiTier { Label = "40 clients", Goal = 40, RewardAmount = 400_000m },
         new KpiTier { Label = "50 clients", Goal = 50, RewardAmount = 500_000m },
+    };
+
+    private static List<KpiTier> DefaultPackageSalesTiers() => new()
+    {
+        new KpiTier { Label = "10 packages", Goal = 10, RewardAmount = 100_000m },
+        new KpiTier { Label = "15 packages", Goal = 15, RewardAmount = 200_000m },
+    };
+
+    private static List<KpiTier> DefaultGoogleReviewTiers() => new()
+    {
+        new KpiTier { Label = "10 reviews", Goal = 10, RewardAmount = 100_000m },
+        new KpiTier { Label = "20 reviews", Goal = 20, RewardAmount = 200_000m },
     };
 
     private static List<KpiTier> DefaultClassBonusTiers() => new()

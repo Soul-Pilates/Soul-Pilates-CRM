@@ -30,6 +30,14 @@ public class StaffPayable : BaseEntity
     public decimal ReceptionistAttendanceCommissionAmount { get; set; }
     public decimal ReceptionistKpiBonusAmount { get; set; }
 
+    /// <summary>
+    /// This staff member's achieved amount from the new per-staff KPI system
+    /// (<c>StaffKpiConfig</c> — Reception from Jan 2027, Instructor from Dec 2026).
+    /// Tracked separately from <see cref="ReceptionistKpiBonusAmount"/> (the legacy
+    /// studio-wide reception bonus) so recomputing one never clobbers the other.
+    /// </summary>
+    public decimal StaffKpiBonusAmount { get; set; }
+
     public decimal TotalPayable { get; set; }
 
     public string PaidStatus { get; set; } = "PENDING"; // "PENDING" | "PAID" | "PARTIAL"

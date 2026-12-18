@@ -75,6 +75,12 @@ public class StaffKpiConfig : BaseEntity
     /// <summary>"10 clients -> 100,000", "20 -> 200,000", etc. Goal = unique clients checked out this month.</summary>
     public List<KpiTier> HeadcountTiers { get; set; } = new();
     public int HeadcountAchieved { get; set; }
+    /// <summary>Goal = qualifying packages sold this month (kept from the legacy reception KPI).</summary>
+    public List<KpiTier> PackageSalesTiers { get; set; } = new();
+    public int PackageSalesAchieved { get; set; }
+    /// <summary>Goal = Google reviews this month (kept from the legacy reception KPI).</summary>
+    public List<KpiTier> GoogleReviewTiers { get; set; } = new();
+    public int GoogleReviewAchieved { get; set; }
     public List<CustomKpiItem> CustomKpis { get; set; } = new();
 
     // ── Instructor ─────────────────────────────────────────────────

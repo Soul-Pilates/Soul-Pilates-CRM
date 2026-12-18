@@ -12,4 +12,11 @@ public interface IStaffKpiService
     Task<StaffKpiConfigDto> UpdateConfigAsync(UpdateStaffKpiConfigRequest request, CancellationToken ct = default);
 
     Task UpdateEligibilityAsync(UpdateStaffKpiEligibilityRequest request, CancellationToken ct = default);
+
+    /// <summary>
+    /// Applies every staff member's achieved KPI bonus for the month into the
+    /// washout's payable rows (StaffPayable for regular staff, OwnerDistribution
+    /// for owner-instructors) — called from AccountingService.ComputeMonthlyWashoutAsync.
+    /// </summary>
+    Task ApplyKpiBonusToPayablesAsync(int year, int month, CancellationToken ct = default);
 }

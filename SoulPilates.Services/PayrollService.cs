@@ -144,7 +144,17 @@ public class PayrollService : IPayrollService
         var revenueSplitStaff = await _staff
             .Find(s => s.CommissionModel == "REVENUE_SPLIT")
             .ToListAsync();
-        if (revenueSplitStaff.Count > 0)
+
+        // ── Marketing commission pass ────────────────────────────────────
+        // Additive tiered % of studio revenue, stacked on top of whatever the
+        // person already earns (class commission, owner revenue-split, etc).
+        // Works for any active staff member regardless of CommissionModel —
+        // unlike the revenue-split pass above, it never replaces anything.
+        var marketingCommissionStaff = await _staff
+            .Find(s => s.IsActive && s.MarketingCommissionTiers.Count > 0)
+            .ToListAsync();
+
+        if (revenueSplitStaff.Count > 0 || marketingCommissionStaff.Count > 0)
         {
             // Commission is on studio revenue only — the "VAT (online only)" fee
             // is a pass-through surcharge, so exclude OnlineFeeAmount from the base.
@@ -160,13 +170,7 @@ public class PayrollService : IPayrollService
                 decimal pct;
                 if (staff.RevenueCommissionTiers is { Count: > 0 } rtiers)
                 {
-                    var rung = rtiers
-                        .Where(t => monthlyRevenue >= t.MinRevenue
-                                 && (t.MaxRevenue == null || monthlyRevenue < t.MaxRevenue.Value))
-                        .OrderByDescending(t => t.MinRevenue)
-                        .FirstOrDefault()
-                        ?? rtiers.OrderByDescending(t => t.MinRevenue).First();
-                    pct = NormalizeCommissionPct(rung.Percentage);
+                    pct = ResolveRevenueTierPct(rtiers, monthlyRevenue);
                 }
                 else
                 {
@@ -189,6 +193,30 @@ public class PayrollService : IPayrollService
                     rev = await ApplyCommissionOverrideAsync(staff.Id!, end, rev);
                     var r = await AggregateInstructorAsync(staff, rev, new List<CalendarSession>());
                     r.RevenueCommissionEarnings = commission;
+                    r.TotalPay += commission;
+                    if (r.TotalPay != 0m) run.Results.Add(r);
+                }
+            }
+
+            foreach (var staff in marketingCommissionStaff)
+            {
+                if (staff.EmploymentStartDate.HasValue && end < staff.EmploymentStartDate.Value) continue;
+
+                var pct = ResolveRevenueTierPct(staff.MarketingCommissionTiers, monthlyRevenue);
+                var commission = monthlyRevenue * pct;
+
+                var existingResult = run.Results.FirstOrDefault(r => r.InstructorId == staff.Id);
+                if (existingResult != null)
+                {
+                    existingResult.MarketingCommissionEarnings += commission;
+                    existingResult.TotalPay += commission;
+                }
+                else
+                {
+                    var rev = await _revisions.ResolveAsOfAsync(staff.Id!, end);
+                    rev = await ApplyCommissionOverrideAsync(staff.Id!, end, rev);
+                    var r = await AggregateInstructorAsync(staff, rev, new List<CalendarSession>());
+                    r.MarketingCommissionEarnings = commission;
                     r.TotalPay += commission;
                     if (r.TotalPay != 0m) run.Results.Add(r);
                 }
@@ -886,6 +914,21 @@ public class PayrollService : IPayrollService
     /// </summary>
     private static decimal NormalizeCommissionPct(decimal raw)
         => raw > 1m ? raw / 100m : raw;
+
+    /// <summary>
+    /// Resolves the matching rung's percentage for a revenue-tiered commission
+    /// ladder (shared by the revenue-split and marketing commission passes).
+    /// </summary>
+    private static decimal ResolveRevenueTierPct(List<RevenueCommissionTier> tiers, decimal monthlyRevenue)
+    {
+        var rung = tiers
+            .Where(t => monthlyRevenue >= t.MinRevenue
+                     && (t.MaxRevenue == null || monthlyRevenue < t.MaxRevenue.Value))
+            .OrderByDescending(t => t.MinRevenue)
+            .FirstOrDefault()
+            ?? tiers.OrderByDescending(t => t.MinRevenue).First();
+        return NormalizeCommissionPct(rung.Percentage);
+    }
 
     /// <summary>
     /// Computes payout for a single group class on the <c>FIXED_HEADCOUNT</c> model.

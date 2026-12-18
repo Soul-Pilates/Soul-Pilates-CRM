@@ -55,6 +55,13 @@ public class OwnerDistribution : BaseEntity
     public decimal BonusAmount { get; set; }
 
     /// <summary>
+    /// This owner's achieved amount from the new per-staff KPI system, when the
+    /// owner also holds an instructor/reception role eligible for it. Tracked
+    /// separately so recomputing it never clobbers any other bonus component.
+    /// </summary>
+    public decimal StaffKpiBonusAmount { get; set; }
+
+    /// <summary>
     /// Loan-related delta for the month (P2-S04). Positive means money flowing
     /// to this owner (lender repayment received); negative means a deduction
     /// (borrower's repayment to the lender). 0 in P2-S03.

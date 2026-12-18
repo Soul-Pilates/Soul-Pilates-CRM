@@ -14,6 +14,10 @@ public class StaffKpiConfigDto
 
     public List<KpiTier> HeadcountTiers { get; set; } = new();
     public int HeadcountAchieved { get; set; }
+    public List<KpiTier> PackageSalesTiers { get; set; } = new();
+    public int PackageSalesAchieved { get; set; }
+    public List<KpiTier> GoogleReviewTiers { get; set; } = new();
+    public int GoogleReviewAchieved { get; set; }
     public List<CustomKpiItem> CustomKpis { get; set; } = new();
 
     public decimal MaxKpiAmount { get; set; }
@@ -37,6 +41,10 @@ public class UpdateStaffKpiConfigRequest
 
     public List<KpiTier>? HeadcountTiers { get; set; }
     public int? HeadcountAchieved { get; set; }
+    public List<KpiTier>? PackageSalesTiers { get; set; }
+    public int? PackageSalesAchieved { get; set; }
+    public List<KpiTier>? GoogleReviewTiers { get; set; }
+    public int? GoogleReviewAchieved { get; set; }
     public List<CustomKpiItem>? CustomKpis { get; set; }
 
     public decimal? MaxKpiAmount { get; set; }

@@ -108,5 +108,12 @@ public class InstructorPayrollResult
     /// </summary>
     public decimal RevenueCommissionEarnings { get; set; }
 
+    /// <summary>
+    /// Additive marketing commission (tiered % of total studio revenue) from
+    /// <see cref="SoulPilates.Core.Entities.Staff.MarketingCommissionTiers"/>.
+    /// Stacks on top of class/revenue-split earnings; zero for staff without it.
+    /// </summary>
+    public decimal MarketingCommissionEarnings { get; set; }
+
     public decimal TotalPay { get; set; }
 }

@@ -118,6 +118,18 @@ public class Staff : BaseEntity
     /// </summary>
     public List<RevenueCommissionTier> RevenueCommissionTiers { get; set; } = new();
 
+    /// <summary>
+    /// Additive marketing commission — a tiered % of the studio's total monthly
+    /// (paid, ex-VAT) revenue, stacked ON TOP of whatever this person already
+    /// earns from their own <see cref="CommissionModel"/>. Unlike
+    /// <see cref="RevenueCommissionTiers"/> (which only applies when
+    /// CommissionModel == "REVENUE_SPLIT" and replaces per-class pay), this
+    /// field works for any active staff member regardless of their commission
+    /// model and never replaces anything — it's a bonus line on top.
+    /// e.g. Nakko: 0% under 100M, 2% 100-150M, 2.5% 150-200M, 3% 200-250M, 4% 250M+.
+    /// </summary>
+    public List<RevenueCommissionTier> MarketingCommissionTiers { get; set; } = new();
+
     // Bank details for payroll
     public string? BankName { get; set; }
     public string? BankAccountNumber { get; set; }

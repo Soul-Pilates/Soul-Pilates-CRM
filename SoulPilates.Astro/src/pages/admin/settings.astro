@@ -1927,6 +1927,30 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       </div>
     </div>
 
+    <div id="skpiPackageSalesPanel" class="card" style="margin-bottom:16px;">
+      <div class="card-header"><div class="card-title">Package Sales KPI</div><div class="card-subtitle">"10 packages → 100,000", etc. Flat VND amount unlocked once the goal is hit this month. Paid package sales only.</div></div>
+      <div class="card-body">
+        <div id="skpiPackageSalesTierList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;"></div>
+        <button type="button" class="btn btn-secondary btn-sm" id="skpiAddPackageSalesTier">+ Add tier</button>
+        <div class="form-group" style="margin-top:14px;max-width:260px;">
+          <label class="form-label">Qualifying packages sold this month (admin-entered)</label>
+          <input type="number" class="form-control" id="skpiPackageSalesAchieved" min="0" />
+        </div>
+      </div>
+    </div>
+
+    <div id="skpiGoogleReviewPanel" class="card" style="margin-bottom:16px;">
+      <div class="card-header"><div class="card-title">Google Review KPI</div><div class="card-subtitle">"10 reviews → 100,000", etc. Flat VND amount unlocked once the goal is hit this month.</div></div>
+      <div class="card-body">
+        <div id="skpiGoogleReviewTierList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;"></div>
+        <button type="button" class="btn btn-secondary btn-sm" id="skpiAddGoogleReviewTier">+ Add tier</button>
+        <div class="form-group" style="margin-top:14px;max-width:260px;">
+          <label class="form-label">Google reviews this month (admin-entered)</label>
+          <input type="number" class="form-control" id="skpiGoogleReviewAchieved" min="0" />
+        </div>
+      </div>
+    </div>
+
     <div id="skpiCustomPanelReception" class="card" style="margin-bottom:16px;">
       <div class="card-header"><div class="card-title">Custom KPIs</div><div class="card-subtitle">Free-text KPI with its own dedicated amount. Mark achieved manually.</div></div>
       <div class="card-body">
@@ -5060,6 +5084,10 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   function renderSkpiAll() {
     renderTierList(document.getElementById("skpiHeadcountTierList"), skpiConfig.headcountTiers, null);
     document.getElementById("skpiHeadcountAchieved").value = skpiConfig.headcountAchieved ?? 0;
+    renderTierList(document.getElementById("skpiPackageSalesTierList"), skpiConfig.packageSalesTiers, null);
+    document.getElementById("skpiPackageSalesAchieved").value = skpiConfig.packageSalesAchieved ?? 0;
+    renderTierList(document.getElementById("skpiGoogleReviewTierList"), skpiConfig.googleReviewTiers, null);
+    document.getElementById("skpiGoogleReviewAchieved").value = skpiConfig.googleReviewAchieved ?? 0;
     renderCustomList();
     document.getElementById("skpiMaxKpiAmount").value = skpiConfig.maxKpiAmount ?? 0;
     renderCategoryList();
@@ -5112,6 +5140,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     skpiType = type;
     document.querySelectorAll(".skpi-subtab").forEach((b) => b.classList.toggle("active", b.dataset.subtab === type));
     document.getElementById("skpiReceptionPanel").style.display = type === "RECEPTION" ? "" : "none";
+    document.getElementById("skpiPackageSalesPanel").style.display = type === "RECEPTION" ? "" : "none";
+    document.getElementById("skpiGoogleReviewPanel").style.display = type === "RECEPTION" ? "" : "none";
     document.getElementById("skpiCustomPanelReception").style.display = type === "RECEPTION" ? "" : "none";
     document.getElementById("skpiInstructorPanel").style.display = type === "INSTRUCTOR" ? "" : "none";
     skpiClampToEarliest();
@@ -5144,6 +5174,14 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     skpiConfig.headcountTiers.push(skpiNewTier());
     renderTierList(document.getElementById("skpiHeadcountTierList"), skpiConfig.headcountTiers, null);
   });
+  document.getElementById("skpiAddPackageSalesTier").addEventListener("click", () => {
+    skpiConfig.packageSalesTiers.push(skpiNewTier());
+    renderTierList(document.getElementById("skpiPackageSalesTierList"), skpiConfig.packageSalesTiers, null);
+  });
+  document.getElementById("skpiAddGoogleReviewTier").addEventListener("click", () => {
+    skpiConfig.googleReviewTiers.push(skpiNewTier());
+    renderTierList(document.getElementById("skpiGoogleReviewTierList"), skpiConfig.googleReviewTiers, null);
+  });
   document.getElementById("skpiAddCustom").addEventListener("click", () => {
     skpiConfig.customKpis.push({ label: "", maxAmount: 0, achievedAmount: 0 });
     renderCustomList();
@@ -5173,6 +5211,10 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       note: skpiConfig.note || "",
       headcountTiers: skpiConfig.headcountTiers,
       headcountAchieved: parseInt(document.getElementById("skpiHeadcountAchieved").value) || 0,
+      packageSalesTiers: skpiConfig.packageSalesTiers,
+      packageSalesAchieved: parseInt(document.getElementById("skpiPackageSalesAchieved").value) || 0,
+      googleReviewTiers: skpiConfig.googleReviewTiers,
+      googleReviewAchieved: parseInt(document.getElementById("skpiGoogleReviewAchieved").value) || 0,
       customKpis: skpiConfig.customKpis,
       maxKpiAmount: parseFloat(document.getElementById("skpiMaxKpiAmount").value) || 0,
       categories: skpiConfig.categories,
