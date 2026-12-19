@@ -36,6 +36,15 @@ public interface IInvoiceService
     /// Supports partial refunds. Requires a reason and refund method.
     /// </summary>
     Task<object> RefundInvoiceAsync(string invoiceId, decimal amount, string refundMethod, string reason);
+
+    /// <summary>
+    /// Corrects a payment's method after the fact (e.g. logged as CASH by mistake,
+    /// actually BANK_TRANSFER). Updates the Payment row and re-syncs the invoice's
+    /// denormalised PaymentMethod from its earliest payment, so revenue-by-method
+    /// reporting (washout, analytics, Money Tracker) moves the amount to the right
+    /// bucket on the next read — Payment rows are the real source of truth there.
+    /// </summary>
+    Task<InvoiceDetailDto> UpdatePaymentMethodAsync(string invoiceId, string paymentId, string newMethod, string? reason);
 }
 
 /// <summary>Lightweight DTO for the dashboard "Recent Invoices" widget.</summary>

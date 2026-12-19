@@ -387,6 +387,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
       // For credit invoices with no payment records, synthesise a descriptive row
       const isCreditInvoice = inv.paymentMethod === 'CREDIT';
+      const canEditMethod = inv.status !== 'VOIDED' && inv.status !== 'REFUNDED';
       let paymentsHtml;
       if (inv.payments.length > 0) {
         paymentsHtml = inv.payments.map(p => {
@@ -397,7 +398,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           return `
           <tr${p.amountPaid < 0 ? ' style="color:var(--color-danger);"' : ''}>
             <td class="text-sm">${new Date(p.paymentDate).toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric' })}</td>
-            <td class="text-sm">${p.paymentMethod}</td>
+            <td class="text-sm">${p.paymentMethod}${canEditMethod && p.amountPaid > 0 ? ` <button class="btn btn-secondary btn-sm" style="padding:1px 8px;font-size:11px;margin-left:6px;" onclick="showMethodForm('${id}','${p.id}','${p.paymentMethod}')">${t('admin.invoices.changeMethod')}</button>` : ''}</td>
             <td class="text-sm font-semibold" style="text-align:right;font-variant-numeric:tabular-nums;">${p.amountPaid < 0 ? '(' + fmt(-p.amountPaid) + ')' : fmt(p.amountPaid)}${feeNote}</td>
           </tr>`;
         }).join('');
@@ -504,6 +505,41 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       }
       setTimeout(() => URL.revokeObjectURL(url), 30000);
     } catch (e) { window.showToast?.(t('admin.invoices.receiptFailed'), 'error'); }
+  };
+
+  // ── Change payment method (fix a mis-recorded tender after the fact) ──
+  const PAYMENT_METHODS = ['CASH', 'BANK_TRANSFER', 'MOMO', 'ZALO_PAY', 'CREDIT_CARD', 'STRIPE', 'WISE'];
+  window.showMethodForm = function(invoiceId, paymentId, current) {
+    const form = document.getElementById('actionForm');
+    form.style.display = 'block';
+    form.innerHTML = `
+      <div class="card" style="border:1px solid var(--color-border);border-radius:var(--radius-sm);padding:16px;">
+        <div style="font-weight:600;margin-bottom:8px;">${t('admin.invoices.changeMethodTitle')}</div>
+        <select class="form-control" id="newMethod" style="margin-bottom:8px;">
+          ${PAYMENT_METHODS.map(m => `<option value="${m}"${m === current ? ' selected' : ''}>${m}</option>`).join('')}
+        </select>
+        <input type="text" class="form-control" id="methodReason" placeholder="${t('admin.invoices.methodReasonPlaceholder')}" style="margin-bottom:8px;" />
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-primary btn-sm" onclick="submitMethod('${invoiceId}','${paymentId}')">${t('admin.invoices.saveMethod')}</button>
+          <button class="btn btn-secondary btn-sm" onclick="document.getElementById('actionForm').style.display='none'">${t('admin.invoices.cancel')}</button>
+        </div>
+      </div>`;
+  };
+
+  window.submitMethod = async function(invoiceId, paymentId) {
+    const paymentMethod = document.getElementById('newMethod').value;
+    const reason = document.getElementById('methodReason').value.trim();
+    try {
+      const res = await fetch(`${API}/api/invoice/${invoiceId}/payments/${paymentId}/method`, {
+        method: 'PUT',
+        headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ paymentMethod, reason: reason || null }),
+      });
+      if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err.error || 'Failed'); }
+      window.showToast?.(t('admin.invoices.methodChanged'), 'success');
+      loadInvoices();
+      openDetail(invoiceId);
+    } catch (e) { alert(e.message); }
   };
 
   // ── Void Form ──────────────────────────────────────────────────

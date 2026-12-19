@@ -209,6 +209,24 @@ public class InvoiceController : ControllerBase
         return Ok(new { status = "voided" });
     }
 
+    /// <summary>Corrects a payment's method after the fact (e.g. logged as cash by mistake).</summary>
+    [HttpPut("{id}/payments/{paymentId}/method")]
+    [Authorize(Roles = "Admin,Accountant")]
+    public async Task<IActionResult> UpdatePaymentMethod(string id, string paymentId, [FromBody] UpdatePaymentMethodRequest req)
+    {
+        if (string.IsNullOrWhiteSpace(req?.PaymentMethod))
+            return BadRequest(new { error = "paymentMethod is required." });
+        try
+        {
+            var result = await _invoiceService.UpdatePaymentMethodAsync(id, paymentId, req.PaymentMethod, req.Reason);
+            return Ok(result);
+        }
+        catch (System.InvalidOperationException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
     /// <summary>Refund an invoice (full or partial).</summary>
     [HttpPost("{id}/refund")]
     [Authorize(Roles = "Admin")]
@@ -281,6 +299,12 @@ public class AddPaymentRequest
 public class VoidInvoiceRequest
 {
     public string Reason { get; set; } = string.Empty;
+}
+
+public class UpdatePaymentMethodRequest
+{
+    public string PaymentMethod { get; set; } = string.Empty;
+    public string? Reason { get; set; }
 }
 
 public class RefundInvoiceRequest

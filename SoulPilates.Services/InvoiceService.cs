@@ -970,4 +970,47 @@ public class InvoiceService : IInvoiceService
             refundPaymentId = refundPayment.Id,
         };
     }
+
+    private static readonly HashSet<string> ValidCorrectedPaymentMethods = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "CASH", "BANK_TRANSFER", "MOMO", "ZALO_PAY", "CREDIT_CARD", "STRIPE", "WISE",
+    };
+
+    public async Task<InvoiceDetailDto> UpdatePaymentMethodAsync(string invoiceId, string paymentId, string newMethod, string? reason)
+    {
+        if (!ValidCorrectedPaymentMethods.Contains(newMethod))
+            throw new InvalidOperationException($"'{newMethod}' is not a valid payment method.");
+
+        var invoice = await _invoices.Find(i => i.Id == invoiceId).FirstOrDefaultAsync()
+            ?? throw new InvalidOperationException("Invoice not found.");
+        var payment = await _payments.Find(p => p.Id == paymentId && p.InvoiceId == invoiceId).FirstOrDefaultAsync()
+            ?? throw new InvalidOperationException("Payment not found on this invoice.");
+
+        var previousMethod = payment.PaymentMethod;
+        if (!string.Equals(previousMethod, newMethod, StringComparison.OrdinalIgnoreCase))
+        {
+            await _payments.UpdateOneAsync(
+                p => p.Id == paymentId,
+                Builders<Payment>.Update.Set(p => p.PaymentMethod, newMethod));
+
+            // Re-sync the invoice's denormalised PaymentMethod from the earliest
+            // payment — matches how the invoice list already derives it live.
+            var allPayments = await _payments.Find(p => p.InvoiceId == invoiceId).SortBy(p => p.PaymentDate).ToListAsync();
+            var earliestMethod = allPayments.FirstOrDefault()?.PaymentMethod;
+            await _invoices.UpdateOneAsync(
+                i => i.Id == invoiceId,
+                Builders<Invoice>.Update.Set(i => i.PaymentMethod, earliestMethod));
+
+            await _audit.LogAsync(
+                action: "PAYMENT_METHOD_CORRECTED",
+                entityType: "Invoice",
+                entityId: invoiceId,
+                entityLabel: invoice.InvoiceNumber,
+                before: new { paymentId, paymentMethod = previousMethod },
+                after: new { paymentId, paymentMethod = newMethod },
+                metadata: new { reason });
+        }
+
+        return (await GetInvoiceDetailAsync(invoiceId))!;
+    }
 }
