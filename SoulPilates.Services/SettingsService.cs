@@ -35,6 +35,7 @@ public class SettingsService : ISettingsService
         new() { Key = "bookings", Label = "Bookings", Path = "/admin/bookings" },
         new() { Key = "expenses", Label = "Expenses & P&L", Path = "/admin/expenses" },
         new() { Key = "washout", Label = "Washout", Path = "/admin/washout" },
+        new() { Key = "money-tracker", Label = "Money Tracker", Path = "/admin/money-tracker" },
         new() { Key = "analytics", Label = "Analytics", Path = "/admin/analytics" },
         new() { Key = "kpi-bonus", Label = "KPI Bonus", Path = "/admin/kpi-bonus" },
         new() { Key = "staff", Label = "Team", Path = "/admin/staff" },
@@ -504,6 +505,7 @@ public class SettingsService : ISettingsService
                     "bookings",
                     "expenses",
                     "washout",
+                    "money-tracker",
                     "analytics",
                     "staff",
                 },
@@ -559,6 +561,9 @@ public class SettingsService : ISettingsService
                 isEnabled = true;
                 if (!enabledModules.Contains("settings", StringComparer.OrdinalIgnoreCase))
                     enabledModules.Add("settings");
+                // Stored admin configs predate this module; admin must always see it.
+                if (!enabledModules.Contains("money-tracker", StringComparer.OrdinalIgnoreCase))
+                    enabledModules.Add("money-tracker");
                 enabledModules = enabledModules
                     .Distinct(StringComparer.OrdinalIgnoreCase)
                     .OrderBy(moduleKey => knownModules[moduleKey])

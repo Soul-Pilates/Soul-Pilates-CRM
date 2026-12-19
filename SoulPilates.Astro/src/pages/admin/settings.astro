@@ -2349,6 +2349,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       { key: "bookings", label: isVi ? "Đặt lịch" : "Bookings" },
       { key: "expenses", label: isVi ? "Chi phí & Lãi lỗ" : "Expenses & P&L" },
       { key: "washout", label: isVi ? "Washout" : "Washout" },
+      { key: "money-tracker", label: isVi ? "Theo dõi tiền" : "Money Tracker" },
       { key: "analytics", label: isVi ? "Phân tích" : "Analytics" },
       { key: "kpi-bonus", label: isVi ? "Thưởng KPI" : "KPI Bonus" },
       { key: "staff", label: isVi ? "Đội ngũ" : "Team" },
@@ -2594,6 +2595,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
   function isRoleModuleLocked(roleKey, moduleKey) {
     if (moduleKey === "settings") return true;
+    if (roleKey === "admin" && moduleKey === "money-tracker") return true;
     return false;
   }
 
@@ -2625,6 +2627,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         "bookings",
         "expenses",
         "washout",
+        "money-tracker",
         "analytics",
         "staff",
       ],
