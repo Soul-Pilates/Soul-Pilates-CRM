@@ -587,8 +587,11 @@ public class SettingsService : ISettingsService
     {
         if (current == null || normalised == null) return false;
 
-        var left = NormaliseRoleAccessSettings(current);
-        var right = NormaliseRoleAccessSettings(normalised);
+        // Compare the stored settings as-is against the normalised copy; normalising
+        // both sides made every pair look identical, so new modules never reached
+        // already-stored role configs.
+        var left = current;
+        var right = normalised;
         if (current.Count != right.Count) return false;
         if (left.Count != right.Count) return false;
 
