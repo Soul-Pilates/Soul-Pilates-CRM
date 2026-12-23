@@ -703,6 +703,7 @@ public class AccountingService : IAccountingService
         // reflects edits with no manual cleanup. The order matters: every adjustment
         // composes onto the equity allocation, then TotalPayable is finalised.
         await EmitOwnerDistributionsAsync(washout, routing);
+        await RemoveUnpaidStaffRowsForOwnersAsync(washout);
         await ApplyPayrollToPayablesAsync(washout, monthPayrolls);
         await ApplyMonthlySalariesToPayablesAsync(washout);
         await ApplyLoanAdjustmentsAsync(washout);
@@ -1074,6 +1075,30 @@ public class AccountingService : IAccountingService
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// Active owners are paid through <see cref="OwnerDistribution"/> only. Someone who
+    /// becomes an owner part-way through a month still has the <see cref="StaffPayable"/>
+    /// row from an earlier compute, and the later passes all skip owners, so the old
+    /// commission would be listed (and could be paid) a second time. Paid rows stay:
+    /// they record money that has already gone out.
+    /// </summary>
+    private async Task RemoveUnpaidStaffRowsForOwnersAsync(MonthlyWashout washout)
+    {
+        var ownerNames = (await _owners.ListAsync())
+            .Where(o => o.IsActiveOwner && !string.IsNullOrWhiteSpace(o.Name))
+            .Select(o => o.Name.Trim())
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (ownerNames.Count == 0) return;
+
+        var unpaid = await _staffPayables
+            .Find(p => p.Year == washout.Year && p.Month == washout.Month && p.PaidStatus == "PENDING")
+            .ToListAsync();
+        var leftovers = unpaid.Where(p => ownerNames.Contains(p.StaffName.Trim())).Select(p => p.Id).ToList();
+        if (leftovers.Count == 0) return;
+
+        await _staffPayables.DeleteManyAsync(Builders<StaffPayable>.Filter.In(p => p.Id, leftovers));
     }
 
     private async Task EmitOwnerDistributionsAsync(MonthlyWashout washout, StripeRoutingContext routing)

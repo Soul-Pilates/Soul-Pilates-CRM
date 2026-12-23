@@ -237,4 +237,31 @@ public class WashoutLockTests : IClassFixture<MongoFixture>, IAsyncLifetime
         summary.StaffPayables.Should().BeEmpty();
         summary.OutstandingLoans.Should().BeEmpty();
     }
+
+    [Fact]
+    public async Task Compute_drops_the_unpaid_staff_row_of_someone_who_is_now_an_owner()
+    {
+        await SeedTwoOwnersAsync();
+        var payables = _ctx.GetCollection<StaffPayable>("StaffPayables");
+        StaffPayable Row(string name, int month, string status) => new()
+        {
+            StaffName = name, Year = 2026, Month = month,
+            CommissionAmount = 1_000_000m, TotalPayable = 1_000_000m, PaidStatus = status,
+        };
+        await payables.InsertManyAsync(new[]
+        {
+            Row("Santino", 5, "PENDING"), // left over from before Santino became an owner
+            Row("Nhi", 5, "PENDING"),     // not an owner: keeps their row
+            Row("Santino", 6, "PAID"),    // money already sent: stays on record
+        });
+
+        await _accounting.ComputeMonthlyWashoutAsync(5, 2026);
+        await _accounting.ComputeMonthlyWashoutAsync(6, 2026);
+
+        var may = (await _accounting.GetWashoutSummaryAsync(5, 2026)).StaffPayables;
+        may.Should().ContainSingle(s => s.StaffName == "Nhi");
+        may.Should().NotContain(s => s.StaffName == "Santino");
+        var june = (await _accounting.GetWashoutSummaryAsync(6, 2026)).StaffPayables;
+        june.Should().ContainSingle(s => s.StaffName == "Santino" && s.PaidStatus == "PAID");
+    }
 }
