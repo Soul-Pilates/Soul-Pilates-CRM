@@ -15,6 +15,7 @@ using SoulPilates.Infrastructure.Data;
 
 namespace SoulPilates.Tests.Fixtures;
 
+// Use [Collection("API host")] on consumers. Serilog bootstrap is process-wide.
 // Run the real HTTP pipeline with a test database and no background jobs.
 public abstract class ApiHttpFixture : IAsyncLifetime
 {

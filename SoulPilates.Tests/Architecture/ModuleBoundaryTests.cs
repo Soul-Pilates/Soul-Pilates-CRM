@@ -1,6 +1,9 @@
+using Microsoft.AspNetCore.Mvc;
+using SoulPilates.Modules.Administration;
+using SoulPilates.Modules.Catalog;
 using SoulPilates.Modules.Equipment;
-using SoulPilates.Modules.Equipment.Contracts;
-using SoulPilates.Modules.Equipment.Presentation;
+using SoulPilates.Modules.Media;
+using SoulPilates.Modules.StudioRentals;
 using SoulPilates.SharedKernel;
 
 namespace SoulPilates.Tests.Architecture;
@@ -8,21 +11,26 @@ namespace SoulPilates.Tests.Architecture;
 public class ModuleBoundaryTests
 {
     [Fact]
-    public void Equipment_only_exposes_its_contracts_controller_and_registration()
-    {
-        var exported = typeof(EquipmentModule).Assembly.GetExportedTypes();
-        Assert.All(exported, type => Assert.True(
-            type == typeof(EquipmentModule) || type == typeof(EquipmentController) ||
-            type.Namespace == typeof(IEquipmentService).Namespace, type.FullName));
-    }
+    public void Kernel_has_no_application_dependencies() =>
+        Assert.DoesNotContain(typeof(BaseEntity).Assembly.GetReferencedAssemblies(),
+            a => a.Name!.StartsWith("SoulPilates."));
 
-    [Fact]
-    public void Equipment_depends_only_on_shared_kernel_and_kernel_has_no_application_dependencies()
+    [Theory]
+    [InlineData(typeof(EquipmentModule), "SoulPilates.SharedKernel")]
+    [InlineData(typeof(AdministrationModule), "SoulPilates.SharedKernel")]
+    [InlineData(typeof(CatalogModule), "SoulPilates.SharedKernel", "SoulPilates.Modules.Administration")]
+    [InlineData(typeof(MediaModule), "SoulPilates.Modules.Equipment")]
+    [InlineData(typeof(StudioRentalsModule), "SoulPilates.Modules.Administration", "SoulPilates.Modules.Catalog")]
+    public void Modules_only_expose_contracts_controllers_and_registration_and_use_approved_dependencies(
+        Type registration, params string[] allowed)
     {
-        var kernel = typeof(BaseEntity).Assembly;
-        var module = typeof(EquipmentModule).Assembly;
-        Assert.DoesNotContain(kernel.GetReferencedAssemblies(), a => a.Name!.StartsWith("SoulPilates."));
-        Assert.All(module.GetReferencedAssemblies().Where(a => a.Name!.StartsWith("SoulPilates.")),
-            a => Assert.Equal(kernel.GetName().Name, a.Name));
+        var assembly = registration.Assembly;
+        var contracts = registration.Namespace + ".Contracts";
+        Assert.All(assembly.GetExportedTypes(), type => Assert.True(
+            type == registration || type.Namespace == contracts ||
+            (type.Namespace == registration.Namespace + ".Presentation" && type.IsSubclassOf(typeof(ControllerBase))),
+            type.FullName));
+        Assert.All(assembly.GetReferencedAssemblies().Where(a => a.Name!.StartsWith("SoulPilates.")),
+            a => Assert.Contains(a.Name!, allowed));
     }
 }

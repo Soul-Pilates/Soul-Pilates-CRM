@@ -9,6 +9,10 @@
     <Project Path="BuildingBlocks/SoulPilates.SharedKernel/SoulPilates.SharedKernel.csproj" />
   </Folder>
   <Folder Name="/Modules/">
+    <Project Path="Modules/SoulPilates.Modules.StudioRentals/SoulPilates.Modules.StudioRentals.csproj" />
+    <Project Path="Modules/SoulPilates.Modules.Media/SoulPilates.Modules.Media.csproj" />
+    <Project Path="Modules/SoulPilates.Modules.Catalog/SoulPilates.Modules.Catalog.csproj" />
+    <Project Path="Modules/SoulPilates.Modules.Administration/SoulPilates.Modules.Administration.csproj" />
     <Project Path="Modules/SoulPilates.Modules.Equipment/SoulPilates.Modules.Equipment.csproj" />
   </Folder>
 </Solution>

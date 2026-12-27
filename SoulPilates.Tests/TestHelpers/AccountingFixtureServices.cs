@@ -8,8 +8,11 @@ namespace SoulPilates.Tests.Services;
 
 internal static class AccountingFixtureServices
 {
+    public static MerchandiseSkuService Inventory(MongoDbContext db, INotificationPublisher? notifications = null) =>
+        new(db.Database, new SkuInvoiceQuery(db), new LowStockNotifier(notifications ?? new NoOpNotificationPublisher()));
+
     public static SettingsService Settings(MongoDbContext db) =>
-        new(db, new ConfigurationManager { ["JwtSettings:Secret"] = "isolated-test-settings-only" });
+        new(db.Database, new StripeOwnerQuery(db), new ConfigurationManager { ["JwtSettings:Secret"] = "isolated-test-settings-only" });
 
     public static AccountingService Accounting(MongoDbContext db, ISettingsService settings,
         IOwnerService owners, IOwnerLoanService loans) =>

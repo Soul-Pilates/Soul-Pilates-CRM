@@ -1,46 +1,14 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using MongoDB.Bson;
 using MongoDB.Driver;
-using SoulPilates.Core.Interfaces;
 using SoulPilates.Tests.Fixtures;
 
 namespace SoulPilates.Tests.Integration;
 
-public sealed class EquipmentHttpFixture : ApiHttpFixture
-{
-    public HashSet<string> Keys { get; } = [];
-
-    protected override void ConfigureTestServices(IServiceCollection services)
-    {
-        services.RemoveAll<IMediaStorage>();
-        services.AddSingleton<IMediaStorage>(new TestStorage(Keys));
-    }
-
-    private sealed class TestStorage(HashSet<string> keys) : IMediaStorage
-    {
-        private const string Prefix = "https://storage.test/";
-        public Task<string> UploadImageAsync(Stream input, string key, int? maxDimensionPx, CancellationToken ct)
-        {
-            keys.Add(key);
-            return Task.FromResult(key);
-        }
-
-        public Task DeleteAsync(string key, CancellationToken ct)
-        {
-            keys.Remove(key);
-            return Task.CompletedTask;
-        }
-
-        public string PublicUrlFor(string key) => Prefix + key;
-        public string? KeyFromUrl(string? url) => url?.StartsWith(Prefix) == true ? url[Prefix.Length..] : null;
-    }
-}
-
-public sealed class EquipmentHttpTests(EquipmentHttpFixture fixture) : IClassFixture<EquipmentHttpFixture>
+[Collection("API host")]
+public sealed class EquipmentHttpTests(MediaHttpFixture fixture) : IClassFixture<MediaHttpFixture>
 {
     private const string Route = "/api/equipment";
 

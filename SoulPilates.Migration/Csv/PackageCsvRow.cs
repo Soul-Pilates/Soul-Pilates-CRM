@@ -21,7 +21,7 @@ public sealed class PackageCsvRow
     [Name("Client ID")]
     public string? client_sheet_id { get; set; }
 
-    /// <summary>The sheet's product name, e.g. "10 Group Class Pack". Used to look up the imported <see cref="SoulPilates.Core.Entities.Product"/>.</summary>
+    /// <summary>The sheet's product name, e.g. "10 Group Class Pack". Used to look up the imported <see cref="SoulPilates.Modules.Catalog.Contracts.Product"/>.</summary>
     [Name("Package Type")]
     public string? package_type { get; set; }
 

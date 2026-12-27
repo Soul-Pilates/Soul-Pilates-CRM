@@ -30,7 +30,7 @@ public partial class PaymentService : IPaymentService, IPayOsService
     private readonly IMongoCollection<Staff> _staff;
     // Issue #2 / #4 — needed to compute upsell suggestions and read Invoice rows
     // for the package-purchase intent flow.
-    private readonly IMongoCollection<SoulPilates.Core.Entities.Product> _products;
+    private readonly IMongoCollection<SoulPilates.Modules.Catalog.Contracts.Product> _products;
     private readonly IMongoCollection<ClientPackage> _clientPackages;
     private readonly IMongoCollection<CustomerAccount> _accounts;
     private readonly IMongoCollection<SoulPilates.Core.Entities.Invoice> _invoices;
@@ -63,7 +63,7 @@ public partial class PaymentService : IPaymentService, IPayOsService
         _blueprints = db.GetCollection<ClassBlueprint>("ClassBlueprints");
         _processedEvents = db.GetCollection<StripeProcessedEvent>("StripeProcessedEvents");
         _staff = db.GetCollection<Staff>("Staff");
-        _products = db.GetCollection<SoulPilates.Core.Entities.Product>("Products");
+        _products = db.GetCollection<SoulPilates.Modules.Catalog.Contracts.Product>("Products");
         _clientPackages = db.GetCollection<ClientPackage>("ClientPackages");
         _invoices = db.GetCollection<SoulPilates.Core.Entities.Invoice>("Invoices");
         _accounts = db.GetCollection<CustomerAccount>("CustomerAccounts");

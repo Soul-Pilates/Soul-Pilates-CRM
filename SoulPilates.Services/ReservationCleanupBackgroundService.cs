@@ -8,12 +8,12 @@ namespace SoulPilates.Services;
 /// <summary>
 /// Background service that periodically sweeps for abandoned RESERVED
 /// attendances and releases their capacity slots. Reads the admin-configured
-/// <see cref="Core.Entities.GlobalSettings.ReservationExpiryMinutes"/> and
-/// <see cref="Core.Entities.GlobalSettings.ReservationCleanupIntervalMinutes"/>
+/// <see cref="GlobalSettings.ReservationExpiryMinutes"/> and
+/// <see cref="GlobalSettings.ReservationCleanupIntervalMinutes"/>
 /// on each tick so changes take effect without a restart.
 ///
 /// <para>
-/// When <see cref="Core.Entities.GlobalSettings.EnableReservationSystem"/>
+/// When <see cref="GlobalSettings.EnableReservationSystem"/>
 /// is <c>false</c>, the job still runs (to clean up any orphaned rows from
 /// before the toggle was flipped) but logs an info message and uses the
 /// default 15-minute expiry.

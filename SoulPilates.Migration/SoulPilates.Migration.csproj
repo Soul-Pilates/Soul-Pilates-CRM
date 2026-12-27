@@ -26,4 +26,10 @@
     <PackageReference Include="CsvHelper" Version="33.1.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Administration/SoulPilates.Modules.Administration.csproj" />
+    <Using Include="SoulPilates.Modules.Administration.Contracts" />
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Catalog/SoulPilates.Modules.Catalog.csproj" />
+    <Using Include="SoulPilates.Modules.Catalog.Contracts" />
+  </ItemGroup>
 </Project>

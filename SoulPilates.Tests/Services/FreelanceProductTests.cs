@@ -43,10 +43,10 @@ public class FreelanceProductTests : IClassFixture<MongoFixture>, IAsyncLifetime
             DatabaseName = dbName,
         });
         _ctx = new MongoDbContext(options);
-        var skuSvc = new MerchandiseSkuService(_ctx, new SoulPilates.Tests.TestHelpers.NoOpNotificationPublisher());
+        var skuSvc = AccountingFixtureServices.Inventory(_ctx);
         _invoiceSvc = new InvoiceService(_ctx, new NoopRenderer(), new NoopEmail(), skuSvc, new SoulPilates.Tests.TestHelpers.NoOpAuditLogger());
         _walletSvc = new WalletService(_ctx, new SoulPilates.Tests.TestHelpers.NoOpAuditLogger());
-        _productSvc = new ProductService(_ctx);
+        _productSvc = new ProductService(_ctx.Database);
         return Task.CompletedTask;
     }
 

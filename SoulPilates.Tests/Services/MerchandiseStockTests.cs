@@ -45,8 +45,8 @@ public class MerchandiseStockTests : IClassFixture<MongoFixture>, IAsyncLifetime
             DatabaseName = dbName,
         });
         _ctx = new MongoDbContext(options);
-        _skuSvc = new MerchandiseSkuService(_ctx, new SoulPilates.Tests.TestHelpers.NoOpNotificationPublisher());
-        _receiptSvc = new StockReceiptService(_ctx, _skuSvc);
+        _skuSvc = AccountingFixtureServices.Inventory(_ctx);
+        _receiptSvc = new StockReceiptService(_ctx.Database, _skuSvc);
         _invoiceSvc = new InvoiceService(_ctx, new NoopRenderer(), new NoopEmail(), _skuSvc, new SoulPilates.Tests.TestHelpers.NoOpAuditLogger());
         return Task.CompletedTask;
     }

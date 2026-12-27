@@ -12,6 +12,10 @@ WORKDIR /src
 COPY SoulPilates.slnx ./
 COPY Directory.Build.props Directory.Build.targets ./
 COPY BuildingBlocks/SoulPilates.SharedKernel/SoulPilates.SharedKernel.csproj BuildingBlocks/SoulPilates.SharedKernel/
+COPY Modules/SoulPilates.Modules.Administration/SoulPilates.Modules.Administration.csproj Modules/SoulPilates.Modules.Administration/
+COPY Modules/SoulPilates.Modules.Catalog/SoulPilates.Modules.Catalog.csproj Modules/SoulPilates.Modules.Catalog/
+COPY Modules/SoulPilates.Modules.Media/SoulPilates.Modules.Media.csproj Modules/SoulPilates.Modules.Media/
+COPY Modules/SoulPilates.Modules.StudioRentals/SoulPilates.Modules.StudioRentals.csproj Modules/SoulPilates.Modules.StudioRentals/
 COPY Modules/SoulPilates.Modules.Equipment/SoulPilates.Modules.Equipment.csproj Modules/SoulPilates.Modules.Equipment/
 COPY SoulPilates.Core/*.csproj                 SoulPilates.Core/
 COPY SoulPilates.Infrastructure/*.csproj       SoulPilates.Infrastructure/

@@ -47,7 +47,7 @@ public class InvoiceCategorySnapshotTests : IClassFixture<MongoFixture>, IAsyncL
         var loans = new OwnerLoanService(_ctx, new SoulPilates.Tests.TestHelpers.NoOpAuditLogger());
         _accounting = AccountingFixtureServices.Accounting(_ctx, settings, owners, loans);
 
-        var skuSvc = new MerchandiseSkuService(_ctx, new SoulPilates.Tests.TestHelpers.NoOpNotificationPublisher());
+        var skuSvc = AccountingFixtureServices.Inventory(_ctx);
         _invoiceService = new InvoiceService(
             _ctx,
             new NoopRenderer(),

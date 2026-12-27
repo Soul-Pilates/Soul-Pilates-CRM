@@ -44,7 +44,7 @@ public class PayOsTests : IClassFixture<MongoFixture>, IAsyncLifetime
         var audit = new NoOpAuditLogger();
         var email = new NoOpEmailService();
         var wallet = new NoOpWalletService();
-        invoices = new(db, new Renderer(), email, new MerchandiseSkuService(db, notifications), audit);
+        invoices = new(db, new Renderer(), email, AccountingFixtureServices.Inventory(db, notifications), audit);
         service = new(db, settings, NullLogger<PaymentService>.Instance, audit, notifications, invoices, wallet, email, gateway);
         sePay = new(db, settings, NullLogger<PaymentService>.Instance, audit, notifications, invoices, wallet, email, gateway, Config);
         schedule = new(db, wallet, null!, notifications, email, settings, invoices);

@@ -2,8 +2,9 @@
 
 ## Responsibilities
 The .NET 10 backend is migrating to a [modular monolith](docs/modular-monolith.md).
-Equipment lives in Modules/SoulPilates.Modules.Equipment. Use its Contracts from outside the module.
-Only its repository owns the Equipment collection. SharedKernel contains BaseEntity.
+Equipment, Media, Administration, Catalog and StudioRentals queries live under Modules.
+Use Contracts from outside each module. Register legacy integrations in SoulPilates.Services/ModuleAdapters.
+SharedKernel contains BaseEntity and the shared settings encryption helper.
 The following boundaries apply to the remaining legacy code.
 
 ## Critical Boundaries

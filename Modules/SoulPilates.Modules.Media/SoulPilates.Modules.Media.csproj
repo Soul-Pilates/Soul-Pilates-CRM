@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="AWSSDK.S3" Version="4.0.13" />
+    <PackageReference Include="SixLabors.ImageSharp" Version="3.1.5" />
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Equipment/SoulPilates.Modules.Equipment.csproj" />
+  </ItemGroup>
+</Project>

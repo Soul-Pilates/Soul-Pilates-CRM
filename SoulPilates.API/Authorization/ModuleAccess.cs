@@ -51,7 +51,7 @@ public sealed class ModuleAuthorizationHandler : AuthorizationHandler<ModuleRequ
         if (string.IsNullOrEmpty(role)) return;
 
         var settings = await _settings.GetAsync();
-        var roleAccess = (settings.RoleAccessSettings ?? new List<Core.Entities.RoleAccessSetting>())
+        var roleAccess = (settings.RoleAccessSettings ?? new List<RoleAccessSetting>())
             .FirstOrDefault(x => string.Equals(x.RoleKey, role, StringComparison.OrdinalIgnoreCase));
 
         if (roleAccess is { IsEnabled: true } &&

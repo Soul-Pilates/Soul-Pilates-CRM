@@ -7,7 +7,7 @@ namespace SoulPilates.Services;
 
 /// <summary>
 /// Issue #5 — hosted timer that drives <see cref="IRetentionReminderService.SendDueRemindersAsync"/>.
-/// Tick cadence comes from <see cref="Core.Entities.GlobalSettings.RetentionReminderTickHours"/>,
+/// Tick cadence comes from <see cref="GlobalSettings.RetentionReminderTickHours"/>,
 /// re-read on every iteration so an admin edit takes effect on the next loop without restarting
 /// the process.
 /// </summary>

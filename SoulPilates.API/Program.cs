@@ -1,4 +1,8 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using SoulPilates.Modules.Administration;
+using SoulPilates.Modules.Catalog;
+using SoulPilates.Modules.Media;
+using SoulPilates.Modules.StudioRentals;
 using SoulPilates.Modules.Equipment;
 using SoulPilates.API.Extensions;
 using Microsoft.IdentityModel.Tokens;
@@ -86,11 +90,8 @@ try
 
     builder.Services.AddSingleton<MongoDbContext>();
     builder.Services.AddScoped<IAuthService, AuthService>();
-    builder.Services.AddScoped<IProductService, ProductService>();
     builder.Services.AddScoped<IClientService, ClientService>();
-    builder.Services.AddScoped<IMerchandiseSkuService, MerchandiseSkuService>();
     builder.Services.AddScoped<IVoucherTrafficService, VoucherTrafficService>();
-    builder.Services.AddScoped<IStockReceiptService, StockReceiptService>();
     builder.Services.AddScoped<IInvoiceService, InvoiceService>();
     builder.Services.AddScoped<IWalletService, WalletService>();
     // P4-S02 — Waitlist must be registered before SchedulingService and CustomerAuthService
@@ -110,7 +111,6 @@ try
     builder.Services.AddScoped<IVisitorAnalyticsService, VisitorAnalyticsService>();
     builder.Services.AddScoped<IStaffService, StaffService>();
     builder.Services.AddScoped<IStaffShiftService, StaffShiftService>();
-    builder.Services.AddScoped<IStudioRentalService, StudioRentalService>();
     builder.Services.AddScoped<IReceptionistKpiService, ReceptionistKpiService>();
     builder.Services.AddScoped<IStaffKpiService, StaffKpiService>();
     builder.Services.AddScoped<ICashReconciliationService, CashReconciliationService>();
@@ -137,9 +137,7 @@ try
     builder.Services.AddHttpClient<IPayOsGateway, PayOsGateway>(http => http.Timeout = TimeSpan.FromSeconds(6))
         .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
     builder.Services.AddHostedService<PayOsReconciliationWorker>();
-    builder.Services.AddSingleton<IMediaStorage, MediaStorageService>();
     builder.Services.AddSingleton<IDocumentRenderer, QuestPdfDocumentRenderer>();
-    builder.Services.AddScoped<ISettingsService, SettingsService>();
 
     // Per-module authorization: "Module:{key}" policies, granted by role default
     // (RoleAccessSettings) OR per-user `module` claim (User.AllowedAdminModules).
@@ -159,12 +157,12 @@ try
     builder.Services.AddHttpClient<ITiktokEventsService, TiktokEventsService>();
     builder.Services.AddScoped<IInstructorService, InstructorService>();
     builder.Services.AddSingleton(sp => sp.GetRequiredService<MongoDbContext>().Database);
+    builder.Services.AddLegacyModuleAdapters();
     builder.Services.AddEquipmentModule();
-    // P4-S04 — Audit log infrastructure. IHttpContextAccessor lets the logger
-    // resolve the calling actor / IP from the ambient HTTP request.
-    builder.Services.AddHttpContextAccessor();
-    builder.Services.AddScoped<IAuditLogger, AuditLogger>();
-    builder.Services.AddScoped<IAuditLogService, AuditLogService>();
+    builder.Services.AddStudioRentalsModule();
+    builder.Services.AddMediaModule(builder.Configuration);
+    builder.Services.AddCatalogModule();
+    builder.Services.AddAdministrationModule();
     builder.Services.AddHostedService<PackageExpiryBackgroundService>();
     builder.Services.AddHostedService<BookingReminderBackgroundService>();
     builder.Services.AddHostedService<RetentionReminderBackgroundService>();
@@ -201,9 +199,6 @@ try
     // via the admin dashboard (Settings → Payments → Stripe Configuration).
     // PaymentService reads them on-demand via ISettingsService. No
     // IOptions<StripeSettings> or appsettings binding is needed.
-
-    builder.Services.Configure<StorageSettings>(
-        builder.Configuration.GetSection("StorageSettings"));
 
     // Configure Admin Seed
     builder.Services.Configure<AdminSeedSettings>(

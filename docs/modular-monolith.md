@@ -4,7 +4,7 @@
 
 Backend .NET 10 chạy trong một tiến trình ASP.NET Core và dùng chung MongoDB. Mỗi module sở hữu nghiệp vụ và các collection của mình. API Host cấu hình JWT, middleware, logging, Swagger và đăng ký module. Astro tiếp tục gọi HTTP API hiện hành. Migration vẫn là CLI riêng.
 
-Giai đoạn 1 đã tách Equipment. Các chức năng còn lại chạy qua Core, Services và Infrastructure hiện có. SharedKernel chứa BaseEntity và các thuộc tính BSON dùng chung. MongoDbContext vẫn ở Infrastructure. Host lấy IMongoDatabase từ context này để module có thể sử dụng cùng kết nối và database mà không tham chiếu các project cũ.
+Giai đoạn 1 đã tách Equipment. Giai đoạn 2 đã tách Media, Catalog, Administration và phần truy vấn của StudioRentals. Các chức năng còn lại chạy qua Core, Services và Infrastructure hiện có. SharedKernel chứa BaseEntity cùng thuộc tính BSON và SettingsEncryptionHelper dùng chung giữa cấu hình Stripe và PayOS. MongoDbContext vẫn ở Infrastructure. Host lấy IMongoDatabase từ context này để module có thể sử dụng cùng kết nối và database mà không tham chiếu các project cũ.
 
 ## Equipment
 
@@ -15,9 +15,22 @@ Giai đoạn 1 đã tách Equipment. Các chức năng còn lại chạy qua Cor
 - ClassBlueprint và Attendance tiếp tục lưu ID hoặc tên thiết bị tại thời điểm ghi nhận. Xóa thiết bị không sửa dữ liệu lịch sử.
 - Migration chưa có lệnh riêng cho Equipment. Dữ liệu hiện có dùng nguyên BSON ObjectId và tên trường. Có thể quay lại image backend trước đó mà không đổi database.
 
+## Giai đoạn 2
+
+| Module | Công việc trong module | Phụ thuộc bên ngoài |
+| --- | --- | --- |
+| Media | Controller quản lý ảnh và IMediaStorage, cấu hình S3, xử lý WebP | Equipment qua IEquipmentService. IMediaTargets chuyển yêu cầu ảnh nhân viên và lớp học đến Staff và Scheduling |
+| Administration | Settings, cấu hình Stripe, mẫu email, cấu hình lịch, phân bổ theo tháng và AuditLogs | IStripeOwnerQuery đếm chủ sở hữu nhận thanh toán. Hai route payos-keys vẫn nằm ở host vì phụ thuộc IPayOsGateway |
+| Catalog | CRUD sản phẩm, SKU, kiểm tra và cập nhật tồn kho, cảnh báo tồn thấp, phiếu nhập | IAuditLogger từ Administration. ISkuInvoiceQuery kiểm tra hóa đơn trước khi xóa SKU. ILowStockNotifier chuyển thông báo cho hệ thống cũ |
+| StudioRentals | Dashboard, danh sách lớp, giảng viên, số dư gói, công nợ và cấu hình cho thuê | IProductNameQuery từ Catalog, ISettingsService từ Administration và IRentalQueries đọc dữ liệu cũ |
+
+Host đăng ký AddLegacyModuleAdapters để kết nối các interface với Services. IRentalQueries chỉ trả về các trường phục vụ báo cáo. Controller StudioRentalOperations ở host vẫn gọi Staff và Scheduling để tạo giảng viên, tra cứu loại lớp, tạo lớp và chốt sĩ số. Chuyển các endpoint này khi có contract tương ứng của Staff và Scheduling.
+
+Các model Product, MerchandiseSku, GlobalSettings và AuditLog trong Contracts giữ định dạng BSON và JSON cũ để những chỗ đọc dữ liệu, snapshot hóa đơn và Migration tiếp tục dùng được. Core tham chiếu Catalog và Administration cho các kiểu dùng chung trong giai đoạn chuyển tiếp. Các module không tham chiếu ngược về Core. Một số service cũ vẫn đọc Products trực tiếp. Seed, simulator và Migration còn truy cập riêng phục vụ nhập dữ liệu. SettingsService hiện ghi Settings và MonthlyAllocationOverrides. Tên GlobalSettings trong một số lệnh Migration cũ được giữ nguyên.
+
 ## Bản đồ chuyển đổi
 
-Chỉ Equipment đã có quyền ghi tập trung. Các dòng sau là đích chuyển đổi theo đợt, dựa trên các collection đang dùng. Các collection nghiệp vụ vẫn có thể được nhiều service cũ truy cập trong thời gian chuyển tiếp.
+Hai đợt đầu đã được triển khai với các ngoại lệ nêu trên. Các dòng sau là đích chuyển đổi theo đợt. Một số collection vẫn có thể được nhiều service cũ truy cập trong thời gian chuyển tiếp.
 
 | Đợt | Module | Collection hoặc nguồn dữ liệu chính |
 | --- | --- | --- |
@@ -40,7 +53,7 @@ Chỉ Equipment đã có quyền ghi tập trung. Các dòng sau là đích chuy
 | 7 | Reporting | DashboardLayouts và truy vấn chỉ đọc được liệt kê khi tách từng báo cáo |
 | 8 | Migration | MigrationImportLog và lệnh nhập dữ liệu qua contract của từng module |
 
-Khi tách Scheduling, thay lần lượt các truy cập chéo đến Staff, ClientPackages, Invoices, Payments, Clients, Products và CustomerAccounts. Nếu chủ sở hữu chưa chuyển đổi, khai báo interface bên module sử dụng và đăng ký adapter cho service cũ ở host. Khi tách Payments, kiểm tra lại webhook lặp, khóa thanh toán và cả hai cấu hình build. Chỉ bỏ các project cũ khi API, tác vụ nền và Migration đã chuyển hết phụ thuộc.
+Khi tách Staff và Scheduling, thay các adapter truy vấn và cập nhật ảnh tương ứng. Khi tách Scheduling, thay lần lượt các truy cập chéo đến Staff, ClientPackages, Invoices, Payments, Clients, Products và CustomerAccounts. Nếu chủ sở hữu chưa chuyển đổi, khai báo interface bên module sử dụng và đăng ký adapter cho service cũ ở host. Khi tách Payments, kiểm tra lại webhook lặp, khóa thanh toán và cả hai cấu hình build. Chỉ bỏ các project cũ khi API, tác vụ nền và Migration đã chuyển hết phụ thuộc.
 
 ## Cách thêm module
 
@@ -60,4 +73,4 @@ docker build -f SoulPilates.API/Dockerfile --build-arg PAYMENT_BUILD=STANDARD .
 docker build -f SoulPilates.API/Dockerfile --build-arg PAYMENT_BUILD=PAYOS_SIMULATOR .
 ```
 
-Khi triển khai staging, kiểm tra danh sách thiết bị công khai, sửa thiết bị và thao tác ảnh bằng tài khoản Admin. Theo dõi lỗi 5xx, lỗi tạo index và lỗi phân quyền trên hai nhóm route. Nếu phát hiện hồi quy, triển khai lại image trước đó.
+Khi triển khai staging, kiểm tra danh sách thiết bị và gói tập công khai, thao tác ảnh với kho S3 thử nghiệm, tồn kho và lịch sử tặng hàng, cấu hình Admin và công nợ thuê phòng. Theo dõi lỗi 5xx, lỗi tạo index và lỗi phân quyền trên các nhóm route đã tách. Nếu phát hiện hồi quy, triển khai lại image trước đó.

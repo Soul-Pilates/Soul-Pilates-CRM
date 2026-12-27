@@ -31,7 +31,7 @@ public class ManagementAccessController : ControllerBase
             ?? string.Empty;
         var roleKey = role.Trim().ToLowerInvariant();
 
-        var roleAccess = (settings.RoleAccessSettings ?? new List<SoulPilates.Core.Entities.RoleAccessSetting>())
+        var roleAccess = (settings.RoleAccessSettings ?? new List<RoleAccessSetting>())
             .FirstOrDefault(x => string.Equals(x.RoleKey, roleKey, StringComparison.OrdinalIgnoreCase));
 
         // Per-user access (User.AllowedAdminModules) arrives as `module` claims.

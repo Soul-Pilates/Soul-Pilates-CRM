@@ -83,6 +83,7 @@ public sealed class PayOsHttpFixture : ApiHttpFixture
 
 }
 
+[Collection("API host")]
 public sealed class PayOsHttpTests(PayOsHttpFixture fixture) : IClassFixture<PayOsHttpFixture>
 {
     private const string Config = "/api/settings/payos-keys";

@@ -35,4 +35,16 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Administration/SoulPilates.Modules.Administration.csproj" />
+    <Using Include="SoulPilates.Modules.Administration.Contracts" />
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Catalog/SoulPilates.Modules.Catalog.csproj" />
+    <Using Include="SoulPilates.Modules.Catalog.Contracts" />
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Media/SoulPilates.Modules.Media.csproj" />
+    <Using Include="SoulPilates.Modules.Media.Contracts" />
+    <ProjectReference Include="../Modules/SoulPilates.Modules.StudioRentals/SoulPilates.Modules.StudioRentals.csproj" />
+    <Using Include="SoulPilates.Modules.StudioRentals.Contracts" />
+    <Using Include="SoulPilates.Modules.Administration.Application" />
+    <Using Include="SoulPilates.Modules.Catalog.Application" />
+  </ItemGroup>
 </Project>
