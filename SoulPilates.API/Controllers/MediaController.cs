@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using SoulPilates.Core.Configuration;
 using SoulPilates.Core.Interfaces;
+using SoulPilates.Modules.Equipment.Contracts;
 using SoulPilates.Services;
 
 namespace SoulPilates.API.Controllers;

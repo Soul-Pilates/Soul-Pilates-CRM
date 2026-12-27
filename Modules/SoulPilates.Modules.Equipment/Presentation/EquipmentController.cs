@@ -1,9 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using SoulPilates.Core.Entities;
-using SoulPilates.Core.Interfaces;
+using SoulPilates.Modules.Equipment.Contracts;
 
-namespace SoulPilates.API.Controllers;
+namespace SoulPilates.Modules.Equipment.Presentation;
 
 [ApiController]
 [Route("api/equipment")]
@@ -55,7 +54,7 @@ public class EquipmentController : ControllerBase
     /// <summary>Creates a new equipment item.</summary>
     [HttpPost]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> Create([FromBody] Equipment payload, CancellationToken ct)
+    public async Task<IActionResult> Create([FromBody] EquipmentDto payload, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(payload.Name))
             return BadRequest(new { error = "Equipment name is required." });
@@ -67,7 +66,7 @@ public class EquipmentController : ControllerBase
     /// <summary>Replaces an existing equipment item (full update).</summary>
     [HttpPut("{id}")]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> Update(string id, [FromBody] Equipment payload, CancellationToken ct)
+    public async Task<IActionResult> Update(string id, [FromBody] EquipmentDto payload, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(payload.Name))
             return BadRequest(new { error = "Equipment name is required." });

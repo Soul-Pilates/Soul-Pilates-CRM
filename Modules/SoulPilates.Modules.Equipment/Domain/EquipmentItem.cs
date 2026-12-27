@@ -1,7 +1,6 @@
-using MongoDB.Bson;
-using MongoDB.Bson.Serialization.Attributes;
+using SoulPilates.SharedKernel;
 
-namespace SoulPilates.Core.Entities;
+namespace SoulPilates.Modules.Equipment.Domain;
 
 /// <summary>
 /// A named piece of studio equipment that can be assigned to class blueprints.
@@ -9,7 +8,7 @@ namespace SoulPilates.Core.Entities;
 /// without code changes. Each entry carries display metadata (description, image)
 /// that surfaces on the customer booking portal and the class-type selection.
 /// </summary>
-public class Equipment : BaseEntity
+internal sealed class EquipmentItem : BaseEntity
 {
     /// <summary>Human-readable display name, e.g. "Reformer", "Wunda Chair".</summary>
     public string Name { get; set; } = null!;

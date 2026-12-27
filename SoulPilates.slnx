@@ -5,5 +5,11 @@
   <Project Path="SoulPilates.Migration/SoulPilates.Migration.csproj" />
   <Project Path="SoulPilates.Services/SoulPilates.Services.csproj" />
   <Project Path="SoulPilates.Tests/SoulPilates.Tests.csproj" />
+  <Folder Name="/BuildingBlocks/">
+    <Project Path="BuildingBlocks/SoulPilates.SharedKernel/SoulPilates.SharedKernel.csproj" />
+  </Folder>
+  <Folder Name="/Modules/">
+    <Project Path="Modules/SoulPilates.Modules.Equipment/SoulPilates.Modules.Equipment.csproj" />
+  </Folder>
 </Solution>
 

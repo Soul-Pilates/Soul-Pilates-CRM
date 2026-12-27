@@ -1,0 +1,63 @@
+# Modular Monolith trong Soul Pilates CRM
+
+## Quyết định kiến trúc
+
+Backend .NET 10 chạy trong một tiến trình ASP.NET Core và dùng chung MongoDB. Mỗi module sở hữu nghiệp vụ và các collection của mình. API Host cấu hình JWT, middleware, logging, Swagger và đăng ký module. Astro tiếp tục gọi HTTP API hiện hành. Migration vẫn là CLI riêng.
+
+Giai đoạn 1 đã tách Equipment. Các chức năng còn lại chạy qua Core, Services và Infrastructure hiện có. SharedKernel chứa BaseEntity và các thuộc tính BSON dùng chung. MongoDbContext vẫn ở Infrastructure. Host lấy IMongoDatabase từ context này để module có thể sử dụng cùng kết nối và database mà không tham chiếu các project cũ.
+
+## Equipment
+
+- API Host gọi `AddEquipmentModule()` để đăng ký MVC Application Part, service và repository theo request.
+- EquipmentController nhận EquipmentDto. EquipmentService quản lý ID, thời điểm tạo, cập nhật và quy tắc giữ ảnh. MongoEquipmentRepository sở hữu collection `Equipment` và index `ix_active_sort_created` trên IsActive, SortOrder, CreatedAt.
+- `GET /api/equipment/public` cho phép khách xem thiết bị đang hoạt động. Danh sách sắp theo SortOrder rồi CreatedAt tăng dần. CRUD tại `/api/equipment` và `/api/equipment/{id}` yêu cầu Admin.
+- MediaController giữ `POST` và `DELETE /api/media/equipment-image/{equipmentId}`. Controller dùng IEquipmentService để lấy thông tin và đổi URL. Gửi URL trống khi sửa thiết bị giữ ảnh cũ. Xóa qua Media mới đặt URL về null.
+- ClassBlueprint và Attendance tiếp tục lưu ID hoặc tên thiết bị tại thời điểm ghi nhận. Xóa thiết bị không sửa dữ liệu lịch sử.
+- Migration chưa có lệnh riêng cho Equipment. Dữ liệu hiện có dùng nguyên BSON ObjectId và tên trường. Có thể quay lại image backend trước đó mà không đổi database.
+
+## Bản đồ chuyển đổi
+
+Chỉ Equipment đã có quyền ghi tập trung. Các dòng sau là đích chuyển đổi theo đợt, dựa trên các collection đang dùng. Các collection nghiệp vụ vẫn có thể được nhiều service cũ truy cập trong thời gian chuyển tiếp.
+
+| Đợt | Module | Collection hoặc nguồn dữ liệu chính |
+| --- | --- | --- |
+| 1 | Equipment | Equipment |
+| 2 | Media | Kho đối tượng. URL thuộc bản ghi của module nghiệp vụ |
+| 2 | StudioRentals | Đọc Staff, CalendarSessions, ClientPackages, Invoices, Payments, Products qua các hợp đồng truy vấn |
+| 2 | Catalog | Products, MerchandiseSkus, StockReceipts, LowStockAlerts |
+| 2 | Administration | Settings, GlobalSettings, AuditLogs |
+| 3 | Identity | Users, CustomerAccounts, RoleModuleDefinitions |
+| 3 | Clients | Clients |
+| 3 | Staff | Staff, StaffShifts, StaffRateRevisions, InstructorContracts |
+| 4 | Memberships | ClientPackages, PackageFreezes, PackageLedgerLogs |
+| 4 | Scheduling | CalendarSessions, Attendances, ClassBlueprints, Waitlist |
+| 5 | Billing | Invoices |
+| 5 | Payments | Payments, PaymentRecords, PaymentLocks, PaymentReferences, PaymentReviews, PayOsAttempts, PayOsSettings, StripeProcessedEvents |
+| 6 | Accounting | Expenses, CapitalInvestments, MonthlyWashouts, MonthlyAllocationOverrides, OwnerProfiles, OwnerDistributions, OwnerLoans, OwnerLoanPayments, ReimbursementSettleBatches, PartnerPayables, StaffPayables |
+| 6 | Payroll | PayrollRuns, Bonuses, MonthlyCommissionOverrides, RefereePayouts, ReceptionistDailyCustomTasks, ReceptionistDailyTaskLogs, ReceptionistKpiMonthOverrides |
+| 7 | Marketing | Partners, Promotions, PromoRedemptions, VoucherBatches, VoucherRedemptions, VoucherTrafficLogs, VisitorEvents, ReviewUploads |
+| 7 | Notifications | EmailLogs, NotificationRules, PushSubscriptions |
+| 7 | Reporting | DashboardLayouts và truy vấn chỉ đọc được liệt kê khi tách từng báo cáo |
+| 8 | Migration | MigrationImportLog và lệnh nhập dữ liệu qua contract của từng module |
+
+Khi tách Scheduling, thay lần lượt các truy cập chéo đến Staff, ClientPackages, Invoices, Payments, Clients, Products và CustomerAccounts. Nếu chủ sở hữu chưa chuyển đổi, khai báo interface bên module sử dụng và đăng ký adapter cho service cũ ở host. Khi tách Payments, kiểm tra lại webhook lặp, khóa thanh toán và cả hai cấu hình build. Chỉ bỏ các project cũ khi API, tác vụ nền và Migration đã chuyển hết phụ thuộc.
+
+## Cách thêm module
+
+1. Ghi nhận route, phân quyền, JSON, BSON, index, tác vụ nền và các nơi đang ghi dữ liệu. Chạy test HTTP trên mã cũ để có kết quả đối chiếu.
+2. Tạo project net10.0 trong `Modules/SoulPilates.Modules.<Tên>`. Thêm vào solution, project host, test và bước COPY trước restore của Dockerfile.
+3. Đặt DTO và interface công khai trong Contracts. Dùng internal cho Domain, Application và Infrastructure. Presentation chỉ công khai controller. Đăng ký module bằng một extension method. Chỉ project test được truy cập internals.
+4. SharedKernel không tham chiếu project khác. Module chỉ tham chiếu SharedKernel hoặc module khác qua Contracts. MSBuild kiểm tra ProjectReference và chặn vòng phụ thuộc. Thêm test cho bề mặt public và danh sách phụ thuộc cho phép của từng module.
+5. Chuyển từng nơi gọi, kể cả CLI và tác vụ nền nếu có. Xóa implementation cũ sau khi kiểm tra mọi nơi sử dụng. Không đổi định dạng dữ liệu trong PR tách module.
+6. Chạy các lệnh dưới đây với .NET 10 và Docker. MongoFixture dùng Testcontainers mặc định hoặc MONGO_TEST_URI trỏ tới MongoDB kiểm thử. Fixture tạo và xóa database riêng.
+
+```sh
+dotnet build SoulPilates.slnx
+dotnet run --no-build --project SoulPilates.Migration -- --help
+dotnet test SoulPilates.Tests --filter 'FullyQualifiedName~Architecture|FullyQualifiedName~Modules.Equipment|FullyQualifiedName~Integration'
+dotnet test SoulPilates.slnx
+docker build -f SoulPilates.API/Dockerfile --build-arg PAYMENT_BUILD=STANDARD .
+docker build -f SoulPilates.API/Dockerfile --build-arg PAYMENT_BUILD=PAYOS_SIMULATOR .
+```
+
+Khi triển khai staging, kiểm tra danh sách thiết bị công khai, sửa thiết bị và thao tác ảnh bằng tài khoản Admin. Theo dõi lỗi 5xx, lỗi tạo index và lỗi phân quyền trên hai nhóm route. Nếu phát hiện hồi quy, triển khai lại image trước đó.

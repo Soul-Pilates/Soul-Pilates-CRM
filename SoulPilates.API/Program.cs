@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using SoulPilates.Modules.Equipment;
 using SoulPilates.API.Extensions;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
@@ -157,7 +158,8 @@ try
     builder.Services.AddHttpClient<IMetaConversionsService, MetaConversionsService>();
     builder.Services.AddHttpClient<ITiktokEventsService, TiktokEventsService>();
     builder.Services.AddScoped<IInstructorService, InstructorService>();
-    builder.Services.AddScoped<IEquipmentService, EquipmentService>();
+    builder.Services.AddSingleton(sp => sp.GetRequiredService<MongoDbContext>().Database);
+    builder.Services.AddEquipmentModule();
     // P4-S04 — Audit log infrastructure. IHttpContextAccessor lets the logger
     // resolve the calling actor / IP from the ambient HTTP request.
     builder.Services.AddHttpContextAccessor();

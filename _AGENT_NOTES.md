@@ -1,7 +1,10 @@
 # Agent Context: .NET Backend Architecture (Soul Pilates)
 
 ## Responsibilities
-This is the root of the .NET 10 solution mapping to the Soul Pilates business logic ecosystem. It follows a strict N-Tier (Clean Architecture) principle to decouple logic across API, Core, Services, and Infrastructure.
+The .NET 10 backend is migrating to a [modular monolith](docs/modular-monolith.md).
+Equipment lives in Modules/SoulPilates.Modules.Equipment. Use its Contracts from outside the module.
+Only its repository owns the Equipment collection. SharedKernel contains BaseEntity.
+The following boundaries apply to the remaining legacy code.
 
 ## Critical Boundaries
 - **Core Layer**: Contains domain Entities and Interfaces. No business logic or external dependencies allowed here.

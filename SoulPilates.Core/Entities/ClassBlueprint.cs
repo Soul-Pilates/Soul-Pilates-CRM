@@ -27,7 +27,7 @@ public class ClassBlueprint : BaseEntity
                                                                  //   Populated from the FIRST entry of EquipmentTypes.
 
     /// <summary>
-    /// Reference to the <see cref="Equipment"/> document chosen in the blueprint editor.
+    /// Reference to the equipment document chosen in the blueprint editor.
     /// Null on old blueprints that only have a free-text EquipmentType.
     /// When set, the booking portal shows the equipment's full image and description.
     /// Legacy singular FK kept for backward compat; populated from the FIRST entry of EquipmentIds.
@@ -37,7 +37,7 @@ public class ClassBlueprint : BaseEntity
 
     /// <summary>
     /// SPM-71 — A class blueprint may use more than one piece of equipment.
-    /// Ordered list of <see cref="Equipment"/> document IDs (parallel to
+    /// Ordered list of equipment document IDs (parallel to
     /// <see cref="EquipmentTypes"/>). The legacy singular <see cref="EquipmentId"/>
     /// is kept populated from the FIRST entry for backward compatibility.
     /// Defaults to an empty list so existing MongoDB documents (which only have

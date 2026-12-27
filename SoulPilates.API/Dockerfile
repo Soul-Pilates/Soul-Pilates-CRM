@@ -10,7 +10,9 @@ WORKDIR /src
 
 # Copy csproj graph for layer caching
 COPY SoulPilates.slnx ./
-COPY Directory.Build.props ./
+COPY Directory.Build.props Directory.Build.targets ./
+COPY BuildingBlocks/SoulPilates.SharedKernel/SoulPilates.SharedKernel.csproj BuildingBlocks/SoulPilates.SharedKernel/
+COPY Modules/SoulPilates.Modules.Equipment/SoulPilates.Modules.Equipment.csproj Modules/SoulPilates.Modules.Equipment/
 COPY SoulPilates.Core/*.csproj                 SoulPilates.Core/
 COPY SoulPilates.Infrastructure/*.csproj       SoulPilates.Infrastructure/
 COPY SoulPilates.Services/*.csproj             SoulPilates.Services/
@@ -18,6 +20,8 @@ COPY SoulPilates.API/*.csproj                  SoulPilates.API/
 RUN dotnet restore SoulPilates.API/SoulPilates.API.csproj
 
 # Copy the rest and publish
+COPY BuildingBlocks/ BuildingBlocks/
+COPY Modules/ Modules/
 COPY SoulPilates.Core/                 SoulPilates.Core/
 COPY SoulPilates.Infrastructure/       SoulPilates.Infrastructure/
 COPY SoulPilates.Services/             SoulPilates.Services/

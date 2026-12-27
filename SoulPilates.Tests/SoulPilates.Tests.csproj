@@ -23,6 +23,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Equipment/SoulPilates.Modules.Equipment.csproj" />
     <ProjectReference Include="..\SoulPilates.Services\SoulPilates.Services.csproj" />
     <ProjectReference Include="..\SoulPilates.Core\SoulPilates.Core.csproj" />
     <ProjectReference Include="..\SoulPilates.Infrastructure\SoulPilates.Infrastructure.csproj" />

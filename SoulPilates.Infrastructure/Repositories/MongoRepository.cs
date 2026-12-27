@@ -1,5 +1,5 @@
 using MongoDB.Driver;
-using SoulPilates.Core.Entities;
+using SoulPilates.SharedKernel;
 using SoulPilates.Core.Interfaces;
 using SoulPilates.Infrastructure.Data;
 using System;

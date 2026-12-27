@@ -1,60 +1,31 @@
-using System.IdentityModel.Tokens.Jwt;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using SoulPilates.API.Controllers;
 using System.Net;
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Hosting;
-using Microsoft.IdentityModel.Tokens;
 using MongoDB.Bson;
 using MongoDB.Driver;
-using SoulPilates.API.Controllers;
 using SoulPilates.Core.Entities;
-using SoulPilates.Infrastructure.Data;
 using SoulPilates.Tests.Fixtures;
 
 namespace SoulPilates.Tests.Integration;
 
 // Exercise the real application routes, JWT middleware, Mongo serialization and DI.
 // No credentials, background tasks or outbound provider calls are required.
-public sealed class PayOsHttpFixture : IAsyncLifetime
+public sealed class PayOsHttpFixture : ApiHttpFixture
 {
     private readonly System.Collections.Concurrent.ConcurrentDictionary<long, (int Amount, string Status)> _bank = new();
     public void Transfer(long orderCode) => _bank[orderCode] = (_bank[orderCode].Amount, "PAID");
-    private readonly MongoFixture _mongo = new();
-    private readonly string _secret = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
-    private WebApplicationFactory<PaymentController> _app = null!;
-    public MongoDbContext Db => _mongo.Context;
 
-    public async Task InitializeAsync()
+    protected override void ConfigureTestServices(IServiceCollection services)
     {
-        await _mongo.InitializeAsync();
-        _app = new WebApplicationFactory<PaymentController>().WithWebHostBuilder(builder =>
-        {
-            builder.UseEnvironment("Testing")
-                .UseSetting("CorsSettings:AllowedOrigins:0", "https://studio.test")
-                .UseSetting("SentrySettings:Dsn", "")
-                .UseSetting("JwtSettings:Secret", _secret)
-                .UseSetting("MongoDbSettings:ConnectionString", _mongo.ConnectionString)
-                .UseSetting("MongoDbSettings:DatabaseName", Db.Database.DatabaseNamespace.DatabaseName);
-            builder.ConfigureServices(services =>
-            {
-                foreach (var worker in services.Where(d => d.ServiceType == typeof(IHostedService)
-                    && d.ImplementationType?.Assembly.GetName().Name?.StartsWith("SoulPilates.") == true).ToArray())
-                    services.Remove(worker);
-                services.RemoveAll<SoulPilates.Services.ISePaySource>(); // Exercise legacy checkout.
-                services.RemoveAll<MongoDbContext>();
-                services.AddSingleton(Db);
-                services.PostConfigureAll<Microsoft.Extensions.Http.HttpClientFactoryOptions>(o =>
-                    o.HttpMessageHandlerBuilderActions.Add(h => h.PrimaryHandler = new OfflineHandler(this)));
-            });
-        });
+        services.RemoveAll<SoulPilates.Services.ISePaySource>();
+        services.PostConfigureAll<Microsoft.Extensions.Http.HttpClientFactoryOptions>(o =>
+            o.HttpMessageHandlerBuilderActions.Add(h => h.PrimaryHandler = new OfflineHandler(this)));
     }
 
     // This test provider only accepts the known paths and signs a fixed schema
@@ -110,25 +81,6 @@ public sealed class PayOsHttpFixture : IAsyncLifetime
         _app.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
             services.AddScoped<SoulPilates.Services.ISePaySource, SoulPilates.Services.SePaySettings>()));
 
-    public HttpClient Client(string? role = null, string? id = null)
-    {
-        var client = _app.CreateClient();
-        if (role == null) return client;
-        id ??= ObjectId.GenerateNewId().ToString();
-        var accountId = role == "Customer" ? ObjectId.GenerateNewId().ToString() : id;
-        var claims = new List<Claim> { new(ClaimTypes.Role, role), new(ClaimTypes.NameIdentifier, accountId) };
-        if (role == "Customer") claims.Add(new Claim("clientId", id));
-        var token = new JwtSecurityToken(claims: claims, expires: DateTime.UtcNow.AddMinutes(5),
-            signingCredentials: new SigningCredentials(new SymmetricSecurityKey(Encoding.ASCII.GetBytes(_secret)), SecurityAlgorithms.HmacSha256));
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", new JwtSecurityTokenHandler().WriteToken(token));
-        return client;
-    }
-
-    public async Task DisposeAsync()
-    {
-        await _app.DisposeAsync();
-        await _mongo.DisposeAsync();
-    }
 }
 
 public sealed class PayOsHttpTests(PayOsHttpFixture fixture) : IClassFixture<PayOsHttpFixture>

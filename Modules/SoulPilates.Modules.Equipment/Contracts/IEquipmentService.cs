@@ -1,31 +1,24 @@
-using SoulPilates.Core.Entities;
+namespace SoulPilates.Modules.Equipment.Contracts;
 
-namespace SoulPilates.Core.Interfaces;
-
-/// <summary>
-/// CRUD service for the studio's dynamic <see cref="Equipment"/> catalogue.
-/// Equipment items are stored in their own Mongo collection and referenced
-/// by <see cref="ClassBlueprint.EquipmentId"/> at authoring time.
-/// </summary>
 public interface IEquipmentService
 {
     // ── Admin CRUD ────────────────────────────────────────────────────────────
 
     /// <summary>Returns all equipment items ordered by SortOrder ASC, then CreatedAt ASC.</summary>
-    Task<List<Equipment>> GetAllAsync(CancellationToken ct = default);
+    Task<List<EquipmentDto>> GetAllAsync(CancellationToken ct = default);
 
     /// <summary>Returns a single item by id, or null if not found.</summary>
-    Task<Equipment?> GetByIdAsync(string id, CancellationToken ct = default);
+    Task<EquipmentDto?> GetByIdAsync(string id, CancellationToken ct = default);
 
     /// <summary>Inserts a new equipment item. Sets CreatedAt and returns the saved document with id.</summary>
-    Task<Equipment> CreateAsync(Equipment item, CancellationToken ct = default);
+    Task<EquipmentDto> CreateAsync(EquipmentDto item, CancellationToken ct = default);
 
     /// <summary>
     /// Replaces the equipment document (full update). The caller must supply
     /// the existing id. Returns the saved document.
     /// Throws <see cref="KeyNotFoundException"/> if id is not found.
     /// </summary>
-    Task<Equipment> UpdateAsync(string id, Equipment update, CancellationToken ct = default);
+    Task<EquipmentDto> UpdateAsync(string id, EquipmentDto update, CancellationToken ct = default);
 
     /// <summary>
     /// Deletes the equipment item. No-op if id is not found.
@@ -45,5 +38,5 @@ public interface IEquipmentService
     /// Returns all active equipment items ordered by SortOrder ASC.
     /// Used by the customer booking page to build dynamic filter pills.
     /// </summary>
-    Task<List<Equipment>> GetActiveAsync(CancellationToken ct = default);
+    Task<List<EquipmentDto>> GetActiveAsync(CancellationToken ct = default);
 }

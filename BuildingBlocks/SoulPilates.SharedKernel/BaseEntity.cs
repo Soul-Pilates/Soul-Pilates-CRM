@@ -2,7 +2,7 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 using System;
 
-namespace SoulPilates.Core.Entities;
+namespace SoulPilates.SharedKernel;
 
 public abstract class BaseEntity
 {
