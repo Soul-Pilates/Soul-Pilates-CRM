@@ -1,4 +1,4 @@
-namespace SoulPilates.Core.Configuration;
+namespace SoulPilates.API.Configuration;
 
 /// <summary>
 /// Bound from <c>CorsSettings</c> in configuration. In production the allowlist must be non-empty;

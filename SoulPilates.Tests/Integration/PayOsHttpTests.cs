@@ -9,7 +9,6 @@ using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Bson;
 using MongoDB.Driver;
-using SoulPilates.Core.Entities;
 using SoulPilates.Tests.Fixtures;
 
 namespace SoulPilates.Tests.Integration;

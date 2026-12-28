@@ -19,10 +19,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../BuildingBlocks/SoulPilates.Persistence.MongoDB/SoulPilates.Persistence.MongoDB.csproj" />
+    <ProjectReference Include="../BuildingBlocks/SoulPilates.SharedKernel/SoulPilates.SharedKernel.csproj" />
     <ProjectReference Include="../Modules/SoulPilates.Modules.Equipment/SoulPilates.Modules.Equipment.csproj" />
-    <ProjectReference Include="..\SoulPilates.Core\SoulPilates.Core.csproj" />
-    <ProjectReference Include="..\SoulPilates.Infrastructure\SoulPilates.Infrastructure.csproj" />
-    <ProjectReference Include="..\SoulPilates.Services\SoulPilates.Services.csproj" />
   </ItemGroup>
 
   <ItemGroup>

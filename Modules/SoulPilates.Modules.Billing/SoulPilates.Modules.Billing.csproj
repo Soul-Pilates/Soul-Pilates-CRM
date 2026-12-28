@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="QuestPDF" Version="2026.2.4" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="MongoDB.Driver" Version="$(MongoDBDriverVersion)" />
     <ProjectReference Include="../../BuildingBlocks/SoulPilates.SharedKernel/SoulPilates.SharedKernel.csproj" />

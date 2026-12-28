@@ -1,4 +1,4 @@
-namespace SoulPilates.Core.Exceptions;
+namespace SoulPilates.SharedKernel.Exceptions;
 
 /// <summary>
 /// Thrown when an authenticated caller is operating on a resource they don't

@@ -12,8 +12,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\SoulPilates.Core\SoulPilates.Core.csproj" />
-    <ProjectReference Include="..\SoulPilates.Infrastructure\SoulPilates.Infrastructure.csproj" />
+    <ProjectReference Include="../../BuildingBlocks/SoulPilates.Persistence.MongoDB/SoulPilates.Persistence.MongoDB.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -26,44 +25,44 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../Modules/SoulPilates.Modules.Administration/SoulPilates.Modules.Administration.csproj" />
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Administration/SoulPilates.Modules.Administration.csproj" />
     <Using Include="SoulPilates.Modules.Administration.Contracts" />
-    <ProjectReference Include="../Modules/SoulPilates.Modules.Catalog/SoulPilates.Modules.Catalog.csproj" />
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Catalog/SoulPilates.Modules.Catalog.csproj" />
     <Using Include="SoulPilates.Modules.Catalog.Contracts" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="../Modules/SoulPilates.Modules.Clients/SoulPilates.Modules.Clients.csproj" />
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Clients/SoulPilates.Modules.Clients.csproj" />
     <Using Include="SoulPilates.Modules.Clients.Contracts" />
-    <ProjectReference Include="../Modules/SoulPilates.Modules.Staff/SoulPilates.Modules.Staff.csproj" />
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Staff/SoulPilates.Modules.Staff.csproj" />
     <Using Include="SoulPilates.Modules.Staff.Contracts" />
-    <ProjectReference Include="../Modules/SoulPilates.Modules.Identity/SoulPilates.Modules.Identity.csproj" />
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Identity/SoulPilates.Modules.Identity.csproj" />
     <Using Include="SoulPilates.Modules.Identity.Contracts" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="../Modules/SoulPilates.Modules.Billing/SoulPilates.Modules.Billing.csproj" />
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Billing/SoulPilates.Modules.Billing.csproj" />
     <Using Include="SoulPilates.Modules.Billing.Contracts" />
-    <ProjectReference Include="../Modules/SoulPilates.Modules.Memberships/SoulPilates.Modules.Memberships.csproj" />
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Memberships/SoulPilates.Modules.Memberships.csproj" />
     <Using Include="SoulPilates.Modules.Memberships.Contracts" />
-    <ProjectReference Include="../Modules/SoulPilates.Modules.Scheduling/SoulPilates.Modules.Scheduling.csproj" />
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Scheduling/SoulPilates.Modules.Scheduling.csproj" />
     <Using Include="SoulPilates.Modules.Scheduling.Contracts" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="../Modules/SoulPilates.Modules.Accounting/SoulPilates.Modules.Accounting.csproj" />
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Accounting/SoulPilates.Modules.Accounting.csproj" />
     <Using Include="SoulPilates.Modules.Accounting.Contracts" />
-    <ProjectReference Include="../Modules/SoulPilates.Modules.Payroll/SoulPilates.Modules.Payroll.csproj" />
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Payroll/SoulPilates.Modules.Payroll.csproj" />
     <Using Include="SoulPilates.Modules.Payroll.Contracts" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="../Modules/SoulPilates.Modules.Payments/SoulPilates.Modules.Payments.csproj" />
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Payments/SoulPilates.Modules.Payments.csproj" />
     <Using Include="SoulPilates.Modules.Payments.Contracts" />
-    <ProjectReference Include="../BuildingBlocks/SoulPilates.SharedKernel/SoulPilates.SharedKernel.csproj" />
+    <ProjectReference Include="../../BuildingBlocks/SoulPilates.SharedKernel/SoulPilates.SharedKernel.csproj" />
     <InternalsVisibleTo Include="SoulPilates.Tests" />
   </ItemGroup>
   <Target Name="CheckImportBoundaries" BeforeTargets="CoreCompile">
     <ItemGroup>
       <_Command Include="Commands/**/*.cs" />
     </ItemGroup>
-    <Error Condition="$([System.Text.RegularExpressions.Regex]::IsMatch($([System.IO.File]::ReadAllText('%(_Command.FullPath)')), 'MongoDB[.]Driver|MongoDbContext|IMongo(Collection|Database)|GetCollection\s*&lt;|SoulPilates[.]Infrastructure|SoulPilates[.]Services'))"
+    <Error Condition="$([System.Text.RegularExpressions.Regex]::IsMatch($([System.IO.File]::ReadAllText('%(_Command.FullPath)')), 'MongoDB[.]Driver|MongoDbContext|IMongo(Collection|Database)|GetCollection\s*&lt;|SoulPilates[.]Persistence'))"
            Text="%(_Command.Identity) must use module import contracts for persistence." />
   </Target>
 </Project>

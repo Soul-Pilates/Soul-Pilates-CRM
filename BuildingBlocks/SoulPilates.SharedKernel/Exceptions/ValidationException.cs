@@ -1,4 +1,4 @@
-namespace SoulPilates.Core.Exceptions;
+namespace SoulPilates.SharedKernel.Exceptions;
 
 /// <summary>
 /// Thrown when a request's input fails domain-level validation — e.g.

@@ -1,4 +1,3 @@
-using SoulPilates.Core.Interfaces;
 
 namespace SoulPilates.Tests.TestHelpers;
 

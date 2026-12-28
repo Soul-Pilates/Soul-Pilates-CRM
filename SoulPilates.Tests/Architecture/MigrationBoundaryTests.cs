@@ -9,8 +9,9 @@ public class MigrationBoundaryTests
     public void Commands_only_receive_module_contracts_and_cli_abstractions()
     {
         var assembly = typeof(Cli).Assembly;
-        Assert.DoesNotContain(assembly.GetReferencedAssemblies(),
-            reference => reference.Name is "SoulPilates.API" or "SoulPilates.Services");
+        Assert.All(assembly.GetReferencedAssemblies().Where(a => a.Name!.StartsWith("SoulPilates.")),
+            reference => Assert.True(reference.Name is "SoulPilates.SharedKernel" or "SoulPilates.Persistence.MongoDB"
+                || reference.Name!.StartsWith("SoulPilates.Modules."), reference.Name));
         var commands = assembly.GetTypes()
             .Where(t => !t.IsAbstract && typeof(IMigrationCommand).IsAssignableFrom(t)).ToList();
         Assert.NotEmpty(commands);

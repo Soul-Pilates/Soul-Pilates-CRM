@@ -1,8 +1,7 @@
+using SoulPilates.Persistence.MongoDB;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using MongoDB.Driver;
-using SoulPilates.Core.Configuration;
-using SoulPilates.Infrastructure.Data;
 using SoulPilates.Migration.Abstractions;
 using SoulPilates.Migration.Commands;
 using SoulPilates.Migration.Maintenance;
@@ -239,7 +238,7 @@ internal static class Program
         Console.WriteLine($"  {AppHeader}");
         Console.WriteLine();
         Console.WriteLine("  Usage:");
-        Console.WriteLine("    dotnet run --project SoulPilates.Migration -- <command> [--csv <path>] [--dry-run|--commit]");
+        Console.WriteLine("    dotnet run --project Tools/SoulPilates.Migration -- <command> [--csv <path>] [--dry-run|--commit]");
         Console.WriteLine();
         Console.WriteLine("  Commands:");
         Console.WriteLine("    ping                Verify wiring and print database name + sample counts.");
@@ -271,8 +270,8 @@ internal static class Program
         Console.WriteLine("    --commit            Persist changes to MongoDB.");
         Console.WriteLine();
         Console.WriteLine("  Examples:");
-        Console.WriteLine("    dotnet run --project SoulPilates.Migration -- ping");
-        Console.WriteLine("    dotnet run --project SoulPilates.Migration -- clients --csv .\\data\\clients.csv --dry-run");
+        Console.WriteLine("    dotnet run --project Tools/SoulPilates.Migration -- ping");
+        Console.WriteLine("    dotnet run --project Tools/SoulPilates.Migration -- clients --csv .\\data\\clients.csv --dry-run");
         Console.WriteLine();
     }
 }

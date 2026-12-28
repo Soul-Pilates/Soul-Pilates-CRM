@@ -9,5 +9,5 @@ Acts as the entrypoint for HTTP REST calls from the Astro Frontend. Configures `
 - `appsettings.json`: Ensure `JwtSettings:Secret` and `ConnectionString` match your deployment environment or the application will throw runtime exceptions explicitly requested in `Program.cs`.
 
 ## Future AI Agents Keep In Mind
-- Keep Controllers completely devoid of complex logic. If you find yourself writing `if/else` capacity checks in the controller, extract it back to `SoulPilates.Services`.
+- Keep Controllers completely devoid of complex logic. If you find yourself writing `if/else` capacity checks in the controller, move it into the owning module.
 - Ensure proper routing tokens (`[FromQuery]`, `[FromBody]`) match the exact payload signature sent from jQuery AJAX on the frontend.

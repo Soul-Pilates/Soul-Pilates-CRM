@@ -28,9 +28,9 @@ public class ModuleBoundaryTests
             a => a.Name!.StartsWith("SoulPilates."));
 
     [Fact]
-    public void Core_does_not_depend_on_business_modules() =>
-        Assert.DoesNotContain(typeof(SoulPilates.Core.Configuration.MongoDbSettings).Assembly.GetReferencedAssemblies(),
-            a => a.Name!.StartsWith("SoulPilates.Modules."));
+    public void Persistence_has_no_application_dependencies() =>
+        Assert.DoesNotContain(typeof(SoulPilates.Persistence.MongoDB.MongoDbSettings).Assembly.GetReferencedAssemblies(),
+            a => a.Name!.StartsWith("SoulPilates."));
 
     [Theory]
     [InlineData(typeof(PaymentsModule), "SoulPilates.SharedKernel",

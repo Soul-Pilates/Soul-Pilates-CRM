@@ -1,7 +1,6 @@
-using SoulPilates.Core.Interfaces;
-using SoulPilates.Services.Documents;
+using SoulPilates.Modules.Billing.Contracts;
 
-namespace SoulPilates.Services;
+namespace SoulPilates.Modules.Billing.Infrastructure.Documents;
 
 internal sealed class ReceiptRenderer(IDocumentRenderer renderer) : IReceiptRenderer
 {

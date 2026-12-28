@@ -1,6 +1,4 @@
 using FluentAssertions;
-using SoulPilates.Core.Entities;
-using SoulPilates.Services;
 
 namespace SoulPilates.Tests.Services;
 

@@ -1,8 +1,6 @@
-using QuestPDF.Drawing;
 using QuestPDF.Infrastructure;
-using SoulPilates.Core.Interfaces;
 
-namespace SoulPilates.Services;
+namespace SoulPilates.Modules.Billing.Infrastructure.Documents;
 
 /// <summary>
 /// QuestPDF-backed implementation of <see cref="IDocumentRenderer"/>.
@@ -14,7 +12,7 @@ namespace SoulPilates.Services;
 /// under $1M USD). This must be re-evaluated if/when revenue thresholds change —
 /// see the cross-cutting risk register in <c>plan-00-index.md</c>.
 /// </remarks>
-public class QuestPdfDocumentRenderer : IDocumentRenderer
+internal class QuestPdfDocumentRenderer : IDocumentRenderer
 {
     static QuestPdfDocumentRenderer()
     {

@@ -1,5 +1,4 @@
 using FluentAssertions;
-using SoulPilates.Services;
 using Xunit;
 
 namespace SoulPilates.Tests.Services;

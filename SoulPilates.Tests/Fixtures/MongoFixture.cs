@@ -1,7 +1,6 @@
+using SoulPilates.Persistence.MongoDB;
 using Microsoft.Extensions.Options;
 using MongoDB.Driver;
-using SoulPilates.Core.Configuration;
-using SoulPilates.Infrastructure.Data;
 using Testcontainers.MongoDb;
 
 namespace SoulPilates.Tests.Fixtures;

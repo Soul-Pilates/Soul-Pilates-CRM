@@ -1,3 +1,4 @@
+using SoulPilates.Modules.Billing.Infrastructure.Documents;
 using MongoDB.Driver;
 using Microsoft.Extensions.DependencyInjection;
 using SoulPilates.Modules.Billing.Application;
@@ -9,6 +10,8 @@ public static class BillingModule
 {
     public static IServiceCollection AddBillingModule(this IServiceCollection services)
     {
+        services.AddSingleton<IDocumentRenderer, QuestPdfDocumentRenderer>();
+        services.AddScoped<IReceiptRenderer, ReceiptRenderer>();
         services.AddScoped<IBookingInvoices, BookingInvoices>();
         services.AddScoped<IRentalBilling, RentalBilling>();
         services.AddScoped<IInvoiceService, InvoiceService>();

@@ -22,12 +22,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../BuildingBlocks/SoulPilates.Persistence.MongoDB/SoulPilates.Persistence.MongoDB.csproj" />
     <ProjectReference Include="../Modules/SoulPilates.Modules.Equipment/SoulPilates.Modules.Equipment.csproj" />
-    <ProjectReference Include="..\SoulPilates.Services\SoulPilates.Services.csproj" />
-    <ProjectReference Include="..\SoulPilates.Core\SoulPilates.Core.csproj" />
-    <ProjectReference Include="..\SoulPilates.Infrastructure\SoulPilates.Infrastructure.csproj" />
     <ProjectReference Include="..\SoulPilates.API\SoulPilates.API.csproj" />
-    <ProjectReference Include="..\SoulPilates.Migration\SoulPilates.Migration.csproj" />
+    <ProjectReference Include="../Tools/SoulPilates.Migration/SoulPilates.Migration.csproj" />
   </ItemGroup>
 
   <ItemGroup>

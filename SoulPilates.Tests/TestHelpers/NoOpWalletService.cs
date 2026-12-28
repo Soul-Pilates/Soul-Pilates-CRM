@@ -1,11 +1,9 @@
-using SoulPilates.Core.Entities;
-using SoulPilates.Core.Interfaces;
 
 namespace SoulPilates.Tests.TestHelpers;
 
 /// <summary>
 /// Silent stub for <see cref="IWalletService"/> so the webhook-focused
-/// <see cref="SoulPilates.Services.PaymentService"/> tests don't need to
+/// <see cref="PaymentService"/> tests don't need to
 /// stand up the full wallet-collection schema. Webhook handlers only call
 /// the wallet when a PACKAGE_CREDIT booking succeeds, which is exercised
 /// through dedicated integration tests, not these dedup tests.

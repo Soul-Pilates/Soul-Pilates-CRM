@@ -1,13 +1,11 @@
+using SoulPilates.Persistence.MongoDB;
+using SoulPilates.Modules.Billing.Infrastructure.Documents;
 using FluentAssertions;
 using Microsoft.Extensions.Options;
 using MongoDB.Bson;
 using MongoDB.Driver;
-using SoulPilates.Core.Configuration;
-using SoulPilates.Core.Entities;
-using SoulPilates.Core.Exceptions;
-using SoulPilates.Infrastructure.Data;
+using SoulPilates.SharedKernel.Exceptions;
 using SoulPilates.Migration.Commands;
-using SoulPilates.Services;
 using SoulPilates.Tests.Fixtures;
 
 namespace SoulPilates.Tests.Services;
@@ -381,9 +379,9 @@ public class MerchandiseStockTests : IClassFixture<MongoFixture>, IAsyncLifetime
 
     // ── Test doubles ──────────────────────────────────────────────────
 
-    private sealed class NoopRenderer : SoulPilates.Core.Interfaces.IDocumentRenderer
+    private sealed class NoopRenderer : IDocumentRenderer
     {
-        public byte[] Render<TModel>(SoulPilates.Core.Interfaces.IRenderableDocument<TModel> document, TModel model)
+        public byte[] Render<TModel>(IRenderableDocument<TModel> document, TModel model)
             => Array.Empty<byte>();
     }
 

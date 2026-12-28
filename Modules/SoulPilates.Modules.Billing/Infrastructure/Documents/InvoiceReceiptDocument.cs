@@ -2,17 +2,16 @@ using System.Globalization;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using SoulPilates.Modules.Billing.Contracts;
 
-using SoulPilates.Core.Interfaces;
-
-namespace SoulPilates.Services.Documents;
+namespace SoulPilates.Modules.Billing.Infrastructure.Documents;
 
 /// <summary>
 /// QuestPDF Fluent document template for the Soul Pilates studio receipt.
 /// Mirrors the layout of the legacy Google-Sheet "Receipt" tab so receptionists
 /// recognise the format on day one.
 /// </summary>
-public sealed class InvoiceReceiptDocument : IRenderableDocument<InvoiceReceiptModel>
+internal sealed class InvoiceReceiptDocument : IRenderableDocument<InvoiceReceiptModel>
 {
     private static readonly CultureInfo Vn = CultureInfo.GetCultureInfo("vi-VN");
 
@@ -262,7 +261,7 @@ public sealed class InvoiceReceiptDocument : IRenderableDocument<InvoiceReceiptM
         return string.Format(Vn, "{0:N0} {1}", rounded, symbol);
     }
 
-    private static string HumaniseMethod(string raw) => raw?.ToUpperInvariant() switch
+    private static string HumaniseMethod(string? raw) => raw?.ToUpperInvariant() switch
     {
         "CASH" => "Cash",
         "CARD" => "Card",

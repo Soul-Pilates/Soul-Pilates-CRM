@@ -1,8 +1,7 @@
 using Microsoft.Extensions.Options;
 using MongoDB.Driver;
-using SoulPilates.Core.Configuration;
 
-namespace SoulPilates.Infrastructure.Data;
+namespace SoulPilates.Persistence.MongoDB;
 
 public class MongoDbContext
 {

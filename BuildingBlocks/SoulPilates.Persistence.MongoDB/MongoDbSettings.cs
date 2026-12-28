@@ -1,4 +1,4 @@
-namespace SoulPilates.Core.Configuration;
+namespace SoulPilates.Persistence.MongoDB;
 
 public class MongoDbSettings
 {

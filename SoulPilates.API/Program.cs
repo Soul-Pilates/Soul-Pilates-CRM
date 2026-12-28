@@ -1,3 +1,4 @@
+using SoulPilates.Persistence.MongoDB;
 using SoulPilates.Modules.Identity;
 using SoulPilates.Modules.Staff;
 using SoulPilates.Modules.Marketing;
@@ -19,10 +20,6 @@ using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using SoulPilates.Modules.Reporting;
 using SoulPilates.Modules.Notifications;
-using SoulPilates.Core.Configuration;
-using SoulPilates.Core.Interfaces;
-using SoulPilates.Infrastructure.Data;
-using SoulPilates.Services;
 using Serilog;
 using Serilog.Events;
 using Serilog.Sinks.SystemConsole.Themes;
@@ -95,18 +92,11 @@ try
 
     builder.Services.AddSoulPilatesCors(builder.Configuration, builder.Environment);
 
-    // Configure MongoDB Setup
-    builder.Services.Configure<MongoDbSettings>(
-        builder.Configuration.GetSection("MongoDbSettings"));
-
-    builder.Services.AddSingleton<MongoDbContext>();
+    builder.Services.AddMongoPersistence(builder.Configuration);
 
     builder.Services.AddPaymentsModule();
     builder.Services.AddPayOsGateway();
-    builder.Services.AddSingleton<IDocumentRenderer, QuestPdfDocumentRenderer>();
 
-    builder.Services.AddSingleton(sp => sp.GetRequiredService<MongoDbContext>().Database);
-    builder.Services.AddLegacyModuleAdapters();
     builder.Services.AddEquipmentModule();
     builder.Services.AddStaffModule();
     builder.Services.AddBillingModule();
@@ -126,9 +116,6 @@ try
     builder.Services.AddAccountingModule();
 
     builder.Services.AddPushWorkers();
-    // UpdateCheckerService (covert remote kill-switch) intentionally NOT registered —
-    // it self-shut-down the app on a ~60s timer whenever an external server was unreachable.
-
     builder.Services.AddSessionCompletionWorker();
 
     // ── Stripe configuration is now database-managed ──────────────────────
@@ -299,10 +286,6 @@ try
     app.MapControllers();
 
     Log.Information("SoulPilates.API starting in {Environment} environment", app.Environment.EnvironmentName);
-
-    // NOTE: A covert remote kill-switch (UpdateCheckerService.ValidateEnvironmentAsync,
-    // phoning home to an external server) was removed here — it took the whole system
-    // offline whenever that server was unreachable. The app no longer depends on it.
 
     app.Run();
 }

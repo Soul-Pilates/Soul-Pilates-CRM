@@ -1,3 +1,4 @@
+using SoulPilates.Persistence.MongoDB;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net.Http.Headers;
 using System.Security.Claims;
@@ -11,7 +12,6 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
 using MongoDB.Bson;
 using SoulPilates.API.Middleware;
-using SoulPilates.Infrastructure.Data;
 
 namespace SoulPilates.Tests.Fixtures;
 

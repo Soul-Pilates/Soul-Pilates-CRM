@@ -1,4 +1,4 @@
-namespace SoulPilates.Core.Interfaces;
+namespace SoulPilates.Modules.Billing.Infrastructure.Documents;
 
 /// <summary>
 /// Marker contract for a renderable document template.
@@ -7,7 +7,7 @@ namespace SoulPilates.Core.Interfaces;
 /// Kept renderer-agnostic so the underlying PDF library can be swapped without
 /// touching consumers.
 /// </summary>
-public interface IRenderableDocument<TModel>
+internal interface IRenderableDocument<TModel>
 {
     /// <summary>
     /// Render this document for the supplied model into the given byte buffer.

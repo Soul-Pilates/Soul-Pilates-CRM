@@ -1,7 +1,6 @@
+using SoulPilates.Persistence.MongoDB;
+using SoulPilates.Modules.Billing.Infrastructure.Documents;
 using Microsoft.Extensions.Configuration;
-using SoulPilates.Core.Interfaces;
-using SoulPilates.Infrastructure.Data;
-using SoulPilates.Services;
 using SoulPilates.Tests.TestHelpers;
 
 namespace SoulPilates.Tests.Services;

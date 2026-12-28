@@ -1,11 +1,9 @@
+using SoulPilates.Persistence.MongoDB;
+using SoulPilates.Modules.Billing.Infrastructure.Documents;
 using FluentAssertions;
 using Microsoft.Extensions.Options;
 using MongoDB.Bson;
 using MongoDB.Driver;
-using SoulPilates.Core.Configuration;
-using SoulPilates.Core.Entities;
-using SoulPilates.Infrastructure.Data;
-using SoulPilates.Services;
 using SoulPilates.Tests.Fixtures;
 
 namespace SoulPilates.Tests.Services;
@@ -63,9 +61,9 @@ public class InvoiceCategorySnapshotTests : IClassFixture<MongoFixture>, IAsyncL
 
     // ── Test doubles (kept local so this fixture is independent) ────────
 
-    private sealed class NoopRenderer : SoulPilates.Core.Interfaces.IDocumentRenderer
+    private sealed class NoopRenderer : IDocumentRenderer
     {
-        public byte[] Render<TModel>(SoulPilates.Core.Interfaces.IRenderableDocument<TModel> document, TModel model)
+        public byte[] Render<TModel>(IRenderableDocument<TModel> document, TModel model)
             => Array.Empty<byte>();
     }
 

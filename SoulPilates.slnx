@@ -1,11 +1,11 @@
 <Solution>
   <Project Path="SoulPilates.API/SoulPilates.API.csproj" />
-  <Project Path="SoulPilates.Core/SoulPilates.Core.csproj" />
-  <Project Path="SoulPilates.Infrastructure/SoulPilates.Infrastructure.csproj" />
-  <Project Path="SoulPilates.Migration/SoulPilates.Migration.csproj" />
-  <Project Path="SoulPilates.Services/SoulPilates.Services.csproj" />
   <Project Path="SoulPilates.Tests/SoulPilates.Tests.csproj" />
+  <Folder Name="/Tools/">
+    <Project Path="Tools/SoulPilates.Migration/SoulPilates.Migration.csproj" />
+  </Folder>
   <Folder Name="/BuildingBlocks/">
+    <Project Path="BuildingBlocks/SoulPilates.Persistence.MongoDB/SoulPilates.Persistence.MongoDB.csproj" />
     <Project Path="BuildingBlocks/SoulPilates.SharedKernel/SoulPilates.SharedKernel.csproj" />
   </Folder>
   <Folder Name="/Modules/">

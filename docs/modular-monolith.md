@@ -4,7 +4,7 @@
 
 Backend .NET 10 chạy trong một tiến trình ASP.NET Core và dùng chung MongoDB. Mỗi module sở hữu nghiệp vụ và các collection của mình. API Host cấu hình JWT, middleware, logging, Swagger và đăng ký module. Astro tiếp tục gọi HTTP API hiện hành. Migration vẫn là CLI riêng.
 
-Giai đoạn 1 đã tách Equipment. Giai đoạn 2 đã tách Media, Catalog, Administration và phần truy vấn của StudioRentals. Giai đoạn 3 đã tách Identity, Clients và Staff. Giai đoạn 4 đã tách Memberships, Scheduling và phần hóa đơn phục vụ đặt lịch, thuê phòng. Giai đoạn 5 đã tách các luồng hóa đơn và thanh toán vào Billing và Payments. Giai đoạn 6 đã tách Accounting, Payroll và phần đối tác, đánh giá của Marketing. Giai đoạn 7 đã hoàn thiện Marketing, tách Notifications và Reporting. Giai đoạn 8 đã chuyển toàn bộ 22 lệnh Migration sang các hợp đồng nhập dữ liệu, theo dõi và bảo trì. Host giữ DevSeedController và đăng ký trình dựng PDF từ Services. SharedKernel chứa PagedResult<T>, BaseEntity cùng thuộc tính BSON và SettingsEncryptionHelper dùng chung giữa cấu hình Stripe và PayOS. MongoDbContext vẫn ở Infrastructure. Host lấy IMongoDatabase từ context này để module có thể sử dụng cùng kết nối và database mà không tham chiếu các project cũ.
+Giai đoạn 1 đã tách Equipment. Giai đoạn 2 đã tách Media, Catalog, Administration và phần truy vấn của StudioRentals. Giai đoạn 3 đã tách Identity, Clients và Staff. Giai đoạn 4 đã tách Memberships, Scheduling và phần hóa đơn phục vụ đặt lịch, thuê phòng. Giai đoạn 5 đã tách các luồng hóa đơn và thanh toán vào Billing và Payments. Giai đoạn 6 đã tách Accounting, Payroll và phần đối tác, đánh giá của Marketing. Giai đoạn 7 đã hoàn thiện Marketing, tách Notifications và Reporting. Giai đoạn 8 đã chuyển toàn bộ 22 lệnh Migration sang các hợp đồng nhập dữ liệu, theo dõi và bảo trì. Giai đoạn 9 chuyển PDF về Billing và kết nối MongoDB vào BuildingBlocks. Solution có 22 project gồm API, 17 module, 2 Building Block, CLI và test.
 
 ## Equipment
 
@@ -24,7 +24,7 @@ Giai đoạn 1 đã tách Equipment. Giai đoạn 2 đã tách Media, Catalog, A
 | Catalog | CRUD sản phẩm, SKU, kiểm tra và cập nhật tồn kho, cảnh báo tồn thấp, phiếu nhập | IAuditLogger từ Administration. ISkuInvoiceQuery kiểm tra hóa đơn trước khi xóa SKU. ILowStockNotifier chuyển thông báo cho hệ thống cũ |
 | StudioRentals | Dashboard, danh sách lớp, giảng viên, số dư gói, công nợ và cấu hình cho thuê | IProductNameQuery từ Catalog, ISettingsService từ Administration và các truy vấn thuê phòng ở giai đoạn 4 |
 
-Host đăng ký AddLegacyModuleAdapters để kết nối các interface với Services. StudioRentals dùng IStaffService để tạo giảng viên và IRentalStaffQuery để tra cứu hồ sơ. Controller StudioRentalOperations thuộc Scheduling từ giai đoạn 4.
+StudioRentals dùng IStaffService để tạo giảng viên và IRentalStaffQuery để tra cứu hồ sơ. Controller StudioRentalOperations thuộc Scheduling từ giai đoạn 4.
 
 Các model Product, MerchandiseSku, GlobalSettings và AuditLog trong Contracts giữ định dạng BSON và JSON cũ để những chỗ đọc dữ liệu, snapshot hóa đơn và Migration tiếp tục dùng được. Từ giai đoạn 7, Core chỉ tham chiếu SharedKernel trong solution. Các module không tham chiếu ngược về Core. Reporting đọc Products để lập báo cáo. Seed, simulator và Migration còn truy cập riêng phục vụ nhập dữ liệu. SettingsService hiện ghi Settings và MonthlyAllocationOverrides. Tên GlobalSettings trong một số lệnh Migration cũ được giữ nguyên.
 
@@ -71,7 +71,7 @@ BookingCreditHttpTests kiểm tra thu buổi, hủy hai lần chỉ hoàn một 
 1. Host gọi AddPaymentsModule để đăng ký IPaymentService và IPayOsService dùng cùng một PaymentService trong mỗi scope. Bản STANDARD gọi AddPayOsGateway. Bản PAYOS_SIMULATOR dùng LocalSimulator của host, chỉ có trong bản build thử nghiệm.
 2. Payments tham chiếu Scheduling và Billing. Chiều ngược lại đi qua IBookingPayments và IInvoicePayments. Billing sở hữu Invoices. Payments sở hữu các thao tác ghi sổ Payments. Kiểu Payment vẫn trong Billing.Contracts vì là một phần của IInvoiceService.
 3. Giữ các khóa MongoDB theo mã lượt đặt, hóa đơn và cấp số. Lệnh xác nhận chỗ chỉ chuyển từ RESERVED sang BOOKED khi khớp phương thức, số ghế và lớp. Webhook và đối soát dùng lại cơ chế kiểm tra tham chiếu giao dịch và trạng thái đơn hàng. Không tự xóa khóa tồn đọng sau khi tiến trình dừng bất thường. Đối chiếu giao dịch trước khi xử lý.
-4. Payroll triển khai IInvoiceReferrals để tính hoa hồng giới thiệu từ giai đoạn 6. IReceiptRenderer vẫn dựng PDF trong Services. Notifications triển khai IReceiptEmail từ giai đoạn 7. Báo cáo, seed và Migration tiếp tục đọc các model BSON qua Contracts. Không cần chuyển đổi dữ liệu.
+4. Payroll triển khai IInvoiceReferrals để tính hoa hồng giới thiệu từ giai đoạn 6. Billing đăng ký IReceiptRenderer để dựng PDF. Notifications triển khai IReceiptEmail từ giai đoạn 7. Báo cáo, seed và Migration tiếp tục đọc các model BSON qua Contracts. Không cần chuyển đổi dữ liệu.
 
 ### Kiểm thử thanh toán
 
@@ -143,14 +143,21 @@ Migration vẫn là CLI độc lập. Program.BuildCommandTable tạo các dịc
 Biến môi trường MongoDbSettings__ConnectionString và MongoDbSettings__DatabaseName được ưu tiên hơn hai file JSON của API. Kiểm tra đích bằng ping và xem trước khi ghi.
 
 ```sh
-dotnet run --project SoulPilates.Migration -- ping
-dotnet run --project SoulPilates.Migration -- clients --csv ./data/clients.csv --dry-run
+dotnet run --project Tools/SoulPilates.Migration -- ping
+dotnet run --project Tools/SoulPilates.Migration -- clients --csv ./data/clients.csv --dry-run
 dotnet test SoulPilates.Tests --filter 'FullyQualifiedName~Migration|FullyQualifiedName~Architecture'
 ```
 
 Mặc định CLI chỉ xem trước. Các lệnh nhập CSV đối chiếu cặp CollectionName và ExternalKey trong MigrationImportLog để bỏ qua dòng đã nhập thành công. Chạy tuần tự. Ghi dữ liệu và ghi nhật ký là các thao tác riêng. Nếu bị gián đoạn khi ghi, cần đối chiếu dữ liệu với nhật ký trước khi chạy lại. Các lệnh seed, gộp và khóa sổ có quy tắc riêng.
 
-MSBuild chặn tham chiếu từ Migration tới API và Services, đồng thời kiểm tra mã trong Commands để phát hiện truy cập MongoDB trực tiếp. MigrationBoundaryTests kiểm tra phụ thuộc của constructor. MigrationCommandTests và MigrationSeedTests dùng MongoDB thử nghiệm.
+MSBuild chỉ cho phép Migration tham chiếu các module và hai Building Block, đồng thời kiểm tra mã trong Commands để phát hiện truy cập MongoDB trực tiếp. MigrationBoundaryTests kiểm tra phụ thuộc của constructor. MigrationCommandTests và MigrationSeedTests dùng MongoDB thử nghiệm.
+
+## Giai đoạn 9
+
+- API đăng ký AddMongoPersistence và giữ cấu hình CORS. Billing tự đăng ký IReceiptRenderer và triển khai QuestPDF nội bộ.
+- BuildingBlocks/SoulPilates.Persistence.MongoDB cung cấp MongoDbSettings, MongoDbContext và IMongoDatabase dùng chung. API và CLI vẫn đọc MongoDbSettings. Tên database, collection và cấu trúc BSON được giữ nguyên.
+- SharedKernel chứa BaseEntity, PagedResult, SettingsEncryptionHelper và các ngoại lệ dùng chung. Hai Building Block độc lập với nhau và không tham chiếu project khác.
+- Đã bỏ các project Core, Infrastructure và Services. Các script bên ngoài repository cần đổi đường dẫn project CLI thành Tools/SoulPilates.Migration. Tên assembly và tham số lệnh giữ nguyên. Chạy ping để kiểm tra database đích trước khi nhập.
 
 ## Bản đồ chuyển đổi
 
@@ -177,8 +184,9 @@ Cả tám giai đoạn đã được triển khai. Bảng sau ghi nhận module 
 | 7 | Notifications | EmailLogs, NotificationRules, PushSubscriptions |
 | 7 | Reporting | Đọc dữ liệu nghiệp vụ và xuất báo cáo, không sở hữu collection riêng |
 | 8 | Migration | MigrationImportLog và lệnh nhập dữ liệu qua contract của từng module |
+| 9 | Hoàn tất chuyển đổi | Billing sở hữu PDF, kết nối MongoDB dùng chung, CLI trong Tools |
 
-Khi thay đổi luồng thanh toán, kiểm tra lại webhook lặp, khóa thanh toán và cả hai cấu hình build. Chỉ bỏ các project cũ khi API, tác vụ nền và Migration đã chuyển hết phụ thuộc.
+Khi thay đổi luồng thanh toán, kiểm tra lại webhook lặp, khóa thanh toán và cả hai cấu hình build. Khi cập nhật script vận hành, dùng đường dẫn CLI dưới Tools.
 
 ## Cách thêm module
 
@@ -191,7 +199,7 @@ Khi thay đổi luồng thanh toán, kiểm tra lại webhook lặp, khóa thanh
 
 ```sh
 dotnet build SoulPilates.slnx
-dotnet run --no-build --project SoulPilates.Migration -- --help
+dotnet run --no-build --project Tools/SoulPilates.Migration -- --help
 dotnet test SoulPilates.Tests --filter 'FullyQualifiedName~Architecture|FullyQualifiedName~Modules.Equipment|FullyQualifiedName~Integration'
 dotnet test SoulPilates.slnx
 docker build -f SoulPilates.API/Dockerfile --build-arg PAYMENT_BUILD=STANDARD .

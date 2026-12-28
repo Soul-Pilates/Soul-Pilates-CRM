@@ -41,13 +41,13 @@ Run imports sequentially. Entity writes and tracker writes are separate operatio
 
 ```powershell
 # Default dry-run, prints what it would do, no writes.
-dotnet run --project SoulPilates.Migration -- clients --csv .\data\clients.csv
+dotnet run --project Tools/SoulPilates.Migration -- clients --csv .\data\clients.csv
 
 # Persist to MongoDB.
-dotnet run --project SoulPilates.Migration -- clients --csv .\data\clients.csv --commit
+dotnet run --project Tools/SoulPilates.Migration -- clients --csv .\data\clients.csv --commit
 
 # Smoke check.
-dotnet run --project SoulPilates.Migration -- ping
+dotnet run --project Tools/SoulPilates.Migration -- ping
 ```
 
 ## Configuration
