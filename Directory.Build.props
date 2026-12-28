@@ -1,3 +1,6 @@
 <Project>
-  <!-- Shared build properties for all Soul Pilates projects -->
+  <PropertyGroup>
+    <!-- Keep MongoDB.Driver and MongoDB.Bson on the same release across all modules. -->
+    <MongoDBDriverVersion>3.9.0</MongoDBDriverVersion>
+  </PropertyGroup>
 </Project>

@@ -7,10 +7,6 @@ using Amazon.S3;
 using Amazon.S3.Model;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats.Webp;
-using SixLabors.ImageSharp.Metadata.Profiles.Exif;
-using SixLabors.ImageSharp.Processing;
 
 namespace SoulPilates.Modules.Media.Infrastructure;
 
@@ -66,33 +62,8 @@ internal sealed class MediaStorageService : IMediaStorage
 
         var maxDim = maxDimensionPx ?? _settings.MaxImageDimensionPx;
 
-        // Decode
-        using var image = await Image.LoadAsync(input, ct);
-
-        // Strip EXIF for privacy + size
-        image.Metadata.ExifProfile = null;
-        image.Metadata.IptcProfile = null;
-        image.Metadata.XmpProfile = null;
-
-        // Resize down only if needed (long-edge, preserve aspect)
-        if (image.Width > maxDim || image.Height > maxDim)
-        {
-            image.Mutate(ctx => ctx.Resize(new ResizeOptions
-            {
-                Mode = ResizeMode.Max,
-                Size = new Size(maxDim, maxDim),
-                Sampler = KnownResamplers.Lanczos3,
-            }));
-        }
-
-        // Encode to WebP
         await using var ms = new MemoryStream();
-        var encoder = new WebpEncoder
-        {
-            Quality = _settings.WebPQuality,
-            FileFormat = WebpFileFormatType.Lossy,
-        };
-        await image.SaveAsync(ms, encoder, ct);
+        await WebpConverter.ConvertAsync(input, ms, maxDim, _settings.WebPQuality, ct);
         ms.Position = 0;
 
         // Capture the payload size before handing the stream to the SDK —

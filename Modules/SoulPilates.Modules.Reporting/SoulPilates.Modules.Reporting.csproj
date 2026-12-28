@@ -7,7 +7,7 @@
   <ItemGroup>
     <PackageReference Include="ClosedXML" Version="0.104.2" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <PackageReference Include="MongoDB.Driver" Version="3.7.1" />
+    <PackageReference Include="MongoDB.Driver" Version="$(MongoDBDriverVersion)" />
     <ProjectReference Include="../../BuildingBlocks/SoulPilates.SharedKernel/SoulPilates.SharedKernel.csproj" />
     <ProjectReference Include="../../Modules/SoulPilates.Modules.Catalog/SoulPilates.Modules.Catalog.csproj" />
     <Using Include="SoulPilates.Modules.Catalog.Contracts" />

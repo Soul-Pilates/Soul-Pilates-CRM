@@ -9,7 +9,7 @@
   <ItemGroup>
     <ProjectReference Include="../BuildingBlocks/SoulPilates.SharedKernel/SoulPilates.SharedKernel.csproj" />
     <Using Include="SoulPilates.SharedKernel" />
-    <PackageReference Include="MongoDB.Bson" Version="3.7.1" />
+    <PackageReference Include="MongoDB.Bson" Version="$(MongoDBDriverVersion)" />
   </ItemGroup>
 
 </Project>

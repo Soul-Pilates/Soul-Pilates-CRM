@@ -1,4 +1,3 @@
-using DotNet.Testcontainers.Builders;
 using Microsoft.Extensions.Options;
 using MongoDB.Driver;
 using SoulPilates.Core.Configuration;
@@ -27,9 +26,7 @@ public sealed class MongoFixture : IAsyncLifetime
         }
         else
         {
-            _container = new MongoDbBuilder()
-                .WithImage("mongo:7.0")
-                .Build();
+            _container = new MongoDbBuilder("mongo:7.0").Build();
             await _container.StartAsync();
             ConnectionString = _container.GetConnectionString();
         }
