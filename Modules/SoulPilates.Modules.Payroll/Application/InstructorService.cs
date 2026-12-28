@@ -1,0 +1,183 @@
+using SoulPilates.Modules.Payroll.Contracts;
+using MongoDB.Driver;
+
+namespace SoulPilates.Modules.Payroll.Application;
+
+using Staff = SoulPilates.Modules.Staff.Contracts.Staff;
+
+/// <summary>
+/// P3-S09 + P3-S10 — backing service for the instructor self-service portal.
+///
+/// <para>
+/// Three operations:
+/// <list type="bullet">
+///   <item><b>GetProfileAsync</b> — redacted profile read (P3-S09).</item>
+///   <item><b>GetUpcomingScheduleAsync</b> — next 30 days of classes (P3-S10).</item>
+///   <item><b>GetCurrentMonthEarningsAsync</b> — live-recalc current-month earnings with tier-progress meter (P3-S10).</item>
+/// </list>
+/// </para>
+/// </summary>
+internal sealed class InstructorService : IInstructorService
+{
+    private readonly IStaffDirectory _staff;
+    private readonly IInstructorSchedule _schedule;
+    private readonly ISalaryExpenses _expenses;
+    private readonly IPayrollService _payroll;
+
+    public InstructorService(ISalaryExpenses expenses, IPayrollService payroll, IStaffDirectory staff, IInstructorSchedule schedule)
+    {
+        _staff = staff;
+        _schedule = schedule;
+        _expenses = expenses;
+        _payroll = payroll;
+    }
+
+    public Task<InstructorProfileDto?> GetProfileAsync(string? staffId) => _staff.GetProfileAsync(staffId);
+
+    public Task<List<InstructorScheduleEntryDto>> GetUpcomingScheduleAsync(string? staffId) =>
+        _schedule.GetUpcomingScheduleAsync(staffId);
+
+    public Task<Dictionary<int, int>> GetClassDaysAsync(string? staffId, int? year, int? month) =>
+        _schedule.GetClassDaysAsync(staffId, year, month);
+
+    // ─── P3-S10 — Earnings ──────────────────────────────────────────
+
+    public async Task<InstructorEarningsDto?> GetCurrentMonthEarningsAsync(
+        string? staffId, int? year = null, int? month = null)
+    {
+        if (string.IsNullOrWhiteSpace(staffId)) return null;
+
+        // Confirm the staff row still exists before delegating — keeps
+        // the not-found mapping uniform across all three /api/instructor
+        // endpoints (profile, schedule's empty-list, earnings's null).
+        var staff = await _staff.GetAsync(staffId);
+        if (staff is null) return null;
+
+        // First-of-month → last-millisecond-of-month. Using UTC to
+        // match how CalendarSession.StartTime is stored. Defaults to the
+        // current month; an explicit year+month lets instructors review any
+        // prior month's earnings.
+        var now = DateTime.UtcNow;
+        var y = (year is >= 2000 and <= 3000) ? year.Value : now.Year;
+        var m = (month is >= 1 and <= 12) ? month.Value : now.Month;
+        var periodStart = new DateTime(y, m, 1, 0, 0, 0, DateTimeKind.Utc);
+        var periodEnd = periodStart.AddMonths(1).AddTicks(-1);
+
+        var result = await _payroll.CalculateForInstructorAsync(staffId, periodStart, periodEnd);
+        if (result is null) return null; // Defensive — service already validated staff.
+
+        // For PERCENTAGE_TIERED the tier is resolved using the TOTAL
+        // class count (group + private), matching AggregateInstructorAsync.
+        // For other models, only private classes drive the tier ladder.
+        var classesForTier = (result.CommissionModelSnapshot == "PERCENTAGE_TIERED")
+            ? result.TotalGroupClasses + result.TotalPrivateClasses
+            : result.TotalPrivateClasses;
+
+        // Base salary now lives on the Expenses "Salaries" tab (salary-tagged
+        // expense per staff+month), not on Staff.BaseSalary. Pull this month's
+        // salary so it surfaces on the instructor's earnings page and total.
+        var monthlySalary = await _expenses.TotalAsync(staffId, periodStart, periodEnd);
+
+        return new InstructorEarningsDto
+        {
+            PeriodStart = periodStart,
+            PeriodEnd = periodEnd,
+            BaseSalaryAmount = monthlySalary,
+            GroupClassEarnings = result.GroupClassEarnings,
+            PrivateClassEarnings = result.PrivateClassEarnings,
+            TotalPay = result.TotalPay - result.BaseSalaryAmount + monthlySalary,
+            TotalGroupClasses = result.TotalGroupClasses,
+            TotalPrivateClasses = result.TotalPrivateClasses,
+            TierProgress = ComputeTierProgress(staff, classesForTier),
+            HeadcountBreakdown = await ComputeHeadcountBreakdownAsync(
+                staffId, periodStart, periodEnd, result),
+        };
+    }
+
+    /// <summary>
+    /// SPM-90 — builds the headcount-payout breakdown for the earnings page.
+    /// Only fixed-headcount instructors get a non-null result; every other
+    /// commission model returns null so the frontend hides the block.
+    ///
+    /// <para>
+    /// Counts students the same way <see cref="PayrollService.AggregateInstructorAsync"/>
+    /// does: each booked SEAT is a student (sum <c>Attendance.Quantity</c>),
+    /// only arrived attendances (<c>CHECKED_IN</c>/<c>ARRIVED</c>) of completed
+    /// group classes are considered, and empty-arrival attendees
+    /// (<c>CountsTowardsCommission == false</c>) are excluded. The resolved
+    /// payout itself is read straight from <paramref name="result"/> — for the
+    /// fixed-headcount model the ladder is the only contributor to
+    /// <c>GroupClassEarnings</c> — so this method never re-derives the money,
+    /// it only derives the student count for display.
+    /// </para>
+    /// </summary>
+    private async Task<HeadcountBreakdownDto?> ComputeHeadcountBreakdownAsync(
+        string staffId, DateTime periodStart, DateTime periodEnd, InstructorPayrollResult result)
+    {
+        if (result.CommissionModelSnapshot != "FIXED_HEADCOUNT") return null;
+
+        var (totalStudents, groupClasses) = await _schedule.GetGroupHeadcountAsync(staffId, periodStart, periodEnd);
+
+        // The fixed-headcount model adds nothing to group earnings except the
+        // resolved ladder payout, so GroupClassEarnings IS the headcount payout.
+        var payout = result.GroupClassEarnings;
+        var hasLadder = result.HeadcountTiersSnapshot.Count > 0;
+
+        return new HeadcountBreakdownDto
+        {
+            TotalStudentsCounted = totalStudents,
+            TotalGroupClasses = groupClasses,
+            HeadcountPayout = payout,
+            AveragePerStudent = totalStudents > 0 ? payout / totalStudents : 0m,
+            HasLadder = hasLadder,
+            UseMarginalTiers = hasLadder && result.UseMarginalHeadcountTiersSnapshot,
+        };
+    }
+
+    /// <summary>
+    /// P3-S10 — derives the tier-progress meter sub-object from the
+    /// instructor's current private-class count.
+    ///
+    /// <para>
+    /// Null return = "flat commission" (frontend hides the meter).
+    /// Non-null with NextTierRate == null = "at the top rung"
+    /// (frontend hides the "X more to next tier" hint but still
+    /// shows the current rate).
+    /// </para>
+    /// </summary>
+    private static TierProgressDto? ComputeTierProgress(Staff staff, int classesCompleted)
+    {
+        // SPM-114 — the tier ladder only applies to the PERCENTAGE_TIERED model.
+        // Fixed-headcount / fixed-salary / revenue-split instructors must never
+        // surface the tier-progress meter, so bail out before any tier lookup.
+        if (staff.CommissionModel != "PERCENTAGE_TIERED")
+        {
+            return null;
+        }
+
+        if (!staff.HasTieredPrivateCommission || staff.Tiers.Count == 0)
+        {
+            // Flat-commission instructor — no meter.
+            return null;
+        }
+
+        var currentRate = PayrollService.ResolvePrivateCommissionRate(staff, classesCompleted);
+
+        // Find the *next* rung above the current count. The Tiers
+        // collection is free-form, so sort by MinClasses just in case
+        // the admin UX inserted them out of order.
+        var nextTier = staff.Tiers
+            .OrderBy(t => t.MinClasses)
+            .FirstOrDefault(t => t.MinClasses > classesCompleted);
+
+        return new TierProgressDto
+        {
+            CurrentRate = currentRate,
+            ClassesAtCurrentTier = classesCompleted,
+            ClassesToNextTier = nextTier is not null
+                ? nextTier.MinClasses - classesCompleted
+                : null,
+            NextTierRate = nextTier?.CommissionPercentage,
+        };
+    }
+}

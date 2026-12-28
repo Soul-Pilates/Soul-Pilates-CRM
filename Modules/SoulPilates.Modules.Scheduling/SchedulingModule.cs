@@ -20,6 +20,7 @@ public static class SchedulingModule
         services.AddScoped<IInvoiceBookings, InvoiceBookings>();
         services.AddScoped<ICheckoutBookings, CheckoutBookings>();
         services.AddControllers().AddApplicationPart(typeof(SchedulingModule).Assembly);
+        services.AddScoped<IPayrollSchedule, PayrollSchedule>();
         return services;
     }
 

@@ -14,6 +14,7 @@ public static class StaffModule
         services.AddScoped<IStaffDirectory, StaffDirectory>();
         services.AddScoped<IRentalStaffQuery, StaffDirectory>();
         services.AddControllers().AddApplicationPart(typeof(StaffModule).Assembly);
+        services.AddScoped<IFinanceStaff, FinanceStaff>();
         return services;
     }
 }

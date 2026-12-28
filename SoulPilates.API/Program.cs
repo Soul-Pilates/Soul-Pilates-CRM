@@ -1,5 +1,8 @@
 using SoulPilates.Modules.Identity;
 using SoulPilates.Modules.Staff;
+using SoulPilates.Modules.Marketing;
+using SoulPilates.Modules.Payroll;
+using SoulPilates.Modules.Accounting;
 using SoulPilates.Modules.Billing;
 using SoulPilates.Modules.Payments;
 using SoulPilates.Modules.Memberships;
@@ -98,19 +101,12 @@ try
     builder.Services.AddSingleton<MongoDbContext>();
     builder.Services.AddScoped<IVoucherTrafficService, VoucherTrafficService>();
 
-    builder.Services.AddScoped<IPayrollService, PayrollService>();
-    builder.Services.AddScoped<IAccountingService, AccountingService>();
-    builder.Services.AddScoped<IFundPoolService, FundPoolService>();
     builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
     // First-party web-analytics (visitor + booking-funnel tracking).
     builder.Services.AddHttpClient("geoip");
     builder.Services.AddSingleton<IGeoIpResolver, GeoIpResolver>();
     builder.Services.AddScoped<IVisitorAnalyticsService, VisitorAnalyticsService>();
-    builder.Services.AddScoped<IReceptionistKpiService, ReceptionistKpiService>();
-    builder.Services.AddScoped<IStaffKpiService, StaffKpiService>();
-    builder.Services.AddScoped<ICashReconciliationService, CashReconciliationService>();
-    builder.Services.AddScoped<IReviewUploadService, ReviewUploadService>();
-    builder.Services.AddScoped<IPartnerService, PartnerService>();
+
     builder.Services.AddScoped<IVoucherService, VoucherService>();
     builder.Services.AddScoped<IPromotionService, PromotionService>();
     builder.Services.AddScoped<IEmailLogService, EmailLogService>();
@@ -122,8 +118,6 @@ try
     builder.Services.AddPayOsGateway();
     builder.Services.AddSingleton<IDocumentRenderer, QuestPdfDocumentRenderer>();
 
-    builder.Services.AddScoped<IOwnerService, OwnerService>();
-    builder.Services.AddScoped<IOwnerLoanService, OwnerLoanService>();
     builder.Services.AddScoped<IReminderService, ReminderService>();
     builder.Services.AddScoped<IRetentionReminderService, RetentionReminderService>();
     builder.Services.AddScoped<IReviewRequestService, ReviewRequestService>();
@@ -132,7 +126,7 @@ try
     // Meta (Facebook/Instagram) Conversions API — server-side event sender.
     builder.Services.AddHttpClient<IMetaConversionsService, MetaConversionsService>();
     builder.Services.AddHttpClient<ITiktokEventsService, TiktokEventsService>();
-    builder.Services.AddScoped<IInstructorService, InstructorService>();
+
     builder.Services.AddSingleton(sp => sp.GetRequiredService<MongoDbContext>().Database);
     builder.Services.AddLegacyModuleAdapters();
     builder.Services.AddEquipmentModule();
@@ -153,7 +147,9 @@ try
 
     builder.Services.AddSchedulingModule();
     builder.Services.AddIdentityModule(builder.Configuration);
-    builder.Services.AddHostedService<SoulPilates.API.HostedServices.OwnerSeederHostedService>();
+    builder.Services.AddMarketingModule();
+    builder.Services.AddPayrollModule();
+    builder.Services.AddAccountingModule();
 
     // ── PWA Web Push (P5-PWA) ────────────────────────────────────────
     //

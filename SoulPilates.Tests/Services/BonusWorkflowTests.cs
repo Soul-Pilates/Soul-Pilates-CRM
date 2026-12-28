@@ -41,8 +41,8 @@ public class BonusWorkflowTests : IClassFixture<MongoFixture>, IAsyncLifetime
         });
         _ctx = new MongoDbContext(options);
         _settings = AccountingFixtureServices.Settings(_ctx);
-        _owners = new OwnerService(_ctx);
-        _loans = new OwnerLoanService(_ctx, new SoulPilates.Tests.TestHelpers.NoOpAuditLogger());
+        _owners = AccountingFixtureServices.Owners(_ctx);
+        _loans = new OwnerLoanService(_ctx.Database, new SoulPilates.Tests.TestHelpers.NoOpAuditLogger());
         _accounting = AccountingFixtureServices.Accounting(_ctx, _settings, _owners, _loans);
 
         _invoices = _ctx.GetCollection<Invoice>("Invoices");

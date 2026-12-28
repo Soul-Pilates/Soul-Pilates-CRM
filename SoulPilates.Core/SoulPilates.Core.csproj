@@ -34,4 +34,12 @@
     <ProjectReference Include="../Modules/SoulPilates.Modules.Scheduling/SoulPilates.Modules.Scheduling.csproj" />
     <Using Include="SoulPilates.Modules.Scheduling.Contracts" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Marketing/SoulPilates.Modules.Marketing.csproj" />
+    <Using Include="SoulPilates.Modules.Marketing.Contracts" />
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Payroll/SoulPilates.Modules.Payroll.csproj" />
+    <Using Include="SoulPilates.Modules.Payroll.Contracts" />
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Accounting/SoulPilates.Modules.Accounting.csproj" />
+    <Using Include="SoulPilates.Modules.Accounting.Contracts" />
+  </ItemGroup>
 </Project>

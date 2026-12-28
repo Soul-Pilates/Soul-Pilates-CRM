@@ -1,6 +1,9 @@
 using SoulPilates.Modules.Identity;
 using SoulPilates.Modules.Staff;
 using SoulPilates.Modules.Clients;
+using SoulPilates.Modules.Marketing;
+using SoulPilates.Modules.Payroll;
+using SoulPilates.Modules.Accounting;
 using SoulPilates.Modules.Billing;
 using SoulPilates.Modules.Payments;
 using SoulPilates.Modules.Memberships;
@@ -28,6 +31,12 @@ public class ModuleBoundaryTests
     [InlineData(typeof(BillingModule), "SoulPilates.Modules.Clients", "SoulPilates.Modules.Memberships", "SoulPilates.Modules.Administration", "SoulPilates.SharedKernel", "SoulPilates.Modules.Catalog")]
     [InlineData(typeof(MembershipsModule), "SoulPilates.SharedKernel", "SoulPilates.Modules.Clients", "SoulPilates.Modules.Catalog", "SoulPilates.Modules.Administration")]
     [InlineData(typeof(SchedulingModule), "SoulPilates.SharedKernel", "SoulPilates.Modules.Billing", "SoulPilates.Modules.Memberships", "SoulPilates.Modules.Clients", "SoulPilates.Modules.Staff", "SoulPilates.Modules.Identity", "SoulPilates.Modules.Administration", "SoulPilates.Modules.Catalog")]
+    [InlineData(typeof(MarketingModule), "SoulPilates.SharedKernel",
+        "SoulPilates.Modules.Staff", "SoulPilates.Modules.Media")]
+    [InlineData(typeof(PayrollModule), "SoulPilates.SharedKernel",
+        "SoulPilates.Modules.Staff", "SoulPilates.Modules.Scheduling", "SoulPilates.Modules.Billing", "SoulPilates.Modules.Memberships", "SoulPilates.Modules.Catalog", "SoulPilates.Modules.Administration", "SoulPilates.Modules.Clients", "SoulPilates.Modules.Marketing")]
+    [InlineData(typeof(AccountingModule), "SoulPilates.SharedKernel",
+        "SoulPilates.Modules.Staff", "SoulPilates.Modules.Payroll", "SoulPilates.Modules.Billing", "SoulPilates.Modules.Payments", "SoulPilates.Modules.Catalog", "SoulPilates.Modules.Administration", "SoulPilates.Modules.Marketing")]
     [InlineData(typeof(ClientsModule), "SoulPilates.SharedKernel", "SoulPilates.Modules.Administration")]
     [InlineData(typeof(StaffModule), "SoulPilates.SharedKernel", "SoulPilates.Modules.Administration", "SoulPilates.Modules.Clients")]
     [InlineData(typeof(IdentityModule), "SoulPilates.SharedKernel", "SoulPilates.Modules.Administration", "SoulPilates.Modules.Clients", "SoulPilates.Modules.Staff")]

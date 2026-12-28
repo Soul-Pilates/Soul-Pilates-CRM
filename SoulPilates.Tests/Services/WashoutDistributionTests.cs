@@ -41,8 +41,8 @@ public class WashoutDistributionTests : IClassFixture<MongoFixture>, IAsyncLifet
         });
         _ctx = new MongoDbContext(options);
         _settings = AccountingFixtureServices.Settings(_ctx);
-        _owners = new OwnerService(_ctx);
-        var loans = new OwnerLoanService(_ctx, new SoulPilates.Tests.TestHelpers.NoOpAuditLogger());
+        _owners = AccountingFixtureServices.Owners(_ctx);
+        var loans = new OwnerLoanService(_ctx.Database, new SoulPilates.Tests.TestHelpers.NoOpAuditLogger());
         _accounting = AccountingFixtureServices.Accounting(_ctx, _settings, _owners, loans);
 
         _invoices = _ctx.GetCollection<Invoice>("Invoices");

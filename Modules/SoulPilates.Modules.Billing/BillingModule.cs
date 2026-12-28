@@ -13,6 +13,7 @@ public static class BillingModule
         services.AddScoped<IInvoiceService, InvoiceService>();
         services.AddScoped<ISkuInvoiceQuery, SkuInvoiceQuery>();
         services.AddControllers().AddApplicationPart(typeof(BillingModule).Assembly);
+        services.AddScoped<IFinanceInvoices, FinanceInvoices>();
         return services;
     }
 }

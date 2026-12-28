@@ -74,4 +74,15 @@
     <Using Include="SoulPilates.Modules.Billing.Application" />
     <Using Include="SoulPilates.Modules.Payments.Application" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Marketing/SoulPilates.Modules.Marketing.csproj" />
+    <Using Include="SoulPilates.Modules.Marketing.Contracts" />
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Payroll/SoulPilates.Modules.Payroll.csproj" />
+    <Using Include="SoulPilates.Modules.Payroll.Contracts" />
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Accounting/SoulPilates.Modules.Accounting.csproj" />
+    <Using Include="SoulPilates.Modules.Accounting.Contracts" />
+    <Using Include="SoulPilates.Modules.Marketing.Application" />
+    <Using Include="SoulPilates.Modules.Payroll.Application" />
+    <Using Include="SoulPilates.Modules.Accounting.Application" />
+  </ItemGroup>
 </Project>

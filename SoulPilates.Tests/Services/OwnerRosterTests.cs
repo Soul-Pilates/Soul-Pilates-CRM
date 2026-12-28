@@ -30,7 +30,7 @@ public class OwnerRosterTests : IClassFixture<MongoFixture>, IAsyncLifetime
             DatabaseName = dbName,
         });
         var ctx = new MongoDbContext(options);
-        _svc = new OwnerService(ctx);
+        _svc = AccountingFixtureServices.Owners(ctx);
         return Task.CompletedTask;
     }
 

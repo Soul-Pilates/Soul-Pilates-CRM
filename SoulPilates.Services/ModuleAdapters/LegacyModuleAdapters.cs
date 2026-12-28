@@ -1,9 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
-using MongoDB.Driver;
 using SoulPilates.Core.Entities;
 using SoulPilates.Core.Interfaces;
 using SoulPilates.Core.Notifications;
-using SoulPilates.Infrastructure.Data;
 
 namespace SoulPilates.Services;
 
@@ -12,24 +10,15 @@ public static class LegacyModuleAdapters
     public static IServiceCollection AddLegacyModuleAdapters(this IServiceCollection services)
     {
         services.AddScoped<IClientNotifier, ClientNotifier>();
-        services.AddScoped<IStripeOwnerQuery, StripeOwnerQuery>();
         services.AddScoped<ILowStockNotifier, LowStockNotifier>();
         services.AddScoped<IPackageEmail>(sp => sp.GetRequiredService<IEmailService>());
         services.AddScoped<IBookingEmail>(sp => sp.GetRequiredService<IEmailService>());
-        services.AddScoped<IInstructorPayout, InstructorPayout>();
         services.AddScoped<IBookingNotifications, BookingNotifications>();
-        services.AddScoped<IInvoiceReferrals, InvoiceReferrals>();
         services.AddScoped<IReceiptRenderer, ReceiptRenderer>();
         services.AddScoped<IReceiptEmail>(sp => sp.GetRequiredService<IEmailService>());
+        services.AddScoped<IReimbursementNotifier, ReimbursementNotifier>();
         return services;
     }
-}
-
-internal sealed class StripeOwnerQuery(MongoDbContext db) : IStripeOwnerQuery
-{
-    public Task<long> CountActiveRecipientsAsync(CancellationToken ct) =>
-        db.GetCollection<OwnerProfile>("OwnerProfiles").CountDocumentsAsync(
-            owner => owner.ReceivesStripePayouts == true && owner.IsActiveOwner == true, cancellationToken: ct);
 }
 
 internal sealed class LowStockNotifier(INotificationPublisher notifications) : ILowStockNotifier

@@ -37,8 +37,8 @@ public class PaybackSummaryTests : IClassFixture<MongoFixture>, IAsyncLifetime
         });
         _ctx = new MongoDbContext(options);
         var settings = AccountingFixtureServices.Settings(_ctx);
-        var owners = new OwnerService(_ctx);
-        var loans = new OwnerLoanService(_ctx, new SoulPilates.Tests.TestHelpers.NoOpAuditLogger());
+        var owners = AccountingFixtureServices.Owners(_ctx);
+        var loans = new OwnerLoanService(_ctx.Database, new SoulPilates.Tests.TestHelpers.NoOpAuditLogger());
         _accounting = AccountingFixtureServices.Accounting(_ctx, settings, owners, loans);
 
         _capital = _ctx.GetCollection<CapitalInvestment>("CapitalInvestments");

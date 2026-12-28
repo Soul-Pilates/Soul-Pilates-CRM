@@ -84,8 +84,8 @@ internal sealed class ProductService : IProductService, IProductNameQuery
             && (p.FormatRestriction == format || p.FormatRestriction == "NONE" || p.FormatRestriction == "MIXED"))
             .SortByDescending(p => p.CreatedAt).FirstOrDefaultAsync();
 
-    public Task<List<Product>> ListByIdsAsync(IEnumerable<string> ids) =>
-        _products.Find(p => ids.Contains(p.Id!)).ToListAsync();
+    public Task<List<Product>> ListByIdsAsync(IEnumerable<string> ids, CancellationToken ct = default) =>
+        _products.Find(p => ids.Contains(p.Id!)).ToListAsync(ct);
 
     public async Task<Product?> FindUpsellAsync(string id) =>
         await _products.Find(p => p.Id == id && p.IsActive && p.Type == "PACKAGE" && p.Credits > 0 &&

@@ -20,6 +20,7 @@ public static class PaymentsModule
         services.AddScoped<IInvoicePayments, InvoicePayments>();
         services.AddHostedService<PayOsReconciliationWorker>();
         services.AddControllers().AddApplicationPart(typeof(PaymentsModule).Assembly);
+        services.AddScoped<ICollectedPayments, CollectedPayments>();
         return services;
     }
 
@@ -27,6 +28,7 @@ public static class PaymentsModule
     {
         services.AddHttpClient<IPayOsGateway, PayOsGateway>(http => http.Timeout = TimeSpan.FromSeconds(6))
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+        services.AddScoped<ICollectedPayments, CollectedPayments>();
         return services;
     }
 }

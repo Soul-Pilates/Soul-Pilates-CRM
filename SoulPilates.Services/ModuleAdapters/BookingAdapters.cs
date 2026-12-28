@@ -3,14 +3,6 @@ using SoulPilates.Core.Notifications;
 
 namespace SoulPilates.Services;
 
-internal sealed class InstructorPayout : IInstructorPayout
-{
-    public decimal ResolveHeadcountPayout(Staff instructor, int students, bool isPrivate) =>
-        PayrollService.ResolveHeadcountPayout(instructor, students, isPrivate);
-    public decimal ResolvePrivateCommissionRate(Staff instructor, int classCount) =>
-        PayrollService.ResolvePrivateCommissionRate(instructor, classCount);
-}
-
 internal sealed class BookingNotifications(INotificationPublisher publisher) : IBookingNotifications
 {
     public Task PublishAsync(string userId, BookingEvent category, BookingPush payload) =>
