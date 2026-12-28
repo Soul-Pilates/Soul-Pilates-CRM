@@ -1,3 +1,4 @@
+using MongoDB.Driver;
 using Microsoft.Extensions.DependencyInjection;
 using SoulPilates.Modules.Memberships.Application;
 using SoulPilates.Modules.Memberships.Contracts;
@@ -18,4 +19,7 @@ public static class MembershipsModule
         services.AddScoped<IRetentionPackages, RetentionPackages>();
         return services;
     }
+
+    // CLI only. Importing historical rows must not start API workers or trigger live workflows.
+    public static IMembershipsImport CreateImport(IMongoDatabase db) => new MembershipsImport(db);
 }

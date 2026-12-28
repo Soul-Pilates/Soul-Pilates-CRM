@@ -1,6 +1,3 @@
-using MongoDB.Driver;
-using SoulPilates.Core.Entities;
-using SoulPilates.Infrastructure.Data;
 using SoulPilates.Migration.Abstractions;
 using SoulPilates.Migration.Reporting;
 
@@ -18,39 +15,15 @@ namespace SoulPilates.Migration.Commands;
 /// The washout numbers can be reviewed and adjusted in the dashboard before
 /// the user signs off on them.
 /// </summary>
-internal sealed class WashoutAllCommand : IMigrationCommand
+internal sealed class WashoutAllCommand(
+    IStaffImport staffImport,
+    IAdministrationImport administration,
+    IMembershipsImport memberships,
+    ISchedulingImport scheduling,
+    IBillingImport billing,
+    IAccountingImport accounting,
+    IPayrollImport payroll) : IMigrationCommand
 {
-    private readonly IMongoCollection<CalendarSession> _sessions;
-    private readonly IMongoCollection<Attendance> _attendances;
-    private readonly IMongoCollection<Staff> _staff;
-    private readonly IMongoCollection<ClientPackage> _packages;
-    private readonly IMongoCollection<Invoice> _invoices;
-    private readonly IMongoCollection<Payment> _payments;
-    private readonly IMongoCollection<Expense> _expenses;
-    private readonly IMongoCollection<PayrollRun> _payrolls;
-    private readonly IMongoCollection<MonthlyWashout> _washouts;
-    private readonly IMongoCollection<OwnerProfile> _ownerProfiles;
-    private readonly IMongoCollection<OwnerDistribution> _ownerDists;
-    private readonly IMongoCollection<GlobalSettings> _settings;
-    private readonly IMongoCollection<MonthlyAllocationOverride> _overrides;
-
-    public WashoutAllCommand(MongoDbContext db)
-    {
-        _sessions = db.GetCollection<CalendarSession>("CalendarSessions");
-        _attendances = db.GetCollection<Attendance>("Attendances");
-        _staff = db.GetCollection<Staff>("Staff");
-        _packages = db.GetCollection<ClientPackage>("ClientPackages");
-        _invoices = db.GetCollection<Invoice>("Invoices");
-        _payments = db.GetCollection<Payment>("Payments");
-        _expenses = db.GetCollection<Expense>("Expenses");
-        _payrolls = db.GetCollection<PayrollRun>("PayrollRuns");
-        _washouts = db.GetCollection<MonthlyWashout>("MonthlyWashouts");
-        _ownerProfiles = db.GetCollection<OwnerProfile>("OwnerProfiles");
-        _ownerDists = db.GetCollection<OwnerDistribution>("OwnerDistributions");
-        _settings = db.GetCollection<GlobalSettings>("Settings");
-        _overrides = db.GetCollection<MonthlyAllocationOverride>("MonthlyAllocationOverrides");
-    }
-
     public string Name => "washout-all";
 
     public string Description =>
@@ -68,12 +41,12 @@ internal sealed class WashoutAllCommand : IMigrationCommand
         };
 
         // Pre-load owner profiles for distribution splits
-        var owners = await _ownerProfiles.Find(o => o.IsActiveOwner).ToListAsync(ct);
-        var allStaff = await _staff.Find(_ => true).ToListAsync(ct);
+        var owners = await accounting.ActiveOwnersAsync(ct);
+        var allStaff = await staffImport.ListStaffAsync(ct);
         var staffById = allStaff.ToDictionary(s => s.Id!, s => s);
 
         // Load global settings for allocation defaults
-        var globalSettings = await _settings.Find(_ => true).FirstOrDefaultAsync(ct);
+        var globalSettings = await administration.ReadSettingsAsync(ct);
 
         foreach (var (year, month) in months)
         {
@@ -85,9 +58,7 @@ internal sealed class WashoutAllCommand : IMigrationCommand
             Console.WriteLine($"\n  ── Processing {year}-{month:D2} ──");
 
             // ── 1) Payroll Computation ─────────────────────────────────
-            var completedSessions = await _sessions
-                .Find(s => s.StartTime >= start && s.StartTime <= end && s.Status == "COMPLETED")
-                .ToListAsync(ct);
+            var completedSessions = await scheduling.CompletedAsync(start, end, ct);
 
             Console.WriteLine($"    Sessions: {completedSessions.Count}");
 
@@ -134,16 +105,12 @@ internal sealed class WashoutAllCommand : IMigrationCommand
                 decimal privateRevenue = 0m;
                 foreach (var ps in privateSessions)
                 {
-                    var atts = await _attendances
-                        .Find(a => a.CalendarSessionId == ps.Id && a.Status == "CHECKED_IN")
-                        .ToListAsync(ct);
+                    var atts = await scheduling.CheckedInAsync(ps.Id!, ct);
                     foreach (var att in atts)
                     {
                         if (!string.IsNullOrEmpty(att.PackageInstanceId))
                         {
-                            var pkg = await _packages
-                                .Find(p => p.Id == att.PackageInstanceId)
-                                .FirstOrDefaultAsync(ct);
+                            var pkg = await memberships.FindPackageAsync(att.PackageInstanceId!, ct);
                             if (pkg != null) privateRevenue += pkg.FractionalValuePerClass;
                         }
                     }
@@ -219,9 +186,7 @@ internal sealed class WashoutAllCommand : IMigrationCommand
             if (!commit) { report.Created++; continue; }
 
             // Upsert PayrollRun
-            var existingPayroll = await _payrolls
-                .Find(p => p.PeriodStart == start && p.PeriodEnd <= end)
-                .FirstOrDefaultAsync(ct);
+            var existingPayroll = await payroll.FindRunAsync(start, end, ct);
 
             var payrollRun = new PayrollRun
             {
@@ -236,21 +201,17 @@ internal sealed class WashoutAllCommand : IMigrationCommand
             };
 
             if (existingPayroll is null)
-                await _payrolls.InsertOneAsync(payrollRun, cancellationToken: ct);
+                await payroll.InsertPayrollRunAsync(payrollRun, ct);
             else
-                await _payrolls.ReplaceOneAsync(p => p.Id == existingPayroll.Id, payrollRun, cancellationToken: ct);
+                await payroll.ReplacePayrollRunAsync(payrollRun, ct);
 
             Console.WriteLine($"    ✓ PayrollRun: {totalPayroll:N0} VND total");
 
             // ── 2) Washout Computation ─────────────────────────────────
-            var monthInvoices = await _invoices
-                .Find(i => i.IssueDate >= start && i.IssueDate <= end)
-                .ToListAsync(ct);
+            var monthInvoices = await billing.IssuedBetweenAsync(start, end, ct);
             var totalSales = monthInvoices.Sum(i => i.TotalNet);
 
-            var monthExpenses = await _expenses
-                .Find(e => e.DateIncurred >= start && e.DateIncurred <= end)
-                .ToListAsync(ct);
+            var monthExpenses = await accounting.ExpensesBetweenAsync(start, end, ct);
             var totalFixed = monthExpenses
                 .Where(e => string.IsNullOrEmpty(e.FundSource) || e.FundSource == "OPERATIONS")
                 .Sum(e => e.Amount);
@@ -268,9 +229,7 @@ internal sealed class WashoutAllCommand : IMigrationCommand
             var totalNetBefore = totalSales - totalPayroll - totalFixed;
 
             // Resolve allocation percentages (override → global)
-            var monthOverride = await _overrides
-                .Find(o => o.Year == year && o.Month == month)
-                .FirstOrDefaultAsync(ct);
+            var monthOverride = await administration.FindOverrideAsync(year, month, ct);
             decimal mktPct, savPct, ownPct;
             if (monthOverride != null)
             {
@@ -290,9 +249,7 @@ internal sealed class WashoutAllCommand : IMigrationCommand
             var ownAlloc = totalNetBefore * ownPct / 100m;
 
             // Upsert washout
-            var existingWashout = await _washouts
-                .Find(w => w.Year == year && w.Month == month)
-                .FirstOrDefaultAsync(ct);
+            var existingWashout = await accounting.FindWashoutAsync(year, month, ct);
 
             var washout = new MonthlyWashout
             {
@@ -319,9 +276,9 @@ internal sealed class WashoutAllCommand : IMigrationCommand
             };
 
             if (existingWashout is null)
-                await _washouts.InsertOneAsync(washout, cancellationToken: ct);
+                await accounting.InsertMonthlyWashoutAsync(washout, ct);
             else
-                await _washouts.ReplaceOneAsync(w => w.Id == existingWashout.Id, washout, cancellationToken: ct);
+                await accounting.ReplaceMonthlyWashoutAsync(washout, ct);
 
             Console.WriteLine($"    ✓ Washout: revenue={totalSales:N0} expenses={totalFixed:N0} " +
                               $"payroll={totalPayroll:N0} net={totalNetBefore:N0}");
@@ -335,9 +292,7 @@ internal sealed class WashoutAllCommand : IMigrationCommand
 
                 var equityShare = ownAlloc * owner.EquitySharePercentage / 100m;
 
-                var existingDist = await _ownerDists
-                    .Find(d => d.OwnerStaffId == owner.StaffId && d.Year == year && d.Month == month)
-                    .FirstOrDefaultAsync(ct);
+                var existingDist = await accounting.FindDistributionAsync(owner.StaffId, year, month, ct);
 
                 var dist = new OwnerDistribution
                 {
@@ -356,9 +311,9 @@ internal sealed class WashoutAllCommand : IMigrationCommand
                 };
 
                 if (existingDist is null)
-                    await _ownerDists.InsertOneAsync(dist, cancellationToken: ct);
+                    await accounting.InsertOwnerDistributionAsync(dist, ct);
                 else
-                    await _ownerDists.ReplaceOneAsync(d => d.Id == existingDist.Id, dist, cancellationToken: ct);
+                    await accounting.ReplaceOwnerDistributionAsync(dist, ct);
 
                 Console.WriteLine($"      → {ownerStaff.Name} ({owner.EquitySharePercentage}%): {equityShare:N0} VND");
             }

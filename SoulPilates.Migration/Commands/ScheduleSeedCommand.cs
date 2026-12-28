@@ -1,6 +1,3 @@
-using MongoDB.Driver;
-using SoulPilates.Core.Entities;
-using SoulPilates.Infrastructure.Data;
 using SoulPilates.Migration.Abstractions;
 using SoulPilates.Migration.Reporting;
 
@@ -20,15 +17,8 @@ namespace SoulPilates.Migration.Commands;
 ///
 /// Idempotent: re-running always writes the latest config.
 /// </summary>
-internal sealed class ScheduleSeedCommand : IMigrationCommand
+internal sealed class ScheduleSeedCommand(IAdministrationImport administration) : IMigrationCommand
 {
-    private readonly IMongoCollection<GlobalSettings> _settings;
-
-    public ScheduleSeedCommand(MongoDbContext db)
-    {
-        _settings = db.GetCollection<GlobalSettings>("Settings");
-    }
-
     public string Name => "schedule-seed";
 
     public string Description =>
@@ -122,7 +112,7 @@ internal sealed class ScheduleSeedCommand : IMigrationCommand
         // NOTE: We load + mutate + replace rather than using a targeted Update.Set
         // because MongoDB BSON serialisation of Dictionary<int, ...> keys requires
         // the full document round-trip (int keys can't be used in dot-notation paths).
-        var existing = await _settings.Find(_ => true).FirstOrDefaultAsync(ct);
+        var existing = await administration.ReadSettingsAsync(ct);
         if (existing is null)
         {
             report.AddIssue(0, null, MigrationIssueSeverity.Error,
@@ -134,7 +124,7 @@ internal sealed class ScheduleSeedCommand : IMigrationCommand
         existing.CompanySchedule = schedule;
         existing.UpdatedAt = DateTime.UtcNow;
 
-        await _settings.ReplaceOneAsync(s => s.Id == existing.Id, existing, cancellationToken: ct);
+        await administration.ReplaceGlobalSettingsAsync(existing, ct);
 
         Console.WriteLine("\n  ✓ GlobalSettings.CompanySchedule updated.");
         report.Updated++;

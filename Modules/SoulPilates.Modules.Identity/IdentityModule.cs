@@ -1,3 +1,4 @@
+using MongoDB.Driver;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -29,4 +30,7 @@ public static class IdentityModule
         services.AddScoped<INotificationUsers, NotificationUsers>();
         return services;
     }
+
+    // CLI only. Importing historical rows must not start API workers or trigger live workflows.
+    public static IIdentityImport CreateImport(IMongoDatabase db) => new IdentityImport(db);
 }

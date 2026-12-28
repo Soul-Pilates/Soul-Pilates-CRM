@@ -1,7 +1,7 @@
 using MongoDB.Bson.Serialization.Attributes;
-using SoulPilates.Core.Entities;
+using SoulPilates.SharedKernel;
 
-namespace SoulPilates.Core.Entities;
+namespace SoulPilates.Migration.Tracking;
 
 /// <summary>
 /// Sidecar audit row written by the Migration harness on a successful import.
@@ -9,7 +9,7 @@ namespace SoulPilates.Core.Entities;
 /// Lives outside the importing entity (no `ExternalKey` field on <see cref="BaseEntity"/>)
 /// to keep the domain model unaware of the migration concern.
 /// </summary>
-public class MigrationImportLog : BaseEntity
+internal sealed class MigrationImportLog : BaseEntity
 {
     /// <summary>Mongo collection that the imported entity lives in (e.g. <c>"Clients"</c>).</summary>
     public string CollectionName { get; set; } = null!;

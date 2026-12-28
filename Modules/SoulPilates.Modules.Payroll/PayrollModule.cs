@@ -1,3 +1,4 @@
+using MongoDB.Driver;
 using Microsoft.Extensions.DependencyInjection;
 using SoulPilates.Modules.Payroll.Application;
 using SoulPilates.Modules.Payroll.Contracts;
@@ -18,4 +19,7 @@ public static class PayrollModule
         services.AddControllers().AddApplicationPart(typeof(PayrollModule).Assembly);
         return services;
     }
+
+    // CLI only. Importing historical rows must not start API workers or trigger live workflows.
+    public static IPayrollImport CreateImport(IMongoDatabase db) => new PayrollImport(db);
 }

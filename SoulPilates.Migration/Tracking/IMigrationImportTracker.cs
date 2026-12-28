@@ -1,17 +1,15 @@
-namespace SoulPilates.Core.Interfaces;
-
-using SoulPilates.Core.Entities;
+namespace SoulPilates.Migration.Tracking;
 
 /// <summary>
 /// Tracks successful importer writes so subsequent runs of the same CSV can skip
 /// rows already imported. Keyed by <c>(CollectionName, ExternalKey)</c>.
 /// </summary>
-/// <remarks>
-/// Lives in Core for layer-rule compliance, but is registered only by the Migration
-/// host. The API container does NOT see this service — by design.
-/// </remarks>
-public interface IMigrationImportTracker
+internal interface IMigrationImportTracker
 {
+    Task<long> CountAsync(CancellationToken ct);
+    Task<List<MigrationImportLog>> ForCollectionAsync(string collection, CancellationToken ct);
+    Task<List<MigrationImportLog>> WithPrefixAsync(string prefix, CancellationToken ct);
+
     /// <summary>Returns the existing <see cref="MigrationImportLog"/> for this key, or null if none.</summary>
     Task<MigrationImportLog?> FindAsync(string collectionName, string externalKey, CancellationToken ct = default);
 

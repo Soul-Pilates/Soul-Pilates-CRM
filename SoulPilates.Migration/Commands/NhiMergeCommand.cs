@@ -1,7 +1,3 @@
-using MongoDB.Bson;
-using MongoDB.Driver;
-using SoulPilates.Core.Entities;
-using SoulPilates.Infrastructure.Data;
 using SoulPilates.Migration.Abstractions;
 using SoulPilates.Migration.Reporting;
 
@@ -28,29 +24,13 @@ namespace SoulPilates.Migration.Commands;
 /// Idempotent: re-running skips if old Nhi is already inactive and
 /// no references remain.
 /// </summary>
-internal sealed class NhiMergeCommand : IMigrationCommand
+internal sealed class NhiMergeCommand(
+    IStaffImport staffImport,
+    IIdentityImport identity,
+    ISchedulingImport scheduling,
+    IAccountingImport accounting,
+    IPayrollImport payroll) : IMigrationCommand
 {
-    private readonly IMongoDatabase _db;
-    private readonly IMongoCollection<Staff> _staff;
-    private readonly IMongoCollection<CalendarSession> _sessions;
-    private readonly IMongoCollection<PayrollRun> _payrollRuns;
-    private readonly IMongoCollection<StaffRateRevision> _revisions;
-    private readonly IMongoCollection<ClassBlueprint> _blueprints;
-    private readonly IMongoCollection<Bonus> _bonuses;
-    private readonly IMongoCollection<User> _users;
-
-    public NhiMergeCommand(MongoDbContext db)
-    {
-        _db = db.Database;
-        _staff = db.GetCollection<Staff>("Staff");
-        _sessions = db.GetCollection<CalendarSession>("CalendarSessions");
-        _payrollRuns = db.GetCollection<PayrollRun>("PayrollRuns");
-        _revisions = db.GetCollection<StaffRateRevision>("StaffRateRevisions");
-        _blueprints = db.GetCollection<ClassBlueprint>("ClassBlueprints");
-        _bonuses = db.GetCollection<Bonus>("Bonuses");
-        _users = db.GetCollection<User>("Users");
-    }
-
     public string Name => "nhi-merge";
 
     public string Description =>
@@ -61,7 +41,7 @@ internal sealed class NhiMergeCommand : IMigrationCommand
         var report = new MigrationReport { CommandName = Name, Committed = commit };
 
         // ── Resolve both staff records ──────────────────────────────────────
-        var allStaff = await _staff.Find(_ => true).ToListAsync(ct);
+        var allStaff = await staffImport.ListStaffAsync(ct);
 
         var oldNhi = allStaff.FirstOrDefault(s =>
             s.Name.Equals("Nhi", StringComparison.OrdinalIgnoreCase) && s.IsActive);
@@ -107,9 +87,7 @@ internal sealed class NhiMergeCommand : IMigrationCommand
         // ═══════════════════════════════════════════════════════════════════
         Console.WriteLine("  ── Phase 1: Rate Revisions ──");
 
-        var existingRevisions = await _revisions
-            .Find(r => r.StaffId == nhiNew.Id)
-            .ToListAsync(ct);
+        var existingRevisions = await staffImport.ListRevisionsAsync(nhiNew.Id!, ct);
 
         if (existingRevisions.Count >= 2)
         {
@@ -166,8 +144,7 @@ internal sealed class NhiMergeCommand : IMigrationCommand
             if (commit)
             {
                 // Clear any partial revisions from a previous failed run
-                await _revisions.DeleteManyAsync(r => r.StaffId == nhiNew.Id, ct);
-                await _revisions.InsertManyAsync(new[] { oldRev, newRev }, cancellationToken: ct);
+                await staffImport.ReplaceRevisionsAsync(nhiNew.Id!, [oldRev, newRev], ct);
             }
             Console.WriteLine($"    ✓ Created 2 rate revisions for Nhi-new:");
             Console.WriteLine($"      Rev 1: Nov 2025 (old Nhi rates) — BaseSalary={oldNhi.BaseSalary:N0}, Model={oldNhi.CommissionModel}");
@@ -183,28 +160,24 @@ internal sealed class NhiMergeCommand : IMigrationCommand
         var newId = nhiNew.Id!;
 
         // 2a. CalendarSessions — InstructorId
-        var sessionFilter = Builders<CalendarSession>.Filter.Eq(s => s.InstructorId, oldId);
-        var sessionCount = await _sessions.CountDocumentsAsync(sessionFilter, cancellationToken: ct);
+        var sessionCount = await scheduling.CountSessionsAsync(oldId, ct);
         if (commit && sessionCount > 0)
         {
-            var sessionUpdate = Builders<CalendarSession>.Update.Set(s => s.InstructorId, newId);
-            await _sessions.UpdateManyAsync(sessionFilter, sessionUpdate, cancellationToken: ct);
+            await scheduling.ReassignSessionsAsync(oldId, newId, ct);
         }
         Console.WriteLine($"    CalendarSessions: {sessionCount} re-pointed");
 
         // 2b. CalendarSessions — FreelanceStaffId (if any)
-        var freelanceFilter = Builders<CalendarSession>.Filter.Eq(s => s.FreelanceStaffId, oldId);
-        var freelanceCount = await _sessions.CountDocumentsAsync(freelanceFilter, cancellationToken: ct);
+        var freelanceCount = await scheduling.CountFreelanceSessionsAsync(oldId, ct);
         if (commit && freelanceCount > 0)
         {
-            var freelanceUpdate = Builders<CalendarSession>.Update.Set(s => s.FreelanceStaffId, newId);
-            await _sessions.UpdateManyAsync(freelanceFilter, freelanceUpdate, cancellationToken: ct);
+            await scheduling.ReassignFreelanceSessionsAsync(oldId, newId, ct);
         }
         if (freelanceCount > 0)
             Console.WriteLine($"    CalendarSessions (freelance): {freelanceCount} re-pointed");
 
         // 2c. PayrollRuns — embedded Results[].InstructorId + InstructorNameSnapshot
-        var allRuns = await _payrollRuns.Find(_ => true).ToListAsync(ct);
+        var allRuns = await payroll.ListRunsAsync(ct);
         int payrollFixCount = 0;
         foreach (var run in allRuns)
         {
@@ -222,7 +195,7 @@ internal sealed class NhiMergeCommand : IMigrationCommand
             {
                 if (commit)
                 {
-                    await _payrollRuns.ReplaceOneAsync(r => r.Id == run.Id, run, cancellationToken: ct);
+                    await payroll.ReplacePayrollRunAsync(run, ct);
                 }
                 payrollFixCount++;
             }
@@ -230,32 +203,24 @@ internal sealed class NhiMergeCommand : IMigrationCommand
         Console.WriteLine($"    PayrollRuns: {payrollFixCount} runs updated (embedded results re-pointed)");
 
         // 2d. StaffRateRevisions — old Nhi's revisions → re-parent to Nhi-new
-        var oldRevFilter = Builders<StaffRateRevision>.Filter.Eq(r => r.StaffId, oldId);
-        var oldRevCount = await _revisions.CountDocumentsAsync(oldRevFilter, cancellationToken: ct);
+        var oldRevCount = await staffImport.CountRevisionsAsync(oldId, ct);
         if (commit && oldRevCount > 0)
         {
-            var revUpdate = Builders<StaffRateRevision>.Update
-                .Set(r => r.StaffId, newId)
-                .Set(r => r.StaffNameSnapshot, "Nhi");
-            await _revisions.UpdateManyAsync(oldRevFilter, revUpdate, cancellationToken: ct);
+            await staffImport.ReassignRevisionsAsync(oldId, newId, "Nhi", ct);
         }
         if (oldRevCount > 0)
             Console.WriteLine($"    StaffRateRevisions: {oldRevCount} re-parented");
 
         // 2e. ClassBlueprints — DefaultInstructorId + DefaultInstructorName
-        var bpFilter = Builders<ClassBlueprint>.Filter.Eq(b => b.DefaultInstructorId, oldId);
-        var bpCount = await _blueprints.CountDocumentsAsync(bpFilter, cancellationToken: ct);
+        var bpCount = await scheduling.CountBlueprintsAsync(oldId, ct);
         if (commit && bpCount > 0)
         {
-            var bpUpdate = Builders<ClassBlueprint>.Update
-                .Set(b => b.DefaultInstructorId, newId)
-                .Set(b => b.DefaultInstructorName, "Nhi");
-            await _blueprints.UpdateManyAsync(bpFilter, bpUpdate, cancellationToken: ct);
+            await scheduling.ReassignBlueprintsAsync(oldId, newId, "Nhi", ct);
         }
         Console.WriteLine($"    ClassBlueprints: {bpCount} re-pointed");
 
         // 2f. ClassBlueprints — embedded WeeklySlots[].InstructorOverride
-        var allBlueprints = await _blueprints.Find(_ => true).ToListAsync(ct);
+        var allBlueprints = await scheduling.ListBlueprintsAsync(ct);
         int slotFixCount = 0;
         foreach (var bp in allBlueprints)
         {
@@ -273,7 +238,7 @@ internal sealed class NhiMergeCommand : IMigrationCommand
             {
                 if (commit)
                 {
-                    await _blueprints.ReplaceOneAsync(b => b.Id == bp.Id, bp, cancellationToken: ct);
+                    await scheduling.ReplaceClassBlueprintAsync(bp, ct);
                 }
                 slotFixCount++;
             }
@@ -282,39 +247,24 @@ internal sealed class NhiMergeCommand : IMigrationCommand
             Console.WriteLine($"    WeeklySlots (embedded): {slotFixCount} blueprints fixed");
 
         // 2g. StaffPayables — keyed by StaffName, not ID
-        var spCol = _db.GetCollection<StaffPayable>("StaffPayables");
-        // Find any payables for "Nhi-new" or "Nhi-New" or the nhiNew name
-        var spFilterNew = Builders<StaffPayable>.Filter.Regex(p => p.StaffName,
-            new BsonRegularExpression("^Nhi.?new$", "i"));
-        var spNewCount = await spCol.CountDocumentsAsync(spFilterNew, cancellationToken: ct);
-        if (commit && spNewCount > 0)
-        {
-            var spUpdate = Builders<StaffPayable>.Update.Set(p => p.StaffName, "Nhi");
-            await spCol.UpdateManyAsync(spFilterNew, spUpdate, cancellationToken: ct);
-        }
+        var spNewCount = await accounting.RenamePayablesAsync("^Nhi.?new$", "Nhi", commit, ct);
         if (spNewCount > 0)
             Console.WriteLine($"    StaffPayables: {spNewCount} renamed to 'Nhi'");
 
         // 2h. Bonuses — RecipientStaffId + RecipientStaffName
-        var bonusFilter = Builders<Bonus>.Filter.Eq(b => b.RecipientStaffId, oldId);
-        var bonusCount = await _bonuses.CountDocumentsAsync(bonusFilter, cancellationToken: ct);
+        var bonusCount = await payroll.CountBonusesAsync(oldId, ct);
         if (commit && bonusCount > 0)
         {
-            var bonusUpdate = Builders<Bonus>.Update
-                .Set(b => b.RecipientStaffId, newId)
-                .Set(b => b.RecipientStaffName, "Nhi");
-            await _bonuses.UpdateManyAsync(bonusFilter, bonusUpdate, cancellationToken: ct);
+            await payroll.ReassignBonusesAsync(oldId, newId, "Nhi", ct);
         }
         if (bonusCount > 0)
             Console.WriteLine($"    Bonuses: {bonusCount} re-pointed");
 
         // 2i. Users — StaffId
-        var userFilter = Builders<User>.Filter.Eq(u => u.StaffId, oldId);
-        var userCount = await _users.CountDocumentsAsync(userFilter, cancellationToken: ct);
+        var userCount = await identity.CountUsersAsync(oldId, ct);
         if (commit && userCount > 0)
         {
-            var userUpdate = Builders<User>.Update.Set(u => u.StaffId, newId);
-            await _users.UpdateManyAsync(userFilter, userUpdate, cancellationToken: ct);
+            await identity.ReassignUsersAsync(oldId, newId, ct);
         }
         if (userCount > 0)
             Console.WriteLine($"    Users: {userCount} re-pointed");
@@ -327,17 +277,10 @@ internal sealed class NhiMergeCommand : IMigrationCommand
         if (commit)
         {
             // Rename Nhi-new → Nhi
-            var renameUpdate = Builders<Staff>.Update
-                .Set(s => s.Name, "Nhi")
-                .Set(s => s.UpdatedAt, DateTime.UtcNow);
-            await _staff.UpdateOneAsync(s => s.Id == newId, renameUpdate, cancellationToken: ct);
+            await staffImport.RenameAsync(newId, "Nhi", false, ct);
 
             // Soft-delete old Nhi
-            var retireUpdate = Builders<Staff>.Update
-                .Set(s => s.IsActive, false)
-                .Set(s => s.Name, "Nhi (merged)")
-                .Set(s => s.UpdatedAt, DateTime.UtcNow);
-            await _staff.UpdateOneAsync(s => s.Id == oldId, retireUpdate, cancellationToken: ct);
+            await staffImport.RenameAsync(oldId, "Nhi (merged)", true, ct);
         }
         Console.WriteLine($"    ✓ Renamed '{nhiNew.Name}' → 'Nhi'");
         Console.WriteLine($"    ✓ Retired '{oldNhi.Name}' → 'Nhi (merged)' [IsActive=false]");
@@ -347,18 +290,15 @@ internal sealed class NhiMergeCommand : IMigrationCommand
         // ═══════════════════════════════════════════════════════════════════
         Console.WriteLine("\n  ── Phase 4: Validation ──");
 
-        var remainingSessions = await _sessions.CountDocumentsAsync(
-            Builders<CalendarSession>.Filter.Eq(s => s.InstructorId, oldId), cancellationToken: ct);
-        var remainingBps = await _blueprints.CountDocumentsAsync(
-            Builders<ClassBlueprint>.Filter.Eq(b => b.DefaultInstructorId, oldId), cancellationToken: ct);
-        var remainingBonuses = await _bonuses.CountDocumentsAsync(
-            Builders<Bonus>.Filter.Eq(b => b.RecipientStaffId, oldId), cancellationToken: ct);
+        var remainingSessions = await scheduling.CountSessionsAsync(oldId, ct);
+        var remainingBps = await scheduling.CountBlueprintsAsync(oldId, ct);
+        var remainingBonuses = await payroll.CountBonusesAsync(oldId, ct);
 
         // Check payroll runs for any remaining old references
         int remainingPayroll = 0;
         if (commit)
         {
-            var verifyRuns = await _payrollRuns.Find(_ => true).ToListAsync(ct);
+            var verifyRuns = await payroll.ListRunsAsync(ct);
             remainingPayroll = verifyRuns
                 .SelectMany(r => r.Results)
                 .Count(r => r.InstructorId == oldId);
@@ -378,8 +318,7 @@ internal sealed class NhiMergeCommand : IMigrationCommand
         }
 
         // Final revision count check
-        var finalRevCount = await _revisions.CountDocumentsAsync(
-            Builders<StaffRateRevision>.Filter.Eq(r => r.StaffId, newId), cancellationToken: ct);
+        var finalRevCount = await staffImport.CountRevisionsAsync(newId, ct);
         Console.WriteLine($"    Rate revisions for Nhi: {finalRevCount}");
 
         report.Updated = (int)(sessionCount + bpCount + payrollFixCount + bonusCount + slotFixCount);

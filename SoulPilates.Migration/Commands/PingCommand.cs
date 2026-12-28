@@ -1,8 +1,6 @@
-using MongoDB.Driver;
-using SoulPilates.Core.Entities;
-using SoulPilates.Infrastructure.Data;
 using SoulPilates.Migration.Abstractions;
 using SoulPilates.Migration.Reporting;
+using SoulPilates.Migration.Tracking;
 
 namespace SoulPilates.Migration.Commands;
 
@@ -11,17 +9,12 @@ namespace SoulPilates.Migration.Commands;
 /// so the operator can confirm the migration host wired up to the right MongoDB
 /// before running anything destructive. Reads no CSV; never writes.
 /// </summary>
-internal sealed class PingCommand : IMigrationCommand
+internal sealed class PingCommand(
+    IClientsImport clients,
+    ICatalogImport catalog,
+    IMigrationImportTracker tracker,
+    string databaseName) : IMigrationCommand
 {
-    private readonly MongoDbContext _db;
-    private readonly string _databaseName;
-
-    public PingCommand(MongoDbContext db, string databaseName)
-    {
-        _db = db;
-        _databaseName = databaseName;
-    }
-
     public string Name => "ping";
 
     public string Description => "Verifies MongoDB wiring: prints database + sample collection counts.";
@@ -32,12 +25,12 @@ internal sealed class PingCommand : IMigrationCommand
 
         try
         {
-            var clientCount = await _db.GetCollection<Client>("Clients").CountDocumentsAsync(FilterDefinition<Client>.Empty, cancellationToken: ct);
-            var productCount = await _db.GetCollection<Product>("Products").CountDocumentsAsync(FilterDefinition<Product>.Empty, cancellationToken: ct);
-            var importLogCount = await _db.GetCollection<MigrationImportLog>("MigrationImportLog").CountDocumentsAsync(FilterDefinition<MigrationImportLog>.Empty, cancellationToken: ct);
+            var clientCount = await clients.CountClientsAsync(ct);
+            var productCount = await catalog.CountProductsAsync(ct);
+            var importLogCount = await tracker.CountAsync(ct);
 
             Console.WriteLine();
-            Console.WriteLine($"  Database: {_databaseName}");
+            Console.WriteLine($"  Database: {databaseName}");
             Console.WriteLine($"  Clients (existing rows): {clientCount}");
             Console.WriteLine($"  Products (existing rows): {productCount}");
             Console.WriteLine($"  MigrationImportLog (sidecar rows): {importLogCount}");

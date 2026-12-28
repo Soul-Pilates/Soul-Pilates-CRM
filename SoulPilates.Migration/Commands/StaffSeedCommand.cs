@@ -1,6 +1,3 @@
-using MongoDB.Driver;
-using SoulPilates.Core.Entities;
-using SoulPilates.Infrastructure.Data;
 using SoulPilates.Migration.Abstractions;
 using SoulPilates.Migration.Reporting;
 
@@ -15,25 +12,12 @@ namespace SoulPilates.Migration.Commands;
 ///
 /// Idempotent: skips any Staff row whose name already exists.
 /// </summary>
-internal sealed class StaffSeedCommand : IMigrationCommand
+internal sealed class StaffSeedCommand(
+    IStaffImport staffImport,
+    IIdentityImport identity,
+    IAdministrationImport administration,
+    IAccountingImport accounting) : IMigrationCommand
 {
-    private readonly IMongoCollection<Staff> _staff;
-    private readonly IMongoCollection<OwnerProfile> _owners;
-    private readonly IMongoCollection<GlobalSettings> _settings;
-    private readonly IMongoCollection<MonthlyAllocationOverride> _overrides;
-    private readonly IMongoCollection<CapitalInvestment> _capital;
-    private readonly IMongoCollection<User> _users;
-
-    public StaffSeedCommand(MongoDbContext db)
-    {
-        _staff = db.GetCollection<Staff>("Staff");
-        _owners = db.GetCollection<OwnerProfile>("OwnerProfiles");
-        _settings = db.GetCollection<GlobalSettings>("GlobalSettings");
-        _overrides = db.GetCollection<MonthlyAllocationOverride>("MonthlyAllocationOverrides");
-        _capital = db.GetCollection<CapitalInvestment>("CapitalInvestments");
-        _users = db.GetCollection<User>("Users");
-    }
-
     public string Name => "staff-seed";
 
     public string Description => "Seed Staff, OwnerProfiles, GlobalSettings, allocation overrides, and capital investments.";
@@ -50,7 +34,7 @@ internal sealed class StaffSeedCommand : IMigrationCommand
 
         foreach (var s in staffDefs)
         {
-            var exists = await _staff.Find(x => x.Name == s.Name).AnyAsync(ct);
+            var exists = await staffImport.FindByNameAsync(s.Name, ct) is not null;
             if (exists)
             {
                 report.AddIssue(0, null, MigrationIssueSeverity.Info, $"Staff '{s.Name}' already exists; skipped.");
@@ -65,7 +49,7 @@ internal sealed class StaffSeedCommand : IMigrationCommand
                 continue;
             }
 
-            await _staff.InsertOneAsync(s, cancellationToken: ct);
+            await staffImport.InsertStaffAsync(s, ct);
             Console.WriteLine($"  ✓ Created Staff: {s.Name} ({s.Role}, {s.CommissionModel})");
             created++;
             report.Created++;
@@ -76,22 +60,22 @@ internal sealed class StaffSeedCommand : IMigrationCommand
         // ────────────────────────────────────────────────────────────
         if (commit)
         {
-            var santino = await _staff.Find(x => x.Name == "Santino").FirstOrDefaultAsync(ct);
-            var tuan = await _staff.Find(x => x.Name == "Tuan").FirstOrDefaultAsync(ct);
+            var santino = await staffImport.FindByNameAsync("Santino", ct);
+            var tuan = await staffImport.FindByNameAsync("Tuan", ct);
 
             if (santino != null)
             {
-                var exists = await _owners.Find(x => x.StaffId == santino.Id).AnyAsync(ct);
+                var exists = await accounting.HasOwnerAsync(santino.Id!, ct);
                 if (!exists)
                 {
-                    await _owners.InsertOneAsync(new OwnerProfile
+                    await accounting.InsertOwnerProfileAsync(new OwnerProfile
                     {
                         StaffId = santino.Id!,
                         EquitySharePercentage = 49m,
                         IsActiveOwner = true,
                         ReceivesStripePayouts = false,
                         Note = "Co-founder, manages operations & tech",
-                    }, cancellationToken: ct);
+                    }, ct);
                     Console.WriteLine("  ✓ Created OwnerProfile: Santino (49%)");
                     report.Created++;
                 }
@@ -103,17 +87,17 @@ internal sealed class StaffSeedCommand : IMigrationCommand
             }
             if (tuan != null)
             {
-                var exists = await _owners.Find(x => x.StaffId == tuan.Id).AnyAsync(ct);
+                var exists = await accounting.HasOwnerAsync(tuan.Id!, ct);
                 if (!exists)
                 {
-                    await _owners.InsertOneAsync(new OwnerProfile
+                    await accounting.InsertOwnerProfileAsync(new OwnerProfile
                     {
                         StaffId = tuan.Id!,
                         EquitySharePercentage = 51m,
                         IsActiveOwner = true,
                         ReceivesStripePayouts = false,
                         Note = "Co-founder, manages studio & client relations",
-                    }, cancellationToken: ct);
+                    }, ct);
                     Console.WriteLine("  ✓ Created OwnerProfile: Tuan (51%)");
                     report.Created++;
                 }
@@ -136,7 +120,7 @@ internal sealed class StaffSeedCommand : IMigrationCommand
         // ────────────────────────────────────────────────────────────
         if (commit)
         {
-            var settingsExists = await _settings.Find(_ => true).AnyAsync(ct);
+            var settingsExists = await administration.HasLegacySettingsAsync(ct);
             if (!settingsExists)
             {
                 var gs = new GlobalSettings
@@ -152,7 +136,7 @@ internal sealed class StaffSeedCommand : IMigrationCommand
                     AllowPayAtStudio = true,
                     ExpenseCategories = GlobalSettings.DefaultExpenseCategories.ToList(),
                 };
-                await _settings.InsertOneAsync(gs, cancellationToken: ct);
+                await administration.InsertLegacySettingsAsync(gs, ct);
                 Console.WriteLine("  ✓ Created GlobalSettings (5/10/85 default allocation)");
                 report.Created++;
             }
@@ -182,10 +166,10 @@ internal sealed class StaffSeedCommand : IMigrationCommand
         {
             if (commit)
             {
-                var exists = await _overrides.Find(x => x.Year == year && x.Month == month).AnyAsync(ct);
+                var exists = await administration.FindOverrideAsync(year, month, ct) is not null;
                 if (!exists)
                 {
-                    await _overrides.InsertOneAsync(new MonthlyAllocationOverride
+                    await administration.InsertMonthlyAllocationOverrideAsync(new MonthlyAllocationOverride
                     {
                         Year = year,
                         Month = month,
@@ -193,7 +177,7 @@ internal sealed class StaffSeedCommand : IMigrationCommand
                         SavingsPercentage = 22m,
                         OwnersPercentage = 70m,
                         Note = "Adjusted allocation from Feb 2026 per P&L sheet",
-                    }, cancellationToken: ct);
+                    }, ct);
                     Console.WriteLine($"  ✓ Created AllocationOverride: {year}-{month:D2} (8/22/70)");
                     report.Created++;
                 }
@@ -215,16 +199,16 @@ internal sealed class StaffSeedCommand : IMigrationCommand
         const string adminEmail = "admin@soulpilates.com.vn";
         if (commit)
         {
-            var adminExists = await _users.Find(u => u.Email == adminEmail).AnyAsync(ct);
+            var adminExists = await identity.FindByEmailAsync(adminEmail, ct) is not null;
             if (!adminExists)
             {
-                await _users.InsertOneAsync(new User
+                await identity.InsertUserAsync(new User
                 {
                     Name = "Soul Pilates Admin",
                     Email = adminEmail,
                     PasswordHash = PasswordHasher.Hash("password"),
                     Role = "Admin",
-                }, cancellationToken: ct);
+                }, ct);
                 Console.WriteLine($"  ✓ Created Admin User: {adminEmail}");
                 report.Created++;
             }

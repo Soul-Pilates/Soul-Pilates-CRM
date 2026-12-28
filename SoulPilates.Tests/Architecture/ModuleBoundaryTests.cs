@@ -29,7 +29,7 @@ public class ModuleBoundaryTests
 
     [Fact]
     public void Core_does_not_depend_on_business_modules() =>
-        Assert.DoesNotContain(typeof(SoulPilates.Core.Entities.MigrationImportLog).Assembly.GetReferencedAssemblies(),
+        Assert.DoesNotContain(typeof(SoulPilates.Core.Configuration.MongoDbSettings).Assembly.GetReferencedAssemblies(),
             a => a.Name!.StartsWith("SoulPilates.Modules."));
 
     [Theory]

@@ -1,19 +1,11 @@
-using System.Globalization;
-using System.Runtime.CompilerServices;
-using System.Text.RegularExpressions;
-using CsvHelper;
 using CsvHelper.Configuration;
-using MongoDB.Driver;
-using SoulPilates.Core.Entities;
-using SoulPilates.Core.Interfaces;
-using SoulPilates.Infrastructure.Data;
+using CsvHelper;
 using SoulPilates.Migration.Abstractions;
 using SoulPilates.Migration.Csv;
 using SoulPilates.Migration.Reporting;
-
-// Exposes the static MapSheetType / ParseFreelanceTiers helpers (marked internal in P3-S13)
-// to the test project. The command itself stays internal.
-[assembly: InternalsVisibleTo("SoulPilates.Tests")]
+using SoulPilates.Migration.Tracking;
+using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace SoulPilates.Migration.Commands;
 
@@ -33,7 +25,7 @@ namespace SoulPilates.Migration.Commands;
 /// <see cref="ParseFreelanceTiers"/> for migration data fidelity, but the
 /// resulting HeadcountTier list is no longer written to any entity field.
 /// </summary>
-internal sealed class ProductImportCommand : IMigrationCommand
+internal sealed class ProductImportCommand(ICatalogImport catalog, IMigrationImportTracker tracker) : IMigrationCommand
 {
     private const string CollectionName = "Products";
     private const string ExternalKeyPrefix = "product:sheet:";
@@ -50,17 +42,6 @@ internal sealed class ProductImportCommand : IMigrationCommand
     private const string OneTechStopName = "ONE TECH STOP";
     private const int OneTechStopCredits = 60;
     private const decimal OneTechStopPrice = 12_888_888m;
-
-    private readonly IMongoCollection<Product> _products;
-    private readonly IMongoCollection<MerchandiseSku> _skus;
-    private readonly IMigrationImportTracker _tracker;
-
-    public ProductImportCommand(MongoDbContext db, IMigrationImportTracker tracker)
-    {
-        _products = db.GetCollection<Product>(CollectionName);
-        _skus = db.GetCollection<MerchandiseSku>("MerchandiseSkus");
-        _tracker = tracker;
-    }
 
     public string Name => "products";
 
@@ -154,7 +135,7 @@ internal sealed class ProductImportCommand : IMigrationCommand
                 report.Skipped++;
                 continue;
             }
-            var alreadyImported = await _tracker.FindAsync(CollectionName, key, ct);
+            var alreadyImported = await tracker.FindAsync(CollectionName, key, ct);
             if (alreadyImported != null)
             {
                 report.AddIssue(rowNum, null, MigrationIssueSeverity.Info,
@@ -202,8 +183,8 @@ internal sealed class ProductImportCommand : IMigrationCommand
                 continue;
             }
 
-            await _products.InsertOneAsync(product, cancellationToken: ct);
-            await _tracker.RecordAsync(
+            await catalog.InsertProductAsync(product, ct);
+            await tracker.RecordAsync(
                 CollectionName,
                 key,
                 product.Id!,
@@ -216,23 +197,21 @@ internal sealed class ProductImportCommand : IMigrationCommand
             // exists for this product id (subsequent imports won't double-insert).
             if (product.Type == "MERCHANDISE" && product.Variants.Count > 0)
             {
-                var existing = await _skus
-                    .Find(s => s.ProductId == product.Id!)
-                    .AnyAsync(ct);
+                var existing = await catalog.HasSkuAsync(product.Id!, ct);
                 if (!existing)
                 {
                     var split = SplitStockAcrossVariants(product.StockQuantity, product.Variants);
                     foreach (var (variantLabel, stock) in split)
                     {
                         var (color, size) = ParseVariantLabel(variantLabel);
-                        await _skus.InsertOneAsync(new MerchandiseSku
+                        await catalog.InsertMerchandiseSkuAsync(new MerchandiseSku
                         {
                             ProductId = product.Id!,
                             VariantColor = color,
                             VariantSize = size,
                             StockQuantity = stock,
                             ReorderThreshold = 0,
-                        }, cancellationToken: ct);
+                        }, ct);
                     }
                 }
             }

@@ -1,7 +1,4 @@
 using MongoDB.Driver;
-using SoulPilates.Core.Entities;
-using SoulPilates.Core.Interfaces;
-using SoulPilates.Infrastructure.Data;
 
 namespace SoulPilates.Migration.Tracking;
 
@@ -13,10 +10,19 @@ internal sealed class MongoMigrationImportTracker : IMigrationImportTracker
 {
     private readonly IMongoCollection<MigrationImportLog> _logs;
 
-    public MongoMigrationImportTracker(MongoDbContext db)
+    public MongoMigrationImportTracker(IMongoDatabase db)
     {
         _logs = db.GetCollection<MigrationImportLog>("MigrationImportLog");
     }
+
+    public Task<long> CountAsync(CancellationToken ct) =>
+        _logs.CountDocumentsAsync(_ => true, cancellationToken: ct);
+
+    public Task<List<MigrationImportLog>> ForCollectionAsync(string collection, CancellationToken ct) =>
+        _logs.Find(l => l.CollectionName == collection).ToListAsync(ct);
+
+    public Task<List<MigrationImportLog>> WithPrefixAsync(string prefix, CancellationToken ct) =>
+        _logs.Find(l => l.ExternalKey.StartsWith(prefix)).ToListAsync(ct);
 
     public Task<MigrationImportLog?> FindAsync(string collectionName, string externalKey, CancellationToken ct = default)
     {

@@ -1,6 +1,3 @@
-using MongoDB.Driver;
-using SoulPilates.Core.Entities;
-using SoulPilates.Infrastructure.Data;
 using SoulPilates.Migration.Abstractions;
 using SoulPilates.Migration.Reporting;
 
@@ -13,17 +10,8 @@ namespace SoulPilates.Migration.Commands;
 ///
 /// Idempotent: skips any blueprint whose ClassName already exists.
 /// </summary>
-internal sealed class BlueprintSeedCommand : IMigrationCommand
+internal sealed class BlueprintSeedCommand(IStaffImport staffImport, ISchedulingImport scheduling) : IMigrationCommand
 {
-    private readonly IMongoCollection<ClassBlueprint> _blueprints;
-    private readonly IMongoCollection<Staff> _staff;
-
-    public BlueprintSeedCommand(MongoDbContext db)
-    {
-        _blueprints = db.GetCollection<ClassBlueprint>("ClassBlueprints");
-        _staff = db.GetCollection<Staff>("Staff");
-    }
-
     public string Name => "blueprints";
 
     public string Description => "Seed ClassBlueprints from Instagram schedule (12 group + 1 private).";
@@ -33,7 +21,7 @@ internal sealed class BlueprintSeedCommand : IMigrationCommand
         var report = new MigrationReport { CommandName = Name, Committed = commit };
 
         // Resolve default instructor (Nhi is the primary instructor for most classes)
-        var nhi = await _staff.Find(x => x.Name == "Nhi").FirstOrDefaultAsync(ct);
+        var nhi = await staffImport.FindByNameAsync("Nhi", ct);
         var nhiId = nhi?.Id;
         var nhiName = nhi?.Name ?? "Nhi";
 
@@ -41,8 +29,7 @@ internal sealed class BlueprintSeedCommand : IMigrationCommand
 
         foreach (var bp in blueprints)
         {
-            var exists = await _blueprints.Find(x => x.ClassName == bp.ClassName && x.Format == bp.Format)
-                .AnyAsync(ct);
+            var exists = await scheduling.HasBlueprintAsync(bp.ClassName, bp.Format, ct);
             if (exists)
             {
                 report.AddIssue(0, null, MigrationIssueSeverity.Info,
@@ -58,7 +45,7 @@ internal sealed class BlueprintSeedCommand : IMigrationCommand
                 continue;
             }
 
-            await _blueprints.InsertOneAsync(bp, cancellationToken: ct);
+            await scheduling.InsertClassBlueprintAsync(bp, ct);
             Console.WriteLine($"  ✓ Created: {bp.ClassName} ({bp.Format}, {bp.DifficultyLevel}, {bp.WeeklySlots.Count} slots)");
             report.Created++;
         }

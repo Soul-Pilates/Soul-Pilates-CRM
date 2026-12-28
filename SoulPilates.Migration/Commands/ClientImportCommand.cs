@@ -1,13 +1,10 @@
-using System.Globalization;
-using CsvHelper;
 using CsvHelper.Configuration;
-using MongoDB.Driver;
-using SoulPilates.Core.Entities;
-using SoulPilates.Core.Interfaces;
-using SoulPilates.Infrastructure.Data;
+using CsvHelper;
 using SoulPilates.Migration.Abstractions;
 using SoulPilates.Migration.Csv;
 using SoulPilates.Migration.Reporting;
+using SoulPilates.Migration.Tracking;
+using System.Globalization;
 
 namespace SoulPilates.Migration.Commands;
 
@@ -18,7 +15,7 @@ namespace SoulPilates.Migration.Commands;
 /// <c>ExternalKey = "client:sheet-row:{client_id}"</c>; matched rows are
 /// reported as <c>Skipped</c> with no Mongo writes.
 /// </summary>
-internal sealed class ClientImportCommand : IMigrationCommand
+internal sealed class ClientImportCommand(IClientsImport clients, IMigrationImportTracker tracker) : IMigrationCommand
 {
     private const string CollectionName = "Clients";
     private const string ExternalKeyPrefix = "client:sheet-row:";
@@ -53,15 +50,6 @@ internal sealed class ClientImportCommand : IMigrationCommand
         ["none"] = "NONE",
         [""] = "NONE",
     };
-
-    private readonly IMongoCollection<Client> _clients;
-    private readonly IMigrationImportTracker _tracker;
-
-    public ClientImportCommand(MongoDbContext db, IMigrationImportTracker tracker)
-    {
-        _clients = db.GetCollection<Client>(CollectionName);
-        _tracker = tracker;
-    }
 
     public string Name => "clients";
 
@@ -155,7 +143,7 @@ internal sealed class ClientImportCommand : IMigrationCommand
 
             // 3) Idempotency — skip if we've already imported this sheet row.
             var externalKey = ExternalKeyPrefix + sheetId;
-            var alreadyImported = await _tracker.FindAsync(CollectionName, externalKey, ct);
+            var alreadyImported = await tracker.FindAsync(CollectionName, externalKey, ct);
             if (alreadyImported != null)
             {
                 report.AddIssue(rowNum, null, MigrationIssueSeverity.Info,
@@ -207,8 +195,8 @@ internal sealed class ClientImportCommand : IMigrationCommand
             }
 
             // 8) Commit.
-            await _clients.InsertOneAsync(client, cancellationToken: ct);
-            await _tracker.RecordAsync(
+            await clients.InsertClientAsync(client, ct);
+            await tracker.RecordAsync(
                 CollectionName,
                 externalKey,
                 client.Id!,

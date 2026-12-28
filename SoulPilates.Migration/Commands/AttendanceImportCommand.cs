@@ -1,13 +1,10 @@
-using System.Globalization;
-using CsvHelper;
 using CsvHelper.Configuration;
-using MongoDB.Driver;
-using SoulPilates.Core.Entities;
-using SoulPilates.Core.Interfaces;
-using SoulPilates.Infrastructure.Data;
+using CsvHelper;
 using SoulPilates.Migration.Abstractions;
 using SoulPilates.Migration.Csv;
 using SoulPilates.Migration.Reporting;
+using SoulPilates.Migration.Tracking;
+using System.Globalization;
 
 namespace SoulPilates.Migration.Commands;
 
@@ -33,7 +30,10 @@ namespace SoulPilates.Migration.Commands;
 ///
 /// Idempotency: <c>ExternalKey = "attendance:sheet:{receipt_id}:{class_id}:{client_sheet_id}"</c>.
 /// </summary>
-internal sealed class AttendanceImportCommand : IMigrationCommand
+internal sealed class AttendanceImportCommand(
+    IClientsImport clients,
+    ISchedulingImport scheduling,
+    IMigrationImportTracker tracker) : IMigrationCommand
 {
     private const string CollectionName = "Attendances";
     private const string ExternalKeyPrefix = "attendance:sheet:";
@@ -53,17 +53,6 @@ internal sealed class AttendanceImportCommand : IMigrationCommand
 
     /// <summary>The notes string stamped on every migrated attendance.</summary>
     private const string MigrationNote = "Migrated \u2014 pre-cutover historical record";
-
-    private readonly IMongoCollection<Attendance> _attendances;
-    private readonly IMongoCollection<Client> _clients;
-    private readonly IMigrationImportTracker _tracker;
-
-    public AttendanceImportCommand(MongoDbContext db, IMigrationImportTracker tracker)
-    {
-        _attendances = db.GetCollection<Attendance>(CollectionName);
-        _clients = db.GetCollection<Client>(ClientCollectionName);
-        _tracker = tracker;
-    }
 
     public string Name => "attendances";
 
@@ -114,7 +103,7 @@ internal sealed class AttendanceImportCommand : IMigrationCommand
         // Pre-load all imported clients into memory once (for the denormalized
         // ClientName / ClientPhone / ClientEmail copy onto each attendance).
         // 294 clients * ~200 bytes \u2248 60 KB \u2014 negligible.
-        var allClients = await _clients.Find(_ => true).ToListAsync(ct);
+        var allClients = await clients.ListClientsAsync(ct);
         var clientById = allClients.ToDictionary(c => c.Id!, c => c);
 
         for (int i = 0; i < rows.Count; i++)
@@ -159,7 +148,7 @@ internal sealed class AttendanceImportCommand : IMigrationCommand
                 report.Skipped++;
                 continue;
             }
-            var alreadyImported = await _tracker.FindAsync(CollectionName, key, ct);
+            var alreadyImported = await tracker.FindAsync(CollectionName, key, ct);
             if (alreadyImported != null)
             {
                 report.AddIssue(rowNum, null, MigrationIssueSeverity.Info,
@@ -170,7 +159,7 @@ internal sealed class AttendanceImportCommand : IMigrationCommand
 
             // 4) Client lookup via migration log \u2192 entity.
             var clientKey = ClientExternalKeyPrefix + clientSheetId;
-            var clientLog = await _tracker.FindAsync(ClientCollectionName, clientKey, ct);
+            var clientLog = await tracker.FindAsync(ClientCollectionName, clientKey, ct);
             if (clientLog == null)
             {
                 report.AddIssue(rowNum, "client_sheet_id", MigrationIssueSeverity.Error,
@@ -195,7 +184,7 @@ internal sealed class AttendanceImportCommand : IMigrationCommand
             if (packageSheetId.Length > 0)
             {
                 var pkgKey = PackageExternalKeyPrefix + receiptId + ":" + packageSheetId;
-                var packageLog = await _tracker.FindAsync(PackageCollectionName, pkgKey, ct);
+                var packageLog = await tracker.FindAsync(PackageCollectionName, pkgKey, ct);
                 if (packageLog != null)
                 {
                     packageInstanceId = packageLog.EntityId;
@@ -242,9 +231,9 @@ internal sealed class AttendanceImportCommand : IMigrationCommand
                 continue;
             }
 
-            await _attendances.InsertOneAsync(attendance, cancellationToken: ct);
+            await scheduling.InsertAttendanceAsync(attendance, ct);
             var pkgDisplay = packageInstanceId ?? "<none>";
-            await _tracker.RecordAsync(
+            await tracker.RecordAsync(
                 CollectionName,
                 key,
                 attendance.Id!,

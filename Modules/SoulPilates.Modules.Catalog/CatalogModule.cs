@@ -1,3 +1,4 @@
+using MongoDB.Driver;
 using Microsoft.Extensions.DependencyInjection;
 using SoulPilates.Modules.Catalog.Application;
 using SoulPilates.Modules.Catalog.Contracts;
@@ -16,4 +17,7 @@ public static class CatalogModule
         services.AddControllers().AddApplicationPart(typeof(CatalogModule).Assembly);
         return services;
     }
+
+    // CLI only. Importing historical rows must not start API workers or trigger live workflows.
+    public static ICatalogImport CreateImport(IMongoDatabase db) => new CatalogImport(db);
 }

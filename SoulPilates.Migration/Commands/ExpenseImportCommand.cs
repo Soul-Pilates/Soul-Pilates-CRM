@@ -1,13 +1,10 @@
-using System.Globalization;
-using CsvHelper;
 using CsvHelper.Configuration;
-using MongoDB.Driver;
-using SoulPilates.Core.Entities;
-using SoulPilates.Core.Interfaces;
-using SoulPilates.Infrastructure.Data;
+using CsvHelper;
 using SoulPilates.Migration.Abstractions;
 using SoulPilates.Migration.Csv;
 using SoulPilates.Migration.Reporting;
+using SoulPilates.Migration.Tracking;
+using System.Globalization;
 
 namespace SoulPilates.Migration.Commands;
 
@@ -20,7 +17,10 @@ namespace SoulPilates.Migration.Commands;
 /// once at startup against the seeded admin (<c>admin@soulpilates.com.vn</c>);
 /// rows are abandoned if the admin doesn't exist.
 /// </summary>
-internal sealed class ExpenseImportCommand : IMigrationCommand
+internal sealed class ExpenseImportCommand(
+    IIdentityImport identity,
+    IAccountingImport accounting,
+    IMigrationImportTracker tracker) : IMigrationCommand
 {
     private const string CollectionName = "Expenses";
     private const string ExternalKeyPrefix = "expense:sheet:";
@@ -41,17 +41,6 @@ internal sealed class ExpenseImportCommand : IMigrationCommand
         "Linna",
         "Monty",
     };
-
-    private readonly IMongoCollection<Expense> _expenses;
-    private readonly IMongoCollection<User> _users;
-    private readonly IMigrationImportTracker _tracker;
-
-    public ExpenseImportCommand(MongoDbContext db, IMigrationImportTracker tracker)
-    {
-        _expenses = db.GetCollection<Expense>(CollectionName);
-        _users = db.GetCollection<User>("Users");
-        _tracker = tracker;
-    }
 
     public string Name => "expenses";
 
@@ -78,7 +67,7 @@ internal sealed class ExpenseImportCommand : IMigrationCommand
         // whole batch with a single Error issue (rather than spamming N copies).
         // The admin seeder runs on API startup, so this only fires if the
         // migration tool is run before the API has ever booted.
-        var adminUser = await _users.Find(u => u.Email == AdminEmail).FirstOrDefaultAsync(ct);
+        var adminUser = await identity.FindByEmailAsync(AdminEmail, ct);
         if (adminUser == null)
         {
             report.AddIssue(0, null, MigrationIssueSeverity.Error,
@@ -167,7 +156,7 @@ internal sealed class ExpenseImportCommand : IMigrationCommand
                 continue;
             }
 
-            var alreadyImported = await _tracker.FindAsync(CollectionName, key, ct);
+            var alreadyImported = await tracker.FindAsync(CollectionName, key, ct);
             if (alreadyImported != null)
             {
                 report.AddIssue(rowNum, null, MigrationIssueSeverity.Info,
@@ -216,8 +205,8 @@ internal sealed class ExpenseImportCommand : IMigrationCommand
                 continue;
             }
 
-            await _expenses.InsertOneAsync(expense, cancellationToken: ct);
-            await _tracker.RecordAsync(
+            await accounting.InsertExpenseAsync(expense, ct);
+            await tracker.RecordAsync(
                 CollectionName,
                 key,
                 expense.Id!,

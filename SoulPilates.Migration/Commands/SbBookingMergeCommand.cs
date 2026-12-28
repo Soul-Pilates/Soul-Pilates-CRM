@@ -1,13 +1,10 @@
-using System.Globalization;
-using CsvHelper;
 using CsvHelper.Configuration;
-using MongoDB.Driver;
-using SoulPilates.Core.Entities;
-using SoulPilates.Core.Interfaces;
-using SoulPilates.Infrastructure.Data;
+using CsvHelper;
 using SoulPilates.Migration.Abstractions;
 using SoulPilates.Migration.Csv;
 using SoulPilates.Migration.Reporting;
+using SoulPilates.Migration.Tracking;
+using System.Globalization;
 
 namespace SoulPilates.Migration.Commands;
 
@@ -20,21 +17,13 @@ namespace SoulPilates.Migration.Commands;
 ///
 /// Idempotent via <c>attendance:simplybook:{booking-code}</c>.
 /// </summary>
-internal sealed class SbBookingMergeCommand : IMigrationCommand
+internal sealed class SbBookingMergeCommand(
+    IClientsImport clients,
+    ISchedulingImport scheduling,
+    IMigrationImportTracker tracker) : IMigrationCommand
 {
     private const string CollectionName = "Attendances";
     private const string ExternalKeyPrefix = "attendance:simplybook:";
-
-    private readonly IMongoCollection<Attendance> _attendances;
-    private readonly IMongoCollection<Client> _clients;
-    private readonly IMigrationImportTracker _tracker;
-
-    public SbBookingMergeCommand(MongoDbContext db, IMigrationImportTracker tracker)
-    {
-        _attendances = db.GetCollection<Attendance>(CollectionName);
-        _clients = db.GetCollection<Client>("Clients");
-        _tracker = tracker;
-    }
 
     public string Name => "sb-bookings";
 
@@ -83,7 +72,7 @@ internal sealed class SbBookingMergeCommand : IMigrationCommand
         Console.WriteLine($"  Parsed {rows.Count} SimplyBook bookings.");
 
         // Pre-load all existing clients by name and email for matching
-        var existingClients = await _clients.Find(_ => true).ToListAsync(ct);
+        var existingClients = await clients.ListClientsAsync(ct);
         var clientByNameLower = new Dictionary<string, Client>(StringComparer.OrdinalIgnoreCase);
         var clientByEmail = new Dictionary<string, Client>(StringComparer.OrdinalIgnoreCase);
         foreach (var c in existingClients)
@@ -110,7 +99,7 @@ internal sealed class SbBookingMergeCommand : IMigrationCommand
 
             // Idempotency
             var externalKey = ExternalKeyPrefix + bookingCode;
-            var alreadyImported = await _tracker.FindAsync(CollectionName, externalKey, ct);
+            var alreadyImported = await tracker.FindAsync(CollectionName, externalKey, ct);
             if (alreadyImported != null)
             {
                 report.Skipped++;
@@ -180,32 +169,17 @@ internal sealed class SbBookingMergeCommand : IMigrationCommand
             {
                 var dayStart = bookingDate.Value.Date;
                 var dayEnd = dayStart.AddDays(1);
-                existingAttendance = await _attendances.Find(a =>
-                    a.ClientId == clientId &&
-                    a.BookedAt >= dayStart && a.BookedAt < dayEnd &&
-                    a.Status != "CANCELLED"
-                ).FirstOrDefaultAsync(ct);
+                existingAttendance = await scheduling.FindBookingAsync(clientId, dayStart, dayEnd, ct);
             }
 
             if (existingAttendance != null)
             {
                 // Enrich existing attendance with SB data
-                var updates = Builders<Attendance>.Update
-                    .Set(a => a.BookingReference, string.IsNullOrWhiteSpace(existingAttendance.BookingReference)
-                        ? $"SB-{bookingCode}"
-                        : existingAttendance.BookingReference)
-                    .Set(a => a.ClientEmail, string.IsNullOrWhiteSpace(existingAttendance.ClientEmail) ? sbClientEmail : existingAttendance.ClientEmail)
-                    .Set(a => a.ClientPhone, string.IsNullOrWhiteSpace(existingAttendance.ClientPhone) ? CleanPhone(row.client_phone) : existingAttendance.ClientPhone);
-
-                if (!isAdminCreated && existingAttendance.BookingSource == "ADMIN")
-                {
-                    updates = updates.Set(a => a.BookingSource, "ONLINE");
-                }
-
                 if (commit)
                 {
-                    await _attendances.UpdateOneAsync(a => a.Id == existingAttendance.Id, updates, cancellationToken: ct);
-                    await _tracker.RecordAsync(CollectionName, externalKey, existingAttendance.Id!,
+                    await scheduling.EnrichBookingAsync(existingAttendance, $"SB-{bookingCode}",
+                        sbClientEmail, CleanPhone(row.client_phone), !isAdminCreated, ct);
+                    await tracker.RecordAsync(CollectionName, externalKey, existingAttendance.Id!,
                         notes: $"SB enrichment: code={bookingCode}, time={timeRaw}, provider={provider}",
                         ct);
                 }
@@ -237,8 +211,8 @@ internal sealed class SbBookingMergeCommand : IMigrationCommand
                     continue;
                 }
 
-                await _attendances.InsertOneAsync(attendance, cancellationToken: ct);
-                await _tracker.RecordAsync(CollectionName, externalKey, attendance.Id!,
+                await scheduling.InsertAttendanceAsync(attendance, ct);
+                await tracker.RecordAsync(CollectionName, externalKey, attendance.Id!,
                     notes: $"SB booking: {sbClientName}, {service}, {dateRaw} {timeRaw}, status={status}",
                     ct);
 

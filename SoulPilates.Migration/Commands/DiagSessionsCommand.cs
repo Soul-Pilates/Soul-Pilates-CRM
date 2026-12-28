@@ -1,6 +1,3 @@
-using MongoDB.Driver;
-using SoulPilates.Core.Entities;
-using SoulPilates.Infrastructure.Data;
 using SoulPilates.Migration.Abstractions;
 using SoulPilates.Migration.Reporting;
 
@@ -10,17 +7,8 @@ namespace SoulPilates.Migration.Commands;
 /// Diagnostic: dumps CalendarSessions for a given date to investigate duplicates.
 /// Usage: dotnet run -- diag-sessions --csv 2026-05-21
 /// </summary>
-internal sealed class DiagSessionsCommand : IMigrationCommand
+internal sealed class DiagSessionsCommand(ISchedulingImport scheduling) : IMigrationCommand
 {
-    private readonly IMongoCollection<CalendarSession> _sessions;
-    private readonly IMongoCollection<Attendance> _attendances;
-
-    public DiagSessionsCommand(MongoDbContext db)
-    {
-        _sessions = db.GetCollection<CalendarSession>("CalendarSessions");
-        _attendances = db.GetCollection<Attendance>("Attendances");
-    }
-
     public string Name => "diag-sessions";
     public string Description => "Diagnostic: list sessions for a date (pass date as --csv yyyy-MM-dd).";
 
@@ -39,10 +27,7 @@ internal sealed class DiagSessionsCommand : IMigrationCommand
         var dayStart = date.Date.ToUniversalTime();
         var dayEnd = dayStart.AddDays(1);
 
-        var filter = Builders<CalendarSession>.Filter.Gte(s => s.StartTime, dayStart)
-                   & Builders<CalendarSession>.Filter.Lt(s => s.StartTime, dayEnd);
-
-        var sessions = await _sessions.Find(filter).SortBy(s => s.StartTime).ToListAsync(ct);
+        var sessions = await scheduling.SessionsForDayAsync(dayStart, dayEnd, ct);
 
         Console.WriteLine($"\n  Sessions on {dateStr}: {sessions.Count} total\n");
         Console.WriteLine($"  {"Time",-8} {"Format",-9} {"Class",-30} {"Cap",4} {"Bk",3} {"Status",-11} {"Origin",-14} ID");
@@ -71,8 +56,7 @@ internal sealed class DiagSessionsCommand : IMigrationCommand
                 foreach (var s in g)
                 {
                     // Check attendances for each
-                    var attCount = await _attendances.CountDocumentsAsync(
-                        Builders<Attendance>.Filter.Eq(a => a.CalendarSessionId, s.Id), cancellationToken: ct);
+                    var attCount = await scheduling.CountAttendancesAsync(s.Id!, ct);
                     Console.WriteLine($"    [{s.Id}] Bookings={s.CurrentBookings} Attendances={attCount} Status={s.Status} Origin={s.Origin}");
                 }
             }

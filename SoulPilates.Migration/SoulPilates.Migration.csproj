@@ -53,4 +53,17 @@
     <ProjectReference Include="../Modules/SoulPilates.Modules.Payroll/SoulPilates.Modules.Payroll.csproj" />
     <Using Include="SoulPilates.Modules.Payroll.Contracts" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Payments/SoulPilates.Modules.Payments.csproj" />
+    <Using Include="SoulPilates.Modules.Payments.Contracts" />
+    <ProjectReference Include="../BuildingBlocks/SoulPilates.SharedKernel/SoulPilates.SharedKernel.csproj" />
+    <InternalsVisibleTo Include="SoulPilates.Tests" />
+  </ItemGroup>
+  <Target Name="CheckImportBoundaries" BeforeTargets="CoreCompile">
+    <ItemGroup>
+      <_Command Include="Commands/**/*.cs" />
+    </ItemGroup>
+    <Error Condition="$([System.Text.RegularExpressions.Regex]::IsMatch($([System.IO.File]::ReadAllText('%(_Command.FullPath)')), 'MongoDB[.]Driver|MongoDbContext|IMongo(Collection|Database)|GetCollection\s*&lt;|SoulPilates[.]Infrastructure|SoulPilates[.]Services'))"
+           Text="%(_Command.Identity) must use module import contracts for persistence." />
+  </Target>
 </Project>

@@ -1,12 +1,24 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
+using MongoDB.Driver;
 using SoulPilates.Core.Configuration;
-using SoulPilates.Core.Interfaces;
 using SoulPilates.Infrastructure.Data;
 using SoulPilates.Migration.Abstractions;
 using SoulPilates.Migration.Commands;
+using SoulPilates.Migration.Maintenance;
 using SoulPilates.Migration.Reporting;
 using SoulPilates.Migration.Tracking;
+using SoulPilates.Modules.Accounting;
+using SoulPilates.Modules.Administration;
+using SoulPilates.Modules.Billing;
+using SoulPilates.Modules.Catalog;
+using SoulPilates.Modules.Clients;
+using SoulPilates.Modules.Identity;
+using SoulPilates.Modules.Memberships;
+using SoulPilates.Modules.Payments;
+using SoulPilates.Modules.Payroll;
+using SoulPilates.Modules.Scheduling;
+using SoulPilates.Modules.Staff;
 
 namespace SoulPilates.Migration;
 
@@ -39,15 +51,13 @@ internal static class Program
         }
 
         // Load configuration the same way the API does, so we hit the same Mongo.
-        var config = LoadConfiguration();
+        var config = LoadConfiguration(ResolveApiDirectory());
         var mongoSettings = config.GetSection("MongoDbSettings").Get<MongoDbSettings>()
             ?? throw new InvalidOperationException("MongoDbSettings missing from configuration.");
 
         var mongoOptions = Options.Create(mongoSettings);
         var dbContext = new MongoDbContext(mongoOptions);
-        var tracker = (IMigrationImportTracker)new MongoMigrationImportTracker(dbContext);
-
-        var commands = BuildCommandTable(dbContext, mongoSettings.DatabaseName, tracker);
+        var commands = BuildCommandTable(dbContext.Database);
         if (!commands.TryGetValue(commandName, out var command))
         {
             Console.Error.WriteLine($"Unknown command: '{commandName}'.");
@@ -90,38 +100,49 @@ internal static class Program
     }
 
     /// <summary>
-    /// Build the command lookup. Dependency-injection lite: hand-wired since the host
-    /// only has ~6 commands; full DI buys us nothing here.
+    /// Connect only import contracts. Do not register API services or start workers.
     /// </summary>
-    private static IReadOnlyDictionary<string, IMigrationCommand> BuildCommandTable(
-        MongoDbContext db,
-        string databaseName,
-        IMigrationImportTracker tracker)
+    internal static IReadOnlyDictionary<string, IMigrationCommand> BuildCommandTable(IMongoDatabase db)
     {
+        var tracker = new MongoMigrationImportTracker(db);
+        var databaseName = db.DatabaseNamespace.DatabaseName;
+        var maintenance = new MongoMigrationMaintenance(db);
+        var accounting = AccountingModule.CreateImport(db);
+        var administration = AdministrationModule.CreateImport(db);
+        var billing = BillingModule.CreateImport(db);
+        var catalog = CatalogModule.CreateImport(db);
+        var clients = ClientsModule.CreateImport(db);
+        var identity = IdentityModule.CreateImport(db);
+        var memberships = MembershipsModule.CreateImport(db);
+        var payments = PaymentsModule.CreateImport(db);
+        var payroll = PayrollModule.CreateImport(db);
+        var scheduling = SchedulingModule.CreateImport(db);
+        var staffImport = StaffModule.CreateImport(db);
+
         var list = new IMigrationCommand[]
         {
-            new PingCommand(db, databaseName),
-            new WipeCommand(db),
-            new StaffSeedCommand(db),
-            new BlueprintSeedCommand(db),
-            new ScheduleSeedCommand(db),
-            new ClientImportCommand(db, tracker),
-            new ProductImportCommand(db, tracker),
-            new ExpenseImportCommand(db, tracker),
-            new PackageImportCommand(db, tracker),
-            new AttendanceImportCommand(db, tracker),
-            new IncomeImportCommand(db, tracker),
-            new MerchSaleImportCommand(db, tracker),
-            new SbClientMergeCommand(db, tracker),
-            new SbBookingMergeCommand(db, tracker),
-            new SessionSynthCommand(db),
-            new MerchProductSeedCommand(db),
-            new MerchLinkFixCommand(db),
-            new WashoutAllCommand(db),
-            new ConsolidateStaffContractsCommand(db),
-            new SplitPhoneCommand(db),
-            new NhiMergeCommand(db),
-            new DiagSessionsCommand(db),
+            new PingCommand(clients, catalog, tracker, databaseName),
+            new WipeCommand(maintenance),
+            new StaffSeedCommand(staffImport, identity, administration, accounting),
+            new BlueprintSeedCommand(staffImport, scheduling),
+            new ScheduleSeedCommand(administration),
+            new ClientImportCommand(clients, tracker),
+            new ProductImportCommand(catalog, tracker),
+            new ExpenseImportCommand(identity, accounting, tracker),
+            new PackageImportCommand(catalog, memberships, tracker),
+            new AttendanceImportCommand(clients, scheduling, tracker),
+            new IncomeImportCommand(catalog, identity, billing, payments, tracker),
+            new MerchSaleImportCommand(catalog, identity, billing, payments, tracker),
+            new SbClientMergeCommand(clients, tracker),
+            new SbBookingMergeCommand(clients, scheduling, tracker),
+            new SessionSynthCommand(staffImport, scheduling, accounting),
+            new MerchProductSeedCommand(catalog),
+            new MerchLinkFixCommand(catalog, billing, tracker),
+            new WashoutAllCommand(staffImport, administration, memberships, scheduling, billing, accounting, payroll),
+            new ConsolidateStaffContractsCommand(staffImport),
+            new SplitPhoneCommand(clients),
+            new NhiMergeCommand(staffImport, identity, scheduling, accounting, payroll),
+            new DiagSessionsCommand(scheduling),
         };
 
         return list.ToDictionary(c => c.Name, StringComparer.OrdinalIgnoreCase);
@@ -129,13 +150,11 @@ internal static class Program
 
     /// <summary>
     /// Loads configuration from the sibling <c>SoulPilates.API/</c> directory so the migration
-    /// hits whatever Mongo the running API is configured for. Falls back to environment variables.
+    /// uses the API defaults. Environment variables take precedence over both JSON files.
     /// </summary>
-    private static IConfigurationRoot LoadConfiguration()
+    internal static IConfigurationRoot LoadConfiguration(string? apiDir)
     {
-        var apiDir = ResolveApiDirectory();
-
-        var builder = new ConfigurationBuilder().AddEnvironmentVariables();
+        var builder = new ConfigurationBuilder();
         if (apiDir != null)
         {
             builder
@@ -144,7 +163,7 @@ internal static class Program
                 .AddJsonFile("appsettings.Development.json", optional: true, reloadOnChange: false);
         }
 
-        return builder.Build();
+        return builder.AddEnvironmentVariables().Build();
     }
 
     /// <summary>
@@ -164,7 +183,7 @@ internal static class Program
     }
 
     /// <summary>Argument parser: produces (csvPath, commit, error). <c>--commit</c> overrides default dry-run.</summary>
-    private static (string? CsvPath, bool Commit, string? Error) ParseFlags(ReadOnlySpan<string> args)
+    internal static (string? CsvPath, bool Commit, string? Error) ParseFlags(ReadOnlySpan<string> args)
     {
         string? csvPath = null;
         bool? commit = null;
@@ -236,6 +255,13 @@ internal static class Program
         Console.WriteLine("    merch               Import the Merchandise tab → Invoices + Payments.");
         Console.WriteLine("    sb-clients          Merge SimplyBook client data (enrich + import).");
         Console.WriteLine("    sb-bookings         Merge SimplyBook booking data into Attendances.");
+        Console.WriteLine("    schedule-seed       Seed the weekly schedule in Settings.");
+        Console.WriteLine("    merch-products      Seed merchandise products and their SKUs.");
+        Console.WriteLine("    merch-link-fix      Repair product links on historical merchandise invoices.");
+        Console.WriteLine("    session-synth       Create historical sessions and link attendances.");
+        Console.WriteLine("    washout-all         Recompute and lock historical payroll and washouts.");
+        Console.WriteLine("    nhi-merge           Merge the two historical Nhi staff records.");
+        Console.WriteLine("    diag-sessions       Inspect a day of sessions (--csv yyyy-MM-dd).");
         Console.WriteLine("    consolidate-staff-contracts  P2-S09 one-off: copy InstructorContracts into Staff & drop source.");
         Console.WriteLine("    split-phones                 P2-S13 one-off: split Client.PhoneNumber into (CountryCode, National).");
         Console.WriteLine();

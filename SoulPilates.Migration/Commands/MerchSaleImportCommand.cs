@@ -1,13 +1,10 @@
-using System.Globalization;
-using CsvHelper;
 using CsvHelper.Configuration;
-using MongoDB.Driver;
-using SoulPilates.Core.Entities;
-using SoulPilates.Core.Interfaces;
-using SoulPilates.Infrastructure.Data;
+using CsvHelper;
 using SoulPilates.Migration.Abstractions;
 using SoulPilates.Migration.Csv;
 using SoulPilates.Migration.Reporting;
+using SoulPilates.Migration.Tracking;
+using System.Globalization;
 
 namespace SoulPilates.Migration.Commands;
 
@@ -21,27 +18,15 @@ namespace SoulPilates.Migration.Commands;
 ///
 /// Idempotent via <c>merch:sheet:{receipt_id}:{date}</c>.
 /// </summary>
-internal sealed class MerchSaleImportCommand : IMigrationCommand
+internal sealed class MerchSaleImportCommand(
+    ICatalogImport catalog,
+    IIdentityImport identity,
+    IBillingImport billing,
+    IPaymentsImport payments,
+    IMigrationImportTracker tracker) : IMigrationCommand
 {
     private const string InvoiceCollectionName = "Invoices";
     private const string ExternalKeyPrefix = "merch:sheet:";
-
-    private readonly IMongoCollection<Invoice> _invoices;
-    private readonly IMongoCollection<Payment> _payments;
-    private readonly IMongoCollection<Product> _products;
-    private readonly IMongoCollection<MigrationImportLog> _migrationLogs;
-    private readonly IMongoCollection<User> _users;
-    private readonly IMigrationImportTracker _tracker;
-
-    public MerchSaleImportCommand(MongoDbContext db, IMigrationImportTracker tracker)
-    {
-        _invoices = db.GetCollection<Invoice>(InvoiceCollectionName);
-        _payments = db.GetCollection<Payment>("Payments");
-        _products = db.GetCollection<Product>("Products");
-        _migrationLogs = db.GetCollection<MigrationImportLog>("MigrationImportLog");
-        _users = db.GetCollection<User>("Users");
-        _tracker = tracker;
-    }
 
     public string Name => "merch";
 
@@ -64,7 +49,7 @@ internal sealed class MerchSaleImportCommand : IMigrationCommand
             return report;
         }
 
-        var adminUser = await _users.Find(u => u.Email == "admin@soulpilates.com.vn").FirstOrDefaultAsync(ct);
+        var adminUser = await identity.FindByEmailAsync("admin@soulpilates.com.vn", ct);
         if (adminUser == null)
         {
             report.AddIssue(0, null, MigrationIssueSeverity.Error,
@@ -74,13 +59,13 @@ internal sealed class MerchSaleImportCommand : IMigrationCommand
         }
 
         // Pre-load products + client migration logs
-        var allProducts = await _products.Find(_ => true).ToListAsync(ct);
+        var allProducts = await catalog.ListProductsAsync(ct);
         var productByName = new Dictionary<string, Product>(StringComparer.OrdinalIgnoreCase);
         foreach (var p in allProducts)
             if (!string.IsNullOrWhiteSpace(p.Name))
                 productByName.TryAdd(p.Name.Trim(), p);
 
-        var clientLogs = await _migrationLogs.Find(l => l.CollectionName == "Clients").ToListAsync(ct);
+        var clientLogs = await tracker.ForCollectionAsync("Clients", ct);
         var clientIdBySheetId = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var log in clientLogs)
         {
@@ -139,7 +124,7 @@ internal sealed class MerchSaleImportCommand : IMigrationCommand
             }
 
             var externalKey = ExternalKeyPrefix + receiptId + ":" + dateRaw;
-            var alreadyImported = await _tracker.FindAsync(InvoiceCollectionName, externalKey, ct);
+            var alreadyImported = await tracker.FindAsync(InvoiceCollectionName, externalKey, ct);
             if (alreadyImported != null)
             {
                 report.Skipped++;
@@ -220,7 +205,7 @@ internal sealed class MerchSaleImportCommand : IMigrationCommand
                 continue;
             }
 
-            await _invoices.InsertOneAsync(invoice, cancellationToken: ct);
+            await billing.InsertInvoiceAsync(invoice, ct);
 
             var payment = new Payment
             {
@@ -230,9 +215,9 @@ internal sealed class MerchSaleImportCommand : IMigrationCommand
                 PaymentMethod = paymentMethod,
                 LoggedByUserId = adminUser.Id!,
             };
-            await _payments.InsertOneAsync(payment, cancellationToken: ct);
+            await payments.InsertPaymentAsync(payment, ct);
 
-            await _tracker.RecordAsync(
+            await tracker.RecordAsync(
                 InvoiceCollectionName,
                 externalKey,
                 invoice.Id!,

@@ -1,3 +1,4 @@
+using MongoDB.Driver;
 using Microsoft.Extensions.DependencyInjection;
 using SoulPilates.Modules.Clients.Application;
 using SoulPilates.Modules.Clients.Contracts;
@@ -14,4 +15,7 @@ public static class ClientsModule
         services.AddScoped<IEmailClients, EmailClients>();
         return services;
     }
+
+    // CLI only. Importing historical rows must not start API workers or trigger live workflows.
+    public static IClientsImport CreateImport(IMongoDatabase db) => new ClientsImport(db);
 }

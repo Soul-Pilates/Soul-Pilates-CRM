@@ -4,23 +4,13 @@
 
 ## What this project is
 
-A small, dependency-light **console** harness for one-off data migration jobs.
-Concretely: one-shot CLI invocations that read a CSV from the filesystem and
-either write to MongoDB (`--commit`) or report what they would have written (`--dry-run`, default).
-
-It is **not** a hosted service. It is **not** registered in the API container. The API does not know it exists.
+The CLI imports historical records and runs maintenance commands. Dry-run is the default. The API never starts this tool.
 
 ## Layering
 
-```
-SoulPilates.Migration (this project)
-    ├── references → SoulPilates.Core           (entities, interfaces)
-    ├── references → SoulPilates.Infrastructure (MongoDbContext)
-    └── references → SoulPilates.Services       (only if importers need domain services; today, none do)
-```
+Program creates the database connection through MongoDbContext. BuildCommandTable calls CreateImport on each participating module. These factories return narrowly scoped contracts without registering live workers. Keep MongoDB queries and updates in the owning module. Never inject MongoDbContext, IMongoDatabase or IMongoCollection into a command.
 
-The Migration host instantiates `MongoDbContext` directly via `Options.Create(...)`,
-mirroring what `Program.cs` does in the API but without DI overhead.
+Tracking owns MigrationImportLog, including lookups by external key, collection and prefix. Only WipeCommand gets IMigrationMaintenance. Keep the commit check before any drop. Staff handles the legacy InstructorContracts collection and retains it while unmatched records remain.
 
 ## Adding a new importer
 
@@ -40,8 +30,8 @@ mirroring what `Program.cs` does in the API but without DI overhead.
 ## Idempotency contract
 
 `MigrationImportLog` is the source of truth for "have I imported this row before?". The
-`(CollectionName, ExternalKey)` pair is unique per import; importers query for it before
-inserting into the primary collection.
+`(CollectionName, ExternalKey)` pair identifies a completed import. Check it before writing.
+Run imports sequentially. Entity writes and tracker writes are separate operations, so inspect both after interrupted commits.
 
 > [!IMPORTANT]
 > Do NOT add an `ExternalKey` field to `BaseEntity`. Migration concerns must not leak
@@ -66,4 +56,4 @@ The host loads `appsettings.json` (and optionally `appsettings.Development.json`
 sibling `SoulPilates.API/` directory by walking up the binary path. Environment variables
 override (e.g. `MongoDbSettings__ConnectionString=...`).
 
-This guarantees the migration hits the *exact same* Mongo as a locally-running API.
+Check the resolved database with `ping` before committing. Use an isolated database for tests.

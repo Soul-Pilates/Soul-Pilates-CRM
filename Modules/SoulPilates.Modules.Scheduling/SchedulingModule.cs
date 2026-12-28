@@ -1,3 +1,4 @@
+using MongoDB.Driver;
 using Microsoft.Extensions.DependencyInjection;
 using SoulPilates.Modules.Scheduling.Application;
 using SoulPilates.Modules.Scheduling.Contracts;
@@ -29,4 +30,7 @@ public static class SchedulingModule
     // This job starts after the host's seeders, as it can finalize rental invoices.
     public static IServiceCollection AddSessionCompletionWorker(this IServiceCollection services) =>
         services.AddHostedService<SessionCompletionBackgroundService>();
+
+    // CLI only. Importing historical rows must not start API workers or trigger live workflows.
+    public static ISchedulingImport CreateImport(IMongoDatabase db) => new SchedulingImport(db);
 }

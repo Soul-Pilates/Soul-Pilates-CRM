@@ -1,8 +1,6 @@
-using MongoDB.Driver;
-using SoulPilates.Core.Entities;
-using SoulPilates.Infrastructure.Data;
 using SoulPilates.Migration.Abstractions;
 using SoulPilates.Migration.Reporting;
+using SoulPilates.Migration.Tracking;
 
 namespace SoulPilates.Migration.Commands;
 
@@ -15,19 +13,11 @@ namespace SoulPilates.Migration.Commands;
 /// <c>InvoiceNumber</c> prefix or falls back to fuzzy matching against the
 /// merchandise products, then updates in place.
 /// </summary>
-internal sealed class MerchLinkFixCommand : IMigrationCommand
+internal sealed class MerchLinkFixCommand(
+    ICatalogImport catalog,
+    IBillingImport billing,
+    IMigrationImportTracker tracker) : IMigrationCommand
 {
-    private readonly IMongoCollection<Invoice> _invoices;
-    private readonly IMongoCollection<Product> _products;
-    private readonly IMongoCollection<MigrationImportLog> _migrationLogs;
-
-    public MerchLinkFixCommand(MongoDbContext db)
-    {
-        _invoices = db.GetCollection<Invoice>("Invoices");
-        _products = db.GetCollection<Product>("Products");
-        _migrationLogs = db.GetCollection<MigrationImportLog>("MigrationImportLog");
-    }
-
     public string Name => "merch-link-fix";
 
     public string Description =>
@@ -38,9 +28,7 @@ internal sealed class MerchLinkFixCommand : IMigrationCommand
         var report = new MigrationReport { CommandName = Name, Committed = commit };
 
         // Load all merchandise products for matching
-        var merchProducts = await _products
-            .Find(p => p.Type == "MERCHANDISE")
-            .ToListAsync(ct);
+        var merchProducts = await catalog.ListMerchandiseAsync(ct);
 
         var merchByName = new Dictionary<string, Product>(StringComparer.OrdinalIgnoreCase);
         foreach (var p in merchProducts)
@@ -56,9 +44,7 @@ internal sealed class MerchLinkFixCommand : IMigrationCommand
         //
         // Alternatively: walk through the merch sale migration log entries to
         // find the associated invoices, then match the CSV product name.
-        var merchLogs = await _migrationLogs
-            .Find(l => l.ExternalKey.StartsWith("merch:sheet:"))
-            .ToListAsync(ct);
+        var merchLogs = await tracker.WithPrefixAsync("merch:sheet:", ct);
 
         Console.WriteLine($"  Found {merchLogs.Count} merch import log entries.");
 
@@ -66,9 +52,7 @@ internal sealed class MerchLinkFixCommand : IMigrationCommand
         var merchInvoiceIds = merchLogs.Select(l => l.EntityId).ToHashSet();
 
         // Now find all invoices that are merch sales (MERCH in invoice number)
-        var allInvoices = await _invoices
-            .Find(i => i.InvoiceNumber.Contains("MERCH"))
-            .ToListAsync(ct);
+        var allInvoices = await billing.ListMerchSalesAsync(ct);
 
         Console.WriteLine($"  Found {allInvoices.Count} merchandise invoices to check.");
 
@@ -116,10 +100,7 @@ internal sealed class MerchLinkFixCommand : IMigrationCommand
             {
                 if (commit)
                 {
-                    await _invoices.ReplaceOneAsync(
-                        i => i.Id == invoice.Id,
-                        invoice,
-                        cancellationToken: ct);
+                    await billing.ReplaceInvoiceAsync(invoice, ct);
                 }
                 fixed_++;
             }

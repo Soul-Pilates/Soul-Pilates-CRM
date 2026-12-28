@@ -44,7 +44,7 @@ public sealed class ExpenseCsvRow
     [Name("Outstanding")]
     public string? outstanding_amount { get; set; }
 
-    /// <summary>Y/N flag — Y promotes the row's <see cref="SoulPilates.Core.Entities.Expense.Type"/> to <c>COGS</c> (only honoured when <c>type</c> is not CapEx).</summary>
+    /// <summary>Y/N flag — Y promotes the row's <see cref="SoulPilates.Modules.Accounting.Contracts.Expense.Type"/> to <c>COGS</c> (only honoured when <c>type</c> is not CapEx).</summary>
     [Name("Is COGS")]
     public string? is_cogs { get; set; }
 
@@ -52,7 +52,7 @@ public sealed class ExpenseCsvRow
     [Name("Payee")]
     public string? payee { get; set; }
 
-    /// <summary>Optional vendor name, captured to <see cref="SoulPilates.Core.Entities.Expense.VendorName"/>.</summary>
+    /// <summary>Optional vendor name, captured to <see cref="SoulPilates.Modules.Accounting.Contracts.Expense.VendorName"/>.</summary>
     [Name("Vendor")]
     public string? vendor { get; set; }
 }

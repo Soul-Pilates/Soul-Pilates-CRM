@@ -1,7 +1,3 @@
-using MongoDB.Bson;
-using MongoDB.Driver;
-using SoulPilates.Core.Entities;
-using SoulPilates.Infrastructure.Data;
 using SoulPilates.Migration.Abstractions;
 using SoulPilates.Migration.Reporting;
 
@@ -34,24 +30,16 @@ namespace SoulPilates.Migration.Commands;
 /// </list>
 /// </para>
 /// </summary>
-public sealed class SplitPhoneCommand : IMigrationCommand
+public sealed class SplitPhoneCommand(IClientsImport clients) : IMigrationCommand
 {
     public string Name => "split-phones";
     public string Description => "P2-S13 one-off: split Client.PhoneNumber into (PhoneCountryCode, PhoneNumber).";
-
-    private readonly MongoDbContext _db;
-
-    public SplitPhoneCommand(MongoDbContext db)
-    {
-        _db = db;
-    }
 
     public async Task<MigrationReport> RunAsync(string? csvPath, bool commit, CancellationToken ct)
     {
         var report = new MigrationReport { CommandName = Name, Committed = commit };
 
-        var clients = _db.GetCollection<Client>("Clients");
-        var all = await clients.Find(FilterDefinition<Client>.Empty).ToListAsync(ct);
+        var all = await clients.ListClientsAsync(ct);
 
         // Count of every distinct country code we end up writing — emitted
         // as Info issues at the end so the operator can review.
@@ -94,11 +82,7 @@ public sealed class SplitPhoneCommand : IMigrationCommand
 
             if (commit)
             {
-                var update = Builders<Client>.Update
-                    .Set(c => c.PhoneCountryCode, cc)
-                    .Set(c => c.PhoneNumber, national)
-                    .Set(c => c.UpdatedAt, DateTime.UtcNow);
-                await clients.UpdateOneAsync(c => c.Id == client.Id, update, cancellationToken: ct);
+                await clients.SplitPhoneAsync(client.Id!, cc, national, ct);
             }
 
             report.Updated++;

@@ -1,7 +1,4 @@
 using MongoDB.Bson;
-using MongoDB.Driver;
-using SoulPilates.Core.Entities;
-using SoulPilates.Infrastructure.Data;
 using SoulPilates.Migration.Abstractions;
 using SoulPilates.Migration.Reporting;
 
@@ -15,27 +12,11 @@ namespace SoulPilates.Migration.Commands;
 ///
 /// This command MUST run after all Phase 1-4 imports are complete.
 /// </summary>
-internal sealed class SessionSynthCommand : IMigrationCommand
+internal sealed class SessionSynthCommand(
+    IStaffImport staffImport,
+    ISchedulingImport scheduling,
+    IAccountingImport accounting) : IMigrationCommand
 {
-    private readonly IMongoCollection<Attendance> _attendances;
-    private readonly IMongoCollection<CalendarSession> _sessions;
-    private readonly IMongoCollection<ClassBlueprint> _blueprints;
-    private readonly IMongoCollection<Staff> _staff;
-    private readonly IMongoCollection<OwnerLoan> _loans;
-    private readonly IMongoCollection<ClientPackage> _clientPackages;
-    private readonly MongoDbContext _db;
-
-    public SessionSynthCommand(MongoDbContext db)
-    {
-        _db = db;
-        _attendances = db.GetCollection<Attendance>("Attendances");
-        _sessions = db.GetCollection<CalendarSession>("CalendarSessions");
-        _blueprints = db.GetCollection<ClassBlueprint>("ClassBlueprints");
-        _staff = db.GetCollection<Staff>("Staff");
-        _loans = db.GetCollection<OwnerLoan>("OwnerLoans");
-        _clientPackages = db.GetCollection<ClientPackage>("ClientPackages");
-    }
-
     public string Name => "session-synth";
 
     public string Description =>
@@ -48,18 +29,18 @@ internal sealed class SessionSynthCommand : IMigrationCommand
         // ────────────────────────────────────────────────────────────
         // 0) Pre-load look-ups
         // ────────────────────────────────────────────────────────────
-        var nhi = await _staff.Find(x => x.Name == "Nhi").FirstOrDefaultAsync(ct);
-        var linna = await _staff.Find(x => x.Name == "Linna").FirstOrDefaultAsync(ct);
-        var santino = await _staff.Find(x => x.Name == "Santino").FirstOrDefaultAsync(ct);
-        var tuan = await _staff.Find(x => x.Name == "Tuan").FirstOrDefaultAsync(ct);
+        var nhi = await staffImport.FindByNameAsync("Nhi", ct);
+        var linna = await staffImport.FindByNameAsync("Linna", ct);
+        var santino = await staffImport.FindByNameAsync("Santino", ct);
+        var tuan = await staffImport.FindByNameAsync("Tuan", ct);
         var nhiId = nhi?.Id;
 
         // Resolve a generic group blueprint and the private blueprint
-        var genericGroupBp = await _blueprints.Find(x => x.Format == "GROUP").FirstOrDefaultAsync(ct);
-        var privateBp = await _blueprints.Find(x => x.Format == "PRIVATE").FirstOrDefaultAsync(ct);
+        var genericGroupBp = await scheduling.BlueprintForFormatAsync("GROUP", ct);
+        var privateBp = await scheduling.BlueprintForFormatAsync("PRIVATE", ct);
 
         // Build name→staff lookup for instructor matching
-        var allStaff = await _staff.Find(_ => true).ToListAsync(ct);
+        var allStaff = await staffImport.ListStaffAsync(ct);
         var staffByName = allStaff.ToDictionary(s => s.Name.ToLowerInvariant(), s => s);
 
         // ────────────────────────────────────────────────────────────
@@ -69,16 +50,8 @@ internal sealed class SessionSynthCommand : IMigrationCommand
         // ────────────────────────────────────────────────────────────
         if (santino != null && commit)
         {
-            var update = Builders<Staff>.Update
-                .Set(s => s.CommissionModel, "PERCENTAGE_TIERED")
-                .Set(s => s.BaseSalary, 5_000_000m)
-                .Set(s => s.HasTieredPrivateCommission, true)
-                .Set(s => s.Tiers, new List<CommissionTier>
-                {
-                    new() { MinClasses = 0, MaxClasses = null, CommissionPercentage = 0.04m },
-                })
-                .Set(s => s.UpdatedAt, DateTime.UtcNow);
-            await _staff.UpdateOneAsync(x => x.Id == santino.Id, update, cancellationToken: ct);
+            await staffImport.SetCommissionAsync(santino.Id!, "PERCENTAGE_TIERED", 5_000_000m,
+                [new CommissionTier { MinClasses = 0, MaxClasses = null, CommissionPercentage = 0.04m }], ct);
             Console.WriteLine("  ✓ Updated Santino's commission: 5M base + 4-5% gross revenue bonus");
             report.Updated++;
         }
@@ -94,7 +67,7 @@ internal sealed class SessionSynthCommand : IMigrationCommand
         {
             if (commit)
             {
-                var loanExists = await _loans.Find(_ => true).AnyAsync(ct);
+                var loanExists = await accounting.HasLoansAsync(ct);
                 if (!loanExists)
                 {
                     var loan = new OwnerLoan
@@ -108,7 +81,7 @@ internal sealed class SessionSynthCommand : IMigrationCommand
                         Note = "Initial business startup loan — Tuan paid ~120M VND from pocket, " +
                                "Santino to track repayment via owner distributions.",
                     };
-                    await _loans.InsertOneAsync(loan, cancellationToken: ct);
+                    await accounting.InsertOwnerLoanAsync(loan, ct);
                     Console.WriteLine("  ✓ Created OwnerLoan: Tuan → Santino, 120,000,000 VND");
                     report.Created++;
                 }
@@ -132,9 +105,7 @@ internal sealed class SessionSynthCommand : IMigrationCommand
         Console.WriteLine("\n  Synthesizing CalendarSessions from historical Attendances...");
 
         // Load all attendances that have no CalendarSessionId
-        var orphanAttendances = await _attendances
-            .Find(a => a.CalendarSessionId == null)
-            .ToListAsync(ct);
+        var orphanAttendances = await scheduling.UnlinkedAttendancesAsync(ct);
 
         Console.WriteLine($"  Found {orphanAttendances.Count} orphan attendances.");
 
@@ -232,17 +203,12 @@ internal sealed class SessionSynthCommand : IMigrationCommand
                 continue;
             }
 
-            await _sessions.InsertOneAsync(session, cancellationToken: ct);
+            await scheduling.InsertCalendarSessionAsync(session, ct);
             sessionsCreated++;
 
             // Link attendances back to this session
             var attIds = attendanceList.Select(a => a.Id).ToList();
-            var attUpdate = Builders<Attendance>.Update
-                .Set(a => a.CalendarSessionId, session.Id);
-            await _attendances.UpdateManyAsync(
-                a => attIds.Contains(a.Id),
-                attUpdate,
-                cancellationToken: ct);
+            await scheduling.LinkAttendancesAsync(attIds, session.Id!, ct);
             attendancesLinked += attIds.Count;
 
             report.Created++;
@@ -257,10 +223,10 @@ internal sealed class SessionSynthCommand : IMigrationCommand
         // ────────────────────────────────────────────────────────────
         if (commit)
         {
-            var histBp = await _blueprints.Find(x => x.ClassName == "Historical Group Class").AnyAsync(ct);
+            var histBp = await scheduling.HasBlueprintAsync("Historical Group Class", null, ct);
             if (!histBp)
             {
-                await _blueprints.InsertOneAsync(new ClassBlueprint
+                await scheduling.InsertClassBlueprintAsync(new ClassBlueprint
                 {
                     ClassName = "Historical Group Class",
                     DifficultyLevel = "ALL_LEVELS",
@@ -275,7 +241,7 @@ internal sealed class SessionSynthCommand : IMigrationCommand
                     Description = "Generic placeholder for pre-cutover group classes from the legacy Google Sheet.",
                     IsActive = false, // Inactive — only for historical analytics
                     Tags = new() { "Historical", "Legacy", "Pre-cutover" },
-                }, cancellationToken: ct);
+                }, ct);
                 Console.WriteLine("  ✓ Created 'Historical Group Class' blueprint (inactive, for analytics)");
                 report.Created++;
             }

@@ -4,7 +4,7 @@
 
 Backend .NET 10 chạy trong một tiến trình ASP.NET Core và dùng chung MongoDB. Mỗi module sở hữu nghiệp vụ và các collection của mình. API Host cấu hình JWT, middleware, logging, Swagger và đăng ký module. Astro tiếp tục gọi HTTP API hiện hành. Migration vẫn là CLI riêng.
 
-Giai đoạn 1 đã tách Equipment. Giai đoạn 2 đã tách Media, Catalog, Administration và phần truy vấn của StudioRentals. Giai đoạn 3 đã tách Identity, Clients và Staff. Giai đoạn 4 đã tách Memberships, Scheduling và phần hóa đơn phục vụ đặt lịch, thuê phòng. Giai đoạn 5 đã tách các luồng hóa đơn và thanh toán vào Billing và Payments. Giai đoạn 6 đã tách Accounting, Payroll và phần đối tác, đánh giá của Marketing. Giai đoạn 7 đã hoàn thiện Marketing, tách Notifications và Reporting. Host giữ DevSeedController và đăng ký trình dựng PDF từ Services. SharedKernel chứa PagedResult<T>, BaseEntity cùng thuộc tính BSON và SettingsEncryptionHelper dùng chung giữa cấu hình Stripe và PayOS. MongoDbContext vẫn ở Infrastructure. Host lấy IMongoDatabase từ context này để module có thể sử dụng cùng kết nối và database mà không tham chiếu các project cũ.
+Giai đoạn 1 đã tách Equipment. Giai đoạn 2 đã tách Media, Catalog, Administration và phần truy vấn của StudioRentals. Giai đoạn 3 đã tách Identity, Clients và Staff. Giai đoạn 4 đã tách Memberships, Scheduling và phần hóa đơn phục vụ đặt lịch, thuê phòng. Giai đoạn 5 đã tách các luồng hóa đơn và thanh toán vào Billing và Payments. Giai đoạn 6 đã tách Accounting, Payroll và phần đối tác, đánh giá của Marketing. Giai đoạn 7 đã hoàn thiện Marketing, tách Notifications và Reporting. Giai đoạn 8 đã chuyển toàn bộ 22 lệnh Migration sang các hợp đồng nhập dữ liệu, theo dõi và bảo trì. Host giữ DevSeedController và đăng ký trình dựng PDF từ Services. SharedKernel chứa PagedResult<T>, BaseEntity cùng thuộc tính BSON và SettingsEncryptionHelper dùng chung giữa cấu hình Stripe và PayOS. MongoDbContext vẫn ở Infrastructure. Host lấy IMongoDatabase từ context này để module có thể sử dụng cùng kết nối và database mà không tham chiếu các project cũ.
 
 ## Equipment
 
@@ -40,7 +40,7 @@ Identity tham chiếu Staff và Clients. Staff tham chiếu Clients. Các yêu c
 
 Các route đặt lịch của khách hàng vẫn nằm dưới `/api/customer`. CustomerBookingService xử lý xem gói, hủy, đổi lịch, điều chỉnh hóa đơn và danh sách chờ. IRescheduleHistory trong Identity đọc và cập nhật lịch sử đổi lịch trên tài khoản. InstructorService dùng IStaffDirectory để lấy hồ sơ đã lọc trường, IInstructorSchedule để truy vấn lịch và sĩ số, và chuyển sang Payroll cùng nghiệp vụ tính thu nhập ở giai đoạn 6.
 
-Migration dùng trực tiếp PhoneSplitter và PasswordHasher từ Contracts, đã bỏ ProjectReference tới Services. Các lệnh nhập dữ liệu vẫn dùng MongoDB theo cơ chế cũ. Không đổi tên collection, định dạng BSON hay yêu cầu chuyển dữ liệu.
+Migration dùng trực tiếp PhoneSplitter và PasswordHasher từ Contracts, đã bỏ ProjectReference tới Services. Từ giai đoạn 8, các lệnh nhập dữ liệu gọi module sở hữu collection. Không đổi tên collection, định dạng BSON hay yêu cầu chuyển dữ liệu.
 
 Các test PeopleHttpTests chạy với JWT thật do API kiểm thử cấp. Email và thông báo được thay bằng dịch vụ giả. Trước khi triển khai, kiểm tra thêm luồng Google OAuth, gửi email và khởi động với cấu hình staging.
 
@@ -123,9 +123,38 @@ OutreachHttpTests kiểm tra tranh chấp khi dùng voucher cuối, nguồn đă
 dotnet test SoulPilates.Tests --filter 'FullyQualifiedName~Architecture|FullyQualifiedName~Integration|FullyQualifiedName~ReminderServiceTests|FullyQualifiedName~BookingReminderBackgroundServiceTests'
 ```
 
+## Giai đoạn 8
+
+Migration vẫn là CLI độc lập. Program.BuildCommandTable tạo các dịch vụ nhập dữ liệu qua CreateImport của 11 module. CLI đọc CSV, chuẩn hóa dữ liệu, điều phối thứ tự thao tác và lập báo cáo. Các module thực hiện truy vấn, cập nhật và giữ nguyên tên collection. CLI không khởi động API, tác vụ nền, email hay cổng thanh toán.
+
+| Lệnh | Phạm vi |
+| --- | --- |
+| `clients`, `sb-clients`, `split-phones` | Clients quản lý hồ sơ, bổ sung thông tin và tách số điện thoại |
+| `products`, `merch-products`, `merch-link-fix` | Catalog quản lý sản phẩm và SKU. Billing cập nhật liên kết trên hóa đơn |
+| `packages`, `attendances`, `sb-bookings` | Memberships lưu gói và sổ giao dịch. Scheduling liên kết lượt đặt với khách hàng và gói |
+| `incomes`, `merch`, `expenses` | Identity tra cứu tài khoản, Catalog tra sản phẩm, Billing ghi hóa đơn, Payments ghi khoản thu, Accounting ghi chi phí |
+| `staff-seed`, `blueprints`, `schedule-seed` | Staff, Identity, Scheduling, Administration và Accounting tạo dữ liệu ban đầu. Giữ riêng GlobalSettings của staff-seed và Settings của schedule-seed |
+| `session-synth`, `diag-sessions`, `washout-all` | Tạo và kiểm tra lịch sử lớp, tính lương qua dữ liệu lịch sử và khóa sổ từ tháng 11/2025 đến tháng 5/2026. Payroll lưu bảng lương, Accounting lưu tổng kết và phân bổ |
+| `nhi-merge`, `consolidate-staff-contracts` | Chuyển các liên kết nhân viên và hợp đồng cũ qua Staff cùng các module liên quan. Hợp đồng thiếu nhân viên gây lỗi và giữ lại collection nguồn |
+| `ping`, `wipe` | Kiểm tra đích và số bản ghi. Chỉ wipe nhận quyền bảo trì toàn database. Chạy wipe với --commit sẽ xóa tất cả collection |
+
+### Vận hành và kiểm tra
+
+Biến môi trường MongoDbSettings__ConnectionString và MongoDbSettings__DatabaseName được ưu tiên hơn hai file JSON của API. Kiểm tra đích bằng ping và xem trước khi ghi.
+
+```sh
+dotnet run --project SoulPilates.Migration -- ping
+dotnet run --project SoulPilates.Migration -- clients --csv ./data/clients.csv --dry-run
+dotnet test SoulPilates.Tests --filter 'FullyQualifiedName~Migration|FullyQualifiedName~Architecture'
+```
+
+Mặc định CLI chỉ xem trước. Các lệnh nhập CSV đối chiếu cặp CollectionName và ExternalKey trong MigrationImportLog để bỏ qua dòng đã nhập thành công. Chạy tuần tự. Ghi dữ liệu và ghi nhật ký là các thao tác riêng. Nếu bị gián đoạn khi ghi, cần đối chiếu dữ liệu với nhật ký trước khi chạy lại. Các lệnh seed, gộp và khóa sổ có quy tắc riêng.
+
+MSBuild chặn tham chiếu từ Migration tới API và Services, đồng thời kiểm tra mã trong Commands để phát hiện truy cập MongoDB trực tiếp. MigrationBoundaryTests kiểm tra phụ thuộc của constructor. MigrationCommandTests và MigrationSeedTests dùng MongoDB thử nghiệm.
+
 ## Bản đồ chuyển đổi
 
-Bảy đợt đầu đã được triển khai với các ngoại lệ nêu trên. Các dòng sau là đích chuyển đổi theo đợt. Một số collection vẫn có thể được nhiều service cũ truy cập trong thời gian chuyển tiếp.
+Cả tám giai đoạn đã được triển khai. Bảng sau ghi nhận module sở hữu dữ liệu và những trường hợp đọc liên module.
 
 | Đợt | Module | Collection hoặc nguồn dữ liệu chính |
 | --- | --- | --- |
@@ -149,7 +178,7 @@ Bảy đợt đầu đã được triển khai với các ngoại lệ nêu trê
 | 7 | Reporting | Đọc dữ liệu nghiệp vụ và xuất báo cáo, không sở hữu collection riêng |
 | 8 | Migration | MigrationImportLog và lệnh nhập dữ liệu qua contract của từng module |
 
-Giai đoạn 8 chuyển các lệnh nhập dữ liệu của Migration sang contract của module sở hữu dữ liệu. Giữ chế độ dry-run, dấu vết MigrationImportLog và khả năng chạy lại. Khi thay đổi luồng thanh toán, kiểm tra lại webhook lặp, khóa thanh toán và cả hai cấu hình build. Chỉ bỏ các project cũ khi API, tác vụ nền và Migration đã chuyển hết phụ thuộc.
+Khi thay đổi luồng thanh toán, kiểm tra lại webhook lặp, khóa thanh toán và cả hai cấu hình build. Chỉ bỏ các project cũ khi API, tác vụ nền và Migration đã chuyển hết phụ thuộc.
 
 ## Cách thêm module
 

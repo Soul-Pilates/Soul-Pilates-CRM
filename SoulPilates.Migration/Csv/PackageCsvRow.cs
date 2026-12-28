@@ -17,7 +17,7 @@ public sealed class PackageCsvRow
     [Name("Package ID")]
     public string? package_id { get; set; }
 
-    /// <summary>Sheet's client_id, used to look up the imported <see cref="SoulPilates.Core.Entities.Client"/> via the migration log.</summary>
+    /// <summary>Sheet's client_id, used to look up the imported <see cref="SoulPilates.Modules.Clients.Contracts.Client"/> via the migration log.</summary>
     [Name("Client ID")]
     public string? client_sheet_id { get; set; }
 

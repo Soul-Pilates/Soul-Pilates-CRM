@@ -1,13 +1,10 @@
-using System.Globalization;
-using CsvHelper;
 using CsvHelper.Configuration;
-using MongoDB.Driver;
-using SoulPilates.Core.Entities;
-using SoulPilates.Core.Interfaces;
-using SoulPilates.Infrastructure.Data;
+using CsvHelper;
 using SoulPilates.Migration.Abstractions;
 using SoulPilates.Migration.Csv;
 using SoulPilates.Migration.Reporting;
+using SoulPilates.Migration.Tracking;
+using System.Globalization;
 
 namespace SoulPilates.Migration.Commands;
 
@@ -22,7 +19,10 @@ namespace SoulPilates.Migration.Commands;
 ///
 /// Idempotency: <c>ExternalKey = "package:sheet:{receipt_id}:{package_id}"</c>.
 /// </summary>
-internal sealed class PackageImportCommand : IMigrationCommand
+internal sealed class PackageImportCommand(
+    ICatalogImport catalog,
+    IMembershipsImport memberships,
+    IMigrationImportTracker tracker) : IMigrationCommand
 {
     private const string CollectionName = "ClientPackages";
     private const string ExternalKeyPrefix = "package:sheet:";
@@ -32,19 +32,6 @@ internal sealed class PackageImportCommand : IMigrationCommand
 
     /// <summary>The notes string stamped on every synthetic ledger entry, per SOW \u00a77.1.</summary>
     private const string SyntheticLedgerNote = "Migrated from sheet \u2014 no per-class attendance link";
-
-    private readonly IMongoCollection<ClientPackage> _packages;
-    private readonly IMongoCollection<PackageLedgerLog> _ledger;
-    private readonly IMongoCollection<Product> _products;
-    private readonly IMigrationImportTracker _tracker;
-
-    public PackageImportCommand(MongoDbContext db, IMigrationImportTracker tracker)
-    {
-        _packages = db.GetCollection<ClientPackage>(CollectionName);
-        _ledger = db.GetCollection<PackageLedgerLog>("PackageLedgerLogs");
-        _products = db.GetCollection<Product>("Products");
-        _tracker = tracker;
-    }
 
     public string Name => "packages";
 
@@ -71,7 +58,7 @@ internal sealed class PackageImportCommand : IMigrationCommand
         // We pull every product into memory once. Product master is small
         // (\u226450 rows) so this avoids per-row Mongo round-trips. Key on the
         // lowercased trimmed name for case-insensitive match.
-        var allProducts = await _products.Find(_ => true).ToListAsync(ct);
+        var allProducts = await catalog.ListProductsAsync(ct);
         var productByName = allProducts
             .GroupBy(p => p.Name.Trim().ToLowerInvariant())
             .ToDictionary(g => g.Key, g => g.First()); // first wins on dupes
@@ -141,7 +128,7 @@ internal sealed class PackageImportCommand : IMigrationCommand
                 report.Skipped++;
                 continue;
             }
-            var alreadyImported = await _tracker.FindAsync(CollectionName, key, ct);
+            var alreadyImported = await tracker.FindAsync(CollectionName, key, ct);
             if (alreadyImported != null)
             {
                 report.AddIssue(rowNum, null, MigrationIssueSeverity.Info,
@@ -153,7 +140,7 @@ internal sealed class PackageImportCommand : IMigrationCommand
             // 3) Cross-collection lookups -------------------------------------
             // 3a) Client by sheet ID via the migration log.
             var clientKey = ClientExternalKeyPrefix + clientSheetId;
-            var clientLog = await _tracker.FindAsync(ClientCollectionName, clientKey, ct);
+            var clientLog = await tracker.FindAsync(ClientCollectionName, clientKey, ct);
             if (clientLog == null)
             {
                 report.AddIssue(rowNum, "client_sheet_id", MigrationIssueSeverity.Error,
@@ -237,7 +224,7 @@ internal sealed class PackageImportCommand : IMigrationCommand
                 continue;
             }
 
-            await _packages.InsertOneAsync(clientPackage, cancellationToken: ct);
+            await memberships.InsertClientPackageAsync(clientPackage, ct);
 
             // 5) Synthetic ledger entries: 1 PROVISION + N DEDUCTIONs.
             //    These exist purely to keep the running balance consistent;
@@ -271,10 +258,10 @@ internal sealed class PackageImportCommand : IMigrationCommand
             }
             if (ledgerEntries.Count > 0)
             {
-                await _ledger.InsertManyAsync(ledgerEntries, cancellationToken: ct);
+                await memberships.InsertLedgerAsync(ledgerEntries, ct);
             }
 
-            await _tracker.RecordAsync(
+            await tracker.RecordAsync(
                 CollectionName,
                 key,
                 clientPackage.Id!,

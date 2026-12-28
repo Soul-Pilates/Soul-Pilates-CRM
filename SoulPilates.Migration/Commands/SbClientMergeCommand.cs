@@ -1,13 +1,10 @@
-using System.Globalization;
-using CsvHelper;
 using CsvHelper.Configuration;
-using MongoDB.Driver;
-using SoulPilates.Core.Entities;
-using SoulPilates.Core.Interfaces;
-using SoulPilates.Infrastructure.Data;
+using CsvHelper;
 using SoulPilates.Migration.Abstractions;
 using SoulPilates.Migration.Csv;
 using SoulPilates.Migration.Reporting;
+using SoulPilates.Migration.Tracking;
+using System.Globalization;
 
 namespace SoulPilates.Migration.Commands;
 
@@ -21,19 +18,10 @@ namespace SoulPilates.Migration.Commands;
 /// Low-confidence matches are logged as warnings for manual review.
 /// Idempotent via <c>client:simplybook:{email-lowercased}</c>.
 /// </summary>
-internal sealed class SbClientMergeCommand : IMigrationCommand
+internal sealed class SbClientMergeCommand(IClientsImport clients, IMigrationImportTracker tracker) : IMigrationCommand
 {
     private const string CollectionName = "Clients";
     private const string ExternalKeyPrefix = "client:simplybook:";
-
-    private readonly IMongoCollection<Client> _clients;
-    private readonly IMigrationImportTracker _tracker;
-
-    public SbClientMergeCommand(MongoDbContext db, IMigrationImportTracker tracker)
-    {
-        _clients = db.GetCollection<Client>(CollectionName);
-        _tracker = tracker;
-    }
 
     public string Name => "sb-clients";
 
@@ -82,7 +70,7 @@ internal sealed class SbClientMergeCommand : IMigrationCommand
         Console.WriteLine($"  Parsed {rows.Count} SimplyBook clients.");
 
         // Pre-load all existing clients for matching
-        var existingClients = await _clients.Find(_ => true).ToListAsync(ct);
+        var existingClients = await clients.ListClientsAsync(ct);
         var clientByNameLower = new Dictionary<string, Client>(StringComparer.OrdinalIgnoreCase);
         var clientByEmail = new Dictionary<string, Client>(StringComparer.OrdinalIgnoreCase);
         foreach (var c in existingClients)
@@ -113,7 +101,7 @@ internal sealed class SbClientMergeCommand : IMigrationCommand
 
             // Idempotency
             var externalKey = ExternalKeyPrefix + (string.IsNullOrEmpty(sbEmail) ? sbName.ToLowerInvariant() : sbEmail);
-            var alreadyImported = await _tracker.FindAsync(CollectionName, externalKey, ct);
+            var alreadyImported = await tracker.FindAsync(CollectionName, externalKey, ct);
             if (alreadyImported != null)
             {
                 report.Skipped++;
@@ -148,22 +136,22 @@ internal sealed class SbClientMergeCommand : IMigrationCommand
             if (match != null)
             {
                 // Enrich existing client with missing data
-                var updates = new List<UpdateDefinition<Client>>();
+                string? email = null, phone = null, country = null;
                 var enrichDetails = new List<string>();
 
                 if (string.IsNullOrWhiteSpace(match.Email) && !string.IsNullOrEmpty(sbEmail))
                 {
-                    updates.Add(Builders<Client>.Update.Set(c => c.Email, sbEmail));
+                    email = sbEmail;
                     enrichDetails.Add($"email={sbEmail}");
                 }
                 if (string.IsNullOrWhiteSpace(match.PhoneNumber) && !string.IsNullOrEmpty(sbPhone))
                 {
-                    updates.Add(Builders<Client>.Update.Set(c => c.PhoneNumber, sbPhone));
+                    phone = sbPhone;
                     enrichDetails.Add($"phone={sbPhone}");
                 }
                 if (string.IsNullOrWhiteSpace(match.CountryOfOrigin) && !string.IsNullOrEmpty(sbCountry))
                 {
-                    updates.Add(Builders<Client>.Update.Set(c => c.CountryOfOrigin, sbCountry));
+                    country = sbCountry;
                     enrichDetails.Add($"country={sbCountry}");
                 }
 
@@ -174,13 +162,12 @@ internal sealed class SbClientMergeCommand : IMigrationCommand
                         $"SB email={sbEmail}, SB phone={sbPhone}. Manual review recommended.");
                 }
 
-                if (updates.Count > 0 && commit)
+                if (enrichDetails.Count > 0 && commit)
                 {
-                    var combinedUpdate = Builders<Client>.Update.Combine(updates);
-                    await _clients.UpdateOneAsync(c => c.Id == match.Id, combinedUpdate, cancellationToken: ct);
+                    await clients.EnrichAsync(match.Id!, email, phone, country, ct);
                 }
 
-                if (updates.Count > 0)
+                if (enrichDetails.Count > 0)
                 {
                     enriched++;
                     report.Updated++;
@@ -194,7 +181,7 @@ internal sealed class SbClientMergeCommand : IMigrationCommand
 
                 if (commit)
                 {
-                    await _tracker.RecordAsync(
+                    await tracker.RecordAsync(
                         CollectionName,
                         externalKey,
                         match.Id!,
@@ -221,8 +208,8 @@ internal sealed class SbClientMergeCommand : IMigrationCommand
                     continue;
                 }
 
-                await _clients.InsertOneAsync(newClient, cancellationToken: ct);
-                await _tracker.RecordAsync(
+                await clients.InsertClientAsync(newClient, ct);
+                await tracker.RecordAsync(
                     CollectionName,
                     externalKey,
                     newClient.Id!,

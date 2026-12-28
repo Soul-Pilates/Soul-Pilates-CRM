@@ -1,6 +1,3 @@
-using MongoDB.Driver;
-using SoulPilates.Core.Entities;
-using SoulPilates.Infrastructure.Data;
 using SoulPilates.Migration.Abstractions;
 using SoulPilates.Migration.Reporting;
 
@@ -14,17 +11,8 @@ namespace SoulPilates.Migration.Commands;
 ///
 /// Idempotent: skips any product whose name already exists with Type = MERCHANDISE.
 /// </summary>
-internal sealed class MerchProductSeedCommand : IMigrationCommand
+internal sealed class MerchProductSeedCommand(ICatalogImport catalog) : IMigrationCommand
 {
-    private readonly IMongoCollection<Product> _products;
-    private readonly IMongoCollection<MerchandiseSku> _skus;
-
-    public MerchProductSeedCommand(MongoDbContext db)
-    {
-        _products = db.GetCollection<Product>("Products");
-        _skus = db.GetCollection<MerchandiseSku>("MerchandiseSkus");
-    }
-
     public string Name => "merch-products";
 
     public string Description => "Seed merchandise products + SKU variants from the Products sheet side-table.";
@@ -63,9 +51,7 @@ internal sealed class MerchProductSeedCommand : IMigrationCommand
         foreach (var def in merchDefs)
         {
             // Idempotency check
-            var exists = await _products
-                .Find(p => p.Name == def.Name && p.Type == "MERCHANDISE")
-                .FirstOrDefaultAsync(ct);
+            var exists = await catalog.FindMerchandiseAsync(def.Name, ct);
 
             if (exists != null)
             {
@@ -96,20 +82,20 @@ internal sealed class MerchProductSeedCommand : IMigrationCommand
                 continue;
             }
 
-            await _products.InsertOneAsync(product, cancellationToken: ct);
+            await catalog.InsertProductAsync(product, ct);
             Console.WriteLine($"  ✓ Created Product: {def.Name} ({def.Price:N0} VND)");
 
             // Create per-variant SKU rows
             foreach (var color in def.Colors)
             {
-                await _skus.InsertOneAsync(new MerchandiseSku
+                await catalog.InsertMerchandiseSkuAsync(new MerchandiseSku
                 {
                     ProductId = product.Id!,
                     VariantColor = char.ToUpper(color[0]) + color[1..], // Capitalize
                     VariantSize = "One-size",
                     StockQuantity = 0, // Stock not tracked in legacy sheet
                     ReorderThreshold = 0,
-                }, cancellationToken: ct);
+                }, ct);
             }
             Console.WriteLine($"    → {def.Colors.Length} SKU variants created");
 

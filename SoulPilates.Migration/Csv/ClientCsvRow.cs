@@ -32,7 +32,7 @@ public sealed class ClientCsvRow
     [Name("Client Phone")]
     public string? phone { get; set; }
 
-    /// <summary>Free-form sheet label like "WhatsApp" / "Zalo" / "Instagram"; mapped to <see cref="SoulPilates.Core.Entities.Client.ContactPlatform"/>.</summary>
+    /// <summary>Free-form sheet label like "WhatsApp" / "Zalo" / "Instagram"; mapped to <see cref="SoulPilates.Modules.Clients.Contracts.Client.ContactPlatform"/>.</summary>
     [Name("Contact Platform")]
     public string? contact_platform { get; set; }
 

@@ -1,3 +1,4 @@
+using MongoDB.Driver;
 using Microsoft.Extensions.DependencyInjection;
 using SoulPilates.Modules.Billing.Application;
 using SoulPilates.Modules.Billing.Contracts;
@@ -17,4 +18,7 @@ public static class BillingModule
         services.AddScoped<IInvoiceRedemptions, InvoiceRedemptions>();
         return services;
     }
+
+    // CLI only. Importing historical rows must not start API workers or trigger live workflows.
+    public static IBillingImport CreateImport(IMongoDatabase db) => new BillingImport(db);
 }

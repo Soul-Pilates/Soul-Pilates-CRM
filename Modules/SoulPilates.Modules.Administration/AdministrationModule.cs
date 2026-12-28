@@ -1,3 +1,4 @@
+using MongoDB.Driver;
 using Microsoft.Extensions.DependencyInjection;
 using SoulPilates.Modules.Administration.Application;
 using SoulPilates.Modules.Administration.Contracts;
@@ -15,4 +16,7 @@ public static class AdministrationModule
         services.AddControllers().AddApplicationPart(typeof(AdministrationModule).Assembly);
         return services;
     }
+
+    // CLI only. Importing historical rows must not start API workers or trigger live workflows.
+    public static IAdministrationImport CreateImport(IMongoDatabase db) => new AdministrationImport(db);
 }
