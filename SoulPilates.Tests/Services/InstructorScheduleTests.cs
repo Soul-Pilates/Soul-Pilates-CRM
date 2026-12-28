@@ -36,7 +36,7 @@ public class InstructorScheduleTests : IClassFixture<MongoFixture>, IAsyncLifeti
             DatabaseName = dbName,
         });
         _ctx = new MongoDbContext(options);
-        _service = new InstructorService(_ctx, new PayrollService(_ctx, new StaffRateRevisionService(_ctx)));
+        _service = new InstructorService(_ctx, new PayrollService(_ctx, new StaffRateRevisionService(_ctx.Database)), new StaffDirectory(_ctx.Database));
         return Task.CompletedTask;
     }
 

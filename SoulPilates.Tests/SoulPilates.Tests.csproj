@@ -47,4 +47,15 @@
     <Using Include="SoulPilates.Modules.Administration.Application" />
     <Using Include="SoulPilates.Modules.Catalog.Application" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Clients/SoulPilates.Modules.Clients.csproj" />
+    <Using Include="SoulPilates.Modules.Clients.Contracts" />
+    <Using Include="SoulPilates.Modules.Clients.Application" />
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Staff/SoulPilates.Modules.Staff.csproj" />
+    <Using Include="SoulPilates.Modules.Staff.Contracts" />
+    <Using Include="SoulPilates.Modules.Staff.Application" />
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Identity/SoulPilates.Modules.Identity.csproj" />
+    <Using Include="SoulPilates.Modules.Identity.Contracts" />
+    <Using Include="SoulPilates.Modules.Identity.Application" />
+  </ItemGroup>
 </Project>

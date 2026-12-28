@@ -38,7 +38,7 @@ public class StaffLoginManagementTests : IClassFixture<MongoFixture>, IAsyncLife
             DatabaseName = dbName,
         });
         _ctx = new MongoDbContext(options);
-        _service = new StaffService(_ctx, new StaffRateRevisionService(_ctx));
+        _service = AccountingFixtureServices.Staff(_ctx, new StaffRateRevisionService(_ctx.Database));
         return Task.CompletedTask;
     }
 

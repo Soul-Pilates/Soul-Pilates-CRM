@@ -3,7 +3,6 @@ using SoulPilates.Core.Entities;
 using SoulPilates.Infrastructure.Data;
 using SoulPilates.Migration.Abstractions;
 using SoulPilates.Migration.Reporting;
-using SoulPilates.Services;
 
 namespace SoulPilates.Migration.Commands;
 

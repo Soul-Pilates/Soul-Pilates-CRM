@@ -4,7 +4,7 @@
 
 Backend .NET 10 chạy trong một tiến trình ASP.NET Core và dùng chung MongoDB. Mỗi module sở hữu nghiệp vụ và các collection của mình. API Host cấu hình JWT, middleware, logging, Swagger và đăng ký module. Astro tiếp tục gọi HTTP API hiện hành. Migration vẫn là CLI riêng.
 
-Giai đoạn 1 đã tách Equipment. Giai đoạn 2 đã tách Media, Catalog, Administration và phần truy vấn của StudioRentals. Các chức năng còn lại chạy qua Core, Services và Infrastructure hiện có. SharedKernel chứa BaseEntity cùng thuộc tính BSON và SettingsEncryptionHelper dùng chung giữa cấu hình Stripe và PayOS. MongoDbContext vẫn ở Infrastructure. Host lấy IMongoDatabase từ context này để module có thể sử dụng cùng kết nối và database mà không tham chiếu các project cũ.
+Giai đoạn 1 đã tách Equipment. Giai đoạn 2 đã tách Media, Catalog, Administration và phần truy vấn của StudioRentals. Giai đoạn 3 đã tách Identity, Clients và Staff. Các chức năng còn lại chạy qua Core, Services và Infrastructure hiện có. SharedKernel chứa BaseEntity cùng thuộc tính BSON và SettingsEncryptionHelper dùng chung giữa cấu hình Stripe và PayOS. MongoDbContext vẫn ở Infrastructure. Host lấy IMongoDatabase từ context này để module có thể sử dụng cùng kết nối và database mà không tham chiếu các project cũ.
 
 ## Equipment
 
@@ -24,13 +24,29 @@ Giai đoạn 1 đã tách Equipment. Giai đoạn 2 đã tách Media, Catalog, A
 | Catalog | CRUD sản phẩm, SKU, kiểm tra và cập nhật tồn kho, cảnh báo tồn thấp, phiếu nhập | IAuditLogger từ Administration. ISkuInvoiceQuery kiểm tra hóa đơn trước khi xóa SKU. ILowStockNotifier chuyển thông báo cho hệ thống cũ |
 | StudioRentals | Dashboard, danh sách lớp, giảng viên, số dư gói, công nợ và cấu hình cho thuê | IProductNameQuery từ Catalog, ISettingsService từ Administration và IRentalQueries đọc dữ liệu cũ |
 
-Host đăng ký AddLegacyModuleAdapters để kết nối các interface với Services. IRentalQueries chỉ trả về các trường phục vụ báo cáo. Controller StudioRentalOperations ở host vẫn gọi Staff và Scheduling để tạo giảng viên, tra cứu loại lớp, tạo lớp và chốt sĩ số. Chuyển các endpoint này khi có contract tương ứng của Staff và Scheduling.
+Host đăng ký AddLegacyModuleAdapters để kết nối các interface với Services. IRentalQueries chỉ trả về các trường phục vụ báo cáo. Từ giai đoạn 3, StudioRentals dùng IStaffService để tạo giảng viên và IRentalStaffQuery để tra cứu hồ sơ. Controller StudioRentalOperations ở host vẫn gọi Scheduling để tra cứu loại lớp, tạo lớp và chốt sĩ số.
 
 Các model Product, MerchandiseSku, GlobalSettings và AuditLog trong Contracts giữ định dạng BSON và JSON cũ để những chỗ đọc dữ liệu, snapshot hóa đơn và Migration tiếp tục dùng được. Core tham chiếu Catalog và Administration cho các kiểu dùng chung trong giai đoạn chuyển tiếp. Các module không tham chiếu ngược về Core. Một số service cũ vẫn đọc Products trực tiếp. Seed, simulator và Migration còn truy cập riêng phục vụ nhập dữ liệu. SettingsService hiện ghi Settings và MonthlyAllocationOverrides. Tên GlobalSettings trong một số lệnh Migration cũ được giữ nguyên.
 
+## Giai đoạn 3
+
+| Module | Nghiệp vụ đã tách | Tích hợp |
+| --- | --- | --- |
+| Identity | Đăng nhập nhân viên, đăng ký và đăng nhập khách hàng, Google OAuth, mật khẩu, JWT, quyền truy cập, hồ sơ tài khoản, bố cục dashboard, khởi tạo Admin và liên kết tài khoản lúc khởi động | IStaffDirectory, IClientDirectory và ISettingsService. Host giữ cấu hình xác thực JWT và giới hạn tốc độ. IAccountEmail dùng dịch vụ email hiện có |
+| Clients | Hồ sơ CRM, ghi chú, phân loại VIP, tùy chọn nhận email, tra cứu và đồng bộ hồ sơ | IClientAccounts do Identity triển khai. IClientActivity đọc lịch sử điểm danh và số buổi còn lại. IClientNotifier chuyển thông báo đến hệ thống cũ |
+| Staff | Nhân viên, hồ sơ giảng viên, ca làm, lịch sử mức lương và điều chỉnh hoa hồng tháng | IStaffLogins do Identity triển khai. IClientDirectory liên kết hồ sơ thuê phòng. IAuditLogger ghi lịch sử thay đổi |
+
+Identity tham chiếu Staff và Clients. Staff tham chiếu Clients. Các yêu cầu ngược chiều đi qua interface do module gọi khai báo, được đăng ký khi khởi động. Các service đồng bộ hồ sơ sử dụng directory riêng để tránh phụ thuộc vòng qua hàm khởi tạo.
+
+Các route đặt lịch của khách hàng vẫn nằm dưới `/api/customer`. CustomerBookingService xử lý xem gói, hủy, đổi lịch, điều chỉnh hóa đơn và danh sách chờ. IRescheduleHistory trong Identity đọc và cập nhật lịch sử đổi lịch trên tài khoản. InstructorService dùng IStaffDirectory để lấy hồ sơ đã lọc trường, còn truy vấn lịch và thu nhập vẫn ở Services cho đến khi tách Scheduling và Payroll.
+
+Migration dùng trực tiếp PhoneSplitter và PasswordHasher từ Contracts, đã bỏ ProjectReference tới Services. Các lệnh nhập dữ liệu vẫn dùng MongoDB theo cơ chế cũ. Không đổi tên collection, định dạng BSON hay yêu cầu chuyển dữ liệu.
+
+Các test PeopleHttpTests chạy với JWT thật do API kiểm thử cấp. Email và thông báo được thay bằng dịch vụ giả. Trước khi triển khai, kiểm tra thêm luồng Google OAuth, gửi email và khởi động với cấu hình staging.
+
 ## Bản đồ chuyển đổi
 
-Hai đợt đầu đã được triển khai với các ngoại lệ nêu trên. Các dòng sau là đích chuyển đổi theo đợt. Một số collection vẫn có thể được nhiều service cũ truy cập trong thời gian chuyển tiếp.
+Ba đợt đầu đã được triển khai với các ngoại lệ nêu trên. Các dòng sau là đích chuyển đổi theo đợt. Một số collection vẫn có thể được nhiều service cũ truy cập trong thời gian chuyển tiếp.
 
 | Đợt | Module | Collection hoặc nguồn dữ liệu chính |
 | --- | --- | --- |
@@ -39,21 +55,21 @@ Hai đợt đầu đã được triển khai với các ngoại lệ nêu trên.
 | 2 | StudioRentals | Đọc Staff, CalendarSessions, ClientPackages, Invoices, Payments, Products qua các hợp đồng truy vấn |
 | 2 | Catalog | Products, MerchandiseSkus, StockReceipts, LowStockAlerts |
 | 2 | Administration | Settings, GlobalSettings, AuditLogs |
-| 3 | Identity | Users, CustomerAccounts, RoleModuleDefinitions |
+| 3 | Identity | Users, CustomerAccounts, RoleModuleDefinitions, DashboardLayouts |
 | 3 | Clients | Clients |
-| 3 | Staff | Staff, StaffShifts, StaffRateRevisions, InstructorContracts |
+| 3 | Staff | Staff, StaffShifts, StaffRateRevisions, MonthlyCommissionOverrides |
 | 4 | Memberships | ClientPackages, PackageFreezes, PackageLedgerLogs |
 | 4 | Scheduling | CalendarSessions, Attendances, ClassBlueprints, Waitlist |
 | 5 | Billing | Invoices |
 | 5 | Payments | Payments, PaymentRecords, PaymentLocks, PaymentReferences, PaymentReviews, PayOsAttempts, PayOsSettings, StripeProcessedEvents |
 | 6 | Accounting | Expenses, CapitalInvestments, MonthlyWashouts, MonthlyAllocationOverrides, OwnerProfiles, OwnerDistributions, OwnerLoans, OwnerLoanPayments, ReimbursementSettleBatches, PartnerPayables, StaffPayables |
-| 6 | Payroll | PayrollRuns, Bonuses, MonthlyCommissionOverrides, RefereePayouts, ReceptionistDailyCustomTasks, ReceptionistDailyTaskLogs, ReceptionistKpiMonthOverrides |
+| 6 | Payroll | PayrollRuns, Bonuses, RefereePayouts, ReceptionistDailyCustomTasks, ReceptionistDailyTaskLogs, ReceptionistKpiMonthOverrides |
 | 7 | Marketing | Partners, Promotions, PromoRedemptions, VoucherBatches, VoucherRedemptions, VoucherTrafficLogs, VisitorEvents, ReviewUploads |
 | 7 | Notifications | EmailLogs, NotificationRules, PushSubscriptions |
-| 7 | Reporting | DashboardLayouts và truy vấn chỉ đọc được liệt kê khi tách từng báo cáo |
+| 7 | Reporting | Truy vấn chỉ đọc được liệt kê khi tách từng báo cáo |
 | 8 | Migration | MigrationImportLog và lệnh nhập dữ liệu qua contract của từng module |
 
-Khi tách Staff và Scheduling, thay các adapter truy vấn và cập nhật ảnh tương ứng. Khi tách Scheduling, thay lần lượt các truy cập chéo đến Staff, ClientPackages, Invoices, Payments, Clients, Products và CustomerAccounts. Nếu chủ sở hữu chưa chuyển đổi, khai báo interface bên module sử dụng và đăng ký adapter cho service cũ ở host. Khi tách Payments, kiểm tra lại webhook lặp, khóa thanh toán và cả hai cấu hình build. Chỉ bỏ các project cũ khi API, tác vụ nền và Migration đã chuyển hết phụ thuộc.
+Khi tách Scheduling, chuyển các truy vấn lịch, điểm danh và cập nhật ảnh lớp học sang contract mới. Sau đó thay lần lượt các truy cập chéo đến Staff, ClientPackages, Invoices, Payments, Clients, Products và CustomerAccounts. Nếu chủ sở hữu chưa chuyển đổi, khai báo interface bên module sử dụng và đăng ký adapter cho service cũ ở host. Khi tách Payments, kiểm tra lại webhook lặp, khóa thanh toán và cả hai cấu hình build. Chỉ bỏ các project cũ khi API, tác vụ nền và Migration đã chuyển hết phụ thuộc.
 
 ## Cách thêm module
 

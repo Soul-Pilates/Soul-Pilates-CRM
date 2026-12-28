@@ -21,7 +21,7 @@ namespace SoulPilates.Core.DTOs;
 /// <para>
 /// <b>Cutoff for LATE_CANCEL is settings-driven, not hardcoded.</b> The
 /// <c>Status = "LATE_CANCEL"</c> flag is set at booking-cancellation time
-/// in <see cref="Services.CustomerAuthService.CancelBookingAsync"/> using
+/// in <see cref="Services.CustomerBookingService.CancelBookingAsync"/> using
 /// <see cref="Entities.GlobalSettings.CancelWindowHoursGroup"/> /
 /// <see cref="Entities.GlobalSettings.CancelWindowHoursPrivate"/>. The
 /// analytics layer is a pure read-only consumer — we never re-derive the

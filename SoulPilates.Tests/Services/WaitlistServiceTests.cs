@@ -24,7 +24,7 @@ namespace SoulPilates.Tests.Services;
 ///       creation, capacity-counter increment, and cascade-cancellation of the
 ///       promoted client's other ACTIVE entries (Q4-S02-3A).
 ///   4.  <see cref="WaitlistService.LeaveAsync"/> ownership guard.
-///   5.  Cancel→promote hook in <see cref="CustomerAuthService.CancelBookingAsync"/>.
+///   5.  Cancel→promote hook in <see cref="CustomerBookingService.CancelBookingAsync"/>.
 ///   6.  <see cref="WaitlistService.CancelAllForSessionAsync"/> — invoked by
 ///       admin session-cancel via <see cref="SchedulingService.CancelSessionAsync"/>.
 /// </summary>

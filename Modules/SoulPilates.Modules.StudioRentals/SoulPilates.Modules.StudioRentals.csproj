@@ -8,5 +8,6 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../../Modules/SoulPilates.Modules.Administration/SoulPilates.Modules.Administration.csproj" />
     <ProjectReference Include="../../Modules/SoulPilates.Modules.Catalog/SoulPilates.Modules.Catalog.csproj" />
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Staff/SoulPilates.Modules.Staff.csproj" />
   </ItemGroup>
 </Project>

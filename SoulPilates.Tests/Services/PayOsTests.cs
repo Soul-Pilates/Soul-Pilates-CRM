@@ -553,20 +553,20 @@ public class PayOsTests : IClassFixture<MongoFixture>, IAsyncLifetime
     {
         await Deposit();
         var original = await Bills.Find(_ => true).SingleAsync();
-        var auth = new CustomerAuthService(db, new ConfigurationManager { ["JwtSettings:Secret"] = "test-only" },
+        var customerBookings = new CustomerBookingService(db, new RescheduleHistory(db.Database),
             new NoOpEmailService(), AccountingFixtureServices.Settings(db), new NoOpWalletService(), null!,
             new NoOpNotificationPublisher());
         await Rows<CustomerAccount>("CustomerAccounts").InsertOneAsync(new CustomerAccount { ClientId = client });
         var target = Id();
         await Sessions.InsertOneAsync(new CalendarSession { Id = target, Capacity = 2, StartTime = DateTime.UtcNow.AddDays(2) });
-        await auth.RescheduleBookingAsync(client, booking, target);
+        await customerBookings.RescheduleBookingAsync(client, booking, target);
         var invoice = await Bills.Find(_ => true).SingleAsync();
         Assert.Equal(original.Id, invoice.Id);
         Assert.Equal(target, invoice.Lines.Single().CalendarSessionId);
         var moved = invoice.Lines.Single().AttendanceId!;
         Assert.NotEqual(booking, moved);
         await Assert.ThrowsAsync<InvalidOperationException>(() => Qr());
-        await auth.CancelBookingAsync(client, moved);
+        await customerBookings.CancelBookingAsync(client, moved);
         await Assert.ThrowsAsync<InvalidOperationException>(() => service.BalanceAsync(moved, client, null, "QR", null));
         Assert.Equal(0, (await Sessions.Find(x => x.Id == target).SingleAsync()).CurrentBookings);
         Assert.Equal(1, await Payments.CountDocumentsAsync(x => true));

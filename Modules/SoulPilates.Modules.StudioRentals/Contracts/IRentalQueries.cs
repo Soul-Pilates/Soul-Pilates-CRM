@@ -1,8 +1,5 @@
 namespace SoulPilates.Modules.StudioRentals.Contracts;
 
-public sealed record RentalStaff(string Id, string? StudioRentalClientId, string Name,
-    string? Email, string? Phone, DateTime CreatedAt);
-
 public sealed record RentalPackage(string Id, string ClientId, string? InvoiceLineId, string Format,
     int TotalCredits, int CreditsRemaining, string Status, DateTime ActivationDate, DateTime? ExpiryDate);
 
@@ -16,8 +13,6 @@ public sealed record RentalInvoice(string Id, string InvoiceNumber, string Statu
 
 public interface IRentalQueries
 {
-    Task<List<RentalStaff>> FindInstructorsAsync(string? search);
-    Task<Dictionary<string, string?>> GetLinkedClientsAsync(List<string> staffIds);
     Task<Dictionary<string, int>> CountSessionsAsync(List<string> staffIds);
     Task<List<RentalSession>> GetSessionsAsync(int limit);
     Task<List<RentalPackage>> GetClientPackagesAsync(List<string> clientIds);

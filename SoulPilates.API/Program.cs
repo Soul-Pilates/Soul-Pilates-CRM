@@ -1,3 +1,6 @@
+using SoulPilates.Modules.Identity;
+using SoulPilates.Modules.Staff;
+using SoulPilates.Modules.Clients;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using SoulPilates.Modules.Administration;
 using SoulPilates.Modules.Catalog;
@@ -89,18 +92,11 @@ try
         builder.Configuration.GetSection("MongoDbSettings"));
 
     builder.Services.AddSingleton<MongoDbContext>();
-    builder.Services.AddScoped<IAuthService, AuthService>();
-    builder.Services.AddScoped<IClientService, ClientService>();
     builder.Services.AddScoped<IVoucherTrafficService, VoucherTrafficService>();
     builder.Services.AddScoped<IInvoiceService, InvoiceService>();
     builder.Services.AddScoped<IWalletService, WalletService>();
-    // P4-S02 — Waitlist must be registered before SchedulingService and CustomerAuthService
-    // (both depend on it for capacity-overflow handling and cancel auto-promotion).
     builder.Services.AddScoped<IWaitlistService, WaitlistService>();
     builder.Services.AddScoped<ISchedulingService, SchedulingService>();
-    // Rate-revision ledger must be registered BEFORE PayrollService and
-    // StaffService — both take IStaffRateRevisionService in their constructor.
-    builder.Services.AddScoped<IStaffRateRevisionService, StaffRateRevisionService>();
     builder.Services.AddScoped<IPayrollService, PayrollService>();
     builder.Services.AddScoped<IAccountingService, AccountingService>();
     builder.Services.AddScoped<IFundPoolService, FundPoolService>();
@@ -109,8 +105,6 @@ try
     builder.Services.AddHttpClient("geoip");
     builder.Services.AddSingleton<IGeoIpResolver, GeoIpResolver>();
     builder.Services.AddScoped<IVisitorAnalyticsService, VisitorAnalyticsService>();
-    builder.Services.AddScoped<IStaffService, StaffService>();
-    builder.Services.AddScoped<IStaffShiftService, StaffShiftService>();
     builder.Services.AddScoped<IReceptionistKpiService, ReceptionistKpiService>();
     builder.Services.AddScoped<IStaffKpiService, StaffKpiService>();
     builder.Services.AddScoped<ICashReconciliationService, CashReconciliationService>();
@@ -121,14 +115,8 @@ try
     builder.Services.AddScoped<IEmailLogService, EmailLogService>();
     builder.Services.AddScoped<IExportService, ExportService>();
     builder.Services.AddScoped<IEmailService, EmailService>();
-    builder.Services.AddScoped<ICustomerAuthService, CustomerAuthService>();
-    // ── Google Sign-in / Sign-up (authorization-code flow) ────────────────
-    // Bound from the "GoogleAuth" section (GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET
-    // / GOOGLE_REDIRECT_URI via the container's GoogleAuth__* env). Self-gates:
-    // with no client id/secret the endpoints 404 and the frontend hides the button.
-    builder.Services.Configure<GoogleAuthSettings>(builder.Configuration.GetSection("GoogleAuth"));
-    builder.Services.AddHttpClient("google-oauth");
-    builder.Services.AddScoped<IGoogleOAuthService, GoogleOAuthService>();
+    builder.Services.AddScoped<IAccountEmail>(sp => sp.GetRequiredService<IEmailService>());
+    builder.Services.AddScoped<ICustomerBookingService, CustomerBookingService>();
     builder.Services.AddScoped<PaymentService>();
     builder.Services.AddScoped<IPaymentService>(sp => sp.GetRequiredService<PaymentService>());
     builder.Services.AddScoped<IPayOsService>(sp => sp.GetRequiredService<PaymentService>());
@@ -139,12 +127,6 @@ try
     builder.Services.AddHostedService<PayOsReconciliationWorker>();
     builder.Services.AddSingleton<IDocumentRenderer, QuestPdfDocumentRenderer>();
 
-    // Per-module authorization: "Module:{key}" policies, granted by role default
-    // (RoleAccessSettings) OR per-user `module` claim (User.AllowedAdminModules).
-    builder.Services.AddSingleton<Microsoft.AspNetCore.Authorization.IAuthorizationPolicyProvider,
-        SoulPilates.API.Authorization.ModulePolicyProvider>();
-    builder.Services.AddScoped<Microsoft.AspNetCore.Authorization.IAuthorizationHandler,
-        SoulPilates.API.Authorization.ModuleAuthorizationHandler>();
     builder.Services.AddScoped<IOwnerService, OwnerService>();
     builder.Services.AddScoped<IOwnerLoanService, OwnerLoanService>();
     builder.Services.AddScoped<IReminderService, ReminderService>();
@@ -159,6 +141,8 @@ try
     builder.Services.AddSingleton(sp => sp.GetRequiredService<MongoDbContext>().Database);
     builder.Services.AddLegacyModuleAdapters();
     builder.Services.AddEquipmentModule();
+    builder.Services.AddStaffModule();
+    builder.Services.AddClientsModule();
     builder.Services.AddStudioRentalsModule();
     builder.Services.AddMediaModule(builder.Configuration);
     builder.Services.AddCatalogModule();
@@ -171,7 +155,7 @@ try
     builder.Services.AddHostedService<VipEmailBackgroundService>();
     builder.Services.AddHostedService<ScheduleMaterialiserBackgroundService>();
     builder.Services.AddHostedService<ReservationCleanupBackgroundService>();
-    builder.Services.AddHostedService<SoulPilates.API.HostedServices.UserStaffLinker>();
+    builder.Services.AddIdentityModule(builder.Configuration);
     builder.Services.AddHostedService<SoulPilates.API.HostedServices.OwnerSeederHostedService>();
 
     // ── PWA Web Push (P5-PWA) ────────────────────────────────────────
@@ -199,11 +183,6 @@ try
     // via the admin dashboard (Settings → Payments → Stripe Configuration).
     // PaymentService reads them on-demand via ISettingsService. No
     // IOptions<StripeSettings> or appsettings binding is needed.
-
-    // Configure Admin Seed
-    builder.Services.Configure<AdminSeedSettings>(
-        builder.Configuration.GetSection("AdminSeed"));
-    builder.Services.AddHostedService<AdminSeederHostedService>();
 
     // ─────────────────────────────────────────────────────────────────────
     // JWT Authentication (P4-S12 — with optional key rotation).

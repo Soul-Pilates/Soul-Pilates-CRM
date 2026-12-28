@@ -2703,7 +2703,7 @@ public class SchedulingService : ISchedulingService
     /// No double-send: ONLINE bookings are created RESERVED by ReserveSpotAsync and are
     /// emailed by PaymentService.FireAndForgetBookingEmail at the RESERVED→BOOKED
     /// transition — they never reach these manual methods. Mirrors the exact
-    /// SendBookingConfirmationAsync arguments used by CustomerAuthService.
+    /// SendBookingConfirmationAsync arguments used by CustomerBookingService.
     ///
     /// The manual create paths don't all denormalise the client's email/name onto the
     /// Attendance (BookClientAsync/AdminAddStudentAsync only carry the ClientId), so the
@@ -3123,7 +3123,7 @@ public class SchedulingService : ISchedulingService
 
     /// <summary>
     /// SPM-79 — Admin reschedule of an existing booking to a different session.
-    /// Mirrors the mechanics of <see cref="CustomerAuthService.RescheduleBookingAsync"/>
+    /// Mirrors the mechanics of <see cref="CustomerBookingService.RescheduleBookingAsync"/>
     /// (flag the old attendance RESCHEDULED, move CurrentBookings between sessions,
     /// create the new attendance carrying over the original payment/credit, promote
     /// the old session's waitlist, email the customer) but deliberately BYPASSES the

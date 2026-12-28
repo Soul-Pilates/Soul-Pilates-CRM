@@ -2,7 +2,9 @@
 
 ## Responsibilities
 The .NET 10 backend is migrating to a [modular monolith](docs/modular-monolith.md).
-Equipment, Media, Administration, Catalog and StudioRentals queries live under Modules.
+Equipment, Media, Administration, Catalog, StudioRentals, Identity, Clients and Staff live under Modules.
+Customer booking operations remain in CustomerBookingService until Scheduling moves. Identity owns sign-in, account linking and module policies.
+Migration uses module contracts directly and no longer references Services.
 Use Contracts from outside each module. Register legacy integrations in SoulPilates.Services/ModuleAdapters.
 SharedKernel contains BaseEntity and the shared settings encryption helper.
 The following boundaries apply to the remaining legacy code.

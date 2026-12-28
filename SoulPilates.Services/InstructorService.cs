@@ -20,47 +20,22 @@ namespace SoulPilates.Services;
 /// </summary>
 public class InstructorService : IInstructorService
 {
-    private readonly IMongoCollection<Staff> _staff;
+    private readonly IStaffDirectory _staff;
     private readonly IMongoCollection<CalendarSession> _sessions;
     private readonly IMongoCollection<Attendance> _attendances;
     private readonly IMongoCollection<Expense> _expenses;
     private readonly IPayrollService _payroll;
 
-    public InstructorService(MongoDbContext dbContext, IPayrollService payroll)
+    public InstructorService(MongoDbContext dbContext, IPayrollService payroll, IStaffDirectory staff)
     {
-        _staff = dbContext.GetCollection<Staff>("Staff");
+        _staff = staff;
         _sessions = dbContext.GetCollection<CalendarSession>("CalendarSessions");
         _attendances = dbContext.GetCollection<Attendance>("Attendances");
         _expenses = dbContext.GetCollection<Expense>("Expenses");
         _payroll = payroll;
     }
 
-    public async Task<InstructorProfileDto?> GetProfileAsync(string? staffId)
-    {
-        // Two null-cases collapse to a single 404 in the controller:
-        // 1. The user has no StaffId at all (the startup linker
-        //    couldn't resolve them, or they're Admin/Owner).
-        // 2. The user has a StaffId but the referenced Staff row was
-        //    deleted (data drift between the User and Staff
-        //    collections, possible after an admin staff-delete).
-        if (string.IsNullOrWhiteSpace(staffId)) return null;
-
-        var staff = await _staff.Find(s => s.Id == staffId).FirstOrDefaultAsync();
-        if (staff == null) return null;
-
-        // Explicit field-by-field projection — locks the redaction
-        // surface so a future Staff schema expansion (e.g. a new
-        // financial field) can't accidentally leak via reflection
-        // or a serializer behaviour change.
-        return new InstructorProfileDto
-        {
-            StaffId = staff.Id!,
-            Name = staff.Name,
-            Role = staff.Role,
-            Email = staff.Email,
-            Phone = staff.Phone,
-        };
-    }
+    public Task<InstructorProfileDto?> GetProfileAsync(string? staffId) => _staff.GetProfileAsync(staffId);
 
     // ─── P3-S10 — Schedule ──────────────────────────────────────────
 
@@ -185,7 +160,7 @@ public class InstructorService : IInstructorService
         // Confirm the staff row still exists before delegating — keeps
         // the not-found mapping uniform across all three /api/instructor
         // endpoints (profile, schedule's empty-list, earnings's null).
-        var staff = await _staff.Find(s => s.Id == staffId).FirstOrDefaultAsync();
+        var staff = await _staff.GetAsync(staffId);
         if (staff is null) return null;
 
         // First-of-month → last-millisecond-of-month. Using UTC to

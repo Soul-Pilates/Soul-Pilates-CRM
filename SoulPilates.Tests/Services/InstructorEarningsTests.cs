@@ -42,9 +42,9 @@ public class InstructorEarningsTests : IClassFixture<MongoFixture>, IAsyncLifeti
             DatabaseName = dbName,
         });
         _ctx = new MongoDbContext(options);
-        var revisions = new StaffRateRevisionService(_ctx);
+        var revisions = new StaffRateRevisionService(_ctx.Database);
         _payroll = new PayrollService(_ctx, revisions);
-        _service = new InstructorService(_ctx, _payroll);
+        _service = new InstructorService(_ctx, _payroll, new StaffDirectory(_ctx.Database));
         return Task.CompletedTask;
     }
 

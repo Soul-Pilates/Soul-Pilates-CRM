@@ -3,7 +3,7 @@ using SoulPilates.Core.DTOs;
 
 namespace SoulPilates.Core.Interfaces;
 
-public interface IEmailService
+public interface IEmailService : IAccountEmail
 {
     Task SendBookingConfirmationAsync(string toEmail, string clientName, string bookingReference,
         string className, string instructorName, DateTime classTime, string format,
@@ -37,19 +37,6 @@ public interface IEmailService
     Task SendClassReminderAsync(string toEmail, string clientName, string bookingReference,
         string className, string instructorName, DateTime classTime, string format,
         DateTime? endTime, string reminderWindow);
-
-    Task SendVerificationEmailAsync(string toEmail, string fullName, string token);
-
-    /// <summary>
-    /// Send the password-reset deep-link to a customer who triggered the
-    /// <c>/forgot-password</c> flow. Same SMTP-disabled silent-noop contract
-    /// as the rest of the methods. The reset token is opaque to this method —
-    /// callers must persist the matching hash + 24h expiry before invoking.
-    /// </summary>
-    Task SendPasswordResetEmailAsync(string toEmail, string fullName, string token);
-
-    /// <summary>Migration activation invite — asks an existing client to activate their new portal account by setting a password (30-day link).</summary>
-    Task SendActivationEmailAsync(string toEmail, string fullName, string token);
 
     /// <summary>Post-first-class review request — sent ~2h after a client's first class, linking to the studio's Google review page.</summary>
     Task SendReviewRequestAsync(string toEmail, string clientName);
@@ -99,4 +86,3 @@ public interface IEmailService
     Task SendGenericAsync(string toEmail, string subject, string heading, string bodyText,
         string? ctaUrl = null, string? ctaLabel = null);
 }
-

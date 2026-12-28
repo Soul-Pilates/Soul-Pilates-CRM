@@ -14,7 +14,6 @@
   <ItemGroup>
     <ProjectReference Include="..\SoulPilates.Core\SoulPilates.Core.csproj" />
     <ProjectReference Include="..\SoulPilates.Infrastructure\SoulPilates.Infrastructure.csproj" />
-    <ProjectReference Include="..\SoulPilates.Services\SoulPilates.Services.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -31,5 +30,13 @@
     <Using Include="SoulPilates.Modules.Administration.Contracts" />
     <ProjectReference Include="../Modules/SoulPilates.Modules.Catalog/SoulPilates.Modules.Catalog.csproj" />
     <Using Include="SoulPilates.Modules.Catalog.Contracts" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Clients/SoulPilates.Modules.Clients.csproj" />
+    <Using Include="SoulPilates.Modules.Clients.Contracts" />
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Staff/SoulPilates.Modules.Staff.csproj" />
+    <Using Include="SoulPilates.Modules.Staff.Contracts" />
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Identity/SoulPilates.Modules.Identity.csproj" />
+    <Using Include="SoulPilates.Modules.Identity.Contracts" />
   </ItemGroup>
 </Project>

@@ -1,9 +1,10 @@
+using SoulPilates.Modules.Staff.Contracts;
 using SoulPilates.Modules.Catalog.Contracts;
 using SoulPilates.Modules.StudioRentals.Contracts;
 
 namespace SoulPilates.Modules.StudioRentals.Application;
 
-internal sealed class StudioRentalService(IRentalQueries queries, IProductNameQuery products) : IStudioRentalService
+internal sealed class StudioRentalService(IRentalQueries queries, IRentalStaffQuery staffQuery, IProductNameQuery products) : IStudioRentalService
 {
     public async Task<StudioRentalDashboardDto> GetDashboardAsync(string? search = null, int classLimit = 50)
     {
@@ -21,7 +22,7 @@ internal sealed class StudioRentalService(IRentalQueries queries, IProductNameQu
 
     public async Task<IReadOnlyList<StudioRentalInstructorDto>> GetInstructorsAsync(string? search = null)
     {
-        var staff = await queries.FindInstructorsAsync(search);
+        var staff = await staffQuery.FindInstructorsAsync(search);
         if (staff.Count == 0) return Array.Empty<StudioRentalInstructorDto>();
 
         var clientIds = staff
@@ -84,7 +85,7 @@ internal sealed class StudioRentalService(IRentalQueries queries, IProductNameQu
             .ToList();
         var linkedClients = staffIds.Count == 0
             ? new Dictionary<string, string?>()
-            : await queries.GetLinkedClientsAsync(staffIds);
+            : await staffQuery.GetLinkedClientsAsync(staffIds);
         var packageIds = sessions
             .Where(s => !string.IsNullOrWhiteSpace(s.FreelancePackageId))
             .Select(s => s.FreelancePackageId!)

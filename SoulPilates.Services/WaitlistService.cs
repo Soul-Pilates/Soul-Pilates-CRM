@@ -17,7 +17,7 @@ namespace SoulPilates.Services;
 /// <para>
 /// FIFO queue of customers waiting for a seat in a full
 /// <see cref="CalendarSession"/>. When a customer cancels (via
-/// <see cref="CustomerAuthService.CancelBookingAsync"/>) we attempt
+/// <see cref="CustomerBookingService.CancelBookingAsync"/>) we attempt
 /// to promote the next entry into a <c>RESERVED</c>
 /// <see cref="Attendance"/>.
 /// </para>

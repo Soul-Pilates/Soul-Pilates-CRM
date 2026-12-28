@@ -11,6 +11,8 @@ public static class LegacyModuleAdapters
 {
     public static IServiceCollection AddLegacyModuleAdapters(this IServiceCollection services)
     {
+        services.AddScoped<IClientActivity, ClientActivity>();
+        services.AddScoped<IClientNotifier, ClientNotifier>();
         services.AddScoped<IMediaTargets, MediaTargets>();
         services.AddScoped<IStripeOwnerQuery, StripeOwnerQuery>();
         services.AddScoped<ISkuInvoiceQuery, SkuInvoiceQuery>();

@@ -1,3 +1,6 @@
+using SoulPilates.Modules.Identity;
+using SoulPilates.Modules.Staff;
+using SoulPilates.Modules.Clients;
 using Microsoft.AspNetCore.Mvc;
 using SoulPilates.Modules.Administration;
 using SoulPilates.Modules.Catalog;
@@ -16,11 +19,14 @@ public class ModuleBoundaryTests
             a => a.Name!.StartsWith("SoulPilates."));
 
     [Theory]
+    [InlineData(typeof(ClientsModule), "SoulPilates.SharedKernel", "SoulPilates.Modules.Administration")]
+    [InlineData(typeof(StaffModule), "SoulPilates.SharedKernel", "SoulPilates.Modules.Administration", "SoulPilates.Modules.Clients")]
+    [InlineData(typeof(IdentityModule), "SoulPilates.SharedKernel", "SoulPilates.Modules.Administration", "SoulPilates.Modules.Clients", "SoulPilates.Modules.Staff")]
     [InlineData(typeof(EquipmentModule), "SoulPilates.SharedKernel")]
     [InlineData(typeof(AdministrationModule), "SoulPilates.SharedKernel")]
     [InlineData(typeof(CatalogModule), "SoulPilates.SharedKernel", "SoulPilates.Modules.Administration")]
     [InlineData(typeof(MediaModule), "SoulPilates.Modules.Equipment")]
-    [InlineData(typeof(StudioRentalsModule), "SoulPilates.Modules.Administration", "SoulPilates.Modules.Catalog")]
+    [InlineData(typeof(StudioRentalsModule), "SoulPilates.Modules.Staff", "SoulPilates.Modules.Administration", "SoulPilates.Modules.Catalog")]
     public void Modules_only_expose_contracts_controllers_and_registration_and_use_approved_dependencies(
         Type registration, params string[] allowed)
     {

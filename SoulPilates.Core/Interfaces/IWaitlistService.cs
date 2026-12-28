@@ -10,7 +10,7 @@ namespace SoulPilates.Core.Interfaces;
 /// <para>
 /// Public surface used by <see cref="SoulPilates.API.Controllers.BookingController"/>
 /// (customer-facing join / leave / position-check) and by
-/// <see cref="ICustomerAuthService.CancelBookingAsync"/> (auto-promotion hook
+/// <see cref="ICustomerBookingService.CancelBookingAsync"/> (auto-promotion hook
 /// fired when a cancellation opens a slot).
 /// </para>
 /// </summary>
@@ -73,7 +73,7 @@ public interface IWaitlistService
     /// Returns <c>null</c> if there is no eligible entry — either the queue
     /// is empty, the session has already started, or the session is no
     /// longer SCHEDULED. Invoked by
-    /// <see cref="ICustomerAuthService.CancelBookingAsync"/>.
+    /// <see cref="ICustomerBookingService.CancelBookingAsync"/>.
     /// </para>
     /// </summary>
     Task<Attendance?> TryPromoteNextAsync(string sessionId);

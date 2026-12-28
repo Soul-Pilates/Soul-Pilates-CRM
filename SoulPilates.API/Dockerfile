@@ -16,6 +16,9 @@ COPY Modules/SoulPilates.Modules.Administration/SoulPilates.Modules.Administrati
 COPY Modules/SoulPilates.Modules.Catalog/SoulPilates.Modules.Catalog.csproj Modules/SoulPilates.Modules.Catalog/
 COPY Modules/SoulPilates.Modules.Media/SoulPilates.Modules.Media.csproj Modules/SoulPilates.Modules.Media/
 COPY Modules/SoulPilates.Modules.StudioRentals/SoulPilates.Modules.StudioRentals.csproj Modules/SoulPilates.Modules.StudioRentals/
+COPY Modules/SoulPilates.Modules.Clients/SoulPilates.Modules.Clients.csproj Modules/SoulPilates.Modules.Clients/
+COPY Modules/SoulPilates.Modules.Staff/SoulPilates.Modules.Staff.csproj Modules/SoulPilates.Modules.Staff/
+COPY Modules/SoulPilates.Modules.Identity/SoulPilates.Modules.Identity.csproj Modules/SoulPilates.Modules.Identity/
 COPY Modules/SoulPilates.Modules.Equipment/SoulPilates.Modules.Equipment.csproj Modules/SoulPilates.Modules.Equipment/
 COPY SoulPilates.Core/*.csproj                 SoulPilates.Core/
 COPY SoulPilates.Infrastructure/*.csproj       SoulPilates.Infrastructure/

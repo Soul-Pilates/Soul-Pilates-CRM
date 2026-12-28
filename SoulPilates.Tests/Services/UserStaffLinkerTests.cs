@@ -4,7 +4,6 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using MongoDB.Bson;
 using MongoDB.Driver;
-using SoulPilates.API.HostedServices;
 using SoulPilates.Core.Configuration;
 using SoulPilates.Core.Entities;
 using SoulPilates.Infrastructure.Data;
@@ -85,7 +84,7 @@ public class UserStaffLinkerTests : IClassFixture<MongoFixture>, IAsyncLifetime
         var staffId = await SeedStaffAsync("anna@soulpilates.com");
         var userId = await SeedUserAsync("anna@soulpilates.com");
 
-        var linked = await _linker.LinkUnresolvedAsync(_ctx, CancellationToken.None);
+        var linked = await _linker.LinkUnresolvedAsync(_ctx.Database, new StaffDirectory(_ctx.Database), CancellationToken.None);
 
         linked.Should().Be(1);
 
@@ -106,7 +105,7 @@ public class UserStaffLinkerTests : IClassFixture<MongoFixture>, IAsyncLifetime
         await SeedStaffAsync("ambiguous@soulpilates.com");
         var userId = await SeedUserAsync("ambiguous@soulpilates.com");
 
-        var linked = await _linker.LinkUnresolvedAsync(_ctx, CancellationToken.None);
+        var linked = await _linker.LinkUnresolvedAsync(_ctx.Database, new StaffDirectory(_ctx.Database), CancellationToken.None);
 
         linked.Should().Be(0);
 

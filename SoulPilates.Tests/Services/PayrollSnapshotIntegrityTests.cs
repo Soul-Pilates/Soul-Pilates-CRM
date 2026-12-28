@@ -52,8 +52,8 @@ public class PayrollSnapshotIntegrityTests : IClassFixture<MongoFixture>, IAsync
             DatabaseName = dbName,
         });
         _ctx = new MongoDbContext(options);
-        _revisionService = new StaffRateRevisionService(_ctx);
-        _staffService = new StaffService(_ctx, _revisionService);
+        _revisionService = new StaffRateRevisionService(_ctx.Database);
+        _staffService = AccountingFixtureServices.Staff(_ctx, _revisionService);
         _payroll = new PayrollService(_ctx, _revisionService);
         return Task.CompletedTask;
     }
