@@ -11,7 +11,7 @@ Because it's S3-compatible, we integrate via `AWSSDK.S3` with `ForcePathStyle=tr
 docker compose up -d
 
 # 2. Bootstrap the public bucket (creates if missing, sets anonymous read)
-.\scripts\bootstrap-buckets.ps1
+.\scripts\storage\bootstrap-buckets.ps1
 
 # 3. RustFS web console:  http://localhost:9101
 #    S3 API endpoint:     http://localhost:9100

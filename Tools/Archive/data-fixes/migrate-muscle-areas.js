@@ -6,9 +6,9 @@
  * to the MuscleMapJS SDK Muscle IDs (e.g. "abs", "gluteal").
  *
  * Run via mongosh:
- *   mongosh mongodb://localhost:27017/SoulPilates migrate-muscle-areas.js
+ *   mongosh mongodb://localhost:27017/SoulPilates Tools/Archive/data-fixes/migrate-muscle-areas.js
  * Or against Atlas:
- *   mongosh "mongodb+srv://..." migrate-muscle-areas.js
+ *   mongosh "mongodb+srv://..." Tools/Archive/data-fixes/migrate-muscle-areas.js
  * ─────────────────────────────────────────────────────────────────
  */
 

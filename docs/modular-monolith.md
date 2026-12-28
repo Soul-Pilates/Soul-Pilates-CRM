@@ -26,7 +26,7 @@ Giai đoạn 1 đã tách Equipment. Giai đoạn 2 đã tách Media, Catalog, A
 
 StudioRentals dùng IStaffService để tạo giảng viên và IRentalStaffQuery để tra cứu hồ sơ. Controller StudioRentalOperations thuộc Scheduling từ giai đoạn 4.
 
-Các model Product, MerchandiseSku, GlobalSettings và AuditLog trong Contracts giữ định dạng BSON và JSON cũ để những chỗ đọc dữ liệu, snapshot hóa đơn và Migration tiếp tục dùng được. Từ giai đoạn 7, Core chỉ tham chiếu SharedKernel trong solution. Các module không tham chiếu ngược về Core. Reporting đọc Products để lập báo cáo. Seed, simulator và Migration còn truy cập riêng phục vụ nhập dữ liệu. SettingsService hiện ghi Settings và MonthlyAllocationOverrides. Tên GlobalSettings trong một số lệnh Migration cũ được giữ nguyên.
+Các model Product, MerchandiseSku, GlobalSettings và AuditLog trong Contracts giữ định dạng BSON và JSON cũ để những chỗ đọc dữ liệu, snapshot hóa đơn và Migration tiếp tục dùng được. Từ giai đoạn 7, Core chỉ tham chiếu SharedKernel trong solution. Các module không tham chiếu ngược về Core. Reporting đọc Products để lập báo cáo. Seed và Migration còn truy cập riêng phục vụ nhập dữ liệu. SettingsService hiện ghi Settings và MonthlyAllocationOverrides. Tên GlobalSettings trong một số lệnh Migration cũ được giữ nguyên.
 
 ## Giai đoạn 3
 
@@ -63,14 +63,14 @@ BookingCreditHttpTests kiểm tra thu buổi, hủy hai lần chỉ hoàn một 
 | Module | Trách nhiệm | Tích hợp |
 | --- | --- | --- |
 | Billing | InvoiceController, tạo và đánh số hóa đơn, phân bổ khoản thu, hoàn tiền, hủy hóa đơn, nội dung biên nhận, kiểm tra SKU đã bán | IInvoicePayments do Payments triển khai. IInvoiceBookings do Scheduling triển khai. Catalog cung cấp sản phẩm và tồn kho, Clients cập nhật giá trị vòng đời, Memberships cấp gói |
-| Payments | PaymentController, PackagePurchaseController, PayOsSettingsController, PaymentService, PaymentLock, PayOsGateway, xử lý webhook Stripe và PayOS, tác vụ đối soát | ICheckoutBookings của Scheduling cập nhật đặt lịch theo điều kiện. Billing cung cấp IInvoiceService và IBookingInvoices. Administration giữ cấu hình Stripe và nhật ký kiểm toán |
+| Payments | PaymentController, PackagePurchaseController, PayOsSettingsController, PaymentService, PaymentLock, PayOsGateway, xử lý webhook Stripe, payOS và SePay, tác vụ đối soát | ICheckoutBookings của Scheduling cập nhật đặt lịch theo điều kiện. Billing cung cấp IInvoiceService và IBookingInvoices. Administration giữ cấu hình Stripe và nhật ký kiểm toán |
 | Memberships | IPackageProvisioning cấp từng gói theo số lượng và buổi riêng tặng kèm | Nhận dòng hàng đã quy đổi, dùng sản phẩm chụp tại thời điểm mua nếu có. Giữ thời điểm cấp gói khi thu lần đầu một phần hoặc toàn bộ |
 
 ### Luồng xử lý
 
-1. Host gọi AddPaymentsModule để đăng ký IPaymentService và IPayOsService dùng cùng một PaymentService trong mỗi scope. Bản STANDARD gọi AddPayOsGateway. Bản PAYOS_SIMULATOR dùng LocalSimulator của host, chỉ có trong bản build thử nghiệm.
+1. Host gọi AddPaymentsModule để đăng ký IPaymentService và IPayOsService dùng cùng một PaymentService trong mỗi scope. SePay xử lý VietQR mới. Host vẫn gọi AddPayOsGateway để xử lý giao dịch payOS cũ.
 2. Payments tham chiếu Scheduling và Billing. Chiều ngược lại đi qua IBookingPayments và IInvoicePayments. Billing sở hữu Invoices. Payments sở hữu các thao tác ghi sổ Payments. Kiểu Payment vẫn trong Billing.Contracts vì là một phần của IInvoiceService.
-3. Giữ các khóa MongoDB theo mã lượt đặt, hóa đơn và cấp số. Lệnh xác nhận chỗ chỉ chuyển từ RESERVED sang BOOKED khi khớp phương thức, số ghế và lớp. Webhook và đối soát dùng lại cơ chế kiểm tra tham chiếu giao dịch và trạng thái đơn hàng. Không tự xóa khóa tồn đọng sau khi tiến trình dừng bất thường. Đối chiếu giao dịch trước khi xử lý.
+3. Giữ các khóa MongoDB theo mã lượt đặt và hóa đơn. InvoiceCounters cấp số hóa đơn và lưu số đã giữ cho VietQR. Lệnh xác nhận chỗ chỉ chuyển từ RESERVED sang BOOKED khi khớp phương thức, số ghế và lớp. Webhook và đối soát dùng lại cơ chế kiểm tra tham chiếu giao dịch và trạng thái đơn hàng. Không tự xóa khóa tồn đọng sau khi tiến trình dừng bất thường. Đối chiếu giao dịch trước khi xử lý.
 4. Payroll triển khai IInvoiceReferrals để tính hoa hồng giới thiệu từ giai đoạn 6. Billing đăng ký IReceiptRenderer để dựng PDF. Notifications triển khai IReceiptEmail từ giai đoạn 7. Báo cáo, seed và Migration tiếp tục đọc các model BSON qua Contracts. Không cần chuyển đổi dữ liệu.
 
 ### Kiểm thử thanh toán
@@ -176,13 +176,13 @@ Cả tám giai đoạn đã được triển khai. Bảng sau ghi nhận module 
 | 4 | Memberships | ClientPackages, PackageFreezes, PackageLedgerLogs |
 | 4 | Scheduling | CalendarSessions, Attendances, ClassBlueprints, Waitlist |
 | 5 | Billing | Invoices |
-| 5 | Payments | Payments, PaymentRecords, PaymentLocks, PaymentReferences, PaymentReviews, PayOsAttempts, PayOsSettings, StripeProcessedEvents |
-| 6 | Accounting | Expenses, CapitalInvestments, MonthlyWashouts, OwnerProfiles, OwnerDistributions, OwnerLoans, OwnerLoanPayments, ReimbursementSettleBatches, PartnerPayables, StaffPayables |
+| 5 | Payments | Payments, PaymentRecords, PaymentLocks, PaymentReferences, PaymentReviews, PayOsAttempts, PayOsSettings, SePaySettings, SePayEvents, InvoiceCounters, StripeProcessedEvents |
+| 6 | Accounting | Expenses, CapitalInvestments, MonthlyWashouts, OwnerProfiles, OwnerDistributions, OwnerLoans, OwnerLoanPayments, ReimbursementSettleBatches, PartnerPayables, StaffPayables, StaffKpiConfigs |
 | 6 | Payroll | PayrollRuns, Bonuses, RefereePayouts, ReceptionistDailyCustomTasks, ReceptionistDailyTaskLogs, ReceptionistKpiMonthOverrides |
 | 6 | Marketing | Partners, ReviewUploads |
 | 7 | Marketing | Promotions, PromoRedemptions, VoucherBatches, VoucherRedemptions, VoucherTrafficLogs, VisitorEvents |
 | 7 | Notifications | EmailLogs, NotificationRules, PushSubscriptions |
-| 7 | Reporting | Đọc dữ liệu nghiệp vụ và xuất báo cáo, không sở hữu collection riêng |
+| 7 | Reporting | CashReconciliations (đối soát tiền mặt) |
 | 8 | Migration | MigrationImportLog và lệnh nhập dữ liệu qua contract của từng module |
 | 9 | Hoàn tất chuyển đổi | Billing sở hữu PDF, kết nối MongoDB dùng chung, CLI trong Tools |
 
@@ -202,8 +202,7 @@ dotnet build SoulPilates.slnx
 dotnet run --no-build --project Tools/SoulPilates.Migration -- --help
 dotnet test SoulPilates.Tests --filter 'FullyQualifiedName~Architecture|FullyQualifiedName~Modules.Equipment|FullyQualifiedName~Integration'
 dotnet test SoulPilates.slnx
-docker build -f SoulPilates.API/Dockerfile --build-arg PAYMENT_BUILD=STANDARD .
-docker build -f SoulPilates.API/Dockerfile --build-arg PAYMENT_BUILD=PAYOS_SIMULATOR .
+docker build -f SoulPilates.API/Dockerfile .
 ```
 
 Khi triển khai staging, kiểm tra danh sách thiết bị và gói tập công khai, thao tác ảnh với kho S3 thử nghiệm, tồn kho và lịch sử tặng hàng, cấu hình Admin và công nợ thuê phòng. Theo dõi lỗi 5xx, lỗi tạo index và lỗi phân quyền trên các nhóm route đã tách. Nếu phát hiện hồi quy, triển khai lại image trước đó.
