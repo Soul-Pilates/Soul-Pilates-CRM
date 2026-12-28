@@ -345,7 +345,7 @@ public class InstructorController : ControllerBase
     /// Supports <c>?viewAs={staffId}</c> for admin impersonation.
     /// </summary>
     [HttpPost("session/manual")]
-    public async Task<IActionResult> CreateManualSession([FromBody] SoulPilates.Core.Entities.CalendarSession session)
+    public async Task<IActionResult> CreateManualSession([FromBody] CalendarSession session)
     {
         var staffId = ResolveStaffId();
         if (string.IsNullOrWhiteSpace(staffId))
@@ -465,7 +465,7 @@ public class InstructorController : ControllerBase
         if (!IsAdminRole() && session.InstructorId != staffId)
             return StatusCode(403, new { message = "You can only reschedule your own sessions." });
 
-        var updated = new SoulPilates.Core.Entities.CalendarSession
+        var updated = new CalendarSession
         {
             InstructorId = staffId,
             InstructorName = session.InstructorName,
@@ -684,7 +684,7 @@ public class InstructorController : ControllerBase
         // Carry over the session's current details unchanged; only the instructor
         // assignment moves. IsPublic is preserved (OverrideSessionAsync always
         // writes it, so we echo the current value rather than defaulting it).
-        var updated = new SoulPilates.Core.Entities.CalendarSession
+        var updated = new CalendarSession
         {
             InstructorId = request.NewInstructorId,
             InstructorName = newName,

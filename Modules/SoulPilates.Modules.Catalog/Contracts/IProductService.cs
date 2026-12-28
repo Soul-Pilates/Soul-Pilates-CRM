@@ -5,6 +5,7 @@ namespace SoulPilates.Modules.Catalog.Contracts;
 
 public interface IProductService
 {
+    Task<Product?> FindRentalProductAsync(string format);
     Task<IEnumerable<Product>> GetAllProductsAsync();
     Task<Product?> GetProductByIdAsync(string id);
     Task<Product> CreateProductAsync(Product product);

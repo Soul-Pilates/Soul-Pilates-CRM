@@ -1,5 +1,8 @@
 using SoulPilates.Modules.Identity;
 using SoulPilates.Modules.Staff;
+using SoulPilates.Modules.Billing;
+using SoulPilates.Modules.Memberships;
+using SoulPilates.Modules.Scheduling;
 using SoulPilates.Modules.Clients;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using SoulPilates.Modules.Administration;
@@ -94,9 +97,7 @@ try
     builder.Services.AddSingleton<MongoDbContext>();
     builder.Services.AddScoped<IVoucherTrafficService, VoucherTrafficService>();
     builder.Services.AddScoped<IInvoiceService, InvoiceService>();
-    builder.Services.AddScoped<IWalletService, WalletService>();
-    builder.Services.AddScoped<IWaitlistService, WaitlistService>();
-    builder.Services.AddScoped<ISchedulingService, SchedulingService>();
+
     builder.Services.AddScoped<IPayrollService, PayrollService>();
     builder.Services.AddScoped<IAccountingService, AccountingService>();
     builder.Services.AddScoped<IFundPoolService, FundPoolService>();
@@ -116,7 +117,7 @@ try
     builder.Services.AddScoped<IExportService, ExportService>();
     builder.Services.AddScoped<IEmailService, EmailService>();
     builder.Services.AddScoped<IAccountEmail>(sp => sp.GetRequiredService<IEmailService>());
-    builder.Services.AddScoped<ICustomerBookingService, CustomerBookingService>();
+
     builder.Services.AddScoped<PaymentService>();
     builder.Services.AddScoped<IPaymentService>(sp => sp.GetRequiredService<PaymentService>());
     builder.Services.AddScoped<IPayOsService>(sp => sp.GetRequiredService<PaymentService>());
@@ -142,19 +143,21 @@ try
     builder.Services.AddLegacyModuleAdapters();
     builder.Services.AddEquipmentModule();
     builder.Services.AddStaffModule();
+    builder.Services.AddBillingModule();
+    builder.Services.AddMembershipsModule();
     builder.Services.AddClientsModule();
     builder.Services.AddStudioRentalsModule();
     builder.Services.AddMediaModule(builder.Configuration);
     builder.Services.AddCatalogModule();
     builder.Services.AddAdministrationModule();
-    builder.Services.AddHostedService<PackageExpiryBackgroundService>();
+
     builder.Services.AddHostedService<BookingReminderBackgroundService>();
     builder.Services.AddHostedService<RetentionReminderBackgroundService>();
     builder.Services.AddHostedService<ReviewRequestBackgroundService>();
     builder.Services.AddHostedService<BirthdayEmailBackgroundService>();
     builder.Services.AddHostedService<VipEmailBackgroundService>();
-    builder.Services.AddHostedService<ScheduleMaterialiserBackgroundService>();
-    builder.Services.AddHostedService<ReservationCleanupBackgroundService>();
+
+    builder.Services.AddSchedulingModule();
     builder.Services.AddIdentityModule(builder.Configuration);
     builder.Services.AddHostedService<SoulPilates.API.HostedServices.OwnerSeederHostedService>();
 
@@ -175,7 +178,8 @@ try
     builder.Services.AddHostedService<SoulPilates.API.HostedServices.NotificationSeederHostedService>();
     // UpdateCheckerService (covert remote kill-switch) intentionally NOT registered —
     // it self-shut-down the app on a ~60s timer whenever an external server was unreachable.
-    builder.Services.AddHostedService<SessionCompletionBackgroundService>();
+
+    builder.Services.AddSessionCompletionWorker();
 
     // ── Stripe configuration is now database-managed ──────────────────────
     // Stripe keys (publishable, secret, webhook secret) and the enabled

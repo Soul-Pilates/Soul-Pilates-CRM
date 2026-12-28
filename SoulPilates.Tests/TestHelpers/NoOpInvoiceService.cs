@@ -1,3 +1,4 @@
+using SoulPilates.SharedKernel;
 using SoulPilates.Core.DTOs;
 using SoulPilates.Core.Entities;
 using SoulPilates.Core.Interfaces;

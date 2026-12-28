@@ -1,8 +1,12 @@
 namespace SoulPilates.Modules.Clients.Contracts;
 
-public interface IClientActivity
+public interface IClientCredits
 {
     Task<Dictionary<string, (int group, int mat, int priv)>> GetActiveCreditsByClientAsync();
+}
+
+public interface IClientActivity
+{
     Task<int> GetCheckedInCountAsync(string clientId);
     Task<Dictionary<string, int>> GetCheckedInCountsAsync();
     Task<Dictionary<string, DateTime>> GetLastVisitByClientAsync();

@@ -45,7 +45,8 @@ public class FreelanceProductTests : IClassFixture<MongoFixture>, IAsyncLifetime
         _ctx = new MongoDbContext(options);
         var skuSvc = AccountingFixtureServices.Inventory(_ctx);
         _invoiceSvc = new InvoiceService(_ctx, new NoopRenderer(), new NoopEmail(), skuSvc, new SoulPilates.Tests.TestHelpers.NoOpAuditLogger());
-        _walletSvc = new WalletService(_ctx, new SoulPilates.Tests.TestHelpers.NoOpAuditLogger());
+        _walletSvc = new WalletService(_ctx.Database, new SoulPilates.Tests.TestHelpers.NoOpAuditLogger(),
+            new ProductService(_ctx.Database), new PackageSessions(_ctx.Database), new ClientDirectory(_ctx.Database));
         _productSvc = new ProductService(_ctx.Database);
         return Task.CompletedTask;
     }

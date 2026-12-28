@@ -74,4 +74,11 @@ internal sealed class ClientDirectory(IMongoDatabase db) : IClientDirectory
         }
         return client.Id;
     }
+
+    public async Task<Client?> GetByIdAsync(string id) =>
+        await _clients.Find(c => c.Id == id).FirstOrDefaultAsync();
+
+    public Task ResetWinBackAsync(string clientId) =>
+        _clients.UpdateOneAsync(c => c.Id == clientId,
+            Builders<Client>.Update.Set(c => c.WinBackEmailSentAt, (DateTime?)null));
 }

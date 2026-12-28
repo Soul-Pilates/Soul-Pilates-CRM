@@ -78,4 +78,9 @@ internal sealed class ProductService : IProductService, IProductNameQuery
                 nameof(product));
         }
     }
+
+    public async Task<Product?> FindRentalProductAsync(string format) =>
+        await _products.Find(p => p.IsActive && p.Type == "FREELANCE_SINGLE"
+            && (p.FormatRestriction == format || p.FormatRestriction == "NONE" || p.FormatRestriction == "MIXED"))
+            .SortByDescending(p => p.CreatedAt).FirstOrDefaultAsync();
 }

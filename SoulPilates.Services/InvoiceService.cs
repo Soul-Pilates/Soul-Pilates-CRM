@@ -1,5 +1,6 @@
 using MongoDB.Bson;
 using System.Text.RegularExpressions;
+using SoulPilates.SharedKernel;
 using MongoDB.Driver;
 using SoulPilates.Core.DTOs;
 using SoulPilates.Core.Entities;

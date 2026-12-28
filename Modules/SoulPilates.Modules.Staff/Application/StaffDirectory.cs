@@ -80,4 +80,8 @@ internal sealed class StaffDirectory(IMongoDatabase db) : IStaffDirectory, IRent
     public async Task<Dictionary<string, string?>> GetLinkedClientsAsync(List<string> staffIds) =>
         (await _staff.Find(s => staffIds.Contains(s.Id!)).Project(s => new { s.Id, s.StudioRentalClientId })
             .ToListAsync()).ToDictionary(s => s.Id!, s => s.StudioRentalClientId);
+
+    public Task<List<Staff>> ListActiveInstructorsAsync() =>
+        _staff.Find(s => s.IsActive && (s.Role == "INSTRUCTOR" || s.Role == "HEADINSTRUCTOR"))
+            .SortBy(s => s.Name).ToListAsync();
 }

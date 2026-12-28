@@ -38,11 +38,11 @@ public sealed class AttendanceCsvRow
     [Name("Instructor")]
     public string? instructor_name { get; set; }
 
-    /// <summary>Y/N flag — Y forces <see cref="SoulPilates.Core.Entities.Attendance.IsFreeClass"/> to true.</summary>
+    /// <summary>Y/N flag — Y forces <see cref="Attendance.IsFreeClass"/> to true.</summary>
     [Name("Free Class")]
     public string? is_free_class { get; set; }
 
-    /// <summary>Y/N flag — N forces <see cref="SoulPilates.Core.Entities.Attendance.CountsTowardsCommission"/> to false (defaults to Y if blank).</summary>
+    /// <summary>Y/N flag — N forces <see cref="Attendance.CountsTowardsCommission"/> to false (defaults to Y if blank).</summary>
     [Name("Count as class")]
     public string? count_as_class { get; set; }
 }

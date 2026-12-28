@@ -11,29 +11,17 @@ public static class LegacyModuleAdapters
 {
     public static IServiceCollection AddLegacyModuleAdapters(this IServiceCollection services)
     {
-        services.AddScoped<IClientActivity, ClientActivity>();
         services.AddScoped<IClientNotifier, ClientNotifier>();
-        services.AddScoped<IMediaTargets, MediaTargets>();
         services.AddScoped<IStripeOwnerQuery, StripeOwnerQuery>();
         services.AddScoped<ISkuInvoiceQuery, SkuInvoiceQuery>();
         services.AddScoped<ILowStockNotifier, LowStockNotifier>();
-        services.AddScoped<IRentalQueries, RentalQueries>();
+        services.AddScoped<IPackageEmail>(sp => sp.GetRequiredService<IEmailService>());
+        services.AddScoped<IBookingEmail>(sp => sp.GetRequiredService<IEmailService>());
+        services.AddScoped<IBookingPayments, BookingPayments>();
+        services.AddScoped<IInstructorPayout, InstructorPayout>();
+        services.AddScoped<IBookingNotifications, BookingNotifications>();
         return services;
     }
-}
-
-internal sealed class MediaTargets(IStaffService staff, ISchedulingService scheduling) : IMediaTargets
-{
-    public async Task<MediaTarget?> GetStaffByIdAsync(string id) =>
-        await staff.GetStaffByIdAsync(id) is { } item ? new MediaTarget(item.PhotoUrl) : null;
-
-    public Task UpdatePhotoUrlAsync(string id, string? url) => staff.UpdatePhotoUrlAsync(id, url);
-
-    public async Task<MediaTarget?> GetBlueprintByIdAsync(string id) =>
-        await scheduling.GetBlueprintByIdAsync(id) is { } item ? new MediaTarget(item.ImageUrl) : null;
-
-    public Task UpdateBlueprintImageAsync(string id, string field, string? url) =>
-        scheduling.UpdateBlueprintImageAsync(id, field, url);
 }
 
 internal sealed class StripeOwnerQuery(MongoDbContext db) : IStripeOwnerQuery

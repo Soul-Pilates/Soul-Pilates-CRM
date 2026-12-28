@@ -1,0 +1,27 @@
+using Microsoft.Extensions.DependencyInjection;
+using SoulPilates.Modules.Scheduling.Application;
+using SoulPilates.Modules.Scheduling.Contracts;
+
+namespace SoulPilates.Modules.Scheduling;
+
+public static class SchedulingModule
+{
+    public static IServiceCollection AddSchedulingModule(this IServiceCollection services)
+    {
+        services.AddScoped<ISchedulingService, SchedulingService>();
+        services.AddScoped<IWaitlistService, WaitlistService>();
+        services.AddScoped<ICustomerBookingService, CustomerBookingService>();
+        services.AddHostedService<ScheduleMaterialiserBackgroundService>();
+        services.AddHostedService<ReservationCleanupBackgroundService>();
+        services.AddScoped<IPackageSessions, PackageSessions>();
+        services.AddScoped<IClientActivity, ClientActivity>();
+        services.AddScoped<IInstructorSchedule, InstructorSchedule>();
+        services.AddScoped<IRentalSchedule, RentalSchedule>();
+        services.AddControllers().AddApplicationPart(typeof(SchedulingModule).Assembly);
+        return services;
+    }
+
+    // This job starts after the host's seeders, as it can finalize rental invoices.
+    public static IServiceCollection AddSessionCompletionWorker(this IServiceCollection services) =>
+        services.AddHostedService<SessionCompletionBackgroundService>();
+}

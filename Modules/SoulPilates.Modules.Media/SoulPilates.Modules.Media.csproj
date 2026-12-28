@@ -9,5 +9,7 @@
     <PackageReference Include="AWSSDK.S3" Version="4.0.13" />
     <PackageReference Include="SixLabors.ImageSharp" Version="3.1.5" />
     <ProjectReference Include="../../Modules/SoulPilates.Modules.Equipment/SoulPilates.Modules.Equipment.csproj" />
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Staff/SoulPilates.Modules.Staff.csproj" />
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Scheduling/SoulPilates.Modules.Scheduling.csproj" />
   </ItemGroup>
 </Project>

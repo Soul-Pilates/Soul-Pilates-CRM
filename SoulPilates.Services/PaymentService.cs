@@ -6,6 +6,7 @@ using SoulPilates.Core.Interfaces;
 using SoulPilates.Core.Notifications;
 using SoulPilates.Infrastructure.Data;
 using Stripe;
+using Invoice = SoulPilates.Modules.Billing.Contracts.Invoice;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -33,7 +34,7 @@ public partial class PaymentService : IPaymentService, IPayOsService
     private readonly IMongoCollection<SoulPilates.Modules.Catalog.Contracts.Product> _products;
     private readonly IMongoCollection<ClientPackage> _clientPackages;
     private readonly IMongoCollection<CustomerAccount> _accounts;
-    private readonly IMongoCollection<SoulPilates.Core.Entities.Invoice> _invoices;
+    private readonly IMongoCollection<Invoice> _invoices;
     // SPM — win-back throttle reset on a genuine (Stripe-confirmed) online booking.
     private readonly IMongoCollection<Client> _clients;
     private readonly ISettingsService _settingsService;
@@ -65,7 +66,7 @@ public partial class PaymentService : IPaymentService, IPayOsService
         _staff = db.GetCollection<Staff>("Staff");
         _products = db.GetCollection<SoulPilates.Modules.Catalog.Contracts.Product>("Products");
         _clientPackages = db.GetCollection<ClientPackage>("ClientPackages");
-        _invoices = db.GetCollection<SoulPilates.Core.Entities.Invoice>("Invoices");
+        _invoices = db.GetCollection<Invoice>("Invoices");
         _accounts = db.GetCollection<CustomerAccount>("CustomerAccounts");
         _clients = db.GetCollection<Client>("Clients");
         _settingsService = settingsService;
@@ -870,7 +871,7 @@ public partial class PaymentService : IPaymentService, IPayOsService
     private async Task CreateCreditInvoiceAsync(Attendance attendance, CalendarSession session)
     {
         if (await _invoices.Find(i => i.Lines.Any(l => l.AttendanceId == attendance.Id)).AnyAsync()) return;
-        await _invoiceService.CreateInvoiceAsync(new SoulPilates.Core.Entities.Invoice
+        await _invoiceService.CreateInvoiceAsync(new Invoice
         {
             ClientId = attendance.ClientId,
             Notes = $"Online booking (package credit): {session.ClassName} on {StudioTime.Local(session.StartTime):yyyy-MM-dd HH:mm}",

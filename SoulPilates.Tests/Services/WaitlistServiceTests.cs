@@ -54,7 +54,7 @@ public class WaitlistServiceTests : IClassFixture<MongoFixture>, IAsyncLifetime
         // P4-S02: provide a stub settings service with waitlist enabled so all
         // pre-existing test scenarios continue to exercise the full join/promote path.
         var stubSettings = new StubSettingsService(enableWaitlist: true);
-        _waitlist = new WaitlistService(_ctx, _email, stubSettings);
+        _waitlist = new WaitlistService(_ctx.Database, _email, stubSettings);
         _sessions = _ctx.GetCollection<CalendarSession>("CalendarSessions");
         _attendances = _ctx.GetCollection<Attendance>("Attendances");
         _entries = _ctx.GetCollection<WaitlistEntry>("Waitlist");

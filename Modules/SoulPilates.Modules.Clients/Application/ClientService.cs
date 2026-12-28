@@ -10,21 +10,23 @@ internal sealed class ClientService : IClientService
     private readonly IMongoCollection<Client> _clients;
     private readonly IAuditLogger _audit;
     private readonly IClientNotifier _notifications;
+    private readonly IClientCredits _credits;
     private readonly IClientActivity _activity;
     private readonly IClientAccounts _accounts;
 
     public ClientService(IMongoDatabase db, IAuditLogger audit, IClientNotifier notifications,
-        IClientActivity activity, IClientAccounts accounts)
+        IClientActivity activity, IClientCredits credits, IClientAccounts accounts)
     {
         _clients = db.GetCollection<Client>("Clients");
         _audit = audit;
         _notifications = notifications;
         _activity = activity;
+        _credits = credits;
         _accounts = accounts;
     }
 
     public Task<Dictionary<string, (int group, int mat, int priv)>> GetActiveCreditsByClientAsync() =>
-        _activity.GetActiveCreditsByClientAsync();
+        _credits.GetActiveCreditsByClientAsync();
 
     public Task<int> GetCheckedInCountAsync(string clientId) => _activity.GetCheckedInCountAsync(clientId);
     public Task<Dictionary<string, int>> GetCheckedInCountsAsync() => _activity.GetCheckedInCountsAsync();

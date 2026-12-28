@@ -3,12 +3,8 @@ using SoulPilates.Core.DTOs;
 
 namespace SoulPilates.Core.Interfaces;
 
-public interface IEmailService : IAccountEmail
+public interface IEmailService : IAccountEmail, IBookingEmail, IPackageEmail
 {
-    Task SendBookingConfirmationAsync(string toEmail, string clientName, string bookingReference,
-        string className, string instructorName, DateTime classTime, string format,
-        DateTime? endTime = null);
-
     /// <summary>
     /// Guest variant of the booking confirmation. Same booking details as
     /// <see cref="SendBookingConfirmationAsync"/> plus a call-to-action section
@@ -19,8 +15,6 @@ public interface IEmailService : IAccountEmail
     Task SendGuestBookingConfirmationAsync(string toEmail, string clientName, string bookingReference,
         string className, string instructorName, DateTime classTime, string format,
         string? guestPhone = null, DateTime? endTime = null);
-
-    Task SendClassCancelledAsync(string toEmail, string clientName, string className, DateTime classTime);
 
     /// <summary>
     /// Send a class-reminder email for an upcoming booking. P3-S08 —
@@ -57,32 +51,4 @@ public interface IEmailService : IAccountEmail
     /// without worrying about throwing in the production-disabled path.
     /// </summary>
     Task SendReceiptAsync(string toEmail, string clientName, InvoiceReceiptModel receipt, byte[] pdfBytes);
-
-    /// <summary>
-    /// P4-S02 — Notify the customer that their waitlist entry was promoted
-    /// to a reserved seat. Same <c>RESERVED</c>-state semantics as
-    /// <see cref="SendBookingConfirmationAsync"/>, with an extra opening
-    /// paragraph explaining the promotion. Fires an <c>.ics</c> invite
-    /// reusing the (newly-issued) booking reference so the client's
-    /// calendar app gets a fresh event entry.
-    /// </summary>
-    Task SendWaitlistPromotedAsync(string toEmail, string clientName, string bookingReference,
-        string className, string instructorName, DateTime classTime, string format,
-        DateTime? endTime);
-
-    /// <summary>
-    /// P5-PWA — generic styled email used by
-    /// <see cref="Services.NotificationPublisher"/> as the fallback
-    /// delivery channel when push fails or no devices are registered for
-    /// the target user. Same SMTP-disabled silent-noop contract as the
-    /// rest of the methods.
-    /// </summary>
-    /// <param name="toEmail">Recipient address; blank → no-op.</param>
-    /// <param name="subject">Bare subject line (no chrome added).</param>
-    /// <param name="heading">Big H2 inside the email card. Often matches the push title.</param>
-    /// <param name="bodyText">One-line body (already plaintext — will be HTML-encoded).</param>
-    /// <param name="ctaUrl">Optional deep-link target — renders a button when supplied.</param>
-    /// <param name="ctaLabel">Button label; defaults to "Open in Soul Pilates" when omitted.</param>
-    Task SendGenericAsync(string toEmail, string subject, string heading, string bodyText,
-        string? ctaUrl = null, string? ctaLabel = null);
 }

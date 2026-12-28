@@ -4,7 +4,9 @@ using SoulPilates.Modules.StudioRentals.Contracts;
 
 namespace SoulPilates.Modules.StudioRentals.Application;
 
-internal sealed class StudioRentalService(IRentalQueries queries, IRentalStaffQuery staffQuery, IProductNameQuery products) : IStudioRentalService
+internal sealed class StudioRentalService(
+    IRentalSchedule schedule, IRentalPackages packageQuery, IRentalBilling billing,
+    IRentalStaffQuery staffQuery, IProductNameQuery products) : IStudioRentalService
 {
     public async Task<StudioRentalDashboardDto> GetDashboardAsync(string? search = null, int classLimit = 50)
     {
@@ -32,10 +34,10 @@ internal sealed class StudioRentalService(IRentalQueries queries, IRentalStaffQu
             .ToList();
         var packages = clientIds.Count == 0
             ? new List<RentalPackage>()
-            : await queries.GetClientPackagesAsync(clientIds);
+            : await packageQuery.GetClientPackagesAsync(clientIds);
 
         var staffIds = staff.Select(s => s.Id!).ToList();
-        var sessionsByStaff = await queries.CountSessionsAsync(staffIds);
+        var sessionsByStaff = await schedule.CountSessionsAsync(staffIds);
         var packageNameById = await PackageNamesAsync(packages);
         var packagesByClient = packages.GroupBy(p => p.ClientId).ToDictionary(g => g.Key, g => g.ToList());
 
@@ -77,7 +79,7 @@ internal sealed class StudioRentalService(IRentalQueries queries, IRentalStaffQu
 
     public async Task<IReadOnlyList<StudioRentalClassDto>> GetClassesAsync(int limit = 50)
     {
-        var sessions = await queries.GetSessionsAsync(Math.Clamp(limit, 1, 200));
+        var sessions = await schedule.GetSessionsAsync(Math.Clamp(limit, 1, 200));
         var staffIds = sessions
             .Where(s => !string.IsNullOrWhiteSpace(s.FreelanceStaffId))
             .Select(s => s.FreelanceStaffId!)
@@ -93,7 +95,7 @@ internal sealed class StudioRentalService(IRentalQueries queries, IRentalStaffQu
             .ToList();
         var packages = packageIds.Count == 0
             ? new List<RentalPackage>()
-            : await queries.GetPackagesAsync(packageIds);
+            : await packageQuery.GetPackagesAsync(packageIds);
         var packageNameById = await PackageNamesAsync(packages);
         var invoiceIds = sessions
             .Where(s => !string.IsNullOrWhiteSpace(s.FreelanceInvoiceId))
@@ -102,10 +104,10 @@ internal sealed class StudioRentalService(IRentalQueries queries, IRentalStaffQu
             .ToList();
         var invoicesById = invoiceIds.Count == 0
             ? new Dictionary<string, RentalInvoice>()
-            : await queries.GetInvoicesAsync(invoiceIds);
+            : await billing.GetInvoicesAsync(invoiceIds);
         var paymentsByInvoice = invoiceIds.Count == 0
             ? new Dictionary<string, decimal>()
-            : await queries.GetPaymentsAsync(invoiceIds);
+            : await billing.GetPaymentsAsync(invoiceIds);
 
         return sessions.Select(s =>
         {
@@ -151,7 +153,7 @@ internal sealed class StudioRentalService(IRentalQueries queries, IRentalStaffQu
         var clients = packages.Select(p => p.ClientId).Distinct().ToList();
         var lines = lineIds.Count == 0
             ? new Dictionary<string, string>()
-            : await queries.GetLineProductsAsync(clients, lineIds);
+            : await billing.GetLineProductsAsync(clients, lineIds);
         var ids = lines.Values.Where(id => !string.IsNullOrWhiteSpace(id)).Distinct().ToList();
         var names = ids.Count == 0 ? new Dictionary<string, string>() : await products.GetNamesAsync(ids);
         return packages.ToDictionary(p => p.Id, p =>

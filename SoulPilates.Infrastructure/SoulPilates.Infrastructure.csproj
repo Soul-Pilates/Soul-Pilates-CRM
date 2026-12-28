@@ -15,4 +15,12 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Billing/SoulPilates.Modules.Billing.csproj" />
+    <Using Include="SoulPilates.Modules.Billing.Contracts" />
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Memberships/SoulPilates.Modules.Memberships.csproj" />
+    <Using Include="SoulPilates.Modules.Memberships.Contracts" />
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Scheduling/SoulPilates.Modules.Scheduling.csproj" />
+    <Using Include="SoulPilates.Modules.Scheduling.Contracts" />
+  </ItemGroup>
 </Project>

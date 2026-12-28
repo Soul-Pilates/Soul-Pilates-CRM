@@ -4,7 +4,7 @@
 
 Backend .NET 10 chạy trong một tiến trình ASP.NET Core và dùng chung MongoDB. Mỗi module sở hữu nghiệp vụ và các collection của mình. API Host cấu hình JWT, middleware, logging, Swagger và đăng ký module. Astro tiếp tục gọi HTTP API hiện hành. Migration vẫn là CLI riêng.
 
-Giai đoạn 1 đã tách Equipment. Giai đoạn 2 đã tách Media, Catalog, Administration và phần truy vấn của StudioRentals. Giai đoạn 3 đã tách Identity, Clients và Staff. Các chức năng còn lại chạy qua Core, Services và Infrastructure hiện có. SharedKernel chứa BaseEntity cùng thuộc tính BSON và SettingsEncryptionHelper dùng chung giữa cấu hình Stripe và PayOS. MongoDbContext vẫn ở Infrastructure. Host lấy IMongoDatabase từ context này để module có thể sử dụng cùng kết nối và database mà không tham chiếu các project cũ.
+Giai đoạn 1 đã tách Equipment. Giai đoạn 2 đã tách Media, Catalog, Administration và phần truy vấn của StudioRentals. Giai đoạn 3 đã tách Identity, Clients và Staff. Giai đoạn 4 đã tách Memberships, Scheduling và phần hóa đơn phục vụ đặt lịch, thuê phòng. Các chức năng còn lại chạy qua Core, Services và Infrastructure hiện có. SharedKernel chứa PagedResult<T>, BaseEntity cùng thuộc tính BSON và SettingsEncryptionHelper dùng chung giữa cấu hình Stripe và PayOS. MongoDbContext vẫn ở Infrastructure. Host lấy IMongoDatabase từ context này để module có thể sử dụng cùng kết nối và database mà không tham chiếu các project cũ.
 
 ## Equipment
 
@@ -22,9 +22,9 @@ Giai đoạn 1 đã tách Equipment. Giai đoạn 2 đã tách Media, Catalog, A
 | Media | Controller quản lý ảnh và IMediaStorage, cấu hình S3, xử lý WebP | Equipment qua IEquipmentService. IMediaTargets chuyển yêu cầu ảnh nhân viên và lớp học đến Staff và Scheduling |
 | Administration | Settings, cấu hình Stripe, mẫu email, cấu hình lịch, phân bổ theo tháng và AuditLogs | IStripeOwnerQuery đếm chủ sở hữu nhận thanh toán. Hai route payos-keys vẫn nằm ở host vì phụ thuộc IPayOsGateway |
 | Catalog | CRUD sản phẩm, SKU, kiểm tra và cập nhật tồn kho, cảnh báo tồn thấp, phiếu nhập | IAuditLogger từ Administration. ISkuInvoiceQuery kiểm tra hóa đơn trước khi xóa SKU. ILowStockNotifier chuyển thông báo cho hệ thống cũ |
-| StudioRentals | Dashboard, danh sách lớp, giảng viên, số dư gói, công nợ và cấu hình cho thuê | IProductNameQuery từ Catalog, ISettingsService từ Administration và IRentalQueries đọc dữ liệu cũ |
+| StudioRentals | Dashboard, danh sách lớp, giảng viên, số dư gói, công nợ và cấu hình cho thuê | IProductNameQuery từ Catalog, ISettingsService từ Administration và các truy vấn thuê phòng ở giai đoạn 4 |
 
-Host đăng ký AddLegacyModuleAdapters để kết nối các interface với Services. IRentalQueries chỉ trả về các trường phục vụ báo cáo. Từ giai đoạn 3, StudioRentals dùng IStaffService để tạo giảng viên và IRentalStaffQuery để tra cứu hồ sơ. Controller StudioRentalOperations ở host vẫn gọi Scheduling để tra cứu loại lớp, tạo lớp và chốt sĩ số.
+Host đăng ký AddLegacyModuleAdapters để kết nối các interface với Services. StudioRentals dùng IStaffService để tạo giảng viên và IRentalStaffQuery để tra cứu hồ sơ. Controller StudioRentalOperations thuộc Scheduling từ giai đoạn 4.
 
 Các model Product, MerchandiseSku, GlobalSettings và AuditLog trong Contracts giữ định dạng BSON và JSON cũ để những chỗ đọc dữ liệu, snapshot hóa đơn và Migration tiếp tục dùng được. Core tham chiếu Catalog và Administration cho các kiểu dùng chung trong giai đoạn chuyển tiếp. Các module không tham chiếu ngược về Core. Một số service cũ vẫn đọc Products trực tiếp. Seed, simulator và Migration còn truy cập riêng phục vụ nhập dữ liệu. SettingsService hiện ghi Settings và MonthlyAllocationOverrides. Tên GlobalSettings trong một số lệnh Migration cũ được giữ nguyên.
 
@@ -33,20 +33,34 @@ Các model Product, MerchandiseSku, GlobalSettings và AuditLog trong Contracts 
 | Module | Nghiệp vụ đã tách | Tích hợp |
 | --- | --- | --- |
 | Identity | Đăng nhập nhân viên, đăng ký và đăng nhập khách hàng, Google OAuth, mật khẩu, JWT, quyền truy cập, hồ sơ tài khoản, bố cục dashboard, khởi tạo Admin và liên kết tài khoản lúc khởi động | IStaffDirectory, IClientDirectory và ISettingsService. Host giữ cấu hình xác thực JWT và giới hạn tốc độ. IAccountEmail dùng dịch vụ email hiện có |
-| Clients | Hồ sơ CRM, ghi chú, phân loại VIP, tùy chọn nhận email, tra cứu và đồng bộ hồ sơ | IClientAccounts do Identity triển khai. IClientActivity đọc lịch sử điểm danh và số buổi còn lại. IClientNotifier chuyển thông báo đến hệ thống cũ |
+| Clients | Hồ sơ CRM, ghi chú, phân loại VIP, tùy chọn nhận email, tra cứu và đồng bộ hồ sơ | IClientAccounts do Identity triển khai. IClientActivity đọc lịch sử điểm danh. IClientCredits đọc số buổi còn lại. IClientNotifier chuyển thông báo đến hệ thống cũ |
 | Staff | Nhân viên, hồ sơ giảng viên, ca làm, lịch sử mức lương và điều chỉnh hoa hồng tháng | IStaffLogins do Identity triển khai. IClientDirectory liên kết hồ sơ thuê phòng. IAuditLogger ghi lịch sử thay đổi |
 
 Identity tham chiếu Staff và Clients. Staff tham chiếu Clients. Các yêu cầu ngược chiều đi qua interface do module gọi khai báo, được đăng ký khi khởi động. Các service đồng bộ hồ sơ sử dụng directory riêng để tránh phụ thuộc vòng qua hàm khởi tạo.
 
-Các route đặt lịch của khách hàng vẫn nằm dưới `/api/customer`. CustomerBookingService xử lý xem gói, hủy, đổi lịch, điều chỉnh hóa đơn và danh sách chờ. IRescheduleHistory trong Identity đọc và cập nhật lịch sử đổi lịch trên tài khoản. InstructorService dùng IStaffDirectory để lấy hồ sơ đã lọc trường, còn truy vấn lịch và thu nhập vẫn ở Services cho đến khi tách Scheduling và Payroll.
+Các route đặt lịch của khách hàng vẫn nằm dưới `/api/customer`. CustomerBookingService xử lý xem gói, hủy, đổi lịch, điều chỉnh hóa đơn và danh sách chờ. IRescheduleHistory trong Identity đọc và cập nhật lịch sử đổi lịch trên tài khoản. InstructorService dùng IStaffDirectory để lấy hồ sơ đã lọc trường, IInstructorSchedule để truy vấn lịch và sĩ số, còn tính thu nhập vẫn ở Services đến giai đoạn Payroll.
 
 Migration dùng trực tiếp PhoneSplitter và PasswordHasher từ Contracts, đã bỏ ProjectReference tới Services. Các lệnh nhập dữ liệu vẫn dùng MongoDB theo cơ chế cũ. Không đổi tên collection, định dạng BSON hay yêu cầu chuyển dữ liệu.
 
 Các test PeopleHttpTests chạy với JWT thật do API kiểm thử cấp. Email và thông báo được thay bằng dịch vụ giả. Trước khi triển khai, kiểm tra thêm luồng Google OAuth, gửi email và khởi động với cấu hình staging.
 
+## Giai đoạn 4
+
+| Module | Phạm vi | Phụ thuộc |
+| --- | --- | --- |
+| Memberships | WalletController, cấp và chuyển gói, trừ và hoàn buổi, đóng băng, lịch sử, tác vụ hết hạn | Clients, Catalog, Administration. IPackageSessions do Scheduling triển khai để tra cứu thông tin lớp từ sổ giao dịch |
+| Scheduling | Lớp mẫu, lịch, giữ chỗ, đặt và đổi lịch, điểm danh, danh sách chờ, chốt lớp thuê phòng, các tác vụ tạo lịch, dọn chỗ và hoàn tất lớp | Memberships, Billing, Staff, Identity, Clients, Catalog, Administration |
+| Billing (một phần) | Kiểu dữ liệu hóa đơn, thanh toán, chia khoản thu, IInvoiceService, IBookingInvoices và IRentalBilling | Catalog cung cấp Product cho bản chụp sản phẩm trên hóa đơn. InvoiceService vẫn ở Services |
+
+Scheduling gọi IWalletService và IBookingPackages. Memberships không tham chiếu project Scheduling. IPackageSessions xử lý cả mã điểm danh trực tiếp, mã thu tại quầy `pos-collect-…` và mã lớp `pos-walkin-…`. Dòng lịch sử không có mã hợp lệ vẫn hiển thị với thông tin lớp để trống. Không ghi lại sổ giao dịch cũ.
+
+Media gọi Staff và Scheduling qua contract để cập nhật ảnh. StudioRentals lấy dữ liệu qua IRentalSchedule, IRentalPackages và IRentalBilling. Các adapter trong Services giữ nguyên khóa PaymentLock, công thức tính giá lớp đôi, thù lao và cách gửi email, thông báo. Host đăng ký AddSessionCompletionWorker sau các tác vụ khởi tạo.
+
+BookingCreditHttpTests kiểm tra thu buổi, hủy hai lần chỉ hoàn một lần, đôn khách chờ, lịch sử giao dịch, đóng băng gói và đổi lịch kèm liên kết hóa đơn. Đối chiếu với giai đoạn 3 cho thấy lỗi 500 ở truy vấn lịch sử có mã tại quầy, đã sửa ở bước đọc. Khi thu buổi cho lượt đặt hiện có bằng PACKAGE_CREDIT, API kiểm tra ClassBlueprintId trước khi đổi số ghế hoặc trừ buổi vì ProductId trên hóa đơn yêu cầu ObjectId. Lớp thiếu mã vẫn trả HTTP 400, số dư và số ghế được giữ nguyên.
+
 ## Bản đồ chuyển đổi
 
-Ba đợt đầu đã được triển khai với các ngoại lệ nêu trên. Các dòng sau là đích chuyển đổi theo đợt. Một số collection vẫn có thể được nhiều service cũ truy cập trong thời gian chuyển tiếp.
+Bốn đợt đầu đã được triển khai với các ngoại lệ nêu trên. Các dòng sau là đích chuyển đổi theo đợt. Một số collection vẫn có thể được nhiều service cũ truy cập trong thời gian chuyển tiếp.
 
 | Đợt | Module | Collection hoặc nguồn dữ liệu chính |
 | --- | --- | --- |
@@ -69,7 +83,7 @@ Ba đợt đầu đã được triển khai với các ngoại lệ nêu trên. 
 | 7 | Reporting | Truy vấn chỉ đọc được liệt kê khi tách từng báo cáo |
 | 8 | Migration | MigrationImportLog và lệnh nhập dữ liệu qua contract của từng module |
 
-Khi tách Scheduling, chuyển các truy vấn lịch, điểm danh và cập nhật ảnh lớp học sang contract mới. Sau đó thay lần lượt các truy cập chéo đến Staff, ClientPackages, Invoices, Payments, Clients, Products và CustomerAccounts. Nếu chủ sở hữu chưa chuyển đổi, khai báo interface bên module sử dụng và đăng ký adapter cho service cũ ở host. Khi tách Payments, kiểm tra lại webhook lặp, khóa thanh toán và cả hai cấu hình build. Chỉ bỏ các project cũ khi API, tác vụ nền và Migration đã chuyển hết phụ thuộc.
+Giai đoạn 5 tiếp tục chuyển InvoiceService, controller hóa đơn, cấp gói từ hóa đơn và các luồng thanh toán. Các truy vấn trực tiếp từ báo cáo, nhắc lịch và Migration sẽ chuyển dần theo từng đợt. Nếu chủ sở hữu chưa chuyển đổi, khai báo interface bên module sử dụng và đăng ký adapter cho service cũ ở host. Khi tách Payments, kiểm tra lại webhook lặp, khóa thanh toán và cả hai cấu hình build. Chỉ bỏ các project cũ khi API, tác vụ nền và Migration đã chuyển hết phụ thuộc.
 
 ## Cách thêm module
 

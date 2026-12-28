@@ -23,6 +23,7 @@ public static class IdentityModule
         services.AddHostedService<UserStaffLinker>();
         services.AddHostedService<AdminSeederHostedService>();
         services.AddScoped<IRescheduleHistory, RescheduleHistory>();
+        services.AddScoped<IRosterAccounts, RosterAccounts>();
         services.AddControllers().AddApplicationPart(typeof(IdentityModule).Assembly);
         return services;
     }
