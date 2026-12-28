@@ -17,4 +17,15 @@ public interface IBookingEmail
     Task SendWaitlistPromotedAsync(string toEmail, string clientName, string bookingReference,
         string className, string instructorName, DateTime classTime, string format,
         DateTime? endTime);
+
+    /// <summary>
+    /// Guest variant of the booking confirmation. Same booking details as
+    /// <see cref="SendBookingConfirmationAsync"/> plus a call-to-action section
+    /// encouraging the guest to finish creating their account (to see history,
+    /// cancel/reschedule, and buy packages). The CTA button links to the
+    /// registration flow pre-filled with the guest's name/email/phone.
+    /// </summary>
+    Task SendGuestBookingConfirmationAsync(string toEmail, string clientName, string bookingReference,
+        string className, string instructorName, DateTime classTime, string format,
+        string? guestPhone = null, DateTime? endTime = null);
 }

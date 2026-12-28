@@ -10,7 +10,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
 using MongoDB.Bson;
-using SoulPilates.API.Controllers;
+using SoulPilates.API.Middleware;
 using SoulPilates.Infrastructure.Data;
 
 namespace SoulPilates.Tests.Fixtures;
@@ -21,13 +21,13 @@ public abstract class ApiHttpFixture : IAsyncLifetime
 {
     private readonly MongoFixture _mongo = new();
     private readonly string _secret = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
-    protected WebApplicationFactory<PaymentController> _app = null!;
+    protected WebApplicationFactory<UnhandledExceptionMiddleware> _app = null!;
     public MongoDbContext Db => _mongo.Context;
 
     public async Task InitializeAsync()
     {
         await _mongo.InitializeAsync();
-        _app = new WebApplicationFactory<PaymentController>().WithWebHostBuilder(builder =>
+        _app = new WebApplicationFactory<UnhandledExceptionMiddleware>().WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment("Testing")
                 .UseSetting("CorsSettings:AllowedOrigins:0", "https://studio.test")

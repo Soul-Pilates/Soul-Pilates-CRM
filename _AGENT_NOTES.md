@@ -2,8 +2,8 @@
 
 ## Responsibilities
 The .NET 10 backend is migrating to a [modular monolith](docs/modular-monolith.md).
-Equipment, Media, Administration, Catalog, StudioRentals, Identity, Clients, Staff, Memberships and Scheduling live under Modules.
-Scheduling owns customer booking operations. Memberships resolves ledger references through IPackageSessions. Billing owns invoice contracts and booking and rental queries. InvoiceService remains in Services until phase 5. Identity owns sign-in, account linking and module policies.
+Equipment, Media, Administration, Catalog, StudioRentals, Identity, Clients, Staff, Memberships, Scheduling, Billing and Payments live under Modules.
+Scheduling owns customer booking operations. Memberships resolves ledger references through IPackageSessions. Billing owns invoices. Payments owns the payment ledger, checkout locks, PayOS reconciliation and Stripe webhooks. Keep the reverse calls through IInvoicePayments and IBookingPayments. Memberships grants packages via IPackageProvisioning. Identity owns sign-in, account linking and module policies.
 Migration uses module contracts directly and no longer references Services.
 Use Contracts from outside each module. Register legacy integrations in SoulPilates.Services/ModuleAdapters.
 SharedKernel contains BaseEntity, PagedResult<T> and the shared settings encryption helper.

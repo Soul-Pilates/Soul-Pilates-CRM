@@ -3,19 +3,8 @@ using SoulPilates.Core.DTOs;
 
 namespace SoulPilates.Core.Interfaces;
 
-public interface IEmailService : IAccountEmail, IBookingEmail, IPackageEmail
+public interface IEmailService : IAccountEmail, IBookingEmail, IPackageEmail, IReceiptEmail
 {
-    /// <summary>
-    /// Guest variant of the booking confirmation. Same booking details as
-    /// <see cref="SendBookingConfirmationAsync"/> plus a call-to-action section
-    /// encouraging the guest to finish creating their account (to see history,
-    /// cancel/reschedule, and buy packages). The CTA button links to the
-    /// registration flow pre-filled with the guest's name/email/phone.
-    /// </summary>
-    Task SendGuestBookingConfirmationAsync(string toEmail, string clientName, string bookingReference,
-        string className, string instructorName, DateTime classTime, string format,
-        string? guestPhone = null, DateTime? endTime = null);
-
     /// <summary>
     /// Send a class-reminder email for an upcoming booking. P3-S08 —
     /// dispatched by the hourly <c>BookingReminderBackgroundService</c>.
@@ -43,12 +32,4 @@ public interface IEmailService : IAccountEmail, IBookingEmail, IPackageEmail
 
     /// <summary>Sent once when a client first reaches Super VIP status.</summary>
     Task SendSuperVipEmailAsync(string toEmail, string clientName);
-
-    /// <summary>
-    /// Send the studio receipt to the customer with the rendered PDF attached.
-    /// Implementations are fire-and-forget safe: when SMTP is disabled, the bytes
-    /// are silently dropped so callers can pass <c>_ = SendReceiptAsync(...)</c>
-    /// without worrying about throwing in the production-disabled path.
-    /// </summary>
-    Task SendReceiptAsync(string toEmail, string clientName, InvoiceReceiptModel receipt, byte[] pdfBytes);
 }

@@ -10,6 +10,9 @@ public static class BillingModule
     {
         services.AddScoped<IBookingInvoices, BookingInvoices>();
         services.AddScoped<IRentalBilling, RentalBilling>();
+        services.AddScoped<IInvoiceService, InvoiceService>();
+        services.AddScoped<ISkuInvoiceQuery, SkuInvoiceQuery>();
+        services.AddControllers().AddApplicationPart(typeof(BillingModule).Assembly);
         return services;
     }
 }

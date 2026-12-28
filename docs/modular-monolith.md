@@ -4,7 +4,7 @@
 
 Backend .NET 10 chạy trong một tiến trình ASP.NET Core và dùng chung MongoDB. Mỗi module sở hữu nghiệp vụ và các collection của mình. API Host cấu hình JWT, middleware, logging, Swagger và đăng ký module. Astro tiếp tục gọi HTTP API hiện hành. Migration vẫn là CLI riêng.
 
-Giai đoạn 1 đã tách Equipment. Giai đoạn 2 đã tách Media, Catalog, Administration và phần truy vấn của StudioRentals. Giai đoạn 3 đã tách Identity, Clients và Staff. Giai đoạn 4 đã tách Memberships, Scheduling và phần hóa đơn phục vụ đặt lịch, thuê phòng. Các chức năng còn lại chạy qua Core, Services và Infrastructure hiện có. SharedKernel chứa PagedResult<T>, BaseEntity cùng thuộc tính BSON và SettingsEncryptionHelper dùng chung giữa cấu hình Stripe và PayOS. MongoDbContext vẫn ở Infrastructure. Host lấy IMongoDatabase từ context này để module có thể sử dụng cùng kết nối và database mà không tham chiếu các project cũ.
+Giai đoạn 1 đã tách Equipment. Giai đoạn 2 đã tách Media, Catalog, Administration và phần truy vấn của StudioRentals. Giai đoạn 3 đã tách Identity, Clients và Staff. Giai đoạn 4 đã tách Memberships, Scheduling và phần hóa đơn phục vụ đặt lịch, thuê phòng. Giai đoạn 5 đã tách các luồng hóa đơn và thanh toán vào Billing và Payments. Các chức năng còn lại chạy qua Core, Services và Infrastructure hiện có. SharedKernel chứa PagedResult<T>, BaseEntity cùng thuộc tính BSON và SettingsEncryptionHelper dùng chung giữa cấu hình Stripe và PayOS. MongoDbContext vẫn ở Infrastructure. Host lấy IMongoDatabase từ context này để module có thể sử dụng cùng kết nối và database mà không tham chiếu các project cũ.
 
 ## Equipment
 
@@ -20,7 +20,7 @@ Giai đoạn 1 đã tách Equipment. Giai đoạn 2 đã tách Media, Catalog, A
 | Module | Công việc trong module | Phụ thuộc bên ngoài |
 | --- | --- | --- |
 | Media | Controller quản lý ảnh và IMediaStorage, cấu hình S3, xử lý WebP | Equipment qua IEquipmentService. IMediaTargets chuyển yêu cầu ảnh nhân viên và lớp học đến Staff và Scheduling |
-| Administration | Settings, cấu hình Stripe, mẫu email, cấu hình lịch, phân bổ theo tháng và AuditLogs | IStripeOwnerQuery đếm chủ sở hữu nhận thanh toán. Hai route payos-keys vẫn nằm ở host vì phụ thuộc IPayOsGateway |
+| Administration | Settings, cấu hình Stripe, mẫu email, cấu hình lịch, phân bổ theo tháng và AuditLogs | IStripeOwnerQuery đếm chủ sở hữu nhận thanh toán. Hai route payos-keys thuộc Payments từ giai đoạn 5 |
 | Catalog | CRUD sản phẩm, SKU, kiểm tra và cập nhật tồn kho, cảnh báo tồn thấp, phiếu nhập | IAuditLogger từ Administration. ISkuInvoiceQuery kiểm tra hóa đơn trước khi xóa SKU. ILowStockNotifier chuyển thông báo cho hệ thống cũ |
 | StudioRentals | Dashboard, danh sách lớp, giảng viên, số dư gói, công nợ và cấu hình cho thuê | IProductNameQuery từ Catalog, ISettingsService từ Administration và các truy vấn thuê phòng ở giai đoạn 4 |
 
@@ -50,17 +50,40 @@ Các test PeopleHttpTests chạy với JWT thật do API kiểm thử cấp. Ema
 | --- | --- | --- |
 | Memberships | WalletController, cấp và chuyển gói, trừ và hoàn buổi, đóng băng, lịch sử, tác vụ hết hạn | Clients, Catalog, Administration. IPackageSessions do Scheduling triển khai để tra cứu thông tin lớp từ sổ giao dịch |
 | Scheduling | Lớp mẫu, lịch, giữ chỗ, đặt và đổi lịch, điểm danh, danh sách chờ, chốt lớp thuê phòng, các tác vụ tạo lịch, dọn chỗ và hoàn tất lớp | Memberships, Billing, Staff, Identity, Clients, Catalog, Administration |
-| Billing (một phần) | Kiểu dữ liệu hóa đơn, thanh toán, chia khoản thu, IInvoiceService, IBookingInvoices và IRentalBilling | Catalog cung cấp Product cho bản chụp sản phẩm trên hóa đơn. InvoiceService vẫn ở Services |
+| Billing (một phần) | Kiểu dữ liệu hóa đơn, thanh toán, chia khoản thu, IInvoiceService, IBookingInvoices và IRentalBilling | Catalog cung cấp Product cho bản chụp sản phẩm trên hóa đơn. InvoiceService chuyển sang Billing ở giai đoạn 5 |
 
 Scheduling gọi IWalletService và IBookingPackages. Memberships không tham chiếu project Scheduling. IPackageSessions xử lý cả mã điểm danh trực tiếp, mã thu tại quầy `pos-collect-…` và mã lớp `pos-walkin-…`. Dòng lịch sử không có mã hợp lệ vẫn hiển thị với thông tin lớp để trống. Không ghi lại sổ giao dịch cũ.
 
-Media gọi Staff và Scheduling qua contract để cập nhật ảnh. StudioRentals lấy dữ liệu qua IRentalSchedule, IRentalPackages và IRentalBilling. Các adapter trong Services giữ nguyên khóa PaymentLock, công thức tính giá lớp đôi, thù lao và cách gửi email, thông báo. Host đăng ký AddSessionCompletionWorker sau các tác vụ khởi tạo.
+Media gọi Staff và Scheduling qua contract để cập nhật ảnh. StudioRentals lấy dữ liệu qua IRentalSchedule, IRentalPackages và IRentalBilling. IBookingPayments chuyển yêu cầu khóa và tính giá lớp đôi sang Payments từ giai đoạn 5. Các adapter trong Services kết nối tính thù lao, gửi email và thông báo. Host đăng ký AddSessionCompletionWorker sau các tác vụ khởi tạo.
 
 BookingCreditHttpTests kiểm tra thu buổi, hủy hai lần chỉ hoàn một lần, đôn khách chờ, lịch sử giao dịch, đóng băng gói và đổi lịch kèm liên kết hóa đơn. Đối chiếu với giai đoạn 3 cho thấy lỗi 500 ở truy vấn lịch sử có mã tại quầy, đã sửa ở bước đọc. Khi thu buổi cho lượt đặt hiện có bằng PACKAGE_CREDIT, API kiểm tra ClassBlueprintId trước khi đổi số ghế hoặc trừ buổi vì ProductId trên hóa đơn yêu cầu ObjectId. Lớp thiếu mã vẫn trả HTTP 400, số dư và số ghế được giữ nguyên.
 
+## Giai đoạn 5
+
+| Module | Trách nhiệm | Tích hợp |
+| --- | --- | --- |
+| Billing | InvoiceController, tạo và đánh số hóa đơn, phân bổ khoản thu, hoàn tiền, hủy hóa đơn, nội dung biên nhận, kiểm tra SKU đã bán | IInvoicePayments do Payments triển khai. IInvoiceBookings do Scheduling triển khai. Catalog cung cấp sản phẩm và tồn kho, Clients cập nhật giá trị vòng đời, Memberships cấp gói |
+| Payments | PaymentController, PackagePurchaseController, PayOsSettingsController, PaymentService, PaymentLock, PayOsGateway, xử lý webhook Stripe và PayOS, tác vụ đối soát | ICheckoutBookings của Scheduling cập nhật đặt lịch theo điều kiện. Billing cung cấp IInvoiceService và IBookingInvoices. Administration giữ cấu hình Stripe và nhật ký kiểm toán |
+| Memberships | IPackageProvisioning cấp từng gói theo số lượng và buổi riêng tặng kèm | Nhận dòng hàng đã quy đổi, dùng sản phẩm chụp tại thời điểm mua nếu có. Giữ thời điểm cấp gói khi thu lần đầu một phần hoặc toàn bộ |
+
+### Luồng xử lý
+
+1. Host gọi AddPaymentsModule để đăng ký IPaymentService và IPayOsService dùng cùng một PaymentService trong mỗi scope. Bản STANDARD gọi AddPayOsGateway. Bản PAYOS_SIMULATOR dùng LocalSimulator của host, chỉ có trong bản build thử nghiệm.
+2. Payments tham chiếu Scheduling và Billing. Chiều ngược lại đi qua IBookingPayments và IInvoicePayments. Billing sở hữu Invoices. Payments sở hữu các thao tác ghi sổ Payments. Kiểu Payment vẫn trong Billing.Contracts vì là một phần của IInvoiceService.
+3. Giữ các khóa MongoDB theo mã lượt đặt, hóa đơn và cấp số. Lệnh xác nhận chỗ chỉ chuyển từ RESERVED sang BOOKED khi khớp phương thức, số ghế và lớp. Webhook và đối soát dùng lại cơ chế kiểm tra tham chiếu giao dịch và trạng thái đơn hàng. Không tự xóa khóa tồn đọng sau khi tiến trình dừng bất thường. Đối chiếu giao dịch trước khi xử lý.
+4. IInvoiceReferrals và IReceiptRenderer gọi logic tính hoa hồng giới thiệu và dựng PDF trong Services. Email và thông báo vẫn dùng dịch vụ hiện tại. Báo cáo, seed và Migration tiếp tục đọc các model BSON qua Contracts. Không cần chuyển đổi dữ liệu.
+
+### Kiểm thử thanh toán
+
+InvoiceHttpTests chạy với MongoDB thử nghiệm. Các ca kiểm tra bao gồm chia khoản thu, yêu cầu thu đồng thời, cấp gói theo số lượng, quyền hoàn tiền, số dư đặt lịch và đảo khoản thu khi hủy hóa đơn. PayOsHttpTests dùng HTTP giả lập phía ngân hàng. PayOsTests, PayOsGatewayTests và PaymentServiceWebhookTests kiểm tra chữ ký, sự kiện lặp, đối soát và khóa khi đổi lịch. Không cần dùng thông tin tài khoản thật.
+
+```sh
+dotnet test SoulPilates.Tests --filter 'FullyQualifiedName~Architecture|FullyQualifiedName~Integration|FullyQualifiedName~PayOs|FullyQualifiedName~PaymentServiceWebhookTests|FullyQualifiedName~InvoiceCategorySnapshotTests|FullyQualifiedName~MerchandiseStockTests'
+```
+
 ## Bản đồ chuyển đổi
 
-Bốn đợt đầu đã được triển khai với các ngoại lệ nêu trên. Các dòng sau là đích chuyển đổi theo đợt. Một số collection vẫn có thể được nhiều service cũ truy cập trong thời gian chuyển tiếp.
+Năm đợt đầu đã được triển khai với các ngoại lệ nêu trên. Các dòng sau là đích chuyển đổi theo đợt. Một số collection vẫn có thể được nhiều service cũ truy cập trong thời gian chuyển tiếp.
 
 | Đợt | Module | Collection hoặc nguồn dữ liệu chính |
 | --- | --- | --- |
@@ -83,7 +106,7 @@ Bốn đợt đầu đã được triển khai với các ngoại lệ nêu trê
 | 7 | Reporting | Truy vấn chỉ đọc được liệt kê khi tách từng báo cáo |
 | 8 | Migration | MigrationImportLog và lệnh nhập dữ liệu qua contract của từng module |
 
-Giai đoạn 5 tiếp tục chuyển InvoiceService, controller hóa đơn, cấp gói từ hóa đơn và các luồng thanh toán. Các truy vấn trực tiếp từ báo cáo, nhắc lịch và Migration sẽ chuyển dần theo từng đợt. Nếu chủ sở hữu chưa chuyển đổi, khai báo interface bên module sử dụng và đăng ký adapter cho service cũ ở host. Khi tách Payments, kiểm tra lại webhook lặp, khóa thanh toán và cả hai cấu hình build. Chỉ bỏ các project cũ khi API, tác vụ nền và Migration đã chuyển hết phụ thuộc.
+Giai đoạn 6 tách Accounting và Payroll. Khi chuyển sang Payroll, thay adapter IInvoiceReferrals và IInstructorPayout bằng triển khai trong module tương ứng. Các truy vấn trực tiếp từ báo cáo, nhắc lịch và Migration sẽ chuyển dần theo từng đợt. Nếu chủ sở hữu chưa chuyển đổi, khai báo interface bên module sử dụng và đăng ký adapter cho service cũ ở host. Khi thay đổi luồng thanh toán, kiểm tra lại webhook lặp, khóa thanh toán và cả hai cấu hình build. Chỉ bỏ các project cũ khi API, tác vụ nền và Migration đã chuyển hết phụ thuộc.
 
 ## Cách thêm module
 

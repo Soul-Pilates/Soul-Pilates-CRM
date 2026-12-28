@@ -48,7 +48,7 @@ public class InvoiceCategorySnapshotTests : IClassFixture<MongoFixture>, IAsyncL
         _accounting = AccountingFixtureServices.Accounting(_ctx, settings, owners, loans);
 
         var skuSvc = AccountingFixtureServices.Inventory(_ctx);
-        _invoiceService = new InvoiceService(
+        _invoiceService = AccountingFixtureServices.Invoices(
             _ctx,
             new NoopRenderer(),
             new NoopEmail(),
@@ -85,7 +85,7 @@ public class InvoiceCategorySnapshotTests : IClassFixture<MongoFixture>, IAsyncL
             DateTime? endTime, string reminderWindow) => Task.CompletedTask;
         public Task SendVerificationEmailAsync(string toEmail, string fullName, string token) => Task.CompletedTask;
         public Task SendReceiptAsync(string toEmail, string clientName,
-            SoulPilates.Core.DTOs.InvoiceReceiptModel receipt, byte[] pdfBytes) => Task.CompletedTask;
+            InvoiceReceiptModel receipt, byte[] pdfBytes) => Task.CompletedTask;
         public Task SendWaitlistPromotedAsync(string toEmail, string clientName, string bookingReference,
             string className, string instructorName, DateTime classTime, string format,
             DateTime? endTime) => Task.CompletedTask;

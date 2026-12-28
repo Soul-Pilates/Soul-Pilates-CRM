@@ -3,10 +3,9 @@ using SoulPilates.Modules.Billing.Contracts;
 
 namespace SoulPilates.Modules.Billing.Application;
 
-internal sealed class RentalBilling(IMongoDatabase db) : IRentalBilling
+internal sealed class RentalBilling(IMongoDatabase db, IInvoicePayments payments) : IRentalBilling
 {
     private readonly IMongoCollection<Invoice> _invoices = db.GetCollection<Invoice>("Invoices");
-    private readonly IMongoCollection<Payment> _payments = db.GetCollection<Payment>("Payments");
 
     public async Task<Dictionary<string, string>> GetLineProductsAsync(List<string> clientIds, List<string> lineIds) =>
         (await _invoices.Find(i => clientIds.Contains(i.ClientId)).Project(i => i.Lines).ToListAsync())
@@ -19,8 +18,6 @@ internal sealed class RentalBilling(IMongoDatabase db) : IRentalBilling
             .Project(i => new RentalInvoice(i.Id!, i.InvoiceNumber, i.Status, i.TotalNet)).ToListAsync())
             .ToDictionary(i => i.Id);
 
-    public async Task<Dictionary<string, decimal>> GetPaymentsAsync(List<string> invoiceIds) =>
-        (await _payments.Find(p => invoiceIds.Contains(p.InvoiceId))
-            .Project(p => new { p.InvoiceId, p.AmountPaid }).ToListAsync())
-            .GroupBy(p => p.InvoiceId).ToDictionary(g => g.Key, g => g.Sum(p => p.AmountPaid));
+    public Task<Dictionary<string, decimal>> GetPaymentsAsync(List<string> invoiceIds) =>
+        payments.TotalsAsync(invoiceIds);
 }

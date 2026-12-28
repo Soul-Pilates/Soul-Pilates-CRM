@@ -13,13 +13,14 @@ public static class LegacyModuleAdapters
     {
         services.AddScoped<IClientNotifier, ClientNotifier>();
         services.AddScoped<IStripeOwnerQuery, StripeOwnerQuery>();
-        services.AddScoped<ISkuInvoiceQuery, SkuInvoiceQuery>();
         services.AddScoped<ILowStockNotifier, LowStockNotifier>();
         services.AddScoped<IPackageEmail>(sp => sp.GetRequiredService<IEmailService>());
         services.AddScoped<IBookingEmail>(sp => sp.GetRequiredService<IEmailService>());
-        services.AddScoped<IBookingPayments, BookingPayments>();
         services.AddScoped<IInstructorPayout, InstructorPayout>();
         services.AddScoped<IBookingNotifications, BookingNotifications>();
+        services.AddScoped<IInvoiceReferrals, InvoiceReferrals>();
+        services.AddScoped<IReceiptRenderer, ReceiptRenderer>();
+        services.AddScoped<IReceiptEmail>(sp => sp.GetRequiredService<IEmailService>());
         return services;
     }
 }
@@ -29,12 +30,6 @@ internal sealed class StripeOwnerQuery(MongoDbContext db) : IStripeOwnerQuery
     public Task<long> CountActiveRecipientsAsync(CancellationToken ct) =>
         db.GetCollection<OwnerProfile>("OwnerProfiles").CountDocumentsAsync(
             owner => owner.ReceivesStripePayouts == true && owner.IsActiveOwner == true, cancellationToken: ct);
-}
-
-internal sealed class SkuInvoiceQuery(MongoDbContext db) : ISkuInvoiceQuery
-{
-    public Task<bool> IsReferencedAsync(string skuId) =>
-        db.GetCollection<Invoice>("Invoices").Find(i => i.Lines.Any(l => l.VariantId == skuId)).AnyAsync();
 }
 
 internal sealed class LowStockNotifier(INotificationPublisher notifications) : ILowStockNotifier

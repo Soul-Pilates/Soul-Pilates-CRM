@@ -47,7 +47,7 @@ public class MerchandiseStockTests : IClassFixture<MongoFixture>, IAsyncLifetime
         _ctx = new MongoDbContext(options);
         _skuSvc = AccountingFixtureServices.Inventory(_ctx);
         _receiptSvc = new StockReceiptService(_ctx.Database, _skuSvc);
-        _invoiceSvc = new InvoiceService(_ctx, new NoopRenderer(), new NoopEmail(), _skuSvc, new SoulPilates.Tests.TestHelpers.NoOpAuditLogger());
+        _invoiceSvc = AccountingFixtureServices.Invoices(_ctx, new NoopRenderer(), new NoopEmail(), _skuSvc, new SoulPilates.Tests.TestHelpers.NoOpAuditLogger());
         return Task.CompletedTask;
     }
 
@@ -403,7 +403,7 @@ public class MerchandiseStockTests : IClassFixture<MongoFixture>, IAsyncLifetime
             DateTime? endTime, string reminderWindow) => Task.CompletedTask;
         public Task SendVerificationEmailAsync(string toEmail, string fullName, string token) => Task.CompletedTask;
         public Task SendReceiptAsync(string toEmail, string clientName,
-            SoulPilates.Core.DTOs.InvoiceReceiptModel receipt, byte[] pdfBytes) => Task.CompletedTask;
+            InvoiceReceiptModel receipt, byte[] pdfBytes) => Task.CompletedTask;
         public Task SendWaitlistPromotedAsync(string toEmail, string clientName, string bookingReference,
             string className, string instructorName, DateTime classTime, string format,
             DateTime? endTime) => Task.CompletedTask;

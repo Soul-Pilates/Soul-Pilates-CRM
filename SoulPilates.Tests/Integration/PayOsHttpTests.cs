@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using SoulPilates.API.Controllers;
+using SoulPilates.API.Middleware;
 using System.Net;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
@@ -23,7 +23,7 @@ public sealed class PayOsHttpFixture : ApiHttpFixture
 
     protected override void ConfigureTestServices(IServiceCollection services)
     {
-        services.RemoveAll<SoulPilates.Services.ISePaySource>();
+        services.RemoveAll<SoulPilates.Modules.Payments.Contracts.ISePaySource>();
         services.PostConfigureAll<Microsoft.Extensions.Http.HttpClientFactoryOptions>(o =>
             o.HttpMessageHandlerBuilderActions.Add(h => h.PrimaryHandler = new OfflineHandler(this)));
     }
@@ -77,9 +77,9 @@ public sealed class PayOsHttpFixture : ApiHttpFixture
         }
     }
 
-    public WebApplicationFactory<PaymentController> WithSePay() =>
+    public WebApplicationFactory<UnhandledExceptionMiddleware> WithSePay() =>
         _app.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
-            services.AddScoped<SoulPilates.Services.ISePaySource, SoulPilates.Services.SePaySettings>()));
+            services.AddScoped<SoulPilates.Modules.Payments.Contracts.ISePaySource, SoulPilates.Modules.Payments.Application.SePaySettings>()));
 
 }
 

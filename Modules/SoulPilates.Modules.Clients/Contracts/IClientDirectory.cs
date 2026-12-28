@@ -4,6 +4,9 @@ namespace SoulPilates.Modules.Clients.Contracts;
 // intentionally skip the manual CRM creation notification.
 public interface IClientDirectory
 {
+    Task<List<Client>> ListByIdsAsync(IEnumerable<string> ids);
+    Task<List<string?>> FindIdsByNameAsync(string pattern);
+    Task AdjustLifetimeValueAsync(string id, decimal amount);
     Task<Client?> GetByIdAsync(string id);
     Task ResetWinBackAsync(string clientId);
     Task<Client?> FindByPhoneAsync(string phone, string? countryCode);

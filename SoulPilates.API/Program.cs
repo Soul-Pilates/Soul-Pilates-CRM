@@ -1,6 +1,7 @@
 using SoulPilates.Modules.Identity;
 using SoulPilates.Modules.Staff;
 using SoulPilates.Modules.Billing;
+using SoulPilates.Modules.Payments;
 using SoulPilates.Modules.Memberships;
 using SoulPilates.Modules.Scheduling;
 using SoulPilates.Modules.Clients;
@@ -96,7 +97,6 @@ try
 
     builder.Services.AddSingleton<MongoDbContext>();
     builder.Services.AddScoped<IVoucherTrafficService, VoucherTrafficService>();
-    builder.Services.AddScoped<IInvoiceService, InvoiceService>();
 
     builder.Services.AddScoped<IPayrollService, PayrollService>();
     builder.Services.AddScoped<IAccountingService, AccountingService>();
@@ -118,14 +118,8 @@ try
     builder.Services.AddScoped<IEmailService, EmailService>();
     builder.Services.AddScoped<IAccountEmail>(sp => sp.GetRequiredService<IEmailService>());
 
-    builder.Services.AddScoped<PaymentService>();
-    builder.Services.AddScoped<IPaymentService>(sp => sp.GetRequiredService<PaymentService>());
-    builder.Services.AddScoped<IPayOsService>(sp => sp.GetRequiredService<PaymentService>());
-    builder.Services.AddScoped<SePaySettings>();
-    builder.Services.AddScoped<ISePaySource>(sp => sp.GetRequiredService<SePaySettings>());
-    builder.Services.AddHttpClient<IPayOsGateway, PayOsGateway>(http => http.Timeout = TimeSpan.FromSeconds(6))
-        .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
-    builder.Services.AddHostedService<PayOsReconciliationWorker>();
+    builder.Services.AddPaymentsModule();
+    builder.Services.AddPayOsGateway();
     builder.Services.AddSingleton<IDocumentRenderer, QuestPdfDocumentRenderer>();
 
     builder.Services.AddScoped<IOwnerService, OwnerService>();

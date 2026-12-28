@@ -61,6 +61,8 @@
   <ItemGroup>
     <ProjectReference Include="../Modules/SoulPilates.Modules.Billing/SoulPilates.Modules.Billing.csproj" />
     <Using Include="SoulPilates.Modules.Billing.Contracts" />
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Payments/SoulPilates.Modules.Payments.csproj" />
+    <Using Include="SoulPilates.Modules.Payments.Contracts" />
     <ProjectReference Include="../Modules/SoulPilates.Modules.Memberships/SoulPilates.Modules.Memberships.csproj" />
     <Using Include="SoulPilates.Modules.Memberships.Contracts" />
     <ProjectReference Include="../Modules/SoulPilates.Modules.Scheduling/SoulPilates.Modules.Scheduling.csproj" />
@@ -70,5 +72,6 @@
     <Using Include="SoulPilates.Modules.Memberships.Application" />
     <Using Include="SoulPilates.Modules.Scheduling.Application" />
     <Using Include="SoulPilates.Modules.Billing.Application" />
+    <Using Include="SoulPilates.Modules.Payments.Application" />
   </ItemGroup>
 </Project>

@@ -17,6 +17,8 @@ public static class SchedulingModule
         services.AddScoped<IClientActivity, ClientActivity>();
         services.AddScoped<IInstructorSchedule, InstructorSchedule>();
         services.AddScoped<IRentalSchedule, RentalSchedule>();
+        services.AddScoped<IInvoiceBookings, InvoiceBookings>();
+        services.AddScoped<ICheckoutBookings, CheckoutBookings>();
         services.AddControllers().AddApplicationPart(typeof(SchedulingModule).Assembly);
         return services;
     }

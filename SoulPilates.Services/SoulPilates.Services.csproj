@@ -14,7 +14,6 @@
     <PackageReference Include="Lib.Net.Http.WebPush" Version="3.3.1" />
     <PackageReference Include="MongoDB.Driver" Version="3.7.1" />
     <PackageReference Include="QuestPDF" Version="2026.2.4" />
-    <PackageReference Include="Stripe.net" Version="49.0.0" />
   </ItemGroup>
 
   <!-- IHttpContextAccessor (P4-S04 audit-logger) lives in ASP.NET Core's

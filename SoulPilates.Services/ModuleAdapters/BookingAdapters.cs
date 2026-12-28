@@ -1,16 +1,7 @@
 using SoulPilates.Core.Interfaces;
 using SoulPilates.Core.Notifications;
-using SoulPilates.Infrastructure.Data;
 
 namespace SoulPilates.Services;
-
-internal sealed class BookingPayments(MongoDbContext db) : IBookingPayments
-{
-    public async Task<IAsyncDisposable> TakeAsync(string scope) => await PaymentLock.TakeAsync(db, scope);
-    public Task EnsureMovableAsync(string attendanceId) => PaymentLock.EnsureMovableAsync(db, attendanceId);
-    public decimal DuoAwareTotal(string? format, decimal dropIn, int seats, decimal privateDuoPrice) =>
-        PaymentService.DuoAwareTotal(format, dropIn, seats, privateDuoPrice);
-}
 
 internal sealed class InstructorPayout : IInstructorPayout
 {
@@ -30,6 +21,7 @@ internal sealed class BookingNotifications(INotificationPublisher publisher) : I
 
     private static NotificationCategory Map(BookingEvent category) => category switch
     {
+        BookingEvent.PaymentReceived => NotificationCategory.PaymentReceived,
         BookingEvent.NoShow => NotificationCategory.NoShow,
         BookingEvent.NewBooking => NotificationCategory.NewBooking,
         BookingEvent.BookingCancelled => NotificationCategory.BookingCancelled,

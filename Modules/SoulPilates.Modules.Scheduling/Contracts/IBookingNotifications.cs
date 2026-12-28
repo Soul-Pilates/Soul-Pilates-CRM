@@ -1,6 +1,6 @@
 namespace SoulPilates.Modules.Scheduling.Contracts;
 
-public enum BookingEvent { NewBooking, NoShow, BookingCancelled, BookingRescheduled, ClassReassigned }
+public enum BookingEvent { NewBooking, NoShow, BookingCancelled, BookingRescheduled, ClassReassigned, PaymentReceived }
 
 public sealed class BookingPush
 {

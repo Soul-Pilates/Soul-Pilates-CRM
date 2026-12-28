@@ -2,6 +2,7 @@ using SoulPilates.Modules.Identity;
 using SoulPilates.Modules.Staff;
 using SoulPilates.Modules.Clients;
 using SoulPilates.Modules.Billing;
+using SoulPilates.Modules.Payments;
 using SoulPilates.Modules.Memberships;
 using SoulPilates.Modules.Scheduling;
 using Microsoft.AspNetCore.Mvc;
@@ -22,7 +23,9 @@ public class ModuleBoundaryTests
             a => a.Name!.StartsWith("SoulPilates."));
 
     [Theory]
-    [InlineData(typeof(BillingModule), "SoulPilates.SharedKernel", "SoulPilates.Modules.Catalog")]
+    [InlineData(typeof(PaymentsModule), "SoulPilates.SharedKernel",
+        "SoulPilates.Modules.Billing", "SoulPilates.Modules.Memberships", "SoulPilates.Modules.Scheduling", "SoulPilates.Modules.Clients", "SoulPilates.Modules.Staff", "SoulPilates.Modules.Catalog", "SoulPilates.Modules.Identity", "SoulPilates.Modules.Administration")]
+    [InlineData(typeof(BillingModule), "SoulPilates.Modules.Clients", "SoulPilates.Modules.Memberships", "SoulPilates.Modules.Administration", "SoulPilates.SharedKernel", "SoulPilates.Modules.Catalog")]
     [InlineData(typeof(MembershipsModule), "SoulPilates.SharedKernel", "SoulPilates.Modules.Clients", "SoulPilates.Modules.Catalog", "SoulPilates.Modules.Administration")]
     [InlineData(typeof(SchedulingModule), "SoulPilates.SharedKernel", "SoulPilates.Modules.Billing", "SoulPilates.Modules.Memberships", "SoulPilates.Modules.Clients", "SoulPilates.Modules.Staff", "SoulPilates.Modules.Identity", "SoulPilates.Modules.Administration", "SoulPilates.Modules.Catalog")]
     [InlineData(typeof(ClientsModule), "SoulPilates.SharedKernel", "SoulPilates.Modules.Administration")]

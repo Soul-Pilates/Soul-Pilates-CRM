@@ -38,7 +38,7 @@ public class PaymentServiceWebhookTests : IClassFixture<MongoFixture>, IAsyncLif
     public Task DisposeAsync() => Task.CompletedTask;
 
     private PaymentService BuildService(bool enabled, string secretKey = "", string webhookSecret = "") =>
-        new PaymentService(
+        AccountingFixtureServices.Payments(
             _mongo.Context,
             new StubSettingsService(enabled, secretKey, webhookSecret),
             NullLogger<PaymentService>.Instance,

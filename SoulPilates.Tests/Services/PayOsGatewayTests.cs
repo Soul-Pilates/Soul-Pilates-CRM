@@ -58,7 +58,7 @@ public class PayOsGatewayTests(MongoFixture mongo) : IClassFixture<MongoFixture>
     public async Task Signed_requests_must_receive_signed_responses_and_disabled_links_still_verify()
     {
         using var http = new HttpClient(new Handler());
-        var g = new PayOsGateway(http, mongo.Context, new ConfigurationManager { ["JwtSettings:Secret"] = "test-only-master" });
+        var g = new PayOsGateway(http, mongo.Context.Database, new ConfigurationManager { ["JwtSettings:Secret"] = "test-only-master" });
         await g.ConfigureAsync(new(true, "test-client", "test-api", "unit-test-key", "https://studio.test/result"));
         var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => g.CreateAsync(new PayOsAttempt
             { Amount = 150000, OrderCode = 1234, ExpiresAt = DateTimeOffset.FromUnixTimeSeconds(1800000000).UtcDateTime }));

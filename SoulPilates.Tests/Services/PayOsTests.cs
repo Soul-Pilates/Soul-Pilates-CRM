@@ -44,10 +44,10 @@ public class PayOsTests : IClassFixture<MongoFixture>, IAsyncLifetime
         var audit = new NoOpAuditLogger();
         var email = new NoOpEmailService();
         var wallet = new NoOpWalletService();
-        invoices = new(db, new Renderer(), email, AccountingFixtureServices.Inventory(db, notifications), audit);
-        service = new(db, settings, NullLogger<PaymentService>.Instance, audit, notifications, invoices, wallet, email, gateway);
-        sePay = new(db, settings, NullLogger<PaymentService>.Instance, audit, notifications, invoices, wallet, email, gateway, Config);
-        schedule = new(db.Database, new BookingInvoices(db.Database), new BookingPayments(db),
+        invoices = AccountingFixtureServices.Invoices(db, new Renderer(), email, AccountingFixtureServices.Inventory(db, notifications), audit);
+        service = AccountingFixtureServices.Payments(db, settings, NullLogger<PaymentService>.Instance, audit, notifications, invoices, wallet, email, gateway);
+        sePay = AccountingFixtureServices.Payments(db, settings, NullLogger<PaymentService>.Instance, audit, notifications, invoices, wallet, email, gateway, Config);
+        schedule = new(db.Database, new BookingInvoices(db.Database, new InvoicePayments(db.Database)), new BookingPayments(db.Database),
             new StaffDirectory(db.Database), new BookingPackages(db.Database), new ClientDirectory(db.Database),
             new ProductService(db.Database), new RosterAccounts(db.Database), new InstructorPayout(),
             wallet, null!, new BookingNotifications(notifications), email, settings, invoices);
@@ -556,8 +556,8 @@ public class PayOsTests : IClassFixture<MongoFixture>, IAsyncLifetime
     {
         await Deposit();
         var original = await Bills.Find(_ => true).SingleAsync();
-        var customerBookings = new CustomerBookingService(db.Database, new BookingInvoices(db.Database),
-            new BookingPayments(db), new RescheduleHistory(db.Database),
+        var customerBookings = new CustomerBookingService(db.Database, new BookingInvoices(db.Database, new InvoicePayments(db.Database)),
+            new BookingPayments(db.Database), new RescheduleHistory(db.Database),
             new NoOpEmailService(), AccountingFixtureServices.Settings(db), new NoOpWalletService(), null!,
             new BookingNotifications(new NoOpNotificationPublisher()));
         await Rows<CustomerAccount>("CustomerAccounts").InsertOneAsync(new CustomerAccount { ClientId = client });

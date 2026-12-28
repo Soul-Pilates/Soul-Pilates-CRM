@@ -54,4 +54,8 @@ internal sealed class BookingPackages(IMongoDatabase db) : IBookingPackages
             .FirstOrDefault(p => creditsNeeded <= 0 || p.CreditsRemaining >= creditsNeeded)
             ?.Id;
     }
+
+    public Task<bool> HasActiveAsync(string clientId) =>
+        _clientPackages.Find(p => p.ClientId == clientId && p.Status == "ACTIVE" &&
+            p.CreditsRemaining > 0 && (p.ExpiryDate == null || p.ExpiryDate > DateTime.UtcNow)).AnyAsync();
 }

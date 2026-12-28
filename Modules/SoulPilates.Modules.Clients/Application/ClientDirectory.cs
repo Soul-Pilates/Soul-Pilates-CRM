@@ -81,4 +81,14 @@ internal sealed class ClientDirectory(IMongoDatabase db) : IClientDirectory
     public Task ResetWinBackAsync(string clientId) =>
         _clients.UpdateOneAsync(c => c.Id == clientId,
             Builders<Client>.Update.Set(c => c.WinBackEmailSentAt, (DateTime?)null));
+
+    public Task<List<Client>> ListByIdsAsync(IEnumerable<string> ids) =>
+        _clients.Find(c => ids.Contains(c.Id!)).ToListAsync();
+
+    public Task<List<string?>> FindIdsByNameAsync(string pattern) =>
+        _clients.Find(Builders<Client>.Filter.Regex(c => c.FullName, new MongoDB.Bson.BsonRegularExpression(pattern, "i")))
+            .Project(c => c.Id).ToListAsync();
+
+    public Task AdjustLifetimeValueAsync(string id, decimal amount) =>
+        _clients.UpdateOneAsync(c => c.Id == id, Builders<Client>.Update.Inc(c => c.LifetimeValue, amount));
 }

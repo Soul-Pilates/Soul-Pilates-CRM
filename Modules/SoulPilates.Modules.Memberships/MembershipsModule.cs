@@ -13,6 +13,7 @@ public static class MembershipsModule
         services.AddScoped<IBookingPackages, BookingPackages>();
         services.AddScoped<IClientCredits, ClientCredits>();
         services.AddScoped<IRentalPackages, RentalPackages>();
+        services.AddScoped<IPackageProvisioning, PackageProvisioning>();
         services.AddControllers().AddApplicationPart(typeof(MembershipsModule).Assembly);
         return services;
     }
