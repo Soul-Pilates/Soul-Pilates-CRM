@@ -53,7 +53,7 @@ public class AnalyticsServiceTests : IClassFixture<MongoFixture>, IAsyncLifetime
             DatabaseName = dbName,
         });
         _ctx = new MongoDbContext(options);
-        _analytics = new AnalyticsService(_ctx);
+        _analytics = new AnalyticsService(_ctx.Database);
 
         _invoices = _ctx.GetCollection<Invoice>("Invoices");
         _attendances = _ctx.GetCollection<Attendance>("Attendances");

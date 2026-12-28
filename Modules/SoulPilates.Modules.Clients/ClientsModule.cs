@@ -11,6 +11,7 @@ public static class ClientsModule
         services.AddScoped<IClientService, ClientService>();
         services.AddScoped<IClientDirectory, ClientDirectory>();
         services.AddControllers().AddApplicationPart(typeof(ClientsModule).Assembly);
+        services.AddScoped<IEmailClients, EmailClients>();
         return services;
     }
 }

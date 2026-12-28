@@ -2,6 +2,8 @@
   <Target Name="CheckModuleBoundaries" BeforeTargets="ResolveProjectReferences">
     <Error Condition="'$(MSBuildProjectName)' == 'SoulPilates.SharedKernel' and '@(ProjectReference)' != ''"
            Text="SharedKernel must not reference application projects." />
+    <Error Condition="'$(MSBuildProjectName)' == 'SoulPilates.Core' and '%(ProjectReference.Filename)' != 'SoulPilates.SharedKernel'"
+           Text="Core may only reference SharedKernel." />
     <Error Condition="$(MSBuildProjectName.StartsWith('SoulPilates.Modules.')) and '%(ProjectReference.Filename)' != 'SoulPilates.SharedKernel' and !$([System.String]::Copy('%(ProjectReference.Filename)').StartsWith('SoulPilates.Modules.'))"
            Text="$(MSBuildProjectName) cannot reference %(ProjectReference.Filename)." />
   </Target>

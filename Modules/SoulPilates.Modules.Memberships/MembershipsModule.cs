@@ -15,6 +15,7 @@ public static class MembershipsModule
         services.AddScoped<IRentalPackages, RentalPackages>();
         services.AddScoped<IPackageProvisioning, PackageProvisioning>();
         services.AddControllers().AddApplicationPart(typeof(MembershipsModule).Assembly);
+        services.AddScoped<IRetentionPackages, RetentionPackages>();
         return services;
     }
 }

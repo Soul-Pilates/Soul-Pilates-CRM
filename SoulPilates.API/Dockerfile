@@ -25,6 +25,8 @@ COPY Modules/SoulPilates.Modules.Billing/SoulPilates.Modules.Billing.csproj Modu
 COPY Modules/SoulPilates.Modules.Accounting/SoulPilates.Modules.Accounting.csproj Modules/SoulPilates.Modules.Accounting/
 COPY Modules/SoulPilates.Modules.Payroll/SoulPilates.Modules.Payroll.csproj Modules/SoulPilates.Modules.Payroll/
 COPY Modules/SoulPilates.Modules.Marketing/SoulPilates.Modules.Marketing.csproj Modules/SoulPilates.Modules.Marketing/
+COPY Modules/SoulPilates.Modules.Reporting/SoulPilates.Modules.Reporting.csproj Modules/SoulPilates.Modules.Reporting/
+COPY Modules/SoulPilates.Modules.Notifications/SoulPilates.Modules.Notifications.csproj Modules/SoulPilates.Modules.Notifications/
 COPY Modules/SoulPilates.Modules.Payments/SoulPilates.Modules.Payments.csproj Modules/SoulPilates.Modules.Payments/
 COPY Modules/SoulPilates.Modules.Equipment/SoulPilates.Modules.Equipment.csproj Modules/SoulPilates.Modules.Equipment/
 COPY SoulPilates.Core/*.csproj                 SoulPilates.Core/

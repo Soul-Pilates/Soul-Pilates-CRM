@@ -85,4 +85,12 @@
     <Using Include="SoulPilates.Modules.Payroll.Application" />
     <Using Include="SoulPilates.Modules.Accounting.Application" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Notifications/SoulPilates.Modules.Notifications.csproj" />
+    <Using Include="SoulPilates.Modules.Notifications.Contracts" />
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Reporting/SoulPilates.Modules.Reporting.csproj" />
+    <Using Include="SoulPilates.Modules.Reporting.Contracts" />
+    <Using Include="SoulPilates.Modules.Notifications.Application" />
+    <Using Include="SoulPilates.Modules.Reporting.Application" />
+  </ItemGroup>
 </Project>

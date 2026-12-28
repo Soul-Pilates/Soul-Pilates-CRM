@@ -4,7 +4,7 @@
 
 Backend .NET 10 chạy trong một tiến trình ASP.NET Core và dùng chung MongoDB. Mỗi module sở hữu nghiệp vụ và các collection của mình. API Host cấu hình JWT, middleware, logging, Swagger và đăng ký module. Astro tiếp tục gọi HTTP API hiện hành. Migration vẫn là CLI riêng.
 
-Giai đoạn 1 đã tách Equipment. Giai đoạn 2 đã tách Media, Catalog, Administration và phần truy vấn của StudioRentals. Giai đoạn 3 đã tách Identity, Clients và Staff. Giai đoạn 4 đã tách Memberships, Scheduling và phần hóa đơn phục vụ đặt lịch, thuê phòng. Giai đoạn 5 đã tách các luồng hóa đơn và thanh toán vào Billing và Payments. Giai đoạn 6 đã tách Accounting, Payroll và phần đối tác, đánh giá của Marketing. Các chức năng còn lại chạy qua Core, Services và Infrastructure hiện có. SharedKernel chứa PagedResult<T>, BaseEntity cùng thuộc tính BSON và SettingsEncryptionHelper dùng chung giữa cấu hình Stripe và PayOS. MongoDbContext vẫn ở Infrastructure. Host lấy IMongoDatabase từ context này để module có thể sử dụng cùng kết nối và database mà không tham chiếu các project cũ.
+Giai đoạn 1 đã tách Equipment. Giai đoạn 2 đã tách Media, Catalog, Administration và phần truy vấn của StudioRentals. Giai đoạn 3 đã tách Identity, Clients và Staff. Giai đoạn 4 đã tách Memberships, Scheduling và phần hóa đơn phục vụ đặt lịch, thuê phòng. Giai đoạn 5 đã tách các luồng hóa đơn và thanh toán vào Billing và Payments. Giai đoạn 6 đã tách Accounting, Payroll và phần đối tác, đánh giá của Marketing. Giai đoạn 7 đã hoàn thiện Marketing, tách Notifications và Reporting. Host giữ DevSeedController và đăng ký trình dựng PDF từ Services. SharedKernel chứa PagedResult<T>, BaseEntity cùng thuộc tính BSON và SettingsEncryptionHelper dùng chung giữa cấu hình Stripe và PayOS. MongoDbContext vẫn ở Infrastructure. Host lấy IMongoDatabase từ context này để module có thể sử dụng cùng kết nối và database mà không tham chiếu các project cũ.
 
 ## Equipment
 
@@ -26,7 +26,7 @@ Giai đoạn 1 đã tách Equipment. Giai đoạn 2 đã tách Media, Catalog, A
 
 Host đăng ký AddLegacyModuleAdapters để kết nối các interface với Services. StudioRentals dùng IStaffService để tạo giảng viên và IRentalStaffQuery để tra cứu hồ sơ. Controller StudioRentalOperations thuộc Scheduling từ giai đoạn 4.
 
-Các model Product, MerchandiseSku, GlobalSettings và AuditLog trong Contracts giữ định dạng BSON và JSON cũ để những chỗ đọc dữ liệu, snapshot hóa đơn và Migration tiếp tục dùng được. Core tham chiếu Catalog và Administration cho các kiểu dùng chung trong giai đoạn chuyển tiếp. Các module không tham chiếu ngược về Core. Một số service cũ vẫn đọc Products trực tiếp. Seed, simulator và Migration còn truy cập riêng phục vụ nhập dữ liệu. SettingsService hiện ghi Settings và MonthlyAllocationOverrides. Tên GlobalSettings trong một số lệnh Migration cũ được giữ nguyên.
+Các model Product, MerchandiseSku, GlobalSettings và AuditLog trong Contracts giữ định dạng BSON và JSON cũ để những chỗ đọc dữ liệu, snapshot hóa đơn và Migration tiếp tục dùng được. Từ giai đoạn 7, Core chỉ tham chiếu SharedKernel trong solution. Các module không tham chiếu ngược về Core. Reporting đọc Products để lập báo cáo. Seed, simulator và Migration còn truy cập riêng phục vụ nhập dữ liệu. SettingsService hiện ghi Settings và MonthlyAllocationOverrides. Tên GlobalSettings trong một số lệnh Migration cũ được giữ nguyên.
 
 ## Giai đoạn 3
 
@@ -54,7 +54,7 @@ Các test PeopleHttpTests chạy với JWT thật do API kiểm thử cấp. Ema
 
 Scheduling gọi IWalletService và IBookingPackages. Memberships không tham chiếu project Scheduling. IPackageSessions xử lý cả mã điểm danh trực tiếp, mã thu tại quầy `pos-collect-…` và mã lớp `pos-walkin-…`. Dòng lịch sử không có mã hợp lệ vẫn hiển thị với thông tin lớp để trống. Không ghi lại sổ giao dịch cũ.
 
-Media gọi Staff và Scheduling qua contract để cập nhật ảnh. StudioRentals lấy dữ liệu qua IRentalSchedule, IRentalPackages và IRentalBilling. IBookingPayments chuyển yêu cầu khóa và tính giá lớp đôi sang Payments từ giai đoạn 5. Payroll triển khai IInstructorPayout từ giai đoạn 6. Services tiếp tục gửi email và thông báo. Host đăng ký AddSessionCompletionWorker sau các tác vụ khởi tạo.
+Media gọi Staff và Scheduling qua contract để cập nhật ảnh. StudioRentals lấy dữ liệu qua IRentalSchedule, IRentalPackages và IRentalBilling. IBookingPayments chuyển yêu cầu khóa và tính giá lớp đôi sang Payments từ giai đoạn 5. Payroll triển khai IInstructorPayout từ giai đoạn 6. Notifications gửi email và thông báo từ giai đoạn 7. Host đăng ký AddSessionCompletionWorker sau các tác vụ khởi tạo.
 
 BookingCreditHttpTests kiểm tra thu buổi, hủy hai lần chỉ hoàn một lần, đôn khách chờ, lịch sử giao dịch, đóng băng gói và đổi lịch kèm liên kết hóa đơn. Đối chiếu với giai đoạn 3 cho thấy lỗi 500 ở truy vấn lịch sử có mã tại quầy, đã sửa ở bước đọc. Khi thu buổi cho lượt đặt hiện có bằng PACKAGE_CREDIT, API kiểm tra ClassBlueprintId trước khi đổi số ghế hoặc trừ buổi vì ProductId trên hóa đơn yêu cầu ObjectId. Lớp thiếu mã vẫn trả HTTP 400, số dư và số ghế được giữ nguyên.
 
@@ -71,7 +71,7 @@ BookingCreditHttpTests kiểm tra thu buổi, hủy hai lần chỉ hoàn một 
 1. Host gọi AddPaymentsModule để đăng ký IPaymentService và IPayOsService dùng cùng một PaymentService trong mỗi scope. Bản STANDARD gọi AddPayOsGateway. Bản PAYOS_SIMULATOR dùng LocalSimulator của host, chỉ có trong bản build thử nghiệm.
 2. Payments tham chiếu Scheduling và Billing. Chiều ngược lại đi qua IBookingPayments và IInvoicePayments. Billing sở hữu Invoices. Payments sở hữu các thao tác ghi sổ Payments. Kiểu Payment vẫn trong Billing.Contracts vì là một phần của IInvoiceService.
 3. Giữ các khóa MongoDB theo mã lượt đặt, hóa đơn và cấp số. Lệnh xác nhận chỗ chỉ chuyển từ RESERVED sang BOOKED khi khớp phương thức, số ghế và lớp. Webhook và đối soát dùng lại cơ chế kiểm tra tham chiếu giao dịch và trạng thái đơn hàng. Không tự xóa khóa tồn đọng sau khi tiến trình dừng bất thường. Đối chiếu giao dịch trước khi xử lý.
-4. Payroll triển khai IInvoiceReferrals để tính hoa hồng giới thiệu từ giai đoạn 6. IReceiptRenderer vẫn dựng PDF trong Services. Email và thông báo vẫn dùng dịch vụ hiện tại. Báo cáo, seed và Migration tiếp tục đọc các model BSON qua Contracts. Không cần chuyển đổi dữ liệu.
+4. Payroll triển khai IInvoiceReferrals để tính hoa hồng giới thiệu từ giai đoạn 6. IReceiptRenderer vẫn dựng PDF trong Services. Notifications triển khai IReceiptEmail từ giai đoạn 7. Báo cáo, seed và Migration tiếp tục đọc các model BSON qua Contracts. Không cần chuyển đổi dữ liệu.
 
 ### Kiểm thử thanh toán
 
@@ -97,9 +97,35 @@ FinanceHttpTests kiểm tra các mốc tháng, chạy lại bảng lương khi t
 dotnet test SoulPilates.Tests --filter 'FullyQualifiedName~Architecture|FullyQualifiedName~FinanceHttpTests'
 ```
 
+## Giai đoạn 7
+
+### Marketing
+
+Marketing quản lý khuyến mãi, voucher, ưu đãi, thống kê truy cập, Meta và TikTok. Khi dùng voucher hoặc mã khuyến mãi, Marketing tăng bộ đếm có điều kiện và lưu lần sử dụng. Billing gắn mã lần sử dụng vào hóa đơn qua IInvoiceRedemptions. Đây vẫn là các thao tác riêng biệt như trước. Identity cung cấp nguồn đăng ký qua ISignupSources. Scheduling trả mã ưu đãi của các lượt đặt đủ điều kiện qua IOfferBookings.
+
+### Notifications
+
+Host gọi AddNotificationsModule trước Scheduling và AddPushWorkers sau Accounting để giữ thứ tự khởi động. Năm tác vụ email xử lý nhắc lịch, khách lâu chưa quay lại, mời đánh giá, sinh nhật và VIP. Một hàng đợi dùng chung chuyển thông báo đến PushDispatcherService. ClassReminderJob nhắc giảng viên. NotificationSeederHostedService tạo quy tắc mặc định khi khởi động.
+
+- Identity cung cấp INotificationUsers để đọc người nhận và lưu lựa chọn của tài khoản đang đăng nhập.
+- Clients cung cấp IEmailClients để lọc người nhận và lưu trạng thái email. Memberships cung cấp IRetentionPackages để duyệt theo lô các gói đủ điều kiện.
+- Scheduling cung cấp IReminderSchedule để lọc lớp, kiểm tra lần tham dự đầu tiên, đếm buổi và đánh dấu đã xử lý. Staff cung cấp hồ sơ giảng viên.
+
+### Reporting
+
+AnalyticsService chỉ đọc Invoices, Payments, Attendances, CalendarSessions, ClassBlueprints, Clients, ClientPackages, Products, StaffPayables, OwnerDistributions và Expenses. IPayrollService tính tổng hoa hồng cho báo cáo. ExportService đọc danh sách collection nghiệp vụ để xuất XLSX, CSV hoặc JSON. Bản sao lưu đầy đủ vẫn đọc tất cả collection. Cả hai API xuất dữ liệu chỉ dành cho Admin.
+
+### Kiểm thử
+
+OutreachHttpTests kiểm tra tranh chấp khi dùng voucher cuối, nguồn đăng ký theo kỳ, tùy chọn thông báo, hủy nhận email, doanh thu sau phí và quyền xuất dữ liệu. NotificationWorkerTests kiểm tra đăng ký tám tác vụ nền và chạy khởi tạo quy tắc hai lần trên MongoDB thử nghiệm. Không gửi email hoặc push thật.
+
+```sh
+dotnet test SoulPilates.Tests --filter 'FullyQualifiedName~Architecture|FullyQualifiedName~Integration|FullyQualifiedName~ReminderServiceTests|FullyQualifiedName~BookingReminderBackgroundServiceTests'
+```
+
 ## Bản đồ chuyển đổi
 
-Sáu đợt đầu đã được triển khai với các ngoại lệ nêu trên. Các dòng sau là đích chuyển đổi theo đợt. Một số collection vẫn có thể được nhiều service cũ truy cập trong thời gian chuyển tiếp.
+Bảy đợt đầu đã được triển khai với các ngoại lệ nêu trên. Các dòng sau là đích chuyển đổi theo đợt. Một số collection vẫn có thể được nhiều service cũ truy cập trong thời gian chuyển tiếp.
 
 | Đợt | Module | Collection hoặc nguồn dữ liệu chính |
 | --- | --- | --- |
@@ -120,10 +146,10 @@ Sáu đợt đầu đã được triển khai với các ngoại lệ nêu trên
 | 6 | Marketing | Partners, ReviewUploads |
 | 7 | Marketing | Promotions, PromoRedemptions, VoucherBatches, VoucherRedemptions, VoucherTrafficLogs, VisitorEvents |
 | 7 | Notifications | EmailLogs, NotificationRules, PushSubscriptions |
-| 7 | Reporting | Truy vấn chỉ đọc được liệt kê khi tách từng báo cáo |
+| 7 | Reporting | Đọc dữ liệu nghiệp vụ và xuất báo cáo, không sở hữu collection riêng |
 | 8 | Migration | MigrationImportLog và lệnh nhập dữ liệu qua contract của từng module |
 
-Giai đoạn 7 hoàn thiện Marketing và tách Notifications, Reporting. Các truy vấn trực tiếp từ báo cáo, nhắc lịch và Migration sẽ chuyển dần theo từng đợt. Nếu chủ sở hữu chưa chuyển đổi, khai báo interface bên module sử dụng và đăng ký adapter cho service cũ ở host. Khi thay đổi luồng thanh toán, kiểm tra lại webhook lặp, khóa thanh toán và cả hai cấu hình build. Chỉ bỏ các project cũ khi API, tác vụ nền và Migration đã chuyển hết phụ thuộc.
+Giai đoạn 8 chuyển các lệnh nhập dữ liệu của Migration sang contract của module sở hữu dữ liệu. Giữ chế độ dry-run, dấu vết MigrationImportLog và khả năng chạy lại. Khi thay đổi luồng thanh toán, kiểm tra lại webhook lặp, khóa thanh toán và cả hai cấu hình build. Chỉ bỏ các project cũ khi API, tác vụ nền và Migration đã chuyển hết phụ thuộc.
 
 ## Cách thêm module
 

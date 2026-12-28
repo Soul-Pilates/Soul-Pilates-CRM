@@ -1,5 +1,4 @@
 using FluentAssertions;
-using SoulPilates.Core.DTOs;
 using SoulPilates.Services;
 using Xunit;
 

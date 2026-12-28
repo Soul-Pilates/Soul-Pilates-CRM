@@ -17,7 +17,8 @@ using SoulPilates.Modules.Equipment;
 using SoulPilates.API.Extensions;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
-using System.Threading.Channels;
+using SoulPilates.Modules.Reporting;
+using SoulPilates.Modules.Notifications;
 using SoulPilates.Core.Configuration;
 using SoulPilates.Core.Interfaces;
 using SoulPilates.Infrastructure.Data;
@@ -99,33 +100,10 @@ try
         builder.Configuration.GetSection("MongoDbSettings"));
 
     builder.Services.AddSingleton<MongoDbContext>();
-    builder.Services.AddScoped<IVoucherTrafficService, VoucherTrafficService>();
-
-    builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
-    // First-party web-analytics (visitor + booking-funnel tracking).
-    builder.Services.AddHttpClient("geoip");
-    builder.Services.AddSingleton<IGeoIpResolver, GeoIpResolver>();
-    builder.Services.AddScoped<IVisitorAnalyticsService, VisitorAnalyticsService>();
-
-    builder.Services.AddScoped<IVoucherService, VoucherService>();
-    builder.Services.AddScoped<IPromotionService, PromotionService>();
-    builder.Services.AddScoped<IEmailLogService, EmailLogService>();
-    builder.Services.AddScoped<IExportService, ExportService>();
-    builder.Services.AddScoped<IEmailService, EmailService>();
-    builder.Services.AddScoped<IAccountEmail>(sp => sp.GetRequiredService<IEmailService>());
 
     builder.Services.AddPaymentsModule();
     builder.Services.AddPayOsGateway();
     builder.Services.AddSingleton<IDocumentRenderer, QuestPdfDocumentRenderer>();
-
-    builder.Services.AddScoped<IReminderService, ReminderService>();
-    builder.Services.AddScoped<IRetentionReminderService, RetentionReminderService>();
-    builder.Services.AddScoped<IReviewRequestService, ReviewRequestService>();
-    builder.Services.AddScoped<IBirthdayEmailService, BirthdayEmailService>();
-    builder.Services.AddScoped<IVipEmailService, VipEmailService>();
-    // Meta (Facebook/Instagram) Conversions API — server-side event sender.
-    builder.Services.AddHttpClient<IMetaConversionsService, MetaConversionsService>();
-    builder.Services.AddHttpClient<ITiktokEventsService, TiktokEventsService>();
 
     builder.Services.AddSingleton(sp => sp.GetRequiredService<MongoDbContext>().Database);
     builder.Services.AddLegacyModuleAdapters();
@@ -139,33 +117,15 @@ try
     builder.Services.AddCatalogModule();
     builder.Services.AddAdministrationModule();
 
-    builder.Services.AddHostedService<BookingReminderBackgroundService>();
-    builder.Services.AddHostedService<RetentionReminderBackgroundService>();
-    builder.Services.AddHostedService<ReviewRequestBackgroundService>();
-    builder.Services.AddHostedService<BirthdayEmailBackgroundService>();
-    builder.Services.AddHostedService<VipEmailBackgroundService>();
-
+    builder.Services.AddNotificationsModule(builder.Configuration);
+    builder.Services.AddReportingModule();
     builder.Services.AddSchedulingModule();
     builder.Services.AddIdentityModule(builder.Configuration);
     builder.Services.AddMarketingModule();
     builder.Services.AddPayrollModule();
     builder.Services.AddAccountingModule();
 
-    // ── PWA Web Push (P5-PWA) ────────────────────────────────────────
-    //
-    // The Channel decouples "a controller wants to send a push" from "the
-    // HTTP call to FCM/APNs has happened". Singleton so producers + the
-    // single-consumer PushDispatcherService share one queue.
-    builder.Services.Configure<WebPushSettings>(
-        builder.Configuration.GetSection("WebPush"));
-    builder.Services.AddSingleton(_ => Channel.CreateUnbounded<PushJob>(
-        new UnboundedChannelOptions { SingleReader = true, SingleWriter = false }));
-    builder.Services.AddScoped<IPushService, PushService>();
-    builder.Services.AddScoped<INotificationRuleService, NotificationRuleService>();
-    builder.Services.AddScoped<INotificationPublisher, NotificationPublisher>();
-    builder.Services.AddHostedService<PushDispatcherService>();
-    builder.Services.AddHostedService<ClassReminderJob>();
-    builder.Services.AddHostedService<SoulPilates.API.HostedServices.NotificationSeederHostedService>();
+    builder.Services.AddPushWorkers();
     // UpdateCheckerService (covert remote kill-switch) intentionally NOT registered —
     // it self-shut-down the app on a ~60s timer whenever an external server was unreachable.
 

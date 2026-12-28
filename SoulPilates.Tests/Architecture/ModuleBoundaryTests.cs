@@ -1,3 +1,5 @@
+using SoulPilates.Modules.Notifications;
+using SoulPilates.Modules.Reporting;
 using SoulPilates.Modules.Identity;
 using SoulPilates.Modules.Staff;
 using SoulPilates.Modules.Clients;
@@ -25,6 +27,11 @@ public class ModuleBoundaryTests
         Assert.DoesNotContain(typeof(BaseEntity).Assembly.GetReferencedAssemblies(),
             a => a.Name!.StartsWith("SoulPilates."));
 
+    [Fact]
+    public void Core_does_not_depend_on_business_modules() =>
+        Assert.DoesNotContain(typeof(SoulPilates.Core.Entities.MigrationImportLog).Assembly.GetReferencedAssemblies(),
+            a => a.Name!.StartsWith("SoulPilates.Modules."));
+
     [Theory]
     [InlineData(typeof(PaymentsModule), "SoulPilates.SharedKernel",
         "SoulPilates.Modules.Billing", "SoulPilates.Modules.Memberships", "SoulPilates.Modules.Scheduling", "SoulPilates.Modules.Clients", "SoulPilates.Modules.Staff", "SoulPilates.Modules.Catalog", "SoulPilates.Modules.Identity", "SoulPilates.Modules.Administration")]
@@ -32,7 +39,11 @@ public class ModuleBoundaryTests
     [InlineData(typeof(MembershipsModule), "SoulPilates.SharedKernel", "SoulPilates.Modules.Clients", "SoulPilates.Modules.Catalog", "SoulPilates.Modules.Administration")]
     [InlineData(typeof(SchedulingModule), "SoulPilates.SharedKernel", "SoulPilates.Modules.Billing", "SoulPilates.Modules.Memberships", "SoulPilates.Modules.Clients", "SoulPilates.Modules.Staff", "SoulPilates.Modules.Identity", "SoulPilates.Modules.Administration", "SoulPilates.Modules.Catalog")]
     [InlineData(typeof(MarketingModule), "SoulPilates.SharedKernel",
-        "SoulPilates.Modules.Staff", "SoulPilates.Modules.Media")]
+        "SoulPilates.Modules.Staff", "SoulPilates.Modules.Media", "SoulPilates.Modules.Administration", "SoulPilates.Modules.Catalog", "SoulPilates.Modules.Billing", "SoulPilates.Modules.Identity", "SoulPilates.Modules.Scheduling")]
+    [InlineData(typeof(NotificationsModule), "SoulPilates.SharedKernel",
+        "SoulPilates.Modules.Administration", "SoulPilates.Modules.Catalog", "SoulPilates.Modules.Identity", "SoulPilates.Modules.Clients", "SoulPilates.Modules.Staff", "SoulPilates.Modules.Memberships", "SoulPilates.Modules.Scheduling", "SoulPilates.Modules.Billing", "SoulPilates.Modules.Accounting")]
+    [InlineData(typeof(ReportingModule), "SoulPilates.SharedKernel", "SoulPilates.Modules.Administration",
+        "SoulPilates.Modules.Catalog", "SoulPilates.Modules.Clients", "SoulPilates.Modules.Memberships", "SoulPilates.Modules.Scheduling", "SoulPilates.Modules.Billing", "SoulPilates.Modules.Payroll", "SoulPilates.Modules.Accounting")]
     [InlineData(typeof(PayrollModule), "SoulPilates.SharedKernel",
         "SoulPilates.Modules.Staff", "SoulPilates.Modules.Scheduling", "SoulPilates.Modules.Billing", "SoulPilates.Modules.Memberships", "SoulPilates.Modules.Catalog", "SoulPilates.Modules.Administration", "SoulPilates.Modules.Clients", "SoulPilates.Modules.Marketing")]
     [InlineData(typeof(AccountingModule), "SoulPilates.SharedKernel",

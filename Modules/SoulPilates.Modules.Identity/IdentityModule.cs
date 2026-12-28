@@ -25,6 +25,8 @@ public static class IdentityModule
         services.AddScoped<IRescheduleHistory, RescheduleHistory>();
         services.AddScoped<IRosterAccounts, RosterAccounts>();
         services.AddControllers().AddApplicationPart(typeof(IdentityModule).Assembly);
+        services.AddScoped<ISignupSources, SignupSources>();
+        services.AddScoped<INotificationUsers, NotificationUsers>();
         return services;
     }
 }

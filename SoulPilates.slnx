@@ -16,6 +16,8 @@
     <Project Path="Modules/SoulPilates.Modules.Accounting/SoulPilates.Modules.Accounting.csproj" />
     <Project Path="Modules/SoulPilates.Modules.Payroll/SoulPilates.Modules.Payroll.csproj" />
     <Project Path="Modules/SoulPilates.Modules.Marketing/SoulPilates.Modules.Marketing.csproj" />
+    <Project Path="Modules/SoulPilates.Modules.Reporting/SoulPilates.Modules.Reporting.csproj" />
+    <Project Path="Modules/SoulPilates.Modules.Notifications/SoulPilates.Modules.Notifications.csproj" />
     <Project Path="Modules/SoulPilates.Modules.Payments/SoulPilates.Modules.Payments.csproj" />
     <Project Path="Modules/SoulPilates.Modules.Staff/SoulPilates.Modules.Staff.csproj" />
     <Project Path="Modules/SoulPilates.Modules.Clients/SoulPilates.Modules.Clients.csproj" />

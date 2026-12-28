@@ -2,7 +2,6 @@ using FluentAssertions;
 using Microsoft.Extensions.Options;
 using MongoDB.Bson;
 using SoulPilates.Core.Configuration;
-using SoulPilates.Core.DTOs;
 using SoulPilates.Core.Entities;
 using SoulPilates.Infrastructure.Data;
 using SoulPilates.Services;
@@ -41,7 +40,7 @@ public class AttendanceRatesTests : IClassFixture<MongoFixture>, IAsyncLifetime
             DatabaseName = dbName,
         });
         _ctx = new MongoDbContext(options);
-        _analytics = new AnalyticsService(_ctx);
+        _analytics = new AnalyticsService(_ctx.Database);
         return Task.CompletedTask;
     }
 

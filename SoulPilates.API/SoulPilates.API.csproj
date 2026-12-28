@@ -61,4 +61,10 @@
     <ProjectReference Include="../Modules/SoulPilates.Modules.Accounting/SoulPilates.Modules.Accounting.csproj" />
     <Using Include="SoulPilates.Modules.Accounting.Contracts" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Notifications/SoulPilates.Modules.Notifications.csproj" />
+    <Using Include="SoulPilates.Modules.Notifications.Contracts" />
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Reporting/SoulPilates.Modules.Reporting.csproj" />
+    <Using Include="SoulPilates.Modules.Reporting.Contracts" />
+  </ItemGroup>
 </Project>

@@ -2,25 +2,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SoulPilates.Core\SoulPilates.Core.csproj" />
-    <ProjectReference Include="..\SoulPilates.Infrastructure\SoulPilates.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="ClosedXML" Version="0.104.2" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.5" />
     <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.5" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.5" />
-    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.5" />
-    <PackageReference Include="Lib.Net.Http.WebPush" Version="3.3.1" />
-    <PackageReference Include="MongoDB.Driver" Version="3.7.1" />
     <PackageReference Include="QuestPDF" Version="2026.2.4" />
-  </ItemGroup>
-
-  <!-- IHttpContextAccessor (P4-S04 audit-logger) lives in ASP.NET Core's
-       abstractions, surfaced via a framework reference rather than a NuGet
-       package to keep version coupling with the host project minimal. -->
-  <ItemGroup>
-    <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
   <PropertyGroup>
@@ -30,37 +16,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../Modules/SoulPilates.Modules.Administration/SoulPilates.Modules.Administration.csproj" />
-    <Using Include="SoulPilates.Modules.Administration.Contracts" />
-    <ProjectReference Include="../Modules/SoulPilates.Modules.Catalog/SoulPilates.Modules.Catalog.csproj" />
-    <Using Include="SoulPilates.Modules.Catalog.Contracts" />
-    <ProjectReference Include="../Modules/SoulPilates.Modules.Media/SoulPilates.Modules.Media.csproj" />
-    <Using Include="SoulPilates.Modules.Media.Contracts" />
-    <ProjectReference Include="../Modules/SoulPilates.Modules.StudioRentals/SoulPilates.Modules.StudioRentals.csproj" />
-    <Using Include="SoulPilates.Modules.StudioRentals.Contracts" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="../Modules/SoulPilates.Modules.Clients/SoulPilates.Modules.Clients.csproj" />
-    <Using Include="SoulPilates.Modules.Clients.Contracts" />
-    <ProjectReference Include="../Modules/SoulPilates.Modules.Staff/SoulPilates.Modules.Staff.csproj" />
-    <Using Include="SoulPilates.Modules.Staff.Contracts" />
-    <ProjectReference Include="../Modules/SoulPilates.Modules.Identity/SoulPilates.Modules.Identity.csproj" />
-    <Using Include="SoulPilates.Modules.Identity.Contracts" />
-  </ItemGroup>
-  <ItemGroup>
     <ProjectReference Include="../Modules/SoulPilates.Modules.Billing/SoulPilates.Modules.Billing.csproj" />
     <Using Include="SoulPilates.Modules.Billing.Contracts" />
-    <ProjectReference Include="../Modules/SoulPilates.Modules.Memberships/SoulPilates.Modules.Memberships.csproj" />
-    <Using Include="SoulPilates.Modules.Memberships.Contracts" />
-    <ProjectReference Include="../Modules/SoulPilates.Modules.Scheduling/SoulPilates.Modules.Scheduling.csproj" />
-    <Using Include="SoulPilates.Modules.Scheduling.Contracts" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="../Modules/SoulPilates.Modules.Marketing/SoulPilates.Modules.Marketing.csproj" />
-    <Using Include="SoulPilates.Modules.Marketing.Contracts" />
-    <ProjectReference Include="../Modules/SoulPilates.Modules.Payroll/SoulPilates.Modules.Payroll.csproj" />
-    <Using Include="SoulPilates.Modules.Payroll.Contracts" />
-    <ProjectReference Include="../Modules/SoulPilates.Modules.Accounting/SoulPilates.Modules.Accounting.csproj" />
-    <Using Include="SoulPilates.Modules.Accounting.Contracts" />
   </ItemGroup>
 </Project>

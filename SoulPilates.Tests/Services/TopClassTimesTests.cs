@@ -3,7 +3,6 @@ using Microsoft.Extensions.Options;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using SoulPilates.Core.Configuration;
-using SoulPilates.Core.DTOs;
 using SoulPilates.Core.Entities;
 using SoulPilates.Infrastructure.Data;
 using SoulPilates.Services;
@@ -50,7 +49,7 @@ public class TopClassTimesTests : IClassFixture<MongoFixture>, IAsyncLifetime
             DatabaseName = dbName,
         });
         _ctx = new MongoDbContext(options);
-        _analytics = new AnalyticsService(_ctx);
+        _analytics = new AnalyticsService(_ctx.Database);
 
         _sessions = _ctx.GetCollection<CalendarSession>("CalendarSessions");
         _attendances = _ctx.GetCollection<Attendance>("Attendances");

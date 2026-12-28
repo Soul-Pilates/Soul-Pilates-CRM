@@ -34,7 +34,7 @@ public class CountryDistributionTests : IClassFixture<MongoFixture>, IAsyncLifet
             DatabaseName = dbName,
         });
         _ctx = new MongoDbContext(options);
-        _analytics = new AnalyticsService(_ctx);
+        _analytics = new AnalyticsService(_ctx.Database);
         return Task.CompletedTask;
     }
 

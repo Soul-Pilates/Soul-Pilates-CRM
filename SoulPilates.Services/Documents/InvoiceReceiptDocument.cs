@@ -2,7 +2,7 @@ using System.Globalization;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
-using SoulPilates.Core.DTOs;
+
 using SoulPilates.Core.Interfaces;
 
 namespace SoulPilates.Services.Documents;

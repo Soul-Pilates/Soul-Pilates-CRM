@@ -21,6 +21,8 @@ public static class SchedulingModule
         services.AddScoped<ICheckoutBookings, CheckoutBookings>();
         services.AddControllers().AddApplicationPart(typeof(SchedulingModule).Assembly);
         services.AddScoped<IPayrollSchedule, PayrollSchedule>();
+        services.AddScoped<IOfferBookings, OfferBookings>();
+        services.AddScoped<IReminderSchedule, ReminderSchedule>();
         return services;
     }
 

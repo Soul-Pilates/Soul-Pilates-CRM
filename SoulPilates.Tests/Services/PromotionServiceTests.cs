@@ -41,7 +41,7 @@ public class PromotionServiceTests : IClassFixture<MongoFixture>, IAsyncLifetime
             DatabaseName = dbName,
         });
         _ctx = new MongoDbContext(options);
-        _svc = new PromotionService(_ctx);
+        _svc = new PromotionService(_ctx.Database, new InvoiceRedemptions(_ctx.Database));
         return Task.CompletedTask;
     }
 
