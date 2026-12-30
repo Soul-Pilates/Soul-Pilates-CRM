@@ -16,7 +16,9 @@ done
 git init -q -b main "$tmp/origin"
 mkdir "$tmp/origin/deploy" "$tmp/origin/scripts"
 cp -R deploy/lib "$tmp/origin/deploy/"
-cp scripts/deploy-staging.sh "$tmp/origin/scripts/"
+cp scripts/deploy-staging.sh scripts/deploy.sh "$tmp/origin/scripts/"
+sed 's|^cd /opt/soulpilates$|cd "$(dirname "$0")/.."|' scripts/deploy-prod.sh > "$tmp/origin/scripts/deploy-prod.sh"
+chmod +x "$tmp/origin/scripts/deploy-prod.sh"
 printf '*.env\n' > "$tmp/origin/.gitignore"
 git -C "$tmp/origin" add .
 git -C "$tmp/origin" -c user.name=Test -c user.email=test@example.org commit -qm initial
@@ -44,25 +46,22 @@ esac
 MOCK
 printf '#!/bin/sh\nexit 0\n' > "$tmp/bin/sleep"
 chmod +x "$tmp/bin/"*
-prod() {
-  bash -euo pipefail -c 'source deploy/lib/release.bash; release prod main "$1" local' _ "$1"
-}
 expect_failure() {
   if "$@" > "$tmp/error" 2>&1; then echo "Unexpected success: $*" >&2; exit 1; fi
   if grep -q 'deployed:' "$tmp/error"; then exit 1; fi
 }
 for target in backend frontend both; do
   : > "$LOG"
-  prod "$target"
+  scripts/deploy-prod.sh "$target"
   services=$target
   if [[ $target == both ]]; then services='backend frontend'; fi
   grep -q "up -d --no-deps --force-recreate $services " "$LOG"
   [[ $(grep -c '^build ' "$LOG") == $(wc -w <<< "$services" | tr -d ' ') ]]
 done
-STATUS=500 expect_failure prod backend
+STATUS=500 expect_failure scripts/deploy-prod.sh backend
 grep -q 'expected 401' "$tmp/error"
 : > "$LOG"
-BUILD_EXIT=1 expect_failure prod both
+BUILD_EXIT=1 expect_failure scripts/deploy-prod.sh both
 if grep -q ' up ' "$LOG"; then exit 1; fi
 expect_failure scripts/deploy-staging.sh
 mv prod.env "$tmp/"
@@ -87,7 +86,11 @@ old=0123456789012345678901234567890123456789
 scripts/deploy-staging.sh --version "$old"
 grep -q "up -d staging-$old$" "$LOG"
 cp "$tmp/prod.env" prod.env
-bash -euo pipefail -c 'source deploy/lib/release.bash; release prod main both ghcr "$1"' _ "$old"
+expect_failure scripts/deploy.sh
+expect_failure scripts/deploy-prod.sh --version staging
+scripts/deploy-prod.sh --ghcr
+grep -q "pull backend frontend production-$sha$" "$LOG"
+scripts/deploy-prod.sh --version "$old"
 grep -q "up -d --no-deps --force-recreate backend frontend production-$old$" "$LOG"
 mv prod.env "$tmp/"
 : > "$LOG"
