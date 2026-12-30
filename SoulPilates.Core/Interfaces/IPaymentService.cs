@@ -94,6 +94,7 @@ public class PaymentIntentResult
     public decimal Amount { get; set; }
     public string Currency { get; set; } = "VND";
     public PayOsLink? Link { get; set; }
+    public string? ConfirmedPaymentMethod { get; set; }
 
     // ── Itemised breakdown for the checkout summary card ──
     // These mirror the matching <see cref="PriceQuote"/> fields so the UI

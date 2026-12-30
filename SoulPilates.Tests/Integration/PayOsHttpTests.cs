@@ -270,6 +270,16 @@ public sealed class PayOsHttpTests(PayOsHttpFixture fixture) : IClassFixture<Pay
             .Find(s => s.Id == session.Id).SingleAsync()).CurrentBookings);
         Assert.Equal(HttpStatusCode.Conflict, (await web.PostAsJsonAsync("/api/payment/create-intent",
             new { attendanceId = booking.Id, paymentMethod = "STRIPE_FULL" })).StatusCode);
+        var full = await web.PostAsJsonAsync("/api/payment/create-intent",
+            new { attendanceId = booking.Id, paymentMethod = "PAYOS_FULL" });
+        var fullLink = (await full.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<JsonElement>()).GetProperty("link");
+        var cancel = new { attendanceId = booking.Id, orderCode = fullLink.GetProperty("orderCode").GetInt64() };
+        using var other = fixture.Client("Customer");
+        const string cancelPath = "/api/payment/payos/cancel-booking";
+        Assert.Equal(HttpStatusCode.Forbidden, (await other.PostAsJsonAsync(cancelPath, cancel)).StatusCode);
+        var closed = await web.PostAsJsonAsync(cancelPath, cancel);
+        Assert.Equal("CANCELLED", (await closed.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<JsonElement>())
+            .GetProperty("status").GetString());
         var start = await web.PostAsJsonAsync("/api/payment/create-intent",
             new { attendanceId = booking.Id, paymentMethod = "PAYOS_DEPOSIT" });
         start.EnsureSuccessStatusCode();

@@ -23,3 +23,15 @@ dialog.sp-vqr {
 .sp-vqr p { padding: 12px; margin: 12px 0 0; border-radius: 12px; background: #9479da16; font-size: 14px; }
 .sp-vqr .vqr-paid { background: #dff7e9; color: #15553f; }
 .sp-vqr footer { font-size: 12px; margin-top: 8px; opacity: .75; }
+.sp-vqr .vqr-change {
+  display: block; width: 100%; margin-top: 12px; padding: 11px;
+  border: 1px solid currentColor; border-radius: 12px; font-size: 14px;
+}
+.sp-vqr .vqr-change:hover { background: #9479da16; }
+@media (max-height: 800px) {
+  dialog.sp-vqr { padding: 16px; }
+  .sp-vqr h2 { margin-top: 6px; }
+  .sp-vqr img { width: min(196px, 100%); margin: 4px auto; }
+  .sp-vqr dl { gap: 3px 8px; margin: 6px 0; padding-top: 8px; }
+  .sp-vqr p, .sp-vqr .vqr-change { margin-top: 8px; padding: 9px; }
+}
