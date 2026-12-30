@@ -142,7 +142,9 @@ cd /opt/soulpilates
 scripts/deploy-prod.sh
 ```
 
-The default updates both apps. Use `scripts/deploy-prod.sh backend` or `scripts/deploy-prod.sh frontend` only for compatible independent changes. The old direct working-tree deploy command has been retired.
+For the optional registry rollout, follow [GHCR deployment and rollback](GITHUB-ACTIONS.md). After cutover, use `scripts/deploy-prod.sh --ghcr` for both apps and avoid base-only Compose updates.
+
+The local default updates both apps. Use `scripts/deploy-prod.sh backend` or `scripts/deploy-prod.sh frontend` only for compatible independent changes. The old direct working-tree deploy command has been retired.
 
 The checkout must be clean and able to fast-forward to origin/main. The script rebuilds the selected images, recreates those containers without dependencies, then checks HTTPS (anonymous API 401, website 200). Schedule downtime for replacement. A failed check exits nonzero without rolling back. Inspect `docker compose -f docker-compose.prod.yml --env-file prod.env logs --tail=100 backend frontend` and the Nginx error log. For a code rollback, release a reviewed revert on main after checking data compatibility.
 
@@ -551,7 +553,7 @@ The baseline disposition table lives in `.agent/vulnerability-scan-2026-05-11.md
 ## 16. Out-of-scope (for now)
 
 - **Reservation-expiry background job** — when a Stripe payment fails, we currently leave the attendance `RESERVED` indefinitely. Filed as a Phase-2 first slice.
-- **CI/CD pipeline** — manual `scripts/deploy-prod.sh` for now.
+- **Automatic VPS deployment** — GitHub Actions builds and publishes images. Deployment remains manual.
 - **HA / replication** — single Mongo, single Redis; acceptable for a single-studio deployment.
 
 ---

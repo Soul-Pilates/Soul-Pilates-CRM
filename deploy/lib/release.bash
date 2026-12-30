@@ -14,7 +14,8 @@ check_http() {
 }
 
 release() {
-  local env=$1 branch=$2 target=$3 tag api_url changes expected_origin
+  local env=$1 branch=$2 target=$3 mode=$4 version=${5:-} api_url changes expected_origin prefix
+  local revision
   local compose=(docker compose -f "docker-compose.$env.yml" --env-file "$env.env")
   local services=("$target")
   [[ $target != both ]] || services=(backend frontend)
@@ -23,22 +24,28 @@ release() {
   [[ $branch != -* && -f $env.env ]] || { echo "Invalid branch or missing $env.env" >&2; return 1; }
   changes=$(git status --porcelain)
   [[ -z $changes ]] || { echo "Release checkout must be clean." >&2; return 1; }
-  git fetch origin "refs/heads/$branch:refs/remotes/origin/$branch"
-  if git show-ref --verify --quiet "refs/heads/$branch"; then
-    git switch --no-guess "$branch"
+  if [[ -n $version ]]; then
+    [[ $mode == ghcr && $version =~ ^[0-9a-f]{40}$ ]] ||
+      { echo "Expected a full published commit SHA." >&2; return 1; }
+    revision=$version
   else
-    git switch -c "$branch" --track "refs/remotes/origin/$branch"
+    git fetch origin "refs/heads/$branch:refs/remotes/origin/$branch"
+    if git show-ref --verify --quiet "refs/heads/$branch"; then
+      git switch --no-guess "$branch"
+    else
+      git switch -c "$branch" --track "refs/remotes/origin/$branch"
+    fi
+    git merge --ff-only "refs/remotes/origin/$branch"
+    [[ $(git rev-parse HEAD) == "$(git rev-parse "refs/remotes/origin/$branch")" ]] ||
+      { echo "Local commits differ from origin/$branch. Aborting." >&2; return 1; }
+    revision=$(git rev-parse HEAD)
   fi
-  git merge --ff-only "refs/remotes/origin/$branch"
-  [[ $(git rev-parse HEAD) == "$(git rev-parse "refs/remotes/origin/$branch")" ]] ||
-    { echo "Local commits differ from origin/$branch. Aborting." >&2; return 1; }
 
-  "${compose[@]}" config -q
   if [[ $env == prod ]]; then
-    tag=latest
+    prefix=production
     expected_origin=https://soulpilates.com.vn
   else
-    tag=staging
+    prefix=staging
     expected_origin=https://staging.soulpilates.com.vn
   fi
   if [[ $target != backend ]]; then
@@ -46,12 +53,24 @@ release() {
     [[ ${api_url%/} == "$expected_origin" ]] ||
       { echo "Expected PUBLIC_API_URL=$expected_origin in $env.env" >&2; return 1; }
   fi
-  if [[ $target != frontend ]]; then
-    docker build -t "soulpilates/backend:$tag" -f SoulPilates.API/Dockerfile .
-  fi
-  if [[ $target != backend ]]; then
-    docker build --build-arg "PUBLIC_API_URL=$api_url" -t "soulpilates/frontend:$tag" \
-      -f SoulPilates.Astro/Dockerfile SoulPilates.Astro
+  if [[ $mode == ghcr ]]; then
+    export IMAGE_TAG="$prefix-$revision"
+    compose+=(-f docker-compose.ghcr.yml)
+    echo "Pulling $IMAGE_TAG"
+    "${compose[@]}" config -q
+    "${compose[@]}" pull backend frontend
+  elif [[ $mode == local && $env == prod ]]; then
+    "${compose[@]}" config -q
+    if [[ $target != frontend ]]; then
+      docker build -t soulpilates/backend:latest -f SoulPilates.API/Dockerfile .
+    fi
+    if [[ $target != backend ]]; then
+      docker build --build-arg "PUBLIC_API_URL=$api_url" -t soulpilates/frontend:latest \
+        -f SoulPilates.Astro/Dockerfile SoulPilates.Astro
+    fi
+  else
+    echo "Invalid release mode" >&2
+    return 1
   fi
 
   if [[ $env == prod ]]; then
@@ -63,5 +82,5 @@ release() {
     check_http http://127.0.0.1:8491/api/settings 401
     check_http http://127.0.0.1:3819/ 200
   fi
-  echo "$env deployed: $target at $(git rev-parse --short HEAD)"
+  echo "$env deployed: $target at $revision ($mode)"
 }

@@ -42,12 +42,10 @@ public class InvoiceCategorySnapshotTests : IClassFixture<MongoFixture>, IAsyncL
             DatabaseName = dbName,
         });
         _ctx = new MongoDbContext(options);
-        var settings = new SettingsService(_ctx);
+        var settings = AccountingFixtureServices.Settings(_ctx);
         var owners = new OwnerService(_ctx);
         var loans = new OwnerLoanService(_ctx, new SoulPilates.Tests.TestHelpers.NoOpAuditLogger());
-        _accounting = new AccountingService(_ctx, settings, owners, loans,
-            new SoulPilates.Tests.TestHelpers.NoOpAuditLogger(),
-            new SoulPilates.Tests.TestHelpers.NoOpNotificationPublisher());
+        _accounting = AccountingFixtureServices.Accounting(_ctx, settings, owners, loans);
 
         var skuSvc = new MerchandiseSkuService(_ctx, new SoulPilates.Tests.TestHelpers.NoOpNotificationPublisher());
         _invoiceService = new InvoiceService(
@@ -73,6 +71,10 @@ public class InvoiceCategorySnapshotTests : IClassFixture<MongoFixture>, IAsyncL
 
     private sealed class NoopEmail : SoulPilates.Core.Interfaces.IEmailService
     {
+        public Task SendGuestBookingConfirmationAsync(string toEmail, string clientName, string bookingReference,
+            string className, string instructorName, DateTime classTime, string format,
+            string? guestPhone = null, DateTime? endTime = null) => Task.CompletedTask;
+
         public Task SendBookingConfirmationAsync(string toEmail, string clientName, string bookingReference,
             string className, string instructorName, DateTime classTime, string format,
             DateTime? endTime = null) => Task.CompletedTask;

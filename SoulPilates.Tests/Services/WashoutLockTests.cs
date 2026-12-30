@@ -38,10 +38,10 @@ public class WashoutLockTests : IClassFixture<MongoFixture>, IAsyncLifetime
             DatabaseName = dbName,
         });
         _ctx = new MongoDbContext(options);
-        _settings = new SettingsService(_ctx);
+        _settings = AccountingFixtureServices.Settings(_ctx);
         _owners = new OwnerService(_ctx);
         _loans = new OwnerLoanService(_ctx, new SoulPilates.Tests.TestHelpers.NoOpAuditLogger());
-        _accounting = new AccountingService(_ctx, _settings, _owners, _loans, new SoulPilates.Tests.TestHelpers.NoOpAuditLogger(), new SoulPilates.Tests.TestHelpers.NoOpNotificationPublisher());
+        _accounting = AccountingFixtureServices.Accounting(_ctx, _settings, _owners, _loans);
         _invoices = _ctx.GetCollection<Invoice>("Invoices");
         _payments = _ctx.GetCollection<Payment>("Payments");
         _products = _ctx.GetCollection<Product>("Products");

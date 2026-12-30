@@ -230,6 +230,10 @@ internal sealed class CountingEmailService : IEmailService
     public record ReminderInvocation(string Email, string Window, string BookingReference);
     public List<ReminderInvocation> ReminderInvocations { get; } = new();
 
+    public Task SendGuestBookingConfirmationAsync(string toEmail, string clientName, string bookingReference,
+        string className, string instructorName, DateTime classTime, string format,
+        string? guestPhone = null, DateTime? endTime = null) => Task.CompletedTask;
+
     public Task SendBookingConfirmationAsync(string toEmail, string clientName, string bookingReference,
         string className, string instructorName, DateTime classTime, string format,
         DateTime? endTime = null) => Task.CompletedTask;

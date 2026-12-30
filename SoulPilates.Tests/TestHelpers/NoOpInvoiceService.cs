@@ -20,6 +20,8 @@ public sealed class NoOpInvoiceService : IInvoiceService
     public Task<IReadOnlyList<RecentInvoiceDto>> GetRecentInvoicesAsync(int limit = 5)
         => Task.FromResult<IReadOnlyList<RecentInvoiceDto>>(Array.Empty<RecentInvoiceDto>());
     public Task<Payment> AddPaymentAsync(string invoiceId, Payment payment) => Task.FromResult(payment);
+    public Task<InvoiceDetailDto> UpdatePaymentMethodAsync(string invoiceId, string paymentId, string newMethod, string? reason)
+        => throw new NotSupportedException();
     public Task<byte[]> RenderReceiptPdfAsync(string invoiceId) => Task.FromResult(Array.Empty<byte>());
     public Task<PagedResult<InvoiceListDto>> ListInvoicesAsync(InvoiceListQuery query)
         => Task.FromResult(new PagedResult<InvoiceListDto>());

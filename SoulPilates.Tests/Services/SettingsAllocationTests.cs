@@ -32,7 +32,7 @@ public class SettingsAllocationTests : IClassFixture<MongoFixture>, IAsyncLifeti
             DatabaseName = dbName,
         });
         var ctx = new MongoDbContext(options);
-        _svc = new SettingsService(ctx);
+        _svc = AccountingFixtureServices.Settings(ctx);
         await Task.CompletedTask;
     }
 

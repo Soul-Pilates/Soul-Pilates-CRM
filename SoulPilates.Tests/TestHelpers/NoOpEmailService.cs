@@ -9,6 +9,10 @@ namespace SoulPilates.Tests.TestHelpers;
 /// </summary>
 public sealed class NoOpEmailService : IEmailService
 {
+    public Task SendGuestBookingConfirmationAsync(string toEmail, string clientName, string bookingReference,
+        string className, string instructorName, DateTime classTime, string format,
+        string? guestPhone = null, DateTime? endTime = null) => Task.CompletedTask;
+
     public Task SendBookingConfirmationAsync(string toEmail, string clientName, string bookingReference,
         string className, string instructorName, DateTime classTime, string format,
         DateTime? endTime = null) => Task.CompletedTask;
