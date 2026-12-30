@@ -2,62 +2,28 @@
 
 > *Bismillah ar-Rahman ar-Raheem.*
 
-End-to-end procedure for standing up Soul Pilates on a fresh VPS managed by **VestaCP**.
-Domain: **`soulpilates.com.vn`** (single-host, path-split deployment).
-
----
-
 ## 1. Architecture at a glance
 
-```
-                ┌────────────────────────────────────────────────┐
-                │  VestaCP nginx (manages TLS for *.soulpilates… │
-                │  ┌───────────────┐  ┌───────────┐  ┌─────────┐ │
-internet ──▶    │  │ /             │  │ /api/*    │  │ /sou…/* │ │
-                │  └──────┬────────┘  └─────┬─────┘  └────┬────┘ │
-                └─────────┼─────────────────┼──────────────┼─────┘
-                          ▼                 ▼              ▼
-                     host :80           host :8080     host :9000
-                  (Astro static)    (.NET backend)    (RustFS S3)
-
-   docker-compose.prod.yml services (all bind 127.0.0.1 by default):
-     • frontend  (nginx + Astro static)        :80
-     • backend   (.NET 10 API)                 :8080
-     • rustfs    (S3-compatible object store)  :9000
-     • mongo     (internal-only, no host port)
-     • redis     (internal-only, no host port)
-```
-
-All public traffic enters via VestaCP, which terminates TLS and routes by path to the appropriate Docker host port. **Mongo and Redis are never exposed to the host** — they live on the internal Docker network only.
-
----
+Host Nginx terminates HTTPS for `soulpilates.com.vn`. Docker publishes the application and data services on loopback. The public website and CRM share a backend. Use [a separate staging checkout](../STAGING-SETUP.md) for testing.
 
 ## 2. Prerequisites
 
-On the VPS:
-
-- **VestaCP** installed and reachable via `https://<server-ip>:8083`.
-- **Docker** ≥ 24 + **Docker Compose v2** (`docker compose` not `docker-compose`).
-- **DNS A-record** for `soulpilates.com.vn` pointing to the VPS public IP.
-- A **non-root user** with passwordless `sudo` and Docker group membership.
-- Outbound HTTPS to GitHub (for `git pull`) and Docker Hub (for image pulls).
-
----
+- Linux, Bash, Git with `switch`, curl, Docker Engine and Compose v2.
+- Host Nginx with HTTP/2 and support for `http2 on`, Certbot and DNS for the apex and www domains.
+- Access to the Git origin and container registries. Run Docker as the deployment user.
 
 ## 3. Port map
 
-| Service  | Container port | Host port | Public path via VestaCP            |
-|----------|----------------|-----------|------------------------------------|
-| frontend | 80             | 80        | `/` (default)                      |
-| backend  | 8080           | 8080      | `/api/*`, `/swagger` (dev only)    |
-| rustfs   | 9000           | 9000      | `/soulpilates-public/*` (read-only)|
-| mongo    | 27017          | —         | (internal only)                    |
-| redis    | 6379           | —         | (internal only)                    |
+| Service | Container | Host (127.0.0.1) | Nginx path |
+|---|---:|---:|---|
+| frontend | 80 | 3719 | `/` |
+| backend | 8080 | 8391 | `/api/`, `/hubs/` |
+| RustFS S3 | 9000 | 6324 | `/soulpilates-public/` |
+| RustFS console | 9001 | 6325 | none |
+| MongoDB | 27017 | 27117 | none |
+| Redis | 6379 | 6479 | none |
 
-> [!CAUTION]
-> Bind host ports to **`127.0.0.1`** in firewall rules so the public can't bypass VestaCP. The compose file already keeps Mongo/Redis off the host; for the three exposed services, configure UFW or VestaCP's firewall to deny external access to `:80`, `:8080`, `:9000` and let only VestaCP's nginx talk to them locally.
-
----
+MongoDB and Redis ports are defaults. Check overrides in `prod.env`.
 
 ## 4. First-time deploy
 
@@ -65,7 +31,7 @@ On the VPS:
 # 4.1 Clone the repo to a stable path (e.g. /opt/soulpilates)
 sudo mkdir -p /opt/soulpilates && sudo chown $USER:$USER /opt/soulpilates
 cd /opt/soulpilates
-git clone <repo-url> .
+git clone --branch main <repo-url> .
 
 # 4.2 Prepare env file (NEVER commit this)
 cp prod.env.sample prod.env
@@ -81,8 +47,11 @@ Required substitutions:
 - Keep `STRIPE_ENABLED=false` for first deploy; turn it on after Stripe wiring (§7).
 
 ```bash
-# 4.3 Build / pull and start
-docker compose -f docker-compose.prod.yml --env-file prod.env up -d
+# 4.3 Start dependencies once. The release script only recreates app containers.
+docker compose -f docker-compose.prod.yml --env-file prod.env config -q
+docker compose -f docker-compose.prod.yml --env-file prod.env up -d mongo redis rustfs-bucket-init
+# Install the HTTPS vhost per §5 before the first release smoke test.
+scripts/deploy-prod.sh
 
 # 4.4 Tail logs to confirm clean boot
 docker compose -f docker-compose.prod.yml --env-file prod.env logs -f backend
@@ -92,95 +61,19 @@ Expected log line: `Now listening on: http://[::]:8080`. Followed by an `AdminSe
 
 ---
 
-## 5. VestaCP reverse-proxy configuration
+## 5. Host Nginx
 
-Create a Web Domain in VestaCP for `soulpilates.com.vn`. Then go to **Web Domain → Advanced Options → Proxy Template** and paste a **custom proxy template** that routes by path. Below is a reference nginx snippet for VestaCP's `nginx.conf_proxy` template:
-
-```nginx
-# /api/* → backend container
-location /api/ {
-    proxy_pass http://127.0.0.1:8080;
-    proxy_http_version 1.1;
-    proxy_set_header Host              $host;
-    proxy_set_header X-Real-IP         $remote_addr;
-    proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
-    proxy_read_timeout 300s;
-    # Stripe webhook callbacks: do not buffer so signature verification gets the raw body
-    proxy_request_buffering off;
-}
-
-# /soulpilates-public/* → RustFS (read-only public bucket)
-location /soulpilates-public/ {
-    proxy_pass http://127.0.0.1:9000;
-    proxy_http_version 1.1;
-    proxy_set_header Host             $host;
-    proxy_set_header X-Real-IP        $remote_addr;
-    proxy_set_header X-Forwarded-For  $proxy_add_x_forwarded_for;
-    # Aggressive caching for immutable image assets:
-    expires 30d;
-    add_header Cache-Control "public";
-}
-
-# Everything else → Astro static SPA
-location / {
-    proxy_pass http://127.0.0.1:80;
-    proxy_http_version 1.1;
-    proxy_set_header Host             $host;
-    proxy_set_header X-Real-IP        $remote_addr;
-    proxy_set_header X-Forwarded-For  $proxy_add_x_forwarded_for;
-}
-```
-
-Then issue a Let's Encrypt cert via VestaCP UI (**Web Domain → SSL Support → Let's Encrypt**).
-
-> [!TIP]
-> If you change Astro routes that look like `/api/anything` (you shouldn't, but just in case), update the path-routing order accordingly — nginx matches the most-specific prefix first.
-
----
+Follow [the Nginx installation and rollback guide](nginx/README.md). The app scripts leave host configuration and certificates untouched.
 
 ## 6. RustFS bucket bootstrap
 
-Once the stack is up, create the public bucket exactly once:
+Compose runs `rustfs-bucket-init` after RustFS becomes healthy. It creates `soulpilates-public` and grants anonymous object downloads. Verify the job exited successfully and compare a known object through both paths.
 
 ```bash
-# Install AWS CLI on the VPS (or use any S3 client):
-sudo apt-get install -y awscli
-
-# Configure with your RustFS keys:
-aws configure --profile rustfs
-# AWS Access Key:    <RUSTFS_ACCESS_KEY value>
-# AWS Secret Key:    <RUSTFS_SECRET_KEY value>
-# Default region:    us-east-1
-# Output:            json
-
-# Create bucket + public-read policy:
-aws --endpoint-url http://127.0.0.1:9000 --profile rustfs s3 mb s3://soulpilates-public
-
-cat > /tmp/public-read.json <<'EOF'
-{
-  "Version": "2012-10-17",
-  "Statement": [{
-    "Effect": "Allow",
-    "Principal": "*",
-    "Action": "s3:GetObject",
-    "Resource": "arn:aws:s3:::soulpilates-public/*"
-  }]
-}
-EOF
-
-aws --endpoint-url http://127.0.0.1:9000 --profile rustfs \
-    s3api put-bucket-policy --bucket soulpilates-public --policy file:///tmp/public-read.json
+docker compose -f docker-compose.prod.yml --env-file prod.env logs rustfs-bucket-init
+curl -I http://127.0.0.1:6324/soulpilates-public/example.jpg
+curl -I https://soulpilates.com.vn/soulpilates-public/example.jpg
 ```
-
-Sanity check from your laptop:
-
-```bash
-curl -I https://soulpilates.com.vn/soulpilates-public/ANYTHING
-# expect 404 NoSuchKey (proves routing works; bucket is empty so far)
-```
-
----
 
 ## 7. Stripe wiring
 
@@ -224,15 +117,12 @@ curl -i -X OPTIONS https://soulpilates.com.vn/api/auth/me \
 curl -I https://soulpilates.com.vn/soulpilates-public/anything
 # expect 404 NoSuchKey from RustFS (proves the proxy works)
 
-# 8.4 Mongo/Redis NOT exposed
-nc -zv <public-ip> 27017       # expect connection refused
-nc -zv <public-ip> 6379        # expect connection refused
+# 8.4 Verify loopback bindings for MongoDB and Redis
+docker port soulpilates-prod-mongo
+docker port soulpilates-prod-redis
 ```
 
-> [!WARNING]
-> If `curl -I https://soulpilates.com.vn/api/anything` returns the **Astro 404 page** instead of the API's 401, your VestaCP proxy ordering is wrong — the `location /api/` block must precede the catch-all `location /`.
-
----
+If `GET /api/settings` returns Astro HTML instead of HTTP 401 without credentials, inspect the HTTPS server and its `/api/` location using `sudo nginx -T`.
 
 ## 9. First admin login & password change
 
@@ -245,17 +135,16 @@ nc -zv <public-ip> 6379        # expect connection refused
 
 ## 10. Update procedure
 
+Before merging deployment changes, run `deploy/test-release.sh` (Compose validation and simulated releases) and `deploy/nginx/test.sh` (isolated syntax check). Use the unquoted PUBLIC_API_URL from each sample file. Frontend builds reject an origin from the wrong environment.
+
 ```bash
 cd /opt/soulpilates
-git pull
-docker compose -f docker-compose.prod.yml --env-file prod.env pull        # if using registry images
-docker compose -f docker-compose.prod.yml --env-file prod.env up -d --build  # if building locally
-docker compose -f docker-compose.prod.yml --env-file prod.env logs -f backend
+scripts/deploy-prod.sh
 ```
 
-Zero-downtime deploys aren't supported by the single-instance compose. Expect a 5–10s window where new HTTP requests get a 502 from VestaCP. Schedule for low-traffic hours.
+The default updates both apps. Use `scripts/deploy-prod.sh backend` or `scripts/deploy-prod.sh frontend` only for compatible independent changes. The old direct working-tree deploy command has been retired.
 
----
+The checkout must be clean and able to fast-forward to origin/main. The script rebuilds the selected images, recreates those containers without dependencies, then checks HTTPS (anonymous API 401, website 200). Schedule downtime for replacement. A failed check exits nonzero without rolling back. Inspect `docker compose -f docker-compose.prod.yml --env-file prod.env logs --tail=100 backend frontend` and the Nginx error log. For a code rollback, release a reviewed revert on main after checking data compatibility.
 
 ## 11. Backups (Mongo + RustFS)
 
@@ -578,7 +467,7 @@ GlitchTip's UI groups exceptions by stack-trace fingerprint, so the same `Invali
 | Stripe webhook returns `503` | `STRIPE_ENABLED=false` | See §7 |
 | Stripe webhook returns `400` | Signature mismatch (wrong webhook secret) | Re-copy `whsec_…` from Dashboard, update env, redeploy |
 | Login appears to work but every API call returns `401` | JWT secret mismatch between issuer (the running container) and validator (a stale container) | `docker compose restart backend` |
-| Astro `/api/*` calls hit the 404 page instead of the backend | VestaCP proxy template missing the `/api/` location block | See §5 |
+| Astro `/api/*` calls hit the 404 page instead of the backend | Nginx proxy template missing the `/api/` location block | See §5 |
 
 ---
 
@@ -599,7 +488,7 @@ When exceeded the API returns **HTTP 429 Too Many Requests** with a ProblemDetai
 tail -F /var/log/soulpilates-api/api-$(date +%Y-%m-%d).json.log | jq -c 'select(.MessageTemplate | test("Rate-limit hit"))'
 ```
 
-**Tuning**: the per-IP partition uses `Connection.RemoteIpAddress`, which the `ForwardedHeaders` middleware (configured upstream) populates with the real upstream IP from VestaCP. If you change reverse-proxy software, verify that `X-Forwarded-For` is still being honoured (a hit from `127.0.0.1` for every request is the symptom of it not being).
+**Tuning**: the per-IP partition uses `Connection.RemoteIpAddress`, which the `ForwardedHeaders` middleware (configured upstream) populates with the real upstream IP from Nginx. If you change reverse-proxy software, verify that `X-Forwarded-For` is still being honoured (a hit from `127.0.0.1` for every request is the symptom of it not being).
 
 ### 15.2 JWT key rotation
 
@@ -662,7 +551,7 @@ The baseline disposition table lives in `.agent/vulnerability-scan-2026-05-11.md
 ## 16. Out-of-scope (for now)
 
 - **Reservation-expiry background job** — when a Stripe payment fails, we currently leave the attendance `RESERVED` indefinitely. Filed as a Phase-2 first slice.
-- **CI/CD pipeline** — manual `git pull` + `docker compose up -d` for now.
+- **CI/CD pipeline** — manual `scripts/deploy-prod.sh` for now.
 - **HA / replication** — single Mongo, single Redis; acceptable for a single-studio deployment.
 
 ---

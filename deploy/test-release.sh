@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# Real local Git branches, fake Docker and HTTP. Never contacts a VPS.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+for env in prod staging; do
+  docker compose -f "docker-compose.$env.yml" --env-file "$env.env.sample" config -q
+done
+git init -q -b main "$tmp/origin"
+mkdir "$tmp/origin/deploy" "$tmp/origin/scripts"
+cp -R deploy/lib "$tmp/origin/deploy/"
+cp scripts/deploy-staging.sh "$tmp/origin/scripts/"
+printf '*.env\n' > "$tmp/origin/.gitignore"
+git -C "$tmp/origin" add .
+git -C "$tmp/origin" -c user.name=Test -c user.email=test@example.org commit -qm initial
+git -C "$tmp/origin" branch develop
+git -C "$tmp/origin" branch feature/test
+git clone -q "$tmp/origin" "$tmp/app"
+cp prod.env.sample "$tmp/app/prod.env"
+cp staging.env.sample "$tmp/app/staging.env"
+cd "$tmp/app"
+export LOG="$tmp/log"
+mkdir "$tmp/bin"
+export PATH="$tmp/bin:$PATH"
+cat > "$tmp/bin/docker" <<'MOCK'
+#!/bin/sh
+echo "$*" >> "$LOG"
+exit "${BUILD_EXIT:-0}"
+MOCK
+cat > "$tmp/bin/curl" <<'MOCK'
+#!/bin/sh
+case "$*" in
+  */api/settings) echo "${STATUS:-401}" ;;
+  *) echo 200 ;;
+esac
+MOCK
+printf '#!/bin/sh\nexit 0\n' > "$tmp/bin/sleep"
+chmod +x "$tmp/bin/"*
+prod() {
+  bash -euo pipefail -c 'source deploy/lib/release.bash; release prod main "$1"' _ "$1"
+}
+expect_failure() {
+  if "$@" > "$tmp/error" 2>&1; then echo "Unexpected success: $*" >&2; exit 1; fi
+  if grep -q 'deployed:' "$tmp/error"; then exit 1; fi
+}
+for target in backend frontend both; do
+  : > "$LOG"
+  prod "$target"
+  services=$target
+  if [[ $target == both ]]; then services='backend frontend'; fi
+  grep -q "up -d --no-deps --force-recreate $services$" "$LOG"
+  [[ $(grep -c '^build ' "$LOG") == $(wc -w <<< "$services" | tr -d ' ') ]]
+done
+STATUS=500 expect_failure prod backend
+grep -q 'expected 401' "$tmp/error"
+: > "$LOG"
+BUILD_EXIT=1 expect_failure prod both
+if grep -q ' up ' "$LOG"; then exit 1; fi
+expect_failure scripts/deploy-staging.sh
+mv prod.env "$tmp/"
+: > "$LOG"
+expect_failure scripts/deploy-staging.sh missing
+[[ ! -s $LOG ]]
+scripts/deploy-staging.sh
+[[ $(git branch --show-current) == develop ]]
+scripts/deploy-staging.sh feature/test
+grep -q 'frontend:staging' "$LOG"
+grep -q 'staging.env up -d$' "$LOG"
+: > "$LOG"
+cp staging.env "$tmp/valid.env"
+cp "$tmp/prod.env" staging.env
+expect_failure scripts/deploy-staging.sh
+grep -q 'Expected PUBLIC_API_URL' "$tmp/error"
+[[ ! -s $LOG ]]
+mv "$tmp/valid.env" staging.env
+touch untracked
+expect_failure scripts/deploy-staging.sh
+[[ ! -s $LOG ]]
+echo 'Release checks passed.'
