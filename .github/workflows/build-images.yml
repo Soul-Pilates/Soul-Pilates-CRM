@@ -36,6 +36,8 @@ jobs:
 
   images:
     needs: test
+    # Keep Docker build diagnostics available when application tests fail.
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -71,7 +73,7 @@ jobs:
           cache-from: type=gha,scope=crm-frontend
           cache-to: type=gha,scope=crm-frontend,mode=max
       - name: Publish matching images
-        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && github.ref_type == 'branch'))
+        if: success() && needs.test.result == 'success' && github.event_name != 'pull_request' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && github.ref_type == 'branch'))
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
