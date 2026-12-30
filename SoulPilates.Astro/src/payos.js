@@ -10,17 +10,38 @@ export function validCheckoutUrl(url) {
     return url.origin === api && /^\/simulation\/[a-f0-9]{32}$/.test(url.pathname);
   return url.origin === "https://pay.payos.vn";
 }
-export function checkout(link, kind) {
-  if (link.status === "PAID") {
-    location.assign(kind === "package" ? "/my-package" : "/my-bookings");
-    return;
-  }
+export async function checkout(link, kind, title, signal) {
+  if (link.status === "PAID") return true;
   const url = new URL(link.checkoutUrl);
-  if (link.status !== "PENDING" || !validCheckoutUrl(url) || Date.parse(link.expiresAt) <= Date.now())
+  if (link.status !== "PENDING" || !validCheckoutUrl(url) || !Number.isSafeInteger(link.orderCode)
+      || !Number.isSafeInteger(link.amount) || link.amount <= 0 || !(Date.parse(link.expiresAt) > Date.now()))
     throw new Error(review());
   sessionStorage.setItem("payos:" + link.orderCode, kind);
-  location.assign(url.href);
+  if (url.origin === "http://localhost:5081") {
+    location.assign(url.href); // Isolated payment simulator only.
+    return false;
+  }
+  if (!link.linkId) throw new Error(review());
+  const params = new URLSearchParams({ orderCode: String(link.orderCode), linkId: link.linkId });
+  const statusOf = async signal => {
+    const response = await fetch(api + "/api/payment/payos/status?" + params, {
+      cache: "no-store", signal: AbortSignal.any ? AbortSignal.any([signal, AbortSignal.timeout(10000)]) : signal
+    });
+    if (!response.ok) throw new Error();
+    return (await response.json()).status;
+  };
+  const { showQr } = await import("./vietqr.js");
+  return showQr(link, title, statusOf, local, review, signal);
 }
+
+export function afterPackage() {
+  const resume = JSON.parse(sessionStorage.getItem("sp_booking_intent_after_pkg") || "null");
+  if (!resume?.sessionId) return "/my-package";
+  if (resume.intent) sessionStorage.setItem("sp_booking_intent", JSON.stringify(resume.intent));
+  sessionStorage.removeItem("sp_booking_intent_after_pkg");
+  return "/checkout?session=" + encodeURIComponent(resume.sessionId);
+}
+
 export async function balance(token, attendanceId, method, expected) {
   const response = await fetch(api + "/api/payment/payos/balance", {
     method: "POST",

@@ -2544,8 +2544,15 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
           const intentRes = await ir.json();
           if (!ir.ok) throw new Error(review());
           if (intentRes.link) {
-            bookingCompleted = true; // Keep the reservation on navigation to payOS.
-            checkout(intentRes.link, "booking");
+            bookingCompleted = true; // The pending payment owns the reservation until expiry.
+            const purpose = selectedMethod === "PAYOS_DEPOSIT"
+              ? local("Deposit", "Đặt cọc") : local("Full payment", "Thanh toán toàn bộ");
+            if (await checkout(intentRes.link, "booking", [purpose, session?.className].filter(Boolean).join(" · "))) {
+              showConfirmation(attendance.bookingReference);
+            } else {
+              btn.disabled = false;
+              btn.querySelector("span").textContent = getContinueBtnLabel();
+            }
           } else if (intentRes.amount === 0) showConfirmation(attendance.bookingReference);
           else throw new Error(review());
         } catch (e) {

@@ -1,4 +1,4 @@
-import { local, balance, review, validCheckoutUrl } from "./payos.js";
+import { local, balance, review, checkout } from "./payos.js";
 const api = import.meta.env.PUBLIC_API_URL;
 const vnd = amount => amount.toLocaleString("vi-VN") + " ₫";
 
@@ -32,11 +32,11 @@ export async function collectDeposit(id, token, onPaid) {
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn btn-primary" hidden>VietQR · payOS</button>
       <button class="btn btn-secondary">${local("Switch to cash", "Chuyển sang tiền mặt")}</button>
-      <a class="btn btn-primary" target="_blank" rel="noopener noreferrer" hidden>${local("Show QR", "Mở mã QR")}</a>
+      <button class="btn btn-primary" hidden>${local("Show QR", "Mở mã QR")}</button>
       <button class="btn btn-ghost">${local("Close", "Đóng")}</button>
     </div>`;
-  const [qr, cash, close] = dialog.querySelectorAll("button");
-  const show = dialog.querySelector("a");
+  const [qr, cash, show, close] = dialog.querySelectorAll("button");
+  const lifetime = new AbortController();
   const message = dialog.querySelector("p");
   const title = dialog.querySelector("h2");
   dialog.querySelector("small").textContent = inv.invoiceNumber + " · " + inv.clientName;
@@ -58,9 +58,9 @@ export async function collectDeposit(id, token, onPaid) {
       else if (latest.status !== "PARTIAL" || latest.balanceDue !== inv.balanceDue) stop(review());
     } catch { if (!busy && !stopped) stop(review()); }
   }, 5000);
-  dialog.onclose = () => { stopped = true; clearDeadline(); clearInterval(timer); dialog.remove(); };
+  dialog.onclose = () => { stopped = true; lifetime.abort(); clearDeadline(); clearInterval(timer); dialog.remove(); };
   function stop(note) {
-    stopped = true;
+    stopped = true; lifetime.abort();
     clearDeadline();
     clearInterval(timer);
     qr.hidden = cash.hidden = show.hidden = true;
@@ -90,10 +90,19 @@ export async function collectDeposit(id, token, onPaid) {
           "Hết thời gian giữ quyền thu. Mở lại hóa đơn để kiểm tra thanh toán.")), Math.max(0, Date.parse(link.expiresAt) - Date.now()));
         cash.textContent = local("Received ", "Đã nhận ") + vnd(link.amount);
         cash.onclick = () => collect("CASH");
-      } else if (link.status === "PENDING" && validCheckoutUrl(new URL(link.checkoutUrl))) {
+      } else if (link.status === "PENDING") {
         qr.hidden = true;
-        show.href = link.checkoutUrl;
+        show.onclick = async () => {
+          // Prevent switching to cash while the QR chunk is still loading.
+          show.disabled = cash.disabled = true;
+          try {
+            const confirmed = await checkout(link, "balance", title.textContent, lifetime.signal);
+            if (confirmed && !stopped) paid();
+          } catch { if (!stopped) stop(review()); }
+          finally { show.disabled = cash.disabled = false; }
+        };
         show.hidden = false;
+        show.click();
         message.textContent = local("Waiting for the bank. QR expires at ", "Chờ ngân hàng xác nhận. QR hết hạn lúc ")
           + new Date(link.expiresAt).toLocaleTimeString();
         deadline = setTimeout(() => {
@@ -105,7 +114,10 @@ export async function collectDeposit(id, token, onPaid) {
         }, Math.max(0, Date.parse(link.expiresAt) - Date.now()));
       } else stop(review());
     } catch { stop(review()); }
-    finally { busy = qr.disabled = cash.disabled = false; }
+    finally {
+      busy = qr.disabled = false;
+      cash.disabled = show.disabled;
+    }
   }
   qr.onclick = () => collect("QR");
   cash.onclick = () => collect("PREPARE_CASH");
