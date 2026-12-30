@@ -1,0 +1,330 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
+using Microsoft.IdentityModel.Tokens;
+using MongoDB.Bson;
+using MongoDB.Driver;
+using SoulPilates.API.Controllers;
+using SoulPilates.Core.Entities;
+using SoulPilates.Infrastructure.Data;
+using SoulPilates.Tests.Fixtures;
+
+namespace SoulPilates.Tests.Integration;
+
+// Exercise the real application routes, JWT middleware, Mongo serialization and DI.
+// No credentials, background tasks or outbound provider calls are required.
+public sealed class PayOsHttpFixture : IAsyncLifetime
+{
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<long, (int Amount, string Status)> _bank = new();
+    public void Transfer(long orderCode) => _bank[orderCode] = (_bank[orderCode].Amount, "PAID");
+    private readonly MongoFixture _mongo = new();
+    private readonly string _secret = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+    private WebApplicationFactory<PaymentController> _app = null!;
+    public MongoDbContext Db => _mongo.Context;
+
+    public async Task InitializeAsync()
+    {
+        await _mongo.InitializeAsync();
+        _app = new WebApplicationFactory<PaymentController>().WithWebHostBuilder(builder =>
+        {
+            builder.UseEnvironment("Testing")
+                .UseSetting("CorsSettings:AllowedOrigins:0", "https://studio.test")
+                .UseSetting("SentrySettings:Dsn", "")
+                .UseSetting("JwtSettings:Secret", _secret)
+                .UseSetting("MongoDbSettings:ConnectionString", _mongo.ConnectionString)
+                .UseSetting("MongoDbSettings:DatabaseName", Db.Database.DatabaseNamespace.DatabaseName);
+            builder.ConfigureServices(services =>
+            {
+                foreach (var worker in services.Where(d => d.ServiceType == typeof(IHostedService)
+                    && d.ImplementationType?.Assembly.GetName().Name?.StartsWith("SoulPilates.") == true).ToArray())
+                    services.Remove(worker);
+                services.RemoveAll<MongoDbContext>();
+                services.AddSingleton(Db);
+                services.PostConfigureAll<Microsoft.Extensions.Http.HttpClientFactoryOptions>(o =>
+                    o.HttpMessageHandlerBuilderActions.Add(h => h.PrimaryHandler = new OfflineHandler(this)));
+            });
+        });
+    }
+
+    // This test provider only accepts the known paths and signs a fixed schema
+    // independently of the gateway's signature canonicalization.
+    internal static object Signed(object data, string fields) => new
+    {
+        code = "00", success = true, data,
+        signature = Convert.ToHexStringLower(HMACSHA256.HashData(
+            Encoding.UTF8.GetBytes("test-signing-value"), Encoding.UTF8.GetBytes(fields)))
+    };
+
+    private sealed class OfflineHandler(PayOsHttpFixture fixture) : HttpMessageHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
+        {
+            const string root = "https://api-merchant.payos.vn/v2/payment-requests";
+            var url = request.RequestUri!.AbsoluteUri;
+            object result;
+            if (request.Method == HttpMethod.Post && url == root)
+            {
+                var body = await request.Content!.ReadFromJsonAsync<JsonElement>(token);
+                var id = body.GetProperty("orderCode").GetInt64();
+                var amount = body.GetProperty("amount").GetInt32();
+                fixture._bank[id] = (amount, "PENDING");
+                var link = $"link{id}";
+                var checkout = $"https://pay.payos.vn/web/{link}";
+                result = Signed(new { amount, orderCode = id, paymentLinkId = link, status = "PENDING", currency = "VND", checkoutUrl = checkout },
+                    $"amount={amount}&checkoutUrl={checkout}&currency=VND&orderCode={id}&paymentLinkId={link}&status=PENDING");
+            }
+            else if (url.StartsWith(root + "/", StringComparison.Ordinal))
+            {
+                var id = long.Parse(url[(root.Length + 1)..].Split('/')[0]);
+                var reference = $"receipt{id}";
+                var (amount, status) = fixture._bank[id];
+                if (request.Method == HttpMethod.Post && url.EndsWith("/cancel") && status == "PENDING")
+                    fixture._bank[id] = (amount, status = "CANCELLED");
+                var paid = status == "PAID" ? amount : 0;
+                var transactions = paid == 0 ? [] : new[] { new { amount, reference } };
+                result = Signed(new { id = $"link{id}", orderCode = id, amount, amountPaid = paid, amountRemaining = amount - paid,
+                        status, transactions },
+                    $"amount={amount}&amountPaid={paid}&amountRemaining={amount-paid}&id=link{id}&orderCode={id}&status={status}&transactions=" +
+                    JsonSerializer.Serialize(transactions));
+            }
+            else throw new InvalidOperationException("Unexpected outbound request in payment HTTP tests");
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(result) };
+        }
+    }
+
+    public HttpClient Client(string? role = null, string? id = null)
+    {
+        var client = _app.CreateClient();
+        if (role == null) return client;
+        id ??= ObjectId.GenerateNewId().ToString();
+        var accountId = role == "Customer" ? ObjectId.GenerateNewId().ToString() : id;
+        var claims = new List<Claim> { new(ClaimTypes.Role, role), new(ClaimTypes.NameIdentifier, accountId) };
+        if (role == "Customer") claims.Add(new Claim("clientId", id));
+        var token = new JwtSecurityToken(claims: claims, expires: DateTime.UtcNow.AddMinutes(5),
+            signingCredentials: new SigningCredentials(new SymmetricSecurityKey(Encoding.ASCII.GetBytes(_secret)), SecurityAlgorithms.HmacSha256));
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", new JwtSecurityTokenHandler().WriteToken(token));
+        return client;
+    }
+
+    public async Task DisposeAsync()
+    {
+        await _app.DisposeAsync();
+        await _mongo.DisposeAsync();
+    }
+}
+
+public sealed class PayOsHttpTests(PayOsHttpFixture fixture) : IClassFixture<PayOsHttpFixture>
+{
+    private const string Config = "/api/settings/payos-keys";
+    private const string Balance = "/api/payment/payos/balance";
+
+    private async Task EnableMerchantAsync()
+    {
+        using var admin = fixture.Client("Admin");
+        var credentials = new { enabled = true, clientId = "test-merchant-id", apiKey = "test-api-value",
+            checksumKey = "test-signing-value", returnUrl = "https://studio.test/payment-result" };
+        (await admin.PostAsJsonAsync(Config, credentials)).EnsureSuccessStatusCode();
+    }
+
+    [Fact]
+    public async Task Package_requires_verified_payment_even_after_return_and_survives_disabling_new_orders()
+    {
+        await EnableMerchantAsync();
+        using var admin = fixture.Client("Admin");
+        using var provider = fixture.Client();
+        var customer = ObjectId.GenerateNewId().ToString();
+        using var buyer = fixture.Client("Customer", customer);
+        var product = new Product { Id = ObjectId.GenerateNewId().ToString(), Type = "PACKAGE", Name = "Group",
+            BasePrice = 4000000, Credits = 10, ValidityDays = 90, IsActive = true, FormatRestriction = "GROUP" };
+        await fixture.Db.GetCollection<Product>("Products").InsertOneAsync(product);
+        var packages = fixture.Db.GetCollection<ClientPackage>("ClientPackages");
+        var request = new { productId = product.Id, amount = 1 };
+        const string checkout = "/api/package-purchase/checkout";
+        var created = await buyer.PostAsJsonAsync(checkout, request);
+        var link = await created.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(4000000, link.GetProperty("amount").GetDecimal());
+        var id = link.GetProperty("orderCode").GetInt64();
+        var url = $"/api/payment/payos/status?orderCode={id}&linkId=";
+        Assert.Equal(HttpStatusCode.NotFound, (await provider.GetAsync(url + "wrong")).StatusCode);
+        var status = await provider.GetFromJsonAsync<JsonElement>(url + $"link{id}&status=PAID&code=00");
+        Assert.Equal("PENDING", status.GetProperty("status").GetString());
+        var mock = await buyer.PostAsJsonAsync("/api/package-purchase/confirm", new { productId = product.Id, mock = true });
+        Assert.Contains(mock.StatusCode, new[] { HttpStatusCode.NotFound, HttpStatusCode.MethodNotAllowed, HttpStatusCode.Gone });
+        var data = new { code = "00", amount = 4000000, currency = "VND", orderCode = id,
+            paymentLinkId = $"link{id}", reference = $"receipt{id}" };
+        const string webhook = "/api/payment/payos/webhook";
+        var invalid = await provider.PostAsJsonAsync(webhook, PayOsHttpFixture.Signed(data, "invalid"));
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+        Assert.False(await packages.Find(x => x.ClientId == customer).AnyAsync());
+        (await admin.PostAsJsonAsync(Config, new { enabled = false })).EnsureSuccessStatusCode();
+        Assert.Equal(HttpStatusCode.Conflict, (await buyer.PostAsJsonAsync(checkout, request)).StatusCode);
+        fixture.Transfer(id);
+        var receipt = PayOsHttpFixture.Signed(data,
+            $"amount=4000000&code=00&currency=VND&orderCode={id}&paymentLinkId=link{id}&reference=receipt{id}");
+        var confirmations = await Task.WhenAll(provider.PostAsJsonAsync(webhook, receipt), provider.PostAsJsonAsync(webhook, receipt));
+        Assert.All(confirmations, response => response.EnsureSuccessStatusCode());
+        Assert.Equal("PAID", (await provider.GetFromJsonAsync<JsonElement>(url + $"link{id}")).GetProperty("status").GetString());
+        var package = await packages.Find(x => x.ClientId == customer).SingleAsync();
+        Assert.Equal(10, package.CreditsRemaining);
+        var invoice = await fixture.Db.GetCollection<Invoice>("Invoices").Find(x => x.ClientId == customer).SingleAsync();
+        Assert.Equal("PAID", invoice.Status);
+        Assert.Equal(invoice.Lines.Single().Id, package.InvoiceLineId);
+    }
+
+    [Fact]
+    public async Task Merchant_settings_require_admin_and_never_return_credentials()
+    {
+        using var anon = fixture.Client();
+        using var staff = fixture.Client("Receptionist");
+        using var admin = fixture.Client("Admin");
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anon.GetAsync(Config)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await staff.GetAsync(Config)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await staff.PostAsJsonAsync(Config, new { enabled = false })).StatusCode);
+        var settings = new { enabled = false, clientId = "test-merchant-id", apiKey = "test-api-value",
+            checksumKey = "test-signing-value", returnUrl = "https://studio.test/payment-result" };
+        var saved = await admin.PostAsJsonAsync(Config, settings);
+        saved.EnsureSuccessStatusCode();
+        var json = await admin.GetStringAsync(Config);
+        Assert.True(JsonDocument.Parse(json).RootElement.GetProperty("configured").GetBoolean());
+        var stored = await fixture.Db.GetCollection<BsonDocument>("PayOsSettings").Find(FilterDefinition<BsonDocument>.Empty).SingleAsync();
+        foreach (var secret in new[] { settings.clientId, settings.apiKey, settings.checksumKey })
+        {
+            Assert.DoesNotContain(secret, json);
+            Assert.DoesNotContain(secret, await saved.Content.ReadAsStringAsync());
+            Assert.DoesNotContain(secret, stored.ToJson());
+        }
+    }
+
+    [Fact]
+    public async Task Anonymous_requests_cannot_collect_balances_or_buy_packages()
+    {
+        using var client = fixture.Client();
+        var id = ObjectId.GenerateNewId().ToString();
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.PostAsJsonAsync(Balance,
+            new { attendanceId = id, method = "QR" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.PostAsJsonAsync("/api/package-purchase/checkout",
+            new { productId = id })).StatusCode);
+    }
+
+    [Fact]
+    public async Task Customer_cannot_record_cash_or_access_another_booking()
+    {
+        var ownerId = ObjectId.GenerateNewId().ToString();
+        var row = new Attendance { Id = ObjectId.GenerateNewId().ToString(), ClientId = ownerId,
+            CalendarSessionId = ObjectId.GenerateNewId().ToString(), Status = "BOOKED",
+            PaymentMethod = "PAYOS_DEPOSIT", AmountPaid = 300000, AmountDueAtStudio = 700000 };
+        await fixture.Db.GetCollection<Attendance>("Attendances").InsertOneAsync(row);
+        using var owner = fixture.Client("Customer", ownerId);
+        using var other = fixture.Client("Customer");
+        foreach (var method in new[] { "PREPARE_CASH", "CASH" })
+        {
+            var result = await owner.PostAsJsonAsync(Balance, new { attendanceId = row.Id, method, expected = 700000 });
+            Assert.Equal(HttpStatusCode.Forbidden, result.StatusCode);
+        }
+        var foreign = await other.PostAsJsonAsync(Balance, new { attendanceId = row.Id, method = "QR" });
+        Assert.Contains(foreign.StatusCode, new[] { HttpStatusCode.Forbidden, HttpStatusCode.NotFound });
+        var after = await fixture.Db.GetCollection<Attendance>("Attendances").Find(a => a.Id == row.Id).SingleAsync();
+        Assert.Equal(700000m, after.AmountDueAtStudio);
+        Assert.Empty(await fixture.Db.GetCollection<Invoice>("Invoices").Find(i => i.ClientId == ownerId).ToListAsync());
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Deposit_then_balance_is_collected_once_on_the_original_invoice(bool switchToCash)
+    {
+        await EnableMerchantAsync();
+        var customer = ObjectId.GenerateNewId().ToString();
+        using var web = fixture.Client("Customer", customer);
+        using var desk = fixture.Client("Receptionist");
+        using var provider = fixture.Client();
+        var session = new CalendarSession { Id = ObjectId.GenerateNewId().ToString(), ClassName = "Test Group",
+            IsPublic = true, Format = "GROUP", Capacity = 4, CurrentBookings = 0, DropInPrice = 1000000, StartTime = DateTime.UtcNow.AddDays(2),
+            EndTime = DateTime.UtcNow.AddDays(2).AddHours(1) };
+        await fixture.Db.GetCollection<CalendarSession>("CalendarSessions").InsertOneAsync(session);
+        var reservation = new { sessionId = session.Id, name = "Studio Test", phone = "0901111111", quantity = 1 };
+        var holds = await Task.WhenAll(web.PostAsJsonAsync("/api/booking/reserve", reservation),
+            web.PostAsJsonAsync("/api/booking/reserve", reservation));
+        var held = await Task.WhenAll(holds.Select(r => r.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<JsonElement>()));
+        var booking = await fixture.Db.GetCollection<Attendance>("Attendances").Find(a => a.ClientId == customer).SingleAsync();
+        Assert.All(held, row => Assert.Equal(booking.Id, row.GetProperty("attendanceId").GetString()));
+        Assert.Equal(1, (await fixture.Db.GetCollection<CalendarSession>("CalendarSessions")
+            .Find(s => s.Id == session.Id).SingleAsync()).CurrentBookings);
+        Assert.Equal(HttpStatusCode.Conflict, (await web.PostAsJsonAsync("/api/payment/create-intent",
+            new { attendanceId = booking.Id, paymentMethod = "STRIPE_FULL" })).StatusCode);
+        var start = await web.PostAsJsonAsync("/api/payment/create-intent",
+            new { attendanceId = booking.Id, paymentMethod = "PAYOS_DEPOSIT" });
+        start.EnsureSuccessStatusCode();
+        var link = (await start.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("link");
+        Assert.Equal(300000, link.GetProperty("amount").GetDecimal());
+        var id = link.GetProperty("orderCode").GetInt64();
+        fixture.Transfer(id);
+        var receipt = PayOsHttpFixture.Signed(new { code = "00", amount = 300000, currency = "VND", orderCode = id,
+                paymentLinkId = $"link{id}", reference = $"receipt{id}" },
+            $"amount=300000&code=00&currency=VND&orderCode={id}&paymentLinkId=link{id}&reference=receipt{id}");
+        for (var i = 0; i < 2; i++)
+            (await provider.PostAsJsonAsync("/api/payment/payos/webhook", receipt)).EnsureSuccessStatusCode();
+        var invoice = await fixture.Db.GetCollection<Invoice>("Invoices").Find(x => x.ClientId == customer).SingleAsync();
+        Assert.Equal("PARTIAL", invoice.Status);
+        var deskView = await desk.GetFromJsonAsync<JsonElement>($"/api/invoice/{invoice.Id}");
+        Assert.Equal(700000, deskView.GetProperty("balanceDue").GetDecimal());
+        Assert.Equal(booking.Id, deskView.GetProperty("lines")[0].GetProperty("attendanceId").GetString());
+        Assert.Equal("PAYOS", deskView.GetProperty("payments")[0].GetProperty("paymentMethod").GetString());
+        var webView = await web.GetFromJsonAsync<JsonElement>("/api/customer/my-bookings");
+        Assert.Equal(700000, webView[0].GetProperty("amountDueAtStudio").GetDecimal());
+        Assert.Equal("PAYOS_DEPOSIT", webView[0].GetProperty("paymentMethod").GetString());
+        var payment = await fixture.Db.GetCollection<Payment>("Payments").Find(x => x.InvoiceId == invoice.Id).SingleAsync();
+        Assert.Equal(300000, payment.AmountPaid);
+        var request = new { attendanceId = booking.Id, method = "QR" };
+        var attempts = await Task.WhenAll(web.PostAsJsonAsync(Balance, request), desk.PostAsJsonAsync(Balance, request));
+        var links = await Task.WhenAll(attempts.Select(r => r.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<JsonElement>()));
+        Assert.All(links, item => Assert.Equal(700000, item.GetProperty("amount").GetDecimal()));
+        Assert.Equal(links[0].GetProperty("orderCode").GetInt64(), links[1].GetProperty("orderCode").GetInt64());
+
+        var balanceId = links[0].GetProperty("orderCode").GetInt64();
+        var balanceReceipt = PayOsHttpFixture.Signed(new { code = "00", amount = 700000, currency = "VND", orderCode = balanceId,
+                paymentLinkId = $"link{balanceId}", reference = $"receipt{balanceId}" },
+            $"amount=700000&code=00&currency=VND&orderCode={balanceId}&paymentLinkId=link{balanceId}&reference=receipt{balanceId}");
+        if (switchToCash)
+        {
+            var prepare = await desk.PostAsJsonAsync(Balance, new { attendanceId = booking.Id, method = "PREPARE_CASH", expected = 700000 });
+            prepare.EnsureSuccessStatusCode();
+            Assert.Equal("CASH_READY", (await prepare.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("status").GetString());
+            var cash = new { attendanceId = booking.Id, method = "CASH", expected = 700000 };
+            using var secondDesk = fixture.Client("Receptionist");
+            Assert.Equal(HttpStatusCode.Conflict, (await secondDesk.PostAsJsonAsync(Balance, cash)).StatusCode);
+            (await desk.PostAsJsonAsync(Balance, cash)).EnsureSuccessStatusCode();
+        }
+        // Includes the case of a late bank transfer following a cash collection.
+        fixture.Transfer(balanceId);
+        for (var i = 0; i < 2; i++)
+            (await provider.PostAsJsonAsync("/api/payment/payos/webhook", balanceReceipt)).EnsureSuccessStatusCode();
+        var final = await fixture.Db.GetCollection<Invoice>("Invoices").Find(x => x.ClientId == customer).SingleAsync();
+        Assert.Equal(invoice.Id, final.Id);
+        Assert.Equal("PAID", final.Status);
+        var payments = await fixture.Db.GetCollection<Payment>("Payments").Find(x => x.InvoiceId == invoice.Id).ToListAsync();
+        Assert.Equal(2, payments.Count);
+        Assert.Equal(1000000m, payments.Sum(x => x.AmountPaid));
+        Assert.Equal(switchToCash ? "CASH" : "PAYOS", payments.Single(x => x.AmountPaid == 700000).PaymentMethod);
+        var reviews = await fixture.Db.GetCollection<PaymentReview>("PaymentReviews").Find(x => x.InvoiceId == invoice.Id).ToListAsync();
+        Assert.Equal(switchToCash ? 1 : 0, reviews.Count);
+        var updated = await fixture.Db.GetCollection<Attendance>("Attendances").Find(a => a.Id == booking.Id).SingleAsync();
+        Assert.Equal("BOOKED", updated.Status);
+        Assert.Equal(0m, updated.AmountDueAtStudio);
+        deskView = await desk.GetFromJsonAsync<JsonElement>($"/api/invoice/{invoice.Id}");
+        webView = await web.GetFromJsonAsync<JsonElement>("/api/customer/my-bookings");
+        Assert.Equal(0, deskView.GetProperty("balanceDue").GetDecimal());
+        Assert.Equal(0, webView[0].GetProperty("amountDueAtStudio").GetDecimal());
+        Assert.Equal(1000000, webView[0].GetProperty("amountPaid").GetDecimal());
+    }
+}

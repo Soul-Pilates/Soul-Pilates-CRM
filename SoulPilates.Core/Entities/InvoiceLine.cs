@@ -16,6 +16,7 @@ public class InvoiceLine : BaseEntity
     public string? VariantId { get; set; }
     
     public int Quantity { get; set; }
+    public Product? PackageSnapshot { get; set; }
     public decimal UnitPrice { get; set; }
     public decimal LineDiscount { get; set; }
     public decimal LineTotal { get; set; }

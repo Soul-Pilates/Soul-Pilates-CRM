@@ -6,7 +6,7 @@
 #    • host ports       → +100 offset             (prod 8391 → staging 8491, etc.)
 #    • data volumes     → ./data-staging/*        (prod uses ./data/*)
 #    • images           → GHCR override selected by scripts/deploy-staging.sh
-#    • env file         → staging.env             (test-mode Stripe + email)
+#    • env file         → staging.env             (email test mode)
 #
 #  Run from the STAGING working dir (/opt/soulpilates-staging), never prod:
 #    scripts/deploy-staging.sh
@@ -126,10 +126,6 @@ services:
       StorageSettings__PublicBucket: soulpilates-public
       StorageSettings__PublicUrlBase: ${PUBLIC_MEDIA_URL_BASE}
       StorageSettings__ForcePathStyle: "true"
-      StripeSettings__SecretKey: ${STRIPE_SECRET_KEY}
-      StripeSettings__PublishableKey: ${STRIPE_PUBLISHABLE_KEY}
-      StripeSettings__WebhookSecret: ${STRIPE_WEBHOOK_SECRET}
-      StripeSettings__Enabled: ${STRIPE_ENABLED:-false}
       SmtpSettings__Host: ${SMTP_HOST}
       SmtpSettings__Port: ${SMTP_PORT:-587}
       SmtpSettings__Username: ${SMTP_USERNAME}
@@ -137,7 +133,6 @@ services:
       SmtpSettings__FromEmail: ${SMTP_FROM_EMAIL}
       SmtpSettings__FromName: ${SMTP_FROM_NAME:-Soul Pilates STAGING}
       SmtpSettings__Enabled: ${SMTP_ENABLED:-true}
-      SmtpSettings__EmailRegisterVerificationEnabled: ${SMTP_EMAIL_VERIFICATION_ENABLED:-true}
       # SAFETY: staging forces email test-mode ON by default → real customers
       # never receive mail; everything redirects to SMTP_TEST_REDIRECT_TO.
       SmtpSettings__TestMode: ${SMTP_TEST_MODE:-true}

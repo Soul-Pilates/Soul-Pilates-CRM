@@ -1,0 +1,436 @@
+using System.Text.Json;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.DependencyInjection;
+using MongoDB.Bson;
+using MongoDB.Driver;
+using SoulPilates.Core.Entities;
+using SoulPilates.Core.Interfaces;
+
+namespace SoulPilates.Services;
+
+public partial class PaymentService
+{
+    private IPayOsGateway Gateway => _gateway ?? throw new InvalidOperationException("PAYOS.DISABLED");
+    private IMongoCollection<PayOsAttempt> Orders => _db.GetCollection<PayOsAttempt>("PayOsAttempts");
+    private IMongoCollection<Payment> Ledger => _db.GetCollection<Payment>("Payments");
+    private IMongoCollection<PaymentReview> Reviews => _db.GetCollection<PaymentReview>("PaymentReviews");
+    private static string NewId() => ObjectId.GenerateNewId().ToString();
+
+    private async Task RequireOnlineAsync()
+    {
+        if (!(await _settingsService.GetAsync()).AllowOnlinePayment || !(await Gateway.StatusAsync()).Enabled)
+            throw new InvalidOperationException("PAYOS.DISABLED");
+    }
+
+    private static PayOsAttempt NewOrder(string scope, string purpose, string clientId, decimal amount, DateTime expiry)
+    {
+        if (amount <= 0 || amount != decimal.Truncate(amount) || amount > int.MaxValue)
+            throw new InvalidOperationException("PAYOS.INVALID_AMOUNT");
+        return new()
+        {
+            // Below JS Number.MAX_SAFE_INTEGER. The Mongo primary key rejects collisions before dispatch.
+            OrderCode = Random.Shared.NextInt64(1000000000000L, 9000000000000L),
+            Scope = scope, Purpose = purpose, ClientId = clientId, Amount = amount,
+            Gross = amount, PaymentId = NewId(), InvoiceId = NewId(), ExpiresAt = expiry
+        };
+    }
+
+    private static PayOsLink Present(PayOsAttempt order) => new(order.OrderCode, order.Status,
+        order.Amount, order.ExpiresAt, order.Status == "PENDING" ? order.CheckoutUrl : null);
+
+    private Task SaveAsync(PayOsAttempt order) => Orders.ReplaceOneAsync(x => x.OrderCode == order.OrderCode, order);
+
+    private async Task<PayOsLink> StartAsync(PayOsAttempt order)
+    {
+        await Orders.InsertOneAsync(order);
+        // A timeout is ambiguous. Keep CREATING for GET reconciliation, never issue a second request blindly.
+        PayOsResult result;
+        try { result = await Gateway.CreateAsync(order); }
+        catch (PayOsRejectedException)
+        {
+            order.Status = "REJECTED";
+            await SaveAsync(order);
+            throw;
+        }
+        order.Status = "PENDING";
+        order.LinkId = result.LinkId;
+        order.CheckoutUrl = result.CheckoutUrl;
+        await SaveAsync(order);
+        return Present(order);
+    }
+
+    private async Task ReviewAsync(PaymentReview review)
+    {
+        await Reviews.UpdateOneAsync(r => r.Id == review.Id,
+            Builders<PaymentReview>.Update.SetOnInsert(r => r.CreatedAt, review.CreatedAt)
+                .SetOnInsert(r => r.Reason, review.Reason).SetOnInsert(r => r.Amount, review.Amount)
+                .SetOnInsert(r => r.Expected, review.Expected).SetOnInsert(r => r.Provider, review.Provider)
+                .SetOnInsert(r => r.InvoiceId, review.InvoiceId).SetOnInsert(r => r.Reference, review.Reference)
+                .SetOnInsert(r => r.AttendanceId, review.AttendanceId), new UpdateOptions { IsUpsert = true });
+        _logger.LogWarning("Payment reconciliation required for {ReviewId}: {Reason}", review.Id, review.Reason);
+    }
+
+    private async Task FlagAsync(PayOsAttempt order, string reason, decimal amount, string? reference)
+    {
+        await ReviewAsync(new PaymentReview {
+            Id = $"payos:{order.OrderCode}:{reference}:{reason}", Provider = order.Provider,
+            Reference = reference, InvoiceId = order.InvoiceId, AttendanceId = order.AttendanceId,
+            Amount = amount, Expected = order.Amount, Reason = reason
+        });
+        if (order.Status != "PAID")
+        {
+            order.Status = "REVIEW";
+            await SaveAsync(order);
+        }
+    }
+
+    private static readonly string[] Unresolved = ["PENDING", "CREATING", "APPLYING", "REVIEW", "CASH_READY"];
+
+    private async Task<PayOsAttempt?> ActiveAsync(string scope)
+    {
+        var unresolved = await Orders.Find(x => x.Scope == scope && Unresolved.Contains(x.Status)).ToListAsync();
+        if (unresolved.Count > 1) throw new InvalidOperationException("PAYMENT.REVIEW");
+        var old = unresolved.SingleOrDefault();
+        if (old == null) return null;
+        if (old.Status == "CASH_READY" && old.ExpiresAt <= DateTime.UtcNow)
+        {
+            old.Status = "CANCELLED";
+            await SaveAsync(old);
+            return null;
+        }
+        if (old.Status == "REVIEW" || old.Status == "APPLYING") throw new InvalidOperationException("PAYMENT.REVIEW");
+        if (old.Status != "CASH_READY" && (old.ExpiresAt <= DateTime.UtcNow || old.Status == "CREATING"))
+        {
+            await RefreshAsync(old, cancel: old.ExpiresAt <= DateTime.UtcNow);
+            if (old.Status is "EXPIRED" or "CANCELLED") return null;
+            if (old.Status is "REVIEW" or "CREATING" || (old.Status == "PENDING" && old.ExpiresAt <= DateTime.UtcNow))
+                throw new InvalidOperationException("PAYMENT.REVIEW");
+        }
+        return old;
+    }
+
+    public async Task<PayOsLink> PackageAsync(Product product, string clientId)
+    {
+        if (product.Type != "PACKAGE" || !product.IsActive || product.HiddenFromOnline || product.BasePrice <= 0)
+            throw new InvalidOperationException("PAYMENT.INVALID_PACKAGE");
+        var scope = $"package:{clientId}:{product.Id}";
+        await using var gate = await PaymentLock.TakeAsync(_db, scope);
+        await RequireOnlineAsync();
+        var active = await ActiveAsync(scope);
+        if (active != null) return Present(active);
+        var recent = await Orders.Find(x => x.Scope == scope && x.Status == "PAID" &&
+            x.PaidAt > DateTime.UtcNow.AddMinutes(-2)).FirstOrDefaultAsync();
+        if (recent != null) return Present(recent);
+        // A pre-cutover package draft can lack a Stripe session ID. Never silently ask for a second payment.
+        if (await _invoices.Find(i => i.ClientId == clientId && i.Notes != null &&
+            i.Notes.StartsWith("Online package purchase") && (i.Status == "UNPAID" || i.Status == "PENDING") &&
+            i.Lines.Any(l => l.ProductId == product.Id)).AnyAsync())
+            throw new InvalidOperationException("PAYMENT.REVIEW");
+        var order = NewOrder(scope, "PACKAGE", clientId, product.BasePrice, DateTime.UtcNow.AddMinutes(15));
+        order.ProductId = product.Id;
+        order.PackageSnapshot = product;
+        return await StartAsync(order);
+    }
+
+    private async Task<(Invoice Invoice, decimal Due)> OutstandingAsync(Attendance a)
+    {
+        if (a.PaymentMethod is not ("PAYOS_DEPOSIT" or "STRIPE_DEPOSIT") || a.Status is not ("BOOKED" or "CHECKED_IN"))
+            throw new InvalidOperationException("PAYMENT.NOT_COLLECTABLE");
+        var invoices = await _invoices.Find(i => i.Lines.Any(l => l.AttendanceId == a.Id)).ToListAsync();
+        if (invoices.Count != 1 || invoices[0].ClientId != a.ClientId || invoices[0].Lines.Count != 1 ||
+            invoices[0].Status is not ("PARTIAL" or "PAID"))
+            throw new InvalidOperationException("PAYMENT.REVIEW");
+        var invoice = invoices[0];
+        var payments = await Ledger.Find(p => p.InvoiceId == invoice.Id).ToListAsync();
+        var paid = payments.Sum(p => p.AmountPaid);
+        if (paid <= 0 || paid > invoice.TotalNet || payments.Any(p => p.AmountPaid < 0) ||
+            (invoice.Status == "PAID") != (paid == invoice.TotalNet))
+            throw new InvalidOperationException("PAYMENT.REVIEW");
+        return (invoice, invoice.TotalNet - paid);
+    }
+
+    public async Task<PayOsLink> BalanceAsync(string attendanceId, string? clientId, string? staffId, string method, decimal? expected)
+    {
+        var cash = method is "PREPARE_CASH" or "CASH";
+        if ((!cash && method != "QR") || (cash && !ObjectId.TryParse(staffId, out _)) ||
+            (staffId == null && string.IsNullOrEmpty(clientId))) throw new UnauthorizedAccessException();
+        var scope = "booking:" + attendanceId;
+        await using var gate = await PaymentLock.TakeAsync(_db, scope);
+        var a = await _attendances.Find(x => x.Id == attendanceId).FirstOrDefaultAsync();
+        if (a == null || (staffId == null && a.ClientId != clientId)) throw new UnauthorizedAccessException();
+
+        var active = await ActiveAsync(scope);
+        if (active?.Status == "PAID") return Present(active);
+        if (method == "CASH" && active?.Status != "CASH_READY")
+        {
+            // Repeat only a completed cash confirmation from the same collector.
+            var prior = await Orders.Find(x => x.Scope == scope && x.Status == "PAID" && x.StaffId == staffId &&
+                x.Provider == "CASH" && x.Amount == expected).FirstOrDefaultAsync();
+            if (prior == null) throw new InvalidOperationException("PAYMENT.NOT_READY");
+            return Present(prior);
+        }
+        if (active != null && active.Purpose != "BALANCE") throw new InvalidOperationException("PAYMENT.REVIEW");
+        if (active?.Status == "CASH_READY" && (!cash || staffId != active.StaffId))
+            throw new InvalidOperationException("PAYMENT.BUSY");
+        if (cash && active?.Status == "PENDING")
+        {
+            await RefreshAsync(active, cancel: true);
+            if (active.Status == "PAID") return Present(active);
+            if (active.Status is not ("CANCELLED" or "EXPIRED")) throw new InvalidOperationException("PAYMENT.REVIEW");
+            active = null;
+        }
+        var (invoice, due) = await OutstandingAsync(a);
+        if (due == 0) return new(0, "PAID", 0, DateTime.UtcNow, null);
+        if ((expected != null && expected != due) || (active != null && (active.Amount != due || active.InvoiceId != invoice.Id)))
+            throw new InvalidOperationException("PAYMENT.BALANCE_CHANGED");
+
+        if (method == "CASH")
+        {
+            if (active?.Status != "CASH_READY" || expected != due) throw new InvalidOperationException("PAYMENT.NOT_READY");
+            await ApplyAsync(active, "CASH", $"cash:{active.OrderCode}");
+            return Present(active);
+        }
+        if (active != null) return Present(active);
+        var order = NewOrder(scope, "BALANCE", a.ClientId, due, DateTime.UtcNow.AddMinutes(cash ? 3 : 15));
+        order.AttendanceId = a.Id;
+        order.StaffId = staffId;
+        order.InvoiceId = invoice.Id!;
+        order.Gross = invoice.TotalGross;
+        order.Discount = invoice.TotalDiscount;
+        order.Fee = invoice.OnlineFeeAmount;
+        if (!cash)
+        {
+            await RequireOnlineAsync();
+            return await StartAsync(order);
+        }
+        order.Status = "CASH_READY";
+        order.Provider = "CASH";
+        await Orders.InsertOneAsync(order);
+        return Present(order);
+    }
+
+    public async Task<bool> WebhookAsync(JsonElement payload)
+    {
+        var receipt = await Gateway.VerifyAsync(payload);
+        if (receipt == null) return false;
+        var found = await Orders.Find(x => x.OrderCode == receipt.OrderCode).FirstOrDefaultAsync();
+        if (found == null || found.Provider != "PAYOS")
+        {
+            // payOS sends a signed sample when registering a URL. No order, no credit.
+            await ReviewAsync(new() { Id = $"unknown:{receipt.OrderCode}:{receipt.Reference}", Provider = "PAYOS",
+                Amount = receipt.Amount, Reference = receipt.Reference, Reason = "UNKNOWN_ORDER" });
+            return true;
+        }
+        await using var gate = await PaymentLock.TakeAsync(_db, found.Scope);
+        var order = await Orders.Find(x => x.OrderCode == found.OrderCode).FirstAsync();
+        if (order.Status == "PAID" && order.Reference == receipt.Reference && order.LinkId == receipt.LinkId &&
+            order.Amount == receipt.Amount) return true;
+        if (order.Status is not ("PENDING" or "CREATING") || (order.LinkId != null && order.LinkId != receipt.LinkId)
+            || order.Amount != receipt.Amount)
+        {
+            await FlagAsync(order, "LATE_DUPLICATE_OR_MISMATCH", receipt.Amount, receipt.Reference);
+            return true;
+        }
+        await RefreshAsync(order, receipt: receipt);
+        return true;
+    }
+
+    // Caller always holds the scope lock. Even a signed event must correspond to
+    // one exact bank transaction. A transient provider error leaves the order pending.
+    private async Task RefreshAsync(PayOsAttempt order, bool cancel = false, PayOsReceipt? receipt = null)
+    {
+        var result = await Gateway.LookupAsync(order.OrderCode);
+        bool Matches() => result.OrderCode == order.OrderCode && result.Amount == order.Amount &&
+            (order.LinkId == null || result.LinkId == order.LinkId);
+        if (Matches() && result is { Status: "PENDING", AmountPaid: 0 } && cancel)
+        {
+            result = await Gateway.LookupAsync(order.OrderCode, cancel: true);
+            if (Matches() && result is { Status: "CANCELLED", AmountPaid: 0 })
+                result = await Gateway.LookupAsync(order.OrderCode);
+        }
+        if (!Matches() || (receipt != null && receipt.LinkId != result.LinkId))
+        {
+            await FlagAsync(order, "ORDER_MISMATCH", result.AmountPaid, receipt?.Reference ?? result.Reference);
+            return;
+        }
+        order.LinkId = result.LinkId;
+        if (result is { Status: "PENDING", AmountPaid: 0 } && receipt != null)
+            throw new InvalidOperationException("PAYMENT.AWAITING_PROVIDER");
+        if (result.Status == "PAID" && result.AmountPaid == order.Amount && !string.IsNullOrWhiteSpace(result.Reference)
+            && (receipt == null || receipt.Reference == result.Reference))
+        {
+            await ApplyAsync(order, "PAYOS", result.Reference);
+            return;
+        }
+        if (receipt == null && result.AmountPaid == 0 && result.Status is "PENDING" or "EXPIRED" or "CANCELLED")
+        {
+            if (result.Status == "PENDING" && cancel && order.ExpiresAt.AddMinutes(5) < DateTime.UtcNow)
+            {
+                await FlagAsync(order, "CANCELLATION_UNCONFIRMED", 0, null);
+                return;
+            }
+            if (result.Status == "PENDING" && order.CheckoutUrl == null)
+            {
+                // POST response was lost. This link has never been delivered. Cancel before another attempt.
+                if (!cancel) await RefreshAsync(order, true);
+                return;
+            }
+            order.Status = result.Status;
+            await SaveAsync(order);
+            return;
+        }
+        await FlagAsync(order, "UNEXPECTED_TRANSFER", receipt?.Amount ?? result.AmountPaid, receipt?.Reference ?? result.Reference);
+    }
+
+    private async Task ApplyAsync(PayOsAttempt order, string provider, string reference)
+    {
+        order.Reference = reference;
+        if (order.ExpiresAt <= DateTime.UtcNow)
+        {
+            await FlagAsync(order, "EXPIRED_TRANSFER", order.Amount, reference);
+            return;
+        }
+        // A bank reference cannot fund two orders, even under concurrent callbacks.
+        var refs = _db.GetCollection<BsonDocument>("PaymentReferences");
+        var key = provider + ":" + reference;
+        var owner = await refs.FindOneAndUpdateAsync(Builders<BsonDocument>.Filter.Eq("_id", key),
+            Builders<BsonDocument>.Update.SetOnInsert("OrderCode", order.OrderCode),
+            new FindOneAndUpdateOptions<BsonDocument> { IsUpsert = true, ReturnDocument = ReturnDocument.After });
+        if (owner["OrderCode"].AsInt64 != order.OrderCode)
+        {
+            await FlagAsync(order, "REFERENCE_REUSED", order.Amount, reference);
+            return;
+        }
+
+        order.Status = "APPLYING";
+        await SaveAsync(order);
+        try
+        {
+            Attendance? a = null;
+            CalendarSession? session = null;
+            if (order.AttendanceId != null)
+            {
+                a = await _attendances.Find(x => x.Id == order.AttendanceId && x.ClientId == order.ClientId).FirstOrDefaultAsync()
+                    ?? throw new InvalidOperationException();
+                session = await _sessions.Find(x => x.Id == a.CalendarSessionId).FirstOrDefaultAsync();
+                if (session == null || session.Status is "CANCELLED" or "BLOCKED") throw new InvalidOperationException();
+            }
+            if (order.Purpose == "BALANCE")
+            {
+                var (invoice, due) = await OutstandingAsync(a!);
+                if (invoice.Id != order.InvoiceId || due != order.Amount) throw new InvalidOperationException();
+            }
+            else
+            {
+                if (a != null)
+                {
+                    if (session!.Status != "SCHEDULED" || session.StartTime <= DateTime.UtcNow ||
+                        session.CurrentBookings < a.Quantity || session.CurrentBookings > session.Capacity ||
+                        await _invoices.Find(i => i.Lines.Any(l => l.AttendanceId == a.Id)).AnyAsync())
+                        throw new InvalidOperationException();
+                    var method = provider + "_" + order.Purpose;
+                    var promoted = await _attendances.UpdateOneAsync(x => x.Id == a.Id && x.Status == "RESERVED" &&
+                        x.PaymentMethod == method && x.Quantity == order.Quantity && x.CalendarSessionId == session.Id,
+                        Builders<Attendance>.Update.Set(x => x.Status, "BOOKED").Set(x => x.PackageInstanceId, null)
+                            .Set(x => x.StripePaymentIntentId, provider == "STRIPE" ? reference : null));
+                    if (promoted.ModifiedCount != 1) throw new InvalidOperationException();
+                }
+                await _invoiceService.CreateInvoiceAsync(new Invoice
+                {
+                    Id = order.InvoiceId, ClientId = order.ClientId, PaymentMethod = provider,
+                    TotalDiscount = order.Discount, OnlineFeeAmount = order.Fee,
+                    Notes = a == null ? "Online package purchase — payOS" : $"Online booking ({provider}): {a.BookingReference}",
+                    Lines = [new InvoiceLine
+                    {
+                        ProductId = order.ProductId ?? session?.ClassBlueprintId ?? session!.Id!,
+                        PackageSnapshot = order.PackageSnapshot, ProductTypeSnapshot = a == null ? "PACKAGE" : "CLASS",
+                        Description = order.PackageSnapshot?.Name ?? session?.ClassName, Quantity = order.Quantity,
+                        UnitPrice = order.Gross / order.Quantity, LineDiscount = order.Discount,
+                        AttendanceId = a?.Id, CalendarSessionId = session?.Id
+                    }]
+                });
+            }
+            await _invoiceService.AddPaymentAsync(order.InvoiceId, new Payment
+            {
+                Id = order.PaymentId, AmountPaid = order.Amount, PaymentMethod = provider,
+                SettlementReference = key, LoggedByUserId = order.StaffId
+            });
+            if (a != null && order.Purpose != "BALANCE")
+            {
+                var record = new PaymentRecord
+                {
+                    Id = order.PaymentId, ClientId = a.ClientId, AttendanceId = a.Id!, Amount = order.Amount,
+                    PaymentMethod = provider, PaymentType = order.Purpose, Status = "SUCCEEDED", PaidAt = DateTime.UtcNow
+                };
+                if (provider == "STRIPE")
+                    await _payments.UpdateOneAsync(x => x.Id == order.PaymentId, Builders<PaymentRecord>.Update
+                        .Set(x => x.Status, "SUCCEEDED").Set(x => x.PaidAt, record.PaidAt).Set(x => x.StripePaymentIntentId, reference));
+                else await _payments.InsertOneAsync(record);
+                await GrantBogoCreditIfEligibleAsync(a);
+                await ClearWinBackThrottleAsync(a.ClientId);
+                FireAndForgetPaymentPush(record, a, provider);
+                FireAndForgetBookingPush(a, session!);
+                FireAndForgetBookingEmail(a, session!);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Settlement needs reconciliation for {OrderCode}", order.OrderCode);
+            await FlagAsync(order, "SETTLEMENT_INCOMPLETE", order.Amount, reference);
+            return;
+        }
+        order.Status = "PAID";
+        order.PaidAt = DateTime.UtcNow;
+        await SaveAsync(order);
+    }
+
+    // Return URLs are untrusted. Only return persisted state for a matching link.
+    public async Task<string?> StatusAsync(long orderCode, string linkId)
+    {
+        var order = await Orders.Find(x => x.OrderCode == orderCode && x.LinkId == linkId).FirstOrDefaultAsync();
+        return order?.Status;
+    }
+
+    public async Task ReconcileAsync()
+    {
+        var candidates = await Orders.Find(x => x.Status == "PENDING" || x.Status == "CREATING" || x.Status == "APPLYING").ToListAsync();
+        foreach (var candidate in candidates)
+        {
+            try
+            {
+                await using var gate = await PaymentLock.TakeAsync(_db, candidate.Scope);
+                var order = await Orders.Find(x => x.OrderCode == candidate.OrderCode).FirstAsync();
+                if (order.Status == "APPLYING") await FlagAsync(order, "INTERRUPTED", order.Amount, order.Reference);
+                else if (order.Status is "PENDING" or "CREATING")
+                    await RefreshAsync(order, cancel: order.ExpiresAt <= DateTime.UtcNow);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning("Could not reconcile order {OrderCode} ({Error})", candidate.OrderCode, ex.GetType().Name);
+                if (candidate.ExpiresAt.AddMinutes(5) > DateTime.UtcNow) continue;
+                await using var gate = await PaymentLock.TakeAsync(_db, candidate.Scope);
+                var current = await Orders.Find(x => x.OrderCode == candidate.OrderCode).FirstAsync();
+                if (current.Status is "CREATING" or "PENDING")
+                    await FlagAsync(current, "LOOKUP_UNAVAILABLE", 0, current.Reference);
+            }
+        }
+    }
+}
+
+public sealed class PayOsReconciliationWorker(IServiceScopeFactory scopes, ILogger<PayOsReconciliationWorker> logger) : BackgroundService
+{
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(30));
+        while (await timer.WaitForNextTickAsync(stoppingToken))
+        {
+            try
+            {
+                using var scope = scopes.CreateScope();
+                await scope.ServiceProvider.GetRequiredService<IPayOsService>().ReconcileAsync();
+            }
+            catch (Exception ex) { logger.LogError(ex, "payOS reconciliation unavailable"); }
+        }
+    }
+}

@@ -12,21 +12,11 @@ using System.Threading.Tasks;
 
 namespace SoulPilates.Services;
 
-/// <summary>
-/// Stripe-backed payment processing for booking deposits and full payments.
-/// Implements the "guarantee your spot" deposit model.
-///
-/// Stripe configuration is read from the database (GlobalSettings) at runtime,
-/// not from appsettings.json. Keys are stored AES-256 encrypted and decrypted
-/// on demand. Currency is permanently VND.
-///
-/// Behavior when Stripe is not configured:
-///   - QuotePriceAsync still works (returns calculated amounts).
-///   - CreateIntentAsync returns a stub/mock client_secret (development mode).
-///   - HandleWebhookAsync rejects with false.
-/// </summary>
-public class PaymentService : IPaymentService
+/// <summary>Booking checkout, payOS settlement and verified legacy Stripe notifications.</summary>
+public partial class PaymentService : IPaymentService, IPayOsService
 {
+    private readonly MongoDbContext _db;
+    private readonly IPayOsGateway? _gateway;
     /// <summary>Hardcoded currency — never configurable.</summary>
     private const string Currency = "VND";
 
@@ -61,8 +51,10 @@ public class PaymentService : IPaymentService
         INotificationPublisher notifications,
         IInvoiceService invoiceService,
         IWalletService walletService,
-        IEmailService emailService)
+        IEmailService emailService, IPayOsGateway? gateway = null)
     {
+        _db = db;
+        _gateway = gateway;
         _payments = db.GetCollection<PaymentRecord>("PaymentRecords");
         _attendances = db.GetCollection<Attendance>("Attendances");
         _sessions = db.GetCollection<CalendarSession>("CalendarSessions");
@@ -126,16 +118,6 @@ public class PaymentService : IPaymentService
     private Task<StripeConfigResult> GetStripeAsync() => _settingsService.GetDecryptedStripeConfigAsync();
 
     /// <summary>
-    /// Ensure <see cref="StripeConfiguration.ApiKey"/> is set to the current
-    /// database-stored secret key before making any Stripe SDK call.
-    /// </summary>
-    private void EnsureStripeApiKey(StripeConfigResult cfg)
-    {
-        if (!string.IsNullOrWhiteSpace(cfg.SecretKey))
-            StripeConfiguration.ApiKey = cfg.SecretKey;
-    }
-
-    /// <summary>
     /// Billable total for a session, honouring the fixed private-duo price. A PRIVATE
     /// session booked for 2 (a Duo Class) bills the flat <paramref name="privateDuoPrice"/>
     /// instead of 2x the drop-in; everything else is dropIn * seats.
@@ -166,7 +148,7 @@ public class PaymentService : IPaymentService
         // Deposit % and session pricing are admin-owned — no appsettings fallbacks.
         var settings = await _settingsService.GetAsync();
         var depositPct = settings.DepositPercentage;
-        var feePct = settings.OnlinePaymentFeePercentage;
+        var feePct = paymentMethod.StartsWith("STRIPE_", StringComparison.Ordinal) ? settings.OnlinePaymentFeePercentage : 0m;
 
         // customSessionFee must always be supplied by the caller (sourced from
         // CalendarSession.DropInPrice which is snapshotted from the ClassBlueprint).
@@ -206,6 +188,7 @@ public class PaymentService : IPaymentService
                 quote.AmountDueNow = 0;
                 quote.AmountDueAtStudio = 0;
                 break;
+            case "PAYOS_DEPOSIT":
             case "STRIPE_DEPOSIT":
             {
                 var baseDeposit = Math.Round(billableTotal * depositPct / 100m);
@@ -215,6 +198,7 @@ public class PaymentService : IPaymentService
                 quote.AmountDueAtStudio = billableTotal - baseDeposit; // remaining is base, no extra fee
                 break;
             }
+            case "PAYOS_FULL":
             case "STRIPE_FULL":
             {
                 var fee = feePct > 0 ? Math.Round(billableTotal * feePct / 100m) : 0m;
@@ -348,12 +332,46 @@ public class PaymentService : IPaymentService
         catch { /* analytics/reward must never break a booking */ }
     }
 
-    public async Task<PaymentIntentResult> CreateIntentAsync(string attendanceId, string paymentMethod)
+    public async Task<PaymentIntentResult> CreateIntentAsync(string attendanceId, string paymentMethod,
+        string? clientId = null, string? guestToken = null)
     {
+        var scope = "booking:" + attendanceId;
+        await using var gate = await PaymentLock.TakeAsync(_db, scope);
+        var settings = await _settingsService.GetAsync();
         var attendance = await _attendances.Find(a => a.Id == attendanceId).FirstOrDefaultAsync()
             ?? throw new Exception("Booking not found.");
         var session = await _sessions.Find(s => s.Id == attendance.CalendarSessionId).FirstOrDefaultAsync()
             ?? throw new Exception("Session not found.");
+
+        var guest = string.IsNullOrEmpty(clientId);
+        if (guest ? !settings.AllowGuestCheckout || string.IsNullOrEmpty(guestToken) ||
+                    guestToken != attendance.GuestCheckoutToken || paymentMethod == "PACKAGE_CREDIT"
+                  : attendance.ClientId != clientId)
+            throw new UnauthorizedAccessException();
+        if (attendance.Status != "RESERVED" || session.Status != "SCHEDULED" || session.StartTime <= DateTime.UtcNow ||
+            await _payments.Find(x => x.AttendanceId == attendanceId && x.PaymentMethod == "STRIPE").AnyAsync())
+            throw new InvalidOperationException("PAYMENT.CHECK_BOOKING");
+        if (paymentMethod switch {
+            "PAYOS_DEPOSIT" => !settings.AllowPartialPayment,
+            "PAYOS_FULL" => !settings.AllowFullPayment,
+            "PACKAGE_CREDIT" => false,
+            "PAY_AT_STUDIO" => !settings.AllowPayAtStudio,
+            _ => true })
+            throw new InvalidOperationException("PAYMENT.METHOD_DISABLED");
+
+        var previous = await ActiveAsync(scope);
+        if (previous != null)
+        {
+            if (previous.Status == "PAID")
+                return new() { Amount = previous.Amount, Link = Present(previous) };
+            if (paymentMethod != "PAYOS_" + previous.Purpose || previous.ExpiresAt <= DateTime.UtcNow)
+                throw new InvalidOperationException("PAYMENT.PENDING");
+            return new() { Amount = previous.Amount, Link = Present(previous) };
+        }
+        var expiry = attendance.CheckoutExpiresAt ??
+            (attendance.ReservedAt ?? attendance.BookedAt).AddMinutes(settings.ReservationExpiryMinutes);
+        if (expiry > session.StartTime) expiry = session.StartTime;
+        if (expiry <= DateTime.UtcNow) throw new InvalidOperationException("PAYMENT.EXPIRED");
 
         // Resolve the drop-in price: prefer the session's snapshotted price, but
         // fall back to the blueprint's current price for sessions materialized before
@@ -370,7 +388,24 @@ public class PaymentService : IPaymentService
             paymentMethod,
             customSessionFee: resolvedFee,
             quantity: Math.Max(1, attendance.Quantity),
-            clientId: attendance.ClientId);
+            clientId: attendance.ClientId,
+            promoDiscount: attendance.PromoDiscountAmount ?? 0m);
+
+        if (paymentMethod is "PAYOS_DEPOSIT" or "PAYOS_FULL")
+        {
+            await RequireOnlineAsync();
+            var order = NewOrder(scope, paymentMethod[6..], attendance.ClientId, quote.AmountDueNow, expiry);
+            order.Gross = quote.AmountDueNow + quote.AmountDueAtStudio + quote.PromoDiscount;
+            order.Discount = quote.PromoDiscount;
+            order.Quantity = attendance.Quantity;
+            order.AttendanceId = attendanceId;
+            var claimed = await _attendances.UpdateOneAsync(a => a.Id == attendanceId && a.Status == "RESERVED" &&
+                a.Quantity == attendance.Quantity && a.ReservedAt == attendance.ReservedAt,
+                Builders<Attendance>.Update.Set(a => a.CheckoutExpiresAt, expiry).Set(a => a.PaymentMethod, paymentMethod)
+                    .Set(a => a.AmountDueAtStudio, quote.AmountDueAtStudio));
+            if (claimed.MatchedCount != 1) throw new InvalidOperationException("PAYMENT.RESERVATION_CHANGED");
+            return new() { Amount = order.Amount, Link = await StartAsync(order), AmountDueAtStudio = quote.AmountDueAtStudio };
+        }
 
         // Issue #3 / Hotfix 2026-05-17 — PACKAGE_CREDIT deducts at confirmation.
         // Previously this block did a read-only pre-flight and left the
@@ -513,8 +548,7 @@ public class PaymentService : IPaymentService
             // PAY_AT_STUDIO does NOT get an invoice yet — only when marked CHECKED_IN.
             if (paymentMethod == "PACKAGE_CREDIT")
             {
-                await CreateBookingInvoiceAsync(
-                    attendance, session, quote.SessionFee, quote.SessionFee, "CREDIT");
+                await CreateCreditInvoiceAsync(attendance, session);
             }
 
             // P5-PWA — ping admins/managers (zero-amount payments are still a meaningful event
@@ -534,10 +568,8 @@ public class PaymentService : IPaymentService
             return new PaymentIntentResult
             {
                 PaymentIntentId = $"local_{record.Id}",
-                ClientSecret = "",
                 Amount = 0,
                 Currency = Currency,
-                PublishableKey = "", // No publishable key needed for zero-amount local payments
                 SessionFee = quote.SessionFee,
                 FeeAmount = quote.FeeAmount,
                 FeePercentage = quote.FeePercentage,
@@ -545,275 +577,7 @@ public class PaymentService : IPaymentService
             };
         }
 
-        // Stripe path — fetch live config from database
-        var stripe = await GetStripeAsync();
-
-        if (!stripe.Enabled || string.IsNullOrWhiteSpace(stripe.SecretKey))
-        {
-            // Development / preview mode — return a mock secret so the UI flow can be tested.
-            var mock = new PaymentRecord
-            {
-                AttendanceId = attendanceId,
-                ClientId = attendance.ClientId,
-                PaymentType = paymentMethod == "STRIPE_DEPOSIT" ? "DEPOSIT" : "FULL",
-                PaymentMethod = "STRIPE",
-                Amount = quote.AmountDueNow,
-                Currency = Currency,
-                Status = "PENDING",
-                StripePaymentIntentId = $"pi_mock_{Guid.NewGuid():N}"
-            };
-            await _payments.InsertOneAsync(mock);
-
-            return new PaymentIntentResult
-            {
-                PaymentIntentId = mock.StripePaymentIntentId!,
-                ClientSecret = $"{mock.StripePaymentIntentId}_secret_mock",
-                Amount = quote.AmountDueNow,
-                Currency = Currency,
-                PublishableKey = stripe.PublishableKey,
-                SessionFee = quote.SessionFee,
-                FeeAmount = quote.FeeAmount,
-                FeePercentage = quote.FeePercentage,
-                AmountDueAtStudio = quote.AmountDueAtStudio,
-            };
-        }
-
-        // Real Stripe call: amount is in the smallest unit. For VND (zero-decimal) it's whole; for USD it's cents.
-        EnsureStripeApiKey(stripe);
-        var amountForStripe = IsZeroDecimalCurrency(Currency)
-            ? (long)quote.AmountDueNow
-            : (long)(quote.AmountDueNow * 100);
-
-        // Embedded Stripe Checkout Session — the cleaner, Stripe-designed form.
-        // The booking metadata rides on the underlying PaymentIntent so the
-        // existing webhook + MarkSucceededAsync finalisation path is unchanged.
-        var metadata = new System.Collections.Generic.Dictionary<string, string>
-        {
-            { "kind", "attendance_booking" },
-            { "attendanceId", attendanceId },
-            { "paymentMethod", paymentMethod },
-            { "bookingReference", attendance.BookingReference }
-        };
-
-        var sessionService = new Stripe.Checkout.SessionService();
-        var checkoutSession = await sessionService.CreateAsync(new Stripe.Checkout.SessionCreateOptions
-        {
-            UiMode = "embedded",
-            Mode = "payment",
-            // Stay on our page and drive the confirmation view ourselves via the
-            // client onComplete handler (the webhook remains the authoritative finaliser).
-            RedirectOnCompletion = "never",
-            LineItems = new System.Collections.Generic.List<Stripe.Checkout.SessionLineItemOptions>
-            {
-                new()
-                {
-                    Quantity = 1,
-                    PriceData = new Stripe.Checkout.SessionLineItemPriceDataOptions
-                    {
-                        Currency = Currency.ToLowerInvariant(),
-                        UnitAmount = amountForStripe,
-                        ProductData = new Stripe.Checkout.SessionLineItemPriceDataProductDataOptions
-                        {
-                            Name = string.IsNullOrWhiteSpace(session.ClassName)
-                                ? "Soul Pilates booking"
-                                : session.ClassName,
-                        },
-                    },
-                },
-            },
-            PaymentIntentData = new Stripe.Checkout.SessionPaymentIntentDataOptions { Metadata = metadata },
-            Metadata = metadata,
-        });
-
-        var dbRecord = new PaymentRecord
-        {
-            AttendanceId = attendanceId,
-            ClientId = attendance.ClientId,
-            PaymentType = paymentMethod == "STRIPE_DEPOSIT" ? "DEPOSIT" : "FULL",
-            PaymentMethod = "STRIPE",
-            Amount = quote.AmountDueNow,
-            Currency = Currency,
-            Status = "PENDING",
-            // PaymentIntent id is null until the customer pays — keyed by session id,
-            // backfilled on FinalizeCheckoutSessionAsync.
-            StripePaymentIntentId = checkoutSession.PaymentIntentId,
-            StripeCheckoutSessionId = checkoutSession.Id
-        };
-        await _payments.InsertOneAsync(dbRecord);
-
-        return new PaymentIntentResult
-        {
-            PaymentIntentId = checkoutSession.PaymentIntentId,
-            ClientSecret = checkoutSession.ClientSecret,
-            UseEmbeddedCheckout = true,
-            CheckoutSessionId = checkoutSession.Id,
-            Amount = quote.AmountDueNow,
-            Currency = Currency,
-            PublishableKey = stripe.PublishableKey,
-            SessionFee = quote.SessionFee,
-            FeeAmount = quote.FeeAmount,
-            FeePercentage = quote.FeePercentage,
-            AmountDueAtStudio = quote.AmountDueAtStudio,
-        };
-    }
-
-    public async Task<bool> MarkSucceededAsync(string paymentIntentId)
-    {
-        var record = await _payments.Find(p => p.StripePaymentIntentId == paymentIntentId).FirstOrDefaultAsync();
-        if (record == null) return false;
-        if (record.Status == "SUCCEEDED") return true;
-
-        await _payments.UpdateOneAsync(p => p.Id == record.Id,
-            Builders<PaymentRecord>.Update
-                .Set(p => p.Status, "SUCCEEDED")
-                .Set(p => p.PaidAt, DateTime.UtcNow));
-
-        // Promote attendance from RESERVED → BOOKED and stamp the amount actually
-        // paid online (deposit + fee, or full). This is the ONLY place AmountPaid
-        // is set for Stripe flows — CreateIntentAsync no longer sets it up-front —
-        // so abandoned checkouts never show a phantom deposit.
-        await _attendances.UpdateOneAsync(a => a.Id == record.AttendanceId,
-            Builders<Attendance>.Update
-                .Set(a => a.Status, "BOOKED")
-                .Set(a => a.AmountPaid, record.Amount));
-
-        // P4-S04 — webhook-driven Stripe success. Captured at the service
-        // layer (not the webhook controller) so MarkSucceededAsync remains the
-        // single source of truth regardless of who triggered it.
-        await _audit.LogAsync(
-            action: "PAYMENT_SUCCEEDED",
-            entityType: "PaymentRecord",
-            entityId: record.Id!,
-            metadata: new { paymentIntentId },
-            after: new { record.AttendanceId, record.Amount, Status = "SUCCEEDED" });
-
-        // ── Create invoice for online Stripe bookings ───────────────────────
-        // STRIPE_FULL → PAID invoice. STRIPE_DEPOSIT → PARTIAL invoice.
-        try
-        {
-            var attendance = await _attendances.Find(a => a.Id == record.AttendanceId).FirstOrDefaultAsync();
-            await GrantBogoCreditIfEligibleAsync(attendance);
-            if (attendance is not null && !string.IsNullOrWhiteSpace(attendance.CalendarSessionId))
-            {
-                var session = await _sessions.Find(s => s.Id == attendance.CalendarSessionId).FirstOrDefaultAsync();
-                if (session is not null)
-                {
-                    var sessionFee = session.DropInPrice ?? 0m;
-                    var totalClassValue = sessionFee * Math.Max(1, attendance.Quantity);
-
-                    // Compute the online processing fee from admin settings.
-                    var settingsForInvoice = await _settingsService.GetAsync();
-                    var feePct = settingsForInvoice.OnlinePaymentFeePercentage;
-
-                    // Base deposit or full amount (class value portion).
-                    var baseAmountPaid = attendance.PaymentMethod == "STRIPE_DEPOSIT"
-                        ? Math.Round(totalClassValue * settingsForInvoice.DepositPercentage / 100m)
-                        : totalClassValue;
-
-                    // Fee applied to whatever was charged online.
-                    var feeAmount = feePct > 0 ? Math.Round(baseAmountPaid * feePct / 100m) : 0m;
-
-                    // The payment amount includes the fee because TotalNet now
-                    // includes it too (class value + fee = total revenue).
-                    // For deposit: payment = baseDeposit + fee; balance = class - baseDeposit.
-                    // For full:    payment = classValue + fee; balance = 0.
-                    var amountPaid = baseAmountPaid + feeAmount;
-
-                    await CreateBookingInvoiceAsync(
-                        attendance, session, totalClassValue, amountPaid, "STRIPE", feeAmount);
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            // Invoice creation must not break the payment success path.
-            _logger.LogWarning(ex, "Failed to create booking invoice for attendance linked to PaymentIntent {PaymentIntentId}.", paymentIntentId);
-        }
-
-        // P5-PWA — Stripe success path. Look up the attendance for client display name.
-        try
-        {
-            var attendance = await _attendances.Find(a => a.Id == record.AttendanceId).FirstOrDefaultAsync();
-            FireAndForgetPaymentPush(record, attendance, "STRIPE");
-
-            // A confirmed Stripe booking is a genuine new booking — clear the
-            // client's win-back throttle so a future lapse can be nudged again.
-            await ClearWinBackThrottleAsync(attendance?.ClientId);
-
-            // RESERVED → BOOKED transition is now real (Stripe confirmed) — emit
-            // the "New booking" push to the instructor + admins.
-            if (attendance is not null && !string.IsNullOrWhiteSpace(attendance.CalendarSessionId))
-            {
-                var session = await _sessions.Find(s => s.Id == attendance.CalendarSessionId).FirstOrDefaultAsync();
-                if (session is not null)
-                {
-                    FireAndForgetBookingPush(attendance, session);
-                    // P5-S01 — Booking confirmation email (Stripe path).
-                    FireAndForgetBookingEmail(attendance, session);
-                }
-            }
-        }
-        catch { /* notifications must never break webhook idempotency */ }
-
-        return true;
-    }
-
-    public async Task<bool> FinalizeCheckoutSessionAsync(string checkoutSessionId)
-    {
-        if (string.IsNullOrWhiteSpace(checkoutSessionId)) return false;
-
-        var stripe = await GetStripeAsync();
-        if (!stripe.Enabled || string.IsNullOrWhiteSpace(stripe.SecretKey)) return false;
-        EnsureStripeApiKey(stripe);
-
-        Stripe.Checkout.Session session;
-        try
-        {
-            session = await new Stripe.Checkout.SessionService().GetAsync(checkoutSessionId);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Could not retrieve Checkout Session {SessionId} for finalisation.", checkoutSessionId);
-            return false;
-        }
-
-        // Never trust the caller — only finalise a session Stripe reports as paid.
-        if (!string.Equals(session.PaymentStatus, "paid", StringComparison.OrdinalIgnoreCase))
-        {
-            _logger.LogInformation("Checkout Session {SessionId} not paid (payment_status={Status}); skipping finalise.",
-                checkoutSessionId, session.PaymentStatus);
-            return false;
-        }
-
-        var realPi = session.PaymentIntentId;
-        if (string.IsNullOrWhiteSpace(realPi))
-        {
-            _logger.LogWarning("Checkout Session {SessionId} paid but has no PaymentIntent id.", checkoutSessionId);
-            return false;
-        }
-
-        var kind = session.Metadata != null && session.Metadata.TryGetValue("kind", out var k) ? k : "";
-
-        // Package purchase: the PaymentIntent carries invoiceId in its metadata.
-        if (string.Equals(kind, "package_purchase", StringComparison.Ordinal))
-            return await MarkInvoicePaidAsync(realPi);
-
-        // Attendance booking: backfill the now-known PaymentIntent id onto the
-        // pending PaymentRecord (keyed by session id) + the attendance, so
-        // MarkSucceededAsync — which looks records up by PaymentIntent id — finalises.
-        var pending = await _payments
-            .Find(p => p.StripeCheckoutSessionId == checkoutSessionId)
-            .FirstOrDefaultAsync();
-        if (pending != null)
-            await _payments.UpdateOneAsync(p => p.Id == pending.Id,
-                Builders<PaymentRecord>.Update.Set(p => p.StripePaymentIntentId, realPi));
-
-        var attendanceId = session.Metadata != null && session.Metadata.TryGetValue("attendanceId", out var aId) ? aId : pending?.AttendanceId;
-        if (!string.IsNullOrWhiteSpace(attendanceId))
-            await _attendances.UpdateOneAsync(a => a.Id == attendanceId,
-                Builders<Attendance>.Update.Set(a => a.StripePaymentIntentId, realPi));
-
-        return await MarkSucceededAsync(realPi);
+        throw new InvalidOperationException("PAYMENT.METHOD_DISABLED");
     }
 
     public async Task<WebhookOutcome> HandleWebhookAsync(string payload, string signatureHeader)
@@ -821,12 +585,8 @@ public class PaymentService : IPaymentService
         // Fetch live Stripe config from DB for webhook verification.
         var stripe = await GetStripeAsync();
 
-        // Spec: when Stripe is not enabled, surface 503 to Stripe so its retry queue makes the misconfig loud.
-        if (!stripe.Enabled)
-        {
-            _logger.LogWarning("Stripe webhook hit but Stripe is disabled. Returning Disabled (controller maps to 503).");
-            return WebhookOutcome.Disabled;
-        }
+        // The cutover disables creation only. Existing sessions still need authenticated callbacks.
+        if (string.IsNullOrWhiteSpace(stripe.WebhookSecret)) return WebhookOutcome.Disabled;
 
         Event stripeEvent;
         try
@@ -871,24 +631,8 @@ public class PaymentService : IPaymentService
                 {
                     relatedObjectId = intent.Id;
 
-                    // Route on the intent metadata `kind`. Legacy intents (created
-                    // before Issue #2 wired in the discriminator) have no `kind`
-                    // entry — default them to attendance_booking to preserve
-                    // existing behaviour during deploy.
-                    var kind = intent.Metadata != null && intent.Metadata.TryGetValue("kind", out var k) && !string.IsNullOrWhiteSpace(k)
-                        ? k
-                        : "attendance_booking";
-
-                    if (kind == "package_purchase")
-                    {
-                        var marked = await MarkInvoicePaidAsync(intent.Id);
-                        _logger.LogInformation("Stripe webhook processed payment_intent.succeeded (package_purchase) {PaymentIntentId} (marked={Marked}).", intent.Id, marked);
-                    }
-                    else
-                    {
-                        var marked = await MarkSucceededAsync(intent.Id);
-                        _logger.LogInformation("Stripe webhook processed payment_intent.succeeded {PaymentIntentId} (marked={Marked}).", intent.Id, marked);
-                    }
+                    await LegacyAsync(intent.Id, null, intent.Status == "succeeded" && intent.AmountReceived == intent.Amount,
+                        intent.Amount, intent.Currency, intent.Metadata);
                     sideEffectApplied = true;
                 }
                 break;
@@ -899,7 +643,7 @@ public class PaymentService : IPaymentService
                 {
                     relatedObjectId = intent.Id;
                     await _payments.UpdateOneAsync(
-                        p => p.StripePaymentIntentId == intent.Id,
+                        p => p.StripePaymentIntentId == intent.Id && p.Status == "PENDING" && p.PaymentMethod == "STRIPE",
                         Builders<PaymentRecord>.Update.Set(p => p.Status, "FAILED"));
                     _logger.LogInformation("Stripe webhook processed payment_intent.payment_failed {PaymentIntentId}.", intent.Id);
                     sideEffectApplied = true;
@@ -913,8 +657,8 @@ public class PaymentService : IPaymentService
                 if (stripeEvent.Data.Object is Stripe.Checkout.Session sess)
                 {
                     relatedObjectId = sess.Id;
-                    var ok = await FinalizeCheckoutSessionAsync(sess.Id);
-                    _logger.LogInformation("Stripe webhook processed checkout.session.completed {SessionId} (finalised={Ok}).", sess.Id, ok);
+                    await LegacyAsync(sess.PaymentIntentId, sess.Id, sess.PaymentStatus == "paid" && sess.Mode == "payment",
+                        sess.AmountTotal ?? 0, sess.Currency, sess.Metadata);
                     sideEffectApplied = true;
                 }
                 break;
@@ -958,17 +702,6 @@ public class PaymentService : IPaymentService
             .Find(p => p.AttendanceId == attendanceId)
             .SortByDescending(p => p.CreatedAt)
             .FirstOrDefaultAsync();
-    }
-
-    private static bool IsZeroDecimalCurrency(string currency)
-    {
-        // Per Stripe docs: VND, JPY, KRW, IDR, etc. are zero-decimal.
-        return currency.ToUpperInvariant() switch
-        {
-            "VND" or "JPY" or "KRW" or "IDR" or "BIF" or "CLP" or "DJF" or "GNF" or "KMF"
-                or "MGA" or "PYG" or "RWF" or "UGX" or "VUV" or "XAF" or "XOF" or "XPF" => true,
-            _ => false
-        };
     }
 
     /// <summary>
@@ -1107,295 +840,24 @@ public class PaymentService : IPaymentService
         });
     }
 
-    // ── Online Booking Invoice Creation ───────────────────────────────────────
-    // Creates a linked Invoice (+ initial Payment) for an online class booking.
-    // Idempotent: checks for an existing invoice linked to the attendance first.
-
-    /// <summary>
-    /// Creates an Invoice (and optionally a Payment) for an online class booking.
-    /// Idempotent — if an invoice already exists for the attendance, this is a no-op.
-    /// Called by CreateIntentAsync (PACKAGE_CREDIT) and MarkSucceededAsync (STRIPE).
-    /// </summary>
-    private async Task CreateBookingInvoiceAsync(
-        Attendance attendance,
-        CalendarSession session,
-        decimal totalClassValue,
-        decimal amountPaid,
-        string paymentMethod,
-        decimal onlineFeeAmount = 0m)
+    // The class was paid for when the package was sold. Keep its invoice at
+    // zero so this redemption cannot count as a second sale.
+    private async Task CreateCreditInvoiceAsync(Attendance attendance, CalendarSession session)
     {
-        if (string.IsNullOrWhiteSpace(attendance.Id)) return;
-
-        // Idempotency: check if an invoice already exists for this attendance.
-        var existingInvoice = await _invoices.Find(
-            Builders<SoulPilates.Core.Entities.Invoice>.Filter.ElemMatch(
-                i => i.Lines,
-                Builders<InvoiceLine>.Filter.Eq(l => l.AttendanceId, attendance.Id)
-            )
-        ).FirstOrDefaultAsync();
-
-        if (existingInvoice != null) return; // already created (webhook + confirm race)
-
-        var quantity = Math.Max(1, attendance.Quantity);
-
-        // ── PACKAGE_CREDIT: invoice at 0đ ────────────────────────────────
-        // The class fee was already collected when the package was purchased.
-        // Recording the class value again would double-count revenue.
-        // The POS does the same: when "Use credit" is checked, price = 0đ.
-        var isCredit = paymentMethod == "CREDIT";
-        var unitPrice = isCredit ? 0m : (totalClassValue / quantity);
-        var invoiceNotes = isCredit
-            ? $"Online booking (package credit): {session.ClassName} on {StudioTime.Local(session.StartTime):yyyy-MM-dd HH:mm}"
-            : $"Online booking (Stripe): {session.ClassName} on {StudioTime.Local(session.StartTime):yyyy-MM-dd HH:mm}";
-
-        var invoice = new SoulPilates.Core.Entities.Invoice
+        if (await _invoices.Find(i => i.Lines.Any(l => l.AttendanceId == attendance.Id)).AnyAsync()) return;
+        await _invoiceService.CreateInvoiceAsync(new SoulPilates.Core.Entities.Invoice
         {
             ClientId = attendance.ClientId,
-            TotalDiscount = 0m,
-            TotalTax = 0m,
-            IssueDate = DateTime.UtcNow,
-            Notes = invoiceNotes,
-            PaymentMethod = paymentMethod, // "CREDIT" or "STRIPE"
-            OnlineFeeAmount = onlineFeeAmount,
-            Lines = new List<InvoiceLine>
+            Notes = $"Online booking (package credit): {session.ClassName} on {StudioTime.Local(session.StartTime):yyyy-MM-dd HH:mm}",
+            PaymentMethod = "CREDIT",
+            Lines = [new InvoiceLine
             {
-                new InvoiceLine
-                {
-                    ProductId = session.ClassBlueprintId ?? string.Empty,
-                    Quantity = quantity,
-                    UnitPrice = unitPrice,
-                    LineDiscount = 0m,
-                    AttendanceId = attendance.Id,
-                    CalendarSessionId = attendance.CalendarSessionId,
-                    ProductTypeSnapshot = "CLASS",
-                }
-            }
-        };
-
-        var created = await _invoiceService.CreateInvoiceAsync(invoice);
-
-        // For Stripe payments, record the actual money collected.
-        // STRIPE_FULL → PAID, STRIPE_DEPOSIT → PARTIAL.
-        if (!isCredit && amountPaid > 0)
-        {
-            var payment = new Payment
-            {
-                AmountPaid = amountPaid,
-                PaymentDate = DateTime.UtcNow,
-                PaymentMethod = paymentMethod,
-            };
-            await _invoiceService.AddPaymentAsync(created.Id!, payment);
-        }
-        else if (isCredit)
-        {
-            // TotalNet is 0đ but CreateInvoiceAsync always initialises as UNPAID.
-            // Flip to PAID directly — no Payment record because no money moved.
-            await _invoices.UpdateOneAsync(
-                i => i.Id == created.Id,
-                Builders<SoulPilates.Core.Entities.Invoice>.Update.Set(i => i.Status, "PAID"));
-        }
-
-        _logger.LogInformation(
-            "Created booking invoice {InvoiceNumber} for attendance {AttendanceId} (method={PaymentMethod}, classValue={ClassValue}, paid={AmountPaid}).",
-            created.InvoiceNumber, attendance.Id, paymentMethod, totalClassValue, amountPaid);
-    }
-
-    // ── Issue #1 — Package Purchase Stripe Flow ──────────────────────────────
-    // CreatePackagePurchaseIntentAsync + MarkInvoicePaidAsync close the loop on
-    // *invoice*-anchored payments (vs. the attendance-anchored CreateIntentAsync
-    // / MarkSucceededAsync pair above). The webhook dispatcher picks between
-    // them via the `kind` metadata on the PaymentIntent.
-
-    public async Task<PaymentIntentResult> CreatePackagePurchaseIntentAsync(string invoiceId)
-    {
-        var invoice = await _invoices.Find(i => i.Id == invoiceId).FirstOrDefaultAsync()
-            ?? throw new InvalidOperationException("Invoice not found.");
-
-        if (invoice.Status == "PAID")
-            throw new InvalidOperationException("Invoice is already paid.");
-
-        // For package purchases we deliberately bill the **full net** every time
-        // — partial deposit isn't supported on the customer-facing buy flow
-        // (per product spec: it's a digital item, full pay only).
-        var amountDueNow = invoice.TotalNet;
-        if (amountDueNow <= 0)
-            throw new InvalidOperationException("Invoice has no outstanding amount.");
-
-        var clientSecret = "";
-        string paymentIntentId;
-        var useEmbedded = false;
-        var checkoutSessionId = "";
-
-        var stripe = await GetStripeAsync();
-
-        if (!stripe.Enabled || string.IsNullOrWhiteSpace(stripe.SecretKey))
-        {
-            // Dev / preview mode — mock secret so the front-end Stripe Elements
-            // bootstrap completes and we can drive the confirm() callback for
-            // local testing without a real Stripe account.
-            paymentIntentId = $"pi_pkg_mock_{Guid.NewGuid():N}";
-            clientSecret = $"{paymentIntentId}_secret_mock";
-
-            _logger.LogInformation(
-                "Stripe is disabled. Returning mock package-purchase intent {PaymentIntentId} for invoice {InvoiceNumber}.",
-                paymentIntentId, invoice.InvoiceNumber);
-        }
-        else
-        {
-            EnsureStripeApiKey(stripe);
-            var amountForStripe = IsZeroDecimalCurrency(Currency)
-                ? (long)amountDueNow
-                : (long)(amountDueNow * 100);
-
-            var itemName = invoice.Notes?.Replace("Online package purchase — ", "").Trim();
-            if (string.IsNullOrWhiteSpace(itemName)) itemName = "Soul Pilates package";
-
-            var metadata = new System.Collections.Generic.Dictionary<string, string>
-            {
-                // `kind` is the discriminator the webhook switch reads.
-                { "kind", "package_purchase" },
-                { "invoiceId", invoice.Id! },
-                { "invoiceNumber", invoice.InvoiceNumber },
-                { "clientId", invoice.ClientId },
-            };
-
-            // Embedded Stripe Checkout — cleaner form; metadata rides the PaymentIntent
-            // so the existing package_purchase webhook path finalises unchanged.
-            var sessionService = new Stripe.Checkout.SessionService();
-            var checkoutSession = await sessionService.CreateAsync(new Stripe.Checkout.SessionCreateOptions
-            {
-                UiMode = "embedded",
-                Mode = "payment",
-                RedirectOnCompletion = "never",
-                LineItems = new System.Collections.Generic.List<Stripe.Checkout.SessionLineItemOptions>
-                {
-                    new()
-                    {
-                        Quantity = 1,
-                        PriceData = new Stripe.Checkout.SessionLineItemPriceDataOptions
-                        {
-                            Currency = Currency.ToLowerInvariant(),
-                            UnitAmount = amountForStripe,
-                            ProductData = new Stripe.Checkout.SessionLineItemPriceDataProductDataOptions { Name = itemName },
-                        },
-                    },
-                },
-                PaymentIntentData = new Stripe.Checkout.SessionPaymentIntentDataOptions { Metadata = metadata },
-                Metadata = metadata,
-            });
-
-            paymentIntentId = checkoutSession.PaymentIntentId;
-            clientSecret = checkoutSession.ClientSecret;
-            checkoutSessionId = checkoutSession.Id;
-            useEmbedded = true;
-        }
-
-        // Audit trail — keeps PaymentService as the single source of truth.
-        await _audit.LogAsync(
-            action: "PACKAGE_PURCHASE_INTENT_CREATED",
-            entityType: "Invoice",
-            entityId: invoice.Id!,
-            entityLabel: invoice.InvoiceNumber,
-            metadata: new { paymentIntentId, amountDueNow, invoice.ClientId });
-
-        // Surface the online-fee breakdown so the package payment page can itemise
-        // base + VAT (online only), mirroring class checkout. OnlineFeeAmount was
-        // folded into TotalNet when the invoice was created.
-        var pkgFeeAmount = invoice.OnlineFeeAmount;
-        var pkgBaseAmount = amountDueNow - pkgFeeAmount;
-        var pkgFeePct = (await _settingsService.GetAsync()).OnlinePaymentFeePercentage;
-
-        return new PaymentIntentResult
-        {
-            PaymentIntentId = paymentIntentId,
-            ClientSecret = clientSecret,
-            UseEmbeddedCheckout = useEmbedded,
-            CheckoutSessionId = checkoutSessionId,
-            Amount = amountDueNow,
-            Currency = Currency,
-            PublishableKey = stripe.PublishableKey,
-            SessionFee = pkgBaseAmount, // base (pre-VAT); UI reads SessionFee for the itemised price
-            FeeAmount = pkgFeeAmount,
-            FeePercentage = pkgFeePct,
-            AmountDueAtStudio = 0,
-        };
-    }
-
-    public async Task<bool> MarkInvoicePaidAsync(string paymentIntentId)
-    {
-        // Pull the intent (real or mock) to recover the invoiceId from metadata.
-        string? invoiceId = null;
-
-        var stripeForInvoice = await GetStripeAsync();
-        if (stripeForInvoice.Enabled && !string.IsNullOrWhiteSpace(stripeForInvoice.SecretKey)
-            && !paymentIntentId.StartsWith("pi_pkg_mock_", StringComparison.Ordinal))
-        {
-            try
-            {
-                EnsureStripeApiKey(stripeForInvoice);
-                var intentService = new PaymentIntentService();
-                var intent = await intentService.GetAsync(paymentIntentId);
-                if (intent.Metadata != null && intent.Metadata.TryGetValue("invoiceId", out var resolved))
-                {
-                    invoiceId = resolved;
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Could not resolve PaymentIntent {PaymentIntentId} while marking invoice paid.", paymentIntentId);
-                return false;
-            }
-        }
-
-        if (string.IsNullOrWhiteSpace(invoiceId))
-        {
-            // Dev-mode mock intents don't go through Stripe so we can't recover the
-            // invoice from intent.Metadata. Caller (the controller's confirm
-            // endpoint) is responsible for invoking the parallel
-            // MarkInvoicePaidForDevAsync helper with the invoiceId in hand.
-            _logger.LogInformation("MarkInvoicePaidAsync skipped — no invoiceId resolved from {PaymentIntentId}.", paymentIntentId);
-            return false;
-        }
-
-        return await MarkInvoicePaidByIdAsync(invoiceId, paymentIntentId);
-    }
-
-    /// <summary>
-    /// Public helper shared by the webhook path and the dev-mode confirm
-    /// endpoint. Idempotent — re-running for the same invoice is a no-op once
-    /// it has flipped to PAID. Exposed on the interface so the API controller
-    /// can finalise mock intents without a concrete-type cast.
-    /// </summary>
-    public async Task<bool> MarkInvoicePaidByIdAsync(string invoiceId, string paymentIntentId)
-    {
-        var invoice = await _invoices.Find(i => i.Id == invoiceId).FirstOrDefaultAsync();
-        if (invoice == null)
-        {
-            _logger.LogWarning("MarkInvoicePaidByIdAsync: invoice {InvoiceId} not found.", invoiceId);
-            return false;
-        }
-        if (invoice.Status == "PAID") return true; // idempotent re-entry guard
-
-        var payment = new SoulPilates.Core.Entities.Payment
-        {
-            InvoiceId = invoiceId,
-            PaymentDate = DateTime.UtcNow,
-            AmountPaid = invoice.TotalNet,
-            PaymentMethod = "STRIPE",
-        };
-
-        // InvoiceService.AddPaymentAsync handles: status transition, audit log,
-        // email. We deliberately keep PaymentService as a thin orchestrator and
-        // do NOT duplicate any of that logic here.
-        await _invoiceService.AddPaymentAsync(invoiceId, payment);
-
-        await _audit.LogAsync(
-            action: "PACKAGE_PURCHASE_PAID",
-            entityType: "Invoice",
-            entityId: invoice.Id!,
-            entityLabel: invoice.InvoiceNumber,
-            metadata: new { paymentIntentId, invoice.TotalNet });
-
-        return true;
+                ProductId = session.ClassBlueprintId ?? session.Id!,
+                Quantity = Math.Max(1, attendance.Quantity),
+                AttendanceId = attendance.Id,
+                CalendarSessionId = attendance.CalendarSessionId,
+                ProductTypeSnapshot = "CLASS"
+            }]
+        });
     }
 }

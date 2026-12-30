@@ -530,7 +530,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <div style="margin-bottom:16px;">
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
               <span style="font-size:18px;">🌐</span>
-              <strong style="font-size:13px;" data-i18n="admin.settings.operations.cancelPolicy.onlineTitle">Online Payment (Stripe)</strong>
+              <strong style="font-size:13px;" data-i18n="admin.settings.operations.cancelPolicy.onlineTitle">Online Payment (payOS)</strong>
               <span style="font-size:11px;color:var(--color-text-muted);" data-i18n="admin.settings.operations.cancelPolicy.onlineNote">Cancel within window = non-refundable</span>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
@@ -747,6 +747,20 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         -->
   <div id="tabPanelPayments" class="settings-tab-panel" style="display:none;">
     <div style="display:grid;grid-template-columns:1fr;gap:16px;">
+      <section class="card">
+        <header class="card-header"><h3 class="card-title">VietQR · payOS</h3></header>
+        <div class="card-body" style="display:grid;gap:12px;">
+          <label><input id="payOsEnabled" type="checkbox" /> <strong data-i18n="admin.payos.enable">Enable new payOS links</strong></label>
+          <small data-i18n="admin.payos.hint">Leave keys blank to keep them.</small>
+          <label>Client ID<input id="payOsClient" type="password" autocomplete="new-password" class="form-control" /></label>
+          <label>API Key<input id="payOsApi" type="password" autocomplete="new-password" class="form-control" /></label>
+          <label>Checksum Key<input id="payOsChecksum" type="password" autocomplete="new-password" class="form-control" /></label>
+          <label><span data-i18n="admin.payos.return">HTTPS return URL</span><input id="payOsReturn" type="url" class="form-control" placeholder="https://…/payment-result/" /></label>
+          <div>Webhook <code id="payOsWebhook"></code></div>
+          <div><button type="button" class="btn btn-primary" id="savePayOs" data-i18n="admin.payos.save" disabled>Save payOS settings</button>
+            <span id="payOsMsg" role="status"></span></div>
+        </div>
+      </section>
       <!-- Stripe Routing -->
       <div class="card">
         <div class="card-header">
@@ -870,7 +884,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
               <input type="checkbox" id="chkAllowOnline" style="width:16px;height:16px;" />
               <span>
-                <strong data-i18n="admin.settings.payments.checkoutOptions.allowOnlineLabel">Allow online payment (Stripe)</strong>
+                <strong data-i18n="admin.settings.payments.checkoutOptions.allowOnlineLabel">Allow online payment (payOS)</strong>
                 <div style="font-size:12px;color:var(--color-text-muted);" data-i18n="admin.settings.payments.checkoutOptions.allowOnlineHint">Show full-pay and deposit options at checkout.</div>
               </span>
             </label>
@@ -1096,16 +1110,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           </div>
         </div>
         <div class="card-body">
-          <!-- Enable / Disable toggle -->
-          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:20px;">
-            <input type="checkbox" id="stripeEnabledToggle" style="width:16px;height:16px;" />
-            <span>
-              <strong data-i18n="admin.settings.payments.stripeGateway.enableLabel">Enable Stripe Payments</strong>
-              <div style="font-size:12px;color:var(--color-text-muted);" data-i18n="admin.settings.payments.stripeGateway.enableHint">
-                When disabled, online payment options are hidden from checkout and webhooks return 503.
-              </div>
-            </span>
-          </label>
+          <input type="checkbox" id="stripeEnabledToggle" disabled hidden />
+          <p data-i18n="admin.payos.legacy">Legacy Stripe webhooks only.</p>
 
           <!-- Key inputs -->
           <div style="display:grid;grid-template-columns:1fr;gap:14px;">
@@ -2186,6 +2192,39 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     document.getElementById("tabPanelEmails").style.display = "none";
     document.getElementById("tabPanelKpi").style.display = "none";
     document.getElementById("settingsAccessDenied").style.display = "";
+  }
+
+  if (isAdmin) {
+    const field = id => document.getElementById(id);
+    const save = field("savePayOs");
+    field("payOsWebhook").textContent = new URL(API + "/api/payment/payos/webhook", location.origin).href;
+    async function payOsSettings(update) {
+      save.disabled = true;
+      const msg = field("payOsMsg");
+      const secrets = ["payOsClient", "payOsApi", "payOsChecksum"].map(field);
+      try {
+        const response = await fetch(API + "/api/settings/payos-keys", {
+          method: update ? "POST" : "GET",
+          headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+          body: update ? JSON.stringify({ enabled: field("payOsEnabled").checked,
+            clientId: secrets[0].value, apiKey: secrets[1].value, checksumKey: secrets[2].value,
+            returnUrl: field("payOsReturn").value }) : undefined
+        });
+        if (!response.ok) throw new Error();
+        const data = await response.json();
+        field("payOsEnabled").checked = data.enabled;
+        field("payOsReturn").value = data.returnUrl || location.origin + "/payment-result/";
+        msg.textContent = t(data.configured ? "admin.payos.configured" : "admin.payos.missing");
+      } catch { msg.textContent = t("admin.payos.error"); }
+      finally {
+        if (update) secrets.forEach(el => el.value = "");
+        save.disabled = false;
+      }
+    }
+    save.addEventListener("click", () => payOsSettings(true));
+    if (API === "http://localhost:5081") {
+      save.closest(".card-body").textContent = "Giả lập — không nhập khóa payOS thật. Simulation only.";
+    } else payOsSettings(false);
   }
 
   //  Tab switching

@@ -412,9 +412,10 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         paymentsHtml = `<tr><td colspan="3" class="text-muted text-sm" style="text-align:center;padding:12px;">${t('admin.invoices.noPaymentsRecorded')}</td></tr>`;
       }
 
-      const canVoid = inv.status !== 'VOIDED' && inv.status !== 'REFUNDED';
+      const online = ["STRIPE", "PAYOS"].includes(inv.paymentMethod);
+      const canVoid = !online && inv.status !== 'VOIDED' && inv.status !== 'REFUNDED';
       const canRefund = inv.totalPaid > 0 && inv.status !== 'VOIDED';
-      const canCollectRemaining = inv.balanceDue > 0 && inv.status !== 'VOIDED' && inv.status !== 'REFUNDED';
+      const canCollectRemaining = !(online && inv.payments.some(p => p.amountPaid < 0)) && inv.balanceDue > 0 && inv.status !== 'VOIDED' && inv.status !== 'REFUNDED';
 
       detailContent.innerHTML = `
         <div class="detail-header">
@@ -592,6 +593,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
             </select>
           </div>
         </div>
+        <p class="text-sm">${getLocale() === "vi" ? "Chỉ ghi nhận sau khi đã hoàn tiền. CRM không tự chuyển tiền." : "Record only completed refunds. The CRM does not transfer funds."}</p>
         <input type="text" class="form-control" id="refundReason" placeholder="${t('admin.invoices.refundReasonPlaceholder')}" style="margin-bottom:8px;" />
         <div style="display:flex;gap:8px;">
           <button class="btn btn-primary btn-sm" onclick="submitRefund('${id}')">${t('admin.invoices.confirmRefund')}</button>

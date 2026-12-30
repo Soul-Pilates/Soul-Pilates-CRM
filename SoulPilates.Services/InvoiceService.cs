@@ -15,6 +15,7 @@ namespace SoulPilates.Services;
 
 public class InvoiceService : IInvoiceService
 {
+    private readonly MongoDbContext _db;
     private readonly IMongoCollection<Invoice> _invoices;
     private readonly IMongoCollection<Payment> _payments;
     private readonly IMongoCollection<ClientPackage> _clientPackages;
@@ -30,6 +31,7 @@ public class InvoiceService : IInvoiceService
 
     public InvoiceService(MongoDbContext dbContext, IDocumentRenderer documentRenderer, IEmailService emailService, IMerchandiseSkuService skuService, IAuditLogger audit)
     {
+        _db = dbContext;
         _invoices = dbContext.GetCollection<Invoice>("Invoices");
         _payments = dbContext.GetCollection<Payment>("Payments");
         _clientPackages = dbContext.GetCollection<ClientPackage>("ClientPackages");
@@ -54,6 +56,12 @@ public class InvoiceService : IInvoiceService
 
     public async Task<Invoice> CreateInvoiceAsync(Invoice invoice)
     {
+        var linked = invoice.Lines.Select(l => l.AttendanceId).OfType<string>().ToList();
+        if (linked.Count > 0 && invoice.PaymentMethod is not ("PAYOS" or "STRIPE") &&
+            await _attendances.Find(a => linked.Contains(a.Id!) && (a.Status == "RESERVED" ||
+                a.PaymentMethod == "PAYOS_DEPOSIT" || a.PaymentMethod == "STRIPE_DEPOSIT" ||
+                a.PaymentMethod == "PAYOS_FULL" || a.PaymentMethod == "STRIPE_FULL")).AnyAsync())
+            throw new InvalidOperationException("PAYMENT.USE_BALANCE_CHECKOUT");
         // Snapshot Product.Type onto each line BEFORE persisting. This is the
         // P5 financial-integrity fix: a later reclassification of a product
         // (e.g. moving it from PACKAGE → MERCHANDISE) must not retroactively
@@ -73,6 +81,7 @@ public class InvoiceService : IInvoiceService
         // don't need to re-derive it. Honours an explicitly-supplied LineDiscount.
         foreach (var line in invoice.Lines)
         {
+            line.Id ??= MongoDB.Bson.ObjectId.GenerateNewId().ToString();
             if (line.LineTotal == 0)
                 line.LineTotal = (line.UnitPrice * line.Quantity) - line.LineDiscount;
 
@@ -90,10 +99,12 @@ public class InvoiceService : IInvoiceService
         invoice.TotalNet = invoice.TotalGross - invoice.TotalDiscount + invoice.TotalTax + invoice.OnlineFeeAmount;
         invoice.Status = "UNPAID";
 
-        if (string.IsNullOrWhiteSpace(invoice.InvoiceNumber))
-            invoice.InvoiceNumber = await GenerateInvoiceNumberAsync(invoice.IssueDate);
-
-        await _invoices.InsertOneAsync(invoice);
+        await using (var numbering = await PaymentLock.TakeAsync(_db, "invoice-number"))
+        {
+            if (string.IsNullOrWhiteSpace(invoice.InvoiceNumber))
+                invoice.InvoiceNumber = await GenerateInvoiceNumberAsync(invoice.IssueDate);
+            await _invoices.InsertOneAsync(invoice);
+        }
 
         // P4-S04 — audit the new invoice. EntityLabel = the human-readable number
         // so the timeline reads "created INV-260511-0001" rather than an ObjectId.
@@ -206,9 +217,33 @@ public class InvoiceService : IInvoiceService
 
     public async Task<Payment> AddPaymentAsync(string invoiceId, Payment payment)
     {
+        await using var gate = await PaymentLock.TakeAsync(_db, "invoice:" + invoiceId);
         var invoice = await _invoices.Find(i => i.Id == invoiceId).FirstOrDefaultAsync();
         if (invoice == null) throw new Exception("Invoice not found");
 
+        var linkedIds = invoice.Lines.Select(l => l.AttendanceId).OfType<string>().ToList();
+        if (payment.SettlementReference == null)
+        {
+            if (payment.PaymentMethod.Trim().ToUpperInvariant().StartsWith("PAYOS") ||
+                payment.PaymentMethod.Trim().ToUpperInvariant().StartsWith("STRIPE") ||
+                invoice.PaymentMethod is "PAYOS" or "STRIPE" ||
+                invoice.Notes?.StartsWith("Online package purchase", StringComparison.Ordinal) == true ||
+                await _attendances.Find(a => linkedIds.Contains(a.Id!) &&
+                    (a.PaymentMethod == "PAYOS_DEPOSIT" || a.PaymentMethod == "STRIPE_DEPOSIT" ||
+                     a.PaymentMethod == "PAYOS_FULL" || a.PaymentMethod == "STRIPE_FULL")).AnyAsync())
+                throw new InvalidOperationException("PAYMENT.USE_BALANCE_CHECKOUT");
+            // Local POS may re-fire after a fully paid or 100%-discounted sale.
+            // No additional ledger, email, inventory or package side effects.
+            if (invoice.Status == "PAID" && payment.AmountPaid == 0)
+            {
+                payment.InvoiceId = invoiceId;
+                return payment;
+            }
+        }
+        var ledger = await _payments.Find(p => p.InvoiceId == invoiceId).ToListAsync();
+        if (invoice.Status is not ("PARTIAL" or "UNPAID" or "PENDING") || payment.AmountPaid <= 0 ||
+            ledger.Sum(p => p.AmountPaid) + payment.AmountPaid > invoice.TotalNet)
+            throw new InvalidOperationException("PAYMENT.BALANCE_CHANGED");
         payment.InvoiceId = invoiceId;
         await _payments.InsertOneAsync(payment);
 
@@ -228,7 +263,7 @@ public class InvoiceService : IInvoiceService
             invoice.Status = "PARTIAL";
         }
 
-        await _invoices.ReplaceOneAsync(i => i.Id == invoiceId, invoice);
+        await _invoices.UpdateOneAsync(i => i.Id == invoiceId, Builders<Invoice>.Update.Set(i => i.Status, invoice.Status));
 
         // P4-S04 — audit the payment itself plus a STATUS_CHANGE event when the
         // invoice transitions (UNPAID → PARTIAL/PAID, or PARTIAL → PAID).
@@ -237,7 +272,7 @@ public class InvoiceService : IInvoiceService
             entityType: "Invoice",
             entityId: invoiceId,
             entityLabel: invoice.InvoiceNumber,
-            metadata: new { payment.AmountPaid, payment.PaymentMethod, payment.PaymentDate },
+            metadata: new { payment.AmountPaid, payment.PaymentMethod, payment.PaymentDate, payment.LoggedByUserId, payment.SettlementReference },
             after: new { invoice.Status, totalPaid });
 
         if (previousStatus != invoice.Status)
@@ -253,7 +288,7 @@ public class InvoiceService : IInvoiceService
 
         if (invoice.Status == "PAID" || invoice.Status == "PARTIAL")
         {
-            await ProvisionPackagesFromInvoiceAsync(invoice);
+            if (previousStatus != "PARTIAL") await ProvisionPackagesFromInvoiceAsync(invoice);
 
             // Send the receipt email when the invoice transitions into PAID/PARTIAL
             // (i.e. on each genuine payment), so customers get a fresh PDF that
@@ -502,7 +537,8 @@ public class InvoiceService : IInvoiceService
     {
         foreach(var line in invoice.Lines)
         {
-            var product = await _products.Find(p => p.Id == line.ProductId).FirstOrDefaultAsync();
+            if (line.ProductTypeSnapshot == "CLASS") continue;
+            var product = line.PackageSnapshot ?? await _products.Find(p => p.Id == line.ProductId).FirstOrDefaultAsync();
             if (product == null) continue;
 
             if (product.Type != "PACKAGE" && product.Type != "FREELANCE_PACKAGE") continue;
@@ -868,10 +904,30 @@ public class InvoiceService : IInvoiceService
 
     // ━━ Void Invoice ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-    public async Task<bool> VoidInvoiceAsync(string invoiceId, string reason)
+    private async Task<PaymentLock?> LockOnlineBookingAsync(string invoiceId)
     {
         var invoice = await _invoices.Find(i => i.Id == invoiceId).FirstOrDefaultAsync();
+        var booking = invoice?.Lines.FirstOrDefault(l => l.AttendanceId != null)?.AttendanceId;
+        if (booking == null) return null;
+        var gate = await PaymentLock.TakeAsync(_db, "booking:" + booking);
+        try
+        {
+            await PaymentLock.EnsureMovableAsync(_db, booking);
+            if (!await _invoices.Find(i => i.Id == invoiceId && i.Lines.Any(l => l.AttendanceId == booking)).AnyAsync())
+                throw new InvalidOperationException("PAYMENT.BOOKING_CHANGED");
+            return gate;
+        }
+        catch { await gate.DisposeAsync(); throw; }
+    }
+
+    public async Task<bool> VoidInvoiceAsync(string invoiceId, string reason)
+    {
+        await using var bookingGate = await LockOnlineBookingAsync(invoiceId);
+        await using var gate = await PaymentLock.TakeAsync(_db, "invoice:" + invoiceId);
+        var invoice = await _invoices.Find(i => i.Id == invoiceId).FirstOrDefaultAsync();
         if (invoice == null) return false;
+        if (invoice.PaymentMethod is "PAYOS" or "STRIPE")
+            throw new InvalidOperationException("Record a verified refund for a paid online invoice.");
         if (invoice.Status == "VOIDED") return true; // already voided
 
         var update = Builders<Invoice>.Update
@@ -908,6 +964,8 @@ public class InvoiceService : IInvoiceService
 
     public async Task<object> RefundInvoiceAsync(string invoiceId, decimal amount, string refundMethod, string reason)
     {
+        await using var bookingGate = await LockOnlineBookingAsync(invoiceId);
+        await using var gate = await PaymentLock.TakeAsync(_db, "invoice:" + invoiceId);
         if (amount <= 0)
             throw new InvalidOperationException("Refund amount must be greater than zero.");
 
@@ -955,6 +1013,7 @@ public class InvoiceService : IInvoiceService
             .Set(i => i.Notes, (invoice.Notes ?? "") + noteSuffix);
         await _invoices.UpdateOneAsync(i => i.Id == invoiceId, update);
 
+        await SyncAttendancePaymentAsync(invoice, newTotalPaid);
         await _audit.LogAsync(
             action: "REFUND",
             entityType: "Invoice",

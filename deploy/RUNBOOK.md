@@ -44,7 +44,7 @@ Required substitutions:
 - `JWT_SECRET` — `openssl rand -base64 64` is your friend.
 - `RUSTFS_ACCESS_KEY`, `RUSTFS_SECRET_KEY` — strong random strings.
 - `ADMIN_SEED_PASSWORD` — strong; you'll log in with this exactly once and immediately change it.
-- Keep `STRIPE_ENABLED=false` for first deploy; turn it on after Stripe wiring (§7).
+- Check payment settings in the CRM before accepting online orders (§7).
 
 ```bash
 # 4.3 Start dependencies once. The release script only recreates app containers.
@@ -75,28 +75,13 @@ curl -I http://127.0.0.1:6324/soulpilates-public/example.jpg
 curl -I https://soulpilates.com.vn/soulpilates-public/example.jpg
 ```
 
-## 7. Stripe wiring
+## 7. Payment configuration and legacy containers
 
-Once the studio's owner signs up for Stripe:
+Follow [the payOS deployment guide](PAYOS-1A.md). Configure payOS in the CRM. The backend stores credentials encrypted in MongoDB. For outstanding Stripe sessions, keep the signing secret available in CRM settings and retain the existing `/api/payment/webhook` endpoint. The current backend reads the signing secret even when new Stripe payments are disabled.
 
-1. **Create webhook endpoint** in Stripe Dashboard → Developers → Webhooks:
-   - URL: `https://soulpilates.com.vn/api/payment/webhook`
-   - Events: `payment_intent.succeeded`, `payment_intent.payment_failed`, `charge.refunded`.
-2. Copy the **Signing secret** (`whsec_…`) into `prod.env` as `STRIPE_WEBHOOK_SECRET`.
-3. Copy the **Publishable** + **Secret** keys into `prod.env`.
-4. Flip `STRIPE_ENABLED=true`.
-5. Redeploy: `docker compose -f docker-compose.prod.yml --env-file prod.env up -d`.
+Older containers may still list `StripeSettings__*` and `SmtpSettings__EmailRegisterVerificationEnabled`. This version ignores them. Registration verification uses `GlobalSettings.EnableSignUpEmailVerification` in the CRM. Keep the old deployment configuration available for rollback until you have verified the running image and reconciled pending transactions.
 
-> [!IMPORTANT]
-> The backend will **refuse to start** if `STRIPE_ENABLED=true` and any of `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` is empty. This is the S14 fail-fast guard; treat any "InvalidOperationException: StripeSettings.Enabled is true but … is empty" startup error as a missing env var.
-
-Send a test event from the Stripe Dashboard's webhook page and tail backend logs:
-
-```bash
-docker compose -f docker-compose.prod.yml --env-file prod.env logs -f backend | grep -i webhook
-```
-
-Expected: `Stripe event {EventId} ({EventType}) processed successfully.`
+When comparing a running container with Compose, compare the backend service's environment keys after interpolation. The static frontend receives `PUBLIC_API_URL` at build time. Redis receives its password through the command line. An external mail server has its own settings. Only the SMTP client settings belong in the CRM backend.
 
 ---
 
@@ -144,7 +129,7 @@ scripts/deploy-prod.sh
 
 For the optional registry rollout, follow [GHCR deployment and rollback](GITHUB-ACTIONS.md). After cutover, use `scripts/deploy-prod.sh --ghcr` for both apps and avoid base-only Compose updates.
 
-The local default updates both apps. Use `scripts/deploy-prod.sh backend` or `scripts/deploy-prod.sh frontend` only for compatible independent changes. The old direct working-tree deploy command has been retired.
+Release the payment migration as a pair (§7). The local default updates both apps. Use `scripts/deploy-prod.sh backend` or `scripts/deploy-prod.sh frontend` only for compatible independent changes. The old direct working-tree deploy command has been retired.
 
 The checkout must be clean and able to fast-forward to origin/main. The script rebuilds the selected images, recreates those containers without dependencies, then checks HTTPS (anonymous API 401, website 200). Schedule downtime for replacement. A failed check exits nonzero without rolling back. Inspect `docker compose -f docker-compose.prod.yml --env-file prod.env logs --tail=100 backend frontend` and the Nginx error log. For a code rollback, release a reviewed revert on main after checking data compatibility.
 
@@ -381,7 +366,7 @@ sudo docker compose -f docker-compose.prod.yml --env-file prod.env \
 # 7. Paste the DSN into prod.env and restart the backend so the SDK picks it up:
 sudo nano /opt/soulpilates/prod.env
 #   SENTRY_DSN=http://...@glitchtip:8000/1
-sudo docker compose -f docker-compose.prod.yml --env-file prod.env restart backend
+sudo docker compose -f docker-compose.prod.yml --env-file prod.env up -d --no-deps --force-recreate backend
 
 # 8. Force a test error to verify end-to-end. Easiest is hitting a non-existent
 #    endpoint that triggers an authenticated path, OR temporarily POST an empty
@@ -452,10 +437,10 @@ GlitchTip's UI groups exceptions by stack-trace fingerprint, so the same `Invali
 
 | Secret | Effect of rotation |
 |---|---|
-| `JWT_SECRET` | **Graceful rotation supported (P4-S12).** Move the current value to `JWT_PREVIOUS_SECRET`, generate a fresh `JWT_SECRET`, `docker compose restart backend`. Existing JWTs (signed with the old key) continue to validate via the previous-key slot until they expire naturally (2h). After 2h, clear `JWT_PREVIOUS_SECRET`. See §15.2 for the step-by-step. |
+| `JWT_SECRET` | **Graceful rotation supported (P4-S12).** Move the current value to `JWT_PREVIOUS_SECRET`, generate a fresh `JWT_SECRET` and recreate the backend after preparing the credential migration in §15.2. Existing JWTs (signed with the old key) continue to validate via the previous-key slot until they expire naturally (2h). After 2h, clear `JWT_PREVIOUS_SECRET`. See §15.2 for the step-by-step. |
 | `MONGO_PASSWORD` / `REDIS_PASSWORD` | Requires updating the `mongod`/Redis side too. Easiest path: stop stack, change values in env + Mongo's user, start. |
 | `RUSTFS_*` | Stop stack, change env, start. The bucket data is unaffected. |
-| `STRIPE_WEBHOOK_SECRET` | Update in Stripe Dashboard, then in env, then redeploy. |
+| Legacy Stripe signing secret | Update the CRM payment settings and verify delivery (§7). |
 | `ADMIN_SEED_PASSWORD` | Only matters if no admin exists in the DB. Otherwise inert. |
 
 ---
@@ -466,10 +451,10 @@ GlitchTip's UI groups exceptions by stack-trace fingerprint, so the same `Invali
 |---|---|---|
 | `502 Bad Gateway` on `/api/*` | Backend container not healthy | `docker compose ... logs backend` — fix the InvalidOperationException it almost certainly threw |
 | API responds but SPA gets `CORS error` | `PUBLIC_APP_URL` doesn't match the browser's Origin | Make sure `PUBLIC_APP_URL` is `https://soulpilates.com.vn` (no trailing slash) and redeploy |
-| Stripe webhook returns `503` | `STRIPE_ENABLED=false` | See §7 |
-| Stripe webhook returns `400` | Signature mismatch (wrong webhook secret) | Re-copy `whsec_…` from Dashboard, update env, redeploy |
+| Stripe webhook returns `503` | Signing secret missing or unreadable | See §7 |
+| Stripe webhook returns `400` | Signature mismatch (wrong webhook secret) | Check the signing secret in the CRM and the unmodified request body |
 | Login appears to work but every API call returns `401` | JWT secret mismatch between issuer (the running container) and validator (a stale container) | `docker compose restart backend` |
-| Astro `/api/*` calls hit the 404 page instead of the backend | Nginx proxy template missing the `/api/` location block | See §5 |
+| Astro `/api/*` calls hit the 404 page instead of the backend | Nginx vhost missing the `/api/` location block | See §5 |
 
 ---
 
@@ -494,6 +479,8 @@ tail -F /var/log/soulpilates-api/api-$(date +%Y-%m-%d).json.log | jq -c 'select(
 
 ### 15.2 JWT key rotation
 
+**Before rotating**, back up MongoDB and secure the current key. Arrange to re-encrypt or re-enter stored payOS and Stripe credentials and verify webhook delivery. `JWT_PREVIOUS_SECRET` validates older tokens only. It cannot decrypt stored credentials.
+
 The API validates incoming JWTs against EITHER `JwtSettings:Secret` OR (when set) `JwtSettings:PreviousSecret`. New tokens are always signed with `Secret`. This enables a graceful overlap window so an operator-driven rotation does **not** log existing users out.
 
 ```sh
@@ -507,13 +494,13 @@ sed -i "s|^JWT_PREVIOUS_SECRET=.*|JWT_PREVIOUS_SECRET=${CURRENT}|" prod.env
 NEW=$(openssl rand -base64 64 | tr -d '/+=' | head -c 64)
 sed -i "s|^JWT_SECRET=.*|JWT_SECRET=${NEW}|" prod.env
 
-# 3. Restart the backend container.
-docker compose -f docker-compose.prod.yml --env-file prod.env restart backend
+# 3. Recreate the backend to apply env changes. Restore and verify payment credentials.
+docker compose -f docker-compose.prod.yml --env-file prod.env up -d --no-deps --force-recreate backend
 
 # 4. (After 2 hours — the JWT lifetime — OR after manually verifying that no
 #    existing sessions need the old key) clear the previous-key slot.
 sed -i 's|^JWT_PREVIOUS_SECRET=.*|JWT_PREVIOUS_SECRET=|' prod.env
-docker compose -f docker-compose.prod.yml --env-file prod.env restart backend
+docker compose -f docker-compose.prod.yml --env-file prod.env up -d --no-deps --force-recreate backend
 ```
 
 **Verification**: between step 3 and step 4, both the existing admin's browser session AND a newly-issued JWT should work against `GET /api/clients`. After step 4, only the newly-issued JWT.

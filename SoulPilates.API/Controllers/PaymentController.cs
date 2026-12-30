@@ -114,17 +114,17 @@ public class PaymentController : ControllerBase
     /// </summary>
     [HttpGet("checkout-settings")]
     [AllowAnonymous]
-    public async Task<IActionResult> GetCheckoutSettings(CancellationToken ct)
+    public async Task<IActionResult> GetCheckoutSettings([FromServices] IPayOsGateway gateway, CancellationToken ct)
     {
         var s = await _settingsService.GetAsync(ct);
         return Ok(new
         {
-            allowOnlinePayment = s.AllowOnlinePayment,
+            allowOnlinePayment = s.AllowOnlinePayment && (await gateway.StatusAsync()).Enabled,
             allowPartialPayment = s.AllowPartialPayment,
             allowFullPayment = s.AllowFullPayment,
             allowPayAtStudio = s.AllowPayAtStudio,
             depositPercentage = s.DepositPercentage,
-            onlinePaymentFeePercentage = s.OnlinePaymentFeePercentage,
+            onlinePaymentFeePercentage = 0,
             partialPaymentLabelEn = s.PartialPaymentLabelEn,
             partialPaymentLabelVi = s.PartialPaymentLabelVi,
             enableCheckoutPackageUpsell = s.EnableCheckoutPackageUpsell,
@@ -142,69 +142,49 @@ public class PaymentController : ControllerBase
         });
     }
 
-    /// <summary>
-    /// Create a Stripe PaymentIntent for an attendance booking.
-    /// Returns the client_secret needed by Stripe Elements.
-    /// </summary>
     [HttpPost("create-intent")]
     public async Task<IActionResult> CreateIntent([FromBody] CreateIntentRequest request)
     {
-        if (string.IsNullOrWhiteSpace(request.AttendanceId))
-            return BadRequest(new { message = "attendanceId is required." });
-        if (string.IsNullOrWhiteSpace(request.PaymentMethod))
-            return BadRequest(new { message = "paymentMethod is required." });
-
+        if (string.IsNullOrWhiteSpace(request.AttendanceId) || string.IsNullOrWhiteSpace(request.PaymentMethod))
+            return BadRequest();
+        var clientId = User.IsInRole("Customer") ? User.FindFirst("clientId")?.Value : null;
         try
         {
-            var result = await _paymentService.CreateIntentAsync(request.AttendanceId, request.PaymentMethod);
-            return Ok(new
-            {
-                paymentIntentId = result.PaymentIntentId,
-                clientSecret = result.ClientSecret,
-                useEmbeddedCheckout = result.UseEmbeddedCheckout,
-                checkoutSessionId = result.CheckoutSessionId,
-                amount = result.Amount,
-                currency = result.Currency,
-                publishableKey = result.PublishableKey,
-                sessionFee = result.SessionFee,
-                feeAmount = result.FeeAmount,
-                feePercentage = result.FeePercentage,
-                amountDueAtStudio = result.AmountDueAtStudio
-            });
+            return Ok(await _paymentService.CreateIntentAsync(request.AttendanceId, request.PaymentMethod,
+                clientId, request.GuestToken));
         }
-        catch (System.Exception ex)
+        catch (UnauthorizedAccessException) { return Forbid(); }
+        catch (Exception) { return Conflict(new { message = "PAYMENT.CHECK_BOOKING" }); }
+    }
+
+    [Authorize(Roles = "Admin,Receptionist,HeadInstructor,Accountant,Customer")]
+    [HttpPost("payos/balance")]
+    public async Task<IActionResult> Balance([FromServices] IPayOsService service, [FromBody] BalanceRequest request)
+    {
+        var customer = User.IsInRole("Customer");
+        string? staffId = customer ? null : User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        try
         {
-            return BadRequest(new { message = ex.Message });
+            return Ok(await service.BalanceAsync(request.AttendanceId,
+                customer ? User.FindFirst("clientId")?.Value : null, staffId, request.Method, request.Expected));
         }
+        catch (UnauthorizedAccessException) { return Forbid(); }
+        catch (Exception) { return Conflict(new { message = "PAYMENT.CHECK_BALANCE" }); }
     }
 
-    /// <summary>
-    /// Client-side confirmation hook — frontend calls this after Stripe.confirmCardPayment succeeds.
-    /// Marks payment as SUCCEEDED. Webhook will idempotently confirm again later.
-    /// </summary>
-    [HttpPost("confirm")]
-    public async Task<IActionResult> Confirm([FromBody] ConfirmRequest request)
+    [AllowAnonymous, HttpPost("payos/webhook"), RequestSizeLimit(65536)]
+    public async Task<IActionResult> PayOsWebhook([FromServices] IPayOsService service, [FromBody] System.Text.Json.JsonElement payload)
     {
-        if (string.IsNullOrWhiteSpace(request.PaymentIntentId))
-            return BadRequest(new { message = "paymentIntentId is required." });
-        var ok = await _paymentService.MarkSucceededAsync(request.PaymentIntentId);
-        return Ok(new { success = ok });
+        try { return await service.WebhookAsync(payload) ? Ok() : BadRequest(); }
+        catch (Exception) { return StatusCode(503); }
     }
 
-    /// <summary>
-    /// Finalise an embedded Checkout Session after the customer pays. The client's
-    /// onComplete handler calls this with the session id; the backend verifies the
-    /// session is paid with Stripe and provisions the booking/package. Idempotent
-    /// with the <c>checkout.session.completed</c> webhook.
-    /// </summary>
-    [HttpPost("confirm-session")]
-    [AllowAnonymous]
-    public async Task<IActionResult> ConfirmSession([FromBody] ConfirmSessionRequest request)
+    [AllowAnonymous, HttpGet("payos/status"), ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> Status([FromServices] IPayOsService service, long orderCode, string linkId)
     {
-        if (string.IsNullOrWhiteSpace(request?.CheckoutSessionId))
-            return BadRequest(new { message = "checkoutSessionId is required." });
-        var ok = await _paymentService.FinalizeCheckoutSessionAsync(request.CheckoutSessionId);
-        return Ok(new { success = ok });
+        if (string.IsNullOrWhiteSpace(linkId)) return BadRequest();
+        var status = await service.StatusAsync(orderCode, linkId);
+        return status == null ? NotFound() : Ok(new { status });
     }
 
     /// <summary>
@@ -240,14 +220,7 @@ public class CreateIntentRequest
 {
     public string AttendanceId { get; set; } = null!;
     public string PaymentMethod { get; set; } = null!;
+    public string? GuestToken { get; set; }
 }
 
-public class ConfirmRequest
-{
-    public string PaymentIntentId { get; set; } = null!;
-}
-
-public class ConfirmSessionRequest
-{
-    public string CheckoutSessionId { get; set; } = null!;
-}
+public sealed record BalanceRequest(string AttendanceId, string Method, decimal? Expected);

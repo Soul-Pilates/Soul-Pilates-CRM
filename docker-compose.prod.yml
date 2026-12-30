@@ -121,10 +121,6 @@ services:
       StorageSettings__PublicBucket: soulpilates-public
       StorageSettings__PublicUrlBase: ${PUBLIC_MEDIA_URL_BASE}
       StorageSettings__ForcePathStyle: "true"
-      StripeSettings__SecretKey: ${STRIPE_SECRET_KEY}
-      StripeSettings__PublishableKey: ${STRIPE_PUBLISHABLE_KEY}
-      StripeSettings__WebhookSecret: ${STRIPE_WEBHOOK_SECRET}
-      StripeSettings__Enabled: ${STRIPE_ENABLED}
       # ───── SMTP / Email ─────
       SmtpSettings__Host: ${SMTP_HOST}
       SmtpSettings__Port: ${SMTP_PORT:-587}
@@ -133,7 +129,6 @@ services:
       SmtpSettings__FromEmail: ${SMTP_FROM_EMAIL}
       SmtpSettings__FromName: ${SMTP_FROM_NAME:-Soul Pilates Da Nang}
       SmtpSettings__Enabled: ${SMTP_ENABLED:-true}
-      SmtpSettings__EmailRegisterVerificationEnabled: ${SMTP_EMAIL_VERIFICATION_ENABLED:-true}
       # Email test-mode safety net: when TestMode=true, real customers never get
       # mail — everything is redirected to TestRedirectTo (or dropped), except
       # addresses in TestAllowlist which still receive the real email.

@@ -301,27 +301,17 @@ public class BookingController : ControllerBase
             }
         }
 
-        // Find or create client
-        var client = await _clientService.FindByPhoneOrEmailAsync(request.Phone, request.Email);
-        string clientId;
-
-        if (client != null)
+        // A signed-in customer always books against their own CRM profile.
+        var clientId = User?.IsInRole("Customer") == true ? User.FindFirstValue("clientId") : null;
+        if (string.IsNullOrWhiteSpace(clientId))
         {
+            var client = await _clientService.FindByPhoneOrEmailAsync(request.Phone, request.Email)
+                ?? await _clientService.CreateClientAsync(new Client
+                {
+                    FullName = request.Name, PhoneNumber = request.Phone, Email = request.Email,
+                    ContactPlatform = "NONE", CountryOfOrigin = "Vietnam"
+                });
             clientId = client.Id!;
-        }
-        else
-        {
-            // Auto-create client record for new visitors
-            var newClient = new Client
-            {
-                FullName = request.Name,
-                PhoneNumber = request.Phone,
-                Email = request.Email,
-                ContactPlatform = "NONE",
-                CountryOfOrigin = "Vietnam"
-            };
-            var created = await _clientService.CreateClientAsync(newClient);
-            clientId = created.Id!;
         }
 
         // Find matching active package for the session format
@@ -374,6 +364,7 @@ public class BookingController : ControllerBase
             {
                 success = true,
                 attendanceId = attendance.Id,
+                guestToken = User?.Identity?.IsAuthenticated == true ? null : attendance.GuestCheckoutToken,
                 bookingReference = attendance.BookingReference,
                 className = session.ClassName,
                 instructorName = session.InstructorName,
