@@ -226,7 +226,7 @@ import CustomerLayout from "../../layouts/CustomerLayout.astro";
     }
 
     let product = null;
-    import { local, checkout, review } from "../../payos.js";
+    import { local, checkout, review, afterPackage } from "../../payos.js";
     let intent = null;
     let online = false;
     function paymentNotice() {
@@ -381,7 +381,12 @@ import CustomerLayout from "../../layouts/CustomerLayout.astro";
               currency: intent.currency || 'VND',
             });
           }
-          checkout(intent, "package");
+          if (await checkout(intent, "package", product?.name || local("Package", "Gói tập"))) {
+            location.assign(afterPackage());
+          } else {
+            btn.disabled = false;
+            paymentNotice();
+          }
         } catch (e) {
           btn.disabled = false;
           paymentNotice();

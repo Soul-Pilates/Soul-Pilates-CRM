@@ -37,7 +37,8 @@ public partial class PaymentService
     }
 
     private static PayOsLink Present(PayOsAttempt order) => new(order.OrderCode, order.Status,
-        order.Amount, order.ExpiresAt, order.Status == "PENDING" ? order.CheckoutUrl : null);
+        order.Amount, order.ExpiresAt, order.Status == "PENDING" ? order.CheckoutUrl : null,
+        order.Status == "PENDING" ? order.LinkId : null, order.Status == "PENDING" ? order.Qr : null);
 
     private Task SaveAsync(PayOsAttempt order) => Orders.ReplaceOneAsync(x => x.OrderCode == order.OrderCode, order);
 
@@ -56,6 +57,7 @@ public partial class PaymentService
         order.Status = "PENDING";
         order.LinkId = result.LinkId;
         order.CheckoutUrl = result.CheckoutUrl;
+        order.Qr = result.Qr;
         await SaveAsync(order);
         return Present(order);
     }

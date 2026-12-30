@@ -44,7 +44,7 @@ public class ExportService : IExportService
     private static readonly HashSet<string> RedactKeys = new(StringComparer.OrdinalIgnoreCase)
     {
         "PasswordHash", "StripeSecretKeyEncrypted", "StripePublishableKeyEncrypted",
-        "StripeWebhookSecretEncrypted", "GuestCheckoutToken", "CheckoutUrl",
+        "StripeWebhookSecretEncrypted", "GuestCheckoutToken", "CheckoutUrl", "Qr",
     };
 
     public ExportService(MongoDbContext ctx) => _db = ctx.Database;

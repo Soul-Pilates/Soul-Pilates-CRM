@@ -1011,8 +1011,9 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
       button.disabled = true;
       try {
         const link = await balance(token, button.dataset.payBalance, "QR", Number(button.dataset.amount));
-        if (link.status === "PAID") await loadBookings();
-        else checkout(link, "balance");
+        if (await checkout(link, "balance", local("Remaining balance", "Thanh toán phần còn lại")))
+          await loadBookings();
+        else button.disabled = false;
       } catch { alert(review()); button.disabled = false; }
     });
     setInterval(() => {

@@ -5,10 +5,11 @@ namespace SoulPilates.Core.Interfaces;
 
 public sealed record PayOsOptions(bool Enabled, string? ClientId, string? ApiKey, string? ChecksumKey, string? ReturnUrl);
 public sealed record PayOsStatus(bool Enabled, bool Configured, string? ReturnUrl);
-public sealed record PayOsLink(long OrderCode, string Status, decimal Amount, DateTime ExpiresAt, string? CheckoutUrl);
+public sealed record PayOsLink(long OrderCode, string Status, decimal Amount, DateTime ExpiresAt, string? CheckoutUrl,
+    string? LinkId = null, PayOsQr? Qr = null);
 public sealed record PayOsReceipt(long OrderCode, string LinkId, decimal Amount, string Reference);
 public sealed record PayOsResult(long OrderCode, string LinkId, decimal Amount, string Status,
-    decimal AmountPaid, string? Reference = null, string? CheckoutUrl = null);
+    decimal AmountPaid, string? Reference = null, string? CheckoutUrl = null, PayOsQr? Qr = null);
 
 public interface IPayOsGateway
 {

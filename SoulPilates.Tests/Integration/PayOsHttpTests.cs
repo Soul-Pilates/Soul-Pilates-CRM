@@ -80,8 +80,11 @@ public sealed class PayOsHttpFixture : IAsyncLifetime
                 fixture._bank[id] = (amount, "PENDING");
                 var link = $"link{id}";
                 var checkout = $"https://pay.payos.vn/web/{link}";
-                result = Signed(new { amount, orderCode = id, paymentLinkId = link, status = "PENDING", currency = "VND", checkoutUrl = checkout },
-                    $"amount={amount}&checkoutUrl={checkout}&currency=VND&orderCode={id}&paymentLinkId={link}&status=PENDING");
+                result = Signed(new { amount, orderCode = id, paymentLinkId = link, status = "PENDING", currency = "VND",
+                    checkoutUrl = checkout, accountNumber = "00123", accountName = "Studio", bin = "970422",
+                    description = $"SP{id}", qrCode = $"TEST{id}" },
+                    $"accountName=Studio&accountNumber=00123&amount={amount}&bin=970422&checkoutUrl={checkout}" +
+                    $"&currency=VND&description=SP{id}&orderCode={id}&paymentLinkId={link}&qrCode=TEST{id}&status=PENDING");
             }
             else if (url.StartsWith(root + "/", StringComparison.Ordinal))
             {
@@ -154,6 +157,11 @@ public sealed class PayOsHttpTests(PayOsHttpFixture fixture) : IClassFixture<Pay
         var link = await created.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal(4000000, link.GetProperty("amount").GetDecimal());
         var id = link.GetProperty("orderCode").GetInt64();
+        Assert.Equal($"link{id}", link.GetProperty("linkId").GetString());
+        var qr = link.GetProperty("qr");
+        Assert.Equal($"TEST{id}", qr.GetProperty("qrCode").GetString());
+        Assert.Equal("00123", qr.GetProperty("accountNumber").GetString());
+        Assert.Equal($"SP{id}", qr.GetProperty("description").GetString());
         var url = $"/api/payment/payos/status?orderCode={id}&linkId=";
         Assert.Equal(HttpStatusCode.NotFound, (await provider.GetAsync(url + "wrong")).StatusCode);
         var status = await provider.GetFromJsonAsync<JsonElement>(url + $"link{id}&status=PAID&code=00");
@@ -291,6 +299,7 @@ public sealed class PayOsHttpTests(PayOsHttpFixture fixture) : IClassFixture<Pay
         Assert.All(links, item => Assert.Equal(700000, item.GetProperty("amount").GetDecimal()));
         Assert.Equal(links[0].GetProperty("orderCode").GetInt64(), links[1].GetProperty("orderCode").GetInt64());
 
+        Assert.Equal(links[0].GetProperty("qr").GetRawText(), links[1].GetProperty("qr").GetRawText());
         var balanceId = links[0].GetProperty("orderCode").GetInt64();
         var balanceReceipt = PayOsHttpFixture.Signed(new { code = "00", amount = 700000, currency = "VND", orderCode = balanceId,
                 paymentLinkId = $"link{balanceId}", reference = $"receipt{balanceId}" },

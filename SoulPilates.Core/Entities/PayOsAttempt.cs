@@ -25,10 +25,15 @@ public sealed class PayOsAttempt
     public DateTime ExpiresAt { get; set; }
     public DateTime? PaidAt { get; set; }
     public string? LinkId { get; set; }
+    public PayOsQr? Qr { get; set; }
     public string? CheckoutUrl { get; set; }
     public string? Reference { get; set; }
     public string? StaffId { get; set; }
 }
+
+// Only the transfer instructions supplied in the signed create response.
+public sealed record PayOsQr(string QrCode, string? Bin, string? AccountNumber,
+    string? AccountName, string? Description);
 
 public sealed class PaymentReview
 {

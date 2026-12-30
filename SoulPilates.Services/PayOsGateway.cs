@@ -147,7 +147,10 @@ public sealed class PayOsGateway(HttpClient http, MongoDbContext db, IConfigurat
             if (total != create.Amount || status != "PENDING" || Text(d, "currency") != "VND" ||
                 !Uri.TryCreate(Text(d, "checkoutUrl"), UriKind.Absolute, out var url) ||
                 url.Scheme != "https" || url.Host != "pay.payos.vn") throw new InvalidOperationException("PAYOS.MISMATCH");
-            return new(id, link, total, status, 0, CheckoutUrl: url.AbsoluteUri);
+            var payload = Text(d, "qrCode");
+            var qr = string.IsNullOrWhiteSpace(payload) ? null : new PayOsQr(payload, Text(d, "bin"),
+                Text(d, "accountNumber"), Text(d, "accountName"), Text(d, "description"));
+            return new(id, link, total, status, 0, CheckoutUrl: url.AbsoluteUri, Qr: qr);
         }
         var received = d.GetProperty("amountPaid").GetInt64();
         string? reference = null;

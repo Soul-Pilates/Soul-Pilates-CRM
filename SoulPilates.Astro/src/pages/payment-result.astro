@@ -10,7 +10,7 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
   <style>#next[hidden] { display:none !important; }</style>
   <script>
     import { translatePage } from "../i18n/index.js";
-    import { local, review } from "../payos.js";
+    import { local, review, afterPackage } from "../payos.js";
     const params = new URLSearchParams(location.search);
     const orderCode = params.get("orderCode");
     const linkId = params.get("id");
@@ -40,12 +40,9 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
         const { status } = await response.json();
         if (status === "PAID") {
           phase = "paid";
-          const resume = JSON.parse(sessionStorage.getItem("sp_booking_intent_after_pkg") || "null");
-          if (pkg && resume?.sessionId) {
-            if (resume.intent) sessionStorage.setItem("sp_booking_intent", JSON.stringify(resume.intent));
-            sessionStorage.removeItem("sp_booking_intent_after_pkg");
-            next.href = "/checkout?session=" + encodeURIComponent(resume.sessionId);
-            resumeBooking = true;
+          if (pkg) {
+            next.href = afterPackage();
+            resumeBooking = next.pathname === "/checkout";
           }
         } else if (status === "EXPIRED" || status === "CANCELLED") {
           phase = "closed";
