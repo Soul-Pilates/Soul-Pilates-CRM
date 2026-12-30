@@ -4,10 +4,13 @@ Workflow [CRM images](../.github/workflows/build-images.yml) chạy kiểm thử
 
 | Sự kiện | Kết quả khi kiểm thử và build thành công |
 |---|---|
-| PR vào develop hoặc main, push nhánh ci/* | Kiểm tra build, không publish |
+| PR vào develop hoặc main | Kiểm tra build, không publish |
+| Push nhánh ci/* | Chỉ publish staging-SHA khi commit cuối có `[publish-staging]` |
 | Push hoặc merge vào develop | Publish staging-SHA |
 | Push hoặc merge vào main | Publish production-SHA |
 | Run workflow trên một nhánh | main dùng production, các nhánh khác dùng staging |
+
+Staging yêu cầu kiểm tra deploy, Nginx, biên dịch test và cả hai Docker build thành công. Nếu bước chạy test .NET lỗi, đọc cảnh báo và log trong Summary trước khi kiểm thử. Main và PR vào main bắt buộc test .NET thành công. Khi test lỗi, workflow vẫn thử build để lấy log nhưng chặn phát hành Production.
 
 SHA là toàn bộ 40 ký tự của commit. Xem tag trong phần Summary của lần chạy thành công. Cả hai image dùng cùng tag. Chờ cả hai lần push hoàn tất. Việc chạy lại workflow cùng SHA có thể ghi đè tag. GitHub không tự SSH vào VPS hay thay đổi container.
 
