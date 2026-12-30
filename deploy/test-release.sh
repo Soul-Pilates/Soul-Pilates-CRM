@@ -27,6 +27,10 @@ git -C "$tmp/origin" branch feature/test
 git clone -q "$tmp/origin" "$tmp/app"
 cp prod.env.sample "$tmp/app/prod.env"
 cp staging.env.sample "$tmp/app/staging.env"
+# Run the exact forced command against the temporary checkout and fake tools.
+sed -e 's|^cd /opt/soulpilates-staging$|cd "$TEST_CHECKOUT"|' \
+    -e 's|^export PATH=.*|export GIT_TERMINAL_PROMPT=0|' deploy/staging-ssh > "$tmp/forced"
+export TEST_CHECKOUT="$tmp/app"
 cd "$tmp/app"
 export LOG="$tmp/log"
 mkdir "$tmp/bin"
@@ -100,7 +104,37 @@ expect_failure scripts/deploy-staging.sh
 grep -q 'Expected PUBLIC_API_URL' "$tmp/error"
 [[ ! -s $LOG ]]
 mv "$tmp/valid.env" staging.env
+# macOS has no flock. On the Linux runner use util-linux and test contention.
+if ! command -v flock >/dev/null; then
+  printf '#!/bin/sh\nexit 0\n' > "$tmp/bin/flock"
+  chmod +x "$tmp/bin/flock"
+else
+  (exec 8>.git/staging-deploy.lock; flock 8
+   SSH_ORIGINAL_COMMAND="deploy-staging $sha" expect_failure bash "$tmp/forced")
+  grep -q 'already running' "$tmp/error"
+fi
+SSH_ORIGINAL_COMMAND="deploy-staging $sha; true" expect_failure bash "$tmp/forced"
+SSH_ORIGINAL_COMMAND="deploy-production $sha" expect_failure bash "$tmp/forced"
+SSH_ORIGINAL_COMMAND="deploy-staging $old" expect_failure bash "$tmp/forced"
+grep -q 'superseded' "$tmp/error"
+touch .git/pause-staging-deploy
+SSH_ORIGINAL_COMMAND="deploy-staging $sha" expect_failure bash "$tmp/forced"
+rm .git/pause-staging-deploy
+[[ ! -s $LOG ]]
+git -C "$tmp/origin" switch -q develop
+git -C "$tmp/origin" -c user.name=Test -c user.email=test@example.org commit -qm next --allow-empty
+next=$(git -C "$tmp/origin" rev-parse HEAD)
+SSH_ORIGINAL_COMMAND="deploy-staging $sha" expect_failure bash "$tmp/forced"
+[[ ! -s $LOG ]]
+SSH_ORIGINAL_COMMAND="deploy-staging $next" bash "$tmp/forced"
+[[ $(git rev-parse HEAD) == "$next" ]]
+grep -q "pull backend frontend staging-$next$" "$LOG"
+grep -q "up -d staging-$next$" "$LOG"
+STATUS=500 SSH_ORIGINAL_COMMAND="deploy-staging $next" expect_failure bash "$tmp/forced"
+grep -q 'expected 401' "$tmp/error"
+: > "$LOG"
 touch untracked.txt
+SSH_ORIGINAL_COMMAND="deploy-staging $next" expect_failure bash "$tmp/forced"
 expect_failure scripts/deploy-staging.sh
 [[ ! -s $LOG ]]
 echo 'Release checks passed.'

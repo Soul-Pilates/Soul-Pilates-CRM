@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Install outside the checkout as an OpenSSH forced command. Never eval client input.
+set -euo pipefail
+export PATH=/usr/local/bin:/usr/bin:/bin GIT_TERMINAL_PROMPT=0
+if [[ ! ${SSH_ORIGINAL_COMMAND:-} =~ ^deploy-staging\ ([0-9a-f]{40})$ ]]; then
+  echo "Expected deploy-staging and one full commit SHA." >&2
+  exit 2
+fi
+sha=${BASH_REMATCH[1]}
+cd /opt/soulpilates-staging
+[[ -d .git && -f staging.env && ! -e prod.env && -z ${COMPOSE_PROJECT_NAME:-} ]] ||
+  { echo "Invalid staging checkout." >&2; exit 1; }
+exec 9>.git/staging-deploy.lock
+flock -n 9 || { echo "Staging deployment already running." >&2; exit 1; }
+[[ ! -e .git/pause-staging-deploy ]] || { echo "Staging deployments paused." >&2; exit 1; }
+changes=$(git status --porcelain)
+[[ -z $changes ]] || { echo "Staging checkout must be clean." >&2; exit 1; }
+git fetch --no-tags origin refs/heads/develop:refs/remotes/origin/develop
+tip=$(git rev-parse refs/remotes/origin/develop)
+if [[ $tip != "$sha" ]]; then
+  echo "Refusing superseded release $sha. Current develop is $tip." >&2
+  exit 1
+fi
+git switch --no-guess develop
+git merge --ff-only "$sha"
+[[ $(git rev-parse HEAD) == "$sha" ]] || { echo "Local develop differs from origin." >&2; exit 1; }
+exec scripts/deploy-staging.sh --version "$sha"

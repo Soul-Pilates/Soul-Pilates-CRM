@@ -47,6 +47,8 @@ jobs:
           echo "⚠️ .NET tests failed. See the application test log. Production remains blocked." >> "$GITHUB_STEP_SUMMARY"
 
   images:
+    outputs:
+      published: ${{ steps.publish.outputs.sha }}
     needs: test
     # Keep Docker build diagnostics available when application tests fail.
     if: ${{ !cancelled() }}
@@ -85,6 +87,7 @@ jobs:
           cache-from: type=gha,scope=crm-frontend
           cache-to: type=gha,scope=crm-frontend,mode=max
       - name: Publish matching images
+        id: publish
         if: >-
           success() && needs.test.result == 'success' &&
           github.repository == 'Soul-Pilates/Soul-Pilates-CRM' &&
@@ -103,3 +106,43 @@ jobs:
             docker buildx imagetools inspect "$REGISTRY/crm-$app:$tag"
           done
           echo "Published both images with tag \`$tag\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "sha=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+
+  deploy-staging:
+    needs: [test, images]
+    if: >-
+      success() && github.repository == 'Soul-Pilates/Soul-Pilates-CRM' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/develop' &&
+      needs.images.outputs.published == github.sha && vars.STAGING_AUTO_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: {}
+    environment:
+      name: staging
+      url: https://staging.soulpilates.com.vn
+    steps:
+      - name: Deploy published commit and check staging health
+        shell: bash
+        env:
+          HOST: ${{ secrets.STAGING_SSH_HOST }}
+          PORT: ${{ secrets.STAGING_SSH_PORT || '22' }}
+          USER_NAME: ${{ secrets.STAGING_SSH_USER }}
+          PRIVATE_KEY: ${{ secrets.STAGING_SSH_KEY }}
+          HOST_KEYS: ${{ secrets.STAGING_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          [[ $HOST =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ && $USER_NAME =~ ^[a-z_][a-z0-9_-]*$ &&
+             $PORT =~ ^[1-9][0-9]{0,4}$ && $PORT -le 65535 && -n $PRIVATE_KEY && -n $HOST_KEYS ]] ||
+            { echo "::error::Check staging SSH configuration"; exit 1; }
+          umask 077
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          printf '%s\n' "$PRIVATE_KEY" > "$tmp/key"
+          printf '%s\n' "$HOST_KEYS" > "$tmp/known_hosts"
+          unset PRIVATE_KEY HOST_KEYS
+          ssh -F /dev/null -T -i "$tmp/key" -p "$PORT" -o BatchMode=yes \
+            -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o GlobalKnownHostsFile=/dev/null \
+            -o UserKnownHostsFile="$tmp/known_hosts" -o ConnectTimeout=15 \
+            -o ServerAliveInterval=20 -o ServerAliveCountMax=3 \
+            "$USER_NAME@$HOST" "deploy-staging $GITHUB_SHA"
+          echo "Staging health checks passed for \`$GITHUB_SHA\`" >> "$GITHUB_STEP_SUMMARY"

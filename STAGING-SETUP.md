@@ -21,6 +21,10 @@ scripts/deploy-staging.sh
 
 The script pulls both staging images from GHCR for the same commit and starts the stack, including the RustFS bucket initializer. It checks the API and website on loopback. Configure DNS, TLS and the [staging access list](deploy/nginx/README.md) separately.
 
+## Automatic deployment
+
+After the first manual deployment, configure [Staging CD](deploy/STAGING-CD.md). Only pushes to develop trigger deployment. Pause it before a catalog import or feature branch test.
+
 ## Optional staging catalog import
 
 Run from the staging checkout on the VPS with Python 3.8+, Docker and both Compose projects present. The script checks Compose labels and separate bind mounts ending in `data/mongo` and `data-staging/mongo`. It runs read queries on production using the Mongo container's existing admin credentials. Production stays online.

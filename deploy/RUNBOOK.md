@@ -540,7 +540,7 @@ The baseline disposition table lives in `.agent/vulnerability-scan-2026-05-11.md
 ## 16. Out-of-scope (for now)
 
 - **Reservation-expiry background job** — when a Stripe payment fails, we currently leave the attendance `RESERVED` indefinitely. Filed as a Phase-2 first slice.
-- **Automatic VPS deployment** — GitHub Actions builds and publishes images. Deployment remains manual.
+- **Automatic production deployment** — Production remains manual. Staging supports [opt-in deployment from develop](STAGING-CD.md).
 - **HA / replication** — single Mongo, single Redis; acceptable for a single-studio deployment.
 
 ---
