@@ -1,0 +1,6 @@
+# Layer on the environment Compose file. Always select the API and UI together.
+services:
+  backend:
+    image: ghcr.io/soul-pilates/crm-backend:${IMAGE_TAG:?Set IMAGE_TAG to the published environment and full SHA}
+  frontend:
+    image: ghcr.io/soul-pilates/crm-frontend:${IMAGE_TAG:?Set IMAGE_TAG to the published environment and full SHA}

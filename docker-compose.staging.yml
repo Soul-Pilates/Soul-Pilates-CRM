@@ -5,11 +5,11 @@
 #    • container names  → soulpilates-staging-*   (prod uses soulpilates-prod-*)
 #    • host ports       → +100 offset             (prod 8391 → staging 8491, etc.)
 #    • data volumes     → ./data-staging/*        (prod uses ./data/*)
-#    • images           → soulpilates/backend:staging, soulpilates/frontend:staging
+#    • images           → GHCR override selected by scripts/deploy-staging.sh
 #    • env file         → staging.env             (test-mode Stripe + email)
 #
 #  Run from the STAGING working dir (/opt/soulpilates-staging), never prod:
-#    docker compose -f docker-compose.staging.yml --env-file staging.env up -d
+#    scripts/deploy-staging.sh
 #
 #  GlitchTip is intentionally omitted from staging (set SENTRY_DSN empty → no-op).
 # ────────────────────────────────────────────────────────────────────────────
@@ -17,6 +17,8 @@
 services:
 
   mongo:
+    mem_limit: 768m
+    cpus: "0.50"
     image: mongo:8
     container_name: soulpilates-staging-mongo
     restart: unless-stopped
@@ -31,6 +33,8 @@ services:
     networks: [internal]
 
   redis:
+    mem_limit: 128m
+    cpus: "0.20"
     image: redis:7-alpine
     container_name: soulpilates-staging-redis
     restart: unless-stopped
@@ -50,6 +54,8 @@ services:
     restart: "no"
 
   rustfs:
+    mem_limit: 512m
+    cpus: "0.50"
     image: rustfs/rustfs:latest
     container_name: soulpilates-staging-rustfs
     restart: unless-stopped
@@ -95,6 +101,8 @@ services:
     networks: [internal]
 
   backend:
+    mem_limit: 768m
+    cpus: "0.75"
     image: soulpilates/backend:staging
     container_name: soulpilates-staging-backend
     restart: unless-stopped
@@ -169,6 +177,8 @@ services:
     networks: [internal, public]
 
   frontend:
+    mem_limit: 128m
+    cpus: "0.20"
     image: soulpilates/frontend:staging
     container_name: soulpilates-staging-frontend
     restart: unless-stopped
