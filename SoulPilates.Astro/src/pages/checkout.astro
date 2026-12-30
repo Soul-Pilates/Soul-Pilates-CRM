@@ -192,6 +192,7 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
       </aside>
 
       <!-- Payment Methods -->
+      <p id="qrChangeNotice" role="status" class="sp-text-caption" tabindex="-1" hidden></p>
       <div class="sp-payment-options" id="paymentOptions">
         <!-- Filled in by JS based on availability -->
         <div class="sp-skeleton" style="height:100px;"></div>
@@ -2351,7 +2352,10 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
         : t("checkout.continueToPayment");
     }
 
+    let submitting = false;
     function selectMethod(method) {
+      if (submitting) return;
+      document.getElementById("qrChangeNotice").hidden = true;
       selectedMethod = method;
       document
         .querySelectorAll(".sp-payment-option")
@@ -2400,7 +2404,7 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
     document
       .getElementById("continueBtn")
       .addEventListener("click", async () => {
-        if (!selectedMethod) return;
+        if (submitting || !selectedMethod) return;
         // Guard: BOGO free credit needs an account — prompt guests to sign up.
         if (_isBogoGuestBlocked()) {
           document.getElementById("bogoGate").style.display = "flex";
@@ -2411,6 +2415,7 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
         btn.querySelector("span").textContent = t("common.loading");
 
         try {
+          submitting = true;
           // 1. Reserve the spot (creates Attendance) if not already reserved
           if (!attendance) {
             // Resolve contact details from the most-trusted source first:
@@ -2531,27 +2536,50 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
 
           // 2. Create payment intent
           const auth = localStorage.getItem("customer_token");
+          const headers = { "Content-Type": "application/json", ...(auth ? { Authorization: "Bearer " + auth } : {}) };
+          const booking = {
+            guestToken: attendance.guestToken,
+            attendanceId: attendance.id || sessionStorage.getItem("sp_attendance_id"),
+          };
           const ir = await fetch(`${API}/api/payment/create-intent`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", ...(auth ? { Authorization: "Bearer " + auth } : {}) },
-            body: JSON.stringify({
-              guestToken: attendance.guestToken,
-              attendanceId:
-                attendance.id || sessionStorage.getItem("sp_attendance_id"),
-              paymentMethod: selectedMethod,
-            }),
+            method: "POST", headers,
+            body: JSON.stringify({ ...booking, paymentMethod: selectedMethod }),
           });
           const intentRes = await ir.json();
           if (!ir.ok) throw new Error(review());
           if (intentRes.link) {
             bookingCompleted = true; // The pending payment owns the reservation until expiry.
+            if (intentRes.confirmedPaymentMethod) selectedMethod = intentRes.confirmedPaymentMethod;
             const purpose = selectedMethod === "PAYOS_DEPOSIT"
               ? local("Deposit", "Đặt cọc") : local("Full payment", "Thanh toán toàn bộ");
-            if (await checkout(intentRes.link, "booking", [purpose, session?.className].filter(Boolean).join(" · "))) {
+            const cancel = async () => {
+              const response = await fetch(`${API}/api/payment/payos/cancel-booking`, {
+                method: "POST", headers,
+                body: JSON.stringify({ ...booking, orderCode: intentRes.link.orderCode }),
+                signal: AbortSignal.timeout(20000),
+              });
+              if (!response.ok) throw new Error(review());
+              const { status } = await response.json();
+              if (status === "CANCELLED") {
+                sessionStorage.removeItem("payos:" + intentRes.link.orderCode);
+                selectedMethod = null;
+                document.querySelectorAll(".sp-payment-option").forEach(o => o.classList.remove("selected"));
+              }
+              return status;
+            };
+            const title = [purpose, session?.className].filter(Boolean).join(" · ");
+            if (await checkout(intentRes.link, "booking", title, { cancel })) {
               showConfirmation(attendance.bookingReference);
             } else {
-              btn.disabled = false;
+              btn.disabled = !selectedMethod;
               btn.querySelector("span").textContent = getContinueBtnLabel();
+              if (!selectedMethod) {
+                const notice = document.getElementById("qrChangeNotice");
+                notice.textContent = local("QR cancelled. Your spot is still reserved. Choose a payment method.",
+                  "Đã hủy mã QR và giữ nguyên chỗ. Vui lòng chọn phương thức thanh toán.");
+                notice.hidden = false;
+                notice.focus();
+              }
             }
           } else if (intentRes.amount === 0) showConfirmation(attendance.bookingReference);
           else throw new Error(review());
@@ -2559,6 +2587,8 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
           alert(e.message || "Something went wrong.");
           btn.disabled = false;
           btn.querySelector("span").textContent = getContinueBtnLabel();
+        } finally {
+          submitting = false;
         }
       });
 

@@ -63,7 +63,7 @@ public class PayOsTests : IClassFixture<MongoFixture>, IAsyncLifetime
 
     private sealed class Simulated : IPayOsGateway
     {
-        public bool Enabled = true, Offline;
+        public bool Enabled = true, Offline, IgnoreCancel;
         public Dictionary<long, PayOsResult> State = [];
         public Task<PayOsStatus> StatusAsync() => Task.FromResult(new PayOsStatus(Enabled, true, "https://example.org/result"));
         public Task<PayOsStatus> ConfigureAsync(PayOsOptions options) => throw new NotSupportedException();
@@ -76,7 +76,7 @@ public class PayOsTests : IClassFixture<MongoFixture>, IAsyncLifetime
         public Task<PayOsResult> LookupAsync(long id, bool cancel = false)
         {
             if (Offline) throw new HttpRequestException();
-            if (cancel && State[id].Status == "PENDING") State[id] = State[id] with { Status = "CANCELLED" };
+            if (cancel && !IgnoreCancel && State[id].Status == "PENDING") State[id] = State[id] with { Status = "CANCELLED" };
             return Task.FromResult(State[id]);
         }
         public Task<PayOsReceipt?> VerifyAsync(JsonElement payload) => Task.FromResult(payload.Deserialize<PayOsReceipt>());
@@ -88,6 +88,60 @@ public class PayOsTests : IClassFixture<MongoFixture>, IAsyncLifetime
             State[id] = result with { Status = "PAID", AmountPaid = amount, Reference = tx };
             return JsonSerializer.SerializeToElement(new PayOsReceipt(id, result.LinkId, amount, tx));
         }
+    }
+
+    [Fact]
+    public async Task Switching_booking_qr_keeps_deadline_and_rejects_stale_cancellation()
+    {
+        var first = (await service.CreateIntentAsync(booking, "PAYOS_DEPOSIT", client)).Link!;
+        var second = (await service.CreateIntentAsync(booking, "PAYOS_FULL", client)).Link!;
+        Assert.Equal("CANCELLED", gateway.State[first.OrderCode].Status);
+        Assert.Equal(500000m, second.Amount);
+        Assert.Equal(first.ExpiresAt.Ticks / 10000, second.ExpiresAt.Ticks / 10000);
+        Assert.Equal("CANCELLED", await service.CancelBookingQrAsync(booking, first.OrderCode, client, null));
+        Assert.Equal("PENDING", gateway.State[second.OrderCode].Status);
+        Assert.Equal(second.OrderCode, (await service.CreateIntentAsync(booking, "PAYOS_FULL", client)).Link!.OrderCode);
+        var third = (await service.CreateIntentAsync(booking, "PAYOS_DEPOSIT", client)).Link!;
+        Assert.Equal("CANCELLED", gateway.State[second.OrderCode].Status);
+        Assert.Equal(150000m, third.Amount);
+        Assert.Equal(1, (await Sessions.Find(_ => true).SingleAsync()).CurrentBookings);
+        Assert.Empty(await Bills.Find(_ => true).ToListAsync());
+    }
+
+    [Fact]
+    public async Task Guest_cancel_requires_token_and_allows_another_method()
+    {
+        await Settings.UpdateOneAsync(x => true, Builders<GlobalSettings>.Update.Set(x => x.AllowGuestCheckout, true));
+        await Bookings.UpdateOneAsync(x => true, Builders<Attendance>.Update.Set(x => x.GuestCheckoutToken, "owner"));
+        var id = (await service.CreateIntentAsync(booking, "PAYOS_FULL", null, "owner")).Link!.OrderCode;
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => service.CancelBookingQrAsync(booking, id, null, "other"));
+        Assert.Equal("PENDING", gateway.State[id].Status);
+        Assert.Equal("CANCELLED", await service.CancelBookingQrAsync(booking, id, null, "owner"));
+        var held = await Bookings.Find(_ => true).SingleAsync();
+        Assert.Equal("RESERVED", held.Status);
+        Assert.Null(held.PaymentMethod);
+        Assert.NotNull(held.CheckoutExpiresAt);
+        Assert.Equal(0, (await service.CreateIntentAsync(booking, "PAY_AT_STUDIO", null, "owner")).Amount);
+    }
+
+    [Fact]
+    public async Task Unreachable_bank_blocks_switch_and_paid_order_wins_cancel_race()
+    {
+        var first = (await service.CreateIntentAsync(booking, "PAYOS_DEPOSIT", client)).Link!;
+        gateway.Offline = true;
+        await Assert.ThrowsAsync<HttpRequestException>(() => service.CreateIntentAsync(booking, "PAYOS_FULL", client));
+        gateway.Offline = false;
+        gateway.IgnoreCancel = true;
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.CreateIntentAsync(booking, "PAYOS_FULL", client));
+        Assert.Equal("PENDING", gateway.State[first.OrderCode].Status);
+        gateway.Pay(first.OrderCode);
+        Assert.Equal("PAID", await service.CancelBookingQrAsync(booking, first.OrderCode, client, null));
+        var retry = await service.CreateIntentAsync(booking, "PAYOS_FULL", client);
+        Assert.Equal("PAYOS_DEPOSIT", retry.ConfirmedPaymentMethod);
+        Assert.Equal(first.OrderCode, retry.Link!.OrderCode);
+        Assert.Single(gateway.State);
+        Assert.Equal("PARTIAL", (await Bills.Find(_ => true).SingleAsync()).Status);
+        Assert.Equal("BOOKED", (await Bookings.Find(_ => true).SingleAsync()).Status);
     }
 
     private async Task<PayOsLink> Deposit()

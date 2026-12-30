@@ -10,7 +10,7 @@ export function validCheckoutUrl(url) {
     return url.origin === api && /^\/simulation\/[a-f0-9]{32}$/.test(url.pathname);
   return url.origin === "https://pay.payos.vn";
 }
-export async function checkout(link, kind, title, signal) {
+export async function checkout(link, kind, title, { signal, cancel } = {}) {
   if (link.status === "PAID") return true;
   const url = new URL(link.checkoutUrl);
   if (link.status !== "PENDING" || !validCheckoutUrl(url) || !Number.isSafeInteger(link.orderCode)
@@ -31,7 +31,7 @@ export async function checkout(link, kind, title, signal) {
     return (await response.json()).status;
   };
   const { showQr } = await import("./vietqr.js");
-  return showQr(link, title, statusOf, local, review, signal);
+  return showQr(link, title, statusOf, local, review, signal, cancel);
 }
 
 export function afterPackage() {

@@ -96,7 +96,7 @@ export async function collectDeposit(id, token, onPaid) {
           // Prevent switching to cash while the QR chunk is still loading.
           show.disabled = cash.disabled = true;
           try {
-            const confirmed = await checkout(link, "balance", title.textContent, lifetime.signal);
+            const confirmed = await checkout(link, "balance", title.textContent, { signal: lifetime.signal });
             if (confirmed && !stopped) paid();
           } catch { if (!stopped) stop(review()); }
           finally { show.disabled = cash.disabled = false; }

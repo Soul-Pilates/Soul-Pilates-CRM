@@ -332,6 +332,14 @@ public partial class PaymentService : IPaymentService, IPayOsService
         catch { /* analytics/reward must never break a booking */ }
     }
 
+    private static void RequireBookingOwner(Attendance attendance, bool allowGuests, string? clientId, string? token)
+    {
+        if (string.IsNullOrEmpty(clientId)
+            ? !allowGuests || string.IsNullOrEmpty(token) || token != attendance.GuestCheckoutToken
+            : attendance.ClientId != clientId)
+            throw new UnauthorizedAccessException();
+    }
+
     public async Task<PaymentIntentResult> CreateIntentAsync(string attendanceId, string paymentMethod,
         string? clientId = null, string? guestToken = null)
     {
@@ -343,11 +351,17 @@ public partial class PaymentService : IPaymentService, IPayOsService
         var session = await _sessions.Find(s => s.Id == attendance.CalendarSessionId).FirstOrDefaultAsync()
             ?? throw new Exception("Session not found.");
 
-        var guest = string.IsNullOrEmpty(clientId);
-        if (guest ? !settings.AllowGuestCheckout || string.IsNullOrEmpty(guestToken) ||
-                    guestToken != attendance.GuestCheckoutToken || paymentMethod == "PACKAGE_CREDIT"
-                  : attendance.ClientId != clientId)
+        RequireBookingOwner(attendance, settings.AllowGuestCheckout, clientId, guestToken);
+        if (string.IsNullOrEmpty(clientId) && paymentMethod == "PACKAGE_CREDIT")
             throw new UnauthorizedAccessException();
+        // A webhook can finish the original payment while the customer is choosing another method.
+        if (attendance.Status == "BOOKED" && attendance.PaymentMethod is "PAYOS_FULL" or "PAYOS_DEPOSIT")
+        {
+            var settled = await Orders.Find(o => o.Scope == scope && o.ClientId == attendance.ClientId &&
+                o.Status == "PAID" && o.Provider == "PAYOS").FirstOrDefaultAsync();
+            if (settled != null && attendance.PaymentMethod == "PAYOS_" + settled.Purpose)
+                return new() { Amount = settled.Amount, Link = Present(settled), ConfirmedPaymentMethod = attendance.PaymentMethod };
+        }
         if (attendance.Status != "RESERVED" || session.Status != "SCHEDULED" || session.StartTime <= DateTime.UtcNow ||
             await _payments.Find(x => x.AttendanceId == attendanceId && x.PaymentMethod == "STRIPE").AnyAsync())
             throw new InvalidOperationException("PAYMENT.CHECK_BOOKING");
@@ -362,11 +376,16 @@ public partial class PaymentService : IPaymentService, IPayOsService
         var previous = await ActiveAsync(scope);
         if (previous != null)
         {
+            // Closing the modal keeps its QR alive. A deliberate change of method must
+            // settle that exact attempt under the same lock before taking another payment.
+            if (previous.Status == "PENDING" && paymentMethod != "PAYOS_" + previous.Purpose)
+                await CloseBookingQrAsync(previous, attendance);
             if (previous.Status == "PAID")
+                return new() { Amount = previous.Amount, Link = Present(previous), ConfirmedPaymentMethod = "PAYOS_" + previous.Purpose };
+            if (previous.Status == "PENDING" && paymentMethod == "PAYOS_" + previous.Purpose)
                 return new() { Amount = previous.Amount, Link = Present(previous) };
-            if (paymentMethod != "PAYOS_" + previous.Purpose || previous.ExpiresAt <= DateTime.UtcNow)
-                throw new InvalidOperationException("PAYMENT.PENDING");
-            return new() { Amount = previous.Amount, Link = Present(previous) };
+            if (previous.Status is not ("CANCELLED" or "EXPIRED"))
+                throw new InvalidOperationException("PAYMENT.REVIEW");
         }
         var expiry = attendance.CheckoutExpiresAt ??
             (attendance.ReservedAt ?? attendance.BookedAt).AddMinutes(settings.ReservationExpiryMinutes);

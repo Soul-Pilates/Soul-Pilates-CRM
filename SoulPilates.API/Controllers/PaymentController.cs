@@ -142,6 +142,22 @@ public class PaymentController : ControllerBase
         });
     }
 
+    [HttpPost("payos/cancel-booking")]
+    public async Task<IActionResult> CancelBookingQr([FromServices] IPayOsService service,
+        [FromBody] CancelBookingQrRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request.AttendanceId) || request.OrderCode <= 0) return BadRequest();
+        var clientId = User.IsInRole("Customer") ? User.FindFirst("clientId")?.Value : null;
+        try
+        {
+            var status = await service.CancelBookingQrAsync(request.AttendanceId, request.OrderCode,
+                clientId, request.GuestToken);
+            return Ok(new { status });
+        }
+        catch (UnauthorizedAccessException) { return Forbid(); }
+        catch (Exception) { return Conflict(new { message = "PAYMENT.CHECK_BOOKING" }); }
+    }
+
     [HttpPost("create-intent")]
     public async Task<IActionResult> CreateIntent([FromBody] CreateIntentRequest request)
     {
@@ -223,4 +239,5 @@ public class CreateIntentRequest
     public string? GuestToken { get; set; }
 }
 
+public sealed record CancelBookingQrRequest(string AttendanceId, long OrderCode, string? GuestToken);
 public sealed record BalanceRequest(string AttendanceId, string Method, decimal? Expected);

@@ -112,6 +112,36 @@ public partial class PaymentService
         return old;
     }
 
+    public async Task<string> CancelBookingQrAsync(string attendanceId, long orderCode, string? clientId, string? guestToken)
+    {
+        var scope = "booking:" + attendanceId;
+        await using var gate = await PaymentLock.TakeAsync(_db, scope);
+        var attendance = await _attendances.Find(a => a.Id == attendanceId).FirstOrDefaultAsync()
+            ?? throw new UnauthorizedAccessException();
+        RequireBookingOwner(attendance, (await _settingsService.GetAsync()).AllowGuestCheckout, clientId, guestToken);
+        // A delayed retry from another tab must never cancel a replacement QR.
+        var order = await Orders.Find(o => o.Scope == scope && o.OrderCode == orderCode).FirstOrDefaultAsync()
+            ?? throw new InvalidOperationException("PAYMENT.CHECK_BOOKING");
+        await CloseBookingQrAsync(order, attendance);
+        return order.Status;
+    }
+
+    // Caller holds the booking lock. Keep CheckoutExpiresAt and the seat reservation intact.
+    private async Task CloseBookingQrAsync(PayOsAttempt order, Attendance attendance)
+    {
+        if (order.Provider != "PAYOS" || order.Purpose is not ("DEPOSIT" or "FULL") ||
+            order.AttendanceId != attendance.Id || order.ClientId != attendance.ClientId)
+            throw new InvalidOperationException("PAYMENT.CHECK_BOOKING");
+        if (order.Status != "PENDING") return;
+        if (attendance.Status != "RESERVED" || attendance.PaymentMethod != "PAYOS_" + order.Purpose)
+            throw new InvalidOperationException("PAYMENT.CHECK_BOOKING");
+        await RefreshAsync(order, cancel: true);
+        if (order.Status is "CANCELLED" or "EXPIRED")
+            await _attendances.UpdateOneAsync(a => a.Id == attendance.Id && a.Status == "RESERVED" &&
+                a.PaymentMethod == attendance.PaymentMethod,
+                Builders<Attendance>.Update.Unset(a => a.PaymentMethod).Unset(a => a.AmountDueAtStudio));
+    }
+
     public async Task<PayOsLink> PackageAsync(Product product, string clientId)
     {
         if (product.Type != "PACKAGE" || !product.IsActive || product.HiddenFromOnline || product.BasePrice <= 0)
