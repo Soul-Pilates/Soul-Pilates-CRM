@@ -1,0 +1,312 @@
+using System.Text.Json;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+using MongoDB.Bson;
+using MongoDB.Driver;
+using SoulPilates.Core.Configuration;
+using SoulPilates.Core.Entities;
+using SoulPilates.Core.Exceptions;
+using SoulPilates.Core.Interfaces;
+using SoulPilates.Infrastructure.Data;
+using SoulPilates.Services;
+using SoulPilates.Tests.Fixtures;
+using SoulPilates.Tests.TestHelpers;
+
+namespace SoulPilates.Tests.Services;
+
+public class PayOsTests : IClassFixture<MongoFixture>, IAsyncLifetime
+{
+    private readonly MongoDbContext db;
+    private readonly InvoiceService invoices;
+    private readonly SchedulingService schedule;
+    private readonly PaymentService service;
+    private readonly Simulated gateway = new();
+    private static string Id() => ObjectId.GenerateNewId().ToString();
+    private readonly string client = Id(), staff = Id(), booking = Id(), session = Id();
+    private IMongoCollection<T> Rows<T>(string name) => db.GetCollection<T>(name);
+    private IMongoCollection<Attendance> Bookings => Rows<Attendance>("Attendances");
+    private IMongoCollection<PayOsAttempt> Orders => Rows<PayOsAttempt>("PayOsAttempts");
+    private IMongoCollection<Invoice> Bills => Rows<Invoice>("Invoices");
+    private IMongoCollection<Payment> Payments => Rows<Payment>("Payments");
+    private IMongoCollection<CalendarSession> Sessions => Rows<CalendarSession>("CalendarSessions");
+    private IMongoCollection<GlobalSettings> Settings => Rows<GlobalSettings>("Settings");
+    private IMongoCollection<PaymentReview> Reviews => Rows<PaymentReview>("PaymentReviews");
+
+    public PayOsTests(MongoFixture fixture)
+    {
+        db = new(Options.Create(new MongoDbSettings { DatabaseName = "payos_test_" + Guid.NewGuid().ToString("N"),
+            ConnectionString = fixture.ConnectionString }));
+        var settings = AccountingFixtureServices.Settings(db);
+        var notifications = new NoOpNotificationPublisher();
+        var audit = new NoOpAuditLogger();
+        var email = new NoOpEmailService();
+        var wallet = new NoOpWalletService();
+        invoices = new(db, new Renderer(), email, new MerchandiseSkuService(db, notifications), audit);
+        service = new(db, settings, NullLogger<PaymentService>.Instance, audit, notifications, invoices, wallet, email, gateway);
+        schedule = new(db, wallet, null!, notifications, email, settings, invoices);
+    }
+
+    public async Task InitializeAsync()
+    {
+        await Settings.InsertOneAsync(new GlobalSettings { OnlinePaymentFeePercentage = 8, DepositPercentage = 30 });
+        await Sessions.InsertOneAsync(new CalendarSession { Id = session, Capacity = 4, CurrentBookings = 1,
+            StartTime = DateTime.UtcNow.AddDays(1), DropInPrice = 500000, ClassBlueprintId = Id() });
+        await Bookings.InsertOneAsync(new Attendance { Id = booking, ClientId = client, CalendarSessionId = session,
+            Status = "RESERVED", ReservedAt = DateTime.UtcNow });
+    }
+    public Task DisposeAsync() => db.Database.Client.DropDatabaseAsync(db.Database.DatabaseNamespace.DatabaseName);
+    private sealed class Renderer : IDocumentRenderer
+    {
+        public byte[] Render<T>(IRenderableDocument<T> document, T model) => [];
+    }
+
+    private sealed class Simulated : IPayOsGateway
+    {
+        public bool Enabled = true, Offline;
+        public Dictionary<long, PayOsResult> State = [];
+        public Task<PayOsStatus> StatusAsync() => Task.FromResult(new PayOsStatus(Enabled, true, "https://example.org/result"));
+        public Task<PayOsStatus> ConfigureAsync(PayOsOptions options) => throw new NotSupportedException();
+        public Task<PayOsResult> CreateAsync(PayOsAttempt a)
+        {
+            var result = new PayOsResult(a.OrderCode, Id(), a.Amount, "PENDING", 0, CheckoutUrl: "https://pay.payos.vn/mock");
+            State.Add(a.OrderCode, result);
+            return Task.FromResult(result);
+        }
+        public Task<PayOsResult> LookupAsync(long id, bool cancel = false)
+        {
+            if (Offline) throw new HttpRequestException();
+            if (cancel && State[id].Status == "PENDING") State[id] = State[id] with { Status = "CANCELLED" };
+            return Task.FromResult(State[id]);
+        }
+        public Task<PayOsReceipt?> VerifyAsync(JsonElement payload) => Task.FromResult(payload.Deserialize<PayOsReceipt>());
+        public JsonElement Pay(long id, decimal? paid = null, string? reference = null)
+        {
+            var result = State[id];
+            var amount = paid ?? result.Amount;
+            var tx = reference ?? Id();
+            State[id] = result with { Status = "PAID", AmountPaid = amount, Reference = tx };
+            return JsonSerializer.SerializeToElement(new PayOsReceipt(id, result.LinkId, amount, tx));
+        }
+    }
+
+    private async Task<PayOsLink> Deposit()
+    {
+        var order = (await service.CreateIntentAsync(booking, "PAYOS_DEPOSIT", client)).Link!;
+        Assert.Equal(150000, order.Amount);
+        Assert.True(await service.WebhookAsync(gateway.Pay(order.OrderCode)));
+        Assert.Equal("PARTIAL", (await Bills.Find(_ => true).SingleAsync()).Status);
+        return order;
+    }
+    private Task<PayOsLink> Qr() => service.BalanceAsync(booking, client, null, "QR", null);
+    private Task<PayOsLink> Cash(string method = "PREPARE_CASH") => service.BalanceAsync(booking, null, staff, method, 350000);
+    private async Task CheckPaid()
+    {
+        var invoice = await Bills.Find(_ => true).SingleAsync();
+        Assert.Equal("PAID", invoice.Status);
+        Assert.Equal(500000m, invoice.TotalNet);
+        Assert.Equal(0m, invoice.OnlineFeeAmount);
+        Assert.Equal(500000m, (await Payments.Find(p => p.InvoiceId == invoice.Id).ToListAsync()).Sum(x => x.AmountPaid));
+        var a = await Bookings.Find(_ => true).SingleAsync();
+        Assert.Equal("BOOKED", a.Status);
+        Assert.Equal(0m, a.AmountDueAtStudio);
+        Assert.Equal(500000m, a.AmountPaid);
+        Assert.Equal(1, (await Sessions.Find(_ => true).SingleAsync()).CurrentBookings);
+    }
+
+    [Fact]
+    public async Task Shared_balance_uses_snapshot_and_one_original_invoice()
+    {
+        var order = await Deposit();
+        await Sessions.UpdateOneAsync(x => true, Builders<CalendarSession>.Update.Set(s => s.DropInPrice, 800000));
+        await Settings.UpdateOneAsync(x => true, Builders<GlobalSettings>.Update.Set(s => s.DepositPercentage, 10));
+        var links = await Task.WhenAll(Qr(), service.BalanceAsync(booking, null, staff, "QR", 350000), Qr());
+        Assert.Single(links.DistinctBy(l => l.OrderCode));
+        Assert.Equal(350000, links.First().Amount);
+        Assert.NotEqual(order.OrderCode, links.First().OrderCode);
+        var receipt = gateway.Pay(links.First().OrderCode);
+        gateway.Enabled = false;
+        await Task.WhenAll(Enumerable.Range(0, 6).Select(_ => service.WebhookAsync(receipt)));
+        await CheckPaid();
+        Assert.Equal(2, await Payments.CountDocumentsAsync(p => true));
+        Assert.Equal("PAID", (await Qr()).Status);
+        Assert.False(await Reviews.Find(_ => true).AnyAsync());
+    }
+
+    [Fact]
+    public async Task Pos_requires_cancellation_and_same_collector_and_rejects_alternate_paths()
+    {
+        await Deposit();
+        var qr = await Qr();
+        var invoice = await Bills.Find(_ => true).SingleAsync();
+        await Assert.ThrowsAsync<InvalidOperationException>(() => invoices.AddPaymentAsync(invoice.Id!, new Payment { AmountPaid = 350000 }));
+        await Assert.ThrowsAsync<BusinessRuleException>(() => schedule.CollectStudioPaymentAsync(booking, 350000, "CASH", null, invoices));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => invoices.CreateInvoiceAsync(new Invoice { ClientId = client, Lines = invoice.Lines }));
+        gateway.Offline = true;
+        await Assert.ThrowsAsync<HttpRequestException>(() => Cash());
+        gateway.Offline = false;
+        Assert.Equal("CASH_READY", (await Cash()).Status);
+        Assert.Equal("CANCELLED", gateway.State[qr.OrderCode].Status);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Qr());
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.BalanceAsync(booking, null, Id(), "CASH", 350000));
+        await Task.WhenAll(Cash("CASH"), Cash("CASH"));
+        await service.WebhookAsync(gateway.Pay(qr.OrderCode));
+        await CheckPaid();
+        var payment = await Payments.Find(p => p.PaymentMethod == "CASH").SingleAsync();
+        Assert.Equal(staff, payment.LoggedByUserId);
+        Assert.Equal(350000, (await Reviews.Find(_ => true).SingleAsync()).Amount);
+    }
+
+    [Fact]
+    public async Task Closed_browser_and_paid_qr_beat_cash()
+    {
+        await Deposit();
+        gateway.Pay((await Qr()).OrderCode);
+        Assert.Equal("PAID", (await Cash()).Status);
+        Assert.False(await Payments.Find(x => x.PaymentMethod == "CASH").AnyAsync());
+        await CheckPaid();
+    }
+
+    [Fact]
+    public async Task Balance_expiry_rechecks_provider_without_releasing_booking()
+    {
+        await Deposit();
+        var first = await Qr();
+        await Orders.UpdateOneAsync(x => x.OrderCode == first.OrderCode, Builders<PayOsAttempt>.Update.Set(x => x.ExpiresAt, DateTime.UtcNow.AddSeconds(-1)));
+        var next = await Qr();
+        Assert.Equal("CANCELLED", gateway.State[first.OrderCode].Status);
+        Assert.NotEqual(first.OrderCode, next.OrderCode);
+        gateway.Pay(next.OrderCode);
+        await service.ReconcileAsync();
+        await CheckPaid();
+    }
+
+    [Fact]
+    public async Task Snapshot_survives_changes_and_full_has_no_surcharge()
+    {
+        var response = await service.CreateIntentAsync(booking, "PAYOS_FULL", client);
+        Assert.Equal(500000m, response.Amount);
+        Assert.False(await schedule.ReleaseReservationAsync(booking));
+        await Sessions.UpdateOneAsync(x => true, Builders<CalendarSession>.Update.Set(s => s.DropInPrice, 800000));
+        gateway.Pay(response.Link!.OrderCode);
+        await service.ReconcileAsync();
+        await CheckPaid();
+        var invoice = await Bills.Find(_ => true).SingleAsync();
+        await invoices.RefundInvoiceAsync(invoice.Id!, 500000m, "BANK_TRANSFER", "manual");
+        Assert.Equal(0m, (await Payments.Find(_ => true).ToListAsync()).Sum(x => x.AmountPaid));
+        Assert.Equal("REFUNDED", (await Bills.Find(_ => true).SingleAsync()).Status);
+    }
+
+    [Theory]
+    [InlineData("expired")]
+    [InlineData("amount")]
+    [InlineData("session")]
+    [InlineData("released")]
+    public async Task Invalid_or_late_booking_is_reviewed_without_fulfilment(string reason)
+    {
+        var id = (await service.CreateIntentAsync(booking, "PAYOS_FULL", client)).Link!.OrderCode;
+        if (reason == "expired") await Orders.UpdateOneAsync(x => true, Builders<PayOsAttempt>.Update.Set(x => x.ExpiresAt, DateTime.UtcNow.AddDays(-1)));
+        if (reason == "session") await Sessions.UpdateOneAsync(x => true, Builders<CalendarSession>.Update.Set(s => s.Status, "CANCELLED"));
+        if (reason == "released") await Bookings.UpdateOneAsync(x => true, Builders<Attendance>.Update.Set(a => a.Status, "CANCELLED"));
+        Assert.True(await service.WebhookAsync(gateway.Pay(id, reason == "amount" ? 499999 : null)));
+        Assert.True(await Reviews.Find(_ => true).AnyAsync());
+        Assert.False(await Bills.Find(_ => true).AnyAsync());
+        Assert.False(await Bookings.Find(x => x.Status == "BOOKED").AnyAsync());
+    }
+
+    [Fact]
+    public async Task Package_duplicate_webhooks_provision_once_with_original_terms()
+    {
+        var product = new Product { Id = Id(), Type = "PACKAGE", Credits = 8, BasePrice = 2000000, ValidityDays = 30 };
+        await Rows<Product>("Products").InsertOneAsync(product);
+        var order = await service.PackageAsync(product, client);
+        Assert.Equal(2000000, order.Amount);
+        Assert.Equal(order.OrderCode, (await service.PackageAsync(product, client)).OrderCode);
+        await Rows<Product>("Products").UpdateOneAsync(x => true, Builders<Product>.Update.Set(x => x.Credits, 10));
+        Assert.False(await Bills.Find(_ => true).AnyAsync());
+        var receipt = gateway.Pay(order.OrderCode);
+        await Task.WhenAll(service.WebhookAsync(receipt), service.WebhookAsync(receipt), service.ReconcileAsync());
+        await service.WebhookAsync(gateway.Pay(order.OrderCode));
+        Assert.Equal(8, (await Rows<ClientPackage>("ClientPackages").Find(x => true).SingleAsync()).CreditsRemaining);
+        Assert.Equal("PAID", (await Bills.Find(_ => true).SingleAsync()).Status);
+        Assert.Equal(1, await Payments.CountDocumentsAsync(x => true));
+        Assert.Equal(1, await Reviews.CountDocumentsAsync(x => true));
+    }
+
+    [Fact]
+    public async Task Ownership_and_switches_fail_closed_but_studio_remains_available()
+    {
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => service.CreateIntentAsync(booking, "PAYOS_DEPOSIT", Id()));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.CreateIntentAsync(booking, "STRIPE_FULL", client));
+        gateway.Enabled = false;
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.CreateIntentAsync(booking, "PAYOS_FULL", client));
+        var offline = await service.CreateIntentAsync(booking, "PAY_AT_STUDIO", client);
+        Assert.Equal(0, offline.Amount);
+        Assert.Equal(500000, offline.AmountDueAtStudio);
+        Assert.False(await Bills.Find(x => true).AnyAsync());
+    }
+
+    [Fact]
+    public async Task Pending_balance_locks_refund_and_rescheduling_and_posts_only_after_verification()
+    {
+        await Deposit();
+        var qr = await Qr();
+        var invoice = await Bills.Find(_ => true).SingleAsync();
+        await Assert.ThrowsAsync<InvalidOperationException>(() => invoices.VoidInvoiceAsync(invoice.Id!, "late"));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => invoices.RefundInvoiceAsync(invoice.Id!, 1, "CASH", "late"));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => schedule.AdminRescheduleBookingAsync(booking, Id()));
+        Assert.Equal("PENDING", await service.StatusAsync(qr.OrderCode, gateway.State[qr.OrderCode].LinkId));
+        Assert.Null(await service.StatusAsync(qr.OrderCode, "forged"));
+        Assert.Equal(1, await Payments.CountDocumentsAsync(x => true));
+    }
+
+    [Fact]
+    public async Task Rescheduling_moves_existing_invoice_once_and_cancelled_bookings_cannot_be_collected()
+    {
+        await Deposit();
+        var original = await Bills.Find(_ => true).SingleAsync();
+        var auth = new CustomerAuthService(db, new ConfigurationManager { ["JwtSettings:Secret"] = "test-only" },
+            new NoOpEmailService(), AccountingFixtureServices.Settings(db), new NoOpWalletService(), null!,
+            new NoOpNotificationPublisher());
+        await Rows<CustomerAccount>("CustomerAccounts").InsertOneAsync(new CustomerAccount { ClientId = client });
+        var target = Id();
+        await Sessions.InsertOneAsync(new CalendarSession { Id = target, Capacity = 2, StartTime = DateTime.UtcNow.AddDays(2) });
+        await auth.RescheduleBookingAsync(client, booking, target);
+        var invoice = await Bills.Find(_ => true).SingleAsync();
+        Assert.Equal(original.Id, invoice.Id);
+        Assert.Equal(target, invoice.Lines.Single().CalendarSessionId);
+        var moved = invoice.Lines.Single().AttendanceId!;
+        Assert.NotEqual(booking, moved);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Qr());
+        await auth.CancelBookingAsync(client, moved);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.BalanceAsync(moved, client, null, "QR", null));
+        Assert.Equal(0, (await Sessions.Find(x => x.Id == target).SingleAsync()).CurrentBookings);
+        Assert.Equal(1, await Payments.CountDocumentsAsync(x => true));
+    }
+
+    [Fact]
+    public async Task Guest_checkout_requires_the_reservation_token_and_never_spends_member_credits()
+    {
+        const string guestToken = "example-random-token";
+        await Bookings.UpdateOneAsync(x => true, Builders<Attendance>.Update.Set(x => x.GuestCheckoutToken, guestToken));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => service.CreateIntentAsync(booking, "PAYOS_FULL", null, guestToken));
+        await Settings.UpdateOneAsync(x => true, Builders<GlobalSettings>.Update.Set(x => x.AllowGuestCheckout, true));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => service.CreateIntentAsync(booking, "PACKAGE_CREDIT", null, guestToken));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => service.CreateIntentAsync(booking, "PAYOS_FULL", null, "wrong"));
+        var response = await service.CreateIntentAsync(booking, "PAYOS_FULL", null, guestToken);
+        await service.WebhookAsync(gateway.Pay(response.Link!.OrderCode));
+        await CheckPaid();
+    }
+
+    [Fact]
+    public async Task Paid_after_cancellation_before_cash_confirmation_blocks_cash()
+    {
+        await Deposit();
+        var qr = await Qr();
+        Assert.Equal("CASH_READY", (await Cash()).Status);
+        await service.WebhookAsync(gateway.Pay(qr.OrderCode));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Cash("CASH"));
+        Assert.False(await Payments.Find(p => p.PaymentMethod == "CASH").AnyAsync());
+        Assert.Equal(1, await Reviews.CountDocumentsAsync(x => true));
+    }
+}

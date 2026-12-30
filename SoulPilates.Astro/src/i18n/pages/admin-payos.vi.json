@@ -1,0 +1,14 @@
+{
+  "admin": {
+    "payos": {
+      "enable": "Bật tạo liên kết payOS mới",
+      "hint": "Cần bật cả thanh toán trực tuyến ở trên. Để trống để giữ khóa hiện tại. Khi tắt tạo mã mới, hệ thống vẫn đối soát khoản đang chờ.",
+      "save": "Lưu cài đặt payOS",
+      "configured": "Đã lưu khóa",
+      "missing": "Chưa đủ cấu hình",
+      "error": "Kiểm tra khóa và URL HTTPS trả kết quả.",
+      "return": "URL HTTPS trả kết quả",
+      "legacy": "Chỉ nhận webhook Stripe cho phiên cũ. Đã dừng thanh toán thẻ mới."
+    }
+  }
+}

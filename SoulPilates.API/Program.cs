@@ -128,7 +128,12 @@ try
     builder.Services.Configure<GoogleAuthSettings>(builder.Configuration.GetSection("GoogleAuth"));
     builder.Services.AddHttpClient("google-oauth");
     builder.Services.AddScoped<IGoogleOAuthService, GoogleOAuthService>();
-    builder.Services.AddScoped<IPaymentService, PaymentService>();
+    builder.Services.AddScoped<PaymentService>();
+    builder.Services.AddScoped<IPaymentService>(sp => sp.GetRequiredService<PaymentService>());
+    builder.Services.AddScoped<IPayOsService>(sp => sp.GetRequiredService<PaymentService>());
+    builder.Services.AddHttpClient<IPayOsGateway, PayOsGateway>(http => http.Timeout = TimeSpan.FromSeconds(6))
+        .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+    builder.Services.AddHostedService<PayOsReconciliationWorker>();
     builder.Services.AddSingleton<IMediaStorage, MediaStorageService>();
     builder.Services.AddSingleton<IDocumentRenderer, QuestPdfDocumentRenderer>();
     builder.Services.AddScoped<ISettingsService, SettingsService>();

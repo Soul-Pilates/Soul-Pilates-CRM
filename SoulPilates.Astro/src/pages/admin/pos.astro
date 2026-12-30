@@ -447,7 +447,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
               <option value="ZALO_PAY" data-i18n="admin.pos.payment.methods.zalopay">ZaloPay</option>
               <option value="CREDIT_CARD" data-i18n="admin.pos.payment.methods.creditCard">Credit Card</option>
               <option value="WISE" data-i18n="admin.pos.payment.methods.wise">Wise</option>
-              <option value="STRIPE" data-i18n="admin.pos.payment.methods.stripe">Stripe</option>
+
             </select>
           </div>
 
@@ -493,7 +493,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
           <option value="ZALO_PAY" data-i18n="admin.pos.payment.methods.zalopay">ZaloPay</option>
           <option value="CREDIT_CARD" data-i18n="admin.pos.payment.methods.creditCard">Credit Card</option>
           <option value="WISE" data-i18n="admin.pos.payment.methods.wise">Wise</option>
-          <option value="STRIPE" data-i18n="admin.pos.payment.methods.stripe">Stripe</option>
+
         </select>
         <button class="btn btn-primary btn-sm" id="posRosterCollectAll" onclick="posCollectAllMoney()" data-i18n="admin.pos.roster.collectAllBtn">✅ Check in &amp; collect all</button>
       </div>
@@ -1303,7 +1303,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
     }
   }
 
-  const _ROSTER_METHODS = ['CASH','BANK_TRANSFER','MOMO','ZALO_PAY','CREDIT_CARD','WISE','STRIPE'];
+  const _ROSTER_METHODS = ['CASH','BANK_TRANSFER','MOMO','ZALO_PAY','CREDIT_CARD','WISE'];
   function _rosterMethodOptions(){ return _ROSTER_METHODS.map(v=>`<option value="${v}">${_posMethodLabel(v)}</option>`).join(''); }
 
   function _renderRoster(detail) {
@@ -1320,14 +1320,17 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
         ? `<span style="color:var(--color-success);font-size:11px;font-weight:700;">${ps==='free'?t('admin.pos.roster.free'):t('admin.pos.roster.paid')}</span>`
         : `<span style="color:var(--color-warning);font-size:11px;font-weight:700;">⚠️ ${ps==='partial'?t('admin.pos.roster.partial'):t('admin.pos.roster.unpaid')}</span>`;
       const checkBtn = `<button class="btn btn-ghost btn-sm" style="font-size:10px;padding:3px 8px;${arrived?'color:var(--color-success);border-color:var(--color-success);':''}" onclick="posCheckIn('${a.attendanceId}')">${arrived?t('admin.pos.roster.checkedIn'):t('admin.pos.roster.checkIn')}</button>`;
-      const controls = settled ? '' : `
+      const deposit = ["STRIPE_DEPOSIT", "PAYOS_DEPOSIT"].includes(a.paymentMethod);
+      const controls = settled ? '' : deposit
+        ? `<button type="button" class="btn btn-primary btn-sm" data-deposit-invoice="${a.linkedInvoiceId}">${local("Collect balance", "Thu phần còn lại")}</button>`
+        : `
         <div style="display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap;">
           <select class="form-control roster-method" style="width:auto;font-size:11px;padding:4px 8px;">${_rosterMethodOptions()}</select>
           <input type="number" class="form-control roster-amount" value="${due||drop}" style="width:110px;font-size:11px;padding:4px 8px;" />
           <button class="btn btn-primary btn-sm" style="font-size:11px;padding:4px 12px;" onclick="posCollectOne('${a.attendanceId}',this)">${t('admin.pos.roster.collectBtn')}</button>
           <button class="btn btn-secondary btn-sm" style="font-size:11px;padding:4px 10px;" title="Settle with a package credit" onclick="posUseCredit('${a.attendanceId}',this)">${t('admin.pos.roster.useCreditBtn')}</button>
         </div>`;
-      return `<div class="roster-row" data-att="${a.attendanceId}" data-due="${due||drop}" data-settled="${settled?1:0}"
+      return `<div class="roster-row" data-att="${a.attendanceId}" data-due="${due||drop}" data-settled="${deposit ? "deposit" : settled?1:0}"
           style="border:1px solid var(--color-border-subtle);border-radius:10px;padding:10px 12px;margin-bottom:8px;">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
           <div>
@@ -3250,29 +3253,30 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
   // /admin/pos?collectClass=1&clientId=X&sessionId=Y&attendanceId=Z&amount=N&clientName=NAME
   // AND from Invoices page "Open in POS" button:
   // /admin/pos?collectInvoice=1&invoiceId=X&clientId=Y&clientName=NAME&balanceDue=N&invoiceNumber=INV
-  (function handleUrlParams() {
+  import { review, local } from "../../payos.js";
+  import { collectDeposit } from "../../deposit-pos.js";
+  document.addEventListener("click", async e => {
+    const button = e.target.closest("[data-deposit-invoice]");
+    if (!button) return;
+    try { await collectDeposit(button.dataset.depositInvoice, token, _refreshRoster); }
+    catch { alert(review()); }
+  });
+  (async function handleUrlParams() {
     const params = new URLSearchParams(window.location.search);
 
     // ── Collect Invoice Balance ──
     if (params.get('collectInvoice') === '1') {
       const invoiceId = params.get('invoiceId');
-      const clientId = params.get('clientId');
-      const clientName = decodeURIComponent(params.get('clientName') || 'Client');
-      const balanceDue = parseFloat(params.get('balanceDue') || '0');
-      const invoiceNumber = decodeURIComponent(params.get('invoiceNumber') || 'Invoice');
-
-      if (!invoiceId || !clientId) return;
-
-      // Clean URL
-      window.history.replaceState({}, '', '/admin/pos');
-
-      // Select client
-      selectClient({ id: clientId, name: clientName });
-
-      // Add invoice balance to cart after a short tick for wallet fetch
-      setTimeout(() => {
-        addCollectInvoiceToCart(invoiceId, invoiceNumber, balanceDue, clientId, clientName);
-      }, 400);
+      if (!invoiceId) return;
+      try {
+        const inv = await collectDeposit(invoiceId, token, _refreshRoster);
+        if (!inv) return;
+        window.history.replaceState({}, '', '/admin/pos');
+        selectClient({ id: inv.clientId, name: inv.clientName });
+        setTimeout(() => {
+          addCollectInvoiceToCart(inv.id, inv.invoiceNumber, inv.balanceDue, inv.clientId, inv.clientName);
+        }, 400);
+      } catch { alert(review()); }
       return;
     }
 
@@ -3286,6 +3290,18 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
     const amount = parseFloat(params.get('amount') || '0');
 
     if (!clientId) return;
+    if (sessionId && attendanceId) {
+      try {
+        const detail = await fetch(API + "/api/scheduling/class/" + encodeURIComponent(sessionId), {
+          headers: { Authorization: "Bearer " + token }
+        }).then(r => r.json());
+        const row = detail.attendees?.find(a => a.attendanceId === attendanceId);
+        if (["STRIPE_DEPOSIT", "PAYOS_DEPOSIT"].includes(row?.paymentMethod)) {
+          await collectDeposit(row.linkedInvoiceId, token, _refreshRoster);
+          return;
+        }
+      } catch { alert(review()); return; }
+    }
 
     // Clean URL
     window.history.replaceState({}, '', '/admin/pos');

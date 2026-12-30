@@ -31,6 +31,7 @@ public class SchedulingService : ISchedulingService
     private readonly ISettingsService _settingsService;
     private readonly IInvoiceService _invoiceService;
 
+    private readonly MongoDbContext _paymentDb;
     private readonly IMongoCollection<Invoice> _invoices;
     private readonly IMongoCollection<Payment> _payments;
     private readonly IMongoCollection<Client> _clients;
@@ -51,6 +52,7 @@ public class SchedulingService : ISchedulingService
         _blueprints = dbContext.GetCollection<ClassBlueprint>("ClassBlueprints");
         _staff = dbContext.GetCollection<Staff>("Staff");
         _clientPackages = dbContext.GetCollection<ClientPackage>("ClientPackages");
+        _paymentDb = dbContext;
         _invoices = dbContext.GetCollection<Invoice>("Invoices");
         _payments = dbContext.GetCollection<Payment>("Payments");
         _clients = dbContext.GetCollection<Client>("Clients");
@@ -955,9 +957,13 @@ public class SchedulingService : ISchedulingService
     /// </summary>
     public async Task<bool> RemoveAttendanceAsync(string attendanceId)
     {
+        await using var gate = await PaymentLock.TakeAsync(_paymentDb, "booking:" + attendanceId);
+        await PaymentLock.EnsureMovableAsync(_paymentDb, attendanceId);
         var att = await _attendances.Find(a => a.Id == attendanceId).FirstOrDefaultAsync();
         if (att is null) return false;
 
+        if (att.PaymentMethod is "PAYOS_DEPOSIT" or "PAYOS_FULL" or "STRIPE_DEPOSIT" or "STRIPE_FULL" && att.AmountPaid > 0)
+            throw new BusinessRuleException("PAYMENT.ONLINE_BOOKING", "Cancel and reconcile paid bookings before removal.");
         // Refund any consumed package credit — ledger-driven, with the legacy
         // PackageInstanceId fallback (mirrors the session-cancel refund path).
         //
@@ -997,8 +1003,10 @@ public class SchedulingService : ISchedulingService
 
     public async Task<bool> UpdateAttendanceStatusAsync(string attendanceId, string status)
     {
+        await using var gate = await PaymentLock.TakeAsync(_paymentDb, "booking:" + attendanceId);
+        if (status is not ("BOOKED" or "CHECKED_IN")) await PaymentLock.EnsureMovableAsync(_paymentDb, attendanceId);
         var update = Builders<Attendance>.Update.Set(a => a.Status, status);
-        var result = await _attendances.UpdateOneAsync(a => a.Id == attendanceId, update);
+        var result = await _attendances.UpdateOneAsync(a => a.Id == attendanceId && a.Status != "RESERVED", update);
         if (result.ModifiedCount == 0) return false;
 
         // ── P5-PWA — push the instructor when a customer no-shows. ─────────────
@@ -1147,6 +1155,9 @@ public class SchedulingService : ISchedulingService
         var attendance = await _attendances.Find(a => a.Id == attendanceId).FirstOrDefaultAsync()
             ?? throw new InvalidOperationException("Booking not found.");
 
+        if (attendance.Status == "RESERVED" || attendance.PaymentMethod is "PAYOS_DEPOSIT" or "PAYOS_FULL" or "STRIPE_DEPOSIT" or "STRIPE_FULL")
+            throw new BusinessRuleException("PAYMENT.USE_BALANCE_CHECKOUT",
+                "Use the original invoice to settle online bookings.");
         // SPM-79 — A booking that was rescheduled away (or fully cancelled) is locked:
         // its seat/payment lives on the new booking (RESCHEDULED) or was voided with no
         // penalty (CANCELLED), so it can no longer take a payment.
@@ -1885,7 +1896,18 @@ public class SchedulingService : ISchedulingService
         if (!session.IsPublic) throw new NotFoundException("BOOKING.SESSION_NOT_FOUND", "Session not found.");
 
         if (quantity <= 0) quantity = 1;
+        if (!string.IsNullOrWhiteSpace(offerType) || !string.IsNullOrWhiteSpace(promoCode))
+        {
+            var settings = await _settingsService.GetAsync();
+            var configured = settings.Offers.FirstOrDefault(o => o.Enabled &&
+                string.Equals(o.Type, offerType, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(o.PromoCode, promoCode, StringComparison.OrdinalIgnoreCase));
+            if (configured == null || (configured.FirstTimeOnly && await _attendances.Find(a =>
+                a.ClientId == clientId && a.Status != "CANCELLED" && a.Status != "RESERVED").AnyAsync()))
+                throw new BusinessRuleException("PAYMENT.INVALID_OFFER", "This offer is unavailable.");
+        }
 
+        await using var reservationGate = await PaymentLock.TakeAsync(_paymentDb, $"reserve:{sessionId}:{clientId}");
         // ── P5-S01: Reservation deduplication ────────────────────────────
         // Check if this client already has an active RESERVED attendance for
         // this exact session. If so, refresh its timestamp and return it
@@ -1893,12 +1915,29 @@ public class SchedulingService : ISchedulingService
         // multiple-checkout-visits capacity leak.
         // (Looked up before the PRIVATE quantity clamp so a duo upgrade on a
         //  re-reservation isn't mistaken for someone else occupying the slot.)
+        if (await _attendances.Find(a => a.CalendarSessionId == sessionId && a.ClientId == clientId &&
+            a.Status == "BOOKED" && a.PaymentMethod != null && a.PaymentMethod.StartsWith("PAYOS_") &&
+            a.BookedAt > DateTime.UtcNow.AddMinutes(-2)).AnyAsync())
+            throw new BusinessRuleException("PAYMENT.CHECK_BOOKING", "Check your bookings before paying again.");
         var existingReserved = await _attendances.Find(a =>
             a.CalendarSessionId == sessionId &&
             a.ClientId == clientId &&
             a.Status == "RESERVED"
         ).FirstOrDefaultAsync();
 
+        await using var bookingGate = existingReserved == null ? null :
+            await PaymentLock.TakeAsync(_paymentDb, "booking:" + existingReserved.Id);
+        if (existingReserved != null)
+        {
+            existingReserved = await _attendances.Find(a => a.Id == existingReserved.Id && a.Status == "RESERVED").FirstOrDefaultAsync()
+                ?? throw new BusinessRuleException("PAYMENT.CHECK_BOOKING", "Check your bookings first.");
+            if (existingReserved.CheckoutExpiresAt != null || existingReserved.PaymentMethod?.StartsWith("STRIPE") == true)
+            {
+                if (existingReserved.Quantity != quantity)
+                    throw new BusinessRuleException("PAYMENT.PENDING", "Checkout is already in progress.");
+                return existingReserved;
+            }
+        }
         // Quantity invariants:
         //   • SPM-98 "Make it a Duo Class" — a PRIVATE session may be booked as a
         //     duo (2 seats) by a single booker who covers both seats. We mirror the
@@ -2027,6 +2066,7 @@ public class SchedulingService : ISchedulingService
             Status = "RESERVED", // NOT deducting credits — only reserved
             BookedAt = DateTime.UtcNow,
             ReservedAt = DateTime.UtcNow,
+            GuestCheckoutToken = Guid.NewGuid().ToString("N"),
             BookingReference = GenerateBookingReference(),
             ClientName = clientName,
             ClientPhone = clientPhone,
@@ -2082,6 +2122,7 @@ public class SchedulingService : ISchedulingService
     /// <inheritdoc />
     public async Task<bool> ReleaseReservationAsync(string attendanceId, string? clientId = null)
     {
+        await using var gate = await PaymentLock.TakeAsync(_paymentDb, "booking:" + attendanceId);
         // Build the filter — attendance must be RESERVED (not yet paid/confirmed).
         var filterBuilder = Builders<Attendance>.Filter;
         var filter = filterBuilder.Eq(a => a.Id, attendanceId) &
@@ -2095,9 +2136,10 @@ public class SchedulingService : ISchedulingService
         var attendance = await _attendances.Find(filter).FirstOrDefaultAsync();
         if (attendance == null) return false;
 
-        // Mark as CANCELLED
-        await _attendances.UpdateOneAsync(a => a.Id == attendance.Id,
+        if (attendance.CheckoutExpiresAt > DateTime.UtcNow) return false;
+        var released = await _attendances.UpdateOneAsync(filter,
             Builders<Attendance>.Update.Set(a => a.Status, "CANCELLED"));
+        if (released.ModifiedCount != 1) return false;
 
         // Free the capacity slot(s)
         if (!string.IsNullOrWhiteSpace(attendance.CalendarSessionId))
@@ -3098,6 +3140,8 @@ public class SchedulingService : ISchedulingService
     /// </summary>
     public async Task<object> AdminRescheduleBookingAsync(string attendanceId, string newSessionId)
     {
+        await using var gate = await PaymentLock.TakeAsync(_paymentDb, "booking:" + attendanceId);
+        await PaymentLock.EnsureMovableAsync(_paymentDb, attendanceId);
         var attendance = await _attendances.Find(a => a.Id == attendanceId).FirstOrDefaultAsync()
             ?? throw new NotFoundException("BOOKING.NOT_FOUND", "Booking not found.");
 

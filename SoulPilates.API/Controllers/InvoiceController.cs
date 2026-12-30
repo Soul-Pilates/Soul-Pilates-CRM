@@ -76,8 +76,12 @@ public class InvoiceController : ControllerBase
             }).ToList(),
         };
 
-        var result = await _invoiceService.CreateInvoiceAsync(invoice);
-        return Ok(result);
+        try
+        {
+            var result = await _invoiceService.CreateInvoiceAsync(invoice);
+            return Ok(result);
+        }
+        catch (InvalidOperationException ex) { return Conflict(new { error = ex.Message }); }
     }
 
     [HttpPost("{id}/payment")]
@@ -124,6 +128,7 @@ public class InvoiceController : ControllerBase
                     AmountPaid = t.Amount,
                     PaymentDate = req.PaymentDate ?? DateTime.UtcNow,
                     PaymentMethod = t.Method,
+                    LoggedByUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value,
                 });
             }
             return Ok(last);
@@ -140,6 +145,7 @@ public class InvoiceController : ControllerBase
                 available = ex.Available,
             });
         }
+        catch (InvalidOperationException ex) { return Conflict(new { error = ex.Message }); }
     }
 
     /// <summary>
@@ -204,7 +210,9 @@ public class InvoiceController : ControllerBase
     {
         if (string.IsNullOrWhiteSpace(req?.Reason))
             return BadRequest(new { error = "A reason is required to void an invoice." });
-        var success = await _invoiceService.VoidInvoiceAsync(id, req.Reason);
+        bool success;
+        try { success = await _invoiceService.VoidInvoiceAsync(id, req.Reason); }
+        catch (InvalidOperationException ex) { return Conflict(new { error = ex.Message }); }
         if (!success) return NotFound(new { error = "Invoice not found." });
         return Ok(new { status = "voided" });
     }

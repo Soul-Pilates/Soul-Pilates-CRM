@@ -25,6 +25,7 @@ public class CustomerAuthService : ICustomerAuthService
     private readonly IMongoCollection<CalendarSession> _sessions;
     // SPM-110 — per-seat cancel reduces any linked booking invoice line
     // proportionally, so we read/write the Invoices collection directly here.
+    private readonly MongoDbContext _paymentDb;
     private readonly IMongoCollection<Invoice> _invoices;
     private readonly IEmailService _emailService;
     // P1-S13: settings + wallet collaborators so the cancel flow obeys the
@@ -52,6 +53,7 @@ public class CustomerAuthService : ICustomerAuthService
         _attendances = dbContext.GetCollection<Attendance>("Attendances");
         _packages    = dbContext.GetCollection<ClientPackage>("ClientPackages");
         _sessions    = dbContext.GetCollection<CalendarSession>("CalendarSessions");
+        _paymentDb = dbContext;
         _invoices    = dbContext.GetCollection<Invoice>("Invoices");
         _emailService = emailService;
         _settingsService = settingsService;
@@ -350,6 +352,7 @@ public class CustomerAuthService : ICustomerAuthService
     /// </summary>
     public async Task<object> CancelBookingAsync(string clientId, string attendanceId, int? seatsToCancel = null)
     {
+        await using var gate = await PaymentLock.TakeAsync(_paymentDb, "booking:" + attendanceId);
         var attendance = await _attendances.Find(a => a.Id == attendanceId).FirstOrDefaultAsync()
             ?? throw new Exception("Booking not found.");
 
@@ -360,6 +363,7 @@ public class CustomerAuthService : ICustomerAuthService
         if (string.IsNullOrEmpty(clientId) || attendance.ClientId != clientId)
             throw new UnauthorizedAccessException("You can only cancel your own bookings.");
 
+        await PaymentLock.EnsureMovableAsync(_paymentDb, attendanceId);
         // 2) Idempotency. If it's already cancelled (any flavour), short-circuit with the
         //    existing status so the UI's success path runs and the toast doesn't lie.
         if (attendance.Status is "CANCELLED" or "LATE_CANCEL" or "RESCHEDULED")
@@ -513,7 +517,7 @@ public class CustomerAuthService : ICustomerAuthService
         // 4) Check reschedule eligibility so the frontend can offer the option.
         var rescheduleEligible = false;
         if (isLateCancel && settings.EnableLateReschedule
-            && settings.LateRescheduleEligibleMethods.Contains(attendance.PaymentMethod ?? ""))
+            && settings.LateRescheduleEligibleMethods.Contains((attendance.PaymentMethod ?? "").Replace("PAYOS_", "STRIPE_")))
         {
             var (eligible, _, _) = await GetRescheduleEligibilityAsync(clientId);
             rescheduleEligible = eligible;
@@ -589,13 +593,15 @@ public class CustomerAuthService : ICustomerAuthService
 
         // Compose the customer-facing message — branches by payment tier.
         string message;
-        var isStripePaid = attendance.PaymentMethod is "STRIPE_DEPOSIT" or "STRIPE_FULL";
+        var isStripePaid = attendance.PaymentMethod is "STRIPE_DEPOSIT" or "STRIPE_FULL" or "PAYOS_DEPOSIT" or "PAYOS_FULL";
         if (isLateCancel && rescheduleEligible)
             message = $"This is within {requiredHours}h of class start — you can still reschedule instead of losing your booking.";
         else if (isStripePaid && isLateCancel)
             message = "Cancelled. Your payment was retained per studio policy. Contact the studio for refund queries.";
         else if (isLateCancel)
             message = $"Cancelled. As this is within {requiredHours}h of class start, this counts as a late cancellation.";
+        else if (isStripePaid)
+            message = "Cancelled. Contact the studio to confirm your refund.";
         else
             message = "Cancelled successfully. Your credit has been restored.";
 
@@ -661,13 +667,15 @@ public class CustomerAuthService : ICustomerAuthService
             // receipt/AR view reflects the released seats.
             inv.TotalGross = inv.Lines.Sum(l => l.UnitPrice * l.Quantity);
             inv.TotalDiscount = inv.Lines.Sum(l => l.LineDiscount);
-            // Use InvoiceService's TotalNet formula (product value + tax). OnlineFee is
-            // deliberately EXCLUDED — it is a separate receipt line, NOT part of TotalNet
-            // (see Invoice.OnlineFeeAmount), so adding it would wrongly inflate the net as
-            // seats are removed. Tax keeps its stamped value (typically 0 for class lines)
-            // and is not re-prorated here — rare taxed edge cases reconcile manually.
-            inv.TotalNet = inv.TotalGross - inv.TotalDiscount + inv.TotalTax;
-
+            inv.TotalNet = inv.TotalGross - inv.TotalDiscount + inv.TotalTax + inv.OnlineFeeAmount;
+            if (inv.PaymentMethod is "PAYOS" or "STRIPE")
+            {
+                var paid = (await _paymentDb.GetCollection<Payment>("Payments").Find(p => p.InvoiceId == inv.Id).ToListAsync())
+                    .Sum(p => p.AmountPaid);
+                inv.Status = paid >= inv.TotalNet ? "PAID" : "PARTIAL";
+                await _attendances.UpdateOneAsync(a => a.Id == attendanceId,
+                    Builders<Attendance>.Update.Set(a => a.AmountDueAtStudio, Math.Max(0, inv.TotalNet - paid)));
+            }
             await _invoices.ReplaceOneAsync(i => i.Id == inv.Id, inv);
         }
     }
@@ -683,7 +691,7 @@ public class CustomerAuthService : ICustomerAuthService
         return paymentMethod switch
         {
             "PACKAGE_CREDIT" => isPrivate ? s.CancelWindowHoursCreditPrivate : s.CancelWindowHoursCreditGroup,
-            "STRIPE_DEPOSIT" or "STRIPE_FULL" => isPrivate ? s.CancelWindowHoursOnlinePrivate : s.CancelWindowHoursOnlineGroup,
+            "STRIPE_DEPOSIT" or "STRIPE_FULL" or "PAYOS_DEPOSIT" or "PAYOS_FULL" => isPrivate ? s.CancelWindowHoursOnlinePrivate : s.CancelWindowHoursOnlineGroup,
             "PAY_AT_STUDIO" => isPrivate ? s.CancelWindowHoursStudioPrivate : s.CancelWindowHoursStudioGroup,
             // Fallback: use studio tier (most generous default for unknown methods).
             _ => isPrivate ? s.CancelWindowHoursStudioPrivate : s.CancelWindowHoursStudioGroup,
@@ -698,6 +706,7 @@ public class CustomerAuthService : ICustomerAuthService
     /// </summary>
     public async Task<object> RescheduleBookingAsync(string clientId, string attendanceId, string newSessionId)
     {
+        await using var gate = await PaymentLock.TakeAsync(_paymentDb, "booking:" + attendanceId);
         var attendance = await _attendances.Find(a => a.Id == attendanceId).FirstOrDefaultAsync()
             ?? throw new Exception("Booking not found.");
 
@@ -705,6 +714,7 @@ public class CustomerAuthService : ICustomerAuthService
         if (string.IsNullOrEmpty(clientId) || attendance.ClientId != clientId)
             throw new UnauthorizedAccessException("You can only reschedule your own bookings.");
 
+        await PaymentLock.EnsureMovableAsync(_paymentDb, attendanceId);
         // Must be BOOKED (not already cancelled/rescheduled/checked-in)
         if (attendance.Status != "BOOKED")
             throw new Exception($"Cannot reschedule a booking with status '{attendance.Status}'.");
@@ -740,7 +750,7 @@ public class CustomerAuthService : ICustomerAuthService
         if (!settings.EnableLateReschedule)
             throw new Exception("Late reschedule is not currently enabled.");
 
-        if (!settings.LateRescheduleEligibleMethods.Contains(attendance.PaymentMethod ?? ""))
+        if (!settings.LateRescheduleEligibleMethods.Contains((attendance.PaymentMethod ?? "").Replace("PAYOS_", "STRIPE_")))
             throw new Exception("Your payment method is not eligible for late reschedule.");
 
         // Check eligibility
@@ -752,6 +762,11 @@ public class CustomerAuthService : ICustomerAuthService
 
         // ── Execute the reschedule ──
 
+        var seats = Math.Max(1, attendance.Quantity);
+        var claimed = await _sessions.UpdateOneAsync(s => s.Id == newSessionId && s.Status == "SCHEDULED" &&
+            s.CurrentBookings <= s.Capacity - seats, Builders<CalendarSession>.Update.Inc(s => s.CurrentBookings, seats));
+        if (claimed.ModifiedCount != 1) throw new InvalidOperationException("Session no longer available.");
+
         // 1. Mark original attendance as RESCHEDULED
         await _attendances.UpdateOneAsync(a => a.Id == attendanceId,
             Builders<Attendance>.Update
@@ -761,9 +776,9 @@ public class CustomerAuthService : ICustomerAuthService
         // 2. Decrement original session's CurrentBookings
         var decFilter = Builders<CalendarSession>.Filter.And(
             Builders<CalendarSession>.Filter.Eq(s => s.Id, originalSession.Id),
-            Builders<CalendarSession>.Filter.Gt(s => s.CurrentBookings, 0));
+            Builders<CalendarSession>.Filter.Gte(s => s.CurrentBookings, seats));
         await _sessions.UpdateOneAsync(decFilter,
-            Builders<CalendarSession>.Update.Inc(s => s.CurrentBookings, -1));
+            Builders<CalendarSession>.Update.Inc(s => s.CurrentBookings, -seats));
 
         // 3. Create new attendance on the target session (carries over the original credit)
         var newAttendance = new Attendance
@@ -790,11 +805,9 @@ public class CustomerAuthService : ICustomerAuthService
             RescheduledFromAttendanceId = attendance.Id,
         };
         await _attendances.InsertOneAsync(newAttendance);
-
-        // 4. Increment target session's CurrentBookings
-        await _sessions.UpdateOneAsync(
-            Builders<CalendarSession>.Filter.Eq(s => s.Id, newSessionId),
-            Builders<CalendarSession>.Update.Inc(s => s.CurrentBookings, 1));
+        await _invoices.UpdateManyAsync(i => i.Lines.Any(l => l.AttendanceId == attendanceId),
+            Builders<Invoice>.Update.Set("Lines.$.AttendanceId", MongoDB.Bson.ObjectId.Parse(newAttendance.Id))
+                .Set("Lines.$.CalendarSessionId", MongoDB.Bson.ObjectId.Parse(newSessionId)));
 
         // 5. Record the usage on the CustomerAccount
         var account = await _accounts.Find(a => a.ClientId == clientId).FirstOrDefaultAsync();

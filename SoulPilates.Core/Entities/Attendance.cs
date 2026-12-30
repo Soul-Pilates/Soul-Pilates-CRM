@@ -34,6 +34,9 @@ public class Attendance : BaseEntity
     /// Null for legacy rows or non-reservation flows (admin walk-ins, etc.);
     /// the cleanup job falls back to <see cref="BookedAt"/> when null.
     /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? GuestCheckoutToken { get; set; }
+    public DateTime? CheckoutExpiresAt { get; set; }
     public DateTime? ReservedAt { get; set; }
 
     // Booking reference for client confirmation (e.g., SP-260413-4821)

@@ -1,0 +1,14 @@
+{
+  "admin": {
+    "payos": {
+      "enable": "Enable new payOS links",
+      "hint": "Online payment must also be enabled above. Leave keys blank to keep them. Turning off new links preserves reconciliation for pending payments.",
+      "save": "Save payOS settings",
+      "configured": "Keys saved",
+      "missing": "Awaiting configuration",
+      "error": "Check keys and HTTPS return URL.",
+      "return": "HTTPS return URL",
+      "legacy": "Legacy Stripe webhooks only. New card payments are disabled."
+    }
+  }
+}

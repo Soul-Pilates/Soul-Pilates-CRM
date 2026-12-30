@@ -27,6 +27,9 @@ public class ExportService : IExportService
         ("Classes", "CalendarSessions"),
         ("Invoices", "Invoices"),
         ("Payments", "Payments"),
+        ("OnlineOrders", "PayOsAttempts"),
+        ("PaymentReviews", "PaymentReviews"),
+        ("PaymentRecords", "PaymentRecords"),
         ("Packages", "ClientPackages"),
         ("Products", "Products"),
         ("Expenses", "Expenses"),
@@ -41,7 +44,7 @@ public class ExportService : IExportService
     private static readonly HashSet<string> RedactKeys = new(StringComparer.OrdinalIgnoreCase)
     {
         "PasswordHash", "StripeSecretKeyEncrypted", "StripePublishableKeyEncrypted",
-        "StripeWebhookSecretEncrypted",
+        "StripeWebhookSecretEncrypted", "GuestCheckoutToken", "CheckoutUrl",
     };
 
     public ExportService(MongoDbContext ctx) => _db = ctx.Database;
@@ -78,6 +81,12 @@ public class ExportService : IExportService
             sb.Append(JsonString(names[i])).Append(':').Append('[');
             for (int j = 0; j < docs.Count; j++)
             {
+                if (names[i] == "PayOsSettings")
+                {
+                    docs[j].Remove("ClientId");
+                    docs[j].Remove("ApiKey");
+                    docs[j].Remove("ChecksumKey");
+                }
                 Redact(docs[j]);
                 sb.Append(docs[j].ToJson(settings));
                 if (j < docs.Count - 1) sb.Append(',');

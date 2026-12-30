@@ -296,7 +296,7 @@ const { mode = 'panel' } = Astro.props;
             <option value="ZALO_PAY">ZaloPay</option>
             <option value="CREDIT_CARD" data-i18n="admin.classDetailPanel.payCreditCard">Credit Card</option>
             <option value="WISE">Wise</option>
-            <option value="STRIPE">Stripe</option>
+
           </select>
           <input type="number" min="0" step="1000" class="form-control mpos-pay-amt" id="mposPayAmt0"
                  style="display:none;" oninput="ClassDetailPanel.mposPayRecalc()" />
@@ -2344,7 +2344,7 @@ const { mode = 'panel' } = Astro.props;
            <option value="ZALO_PAY">ZaloPay</option>
            <option value="CREDIT_CARD">${L('Credit Card', 'Thẻ tín dụng')}</option>
            <option value="WISE">Wise</option>
-           <option value="STRIPE">Stripe</option>
+
          </select>
          <input type="number" min="0" step="1000" class="form-control mpos-pay-amt" value="${remaining}"
                 oninput="ClassDetailPanel.mposPayRecalc()" />

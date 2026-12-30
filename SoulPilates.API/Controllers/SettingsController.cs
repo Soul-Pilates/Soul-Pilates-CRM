@@ -308,6 +308,22 @@ public class SettingsController : ControllerBase
         }
     }
 
+    [HttpGet("payos-keys")]
+    public async Task<IActionResult> PayOsKeys([FromServices] IPayOsGateway gateway) => Ok(await gateway.StatusAsync());
+
+    [HttpPost("payos-keys")]
+    public async Task<IActionResult> PayOsKeys([FromServices] IPayOsGateway gateway, [FromBody] PayOsOptions options,
+        [FromServices] IAuditLogger audit)
+    {
+        try
+        {
+            var result = await gateway.ConfigureAsync(options);
+            await audit.LogAsync("PAYOS_SETTINGS", "PayOsSettings", "merchant", after: result);
+            return Ok(result);
+        }
+        catch (ArgumentException) { return BadRequest(new { message = "PAYOS.INVALID_SETTINGS" }); }
+    }
+
     // ── Stripe Key Management ──────────────────────────────────────────────
 
     /// <summary>
