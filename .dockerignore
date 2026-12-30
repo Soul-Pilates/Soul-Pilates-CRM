@@ -35,3 +35,4 @@ LICENSE
 **/*.log
 
 .mcp.json
+backups/
