@@ -25,6 +25,7 @@ services:
       MongoDbSettings__ConnectionString: mongodb://mongo:27017
       MongoDbSettings__DatabaseName: soulpilates_local
       CorsSettings__AllowedOrigins__0: http://localhost:4321
+      CorsSettings__AllowedOrigins__1: http://127.0.0.1:4321
       PublicSite__BaseUrl: http://localhost:4321
       AdminSeed__Enabled: "true"
       AdminSeed__Email: admin@studio.test
