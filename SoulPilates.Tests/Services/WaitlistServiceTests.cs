@@ -363,6 +363,10 @@ public class WaitlistServiceTests : IClassFixture<MongoFixture>, IAsyncLifetime
         }
 
         // No-op for everything else.
+        public Task SendGuestBookingConfirmationAsync(string toEmail, string clientName, string bookingReference,
+            string className, string instructorName, DateTime classTime, string format,
+            string? guestPhone = null, DateTime? endTime = null) => Task.CompletedTask;
+
         public Task SendBookingConfirmationAsync(string toEmail, string clientName, string bookingReference,
             string className, string instructorName, DateTime classTime, string format,
             DateTime? endTime = null) => Task.CompletedTask;
@@ -403,6 +407,9 @@ public class WaitlistServiceTests : IClassFixture<MongoFixture>, IAsyncLifetime
         public Task<GlobalSettings> GetAsync(CancellationToken ct = default) => Task.FromResult(_settings);
 
         public Task<GlobalSettings> UpdateAsync(GlobalSettings update, CancellationToken ct = default) => throw new NotImplementedException();
+        public Task<GlobalSettings> UpdateVipAsync(VipSettingsPatch patch, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<GlobalSettings> UpdateOffersAsync(bool enabled, List<PromoOffer> offers, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<GlobalSettings> UpdateVoucherConfigAsync(List<VoucherLocation> locations, List<VoucherPromotion> promotions, CancellationToken ct = default) => throw new NotSupportedException();
         public Task<GlobalSettings> UpdateRetentionAsync(RetentionSettingsPatch patch, CancellationToken ct = default) => throw new NotImplementedException();
         public Task<(decimal MarketingPct, decimal SavingsPct, decimal OwnersPct)> GetEffectiveAllocationAsync(int year, int month, CancellationToken ct = default) => throw new NotImplementedException();
         public Task<List<MonthlyAllocationOverride>> ListAllocationOverridesAsync(CancellationToken ct = default) => throw new NotImplementedException();

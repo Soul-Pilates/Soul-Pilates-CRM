@@ -389,6 +389,10 @@ public class MerchandiseStockTests : IClassFixture<MongoFixture>, IAsyncLifetime
 
     private sealed class NoopEmail : SoulPilates.Core.Interfaces.IEmailService
     {
+        public Task SendGuestBookingConfirmationAsync(string toEmail, string clientName, string bookingReference,
+            string className, string instructorName, DateTime classTime, string format,
+            string? guestPhone = null, DateTime? endTime = null) => Task.CompletedTask;
+
         public Task SendBookingConfirmationAsync(string toEmail, string clientName, string bookingReference,
             string className, string instructorName, DateTime classTime, string format,
             DateTime? endTime = null) => Task.CompletedTask;

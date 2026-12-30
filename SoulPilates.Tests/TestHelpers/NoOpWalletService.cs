@@ -12,6 +12,13 @@ namespace SoulPilates.Tests.TestHelpers;
 /// </summary>
 public sealed class NoOpWalletService : IWalletService
 {
+    public Task<(string format, int quantity)> ResolveBookingCreditBucketAsync(string clientId, string format, int quantity)
+        => Task.FromResult((format, quantity));
+    public Task<ClientPackage?> GetPackageByIdAsync(string packageId) => Task.FromResult<ClientPackage?>(null);
+    public Task<object?> GetPackageSessionHistoryAsync(string packageId) => Task.FromResult<object?>(null);
+    public Task<(string? error, TransferResult? result)> TransferUnusedCreditsAsync(string sourcePackageId, string targetClientId, string reason)
+        => throw new NotSupportedException();
+
     public Task<IEnumerable<ClientPackage>> GetActivePackagesForClientAsync(string clientId, string format)
         => Task.FromResult(Enumerable.Empty<ClientPackage>());
 

@@ -73,6 +73,9 @@ public class PaymentServiceWebhookTests : IClassFixture<MongoFixture>, IAsyncLif
             => Task.FromResult(new GlobalSettings());
         public Task<GlobalSettings> UpdateAsync(GlobalSettings update, CancellationToken ct = default)
             => Task.FromResult(update);
+        public Task<GlobalSettings> UpdateVipAsync(VipSettingsPatch patch, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<GlobalSettings> UpdateOffersAsync(bool enabled, List<PromoOffer> offers, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<GlobalSettings> UpdateVoucherConfigAsync(List<VoucherLocation> locations, List<VoucherPromotion> promotions, CancellationToken ct = default) => throw new NotSupportedException();
         public Task<GlobalSettings> UpdateRetentionAsync(RetentionSettingsPatch patch, CancellationToken ct = default)
             => Task.FromResult(new GlobalSettings());
         public Task<(decimal MarketingPct, decimal SavingsPct, decimal OwnersPct)> GetEffectiveAllocationAsync(int year, int month, CancellationToken ct = default)
