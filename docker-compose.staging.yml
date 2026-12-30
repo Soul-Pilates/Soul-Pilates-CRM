@@ -74,17 +74,19 @@ services:
       start_period: 10s
 
   rustfs-bucket-init:
-    image: minio/mc:latest
+    # Match the production S3 client and public-read policy.
+    image: amazon/aws-cli:2.22.0
     container_name: soulpilates-staging-rustfs-bucket-init
     restart: "no"
     environment:
-      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY}
-      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY}
+      AWS_ACCESS_KEY_ID: ${RUSTFS_ACCESS_KEY}
+      AWS_SECRET_ACCESS_KEY: ${RUSTFS_SECRET_KEY}
+      AWS_DEFAULT_REGION: us-east-1
     entrypoint: >
       /bin/sh -c "
-        mc alias set rustfs http://rustfs:9000 $$RUSTFS_ACCESS_KEY $$RUSTFS_SECRET_KEY &&
-        mc mb --ignore-existing rustfs/soulpilates-public &&
-        mc anonymous set download rustfs/soulpilates-public &&
+        aws --endpoint-url http://rustfs:9000 s3 mb s3://soulpilates-public || true &&
+        printf '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::soulpilates-public/*\"}]}' > /tmp/policy.json &&
+        aws --endpoint-url http://rustfs:9000 s3api put-bucket-policy --bucket soulpilates-public --policy file:///tmp/policy.json &&
         echo 'Bucket soulpilates-public ready.'
       "
     depends_on:

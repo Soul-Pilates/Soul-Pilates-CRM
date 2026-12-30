@@ -1,20 +1,8 @@
 # Soul Pilates — PRODUCTION Stack
 #
-#  Assumes you've copied soulpilates-backend-latest.tar.gz and
-#  soulpilates-frontend-latest.tar.gz onto the host and loaded them with:
-#    docker load < soulpilates-backend-latest.tar.gz
-#    docker load < soulpilates-frontend-latest.tar.gz
+#  See deploy/RUNBOOK.md for bootstrap and scripts/deploy-prod.sh for releases.
 #
-#  Then:
-#    cp prod.env.sample prod.env  # edit secrets
-#    docker compose -f docker-compose.prod.yml up -d
-#
-#  External access (mongosh / redis-cli from your dev machine):
-#    MongoDB → host:${MONGO_PUBLIC_PORT}   (default 27117)
-#    Redis   → host:${REDIS_PUBLIC_PORT}   (default 6479)
-#    Both are auth-protected. Restrict access at the firewall to trusted IPs:
-#      ufw allow from <your-ip> to any port 27117
-#      ufw allow from <your-ip> to any port 6479
+#  MongoDB and Redis bind to loopback only. Use an SSH tunnel for remote access.
 # ────────────────────────────────────────────────────────────────────────────
 
 services:
@@ -26,7 +14,6 @@ services:
     ports:
       # Exposed on a non-default host port so the operator can run mongosh
       # from a dev machine. Auth is mandatory (MONGO_USER / MONGO_PASSWORD).
-      # Restrict via firewall: ufw allow from <trusted-ip> to any port ${MONGO_PUBLIC_PORT}
       - "127.0.0.1:${MONGO_PUBLIC_PORT:-27117}:27017"
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
@@ -43,7 +30,6 @@ services:
     ports:
       # Exposed on a non-default host port for direct redis-cli access.
       # Protected by REDIS_PASSWORD via --requirepass.
-      # Restrict via firewall: ufw allow from <trusted-ip> to any port ${REDIS_PUBLIC_PORT}
       - "127.0.0.1:${REDIS_PUBLIC_PORT:-6479}:6379"
     volumes:
       - ./data/redis:/data
@@ -178,7 +164,7 @@ services:
       CorsSettings__AllowedOrigins__0: ${PUBLIC_APP_URL}
       # ───── Public site (customer-facing absolute URLs in emails) ─────
       # EmailService builds verify-email, reset-password and "view account"
-      # links against this base. Must match the host VestaCP serves publicly.
+      # links against this base. Must match the host Nginx serves publicly.
       PublicSite__BaseUrl: ${PUBLIC_APP_URL}
       # ───── Timezone ─────
       TZ: Asia/Ho_Chi_Minh

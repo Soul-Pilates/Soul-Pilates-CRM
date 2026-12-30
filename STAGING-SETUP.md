@@ -1,84 +1,30 @@
-# Staging & release workflow — setup guide
+# Staging and release workflow
 
-This repo now supports a proper **staging → GitHub → production** flow so you
-never develop directly on the live system again.
+Use a dedicated checkout on the VPS for `staging.soulpilates.com.vn`. Verify that the site uses the staging API and database before writing test data.
 
-```
-edit on a branch (staging dir)  →  deploy-staging + test
-   →  push to GitHub  →  merge to main  →  deploy-prod
-```
+## First deployment
 
-## What's already been set up
-- **Full backup** taken before any changes → `/opt/backups/soulpilates-<timestamp>/`
-  (`db-mongodump.archive.gz` + `full-soulpilates.tar.gz`, verified).
-- **Git repo** initialized at `/opt/soulpilates` with a baseline commit; branches
-  `main` (production) and `develop` (work). Secrets/data are gitignored.
-- **Staging stack files**: `docker-compose.staging.yml`, `staging.env.sample`.
-- **Scripts**: `scripts/deploy-staging.sh`, `scripts/deploy-prod.sh`,
-  `scripts/sync-staging-db.sh`.
+Clone the same Git origin as production. Replace the repository URL and use an account with write access to the checkout.
 
-## One-time setup you need to do (needs your accounts / DNS)
-
-### 1. Push the repo to GitHub
 ```bash
-cd /opt/soulpilates
-# create a PRIVATE repo on github.com first, then:
-git remote add origin git@github.com:<you>/soulpilates-crm.git
-git push -u origin main
-git push origin develop
-```
-
-### 2. Create the staging working directory (separate from live)
-Staging is a **second checkout** so editing/testing never touches the live source:
-```bash
-git clone /opt/soulpilates /opt/soulpilates-staging      # or clone from GitHub
+git clone --branch develop <repo-url> /opt/soulpilates-staging
 cd /opt/soulpilates-staging
-git checkout develop
-cp staging.env.sample staging.env       # then fill in — see step 3
+cp staging.env.sample staging.env
+chmod 600 staging.env
 ```
 
-### 3. Fill in `staging.env` (own secrets, NOT prod's)
-Generate fresh values so staging is fully isolated:
+Set fresh database, Redis, RustFS, admin and JWT secrets. Use the staging domain for all public URLs. Keep email test mode enabled with a controlled inbox. Use synthetic records and leave live payment credentials out of staging. The optional `sync-staging-db.sh` replaces staging data from production and needs a separate privacy review before use.
+
 ```bash
-# JWT + passwords
-openssl rand -hex 32          # → JWT_SECRET
-openssl rand -hex 16          # → MONGO_PASSWORD / REDIS_PASSWORD / RUSTFS_SECRET_KEY
-# VAPID keypair for web push (or reuse a throwaway pair)
-```
-Set `SMTP_TEST_REDIRECT_TO=` to your own inbox (test emails go there, never to
-customers). Keep `STRIPE_ENABLED=false` unless testing payments with `sk_test_…`.
-
-### 4. Point a staging subdomain at it (nginx + cert)
-Add DNS `staging.soulpilates.com.vn` → this server, then an nginx server block
-(mirror the prod one) with a TLS cert, proxying:
-- `/api` and `/soulpilates-public` → the backend/rustfs (`127.0.0.1:8491`, `:6424`)
-- everything else → the frontend (`127.0.0.1:3819`)
-
-Recommended: protect the whole staging host with HTTP basic-auth so it isn't public.
-
-### 5. Bring staging up + load data
-```bash
-cd /opt/soulpilates-staging
-scripts/deploy-staging.sh develop     # builds :staging images, starts the stack
-/opt/soulpilates/scripts/sync-staging-db.sh   # copies prod data in (PII scrubbed)
+scripts/deploy-staging.sh
 ```
 
-## Day-to-day workflow
-1. In `/opt/soulpilates-staging`, branch off develop: `git checkout -b feature/x`.
-2. Make changes there and `scripts/deploy-staging.sh feature/x` to test.
-3. Commit + push: `git push origin feature/x`; open a PR into `main` on GitHub.
-4. After review/merge, publish live: on **`/opt/soulpilates`** run
-   `scripts/deploy-prod.sh` (pulls `main`, rebuilds, recreates the app containers).
+The script builds both staging images and starts the stack, including the RustFS bucket initializer. It checks the API and website on loopback. Configure DNS, TLS and the [staging access list](deploy/nginx/README.md) separately.
 
-> The live production dir (`/opt/soulpilates`) should only ever be updated via
-> `deploy-prod.sh` (i.e. from merged `main`), not hand-edited.
+## Releases
 
-## Restore from backup (if ever needed)
-```bash
-BK=/opt/backups/soulpilates-<timestamp>
-# DB only:
-docker exec -i soulpilates-prod-mongo sh -c 'mongorestore -u USER -p PASS \
-  --authenticationDatabase admin --archive --gzip --drop' < "$BK/db-mongodump.archive.gz"
-# Everything (code + configs + data): extract the full archive
-tar xzf "$BK/full-soulpilates.tar.gz" -C /some/restore/path
-```
+1. Push a reviewed branch to origin. In the clean staging checkout run `scripts/deploy-staging.sh feature/x` or omit the argument for `develop`.
+2. Test the UI, API, media and payment flows with test data. Merge approved changes into main.
+3. Follow the [production runbook](deploy/RUNBOOK.md#10-update-procedure) from /opt/soulpilates.
+
+Keep the default distinct checkout names for Compose project isolation. Do not set a shared COMPOSE_PROJECT_NAME. Staging uses ./data-staging and production uses ./data.
