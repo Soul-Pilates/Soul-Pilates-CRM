@@ -584,6 +584,11 @@ const pageGroupKey = `admin.shared.pageGroups.${pageGroups[activePage] ? activeP
     </script>
     <main class="content-area">
       <div class="content-surface">
+        {import.meta.env.PUBLIC_API_URL === "http://localhost:5081" && (
+          <aside style="padding:10px;background:#fff1d6;color:#763a07;text-align:center;font:600 14px system-ui">
+            GIẢ LẬP · Không chuyển tiền thật · Test payments only
+          </aside>
+        )}
         <slot />
       </div>
     </main>

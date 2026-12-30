@@ -246,7 +246,12 @@ const fullTitle = `${title} — Soul Pilates Da Nang`;
 
     <!-- ── Main Content ── -->
     <main class="sp-main" id="mainContent" tabindex="-1">
-      <slot />
+      {import.meta.env.PUBLIC_API_URL === "http://localhost:5081" && (
+          <aside style="padding:10px;background:#fff1d6;color:#763a07;text-align:center;font:600 14px system-ui">
+            GIẢ LẬP · Không chuyển tiền thật · Test payments only
+          </aside>
+        )}
+        <slot />
     </main>
 
     <!-- ── Mobile Bottom Tab Bar ── -->

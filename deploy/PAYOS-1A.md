@@ -4,6 +4,8 @@ Bản 1A chuyển đơn trực tuyến mới sang payOS khi phát hành API mớ
 
 ## Kiểm tra trên Docker Desktop
 
+Để thử đặt cọc, tất toán và mua gói mà không chuyển tiền, dùng [bản giả lập riêng ở cổng 4322](PAYOS-TEST.md). Các lệnh bên dưới dành cho bản chuẩn ở cổng 4321.
+
 Từ thư mục gốc, chạy các lệnh sau trên macOS để tạo bí mật riêng cho lần cài đầu tiên và chạy bản local.
 
 ```sh

@@ -1,4 +1,4 @@
-import { local, balance, review } from "./payos.js";
+import { local, balance, review, validCheckoutUrl } from "./payos.js";
 const api = import.meta.env.PUBLIC_API_URL;
 const vnd = amount => amount.toLocaleString("vi-VN") + " ₫";
 
@@ -90,7 +90,7 @@ export async function collectDeposit(id, token, onPaid) {
           "Hết thời gian giữ quyền thu. Mở lại hóa đơn để kiểm tra thanh toán.")), Math.max(0, Date.parse(link.expiresAt) - Date.now()));
         cash.textContent = local("Received ", "Đã nhận ") + vnd(link.amount);
         cash.onclick = () => collect("CASH");
-      } else if (link.status === "PENDING" && new URL(link.checkoutUrl).origin === "https://pay.payos.vn") {
+      } else if (link.status === "PENDING" && validCheckoutUrl(new URL(link.checkoutUrl))) {
         qr.hidden = true;
         show.href = link.checkoutUrl;
         show.hidden = false;

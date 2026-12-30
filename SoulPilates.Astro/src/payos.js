@@ -5,13 +5,18 @@ export const review = () => local(
   "Payment needs checking. Do not pay again. Please contact reception.",
   "Khoản thu cần đối soát. Vui lòng không trả thêm và liên hệ lễ tân."
 );
+export function validCheckoutUrl(url) {
+  if (api === "http://localhost:5081" && location.origin === "http://localhost:4322")
+    return url.origin === api && /^\/simulation\/[a-f0-9]{32}$/.test(url.pathname);
+  return url.origin === "https://pay.payos.vn";
+}
 export function checkout(link, kind) {
   if (link.status === "PAID") {
     location.assign(kind === "package" ? "/my-package" : "/my-bookings");
     return;
   }
   const url = new URL(link.checkoutUrl);
-  if (link.status !== "PENDING" || url.origin !== "https://pay.payos.vn" || Date.parse(link.expiresAt) <= Date.now())
+  if (link.status !== "PENDING" || !validCheckoutUrl(url) || Date.parse(link.expiresAt) <= Date.now())
     throw new Error(review());
   sessionStorage.setItem("payos:" + link.orderCode, kind);
   location.assign(url.href);

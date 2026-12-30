@@ -2222,7 +2222,9 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       }
     }
     save.addEventListener("click", () => payOsSettings(true));
-    payOsSettings(false);
+    if (API === "http://localhost:5081") {
+      save.closest(".card-body").textContent = "Giả lập — không nhập khóa payOS thật. Simulation only.";
+    } else payOsSettings(false);
   }
 
   //  Tab switching
