@@ -59,6 +59,60 @@ public class PayOsTests : IClassFixture<MongoFixture>, IAsyncLifetime
             Status = "RESERVED", ReservedAt = DateTime.UtcNow });
     }
     [Fact]
+    public async Task Invoice_numbers_seed_from_highest_and_are_unique_across_concurrent_writers()
+    {
+        var date = new DateTime(2026, 12, 31, 17, 1, 0, DateTimeKind.Utc);
+        await Bills.InsertOneAsync(new Invoice { ClientId = client, IssueDate = date, InvoiceNumber = "SP-INV-270101-0040" });
+        var created = await Task.WhenAll(Enumerable.Range(0, 20).Select(_ =>
+            invoices.CreateInvoiceAsync(new Invoice { ClientId = client, IssueDate = date })));
+        Assert.Equal(Enumerable.Range(41, 20).Select(n => $"SP-INV-270101-{n:D4}"),
+            created.Select(x => x.InvoiceNumber).OrderBy(x => x));
+        await Assert.ThrowsAsync<MongoWriteException>(() => Bills.InsertOneAsync(
+            new Invoice { ClientId = client, InvoiceNumber = created[0].InvoiceNumber }));
+    }
+
+    [Fact]
+    public async Task Concurrent_check_in_and_pos_cannot_issue_two_invoices_for_one_booking()
+    {
+        await Bookings.UpdateOneAsync(a => a.Id == booking, Builders<Attendance>.Update
+            .Set(a => a.Status, "CHECKED_IN").Set(a => a.PaymentMethod, "PAY_AT_STUDIO"));
+        async Task<bool> Issue()
+        {
+            try
+            {
+                await invoices.CreateInvoiceAsync(new Invoice { ClientId = client,
+                    Lines = [new InvoiceLine { AttendanceId = booking, ProductId = Id(), Quantity = 1, UnitPrice = 10000 }] });
+                return true;
+            }
+            catch (InvalidOperationException ex) when (ex.Message == "INVOICE.BOOKING_ALREADY_INVOICED") { return false; }
+        }
+        var results = await Task.WhenAll(Issue(), Issue());
+        Assert.Single(results, success => success);
+        Assert.Equal(1, await Bills.CountDocumentsAsync(_ => true));
+    }
+
+    [Fact]
+    public async Task SePay_retry_deposit_balance_share_invoice_and_are_searchable()
+    {
+        var first = (await sePay.CreateIntentAsync(booking, "SEPAY_FULL", client)).Link!;
+        var deposit = (await sePay.CreateIntentAsync(booking, "SEPAY_DEPOSIT", client)).Link!;
+        var stem = first.Qr!.Description![..^3];
+        Assert.Equal(stem + "001", first.Qr.Description);
+        Assert.Equal(stem + "002", deposit.Qr!.Description);
+        Assert.False(await Bills.Find(_ => true).AnyAsync());
+        Assert.True(await sePay.ReceiveSePayAsync(Transfer(deposit, 11)));
+        var bill = await Bills.Find(_ => true).SingleAsync();
+        Assert.Equal($"SP-INV-{stem.Substring(2, 6)}-{stem[^4..]}", bill.InvoiceNumber);
+        var balance = await sePay.BalanceAsync(booking, null, staff, "QR", 350000);
+        Assert.Equal(stem + "003", balance.Qr!.Description);
+        Assert.True(await sePay.ReceiveSePayAsync(Transfer(balance, 12) with { ReferenceCode = "FT123456" }));
+        var detail = await invoices.GetInvoiceDetailAsync(bill.Id!);
+        Assert.Contains(detail!.Payments, x => x.SePayCode == balance.Qr.Description && x.BankReference == "FT123456");
+        foreach (var term in new[] { first.Qr.Description, deposit.Qr.Description, balance.Qr.Description, "ft123456" })
+            Assert.Equal(bill.Id, Assert.Single((await invoices.ListInvoicesAsync(new() { Search = term })).Items).Id);
+    }
+
+    [Fact]
     public void SePay_requires_signed_raw_bytes_and_recent_timestamp()
     {
         var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();

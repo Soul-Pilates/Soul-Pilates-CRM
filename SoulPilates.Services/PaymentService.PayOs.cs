@@ -49,6 +49,7 @@ public partial class PaymentService
             order.Provider = "SEPAY";
             order.LinkId = Guid.NewGuid().ToString("N");
             await using var merchant = await PaymentLock.TakeAsync(_db, SePaySettings.Lock);
+            await new InvoiceNumbers(_db).AssignAsync(order);
             order.Qr = (await _sePay.LoadAsync()).CreateQr(order);
             order.Status = "PENDING";
             await Orders.InsertOneAsync(order);

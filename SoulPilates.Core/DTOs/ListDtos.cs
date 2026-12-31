@@ -134,6 +134,9 @@ public class InvoiceLineDetailDto
 
 public class InvoicePaymentDto
 {
+    public string? SePayCode { get; set; }
+    public string? PaymentPurpose { get; set; }
+    public string? BankReference { get; set; }
     public bool CanUndoCashBalance { get; set; }
     public bool IsReversed { get; set; }
     public string? ReversesPaymentId { get; set; }
