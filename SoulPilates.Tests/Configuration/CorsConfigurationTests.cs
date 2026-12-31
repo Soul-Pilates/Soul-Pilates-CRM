@@ -64,8 +64,6 @@ public class CorsConfigurationTests
     [Fact]
     public void Development_with_empty_allowlist_does_not_throw()
     {
-        // Dev intentionally permits AllowAnyOrigin via the policy branch; the
-        // boot-time guard must NOT fire in this environment.
         var services = new ServiceCollection();
         var env = new FakeEnv { EnvironmentName = "Development" };
 

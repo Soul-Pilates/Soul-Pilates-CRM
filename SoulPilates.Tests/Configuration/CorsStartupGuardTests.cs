@@ -1,7 +1,7 @@
 using SoulPilates.API.Configuration;
 using FluentAssertions;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Cors.Infrastructure;
+using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -50,14 +50,29 @@ public class CorsStartupGuardTests
     }
 
     [Fact]
-    public void Development_with_empty_allowlist_does_not_throw_and_allows_AllowAll()
+    public void Staging_rejects_blank_origins()
     {
-        // Dev convenience path — the local Astro server lives on a different port; AllowAll keeps friction low.
+        var settings = new Dictionary<string, string?> { ["CorsSettings:AllowedOrigins:0"] = " " };
+        var act = () => BuildServices(settings, Environments.Staging);
+        act.Should().Throw<InvalidOperationException>().WithMessage("*AllowedOrigins*Staging*");
+    }
+
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData("https://dev.example.org", false)]
+    public void Development_uses_local_Astro_only_as_a_fallback(string? origin, bool useLocal)
+    {
         var settings = new Dictionary<string, string?>();
+        if (origin != null) settings["CorsSettings:AllowedOrigins:0"] = origin;
+        using var provider = BuildServices(settings, Environments.Development).BuildServiceProvider();
+        var policy = provider.GetRequiredService<IOptions<CorsOptions>>().Value
+            .GetPolicy(SoulPilatesCorsExtensions.PolicyName)!;
 
-        var act = () => BuildServices(settings, Environments.Development);
-
-        act.Should().NotThrow();
+        policy.SupportsCredentials.Should().BeTrue();
+        policy.IsOriginAllowed("http://localhost:4321").Should().Be(useLocal);
+        policy.IsOriginAllowed("http://127.0.0.1:4321").Should().Be(useLocal);
+        policy.IsOriginAllowed("https://dev.example.org").Should().Be(!useLocal);
+        policy.IsOriginAllowed("https://unknown.example.org").Should().BeFalse();
     }
 
     /// <summary>
