@@ -15,4 +15,8 @@ internal sealed class ApprovedReviews(IMongoDatabase db) : IApprovedReviews
             cancellationToken: ct);
         return (int)count;
     }
+
+    public async Task<int> CountForStaffAsync(string staffId, int year, int month, CancellationToken ct) =>
+        (int)await _uploads.CountDocumentsAsync(r => r.StaffId == staffId && r.Year == year &&
+            r.Month == month && r.Status == ReviewApprovalStatus.Approved, cancellationToken: ct);
 }

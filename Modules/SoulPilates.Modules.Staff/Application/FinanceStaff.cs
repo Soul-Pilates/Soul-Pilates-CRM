@@ -45,4 +45,15 @@ internal sealed class FinanceStaff(IMongoDatabase db) : IFinanceStaff
 
     public Task ReplaceOwnerAsync(Staff owner, CancellationToken ct) =>
         _staff.ReplaceOneAsync(s => s.Id == owner.Id, owner, cancellationToken: ct);
+
+    public Task<List<Staff>> ActiveByRolesAsync(string[] roles, CancellationToken ct) =>
+        _staff.Find(s => s.IsActive && roles.Contains(s.Role)).ToListAsync(ct);
+
+    public Task UpdateKpiEligibilityAsync(string id, bool? eligible, Dictionary<string, bool>? overrides, CancellationToken ct)
+    {
+        var update = Builders<Staff>.Update.Set(s => s.UpdatedAt, DateTime.UtcNow);
+        if (eligible.HasValue) update = update.Set(s => s.KpiEligible, eligible.Value);
+        if (overrides is not null) update = update.Set(s => s.KpiEligibilityByMonth, overrides);
+        return _staff.UpdateOneAsync(s => s.Id == id, update, cancellationToken: ct);
+    }
 }

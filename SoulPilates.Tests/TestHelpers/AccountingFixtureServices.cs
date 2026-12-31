@@ -63,6 +63,7 @@ internal static class AccountingFixtureServices
         return new AccountingService(db, settings, owners, loans, audit,
             new ReimbursementNotifier(new NoOpNotificationPublisher()), Payroll(context, new StaffRateRevisionService(db)),
             kpi, staff, invoices, new CollectedPayments(db), catalog, new PayrollSummary(db), new BonusService(db, audit, monthLock),
-            new PartnerService(db), monthLock, new StaffKpiService(db, owners, new PayrollSummary(db)));
+            new PartnerService(db), monthLock, new StaffKpiService(db, owners, new PayrollSummary(db),
+                staff, invoices, catalog, new ApprovedReviews(db)));
     }
 }

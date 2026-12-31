@@ -28,25 +28,26 @@ internal sealed class StaffKpiService : IStaffKpiService
     private static readonly DateTime InstructorEarliestMonth = new(2026, 12, 1);
 
 
-    private readonly IMongoCollection<Staff> _staff;
+    private readonly IFinanceStaff _staff;
     private readonly IMongoCollection<StaffKpiConfig> _configs;
     private readonly IMongoCollection<StaffPayable> _staffPayables;
     private readonly IMongoCollection<OwnerDistribution> _distributions;
-    private readonly IMongoCollection<Invoice> _invoices;
-    private readonly IMongoCollection<Product> _products;
-    private readonly IMongoCollection<ReviewUpload> _reviewUploads;
+    private readonly IFinanceInvoices _invoices;
+    private readonly IProductService _products;
+    private readonly IApprovedReviews _reviewUploads;
     private readonly IPayrollSummary _payroll;
     private readonly IOwnerService _owners;
 
-    public StaffKpiService(IMongoDatabase db, IOwnerService owners, IPayrollSummary payroll)
+    public StaffKpiService(IMongoDatabase db, IOwnerService owners, IPayrollSummary payroll,
+        IFinanceStaff staff, IFinanceInvoices invoices, IProductService products, IApprovedReviews reviews)
     {
-        _staff = db.GetCollection<Staff>("Staff");
+        _staff = staff;
         _configs = db.GetCollection<StaffKpiConfig>("StaffKpiConfigs");
         _staffPayables = db.GetCollection<StaffPayable>("StaffPayables");
         _distributions = db.GetCollection<OwnerDistribution>("OwnerDistributions");
-        _invoices = db.GetCollection<Invoice>("Invoices");
-        _products = db.GetCollection<Product>("Products");
-        _reviewUploads = db.GetCollection<ReviewUpload>("ReviewUploads");
+        _invoices = invoices;
+        _products = products;
+        _reviewUploads = reviews;
         _owners = owners;
         _payroll = payroll;
 
@@ -69,15 +70,8 @@ internal sealed class StaffKpiService : IStaffKpiService
 
     public async Task<List<StaffKpiEligibilityDto>> ListEligibleStaffAsync(string staffType, int year, int month, CancellationToken ct = default)
     {
-        var role = staffType == "INSTRUCTOR" ? "INSTRUCTOR" : "RECEPTIONIST";
-        // Instructors may hold any instructor-ish role (HEADINSTRUCTOR included);
-        // reception stays exact-match since it's the smaller, simpler pool.
-        var filter = staffType == "INSTRUCTOR"
-            ? Builders<Staff>.Filter.In(s => s.Role, new[] { "INSTRUCTOR", "HEADINSTRUCTOR" })
-            : Builders<Staff>.Filter.Eq(s => s.Role, role);
-        filter &= Builders<Staff>.Filter.Eq(s => s.IsActive, true);
-
-        var staffList = await _staff.Find(filter).ToListAsync(ct);
+        string[] roles = staffType == "INSTRUCTOR" ? ["INSTRUCTOR", "HEADINSTRUCTOR"] : ["RECEPTIONIST"];
+        var staffList = await _staff.ActiveByRolesAsync(roles, ct);
         return staffList
             .Where(s => staffType != "INSTRUCTOR" || IsEligibleForMonth(s, year, month))
             .OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase)
@@ -98,7 +92,7 @@ internal sealed class StaffKpiService : IStaffKpiService
             throw new InvalidOperationException(
                 $"{staffType} KPI configs start {EarliestFor(staffType):yyyy-MM} — earlier months stay on the legacy system.");
 
-        var staff = await _staff.Find(s => s.Id == staffId).FirstOrDefaultAsync(ct)
+        var staff = await _staff.GetAsync(staffId, ct)
             ?? throw new InvalidOperationException($"Staff {staffId} not found.");
 
         var existing = await _configs.Find(c => c.StaffId == staffId && c.StaffType == staffType && c.Year == year && c.Month == month)
@@ -144,7 +138,7 @@ internal sealed class StaffKpiService : IStaffKpiService
             throw new InvalidOperationException(
                 $"{request.StaffType} KPI configs start {EarliestFor(request.StaffType):yyyy-MM} — earlier months stay on the legacy system.");
 
-        var staff = await _staff.Find(s => s.Id == request.StaffId).FirstOrDefaultAsync(ct)
+        var staff = await _staff.GetAsync(request.StaffId, ct)
             ?? throw new InvalidOperationException($"Staff {request.StaffId} not found.");
 
         // Ensure the row exists (seeds carry-forward on first touch).
@@ -171,10 +165,7 @@ internal sealed class StaffKpiService : IStaffKpiService
 
     public async Task UpdateEligibilityAsync(UpdateStaffKpiEligibilityRequest request, CancellationToken ct = default)
     {
-        var update = Builders<Staff>.Update.Set(s => s.UpdatedAt, DateTime.UtcNow);
-        if (request.KpiEligible is not null) update = update.Set(s => s.KpiEligible, request.KpiEligible.Value);
-        if (request.KpiEligibilityByMonth is not null) update = update.Set(s => s.KpiEligibilityByMonth, request.KpiEligibilityByMonth);
-        await _staff.UpdateOneAsync(s => s.Id == request.StaffId, update, cancellationToken: ct);
+        await _staff.UpdateKpiEligibilityAsync(request.StaffId, request.KpiEligible, request.KpiEligibilityByMonth, ct);
     }
 
     public async Task ApplyKpiBonusToPayablesAsync(int year, int month, CancellationToken ct = default)
@@ -187,7 +178,7 @@ internal sealed class StaffKpiService : IStaffKpiService
 
         foreach (var config in configs)
         {
-            var staff = await _staff.Find(s => s.Id == config.StaffId).FirstOrDefaultAsync(ct);
+            var staff = await _staff.GetAsync(config.StaffId, ct);
             if (staff is null) continue;
 
             var (achieved, _, _, _, _) = await ComputeAchievedAsync(config, ct);
@@ -254,9 +245,7 @@ internal sealed class StaffKpiService : IStaffKpiService
     {
         var start = new DateTime(year, month, 1, 0, 0, 0, DateTimeKind.Utc);
         var end = start.AddMonths(1);
-        var paidInvoices = await _invoices
-            .Find(i => i.Status == "PAID" && i.IssueDate >= start && i.IssueDate < end)
-            .ToListAsync(ct);
+        var paidInvoices = await _invoices.PaidMonthAsync(start, end, ct);
 
         var legacyProductIds = paidInvoices
             .SelectMany(i => i.Lines)
@@ -266,7 +255,7 @@ internal sealed class StaffKpiService : IStaffKpiService
             .ToList();
         var legacyProducts = legacyProductIds.Count == 0
             ? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-            : (await _products.Find(p => legacyProductIds.Contains(p.Id!)).ToListAsync(ct))
+            : (await _products.ListByIdsAsync(legacyProductIds, ct))
                 .ToDictionary(p => p.Id!, p => p.Type ?? string.Empty, StringComparer.OrdinalIgnoreCase);
 
         return paidInvoices
@@ -284,9 +273,7 @@ internal sealed class StaffKpiService : IStaffKpiService
     // headcount/package sales which have no such attribution.
     private async Task<int> ComputeGoogleReviewAsync(string staffId, int year, int month, CancellationToken ct)
     {
-        return (int)await _reviewUploads.CountDocumentsAsync(
-            r => r.StaffId == staffId && r.Year == year && r.Month == month && r.Status == ReviewApprovalStatus.Approved,
-            cancellationToken: ct);
+        return await _reviewUploads.CountForStaffAsync(staffId, year, month, ct);
     }
 
     /// <summary>

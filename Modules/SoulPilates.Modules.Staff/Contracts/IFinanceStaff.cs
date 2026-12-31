@@ -13,4 +13,6 @@ public interface IFinanceStaff
     Task<MonthlyCommissionOverride?> OverrideAsync(string staffId, int year, int month);
     Task InsertOwnerAsync(Staff owner, CancellationToken ct);
     Task ReplaceOwnerAsync(Staff owner, CancellationToken ct);
+    Task<List<Staff>> ActiveByRolesAsync(string[] roles, CancellationToken ct);
+    Task UpdateKpiEligibilityAsync(string id, bool? eligible, Dictionary<string, bool>? overrides, CancellationToken ct);
 }
