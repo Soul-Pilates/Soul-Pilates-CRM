@@ -138,12 +138,13 @@ public class WashoutDistributionTests : IClassFixture<MongoFixture>, IAsyncLifet
 
         var dists = await _accounting.ListOwnerDistributionsAsync(3, 2026);
         dists.Should().HaveCount(2);
+        dists.Select(d => d.EquityShareAtTime).Should().BeEquivalentTo(new[] { 49m, 51m });
         dists.Should().AllSatisfy(d =>
         {
             d.OwnersPoolAmount.Should().Be(85_000_000m);
-            d.EquityShareAtTime.Should().Be(50);
-            d.AllocationShare.Should().Be(42_500_000m);
-            d.TotalPayable.Should().Be(42_500_000m);
+            var share = 85_000_000m * d.EquityShareAtTime / 100m;
+            d.AllocationShare.Should().Be(share);
+            d.TotalPayable.Should().Be(share);
             d.PaidStatus.Should().Be("PENDING");
         });
     }
@@ -180,7 +181,8 @@ public class WashoutDistributionTests : IClassFixture<MongoFixture>, IAsyncLifet
 
         await _accounting.ComputeMonthlyWashoutAsync(3, 2026);
         var firstDists = await _accounting.ListOwnerDistributionsAsync(3, 2026);
-        var santino = firstDists.First();
+        var owner = (await _owners.ListAsync()).Single(o => o.Name == "Santino");
+        var santino = firstDists.Single(d => d.OwnerStaffId == owner.StaffId);
 
         // Admin marks Santino's distribution paid.
         santino.PaidStatus = "PAID";
@@ -195,8 +197,8 @@ public class WashoutDistributionTests : IClassFixture<MongoFixture>, IAsyncLifet
         afterDists.Should().HaveCount(2);
         var santinoAfter = afterDists.Single(d => d.OwnerStaffId == santino.OwnerStaffId);
         santinoAfter.PaidStatus.Should().Be("PAID", "PaidStatus must survive a recompute");
-        // Allocation should be updated to reflect the new pool: 120m * 85% / 2 = 51m.
-        santinoAfter.AllocationShare.Should().Be(51_000_000m);
+        // Allocation should be updated to reflect the new pool: 120m × 85% × 49%.
+        santinoAfter.AllocationShare.Should().Be(49_980_000m);
     }
 
     [Fact]
@@ -300,9 +302,9 @@ public class WashoutDistributionTests : IClassFixture<MongoFixture>, IAsyncLifet
         var washout = await _accounting.ComputeMonthlyWashoutAsync(3, 2026);
 
         washout.TotalNetBeforeAllocations.Should().Be(-4_000_000m);
-        washout.OwnersPool.Should().Be(-3_400_000m);
+        washout.OwnersPool.Should().Be(-4_000_000m);
         // The negative pool flows through: each owner's "share" is a debt.
         var dists = await _accounting.ListOwnerDistributionsAsync(3, 2026);
-        dists.Should().AllSatisfy(d => d.AllocationShare.Should().Be(-1_700_000m));
+        dists.Select(d => d.AllocationShare).Should().BeEquivalentTo(new[] { -1_960_000m, -2_040_000m });
     }
 }

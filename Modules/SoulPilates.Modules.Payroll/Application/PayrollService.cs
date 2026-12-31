@@ -436,17 +436,7 @@ internal sealed class PayrollService : IPayrollService
                     {
                         if (!att.CountsTowardsCommission) continue;
 
-                        var revenueBase = await ResolveAttendeeRevenueAsync(att, session);
-
-                        // Apply referral discount.
-                        var discountPct = att.ReferralDiscountPct.HasValue
-                            ? Math.Clamp(att.ReferralDiscountPct.Value, 0m, 1m)
-                            : 0m;
-                        var seatRev = revenueBase * (1m - discountPct);
-                        // Net any booking-page promo discount (e.g. bring-a-friend free seat).
-                        if (att.PromoDiscountAmount is > 0m)
-                            seatRev = Math.Max(0m, seatRev - att.PromoDiscountAmount.Value);
-                        groupRawRevenue += seatRev;
+                        groupRawRevenue += await ResolveAttendeeRevenueAsync(att, session);
                     }
 
                     // Also add flat rate + per-head if configured (hybrid model).
@@ -479,16 +469,7 @@ internal sealed class PayrollService : IPayrollService
                     {
                         if (!att.CountsTowardsCommission) continue;
 
-                        var revenueBase = await ResolveAttendeeRevenueAsync(att, session);
-
-                        // Apply referral discount.
-                        var discountPct = att.ReferralDiscountPct.HasValue
-                            ? Math.Clamp(att.ReferralDiscountPct.Value, 0m, 1m)
-                            : 0m;
-                        var seatRev = revenueBase * (1m - discountPct);
-                        if (att.PromoDiscountAmount is > 0m)
-                            seatRev = Math.Max(0m, seatRev - att.PromoDiscountAmount.Value);
-                        privateRawRevenue += seatRev;
+                        privateRawRevenue += await ResolveAttendeeRevenueAsync(att, session);
                     }
                 }
             }
@@ -736,14 +717,13 @@ internal sealed class PayrollService : IPayrollService
                     // duo, where each seat really did cost its own credit. Multiplying
                     // by `qty` for a Duo package would double the revenue base (e.g.
                     // 1,300,000 -> 2,600,000) for any % / PERCENTAGE_TIERED instructor.
-                    return string.Equals(pkg.Format, "DUO", StringComparison.OrdinalIgnoreCase)
-                        ? pkg.FractionalValuePerClass
-                        : pkg.FractionalValuePerClass * qty;
+                    var credits = string.Equals(pkg.Format, "DUO", StringComparison.OrdinalIgnoreCase) ? 1 : qty;
+                    return att.NetFromGross(pkg.FractionalValuePerClass * credits);
                 }
             }
             // Fallback only when the package's per-class value is unknown
             // (e.g. missing package link) — the session's drop-in price.
-            return (session.DropInPrice ?? 0m) * qty;
+            return att.NetFromGross((session.DropInPrice ?? 0m) * qty);
         }
 
         // ── Monetary-payment bookings ────────────────────────────────────
@@ -776,8 +756,7 @@ internal sealed class PayrollService : IPayrollService
                 .FirstOrDefault(l => l.AttendanceId == att.Id);
             if (line is not null)
             {
-                var lineTotal = line.UnitPrice * line.Quantity - line.LineDiscount;
-                if (lineTotal > 0m) return lineTotal;
+                return linkedInvoice.ClassLineRevenue(line, att.BookingSource == "WALK_IN" && att.ReferralDiscountPct > 0m);
             }
             // Whole-invoice fallback: strip the online fee out of the net.
             var netExFee = linkedInvoice.TotalNet - linkedInvoice.OnlineFeeAmount;
@@ -801,11 +780,11 @@ internal sealed class PayrollService : IPayrollService
         {
             var memberPkg = await _packages.FindValuedAsync(att.ClientId, session.Format);
             if (memberPkg is not null)
-                return memberPkg.FractionalValuePerClass * qty;
+                return att.NetFromGross(memberPkg.FractionalValuePerClass * qty);
         }
 
         // 4. Fallback: session's snapshotted drop-in price × quantity.
-        return (session.DropInPrice ?? 0m) * qty;
+        return att.NetFromGross((session.DropInPrice ?? 0m) * qty);
     }
 
     /// <summary>

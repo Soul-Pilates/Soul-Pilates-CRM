@@ -11,6 +11,32 @@ public sealed class BookingCreditHttpTests(PeopleHttpFixture fixture) : IClassFi
     private static string Id() => ObjectId.GenerateNewId().ToString();
 
     [Fact]
+    public async Task Walk_in_referral_discount_reconciles_invoice_line_and_payment()
+    {
+        var sessionId = Id();
+        var clientId = Id();
+        var start = DateTime.UtcNow.AddDays(1);
+        await fixture.Db.GetCollection<CalendarSession>("CalendarSessions").InsertOneAsync(new CalendarSession
+        {
+            Id = sessionId, ClassBlueprintId = Id(), ClassName = "Private", Format = "PRIVATE",
+            Capacity = 1, DropInPrice = 500_000m, StartTime = start, EndTime = start.AddHours(1)
+        });
+        await fixture.Db.GetCollection<Client>("Clients").InsertOneAsync(new Client { Id = clientId, FullName = "Mai" });
+        using var admin = fixture.Client("Admin");
+        var response = await admin.PostAsJsonAsync("/api/scheduling/walk-in-checkout",
+            new { clientId, sessionId, amount = 450_000m, referralDiscountPct = 0.10m, paymentMethod = "CASH" });
+        Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
+
+        var invoice = await fixture.Db.GetCollection<Invoice>("Invoices").Find(i => i.ClientId == clientId).SingleAsync();
+        var line = Assert.Single(invoice.Lines);
+        Assert.Equal(500_000m, line.UnitPrice);
+        Assert.Equal(50_000m, line.LineDiscount);
+        Assert.Equal(450_000m, line.LineTotal);
+        Assert.Equal(line.LineTotal, invoice.TotalNet);
+        Assert.Equal("PAID", invoice.Status);
+    }
+
+    [Fact]
     public async Task Credit_settlement_and_repeated_cancellation_refund_once_and_promote_the_waitlist()
     {
         var clientId = Id();

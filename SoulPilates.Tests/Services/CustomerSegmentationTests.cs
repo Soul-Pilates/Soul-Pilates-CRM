@@ -11,7 +11,7 @@ namespace SoulPilates.Tests.Services;
 /// P3-S04 — `IAnalyticsService.GetCustomerSegmentationAsync`. Asserts the
 /// contract that the `/admin/analytics` "Customer mix" card consumes:
 /// trailing-90d cohort window, ≥2 / =1 / 0 attendance bucketing, dormant
-/// cross-check via active Client documents, in-window PAID-revenue join,
+/// cross-check via active Client documents, in-window payment join,
 /// and the Q3-S04-2=(A) revenue-share math (denominator excludes DORMANT).
 ///
 /// <para>
@@ -28,7 +28,6 @@ public class CustomerSegmentationTests : IClassFixture<MongoFixture>, IAsyncLife
     private MongoDbContext _ctx = null!;
     private AnalyticsService _analytics = null!;
     private IMongoCollection<Attendance> _attendances = null!;
-    private IMongoCollection<Invoice> _invoices = null!;
     private IMongoCollection<Client> _clients = null!;
 
     private static readonly AnalyticsRangeQuery AprilWindow = new()
@@ -51,7 +50,6 @@ public class CustomerSegmentationTests : IClassFixture<MongoFixture>, IAsyncLife
         _analytics = new AnalyticsService(_ctx.Database);
 
         _attendances = _ctx.GetCollection<Attendance>("Attendances");
-        _invoices = _ctx.GetCollection<Invoice>("Invoices");
         _clients = _ctx.GetCollection<Client>("Clients");
         return Task.CompletedTask;
     }
@@ -78,7 +76,7 @@ public class CustomerSegmentationTests : IClassFixture<MongoFixture>, IAsyncLife
         });
 
     private Task SeedInvoiceAsync(string clientId, DateTime issueDate, decimal totalNet, string status = "PAID")
-        => _invoices.InsertOneAsync(new Invoice
+        => _ctx.SeedInvoiceAsync(new Invoice
         {
             InvoiceNumber = $"INV-{Guid.NewGuid():N}",
             ClientId = clientId,

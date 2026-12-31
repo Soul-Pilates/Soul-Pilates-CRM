@@ -62,7 +62,7 @@ public class TopClassTimesTests : IClassFixture<MongoFixture>, IAsyncLifetime
     private async Task<string> SeedSessionAsync(
         DateTime startTime,
         string format = "GROUP",
-        string status = "SCHEDULED",
+        string status = "COMPLETED",
         int capacity = 10)
     {
         var id = NewId();
@@ -123,6 +123,7 @@ public class TopClassTimesTests : IClassFixture<MongoFixture>, IAsyncLifetime
     {
         // Two distinct hour buckets: 09:00 and 09:59 should both land in the
         // 9-am bucket; 10:00 should be its own bucket.
+        await SeedSessionAsync(AprilWindow.StartDate.AddHours(8), status: "SCHEDULED");
         var nine_00 = await SeedSessionAsync(new DateTime(2026, 4, 10, 9, 0, 0, DateTimeKind.Utc));
         var nine_59 = await SeedSessionAsync(new DateTime(2026, 4, 11, 9, 59, 0, DateTimeKind.Utc));
         var ten_00 = await SeedSessionAsync(new DateTime(2026, 4, 12, 10, 0, 0, DateTimeKind.Utc));

@@ -142,6 +142,14 @@ internal class PromotionService : IPromotionService
         IEnumerable<string> productTypesInCart,
         string? clientId)
     {
+        var result = await EvaluatePreviewAsync(code, subtotalVnd, productTypesInCart, clientId);
+        return result.IsValid ? result : new PromoPreviewResult(false, GenericInvalid, null, 0, null);
+    }
+
+    // Keep diagnostic reasons inside the module. Preview is available to anonymous callers.
+    private async Task<PromoPreviewResult> EvaluatePreviewAsync(
+        string code, decimal subtotalVnd, IEnumerable<string> productTypesInCart, string? clientId)
+    {
         var normalised = NormaliseCode(code);
         if (string.IsNullOrEmpty(normalised))
             return new PromoPreviewResult(false, "Please enter a promo code.", null, 0, null);

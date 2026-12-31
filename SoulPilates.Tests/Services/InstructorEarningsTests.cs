@@ -95,18 +95,22 @@ public class InstructorEarningsTests : IClassFixture<MongoFixture>, IAsyncLifeti
             Format = "GROUP",
             ClassBlueprintId = ObjectId.GenerateNewId().ToString(),
         };
-        await _ctx.GetCollection<CalendarSession>("CalendarSessions").InsertOneAsync(session);
+        await _ctx.SeedHeldClassAsync(session);
     }
 
     [Fact]
     public async Task GetCurrentMonthEarnings_matches_payroll_service_for_same_window()
     {
         // Seed two completed group sessions inside the current month.
-        // Earnings = 2 × (flat 200_000 + rate-per-head 50_000 × 3) + base 1_000_000
-        //         = 2 × 350_000 + 1_000_000 = 1_700_000 VND.
+        // Hybrid rate: flat class fee, headcount and 15% of collected revenue.
+        const decimal expectedGroup = 2 * (200_000m + 3 * 50_000m + 3 * 200_000m * 0.15m);
         var alice = await SeedStaffAsync();
         var now = DateTime.UtcNow;
         var midMonth = new DateTime(now.Year, now.Month, 5, 10, 0, 0, DateTimeKind.Utc);
+        await _ctx.GetCollection<Expense>("Expenses").InsertOneAsync(new Expense
+        {
+            DateIncurred = midMonth, SalaryForStaffId = alice.Id, Amount = 1_000_000m, Category = "Salaries"
+        });
         await SeedCompletedGroupSessionAsync(alice.Id!, midMonth, bookings: 3);
         await SeedCompletedGroupSessionAsync(alice.Id!, midMonth.AddDays(1), bookings: 3);
 
@@ -114,9 +118,9 @@ public class InstructorEarningsTests : IClassFixture<MongoFixture>, IAsyncLifeti
 
         earnings.Should().NotBeNull();
         earnings!.TotalGroupClasses.Should().Be(2);
-        earnings.GroupClassEarnings.Should().Be(700_000m);
+        earnings.GroupClassEarnings.Should().Be(expectedGroup);
         earnings.BaseSalaryAmount.Should().Be(1_000_000m);
-        earnings.TotalPay.Should().Be(1_700_000m);
+        earnings.TotalPay.Should().Be(1_000_000m + expectedGroup);
         earnings.TotalPrivateClasses.Should().Be(0);
     }
 
@@ -153,9 +157,7 @@ public class InstructorEarningsTests : IClassFixture<MongoFixture>, IAsyncLifeti
         // the 20% rung, with 19 more to reach the 30% tier (rung min 31).
         var alice = await SeedStaffAsync();
 
-        // Seed 12 completed private sessions. For simplicity we use
-        // capacity=1 + no attendances — the rate math doesn't matter
-        // for this assertion, only the *class count* does.
+        // Seed 12 completed private sessions with paid attendees.
         var now = DateTime.UtcNow;
         for (var i = 0; i < 12; i++)
         {
@@ -172,7 +174,7 @@ public class InstructorEarningsTests : IClassFixture<MongoFixture>, IAsyncLifeti
                 Format = "PRIVATE",
                 ClassBlueprintId = ObjectId.GenerateNewId().ToString(),
             };
-            await _ctx.GetCollection<CalendarSession>("CalendarSessions").InsertOneAsync(session);
+            await _ctx.SeedHeldClassAsync(session);
         }
 
         var earnings = await _service.GetCurrentMonthEarningsAsync(alice.Id);
@@ -216,7 +218,7 @@ public class InstructorEarningsTests : IClassFixture<MongoFixture>, IAsyncLifeti
                 Format = "PRIVATE",
                 ClassBlueprintId = ObjectId.GenerateNewId().ToString(),
             };
-            await _ctx.GetCollection<CalendarSession>("CalendarSessions").InsertOneAsync(session);
+            await _ctx.SeedHeldClassAsync(session);
         }
 
         var earnings = await _service.GetCurrentMonthEarningsAsync(alice.Id);
@@ -227,6 +229,29 @@ public class InstructorEarningsTests : IClassFixture<MongoFixture>, IAsyncLifeti
         earnings.TierProgress!.CurrentRate.Should().Be(0.30m);
         earnings.TierProgress.ClassesToNextTier.Should().BeNull("instructor is already on the top rung");
         earnings.TierProgress.NextTierRate.Should().BeNull("there is no next rung to bump into");
+    }
+
+    [Fact]
+    public async Task Group_promo_is_already_reflected_in_the_amount_collected()
+    {
+        var staff = await SeedStaffAsync();
+        var start = new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Utc);
+        var session = new CalendarSession
+        {
+            ClassBlueprintId = ObjectId.GenerateNewId().ToString(), InstructorId = staff.Id!,
+            StartTime = start, EndTime = start.AddHours(1), Format = "GROUP",
+            Capacity = 6, Status = "COMPLETED", DropInPrice = 200_000m
+        };
+        await _ctx.GetCollection<CalendarSession>("CalendarSessions").InsertOneAsync(session);
+        await _ctx.GetCollection<Attendance>("Attendances").InsertOneAsync(new Attendance
+        {
+            ClientId = ObjectId.GenerateNewId().ToString(), CalendarSessionId = session.Id,
+            Status = "ARRIVED", Quantity = 2, PaymentMethod = "PAY_AT_STUDIO",
+            AmountPaid = 200_000m, PromoDiscountAmount = 200_000m
+        });
+
+        var result = await _payroll.CalculateForInstructorAsync(staff.Id!, start, start.AddMonths(1));
+        result!.GroupClassEarnings.Should().Be(200_000m + 50_000m + 200_000m * 0.15m);
     }
 
     /// <summary>
@@ -240,8 +265,12 @@ public class InstructorEarningsTests : IClassFixture<MongoFixture>, IAsyncLifeti
     /// The key invariant is that the commission percentage is applied AFTER the
     /// referral discount is subtracted from the blueprint price, not before.
     /// </summary>
-    [Fact]
-    public async Task PrivateClass_WithReferralDiscount_ComputesCommissionOnNetPrice()
+    [Theory]
+    [InlineData("PAY_AT_STUDIO", 0)]
+    [InlineData("PAY_AT_STUDIO", 500_000)]
+    [InlineData("PAY_AT_STUDIO", 450_000)] // Legacy POS recorded a net unit price.
+    [InlineData("PACKAGE_CREDIT", 0)]
+    public async Task PrivateClass_WithReferralDiscount_ComputesCommissionOnNetPrice(string method, int invoiceUnitPrice)
     {
         // Arrange — instructor on a flat 25% private commission rate (no tiers).
         var alice = await SeedStaffAsync(
@@ -270,7 +299,7 @@ public class InstructorEarningsTests : IClassFixture<MongoFixture>, IAsyncLifeti
         };
         await _ctx.GetCollection<CalendarSession>("CalendarSessions").InsertOneAsync(session);
 
-        // Seed a CHECKED_IN attendance with no package (drop-in) and a 10% referral discount.
+        // Cash is already net. A credit with no package value uses the gross drop-in price.
         var attendance = new Attendance
         {
             Id = ObjectId.GenerateNewId().ToString(),
@@ -279,14 +308,28 @@ public class InstructorEarningsTests : IClassFixture<MongoFixture>, IAsyncLifeti
             Status = "CHECKED_IN",
             BookedAt = sessionDate,
             BookingSource = "WALK_IN",
-            PaymentMethod = "PAY_AT_STUDIO",
-            PackageInstanceId = null,           // no package → drop-in path
-            AmountPaid = 450_000m,              // client paid the discounted price
+            PaymentMethod = method,
+            PackageInstanceId = null,
+            AmountPaid = method == "PAY_AT_STUDIO" ? 450_000m : 0m,
             AmountDueAtStudio = 0m,
             ReferralDiscountPct = 0.10m,        // 10% partner referral discount
             Quantity = 1,
         };
         await _ctx.GetCollection<Attendance>("Attendances").InsertOneAsync(attendance);
+
+        if (invoiceUnitPrice > 0)
+        {
+            await _ctx.SeedInvoiceAsync(new Invoice
+            {
+                InvoiceNumber = "REF-01", ClientId = attendance.ClientId, Status = "PAID",
+                TotalGross = invoiceUnitPrice, TotalDiscount = invoiceUnitPrice - 450_000m, TotalNet = 450_000m,
+                Lines = [new InvoiceLine
+                {
+                    AttendanceId = attendance.Id, Quantity = 1, UnitPrice = invoiceUnitPrice,
+                    LineDiscount = 50_000m, LineTotal = invoiceUnitPrice - 50_000m
+                }]
+            });
+        }
 
         // Act
         var earnings = await _payroll.CalculateForInstructorAsync(
