@@ -35,7 +35,12 @@ export async function collectDeposit(id, token, onPaid, { openQr = false, onOpen
   onOpen?.(inv);
   const dialog = document.createElement("dialog");
   dialog.className = "sp-deposit";
-  dialog.style.cssText = "border:none;border-radius:20px;padding:28px;width:min(420px,90vw);color:var(--color-text);background:var(--color-surface,white)";
+  dialog.style.cssText = `
+    position: fixed; inset: 0; margin: auto; box-sizing: border-box;
+    width: min(420px, 90vw); max-height: 90dvh; overflow: auto;
+    border: none; border-radius: 20px; padding: 28px;
+    color: var(--color-text); background: var(--color-surface, white);
+  `;
   dialog.innerHTML = `
     <style>dialog.sp-deposit [hidden] { display: none !important; }</style>
     <small></small><h2 style="margin:12px 0"></h2>
