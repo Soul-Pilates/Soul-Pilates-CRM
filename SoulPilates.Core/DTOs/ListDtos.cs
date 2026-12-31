@@ -134,6 +134,10 @@ public class InvoiceLineDetailDto
 
 public class InvoicePaymentDto
 {
+    public bool CanUndoCashBalance { get; set; }
+    public bool IsReversed { get; set; }
+    public string? ReversesPaymentId { get; set; }
+    public string? ReversalReason { get; set; }
     public string Id { get; set; } = null!;
     public DateTime PaymentDate { get; set; }
     public decimal AmountPaid { get; set; }

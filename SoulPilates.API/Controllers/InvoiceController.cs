@@ -217,6 +217,22 @@ public class InvoiceController : ControllerBase
         return Ok(new { status = "voided" });
     }
 
+    [HttpPost("{id}/payments/{paymentId}/undo-cash-balance")]
+    [Authorize(Roles = "Admin,Accountant")]
+    public async Task<IActionResult> UndoCashBalance(string id, string paymentId,
+        [FromBody] UndoCashRequest request, [FromServices] IPayOsService payments)
+    {
+        var actor = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        if (string.IsNullOrEmpty(actor)) return Forbid();
+        if (string.IsNullOrWhiteSpace(request.Reason) || request.Reason.Length > 500) return BadRequest();
+        try
+        {
+            await payments.UndoCashBalanceAsync(id, paymentId, actor, request.Reason.Trim());
+            return NoContent();
+        }
+        catch (InvalidOperationException) { return Conflict(new { message = "PAYMENT.CHECK_BALANCE" }); }
+    }
+
     /// <summary>Corrects a payment's method after the fact (e.g. logged as cash by mistake).</summary>
     [HttpPut("{id}/payments/{paymentId}/method")]
     [Authorize(Roles = "Admin,Accountant")]
@@ -308,6 +324,8 @@ public class VoidInvoiceRequest
 {
     public string Reason { get; set; } = string.Empty;
 }
+
+public sealed record UndoCashRequest(string Reason);
 
 public class UpdatePaymentMethodRequest
 {
