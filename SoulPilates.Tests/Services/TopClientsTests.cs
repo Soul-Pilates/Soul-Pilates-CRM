@@ -10,7 +10,7 @@ namespace SoulPilates.Tests.Services;
 /// <summary>
 /// P3-S03 — `IAnalyticsService.GetTopClientsAsync`. Asserts the contract that
 /// the `/admin/analytics` Top Clients side-by-side tables consume:
-/// PAID-only revenue, top-N truncation, with-package partition, and
+/// collected revenue, top-N truncation, with-package partition, and
 /// anonymous-invoice exclusion.
 ///
 /// <para>
@@ -26,7 +26,6 @@ public class TopClientsTests : IClassFixture<MongoFixture>, IAsyncLifetime
     private readonly MongoFixture _fixture;
     private MongoDbContext _ctx = null!;
     private AnalyticsService _analytics = null!;
-    private IMongoCollection<Invoice> _invoices = null!;
     private IMongoCollection<Client> _clients = null!;
     private IMongoCollection<Product> _products = null!;
 
@@ -49,7 +48,6 @@ public class TopClientsTests : IClassFixture<MongoFixture>, IAsyncLifetime
         _ctx = new MongoDbContext(options);
         _analytics = new AnalyticsService(_ctx.Database);
 
-        _invoices = _ctx.GetCollection<Invoice>("Invoices");
         _clients = _ctx.GetCollection<Client>("Clients");
         _products = _ctx.GetCollection<Product>("Products");
         return Task.CompletedTask;
@@ -93,7 +91,7 @@ public class TopClientsTests : IClassFixture<MongoFixture>, IAsyncLifetime
         decimal totalNet,
         IEnumerable<(string productId, decimal lineTotal)>? lines = null,
         string status = "PAID")
-        => _invoices.InsertOneAsync(new Invoice
+        => _ctx.SeedInvoiceAsync(new Invoice
         {
             InvoiceNumber = $"INV-{Guid.NewGuid():N}",
             ClientId = clientId,

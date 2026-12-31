@@ -25,9 +25,7 @@ public class AnalyticsServiceTests : IClassFixture<MongoFixture>, IAsyncLifetime
     private readonly MongoFixture _fixture;
     private MongoDbContext _ctx = null!;
     private AnalyticsService _analytics = null!;
-    private IMongoCollection<Invoice> _invoices = null!;
     private IMongoCollection<Attendance> _attendances = null!;
-    private IMongoCollection<CalendarSession> _sessions = null!;
     private IMongoCollection<StaffPayable> _staffPayables = null!;
     private IMongoCollection<OwnerDistribution> _ownerDistributions = null!;
 
@@ -52,9 +50,7 @@ public class AnalyticsServiceTests : IClassFixture<MongoFixture>, IAsyncLifetime
         _ctx = new MongoDbContext(options);
         _analytics = new AnalyticsService(_ctx.Database);
 
-        _invoices = _ctx.GetCollection<Invoice>("Invoices");
         _attendances = _ctx.GetCollection<Attendance>("Attendances");
-        _sessions = _ctx.GetCollection<CalendarSession>("CalendarSessions");
         _staffPayables = _ctx.GetCollection<StaffPayable>("StaffPayables");
         _ownerDistributions = _ctx.GetCollection<OwnerDistribution>("OwnerDistributions");
         return Task.CompletedTask;
@@ -65,7 +61,7 @@ public class AnalyticsServiceTests : IClassFixture<MongoFixture>, IAsyncLifetime
     // ── Helpers ──────────────────────────────────────────────────────────
 
     private Task SeedInvoiceAsync(DateTime issueDate, decimal totalNet, string status = "PAID")
-        => _invoices.InsertOneAsync(new Invoice
+        => _ctx.SeedInvoiceAsync(new Invoice
         {
             InvoiceNumber = $"INV-{Guid.NewGuid():N}",
             ClientId = "507f1f77bcf86cd799439011",
@@ -83,14 +79,15 @@ public class AnalyticsServiceTests : IClassFixture<MongoFixture>, IAsyncLifetime
             BookedAt = bookedAt,
         });
 
-    private Task SeedSessionAsync(DateTime startTime, string status = "SCHEDULED")
-        => _sessions.InsertOneAsync(new CalendarSession
+    private Task SeedSessionAsync(DateTime startTime, string status = "COMPLETED", int bookings = 1)
+        => _ctx.SeedHeldClassAsync(new CalendarSession
         {
             ClassBlueprintId = "507f1f77bcf86cd799439011",
             InstructorId = "507f1f77bcf86cd799439012",
             StartTime = startTime,
             EndTime = startTime.AddHours(1),
             Capacity = 10,
+            CurrentBookings = bookings,
             Status = status,
         });
 
@@ -117,12 +114,12 @@ public class AnalyticsServiceTests : IClassFixture<MongoFixture>, IAsyncLifetime
     // ── Tests ────────────────────────────────────────────────────────────
 
     [Fact]
-    public async Task Revenue_sums_only_paid_invoices_in_current_month_window()
+    public async Task Revenue_sums_payments_in_current_month_window()
     {
         // In-window, paid → counted.
         await SeedInvoiceAsync(new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Utc), 100_000_000m);
         await SeedInvoiceAsync(new DateTime(2026, 5, 30, 23, 0, 0, DateTimeKind.Utc), 50_000_000m);
-        // In-window but PARTIAL → ignored (only PAID counts).
+        // No payment recorded in the window.
         await SeedInvoiceAsync(new DateTime(2026, 5, 10, 12, 0, 0, DateTimeKind.Utc), 999_999_999m, status: "PARTIAL");
         // Previous month, paid → counted into prev (not current).
         await SeedInvoiceAsync(new DateTime(2026, 4, 28, 12, 0, 0, DateTimeKind.Utc), 80_000_000m);
@@ -133,6 +130,21 @@ public class AnalyticsServiceTests : IClassFixture<MongoFixture>, IAsyncLifetime
 
         result.MonthlyRevenueVnd.Should().Be(150_000_000m);
         result.MonthlyRevenueDeltaPct.Should().Be(87.5m); // (150 - 80) / 80 * 100 = 87.5
+    }
+
+    [Fact]
+    public async Task Revenue_uses_collection_date_and_excludes_voided_invoices()
+    {
+        foreach (var status in new[] { "PARTIAL", "VOIDED" })
+        {
+            await _ctx.SeedInvoiceAsync(new Invoice
+            {
+                InvoiceNumber = $"INV-{Guid.NewGuid():N}", Status = status,
+                IssueDate = AsOf.AddMonths(-1), TotalNet = 500_000m
+            }, payment: 200_000m, paymentDate: AsOf);
+        }
+
+        (await _analytics.GetDashboardKpisAsync(AsOf)).MonthlyRevenueVnd.Should().Be(200_000m);
     }
 
     [Fact]
@@ -190,9 +202,12 @@ public class AnalyticsServiceTests : IClassFixture<MongoFixture>, IAsyncLifetime
     public async Task Classes_this_week_excludes_cancelled_and_blocked_and_respects_iso_window()
     {
         // AsOf = Friday 2026-05-15. Mon-Sun ISO window: 2026-05-11 00:00 to 2026-05-18 00:00 (exclusive).
-        // In-window, SCHEDULED → counted.
+        // Neither a scheduled class nor an empty completed class counts.
+        await SeedSessionAsync(AsOf, status: "SCHEDULED");
+        await SeedSessionAsync(AsOf.AddHours(1), bookings: 0);
+        // Multiple attendees still count as one class.
         await SeedSessionAsync(new DateTime(2026, 5, 11,  9, 0, 0, DateTimeKind.Utc));
-        await SeedSessionAsync(new DateTime(2026, 5, 14, 18, 0, 0, DateTimeKind.Utc), status: "COMPLETED");
+        await SeedSessionAsync(new DateTime(2026, 5, 14, 18, 0, 0, DateTimeKind.Utc), bookings: 2);
         // Sunday at 23:59 — last second of week → counted.
         await SeedSessionAsync(new DateTime(2026, 5, 17, 23, 59, 0, DateTimeKind.Utc));
         // CANCELLED in window → excluded.
