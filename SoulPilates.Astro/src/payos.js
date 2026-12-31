@@ -6,8 +6,6 @@ export const review = () => local(
   "Khoản thu cần đối soát. Vui lòng không trả thêm và liên hệ lễ tân."
 );
 export function validCheckoutUrl(url) {
-  if (api === "http://localhost:5081" && location.origin === "http://localhost:4322")
-    return url.origin === api && /^\/simulation\/[a-f0-9]{32}$/.test(url.pathname);
   return url.origin === "https://pay.payos.vn";
 }
 export async function checkout(link, kind, title, { signal, cancel } = {}) {
@@ -17,10 +15,6 @@ export async function checkout(link, kind, title, { signal, cancel } = {}) {
       || !Number.isSafeInteger(link.amount) || link.amount <= 0 || !(Date.parse(link.expiresAt) > Date.now()))
     throw new Error(review());
   if (url) sessionStorage.setItem("payos:" + link.orderCode, kind);
-  if (url?.origin === "http://localhost:5081") {
-    location.assign(url.href); // Isolated payment simulator only.
-    return false;
-  }
   if (!link.linkId) throw new Error(review());
   const params = new URLSearchParams({ orderCode: String(link.orderCode), linkId: link.linkId });
   const statusOf = async signal => {

@@ -19,7 +19,7 @@ services:
         condition: service_healthy
     ports:
       - "127.0.0.1:5080:8080"
-    env_file: payos.local.env
+    env_file: studio.local.env
     environment:
       ASPNETCORE_ENVIRONMENT: Local
       MongoDbSettings__ConnectionString: mongodb://mongo:27017

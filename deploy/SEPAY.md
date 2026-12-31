@@ -50,3 +50,7 @@ db.Invoices.aggregate([
 ```
 
 Triển khai đồng bộ các backend để tránh chạy song song hai cách cấp số. MongoDB tự tạo chỉ mục `ux_studio_invoice_number` và collection `InvoiceCounters`. Bộ đếm ngày khởi tạo từ số lớn nhất đang có trong ngày đó. Sao lưu và khôi phục InvoiceCounters cùng Invoices và PayOsAttempts, không xóa bộ đếm khi dọn đơn hết hạn.
+
+## Hoàn tác thu tiền mặt
+
+Nếu quầy xác nhận nhầm và chưa nhận tiền mặt, Admin hoặc Accountant mở hóa đơn gốc, chọn **Hoàn tác thu tiền mặt** và nhập lý do. Chọn **Hoàn tác và mở VietQR** để thu lại qua SePay hoặc **Chỉ hoàn tác** để giữ số dư chờ thu. Kiểm tra hóa đơn trở lại PARTIAL, giữ nguyên khoản cọc và có dòng âm bù cho khoản thu nhầm. Việc đổi nhãn phương thức thanh toán không thay thế bước thu tiền. Nếu khách đã chuyển khoản, hãy đối soát trước khi thu thêm.
