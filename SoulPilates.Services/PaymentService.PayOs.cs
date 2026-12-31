@@ -176,7 +176,7 @@ public partial class PaymentService
         var invoice = invoices[0];
         var payments = await Ledger.Find(p => p.InvoiceId == invoice.Id).ToListAsync();
         var paid = payments.Sum(p => p.AmountPaid);
-        if (paid <= 0 || paid > invoice.TotalNet || payments.Any(p => p.AmountPaid < 0) ||
+        if (paid <= 0 || paid > invoice.TotalNet || payments.Any(p => p.AmountPaid < 0 && p.ReversesPaymentId == null) ||
             (invoice.Status == "PAID") != (paid == invoice.TotalNet))
             throw new InvalidOperationException("PAYMENT.REVIEW");
         return (invoice, invoice.TotalNet - paid);

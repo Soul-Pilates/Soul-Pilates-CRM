@@ -22,6 +22,7 @@ public interface IPayOsGateway
 
 public interface IPayOsService
 {
+    Task UndoCashBalanceAsync(string invoiceId, string paymentId, string actorId, string reason);
     Task<string> CancelBookingQrAsync(string attendanceId, long orderCode, string? clientId, string? guestToken);
     Task<PayOsLink> PackageAsync(Product product, string clientId);
     Task<PayOsLink> BalanceAsync(string attendanceId, string? clientId, string? staffId, string method, decimal? expected, long? cashOrderCode = null);
