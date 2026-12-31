@@ -530,7 +530,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <div style="margin-bottom:16px;">
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
               <span style="font-size:18px;">🌐</span>
-              <strong style="font-size:13px;" data-i18n="admin.settings.operations.cancelPolicy.onlineTitle">Online Payment (payOS)</strong>
+              <strong style="font-size:13px;" data-i18n="admin.settings.operations.cancelPolicy.onlineTitle">Online Payment (SePay)</strong>
               <span style="font-size:11px;color:var(--color-text-muted);" data-i18n="admin.settings.operations.cancelPolicy.onlineNote">Cancel within window = non-refundable</span>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
@@ -748,18 +748,38 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   <div id="tabPanelPayments" class="settings-tab-panel" style="display:none;">
     <div style="display:grid;grid-template-columns:1fr;gap:16px;">
       <section class="card">
-        <header class="card-header"><h3 class="card-title">VietQR · payOS</h3></header>
-        <div class="card-body" style="display:grid;gap:12px;">
-          <label><input id="payOsEnabled" type="checkbox" /> <strong data-i18n="admin.payos.enable">Enable new payOS links</strong></label>
-          <small data-i18n="admin.payos.hint">Leave keys blank to keep them.</small>
-          <label>Client ID<input id="payOsClient" type="password" autocomplete="new-password" class="form-control" /></label>
-          <label>API Key<input id="payOsApi" type="password" autocomplete="new-password" class="form-control" /></label>
-          <label>Checksum Key<input id="payOsChecksum" type="password" autocomplete="new-password" class="form-control" /></label>
-          <label><span data-i18n="admin.payos.return">HTTPS return URL</span><input id="payOsReturn" type="url" class="form-control" placeholder="https://…/payment-result/" /></label>
-          <div>Webhook <code id="payOsWebhook"></code></div>
-          <div><button type="button" class="btn btn-primary" id="savePayOs" data-i18n="admin.payos.save" disabled>Save payOS settings</button>
-            <span id="payOsMsg" role="status"></span></div>
-        </div>
+        <header class="card-header"><h3 class="card-title">VietQR · SePay</h3></header>
+        <form class="card-body" id="sePaySettings" autocomplete="off">
+          <fieldset name="controls" disabled style="border:0;padding:0;margin:0;min-width:0;display:grid;gap:14px">
+            <label><input type="checkbox" name="enabled" /> <strong data-i18n="admin.sepay.enable">Enable new SePay payments</strong></label>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:12px">
+              <label><span data-i18n="admin.sepay.bank">Bank (gateway)</span>
+                <input name="gateway" class="form-control" required maxlength="60" placeholder="MBBank" /></label>
+              <label><span data-i18n="admin.sepay.bin">Bank BIN</span>
+                <input name="bin" class="form-control" required pattern="[0-9]{6}" inputmode="numeric" placeholder="970422" /></label>
+              <label><span data-i18n="admin.sepay.account">Account number</span>
+                <input name="account" class="form-control" required pattern="[A-Za-z0-9]{1,19}" /></label>
+              <label><span data-i18n="admin.sepay.holder">Account holder</span>
+                <input name="name" class="form-control" maxlength="100" /></label>
+              <label><span data-i18n="admin.sepay.prefix">Payment prefix (2–6 letters)</span>
+                <input name="prefix" class="form-control" required pattern="[A-Za-z]{2,6}" value="SP" style="text-transform:uppercase" /></label>
+              <label><span data-i18n="admin.sepay.secret">Webhook secret (HMAC-SHA256)</span>
+                <input name="secret" type="password" class="form-control" maxlength="512" autocomplete="new-password" /></label>
+            </div>
+            <div>Webhook <code style="overflow-wrap:anywhere"></code>
+              <button type="button" class="btn btn-secondary" data-copy data-i18n="admin.sepay.copy">Copy</button></div>
+            <small data-i18n="admin.sepay.hint">Set the same prefix followed by exactly 13 digits in SePay.</small>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button type="submit" class="btn btn-primary" value="save" data-i18n="admin.sepay.save">Save SePay settings</button>
+              <button type="submit" class="btn btn-secondary" value="preview" data-i18n="admin.sepay.preview">Preview QR</button>
+            </div>
+            <figure hidden style="margin:0">
+              <figcaption data-i18n="admin.sepay.warning">Preview only · 10,000 VND · Do not transfer funds</figcaption>
+              <img alt="VietQR" width="240" style="max-width:100%" />
+            </figure>
+          </fieldset>
+          <div role="status" style="margin-top:10px"></div>
+        </form>
       </section>
       <!-- Stripe Routing -->
       <div class="card">
@@ -884,7 +904,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
             <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
               <input type="checkbox" id="chkAllowOnline" style="width:16px;height:16px;" />
               <span>
-                <strong data-i18n="admin.settings.payments.checkoutOptions.allowOnlineLabel">Allow online payment (payOS)</strong>
+                <strong data-i18n="admin.settings.payments.checkoutOptions.allowOnlineLabel">Allow online payment (SePay)</strong>
                 <div style="font-size:12px;color:var(--color-text-muted);" data-i18n="admin.settings.payments.checkoutOptions.allowOnlineHint">Show full-pay and deposit options at checkout.</div>
               </span>
             </label>
@@ -2194,38 +2214,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     document.getElementById("settingsAccessDenied").style.display = "";
   }
 
-  if (isAdmin) {
-    const field = id => document.getElementById(id);
-    const save = field("savePayOs");
-    field("payOsWebhook").textContent = new URL(API + "/api/payment/payos/webhook", location.origin).href;
-    async function payOsSettings(update) {
-      save.disabled = true;
-      const msg = field("payOsMsg");
-      const secrets = ["payOsClient", "payOsApi", "payOsChecksum"].map(field);
-      try {
-        const response = await fetch(API + "/api/settings/payos-keys", {
-          method: update ? "POST" : "GET",
-          headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
-          body: update ? JSON.stringify({ enabled: field("payOsEnabled").checked,
-            clientId: secrets[0].value, apiKey: secrets[1].value, checksumKey: secrets[2].value,
-            returnUrl: field("payOsReturn").value }) : undefined
-        });
-        if (!response.ok) throw new Error();
-        const data = await response.json();
-        field("payOsEnabled").checked = data.enabled;
-        field("payOsReturn").value = data.returnUrl || location.origin + "/payment-result/";
-        msg.textContent = t(data.configured ? "admin.payos.configured" : "admin.payos.missing");
-      } catch { msg.textContent = t("admin.payos.error"); }
-      finally {
-        if (update) secrets.forEach(el => el.value = "");
-        save.disabled = false;
-      }
-    }
-    save.addEventListener("click", () => payOsSettings(true));
-    if (API === "http://localhost:5081") {
-      save.closest(".card-body").textContent = "Giả lập — không nhập khóa payOS thật. Simulation only.";
-    } else payOsSettings(false);
-  }
+  import { mountSePay } from "../../sepay-settings.js";
+  if (isAdmin) mountSePay(API, token);
 
   //  Tab switching
   const tabBtns = document.querySelectorAll(".settings-tab");

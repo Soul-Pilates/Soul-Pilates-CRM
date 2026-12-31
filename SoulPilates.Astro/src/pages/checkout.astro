@@ -1713,7 +1713,7 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
     let session = null; // CalendarSession from /class/{id}
     let attendance = null; // Attendance returned by /reserve
     let activePackages = [];
-    let selectedMethod = null; // 'PACKAGE_CREDIT' | 'PAYOS_DEPOSIT' | 'PAYOS_FULL' | 'PAY_AT_STUDIO'
+    let selectedMethod = null; // 'PACKAGE_CREDIT' | 'SEPAY_DEPOSIT' | 'SEPAY_FULL' | 'PAY_AT_STUDIO'
     let quote = null; // Price quote from /payment/quote
     let quantity = 1; // Group multi-seat. 1 for solo PRIVATE; 2 for a PRIVATE duo (SPM-98).
     let upsellsByMethod = {}; // method -> upsells[] from each /quote call.
@@ -2033,10 +2033,10 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
       const methods = ["PACKAGE_CREDIT"];
       if (checkoutSettings.allowOnlinePayment === true) {
         if (checkoutSettings.allowPartialPayment === true)
-          methods.push("PAYOS_DEPOSIT");
+          methods.push("SEPAY_DEPOSIT");
         // Pay-in-full can be disabled (e.g. deposit-only for no-show reduction).
         if (checkoutSettings.allowFullPayment === true)
-          methods.push("PAYOS_FULL");
+          methods.push("SEPAY_FULL");
       }
       if (checkoutSettings.allowPayAtStudio) methods.push("PAY_AT_STUDIO");
 
@@ -2091,7 +2091,7 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
     /**
      * Reveal the admin-configured upsell card when /quote returned
      * suggestions and the customer hasn't dismissed it this session.
-     * We pick the suggestion from PAYOS_FULL (the "natural" full-price
+     * We pick the suggestion from SEPAY_FULL (the "natural" full-price
      * quote) when present, since the upsell math is most compelling
      * against the full single-class price.
      */
@@ -2101,13 +2101,13 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
         card.style.display = "none";
         return;
       }
-      // Scan every quote method we actually received upsells for. PAYOS_FULL is
+      // Scan every quote method we actually received upsells for. SEPAY_FULL is
       // the preferred "compare against drop-in price" anchor, but if the customer
       // only ever sees PAY_AT_STUDIO or PACKAGE_CREDIT (because of admin toggles)
       // we still want to surface the upsell rather than silently dropping it.
       const ups =
-        upsellsByMethod.PAYOS_FULL ||
-        upsellsByMethod.PAYOS_DEPOSIT ||
+        upsellsByMethod.SEPAY_FULL ||
+        upsellsByMethod.SEPAY_DEPOSIT ||
         upsellsByMethod.PAY_AT_STUDIO ||
         upsellsByMethod.PACKAGE_CREDIT ||
         Object.values(upsellsByMethod).find(
@@ -2232,9 +2232,9 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
         );
       }
 
-      // 2. PAYOS_DEPOSIT (recommended, if allowed)
-      if (quotes.PAYOS_DEPOSIT) {
-        const q = quotes.PAYOS_DEPOSIT;
+      // 2. SEPAY_DEPOSIT (recommended, if allowed)
+      if (quotes.SEPAY_DEPOSIT) {
+        const q = quotes.SEPAY_DEPOSIT;
         // Use admin-configured label or fall back to i18n default
         const locale = getLocale();
         const adminLabel =
@@ -2250,7 +2250,7 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
         const baseDueNow = q.amountDueNow - (q.feeAmount || 0);
         wrap.appendChild(
           renderOption({
-            method: "PAYOS_DEPOSIT",
+            method: "SEPAY_DEPOSIT",
             title: depositTitle + " · VietQR",
             amount: fmt(baseDueNow, q.currency),
             meta: fmt(q.amountDueAtStudio, q.currency) + local(" remaining · pay online or at the studio", " còn lại · thanh toán trên web hoặc tại quầy"),
@@ -2260,18 +2260,18 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
         );
       }
 
-      // 3. PAYOS_FULL
-      if (quotes.PAYOS_FULL) {
-        const q = quotes.PAYOS_FULL;
+      // 3. SEPAY_FULL
+      if (quotes.SEPAY_FULL) {
+        const q = quotes.SEPAY_FULL;
         // Base amount (pre-VAT); VAT itemised on the payment page.
         const baseDueNow = q.amountDueNow - (q.feeAmount || 0);
         wrap.appendChild(
           renderOption({
-            method: "PAYOS_FULL",
+            method: "SEPAY_FULL",
             title: t("checkout.payInFull") + " · VietQR",
             amount: fmt(baseDueNow, q.currency),
             meta: t("checkout.noBalanceAtStudio"),
-            features: ["payOS"],
+            features: ["SePay"],
           }),
         );
       }
@@ -2302,15 +2302,15 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
     function methodIcon(method) {
       const icons = {
         // Guarantee Your Spot (deposit) — shield
-        PAYOS_DEPOSIT: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+        SEPAY_DEPOSIT: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
         // Pay in Full — wallet
-        PAYOS_FULL: '<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>',
+        SEPAY_FULL: '<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>',
         // Pay at Studio — building
         PAY_AT_STUDIO: '<path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-4h6v4"/><path d="M9 9h.01M15 9h.01M9 13h.01M15 13h.01"/>',
         // Package credit — ticket
         PACKAGE_CREDIT: '<path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V7Z"/><path d="M14 5v14"/>',
       };
-      const path = icons[method] || icons.PAYOS_FULL;
+      const path = icons[method] || icons.SEPAY_FULL;
       return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
     }
 
@@ -2550,10 +2550,10 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
           if (intentRes.link) {
             bookingCompleted = true; // The pending payment owns the reservation until expiry.
             if (intentRes.confirmedPaymentMethod) selectedMethod = intentRes.confirmedPaymentMethod;
-            const purpose = selectedMethod === "PAYOS_DEPOSIT"
+            const purpose = selectedMethod === "SEPAY_DEPOSIT"
               ? local("Deposit", "Đặt cọc") : local("Full payment", "Thanh toán toàn bộ");
             const cancel = async () => {
-              const response = await fetch(`${API}/api/payment/payos/cancel-booking`, {
+              const response = await fetch(`${API}/api/payment/sepay/cancel-booking`, {
                 method: "POST", headers,
                 body: JSON.stringify({ ...booking, orderCode: intentRes.link.orderCode }),
                 signal: AbortSignal.timeout(20000),

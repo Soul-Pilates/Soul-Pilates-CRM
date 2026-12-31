@@ -12,7 +12,7 @@ const depositStyle = `
 // A corrected payment label must not change how a deposit is collected.
 export function isDeposit(inv) {
   return inv.isOnlineDeposit ?? (inv.lines.some(l => l.attendanceId) &&
-    inv.payments.some(p => ["PAYOS", "STRIPE"].includes(p.paymentMethod)));
+    inv.payments.some(p => ["SEPAY", "PAYOS", "STRIPE"].includes(p.paymentMethod)));
 }
 
 export const hasRefund = inv => inv.payments.some(p => p.amountPaid < 0 && !p.reversesPaymentId);
@@ -50,7 +50,7 @@ export async function collectDeposit(id, token, onPaid, { openQr = false, onOpen
     <small></small><h2 style="margin:12px 0"></h2>
     <p role="status" style="margin-bottom:16px"></p>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <button class="btn btn-primary">VietQR · payOS</button>
+      <button class="btn btn-primary">VietQR · SePay</button>
       <button class="btn btn-secondary">${local("Switch to cash", "Chuyển sang tiền mặt")}</button>
       <button class="btn btn-ghost">${local("Close", "Đóng")}</button>
     </div>`;
@@ -155,7 +155,7 @@ export async function collectDeposit(id, token, onPaid, { openQr = false, onOpen
       if (error.code === "PAYMENT.BUSY") message.textContent = local(
         "Another cash hold is active. Check with the cashier before retrying.",
         "Đang có phiên thu tiền mặt khác. Hãy kiểm tra với thu ngân trước khi thử lại.");
-      else if (error.code === "PAYOS.DISABLED") message.textContent = local(
+      else if (error.code === "SEPAY.DISABLED" || error.code === "PAYOS.DISABLED") message.textContent = local(
         "Online payments are disabled.", "Thanh toán trực tuyến đang tắt.");
       else message.textContent = review();
     } finally {

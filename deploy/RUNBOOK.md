@@ -77,7 +77,7 @@ curl -I https://soulpilates.com.vn/soulpilates-public/example.jpg
 
 ## 7. Payment configuration and legacy containers
 
-Follow [the payOS deployment guide](PAYOS-1A.md). Configure payOS in the CRM. The backend stores credentials encrypted in MongoDB. For outstanding Stripe sessions, keep the signing secret available in CRM settings and retain the existing `/api/payment/webhook` endpoint. The current backend reads the signing secret even when new Stripe payments are disabled.
+Follow the [SePay deployment guide](SEPAY.md) for new VietQR orders. Preserve encrypted payOS credentials and the old webhook until all historical orders have been reconciled. For outstanding Stripe sessions, keep the signing secret available in CRM settings and retain the existing `/api/payment/webhook` endpoint. The current backend reads the signing secret even when new Stripe payments are disabled.
 
 Older containers may still list `StripeSettings__*` and `SmtpSettings__EmailRegisterVerificationEnabled`. This version ignores them. Registration verification uses `GlobalSettings.EnableSignUpEmailVerification` in the CRM. Keep the old deployment configuration available for rollback until you have verified the running image and reconciled pending transactions.
 

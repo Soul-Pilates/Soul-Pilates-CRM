@@ -19,8 +19,8 @@ public partial class PaymentService
 
     private async Task RequireOnlineAsync()
     {
-        if (!(await _settingsService.GetAsync()).AllowOnlinePayment || !(await Gateway.StatusAsync()).Enabled)
-            throw new InvalidOperationException("PAYOS.DISABLED");
+        if (!(await _settingsService.GetAsync()).AllowOnlinePayment || !(_sePay != null ? (await _sePay.LoadAsync()).Enabled : (await Gateway.StatusAsync()).Enabled))
+            throw new InvalidOperationException(_sePay == null ? "PAYOS.DISABLED" : "SEPAY.DISABLED");
     }
 
     private static PayOsAttempt NewOrder(string scope, string purpose, string clientId, decimal amount, DateTime expiry)
@@ -44,6 +44,16 @@ public partial class PaymentService
 
     private async Task<PayOsLink> StartAsync(PayOsAttempt order)
     {
+        if (_sePay != null)
+        {
+            order.Provider = "SEPAY";
+            order.LinkId = Guid.NewGuid().ToString("N");
+            await using var merchant = await PaymentLock.TakeAsync(_db, SePaySettings.Lock);
+            order.Qr = (await _sePay.LoadAsync()).CreateQr(order);
+            order.Status = "PENDING";
+            await Orders.InsertOneAsync(order);
+            return Present(order);
+        }
         await Orders.InsertOneAsync(order);
         // A timeout is ambiguous. Keep CREATING for GET reconciliation, never issue a second request blindly.
         PayOsResult result;
@@ -76,7 +86,7 @@ public partial class PaymentService
     private async Task FlagAsync(PayOsAttempt order, string reason, decimal amount, string? reference)
     {
         await ReviewAsync(new PaymentReview {
-            Id = $"payos:{order.OrderCode}:{reference}:{reason}", Provider = order.Provider,
+            Id = $"{order.Provider.ToLowerInvariant()}:{order.OrderCode}:{reference}:{reason}", Provider = order.Provider,
             Reference = reference, InvoiceId = order.InvoiceId, AttendanceId = order.AttendanceId,
             Amount = amount, Expected = order.Amount, Reason = reason
         });
@@ -129,11 +139,11 @@ public partial class PaymentService
     // Caller holds the booking lock. Keep CheckoutExpiresAt and the seat reservation intact.
     private async Task CloseBookingQrAsync(PayOsAttempt order, Attendance attendance)
     {
-        if (order.Provider != "PAYOS" || order.Purpose is not ("DEPOSIT" or "FULL") ||
+        if (order.Provider is not ("PAYOS" or "SEPAY") || order.Purpose is not ("DEPOSIT" or "FULL") ||
             order.AttendanceId != attendance.Id || order.ClientId != attendance.ClientId)
             throw new InvalidOperationException("PAYMENT.CHECK_BOOKING");
         if (order.Status != "PENDING") return;
-        if (attendance.Status != "RESERVED" || attendance.PaymentMethod != "PAYOS_" + order.Purpose)
+        if (attendance.Status != "RESERVED" || attendance.PaymentMethod != order.Provider + "_" + order.Purpose)
             throw new InvalidOperationException("PAYMENT.CHECK_BOOKING");
         await RefreshAsync(order, cancel: true);
         if (order.Status is "CANCELLED" or "EXPIRED")
@@ -167,7 +177,7 @@ public partial class PaymentService
 
     private async Task<(Invoice Invoice, decimal Due)> OutstandingAsync(Attendance a)
     {
-        if (a.PaymentMethod is not ("PAYOS_DEPOSIT" or "STRIPE_DEPOSIT") || a.Status is not ("BOOKED" or "CHECKED_IN"))
+        if (a.PaymentMethod is not ("SEPAY_DEPOSIT" or "PAYOS_DEPOSIT" or "STRIPE_DEPOSIT") || a.Status is not ("BOOKED" or "CHECKED_IN"))
             throw new InvalidOperationException("PAYMENT.NOT_COLLECTABLE");
         var invoices = await _invoices.Find(i => i.Lines.Any(l => l.AttendanceId == a.Id)).ToListAsync();
         if (invoices.Count != 1 || invoices[0].ClientId != a.ClientId || invoices[0].Lines.Count != 1 ||
@@ -285,6 +295,15 @@ public partial class PaymentService
     // one exact bank transaction. A transient provider error leaves the order pending.
     private async Task RefreshAsync(PayOsAttempt order, bool cancel = false, PayOsReceipt? receipt = null)
     {
+        if (order.Provider == "SEPAY")
+        {
+            if (cancel || order.ExpiresAt <= DateTime.UtcNow)
+            {
+                order.Status = order.ExpiresAt <= DateTime.UtcNow ? "EXPIRED" : "CANCELLED";
+                await SaveAsync(order);
+            }
+            return;
+        }
         var result = await Gateway.LookupAsync(order.OrderCode);
         bool Matches() => result.OrderCode == order.OrderCode && result.Amount == order.Amount &&
             (order.LinkId == null || result.LinkId == order.LinkId);
@@ -385,7 +404,7 @@ public partial class PaymentService
                 {
                     Id = order.InvoiceId, ClientId = order.ClientId, PaymentMethod = provider,
                     TotalDiscount = order.Discount, OnlineFeeAmount = order.Fee,
-                    Notes = a == null ? "Online package purchase — payOS" : $"Online booking ({provider}): {a.BookingReference}",
+                    Notes = a == null ? $"Online package purchase — {provider}" : $"Online booking ({provider}): {a.BookingReference}",
                     Lines = [new InvoiceLine
                     {
                         ProductId = order.ProductId ?? session?.ClassBlueprintId ?? session!.Id!,

@@ -415,7 +415,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       }
 
       const deposit = inv.status === 'PARTIAL' && isDeposit(inv);
-      const online = deposit || ["STRIPE", "PAYOS"].includes(inv.paymentMethod);
+      const online = deposit || ["STRIPE", "SEPAY", "PAYOS"].includes(inv.paymentMethod);
       const canVoid = !online && inv.status !== 'VOIDED' && inv.status !== 'REFUNDED';
       const canRefund = inv.totalPaid > 0 && inv.status !== 'VOIDED';
       const canCollectRemaining = !(online && hasRefund(inv)) && inv.balanceDue > 0 && inv.status !== 'VOIDED' && inv.status !== 'REFUNDED';
@@ -529,7 +529,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   };
 
   // ── Change payment method (fix a mis-recorded tender after the fact) ──
-  const PAYMENT_METHODS = ['CASH', 'BANK_TRANSFER', 'MOMO', 'ZALO_PAY', 'CREDIT_CARD', 'STRIPE', 'PAYOS', 'WISE'];
+  const PAYMENT_METHODS = ['CASH', 'BANK_TRANSFER', 'MOMO', 'ZALO_PAY', 'CREDIT_CARD', 'STRIPE', 'SEPAY', 'PAYOS', 'WISE'];
   window.showMethodForm = function(invoiceId, paymentId, current) {
     const form = document.getElementById('actionForm');
     form.style.display = 'block';
@@ -541,7 +541,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           "Thao tác này chỉ sửa thông tin khoản đã thu. Để thu thêm qua VietQR, hãy dùng nút thu phần còn lại."
         )}</p>
         <select class="form-control" id="newMethod" style="margin-bottom:8px;">
-          ${PAYMENT_METHODS.map(m => `<option value="${m}"${m === current ? ' selected' : ''}>${m === 'PAYOS' ? 'payOS' : m}</option>`).join('')}
+          ${PAYMENT_METHODS.map(m => `<option value="${m}"${m === current ? ' selected' : ''}>${m === 'SEPAY' ? 'SePay' : m === 'PAYOS' ? 'payOS' : m}</option>`).join('')}
         </select>
         <input type="text" class="form-control" id="methodReason" placeholder="${t('admin.invoices.methodReasonPlaceholder')}" style="margin-bottom:8px;" />
         <div style="display:flex;gap:8px;">

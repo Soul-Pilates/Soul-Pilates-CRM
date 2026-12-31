@@ -1018,7 +1018,7 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
     });
     setInterval(() => {
       if (!document.hidden && bookings.some(b => b.status === "BOOKED" && b.amountDueAtStudio > 0 &&
-          ["PAYOS_DEPOSIT", "STRIPE_DEPOSIT"].includes(b.paymentMethod))) loadBookings();
+          ["SEPAY_DEPOSIT", "PAYOS_DEPOSIT", "STRIPE_DEPOSIT"].includes(b.paymentMethod))) loadBookings();
     }, 12000);
     window.addEventListener("pageshow", e => { if (e.persisted) loadBookings(); });
 
@@ -1442,7 +1442,7 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
           }
         </div>
         <div class="sp-booking-actions">
-          ${b.status === "BOOKED" && b.amountDueAtStudio > 0 && b.amountPaid > 0 && ["PAYOS_DEPOSIT", "STRIPE_DEPOSIT"].includes(b.paymentMethod)
+          ${b.status === "BOOKED" && b.amountDueAtStudio > 0 && b.amountPaid > 0 && ["SEPAY_DEPOSIT", "PAYOS_DEPOSIT", "STRIPE_DEPOSIT"].includes(b.paymentMethod)
             ? qrEnabled ? `<button class="sp-btn sp-btn-primary sp-btn-sm" data-pay-balance="${b.id}" data-amount="${b.amountDueAtStudio}">${local("Pay remaining balance", "Thanh toán phần còn lại")} · VietQR</button>`
               : local("Pay at reception", "Thanh toán tại quầy") : ""}
           ${canCancel ? `<button class="sp-btn sp-btn-ghost sp-btn-sm" data-cancel-id="${b.id}">${t("bookings.cancelBooking")}</button>` : ""}
@@ -1528,6 +1528,8 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
           return isPrivate
             ? cancelPolicy.cancelWindowHoursCreditPrivate
             : cancelPolicy.cancelWindowHoursCreditGroup;
+        case "SEPAY_DEPOSIT":
+        case "SEPAY_FULL":
         case "PAYOS_DEPOSIT":
         case "PAYOS_FULL":
         case "STRIPE_DEPOSIT":
@@ -1612,7 +1614,7 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
         const hoursUntilStart = (start - new Date()) / 36e5;
         const isLate = hoursUntilStart < hours;
         const isStripe =
-          b.paymentMethod === "PAYOS_DEPOSIT" || b.paymentMethod === "PAYOS_FULL" ||
+          b.paymentMethod === "SEPAY_DEPOSIT" || b.paymentMethod === "SEPAY_FULL" || b.paymentMethod === "PAYOS_DEPOSIT" || b.paymentMethod === "PAYOS_FULL" ||
           b.paymentMethod === "STRIPE_DEPOSIT" ||
           b.paymentMethod === "STRIPE_FULL";
 
@@ -1635,7 +1637,7 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
           isLate &&
           cancelPolicy.enableLateReschedule &&
           (cancelPolicy.lateRescheduleEligibleMethods || []).includes(
-            (b.paymentMethod || "").replace("PAYOS_", "STRIPE_"),
+            (b.paymentMethod || "").replace("SEPAY_", "STRIPE_").replace("PAYOS_", "STRIPE_"),
           )
         ) {
           text += " You have a reschedule option available!";

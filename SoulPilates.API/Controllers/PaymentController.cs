@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SoulPilates.Core.Interfaces;
+using SoulPilates.Services;
 using System.IO;
 using System.Threading.Tasks;
 
@@ -119,7 +120,8 @@ public class PaymentController : ControllerBase
         var s = await _settingsService.GetAsync(ct);
         return Ok(new
         {
-            allowOnlinePayment = s.AllowOnlinePayment && (await gateway.StatusAsync()).Enabled,
+            allowOnlinePayment = s.AllowOnlinePayment && (HttpContext.RequestServices.GetService<ISePaySource>() is { } source
+                ? (await source.LoadAsync()).Enabled : (await gateway.StatusAsync()).Enabled),
             allowPartialPayment = s.AllowPartialPayment,
             allowFullPayment = s.AllowFullPayment,
             allowPayAtStudio = s.AllowPayAtStudio,
@@ -142,6 +144,7 @@ public class PaymentController : ControllerBase
         });
     }
 
+    [HttpPost("sepay/cancel-booking")]
     [HttpPost("payos/cancel-booking")]
     public async Task<IActionResult> CancelBookingQr([FromServices] IPayOsService service,
         [FromBody] CancelBookingQrRequest request)
@@ -174,6 +177,7 @@ public class PaymentController : ControllerBase
     }
 
     [Authorize(Roles = "Admin,Receptionist,HeadInstructor,Accountant,Customer")]
+    [HttpPost("sepay/balance")]
     [HttpPost("payos/balance")]
     public async Task<IActionResult> Balance([FromServices] IPayOsService service, [FromBody] BalanceRequest request)
     {
@@ -185,9 +189,27 @@ public class PaymentController : ControllerBase
                 customer ? User.FindFirst("clientId")?.Value : null, staffId, request.Method, request.Expected, request.CashOrderCode));
         }
         catch (UnauthorizedAccessException) { return Forbid(); }
-        catch (InvalidOperationException ex) when (ex.Message is "PAYMENT.BUSY" or "PAYOS.DISABLED" or "PAYMENT.BALANCE_CHANGED")
+        catch (InvalidOperationException ex) when (ex.Message is "PAYMENT.BUSY" or "SEPAY.DISABLED" or "PAYOS.DISABLED" or "PAYMENT.BALANCE_CHANGED")
         { return Conflict(new { message = ex.Message }); }
         catch (Exception) { return Conflict(new { message = "PAYMENT.CHECK_BALANCE" }); }
+    }
+
+    [AllowAnonymous, HttpPost("sepay/webhook"), RequestSizeLimit(65536)]
+    public async Task<IActionResult> SePayWebhook([FromServices] PaymentService service)
+    {
+        var source = HttpContext.RequestServices.GetService<ISePaySource>();
+        if (source == null) return Unauthorized();
+        var config = await source.LoadAsync();
+        using var body = new MemoryStream();
+        await Request.Body.CopyToAsync(body, HttpContext.RequestAborted);
+        var bytes = body.ToArray();
+        if (!config.Authenticate(Request.Headers["X-SePay-Timestamp"].ToString(),
+            Request.Headers["X-SePay-Signature"].ToString(), bytes)) return Unauthorized();
+        SePay.Transfer? transfer;
+        try { transfer = System.Text.Json.JsonSerializer.Deserialize<SePay.Transfer>(bytes, System.Text.Json.JsonSerializerOptions.Web); }
+        catch (System.Text.Json.JsonException) { return BadRequest(); }
+        if (transfer == null || transfer.Id <= 0) return BadRequest();
+        return Ok(new { success = await service.ReceiveSePayAsync(transfer) });
     }
 
     [AllowAnonymous, HttpPost("payos/webhook"), RequestSizeLimit(65536)]
@@ -197,6 +219,7 @@ public class PaymentController : ControllerBase
         catch (Exception) { return StatusCode(503); }
     }
 
+    [HttpGet("sepay/status")]
     [AllowAnonymous, HttpGet("payos/status"), ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<IActionResult> Status([FromServices] IPayOsService service, long orderCode, string linkId)
     {

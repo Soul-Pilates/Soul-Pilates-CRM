@@ -21,6 +21,8 @@ public class PayOsTests : IClassFixture<MongoFixture>, IAsyncLifetime
     private readonly InvoiceService invoices;
     private readonly SchedulingService schedule;
     private readonly PaymentService service;
+    private readonly PaymentService sePay;
+    private static readonly SePay Config = new("970422", "0123456789", "TEST", "MBBank", "test-secret");
     private readonly Simulated gateway = new();
     private static string Id() => ObjectId.GenerateNewId().ToString();
     private readonly string client = Id(), staff = Id(), booking = Id(), session = Id();
@@ -44,6 +46,7 @@ public class PayOsTests : IClassFixture<MongoFixture>, IAsyncLifetime
         var wallet = new NoOpWalletService();
         invoices = new(db, new Renderer(), email, new MerchandiseSkuService(db, notifications), audit);
         service = new(db, settings, NullLogger<PaymentService>.Instance, audit, notifications, invoices, wallet, email, gateway);
+        sePay = new(db, settings, NullLogger<PaymentService>.Instance, audit, notifications, invoices, wallet, email, gateway, Config);
         schedule = new(db, wallet, null!, notifications, email, settings, invoices);
     }
 
@@ -55,6 +58,51 @@ public class PayOsTests : IClassFixture<MongoFixture>, IAsyncLifetime
         await Bookings.InsertOneAsync(new Attendance { Id = booking, ClientId = client, CalendarSessionId = session,
             Status = "RESERVED", ReservedAt = DateTime.UtcNow });
     }
+    [Fact]
+    public void SePay_requires_signed_raw_bytes_and_recent_timestamp()
+    {
+        var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+        var bytes = System.Text.Encoding.UTF8.GetBytes(now + ".{}");
+        var signature = "sha256=" + Convert.ToHexStringLower(System.Security.Cryptography.HMACSHA256.HashData("test-secret"u8, bytes));
+        Assert.True(Config.Authenticate(now, signature, "{}"u8.ToArray()));
+        Assert.False(Config.Authenticate(now, signature, "{ }"u8.ToArray()));
+        Assert.False(Config.Authenticate("0", signature, "{}"u8.ToArray()));
+        Assert.False(new SePay("970422", "123", null, "MB", "").Enabled);
+    }
+
+    private static SePay.Transfer Transfer(PayOsLink link, long id) => new(id, "MBBank", "0123456789",
+        link.Qr!.Description, "in", link.Amount, DateTime.UtcNow.AddHours(7).ToString("yyyy-MM-dd HH:mm:ss"));
+
+    [Fact]
+    public async Task SePay_deposit_balance_replay_and_recipient_checks()
+    {
+        var qr = (await sePay.CreateIntentAsync(booking, "SEPAY_DEPOSIT", client)).Link!;
+        Assert.Null(qr.CheckoutUrl);
+        Assert.Equal("SP" + qr.OrderCode, qr.Qr!.Description);
+        var tx = Transfer(qr, 1);
+        Assert.False(await sePay.ReceiveSePayAsync(tx with { Id = 2, TransferAmount = 1 }));
+        Assert.False(await sePay.ReceiveSePayAsync(tx with { Id = 3, AccountNumber = "wrong" }));
+        Assert.False(await sePay.ReceiveSePayAsync(tx with { Id = 4, TransferType = "out" }));
+        Assert.False(await Payments.Find(_ => true).AnyAsync());
+        Assert.All(await Task.WhenAll(sePay.ReceiveSePayAsync(tx), sePay.ReceiveSePayAsync(tx)), x => Assert.True(x));
+        var balance = await sePay.BalanceAsync(booking, client, null, "QR", null);
+        Assert.Equal(balance.OrderCode, (await sePay.BalanceAsync(booking, client, null, "QR", null)).OrderCode);
+        var results = await Task.WhenAll(sePay.ReceiveSePayAsync(Transfer(balance, 5)), sePay.ReceiveSePayAsync(Transfer(balance, 6)));
+        Assert.Single(results.Where(x => x));
+        Assert.Equal(2, await Payments.CountDocumentsAsync(x => x.PaymentMethod == "SEPAY"));
+    }
+
+    [Fact]
+    public async Task SePay_late_transfer_does_not_pay_replacement()
+    {
+        var first = (await sePay.CreateIntentAsync(booking, "SEPAY_DEPOSIT", client)).Link!;
+        var replacement = (await sePay.CreateIntentAsync(booking, "SEPAY_FULL", client)).Link!;
+        Assert.False(await sePay.ReceiveSePayAsync(Transfer(first, 1)));
+        Assert.True(await Reviews.Find(x => x.Provider == "SEPAY").AnyAsync());
+        Assert.True(await sePay.ReceiveSePayAsync(Transfer(replacement, 2)));
+        Assert.Equal("SEPAY_FULL", (await Bookings.Find(x => true).SingleAsync()).PaymentMethod);
+    }
+
     public Task DisposeAsync() => db.Database.Client.DropDatabaseAsync(db.Database.DatabaseNamespace.DatabaseName);
     private sealed class Renderer : IDocumentRenderer
     {

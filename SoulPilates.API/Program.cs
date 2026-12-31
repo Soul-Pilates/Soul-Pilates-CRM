@@ -134,6 +134,8 @@ try
 #if PAYOS_SIMULATOR
     LocalSimulator.Register(builder);
 #else
+    builder.Services.AddScoped<SePaySettings>();
+    builder.Services.AddScoped<ISePaySource>(sp => sp.GetRequiredService<SePaySettings>());
     builder.Services.AddHttpClient<IPayOsGateway, PayOsGateway>(http => http.Timeout = TimeSpan.FromSeconds(6))
         .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 #endif

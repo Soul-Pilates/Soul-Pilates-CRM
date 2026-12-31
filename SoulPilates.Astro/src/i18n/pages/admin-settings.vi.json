@@ -99,7 +99,7 @@
           "packageCreditNote": "Hủy trong khung giờ này = mất credit",
           "groupHoursLabel": "Lớp nhóm (giờ)",
           "privateHoursLabel": "Lớp riêng (giờ)",
-          "onlineTitle": "Thanh toán trực tuyến (payOS)",
+          "onlineTitle": "Thanh toán trực tuyến (SePay)",
           "onlineNote": "Hủy trong khung giờ này = không hoàn tiền",
           "onlineHint": "Đặt về 0 để thanh toán trực tuyến luôn không hoàn tiền.",
           "studioTitle": "Thanh toán tại studio",
@@ -168,7 +168,7 @@
         "checkoutOptions": {
           "title": "Tùy chọn thanh toán",
           "subtitle": "Kiểm soát các phương thức thanh toán hiển thị cho khách khi thanh toán và tùy chỉnh nhãn tùy chọn đặt cọc.",
-          "allowOnlineLabel": "Cho phép thanh toán trực tuyến (payOS)",
+          "allowOnlineLabel": "Cho phép thanh toán trực tuyến (SePay)",
           "allowOnlineHint": "Hiện tùy chọn thanh toán toàn phần và đặt cọc khi thanh toán.",
           "allowPartialLabel": "Cho phép thanh toán đặt cọc một phần",
           "allowPartialHint": "Khách có thể giữ chỗ bằng cách chỉ thanh toán một phần đặt cọc trước.",

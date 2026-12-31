@@ -8,6 +8,7 @@ export async function showQr(link, title, statusOf, local, review, signal, cance
   const image = qr?.qrCode ? await QRCode.toDataURL(qr.qrCode, {
     width: 640, margin: 4, errorCorrectionLevel: "M"
   }).catch(() => null) : null;
+  if (!image && !link.checkoutUrl) throw new Error(review());
   if (signal?.aborted) return false;
   const dialog = document.createElement("dialog");
   dialog.className = "sp-vqr";

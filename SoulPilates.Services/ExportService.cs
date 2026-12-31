@@ -81,6 +81,7 @@ public class ExportService : IExportService
             sb.Append(JsonString(names[i])).Append(':').Append('[');
             for (int j = 0; j < docs.Count; j++)
             {
+                if (names[i] == "SePaySettings") docs[j].Remove("Secret");
                 if (names[i] == "PayOsSettings")
                 {
                     docs[j].Remove("ClientId");

@@ -46,10 +46,10 @@ const s={ClassBlueprintId:b,InstructorId:t,InstructorName:"PRIVATE",Capacity:8,C
 db.CalendarSessions.insertMany([s,{...s,IsPublic:false},{...s,IsFreelance:true},{...s,StartTime:new Date(0)}]);
 db.Products.insertOne({Name:"Demo",Type:"PACKAGE",IsActive:true,BasePrice:Decimal128("10000")});
 db.Settings.insertOne({DepositPercentage:30,ReservationExpiryMinutes:10,StripeKey:"PRIVATE"});
-db.PayOsSettings.insertOne({secret:"PRIVATE"})' >/dev/null
+db.SePaySettings.insertOne({Secret:"PRIVATE"}); db.PayOsSettings.insertOne({secret:"PRIVATE"})' >/dev/null
 query "$stg" '
 db.Settings.insertOne({DepositPercentage:20,AllowOnlinePayment:false});
-db.PayOsSettings.insertOne({secret:"preserve"});
+db.SePaySettings.insertOne({Secret:"preserve"}); db.PayOsSettings.insertOne({secret:"preserve"});
 db.CalendarSessions.insertOne({CurrentBookings:3})' >/dev/null
 run --dry-run
 query "$stg" 'assert.equal(0,db.Products.countDocuments({}))'
@@ -65,6 +65,7 @@ assert(db.Staff.findOne({_id:s.InstructorId}));
 assert(db.ClassBlueprints.findOne({_id:s.ClassBlueprintId}));
 assert.equal(30,db.Settings.findOne().DepositPercentage);
 assert.equal(false,db.Settings.findOne().AllowOnlinePayment);
+assert.equal("preserve",db.SePaySettings.findOne().Secret);
 assert.equal("preserve",db.PayOsSettings.findOne().secret);
 assert.equal("decimal",db.Products.aggregate([{$project:{type:{$type:"$BasePrice"}}}]).next().type)'
 if grep -q PRIVATE backups/staging-catalog/*.json; then exit 1; fi

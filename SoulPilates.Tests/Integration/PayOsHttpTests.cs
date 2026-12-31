@@ -48,6 +48,7 @@ public sealed class PayOsHttpFixture : IAsyncLifetime
                 foreach (var worker in services.Where(d => d.ServiceType == typeof(IHostedService)
                     && d.ImplementationType?.Assembly.GetName().Name?.StartsWith("SoulPilates.") == true).ToArray())
                     services.Remove(worker);
+                services.RemoveAll<SoulPilates.Services.ISePaySource>(); // Exercise legacy checkout.
                 services.RemoveAll<MongoDbContext>();
                 services.AddSingleton(Db);
                 services.PostConfigureAll<Microsoft.Extensions.Http.HttpClientFactoryOptions>(o =>
@@ -105,6 +106,10 @@ public sealed class PayOsHttpFixture : IAsyncLifetime
         }
     }
 
+    public WebApplicationFactory<PaymentController> WithSePay() =>
+        _app.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
+            services.AddScoped<SoulPilates.Services.ISePaySource, SoulPilates.Services.SePaySettings>()));
+
     public HttpClient Client(string? role = null, string? id = null)
     {
         var client = _app.CreateClient();
@@ -130,6 +135,58 @@ public sealed class PayOsHttpTests(PayOsHttpFixture fixture) : IClassFixture<Pay
 {
     private const string Config = "/api/settings/payos-keys";
     private const string Balance = "/api/payment/payos/balance";
+
+    [Fact]
+    public async Task SePay_signed_package_callback_grants_only_once()
+    {
+        await using var app = fixture.WithSePay();
+        using var buyer = app.CreateClient();
+        using var bank = app.CreateClient();
+        using var admin = app.CreateClient();
+        using var auth = fixture.Client("Admin");
+        admin.DefaultRequestHeaders.Authorization = auth.DefaultRequestHeaders.Authorization;
+        const string settings = "/api/settings/sepay";
+        var input = new { enabled = true, bin = "970422", gateway = "MBBank", account = "00123",
+            name = "TEST", prefix = "ST", secret = "test-secret" };
+        Assert.Equal(HttpStatusCode.Unauthorized, (await bank.GetAsync(settings)).StatusCode);
+        var saved = await admin.PostAsJsonAsync(settings, input);
+        Assert.DoesNotContain(input.secret, await saved.EnsureSuccessStatusCode().Content.ReadAsStringAsync());
+        var stored = await fixture.Db.GetCollection<BsonDocument>("SePaySettings").Find(_ => true).SingleAsync();
+        Assert.NotEqual(input.secret, stored["Secret"].AsString);
+        Assert.DoesNotContain(stored["Secret"].AsString, await admin.GetStringAsync(settings));
+        var keep = input with { secret = "" };
+        (await admin.PostAsJsonAsync(settings + "/preview", keep)).EnsureSuccessStatusCode();
+        var customer = ObjectId.GenerateNewId().ToString();
+        using var identity = fixture.Client("Customer", customer);
+        buyer.DefaultRequestHeaders.Authorization = identity.DefaultRequestHeaders.Authorization;
+        var product = new Product { Id = ObjectId.GenerateNewId().ToString(), Type = "PACKAGE", Name = "Group",
+            BasePrice = 4000000, Credits = 10, ValidityDays = 90, IsActive = true, FormatRestriction = "GROUP" };
+        await fixture.Db.GetCollection<Product>("Products").InsertOneAsync(product);
+        var response = await buyer.PostAsJsonAsync("/api/package-purchase/checkout", new { productId = product.Id });
+        var link = await response.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<JsonElement>();
+        var qr = link.GetProperty("qr");
+        Assert.StartsWith("ST", qr.GetProperty("description").GetString());
+        Assert.Equal(HttpStatusCode.Forbidden, (await buyer.PostAsJsonAsync(settings, keep)).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await admin.PostAsJsonAsync(settings, keep with { account = "123456" })).StatusCode);
+        (await admin.PostAsJsonAsync(settings, keep with { enabled = false })).EnsureSuccessStatusCode();
+        Assert.StartsWith("000201010212", qr.GetProperty("qrCode").GetString());
+        var body = JsonSerializer.Serialize(new { id = 789, gateway = "MBBank", accountNumber = "00123",
+            transactionDate = DateTime.UtcNow.AddHours(7).ToString("yyyy-MM-dd HH:mm:ss"),
+            code = qr.GetProperty("description").GetString(), transferType = "in", transferAmount = 4000000 });
+        Task<HttpResponseMessage> Send() => bank.PostAsync("/api/payment/sepay/webhook",
+            new StringContent(body, Encoding.UTF8, "application/json"));
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Send()).StatusCode);
+        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+        bank.DefaultRequestHeaders.Add("X-SePay-Timestamp", timestamp);
+        bank.DefaultRequestHeaders.Add("X-SePay-Signature", "sha256=" + Convert.ToHexStringLower(
+            HMACSHA256.HashData("test-secret"u8, Encoding.UTF8.GetBytes(timestamp + "." + body))));
+        for (int i = 0; i < 2; i++)
+        {
+            var verdict = await (await Send()).EnsureSuccessStatusCode().Content.ReadFromJsonAsync<JsonElement>();
+            Assert.True(verdict.GetProperty("success").GetBoolean());
+        }
+        Assert.Equal(1, await fixture.Db.GetCollection<ClientPackage>("ClientPackages").CountDocumentsAsync(x => x.ClientId == customer));
+    }
 
     private async Task EnableMerchantAsync()
     {
