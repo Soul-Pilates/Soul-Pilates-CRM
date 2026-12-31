@@ -42,12 +42,17 @@ export function afterPackage() {
   return "/checkout?session=" + encodeURIComponent(resume.sessionId);
 }
 
-export async function balance(token, attendanceId, method, expected) {
+export async function balance(token, attendanceId, method, expected, cashOrderCode) {
   const response = await fetch(api + "/api/payment/payos/balance", {
     method: "POST",
     headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
-    body: JSON.stringify({ attendanceId, method, expected })
+    body: JSON.stringify({ attendanceId, method, expected, cashOrderCode })
   });
-  if (!response.ok) throw new Error(review());
+  if (!response.ok) {
+    const { message } = await response.json().catch(() => ({}));
+    const error = new Error(review());
+    error.code = message;
+    throw error;
+  }
   return response.json();
 }

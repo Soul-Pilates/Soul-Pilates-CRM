@@ -21,6 +21,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
           <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
             <button type="button" class="btn btn-secondary btn-sm" id="saleModeClientBtn" onclick="setSaleMode('CLIENT')" data-i18n="admin.pos.saleMode.client">Client Sale</button>
             <button type="button" class="btn btn-ghost btn-sm" id="saleModeRentalBtn" onclick="setSaleMode('STUDIO_RENTAL')" data-i18n="admin.pos.saleMode.rental">Studio Rental Sale</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="resumeBalance" style="display:none;"></button>
             <button type="button" class="btn btn-ghost btn-sm" id="voucherBtn" style="margin-left:auto;" onclick="openVoucherModal()" data-i18n="admin.pos.voucherBtn">🎟 Record Voucher</button>
           </div>
           <div class="pos-client-row">
@@ -3254,11 +3255,45 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
   // AND from Invoices page "Open in POS" button:
   // /admin/pos?collectInvoice=1&invoiceId=X&clientId=Y&clientName=NAME&balanceDue=N&invoiceNumber=INV
   import { review, local } from "../../payos.js";
-  import { collectDeposit } from "../../deposit-pos.js";
+  import { collectDeposit, loadInvoice, isDeposit } from "../../deposit-pos.js";
+
+  // Save only the last invoice ID for this tab. Amounts and QR data always come from the API.
+  const resumeBalance = document.getElementById("resumeBalance");
+  const resumeKey = "pos:lastDepositInvoice";
+  function rememberBalance(id, number) {
+    resumeBalance.dataset.invoiceId = id || "";
+    resumeBalance.style.display = id ? "inline-flex" : "none";
+    resumeBalance.textContent = local("Reopen balance · ", "Mở lại khoản thu · ") + (number || "");
+    try {
+      if (id) sessionStorage.setItem(resumeKey, id);
+      else sessionStorage.removeItem(resumeKey);
+    } catch { /* Invoices remains available without storage. */ }
+  }
+  async function openDeposit(id) {
+    return collectDeposit(id, token, async () => {
+      if (resumeBalance.dataset.invoiceId === id) rememberBalance(null, null);
+      await _refreshRoster();
+    }, { onOpen: inv => rememberBalance(inv.id, inv.invoiceNumber) });
+  }
+  resumeBalance.onclick = async () => {
+    try { await openDeposit(resumeBalance.dataset.invoiceId); }
+    catch { alert(review()); }
+  };
+  (async () => {
+    try {
+      const id = sessionStorage.getItem(resumeKey);
+      if (!id) return;
+      const inv = await loadInvoice(id, token);
+      if (sessionStorage.getItem(resumeKey) !== id) return;
+      if (inv.status === "PARTIAL" && isDeposit(inv) && inv.balanceDue > 0 && !inv.payments.some(p => p.amountPaid < 0))
+        rememberBalance(id, inv.invoiceNumber);
+      else rememberBalance(null, null);
+    } catch { /* Retry via invoice detail if unavailable. */ }
+  })();
   document.addEventListener("click", async e => {
     const button = e.target.closest("[data-deposit-invoice]");
     if (!button) return;
-    try { await collectDeposit(button.dataset.depositInvoice, token, _refreshRoster); }
+    try { await openDeposit(button.dataset.depositInvoice); }
     catch { alert(review()); }
   });
   (async function handleUrlParams() {
@@ -3269,7 +3304,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
       const invoiceId = params.get('invoiceId');
       if (!invoiceId) return;
       try {
-        const inv = await collectDeposit(invoiceId, token, _refreshRoster);
+        const inv = await openDeposit(invoiceId);
         if (!inv) return;
         window.history.replaceState({}, '', '/admin/pos');
         selectClient({ id: inv.clientId, name: inv.clientName });
@@ -3297,7 +3332,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
         }).then(r => r.json());
         const row = detail.attendees?.find(a => a.attendanceId === attendanceId);
         if (["STRIPE_DEPOSIT", "PAYOS_DEPOSIT"].includes(row?.paymentMethod)) {
-          await collectDeposit(row.linkedInvoiceId, token, _refreshRoster);
+          await openDeposit(row.linkedInvoiceId);
           return;
         }
       } catch { alert(review()); return; }

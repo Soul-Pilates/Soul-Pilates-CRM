@@ -303,6 +303,17 @@ public sealed class PayOsHttpTests(PayOsHttpFixture fixture) : IClassFixture<Pay
         Assert.Equal("PAYOS_DEPOSIT", webView[0].GetProperty("paymentMethod").GetString());
         var payment = await fixture.Db.GetCollection<Payment>("Payments").Find(x => x.InvoiceId == invoice.Id).SingleAsync();
         Assert.Equal(300000, payment.AmountPaid);
+        Assert.True(deskView.GetProperty("isOnlineDeposit").GetBoolean());
+        using var accountant = fixture.Client("Accountant");
+        var correctionUrl = $"/api/invoice/{invoice.Id}/payments/{payment.Id}/method";
+        foreach (var method in new[] { "CASH", "payOS" })
+        {
+            var correction = await accountant.PutAsJsonAsync(correctionUrl, new { paymentMethod = method, reason = "Correction" });
+            var updatedInvoice = await correction.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<JsonElement>();
+            Assert.True(updatedInvoice.GetProperty("isOnlineDeposit").GetBoolean());
+            Assert.Equal(method.ToUpperInvariant(), updatedInvoice.GetProperty("paymentMethod").GetString());
+            Assert.Equal(700000, updatedInvoice.GetProperty("balanceDue").GetDecimal());
+        }
         var request = new { attendanceId = booking.Id, method = "QR" };
         var attempts = await Task.WhenAll(web.PostAsJsonAsync(Balance, request), desk.PostAsJsonAsync(Balance, request));
         var links = await Task.WhenAll(attempts.Select(r => r.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<JsonElement>()));

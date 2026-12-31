@@ -96,6 +96,7 @@ public class InvoiceListDto
 /// <summary>Full invoice detail DTO including lines and payments.</summary>
 public class InvoiceDetailDto
 {
+    public bool IsOnlineDeposit { get; set; }
     public string Id { get; set; } = null!;
     public string InvoiceNumber { get; set; } = null!;
     public string ClientId { get; set; } = null!;

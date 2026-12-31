@@ -67,6 +67,10 @@ Các test tự động dùng dữ liệu mô phỏng cho dịch vụ thanh toán
 
 Với lớp 1.000.000đ và cọc 300.000đ, mở cùng lịch trên tài khoản khách và màn hình lễ tân. Cả hai phải cùng thấy 700.000đ, dùng cùng yêu cầu thanh toán còn hiệu lực. Khi thu đủ, hóa đơn gốc có hai khoản thu tổng cộng 1.000.000đ, số dư bằng 0. Không tạo lịch hay hóa đơn thứ hai.
 
+- Khi đóng nhầm cửa sổ, chọn **Mở lại khoản thu** trên POS trong cùng tab. Nếu đã đóng tab hoặc đổi máy, vào **Invoices**, tìm hóa đơn thanh toán một phần và chọn **Mở / tạo VietQR phần còn lại**. Kiểm tra đúng khách và số tiền trước khi đưa mã cho khách.
+- QR còn hiệu lực được dùng lại. Nếu payOS xác nhận mã hết hạn hoặc đã hủy và hóa đơn còn dư, hệ thống có thể cấp mã mới. Không quét lại ảnh đã lưu của mã cũ.
+- Nếu lỡ chọn tiền mặt và **chưa nhận tiền**, chính nhân viên đã chọn tiền mặt mở lại khoản thu, chọn **Quay lại VietQR** rồi xác nhận. Nếu đã nhận tiền hoặc chưa rõ trạng thái, dừng để đối soát.
+- Trên hóa đơn, **Đổi phương thức → payOS** chỉ sửa phương thức của khoản đã ghi nhận. Thao tác này không tạo QR, không xác minh chuyển khoản và không thay đổi số dư.
 - Với tiền mặt, chờ hệ thống kiểm tra và hủy QR chưa trả trước khi nhận tiền. Đúng nhân viên chuẩn bị thu phải xác nhận sau khi nhận tiền. Nếu trạng thái chưa rõ, kiểm tra với người phụ trách đối soát trước khi thu lại.
 - Khi khách đã chuyển, không dùng nút xác nhận tiền mặt để xử lý chậm thông báo. Đợi tác vụ tra cứu hoặc đối chiếu với MB. QR thu số dư hết hạn không hủy lịch đã đặt.
 - Nếu có giao dịch trùng, thiếu, thừa, đến muộn hoặc không khớp đơn, giữ chứng từ và chuyển đối soát. Hoàn tiền thực tế là thao tác riêng cần được xác nhận.

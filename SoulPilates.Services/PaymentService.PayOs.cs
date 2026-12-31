@@ -182,7 +182,7 @@ public partial class PaymentService
         return (invoice, invoice.TotalNet - paid);
     }
 
-    public async Task<PayOsLink> BalanceAsync(string attendanceId, string? clientId, string? staffId, string method, decimal? expected)
+    public async Task<PayOsLink> BalanceAsync(string attendanceId, string? clientId, string? staffId, string method, decimal? expected, long? cashOrderCode = null)
     {
         var cash = method is "PREPARE_CASH" or "CASH";
         if ((!cash && method != "QR") || (cash && !ObjectId.TryParse(staffId, out _)) ||
@@ -203,23 +203,40 @@ public partial class PaymentService
             return Present(prior);
         }
         if (active != null && active.Purpose != "BALANCE") throw new InvalidOperationException("PAYMENT.REVIEW");
-        if (active?.Status == "CASH_READY" && (!cash || staffId != active.StaffId))
+        if (active?.Status == "CASH_READY" && (staffId == null || staffId != active.StaffId))
             throw new InvalidOperationException("PAYMENT.BUSY");
-        if (cash && active?.Status == "PENDING")
-        {
-            await RefreshAsync(active, cancel: true);
-            if (active.Status == "PAID") return Present(active);
-            if (active.Status is not ("CANCELLED" or "EXPIRED")) throw new InvalidOperationException("PAYMENT.REVIEW");
-            active = null;
-        }
         var (invoice, due) = await OutstandingAsync(a);
         if (due == 0) return new(0, "PAID", 0, DateTime.UtcNow, null);
         if ((expected != null && expected != due) || (active != null && (active.Amount != due || active.InvoiceId != invoice.Id)))
             throw new InvalidOperationException("PAYMENT.BALANCE_CHANGED");
 
+        // Validate the invoice and amount before cancelling anything. A reopened QR
+        // may already have been paid or cancelled at the bank while the UI was closed.
+        if (active?.Status == "PENDING")
+        {
+            await RefreshAsync(active, cancel: cash);
+            if (active.Status == "PAID" || (!cash && active.Status == "PENDING")) return Present(active);
+            if (active.Status is not ("CANCELLED" or "EXPIRED")) throw new InvalidOperationException("PAYMENT.REVIEW");
+            active = null;
+        }
+        if (!cash && active == null) await RequireOnlineAsync();
+        if (active?.Status == "CASH_READY" && !cash)
+        {
+            // Reopening alone must never release a cashier's hold. Only the same
+            // collector can explicitly abandon this exact unpaid cash attempt.
+            if (cashOrderCode == null) return Present(active);
+            if (active.OrderCode != cashOrderCode || expected != due)
+                throw new InvalidOperationException("PAYMENT.BUSY");
+            await RequireOnlineAsync();
+            active.Status = "CANCELLED";
+            await SaveAsync(active);
+            active = null;
+        }
         if (method == "CASH")
         {
-            if (active?.Status != "CASH_READY" || expected != due) throw new InvalidOperationException("PAYMENT.NOT_READY");
+            if (active?.Status != "CASH_READY" || expected != due ||
+                (cashOrderCode != null && cashOrderCode != active.OrderCode))
+                throw new InvalidOperationException("PAYMENT.NOT_READY");
             await ApplyAsync(active, "CASH", $"cash:{active.OrderCode}");
             return Present(active);
         }
@@ -231,11 +248,7 @@ public partial class PaymentService
         order.Gross = invoice.TotalGross;
         order.Discount = invoice.TotalDiscount;
         order.Fee = invoice.OnlineFeeAmount;
-        if (!cash)
-        {
-            await RequireOnlineAsync();
-            return await StartAsync(order);
-        }
+        if (!cash) return await StartAsync(order);
         order.Status = "CASH_READY";
         order.Provider = "CASH";
         await Orders.InsertOneAsync(order);
