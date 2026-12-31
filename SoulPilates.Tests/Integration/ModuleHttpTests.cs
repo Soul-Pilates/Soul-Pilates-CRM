@@ -11,6 +11,25 @@ public sealed class ModuleHttpTests(MediaHttpFixture fixture) : IClassFixture<Me
 {
     private static string Id() => ObjectId.GenerateNewId().ToString();
 
+    [Fact]
+    public async Task Anonymous_promo_preview_redacts_missing_and_inactive_codes()
+    {
+        using var guest = fixture.Client();
+        var inactive = Id().ToUpperInvariant();
+        await fixture.Db.GetCollection<Promotion>("Promotions").InsertOneAsync(new Promotion
+        {
+            Code = inactive, IsActive = false, Type = "FIXED_OFF", Value = 10_000m
+        });
+        foreach (var code in new[] { inactive, Id() })
+        {
+            var response = await guest.PostAsJsonAsync("/api/promotions/preview",
+                new { code, subtotalVnd = 500_000m, productTypes = new[] { "PACKAGE" } });
+            response.EnsureSuccessStatusCode();
+            var result = await response.Content.ReadFromJsonAsync<PromoPreviewResult>();
+            Assert.Equal(new PromoPreviewResult(false, "This code can't be used on this cart.", null, 0, null), result);
+        }
+    }
+
     [Theory]
     [InlineData("/api/settings")]
     [InlineData("/api/stock-receipts")]
