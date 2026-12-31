@@ -74,6 +74,41 @@ public class PayOsTests : IClassFixture<MongoFixture>, IAsyncLifetime
         link.Qr!.Description, "in", link.Amount, DateTime.UtcNow.AddHours(7).ToString("yyyy-MM-dd HH:mm:ss"));
 
     [Fact]
+    public void SePay_accepts_minute_precision_in_creation_minute()
+    {
+        var created = new DateTime(2026, 12, 31, 10, 38, 19, 925, DateTimeKind.Utc);
+        var order = new PayOsAttempt { Purpose = "BALANCE", CreatedAt = created, ExpiresAt = created.AddMinutes(15) };
+        Assert.True(Config.IsWithinPaymentWindow("2026-12-31 17:38:00", order));
+        Assert.True(Config.IsWithinPaymentWindow("2026-12-31 17:38:50", order));
+        Assert.False(Config.IsWithinPaymentWindow("2026-12-31 17:37:00", order));
+        Assert.False(Config.IsWithinPaymentWindow("2026-12-31 17:38:10", order));
+        Assert.False(Config.IsWithinPaymentWindow("2026-12-31 17:53:20", order));
+        Assert.False(Config.IsWithinPaymentWindow(null, order));
+        order.CreatedAt = created.Date.AddHours(10).AddMinutes(38).AddSeconds(59).AddMilliseconds(999);
+        order.ExpiresAt = created.Date.AddHours(10).AddMinutes(53);
+        Assert.True(Config.IsWithinPaymentWindow("2026-12-31 17:38:00", order));
+        Assert.False(Config.IsWithinPaymentWindow("2026-12-31 17:38:01", order));
+        Assert.True(Config.IsWithinPaymentWindow("2026-12-31 17:38:59", order));
+        Assert.False(Config.IsWithinPaymentWindow("2026-12-31 17:53:00", order));
+    }
+
+    [Fact]
+    public async Task SePay_staff_balance_simulated_in_same_minute_completes_invoice_once()
+    {
+        var deposit = (await sePay.CreateIntentAsync(booking, "SEPAY_DEPOSIT", client)).Link!;
+        Assert.True(await sePay.ReceiveSePayAsync(Transfer(deposit, 1)));
+        var balance = await sePay.BalanceAsync(booking, null, staff, "QR", 350000);
+        var order = await Orders.Find(x => x.OrderCode == balance.OrderCode).SingleAsync();
+        var receipt = Transfer(balance, 2) with {
+            TransactionDate = order.CreatedAt.AddHours(7).ToString("yyyy-MM-dd HH:mm:00")
+        };
+        Assert.True(await sePay.ReceiveSePayAsync(receipt));
+        Assert.True(await sePay.ReceiveSePayAsync(receipt));
+        Assert.Equal("PAID", (await Bills.Find(x => x.Id == order.InvoiceId).SingleAsync()).Status);
+        Assert.Equal(2, await Payments.CountDocumentsAsync(x => x.InvoiceId == order.InvoiceId));
+    }
+
+    [Fact]
     public async Task SePay_deposit_balance_replay_and_recipient_checks()
     {
         var qr = (await sePay.CreateIntentAsync(booking, "SEPAY_DEPOSIT", client)).Link!;

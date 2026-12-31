@@ -17,6 +17,18 @@ public sealed class SePay(string? bin, string? account, string? name, string? ga
         Regex.IsMatch(account ?? "", @"\A[A-Za-z0-9]{1,19}\z") &&
         !string.IsNullOrWhiteSpace(gateway) && !string.IsNullOrWhiteSpace(secret);
 
+    public bool IsWithinPaymentWindow(string? transactionDate, PayOsAttempt order)
+    {
+        if (!DateTime.TryParseExact(transactionDate, "yyyy-MM-dd HH:mm:ss",
+            CultureInfo.InvariantCulture, DateTimeStyles.None, out var localTime)) return false;
+
+        var start = order.CreatedAt.AddHours(7);
+        if (localTime >= order.ExpiresAt.AddHours(7)) return false;
+        // SePay can report only the minute. Tolerate its start, never extend expiry.
+        var creationMinute = start.AddTicks(-(start.Ticks % TimeSpan.TicksPerMinute));
+        return localTime >= start.AddSeconds(-1) || localTime == creationMinute;
+    }
+
     public bool Authenticate(string timestamp, string signature, byte[] body)
     {
         if (!Configured || !long.TryParse(timestamp, NumberStyles.None, CultureInfo.InvariantCulture, out var seconds)
@@ -81,13 +93,11 @@ public partial class PaymentService
         {
             await using var gate = await PaymentLock.TakeAsync(_db, found.Scope);
             var order = await Orders.Find(o => o.OrderCode == number).FirstAsync();
-            var validTime = DateTime.TryParseExact(transfer.TransactionDate, "yyyy-MM-dd HH:mm:ss",
-                CultureInfo.InvariantCulture, DateTimeStyles.None, out var localTime) &&
-                localTime >= order.CreatedAt.AddHours(7).AddSeconds(-1) && localTime < order.ExpiresAt.AddHours(7);
             if (transfer.TransferType != "in" || !merchant.Matches(transfer, order.Qr)) reason = "WRONG_RECIPIENT_OR_DIRECTION";
             else if (amount != order.Amount) reason = "AMOUNT_MISMATCH";
             else if (order.Status == "PAID" && order.Reference == id) paid = true;
-            else if (order.Status != "PENDING" || !validTime || order.ExpiresAt <= DateTime.UtcNow) reason = "LATE_OR_DUPLICATE";
+            else if (order.Status != "PENDING" || order.ExpiresAt <= DateTime.UtcNow) reason = "LATE_OR_DUPLICATE";
+            else if (!merchant.IsWithinPaymentWindow(transfer.TransactionDate, order)) reason = "INVALID_TRANSACTION_TIME";
             else
             {
                 await ApplyAsync(order, "SEPAY", id);
