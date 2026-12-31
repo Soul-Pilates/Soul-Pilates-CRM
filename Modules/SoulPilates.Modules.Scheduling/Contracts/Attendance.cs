@@ -159,6 +159,13 @@ public class Attendance : BaseEntity
     /// </summary>
     public decimal? PromoDiscountAmount { get; set; }
 
+    // Only for list prices and package values. Payments and invoice lines are already net.
+    public decimal NetFromGross(decimal gross)
+    {
+        var referral = Math.Clamp(ReferralDiscountPct ?? 0m, 0m, 1m);
+        return Math.Max(0m, gross * (1m - referral) - Math.Max(0m, PromoDiscountAmount ?? 0m));
+    }
+
     /// <summary>
     /// Marks a first-time "bring a friend" booking: <see cref="Quantity"/> is 2
     /// but only one seat was charged (the friend is free). Kept as an explicit

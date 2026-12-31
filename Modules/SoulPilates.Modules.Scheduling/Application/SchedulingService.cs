@@ -441,6 +441,7 @@ internal sealed class SchedulingService : ISchedulingService
                         //  • actually paid → what they paid (a genuine full-price drop-in stays drop-in)
                         //  • unpaid but the client holds an active package for this format → package rate
                         //  • otherwise → drop-in
+                        var paidResolved = false;
                         decimal revBase = (session.DropInPrice ?? 0m) * qty;
 
                         if (att.PaymentMethod == "PACKAGE_CREDIT")
@@ -474,14 +475,13 @@ internal sealed class SchedulingService : ISchedulingService
                                     : linkedInv.OnlineFeeAmount;
                             }
 
-                            var paidResolved = false;
                             if (linkedInv is not null && linkedInv.Status == "PAID")
                             {
                                 var line = linkedInv.Lines.FirstOrDefault(l => l.AttendanceId == att.Id);
                                 if (line is not null)
                                 {
-                                    var lineTotal = line.UnitPrice * line.Quantity - line.LineDiscount;
-                                    if (lineTotal > 0m) { revBase = lineTotal; paidResolved = true; }
+                                    revBase = linkedInv.ClassLineRevenue(line, att.BookingSource == "WALK_IN" && att.ReferralDiscountPct > 0m);
+                                    paidResolved = true;
                                 }
                                 else
                                 {
@@ -504,16 +504,7 @@ internal sealed class SchedulingService : ISchedulingService
                             }
                         }
 
-                        // Apply referral discount
-                        var discountPct = att.ReferralDiscountPct.HasValue
-                            ? Math.Clamp(att.ReferralDiscountPct.Value, 0m, 1m)
-                            : 0m;
-                        var seatRev = revBase * (1m - discountPct);
-                        // Booking-page promo (e.g. bring-a-friend one free seat) nets
-                        // the discount off recorded revenue so commission follows real intake.
-                        if (att.PromoDiscountAmount is > 0m)
-                            seatRev = Math.Max(0m, seatRev - att.PromoDiscountAmount.Value);
-                        classRevenue += seatRev;
+                        classRevenue += paidResolved ? revBase : att.NetFromGross(revBase);
                     }
 
                     commissionEarned = classRevenue * commissionRate;
@@ -1589,8 +1580,7 @@ internal sealed class SchedulingService : ISchedulingService
             AmountPaid = actualPaid,
             AmountDueAtStudio = amountDue,
             Quantity = 1,
-            // Store the referral discount so the payroll service can apply
-            // it when computing the instructor's commission.
+            // Preserve the referral rate for audit and gross-price fallbacks.
             ReferralDiscountPct = clampedDiscountPct > 0m ? clampedDiscountPct : null,
         };
         // Seat already claimed atomically above; roll it back (and the credit) if
@@ -1627,7 +1617,7 @@ internal sealed class SchedulingService : ISchedulingService
             var invoice = new Invoice
             {
                 ClientId = clientId,
-                TotalDiscount = 0m,
+                TotalDiscount = discountAmount,
                 TotalTax = 0m,
                 IssueDate = DateTime.UtcNow,
                 Notes = invoiceNotes,
@@ -1638,10 +1628,8 @@ internal sealed class SchedulingService : ISchedulingService
                         ProductId = session.ClassBlueprintId ?? string.Empty,
                         Description = ClassFormatLabel(session.Format),
                         Quantity = 1,
-                        // Use the net (post-discount) price as UnitPrice so the
-                        // invoice total reflects what the client actually owes.
-                        UnitPrice = amount > 0 ? amount : expectedPrice,
-                        // Record the referral discount amount for auditability.
+                        // Billing subtracts LineDiscount when computing the line total.
+                        UnitPrice = amount > 0 ? amount + discountAmount : basePrice,
                         LineDiscount = discountAmount,
                         AttendanceId = attendance.Id,
                         CalendarSessionId = sessionId,

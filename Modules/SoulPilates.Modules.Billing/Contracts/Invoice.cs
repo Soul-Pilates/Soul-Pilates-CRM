@@ -71,4 +71,16 @@ public class Invoice : BaseEntity
     public decimal OnlineFeeAmount { get; set; }
 
     public List<InvoiceLine> Lines { get; set; } = new List<InvoiceLine>();
+
+    public decimal ClassLineRevenue(InvoiceLine line, bool isWalkInReferral)
+    {
+        var gross = line.UnitPrice * line.Quantity;
+        // Older single-seat POS invoices stored the net payment as UnitPrice and
+        // repeated the referral discount for display only. Respect the settled total.
+        if (isWalkInReferral && Lines.Count == 1 && line.Quantity == 1 && line.LineDiscount > 0m &&
+            TotalDiscount == 0m && TotalTax == 0m && TotalNet - OnlineFeeAmount == gross)
+            return gross;
+
+        return Math.Max(0m, gross - line.LineDiscount);
+    }
 }
