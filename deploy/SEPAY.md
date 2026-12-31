@@ -1,6 +1,10 @@
 # VietQR qua SePay
 
+Trên cả staging và production, nếu SePay gửi thời gian có giây bằng 00 trong đúng phút tạo QR, CRM chấp nhận mốc đầu phút đó. Các thời điểm khác giữ dung sai 1 giây. QR vẫn phải còn hiệu lực khi xử lý webhook. Giao dịch sai thời gian trên đơn đang chờ được ghi nhận với lý do `INVALID_TRANSACTION_TIME`.
+
 ## Chạy thử ở staging
+
+Với bản ghi thử đã bị từ chối, tạo giao dịch mô phỏng mới vì CRM giữ kết quả theo ID giao dịch. Nếu QR hết hạn, mở lại phần thu còn lại để lấy mã mới.
 
 1. Trong Test mode của SePay, chọn tài khoản nhận thử. Vào **Công ty → Cấu hình chung → Cấu trúc mã thanh toán**, bật tiền tố `SP`, loại **Số nguyên**, tối thiểu và tối đa đều 13 chữ số. Kiểm tra thử `SP1234567890123`. Dùng tài khoản chuyển khoản thường, không dùng VA riêng cho từng đơn.
 2. Áp dụng riêng khối `location = /api/payment/sepay/webhook` trong [staging.conf](nginx/staging.conf) vào vhost HTTPS của staging. Giữ giới hạn IP với các đường dẫn khác. Kiểm tra bằng `sudo nginx -t && sudo systemctl reload nginx`. Production đã proxy /api/.
