@@ -22,8 +22,7 @@ COPY SoulPilates.Core/                 SoulPilates.Core/
 COPY SoulPilates.Infrastructure/       SoulPilates.Infrastructure/
 COPY SoulPilates.Services/             SoulPilates.Services/
 COPY SoulPilates.API/                  SoulPilates.API/
-ARG PAYMENT_BUILD=STANDARD
-RUN dotnet publish -p:PaymentBuild=$PAYMENT_BUILD SoulPilates.API/SoulPilates.API.csproj \
+RUN dotnet publish SoulPilates.API/SoulPilates.API.csproj \
     -c Release \
     -o /app/publish \
     --no-restore \

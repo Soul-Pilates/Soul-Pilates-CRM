@@ -546,3 +546,17 @@ The baseline disposition table lives in `.agent/vulnerability-scan-2026-05-11.md
 ---
 
 *Alhamdulillah — Phase 4 closeout (operational-hardening trio complete).*
+
+## Local development
+
+Run from the repository root. If upgrading an existing local database, rename its existing local API env file to `studio.local.env` first. Keep its JWT secret and admin password. Only generate fresh credentials for a new local installation.
+
+```sh
+if [ ! -e studio.local.env ]; then
+  (umask 077; printf 'JwtSettings__Secret=%s\nAdminSeed__Password=%s\n' "$(openssl rand -hex 48)" "$(openssl rand -hex 14)" > studio.local.env)
+fi
+docker compose -f docker-compose.local.yml up -d --build
+docker compose -f docker-compose.local.yml ps
+```
+
+Open [Admin](http://localhost:4321/admin/login/) with `admin@studio.test` and the local seed password. The API listens on port 5080. This stack uses a separate MongoDB volume. For payment testing, follow [SePay Test mode on staging](SEPAY.md).
