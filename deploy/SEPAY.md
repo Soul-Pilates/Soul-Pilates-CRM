@@ -28,3 +28,25 @@ Với bản ghi thử đã bị từ chối, tạo giao dịch mô phỏng mới
 Cấu hình nằm trong SePaySettings của từng môi trường. Script đồng bộ danh mục không sao chép collection này. Không sao chép toàn bộ database production sang staging. Khóa được mã hóa bằng SettingsEncryptionHelper với JwtSettings:Secret. Trước khi xoay khóa JWT, hoàn tất các đơn đang mở và chuẩn bị nhập lại khóa webhook. Bản export JSON của CRM không chứa khóa này.
 
 Khi còn QR hiệu lực hoặc đơn đang ghi nhận, có thể tắt tạo QR mới nhưng chưa thể đổi BIN, ngân hàng, số tài khoản, tiền tố hoặc khóa ký. Việc tắt tạo QR không tắt tiếp nhận webhook. Khi chuyển tài khoản, đợi hết giao dịch chờ và kiểm tra lại cấu hình webhook phía SePay.
+
+## Số hóa đơn và mã chuyển khoản
+
+Ví dụ hóa đơn `SP-INV-261231-0002` có mã đặt cọc `SP2612310002001` và mã thu phần còn lại `SP2612310002002`. Giữ cấu hình SePay gồm tiền tố của studio và 13 chữ số. Sau tiền tố là ngày giữ số theo giờ Việt Nam (yyMMdd), thứ tự hóa đơn trong ngày (4 chữ số), rồi lần tạo QR (3 chữ số). Mở lại QR đang chờ không tăng số lần. QR hủy hoặc hết hạn không được cấp lại cho giao dịch khác. Thu tiền mặt không tiêu thụ hậu tố QR.
+
+Hệ thống giữ số khi tạo QR và chỉ tạo hóa đơn online khi xác nhận thanh toán. Ngày trên số có thể khác ngày phát hành nếu thanh toán qua nửa đêm. Đơn bỏ dở có thể để trống số. Mỗi ngày có tối đa 9.999 số, mỗi hóa đơn có tối đa 999 hậu tố. Khi hết số hệ thống dừng cấp, không quay vòng. Hóa đơn nhập từ ngoài không có định dạng chuẩn vẫn dùng mã QR độc lập. Không đổi số hóa đơn hay mã QR đã tạo trước khi triển khai.
+
+Trong Admin → Invoices, tìm bằng mã SePay đầy đủ hoặc mã tham chiếu ngân hàng của giao dịch thành công. Chi tiết khoản thu hiển thị mã QR và mã ngân hàng nếu có dữ liệu. Mã QR đã hủy liên kết với hóa đơn không chứng minh rằng khách đã thanh toán.
+
+### Trước khi triển khai
+
+Kiểm tra dữ liệu cũ trong mongosh trên từng môi trường. Nếu truy vấn sau trả về dòng, cần đối soát các số trùng trước khi triển khai vì MongoDB sẽ từ chối tạo chỉ mục duy nhất. Không tự đổi số hóa đơn đã phát hành.
+
+```javascript
+db.Invoices.aggregate([
+  { $match: { InvoiceNumber: { $gte: "SP-INV-", $lt: "SP-INV." } } },
+  { $group: { _id: "$InvoiceNumber", count: { $sum: 1 } } },
+  { $match: { count: { $gt: 1 } } }
+])
+```
+
+Triển khai đồng bộ các backend để tránh chạy song song hai cách cấp số. MongoDB tự tạo chỉ mục `ux_studio_invoice_number` và collection `InvoiceCounters`. Bộ đếm ngày khởi tạo từ số lớn nhất đang có trong ngày đó. Sao lưu và khôi phục InvoiceCounters cùng Invoices và PayOsAttempts, không xóa bộ đếm khi dọn đơn hết hạn.

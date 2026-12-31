@@ -5,7 +5,7 @@
       "pageSubtitle": "All studio transactions & billing records",
       "newInPos": "+ New in POS",
       "exportCsv": "📥 Export CSV",
-      "searchPlaceholder": "Search invoice #, client, notes…",
+      "searchPlaceholder": "Search invoice, SePay code, bank reference, client, notes…",
       "statusAll": "All statuses",
       "statusPaid": "Paid",
       "statusPartial": "Partial",

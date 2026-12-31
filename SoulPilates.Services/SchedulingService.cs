@@ -1101,15 +1101,7 @@ public class SchedulingService : ISchedulingService
                         }
                     };
 
-                    // We cannot inject IInvoiceService into this fire-and-forget
-                    // without a service locator pattern. Instead, use raw collection
-                    // insert. The invoice status calculation (UNPAID) is done by
-                    // CreateInvoiceAsync, but for this background path we do it manually.
-                    invoice.Status = "UNPAID";
-                    invoice.TotalGross = sessionFee * quantity;
-                    invoice.TotalNet = sessionFee * quantity;
-                    invoice.InvoiceNumber = $"SP-INV-{DateTime.UtcNow:yyMMdd}-{new Random().Next(1000, 9999)}";
-                    await _invoices.InsertOneAsync(invoice);
+                    await _invoiceService.CreateInvoiceAsync(invoice);
                 }
                 catch
                 {

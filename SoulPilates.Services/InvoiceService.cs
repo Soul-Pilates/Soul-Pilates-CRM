@@ -1,3 +1,5 @@
+using MongoDB.Bson;
+using System.Text.RegularExpressions;
 using MongoDB.Driver;
 using SoulPilates.Core.DTOs;
 using SoulPilates.Core.Entities;
@@ -44,6 +46,8 @@ public class InvoiceService : IInvoiceService
         _emailService = emailService;
         _skuService = skuService;
         _audit = audit;
+
+        InvoiceNumbers.EnsureIndex(_invoices);
 
         // P2-S10: unique (InvoiceId, PartnerId) so re-firing payment on the same
         // invoice replaces rather than duplicates the payout row.
@@ -99,11 +103,29 @@ public class InvoiceService : IInvoiceService
         invoice.TotalNet = invoice.TotalGross - invoice.TotalDiscount + invoice.TotalTax + invoice.OnlineFeeAmount;
         invoice.Status = "UNPAID";
 
-        await using (var numbering = await PaymentLock.TakeAsync(_db, "invoice-number"))
+        // The check-in worker and POS may both have observed no invoice yet.
+        // Acquire locks in a fixed order even for an invoice covering multiple bookings.
+        var gates = new List<PaymentLock>();
+        try
         {
+            foreach (var id in linked.Distinct().Order(StringComparer.Ordinal))
+                gates.Add(await PaymentLock.TakeAsync(_db, "invoice-attendance:" + id));
+            if (linked.Count > 0 && await _invoices.Find(i => i.Status != "VOIDED" &&
+                    i.Lines.Any(l => l.AttendanceId != null && linked.Contains(l.AttendanceId))).AnyAsync())
+                throw new InvalidOperationException("INVOICE.BOOKING_ALREADY_INVOICED");
+
             if (string.IsNullOrWhiteSpace(invoice.InvoiceNumber))
-                invoice.InvoiceNumber = await GenerateInvoiceNumberAsync(invoice.IssueDate);
+            {
+                var numbers = new InvoiceNumbers(_db);
+                var reserved = invoice.PaymentMethod == "SEPAY" && invoice.Id != null
+                    ? await numbers.ReservedAsync(invoice.Id) : null;
+                invoice.InvoiceNumber = reserved ?? await numbers.NextAsync(invoice.IssueDate);
+            }
             await _invoices.InsertOneAsync(invoice);
+        }
+        finally
+        {
+            foreach (var gate in gates) await gate.DisposeAsync();
         }
 
         // P4-S04 — audit the new invoice. EntityLabel = the human-readable number
@@ -602,28 +624,6 @@ public class InvoiceService : IInvoiceService
     }
 
     /// <summary>
-    /// Produces a human-readable, monotonically-ordered invoice number
-    /// in the form <c>SP-INV-YYMMDD-NNNN</c>, where NNNN is the next sequence
-    /// for that calendar day (UTC). Format mirrors the booking-reference style
-    /// already documented in <c>_AGENT_NOTES.md</c>.
-    /// </summary>
-    private async Task<string> GenerateInvoiceNumberAsync(DateTime issueDate)
-    {
-        var dayPrefix = $"SP-INV-{issueDate.ToUniversalTime():yyMMdd}-";
-
-        // Count existing invoices with the same prefix to derive the next sequence.
-        // Uses a regex match on InvoiceNumber so we don't need a separate counter collection
-        // (acceptable given studio scale; will be revisited if sequencing becomes a hot path).
-        var filter = Builders<Invoice>.Filter.Regex(
-            i => i.InvoiceNumber,
-            new MongoDB.Bson.BsonRegularExpression($"^{dayPrefix}"));
-
-        var existingForDay = await _invoices.CountDocumentsAsync(filter);
-        var sequence = (existingForDay + 1).ToString("D4", CultureInfo.InvariantCulture);
-
-        return dayPrefix + sequence;
-    }
-    /// <summary>
     /// P3-S14: deduct per-variant merchandise stock once per paid invoice.
     /// Idempotent via <see cref="Invoice.StockDeductedAt"/>. Aggregates qty
     /// per SKU first so two cart lines pointing at the same variant collapse
@@ -725,7 +725,7 @@ public class InvoiceService : IInvoiceService
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
             var s = query.Search.Trim();
-            var regex = new MongoDB.Bson.BsonRegularExpression(s, "i");
+            var regex = new BsonRegularExpression(Regex.Escape(s), "i");
 
             // Pre-query clients matching the search term so we can include them in the MongoDB filter
             var matchingClientIds = await _clients.Find(
@@ -740,6 +740,8 @@ public class InvoiceService : IInvoiceService
             if (matchingClientIds.Count > 0)
                 searchOr.Add(fb.In(i => i.ClientId, matchingClientIds!));
 
+            var sePayIds = await FindSePayInvoicesAsync(s);
+            if (sePayIds.Count > 0) searchOr.Add(fb.In(i => i.Id, sePayIds));
             filter &= fb.Or(searchOr);
         }
         if (query.HasBookingLink == true)
@@ -841,6 +843,26 @@ public class InvoiceService : IInvoiceService
         };
     }
 
+    private IMongoCollection<PayOsAttempt> OnlineOrders => _db.GetCollection<PayOsAttempt>("PayOsAttempts");
+    private IMongoCollection<BsonDocument> SePayEvents => _db.GetCollection<BsonDocument>("SePayEvents");
+
+    private async Task<List<string>> FindSePayInvoicesAsync(string term)
+    {
+        var refs = await SePayEvents.Find(Builders<BsonDocument>.Filter.Eq("Success", true) &
+                Builders<BsonDocument>.Filter.Regex("ReferenceCode", new BsonRegularExpression("^" + Regex.Escape(term) + "$", "i")))
+            .Project(Builders<BsonDocument>.Projection.Include("OrderCode")).ToListAsync();
+        var codes = refs.Select(x => x["OrderCode"].AsInt64).ToList();
+        var upper = term.ToUpperInvariant();
+        var f = Builders<PayOsAttempt>.Filter;
+        var match = f.In(o => o.OrderCode, codes);
+        var isCode = Regex.IsMatch(upper, @"\A[A-Z]{2,6}[0-9]{13}\z");
+        if (isCode)
+            match |= f.Eq(o => o.OrderCode, long.Parse(upper[^13..], CultureInfo.InvariantCulture)) &
+                f.Eq("Qr.Description", upper);
+        if (codes.Count == 0 && !isCode) return [];
+        return await OnlineOrders.Find(f.Eq(o => o.Provider, "SEPAY") & match).Project(o => o.InvoiceId).ToListAsync();
+    }
+
     // ━━ Invoice Detail ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
     public async Task<InvoiceDetailDto?> GetInvoiceDetailAsync(string id)
@@ -862,6 +884,12 @@ public class InvoiceService : IInvoiceService
         // Get payments
         var payments = await _payments.Find(p => p.InvoiceId == id).SortBy(p => p.PaymentDate).ToListAsync();
         var totalPaid = payments.Sum(p => p.AmountPaid);
+
+        var transfers = (await OnlineOrders.Find(o => o.InvoiceId == id && o.Provider == "SEPAY" && o.Status == "PAID")
+            .ToListAsync()).ToDictionary(o => o.PaymentId);
+        var eventIds = transfers.Values.Select(o => o.Reference).OfType<string>().ToArray();
+        var references = (await SePayEvents.Find(Builders<BsonDocument>.Filter.In("_id", eventIds)).ToListAsync())
+            .ToDictionary(e => e["_id"].AsString, e => e.GetValue("ReferenceCode", "").AsString);
 
         // Staff can correct the recorded tender. The booking remains the source
         // of truth for whether this invoice must use deposit balance collection.
@@ -907,6 +935,9 @@ public class InvoiceService : IInvoiceService
             }).ToList(),
             Payments = payments.Select(p => new InvoicePaymentDto
             {
+                SePayCode = transfers.GetValueOrDefault(p.Id!)?.Qr?.Description,
+                PaymentPurpose = transfers.GetValueOrDefault(p.Id!)?.Purpose,
+                BankReference = references.GetValueOrDefault(transfers.GetValueOrDefault(p.Id!)?.Reference ?? ""),
                 IsReversed = reversed.Contains(p.Id),
                 ReversesPaymentId = p.ReversesPaymentId,
                 ReversalReason = p.ReversalReason,

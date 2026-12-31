@@ -18,7 +18,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   <div class="card" style="margin-bottom:var(--space-lg);">
     <div class="card-body" style="padding:var(--space-md) var(--space-lg);">
       <div class="inv-filters">
-        <input type="search" class="form-control" id="fSearch" placeholder="Search invoice #, client, notes…" data-i18n-placeholder="admin.invoices.searchPlaceholder" style="min-width:200px;flex:1;" />
+        <input type="search" class="form-control" id="fSearch" placeholder="Search invoice, SePay code, bank reference, client, notes…" data-i18n-placeholder="admin.invoices.searchPlaceholder" style="min-width:200px;flex:1;" />
         <select class="form-control" id="fStatus" style="width:auto;">
           <option value="" data-i18n="admin.invoices.statusAll">All statuses</option>
           <option value="PAID" data-i18n="admin.invoices.statusPaid">Paid</option>
@@ -393,6 +393,12 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       let paymentsHtml;
       if (inv.payments.length > 0) {
         paymentsHtml = inv.payments.map(p => {
+          const purposes = { DEPOSIT: local("Deposit", "Đặt cọc"), BALANCE: local("Balance", "Thu còn lại"),
+            FULL: local("Full payment", "Thanh toán đủ"), PACKAGE: local("Package", "Mua gói") };
+          const transfer = p.sePayCode ? `<div class="text-muted" style="overflow-wrap:anywhere">
+            ${esc(purposes[p.paymentPurpose] || "SePay")} · <code>${esc(p.sePayCode)}</code>
+            ${p.bankReference ? `<br>${local("Bank reference", "Mã ngân hàng")}: ${esc(p.bankReference)}` : ""}
+          </div>` : "";
           const isStripe = (p.paymentMethod || '').toUpperCase().includes('STRIPE');
           const feeNote = (isStripe && inv.onlineFeeAmount > 0)
             ? ` <span style="font-size:10px;color:var(--color-text-muted);">(${t('admin.invoices.inclVat', { amount: fmt(inv.onlineFeeAmount) })})</span>`
@@ -400,7 +406,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           return `
           <tr${p.amountPaid < 0 ? ' style="color:var(--color-danger);"' : ''}>
             <td class="text-sm">${new Date(p.paymentDate).toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric' })}</td>
-            <td class="text-sm">${esc(p.paymentMethod)}${p.isReversed ? local(" · Reversed", " · Đã hoàn tác") : ""}${p.reversesPaymentId ? ` · ${local("Cash reversal", "Hoàn tác tiền mặt")}<div class="text-muted">${esc(p.reversalReason)}</div>` : ""}${canEditMethod && !p.isReversed && p.amountPaid > 0 ? ` <button class="btn btn-secondary btn-sm" style="padding:1px 8px;font-size:11px;margin-left:6px;" onclick="showMethodForm('${id}','${p.id}','${p.paymentMethod}')">${t('admin.invoices.changeMethod')}</button>` : ''}</td>
+            <td class="text-sm">${esc(p.paymentMethod)}${p.isReversed ? local(" · Reversed", " · Đã hoàn tác") : ""}${p.reversesPaymentId ? ` · ${local("Cash reversal", "Hoàn tác tiền mặt")}<div class="text-muted">${esc(p.reversalReason)}</div>` : ""}${canEditMethod && !p.isReversed && p.amountPaid > 0 ? ` <button class="btn btn-secondary btn-sm" style="padding:1px 8px;font-size:11px;margin-left:6px;" onclick="showMethodForm('${id}','${p.id}','${p.paymentMethod}')">${t('admin.invoices.changeMethod')}</button>` : ''}${transfer}</td>
             <td class="text-sm font-semibold" style="text-align:right;font-variant-numeric:tabular-nums;">${p.amountPaid < 0 ? '(' + fmt(-p.amountPaid) + ')' : fmt(p.amountPaid)}${feeNote}</td>
           </tr>`;
         }).join('');
