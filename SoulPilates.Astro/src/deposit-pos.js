@@ -2,11 +2,20 @@ import { local, balance, review, checkout } from "./payos.js";
 const api = import.meta.env.PUBLIC_API_URL;
 const vnd = amount => amount.toLocaleString("vi-VN") + " ₫";
 
+const depositStyle = `
+    position: fixed; inset: 0; margin: auto; box-sizing: border-box;
+    width: min(420px, 90vw); max-height: 90dvh; overflow: auto;
+    border: none; border-radius: 20px; padding: 28px;
+    color: var(--color-text); background: var(--color-surface, white);
+  `;
+
 // A corrected payment label must not change how a deposit is collected.
 export function isDeposit(inv) {
   return inv.isOnlineDeposit ?? (inv.lines.some(l => l.attendanceId) &&
     inv.payments.some(p => ["PAYOS", "STRIPE"].includes(p.paymentMethod)));
 }
+
+export const hasRefund = inv => inv.payments.some(p => p.amountPaid < 0 && !p.reversesPaymentId);
 
 export async function loadInvoice(id, token) {
   const response = await fetch(api + "/api/invoice/" + encodeURIComponent(id), {
@@ -29,18 +38,13 @@ export async function collectDeposit(id, token, onPaid, { openQr = false, onOpen
     if (openQr) throw new Error();
     return inv;
   }
-  if (inv.status !== "PARTIAL" || inv.payments.some(p => p.amountPaid < 0)) throw new Error();
+  if (inv.status !== "PARTIAL" || hasRefund(inv)) throw new Error();
 
   if (document.querySelector("dialog.sp-deposit[open]")) return;
   onOpen?.(inv);
   const dialog = document.createElement("dialog");
   dialog.className = "sp-deposit";
-  dialog.style.cssText = `
-    position: fixed; inset: 0; margin: auto; box-sizing: border-box;
-    width: min(420px, 90vw); max-height: 90dvh; overflow: auto;
-    border: none; border-radius: 20px; padding: 28px;
-    color: var(--color-text); background: var(--color-surface, white);
-  `;
+  dialog.style.cssText = depositStyle;
   dialog.innerHTML = `
     <style>dialog.sp-deposit [hidden] { display: none !important; }</style>
     <small></small><h2 style="margin:12px 0"></h2>
@@ -77,12 +81,22 @@ export async function collectDeposit(id, token, onPaid, { openQr = false, onOpen
     clearInterval(timer);
     qr.hidden = cash.hidden = true;
   }
-  function paid() {
+  async function paid() {
     if (stopped) return;
     stop();
     title.textContent = local("Paid", "Đã thanh toán");
     message.textContent = local("Do not collect any more money.", "Không thu thêm tiền.");
     onPaid();
+    try {
+      const settled = await loadInvoice(id, token);
+      if (!dialog.open) return;
+      addCashUndo(dialog.querySelector("div"), settled, token, async openQr => {
+        dialog.close();
+        await onPaid();
+        try { await collectDeposit(id, token, onPaid, { openQr, onOpen }); }
+        catch { alert(review()); }
+      });
+    } catch { /* The invoice remains the durable entry point. */ }
   }
   const timer = setInterval(async () => {
     if (busy || stopped || !dialog.open) return;
@@ -151,4 +165,81 @@ export async function collectDeposit(id, token, onPaid, { openQr = false, onOpen
   qr.onclick = () => collect("QR");
   cash.onclick = () => collect(hold ? "CASH" : "PREPARE_CASH");
   if (openQr) await collect("QR");
+}
+
+// A tender correction does not reopen an invoice. This action posts an offsetting
+// entry for one specific verified cash balance before offering another collection.
+export function addCashUndo(container, inv, token, onUpdated) {
+  if (!["admin", "accountant"].includes(window.__userRole)) return;
+  const payment = inv.payments.find(p => p.canUndoCashBalance);
+  if (!payment || inv.status !== "PAID") return;
+  const trigger = document.createElement("button");
+  trigger.type = "button";
+  trigger.className = "btn btn-secondary btn-sm";
+  trigger.textContent = local("Undo cash balance", "Hoàn tác thu tiền mặt") + " · " + vnd(payment.amountPaid);
+  container.prepend(trigger);
+  trigger.onclick = () => {
+    const modal = document.createElement("dialog");
+    modal.className = "sp-deposit";
+    modal.style.cssText = depositStyle;
+    modal.setAttribute("aria-labelledby", "undoCashTitle");
+    modal.innerHTML = `
+      <form>
+        <small></small>
+        <h2 id="undoCashTitle" style="margin:12px 0"></h2>
+        <p style="margin-bottom:16px">${local(
+          "Only undo if no cash was received. The deposit and booking stay in place. No refund is sent.",
+          "Chỉ hoàn tác nếu chưa nhận tiền mặt. Hệ thống giữ nguyên tiền cọc và chỗ đã đặt. Thao tác này không hoàn tiền cho khách.")}</p>
+        <label style="display:block">${local("Reason (required)", "Lý do (bắt buộc)")}
+          <textarea class="form-control" required maxlength="500" rows="2" style="width:100%;margin:6px 0 16px"></textarea>
+        </label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-primary" type="submit" value="qr">${local("Undo and open VietQR", "Hoàn tác và mở VietQR")}</button>
+          <button class="btn btn-secondary" type="submit" value="undo">${local("Undo only", "Chỉ hoàn tác")}</button>
+          <button class="btn btn-ghost" type="button">${local("Cancel", "Hủy")}</button>
+        </div>
+        <p role="alert" style="margin-top:12px"></p>
+      </form>`;
+    modal.querySelector("small").textContent = inv.invoiceNumber + " · " + inv.clientName;
+    modal.querySelector("h2").textContent = trigger.textContent;
+    const form = modal.querySelector("form");
+    const note = form.querySelector("textarea");
+    const error = form.querySelector("[role=alert]");
+    let busy = false;
+    form.querySelector("[type=button]").onclick = () => modal.close();
+    modal.oncancel = e => { if (busy) e.preventDefault(); };
+    modal.onclose = () => modal.remove();
+    form.onsubmit = async e => {
+      e.preventDefault();
+      if (busy) return;
+      const reason = note.value.trim();
+      if (!reason) {
+        error.textContent = local("Enter a reason.", "Vui lòng nhập lý do.");
+        return;
+      }
+      const openQr = e.submitter?.value === "qr";
+      busy = true;
+      form.querySelectorAll("button").forEach(b => b.disabled = true);
+      error.textContent = local("Checking invoice…", "Đang kiểm tra hóa đơn…");
+      try {
+        const res = await fetch(api + "/api/invoice/" + encodeURIComponent(inv.id) +
+          "/payments/" + encodeURIComponent(payment.id) + "/undo-cash-balance", {
+          method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+          body: JSON.stringify({ reason })
+        });
+        if (!res.ok) throw new Error();
+      } catch {
+        busy = false;
+        form.querySelector("[type=button]").disabled = false;
+        error.textContent = local("Undo not confirmed. Reopen the invoice and check before collecting again.",
+          "Chưa xác nhận được hoàn tác. Mở lại hóa đơn và kiểm tra trước khi thu tiếp.");
+        return;
+      }
+      modal.close();
+      trigger.remove();
+      await onUpdated(openQr);
+    };
+    document.body.append(modal);
+    modal.showModal();
+  };
 }

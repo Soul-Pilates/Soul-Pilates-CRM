@@ -144,6 +144,65 @@ public class PayOsTests : IClassFixture<MongoFixture>, IAsyncLifetime
         Assert.Equal("BOOKED", (await Bookings.Find(_ => true).SingleAsync()).Status);
     }
 
+    [Fact]
+    public async Task Cash_undo_preserves_deposit_and_allows_one_new_qr_settlement()
+    {
+        var clients = Rows<Client>("Clients");
+        await clients.InsertOneAsync(new Client { Id = client, FullName = "Demo", LifetimeValue = 100 });
+        await Deposit();
+        await Cash();
+        var paid = await Cash("CASH");
+        var order = await Orders.Find(o => o.OrderCode == paid.OrderCode).SingleAsync();
+        Task Undo() => service.UndoCashBalanceAsync(order.InvoiceId, order.PaymentId, staff, "Wrong button");
+        var detail = await invoices.GetInvoiceDetailAsync(order.InvoiceId);
+        Assert.Equal(order.PaymentId, detail!.Payments.Single(p => p.CanUndoCashBalance).Id);
+        await Task.WhenAll(Undo(), Undo());
+        var reopened = await invoices.GetInvoiceDetailAsync(order.InvoiceId);
+        Assert.Equal("PARTIAL", reopened!.Status);
+        Assert.Equal(150000m, reopened.TotalPaid);
+        Assert.Equal(350000m, reopened.BalanceDue);
+        Assert.Equal(150100m, (await clients.Find(_ => true).SingleAsync()).LifetimeValue);
+        Assert.Equal(350000m, (await Bookings.Find(_ => true).SingleAsync()).AmountDueAtStudio);
+        Assert.Equal(-350000m, reopened.Payments.Single(p => p.ReversesPaymentId == order.PaymentId).AmountPaid);
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            invoices.UpdatePaymentMethodAsync(order.InvoiceId, order.PaymentId, "PAYOS", "wrong"));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Cash("CASH"));
+        var qr = await Qr();
+        Assert.Equal(350000m, qr.Amount);
+        await service.WebhookAsync(gateway.Pay(qr.OrderCode));
+        await Undo();
+        await CheckPaid();
+        Assert.Equal(500100m, (await clients.Find(_ => true).SingleAsync()).LifetimeValue);
+        Assert.Equal(4, await Payments.CountDocumentsAsync(_ => true));
+    }
+
+    [Fact]
+    public async Task Cannot_undo_deposit_or_bank_payment()
+    {
+        var deposit = await Deposit();
+        var original = await Orders.Find(x => x.OrderCode == deposit.OrderCode).SingleAsync();
+        Task Undo(PayOsAttempt o) => service.UndoCashBalanceAsync(o.InvoiceId, o.PaymentId, staff, "test");
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Undo(original));
+        var qr = await Qr();
+        await service.WebhookAsync(gateway.Pay(qr.OrderCode));
+        var bank = await Orders.Find(x => x.OrderCode == qr.OrderCode).SingleAsync();
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Undo(bank));
+        await CheckPaid();
+    }
+
+    [Fact]
+    public async Task Cannot_undo_cash_after_refund()
+    {
+        await Deposit();
+        await Cash();
+        var paid = await Cash("CASH");
+        var order = await Orders.Find(o => o.OrderCode == paid.OrderCode).SingleAsync();
+        await invoices.RefundInvoiceAsync(order.InvoiceId, 50000, "CASH", "refund");
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            service.UndoCashBalanceAsync(order.InvoiceId, order.PaymentId, staff, "wrong"));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Qr());
+    }
+
     private async Task<PayOsLink> Deposit()
     {
         var order = (await service.CreateIntentAsync(booking, "PAYOS_DEPOSIT", client)).Link!;

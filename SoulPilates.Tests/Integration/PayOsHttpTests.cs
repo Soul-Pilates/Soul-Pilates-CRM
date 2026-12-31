@@ -247,9 +247,10 @@ public sealed class PayOsHttpTests(PayOsHttpFixture fixture) : IClassFixture<Pay
     }
 
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task Deposit_then_balance_is_collected_once_on_the_original_invoice(bool switchToCash)
+    [InlineData(true, false)]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public async Task Deposit_then_balance_is_collected_once_on_the_original_invoice(bool switchToCash, bool undoCash)
     {
         await EnableMerchantAsync();
         var customer = ObjectId.GenerateNewId().ToString();
@@ -322,9 +323,6 @@ public sealed class PayOsHttpTests(PayOsHttpFixture fixture) : IClassFixture<Pay
 
         Assert.Equal(links[0].GetProperty("qr").GetRawText(), links[1].GetProperty("qr").GetRawText());
         var balanceId = links[0].GetProperty("orderCode").GetInt64();
-        var balanceReceipt = PayOsHttpFixture.Signed(new { code = "00", amount = 700000, currency = "VND", orderCode = balanceId,
-                paymentLinkId = $"link{balanceId}", reference = $"receipt{balanceId}" },
-            $"amount=700000&code=00&currency=VND&orderCode={balanceId}&paymentLinkId=link{balanceId}&reference=receipt{balanceId}");
         if (switchToCash)
         {
             var prepare = await desk.PostAsJsonAsync(Balance, new { attendanceId = booking.Id, method = "PREPARE_CASH", expected = 700000 });
@@ -335,6 +333,27 @@ public sealed class PayOsHttpTests(PayOsHttpFixture fixture) : IClassFixture<Pay
             Assert.Equal(HttpStatusCode.Conflict, (await secondDesk.PostAsJsonAsync(Balance, cash)).StatusCode);
             (await desk.PostAsJsonAsync(Balance, cash)).EnsureSuccessStatusCode();
         }
+        if (undoCash)
+        {
+            var settled = await desk.GetFromJsonAsync<JsonElement>($"/api/invoice/{invoice.Id}");
+            var cashRow = settled.GetProperty("payments").EnumerateArray().Single(p => p.GetProperty("canUndoCashBalance").GetBoolean());
+            var cashId = cashRow.GetProperty("id").GetString();
+            var route = $"/api/invoice/{invoice.Id}/payments/{cashId}/undo-cash-balance";
+            using var admin = fixture.Client("Admin");
+            for (var i = 0; i < 2; i++)
+                Assert.Equal(HttpStatusCode.NoContent, (await admin.PostAsJsonAsync(route, new { reason = "wrong button" })).StatusCode);
+            var reopened = await desk.GetFromJsonAsync<JsonElement>($"/api/invoice/{invoice.Id}");
+            Assert.Equal(700000, reopened.GetProperty("balanceDue").GetDecimal());
+            var next = await desk.PostAsJsonAsync(Balance, request);
+            var replacement = await next.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<JsonElement>();
+            Assert.Equal(700000, replacement.GetProperty("amount").GetDecimal());
+            var newId = replacement.GetProperty("orderCode").GetInt64();
+            Assert.NotEqual(balanceId, newId);
+            balanceId = newId;
+        }
+        var balanceReceipt = PayOsHttpFixture.Signed(new { code = "00", amount = 700000, currency = "VND", orderCode = balanceId,
+                paymentLinkId = $"link{balanceId}", reference = $"receipt{balanceId}" },
+            $"amount=700000&code=00&currency=VND&orderCode={balanceId}&paymentLinkId=link{balanceId}&reference=receipt{balanceId}");
         // Includes the case of a late bank transfer following a cash collection.
         fixture.Transfer(balanceId);
         for (var i = 0; i < 2; i++)
@@ -343,11 +362,13 @@ public sealed class PayOsHttpTests(PayOsHttpFixture fixture) : IClassFixture<Pay
         Assert.Equal(invoice.Id, final.Id);
         Assert.Equal("PAID", final.Status);
         var payments = await fixture.Db.GetCollection<Payment>("Payments").Find(x => x.InvoiceId == invoice.Id).ToListAsync();
-        Assert.Equal(2, payments.Count);
+        Assert.Equal(undoCash ? 4 : 2, payments.Count);
         Assert.Equal(1000000m, payments.Sum(x => x.AmountPaid));
-        Assert.Equal(switchToCash ? "CASH" : "PAYOS", payments.Single(x => x.AmountPaid == 700000).PaymentMethod);
+        var cashFinal = switchToCash && !undoCash;
+        Assert.Equal(cashFinal ? 700000m : 0m, payments.Where(x => x.PaymentMethod == "CASH").Sum(x => x.AmountPaid));
+        Assert.Equal(cashFinal ? 300000m : 1000000m, payments.Where(x => x.PaymentMethod == "PAYOS").Sum(x => x.AmountPaid));
         var reviews = await fixture.Db.GetCollection<PaymentReview>("PaymentReviews").Find(x => x.InvoiceId == invoice.Id).ToListAsync();
-        Assert.Equal(switchToCash ? 1 : 0, reviews.Count);
+        Assert.Equal(cashFinal ? 1 : 0, reviews.Count);
         var updated = await fixture.Db.GetCollection<Attendance>("Attendances").Find(a => a.Id == booking.Id).SingleAsync();
         Assert.Equal("BOOKED", updated.Status);
         Assert.Equal(0m, updated.AmountDueAtStudio);
@@ -356,5 +377,15 @@ public sealed class PayOsHttpTests(PayOsHttpFixture fixture) : IClassFixture<Pay
         Assert.Equal(0, deskView.GetProperty("balanceDue").GetDecimal());
         Assert.Equal(0, webView[0].GetProperty("amountDueAtStudio").GetDecimal());
         Assert.Equal(1000000, webView[0].GetProperty("amountPaid").GetDecimal());
+        if (cashFinal)
+        {
+            var cashId = payments.Single(p => p.PaymentMethod == "CASH").Id;
+            var undo = $"/api/invoice/{invoice.Id}/payments/{cashId}/undo-cash-balance";
+            var requestUndo = new { reason = "Wrong button" };
+            Assert.Equal(HttpStatusCode.Forbidden, (await desk.PostAsJsonAsync(undo, requestUndo)).StatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest, (await accountant.PostAsJsonAsync(undo, new { reason = " " })).StatusCode);
+            // A late bank transfer is already in review. Do not reopen collection.
+            Assert.Equal(HttpStatusCode.Conflict, (await accountant.PostAsJsonAsync(undo, requestUndo)).StatusCode);
+        }
     }
 }

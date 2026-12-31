@@ -75,6 +75,17 @@ Với lớp 1.000.000đ và cọc 300.000đ, mở cùng lịch trên tài khoả
 - Khi khách đã chuyển, không dùng nút xác nhận tiền mặt để xử lý chậm thông báo. Đợi tác vụ tra cứu hoặc đối chiếu với MB. QR thu số dư hết hạn không hủy lịch đã đặt.
 - Nếu có giao dịch trùng, thiếu, thừa, đến muộn hoặc không khớp đơn, giữ chứng từ và chuyển đối soát. Hoàn tiền thực tế là thao tác riêng cần được xác nhận.
 
+### Hoàn tác xác nhận tiền mặt nhầm
+
+Chỉ dùng khi quầy đã bấm xác nhận thu phần còn lại nhưng thực tế **chưa nhận tiền mặt**. Nếu khách đã chuyển khoản, có tranh chấp hoặc quầy đã nhận tiền, hãy dừng và đối soát trước.
+
+1. Admin hoặc Accountant mở màn hình vừa xác nhận ở POS hoặc vào Invoices và chọn hóa đơn gốc.
+2. Chọn **Hoàn tác thu tiền mặt**. Kiểm tra tên khách, số hóa đơn và số tiền, rồi nhập lý do.
+3. Chọn **Hoàn tác và mở VietQR** để thu lại qua payOS hoặc **Chỉ hoàn tác** để giữ số dư chờ thu.
+4. Kiểm tra hóa đơn trở lại PARTIAL. Khoản cọc và buổi học vẫn còn. Dòng CASH gốc được đánh dấu đã hoàn tác và có một dòng âm tương ứng. Sau khi payOS xác nhận, hóa đơn trở lại PAID và số dư bằng 0.
+
+Nếu không mở được QR sau khi hoàn tác, tải lại hóa đơn và kiểm tra số dư trước khi mở lại VietQR. Không sửa thủ công nhãn CASH thành PAYOS để thay thế bước thu tiền. Việc hoàn tác không thu hồi biên nhận khách đã nhận trước đó và không gửi tiền ra ngoài.
+
 ### Thời hạn sử dụng
 
 - QR đặt lịch hết hạn theo thời gian giữ chỗ và muộn nhất là lúc lớp bắt đầu. QR mua gói và trả số dư có hạn 15 phút. CRM trả lại kết quả mua gói vừa thành công trong vòng 2 phút nếu cùng khách gửi lại yêu cầu mua cùng gói.

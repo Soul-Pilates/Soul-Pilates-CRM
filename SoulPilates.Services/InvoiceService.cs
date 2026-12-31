@@ -865,10 +865,14 @@ public class InvoiceService : IInvoiceService
         // Staff can correct the recorded tender. The booking remains the source
         // of truth for whether this invoice must use deposit balance collection.
         var attendanceId = inv.Lines.Count == 1 ? inv.Lines[0].AttendanceId : null;
-        var isOnlineDeposit = inv.Status == "PARTIAL" && !string.IsNullOrEmpty(attendanceId) &&
+        var isOnlineDeposit = inv.Status is "PAID" or "PARTIAL" && !string.IsNullOrEmpty(attendanceId) &&
             await _attendances.Find(a => a.Id == attendanceId && a.ClientId == inv.ClientId &&
                 (a.PaymentMethod == "PAYOS_DEPOSIT" || a.PaymentMethod == "STRIPE_DEPOSIT")).AnyAsync();
 
+        var reversed = payments.Where(p => p.ReversesPaymentId != null).Select(p => p.ReversesPaymentId).ToHashSet();
+        var canUndo = isOnlineDeposit && inv.Status == "PAID" && totalPaid == inv.TotalNet &&
+            inv.RefereePartnerId == null && inv.Lines[0].ProductTypeSnapshot != "MERCHANDISE" &&
+            !payments.Any(p => p.AmountPaid < 0 && p.ReversesPaymentId == null);
         return new InvoiceDetailDto
         {
             IsOnlineDeposit = isOnlineDeposit,
@@ -902,6 +906,11 @@ public class InvoiceService : IInvoiceService
             }).ToList(),
             Payments = payments.Select(p => new InvoicePaymentDto
             {
+                IsReversed = reversed.Contains(p.Id),
+                ReversesPaymentId = p.ReversesPaymentId,
+                ReversalReason = p.ReversalReason,
+                CanUndoCashBalance = canUndo && !reversed.Contains(p.Id) && p.AmountPaid > 0 &&
+                    p.PaymentMethod == "CASH" && p.SettlementReference?.StartsWith("CASH:cash:", StringComparison.Ordinal) == true,
                 Id = p.Id!,
                 PaymentDate = p.PaymentDate,
                 AmountPaid = p.AmountPaid,
@@ -1045,6 +1054,7 @@ public class InvoiceService : IInvoiceService
 
     public async Task<InvoiceDetailDto> UpdatePaymentMethodAsync(string invoiceId, string paymentId, string newMethod, string? reason)
     {
+        await using var gate = await PaymentLock.TakeAsync(_db, "invoice:" + invoiceId);
         newMethod = newMethod.Trim().ToUpperInvariant();
         if (!ValidCorrectedPaymentMethods.Contains(newMethod))
             throw new InvalidOperationException($"'{newMethod}' is not a valid payment method.");
@@ -1054,6 +1064,9 @@ public class InvoiceService : IInvoiceService
         var payment = await _payments.Find(p => p.Id == paymentId && p.InvoiceId == invoiceId).FirstOrDefaultAsync()
             ?? throw new InvalidOperationException("Payment not found on this invoice.");
 
+        if (payment.ReversesPaymentId != null ||
+            await _payments.Find(p => p.InvoiceId == invoiceId && p.ReversesPaymentId == paymentId).AnyAsync())
+            throw new InvalidOperationException("Cannot change a reversed payment.");
         var previousMethod = payment.PaymentMethod;
         if (!string.Equals(previousMethod, newMethod, StringComparison.OrdinalIgnoreCase))
         {

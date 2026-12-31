@@ -169,7 +169,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 </style>
 
 <script>
-  import { collectDeposit, isDeposit } from '../../deposit-pos.js';
+  import { collectDeposit, isDeposit, hasRefund, addCashUndo } from '../../deposit-pos.js';
   import { local, review } from '../../payos.js';
   import { t, getLocale, translatePage } from '../../i18n/index.js';
 
@@ -400,7 +400,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           return `
           <tr${p.amountPaid < 0 ? ' style="color:var(--color-danger);"' : ''}>
             <td class="text-sm">${new Date(p.paymentDate).toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric' })}</td>
-            <td class="text-sm">${p.paymentMethod}${canEditMethod && p.amountPaid > 0 ? ` <button class="btn btn-secondary btn-sm" style="padding:1px 8px;font-size:11px;margin-left:6px;" onclick="showMethodForm('${id}','${p.id}','${p.paymentMethod}')">${t('admin.invoices.changeMethod')}</button>` : ''}</td>
+            <td class="text-sm">${esc(p.paymentMethod)}${p.isReversed ? local(" · Reversed", " · Đã hoàn tác") : ""}${p.reversesPaymentId ? ` · ${local("Cash reversal", "Hoàn tác tiền mặt")}<div class="text-muted">${esc(p.reversalReason)}</div>` : ""}${canEditMethod && !p.isReversed && p.amountPaid > 0 ? ` <button class="btn btn-secondary btn-sm" style="padding:1px 8px;font-size:11px;margin-left:6px;" onclick="showMethodForm('${id}','${p.id}','${p.paymentMethod}')">${t('admin.invoices.changeMethod')}</button>` : ''}</td>
             <td class="text-sm font-semibold" style="text-align:right;font-variant-numeric:tabular-nums;">${p.amountPaid < 0 ? '(' + fmt(-p.amountPaid) + ')' : fmt(p.amountPaid)}${feeNote}</td>
           </tr>`;
         }).join('');
@@ -418,7 +418,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       const online = deposit || ["STRIPE", "PAYOS"].includes(inv.paymentMethod);
       const canVoid = !online && inv.status !== 'VOIDED' && inv.status !== 'REFUNDED';
       const canRefund = inv.totalPaid > 0 && inv.status !== 'VOIDED';
-      const canCollectRemaining = !(online && inv.payments.some(p => p.amountPaid < 0)) && inv.balanceDue > 0 && inv.status !== 'VOIDED' && inv.status !== 'REFUNDED';
+      const canCollectRemaining = !(online && hasRefund(inv)) && inv.balanceDue > 0 && inv.status !== 'VOIDED' && inv.status !== 'REFUNDED';
 
       detailContent.innerHTML = `
         <div class="detail-header">
@@ -486,6 +486,11 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
         <div id="actionForm" style="display:none;margin-top:16px;"></div>
       `;
+      addCashUndo(detailContent.querySelector(".inv-actions"), inv, token, async openQr => {
+        loadInvoices();
+        await openDetail(id);
+        if (openQr) document.getElementById("invoiceBalanceQr")?.click();
+      });
       const qrButton = document.getElementById('invoiceBalanceQr');
       if (qrButton) qrButton.onclick = async () => {
         qrButton.disabled = true;

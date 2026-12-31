@@ -3255,7 +3255,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
   // AND from Invoices page "Open in POS" button:
   // /admin/pos?collectInvoice=1&invoiceId=X&clientId=Y&clientName=NAME&balanceDue=N&invoiceNumber=INV
   import { review, local } from "../../payos.js";
-  import { collectDeposit, loadInvoice, isDeposit } from "../../deposit-pos.js";
+  import { collectDeposit, loadInvoice, isDeposit, hasRefund } from "../../deposit-pos.js";
 
   // Save only the last invoice ID for this tab. Amounts and QR data always come from the API.
   const resumeBalance = document.getElementById("resumeBalance");
@@ -3285,7 +3285,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
       if (!id) return;
       const inv = await loadInvoice(id, token);
       if (sessionStorage.getItem(resumeKey) !== id) return;
-      if (inv.status === "PARTIAL" && isDeposit(inv) && inv.balanceDue > 0 && !inv.payments.some(p => p.amountPaid < 0))
+      if (inv.status === "PARTIAL" && isDeposit(inv) && inv.balanceDue > 0 && !hasRefund(inv))
         rememberBalance(id, inv.invoiceNumber);
       else rememberBalance(null, null);
     } catch { /* Retry via invoice detail if unavailable. */ }
