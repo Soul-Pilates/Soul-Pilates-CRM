@@ -517,7 +517,7 @@ public class CustomerAuthService : ICustomerAuthService
         // 4) Check reschedule eligibility so the frontend can offer the option.
         var rescheduleEligible = false;
         if (isLateCancel && settings.EnableLateReschedule
-            && settings.LateRescheduleEligibleMethods.Contains((attendance.PaymentMethod ?? "").Replace("PAYOS_", "STRIPE_")))
+            && settings.LateRescheduleEligibleMethods.Contains((attendance.PaymentMethod ?? "").Replace("SEPAY_", "STRIPE_").Replace("PAYOS_", "STRIPE_")))
         {
             var (eligible, _, _) = await GetRescheduleEligibilityAsync(clientId);
             rescheduleEligible = eligible;
@@ -593,7 +593,7 @@ public class CustomerAuthService : ICustomerAuthService
 
         // Compose the customer-facing message — branches by payment tier.
         string message;
-        var isStripePaid = attendance.PaymentMethod is "STRIPE_DEPOSIT" or "STRIPE_FULL" or "PAYOS_DEPOSIT" or "PAYOS_FULL";
+        var isStripePaid = attendance.PaymentMethod is "STRIPE_DEPOSIT" or "STRIPE_FULL" or "PAYOS_DEPOSIT" or "PAYOS_FULL" or "SEPAY_DEPOSIT" or "SEPAY_FULL";
         if (isLateCancel && rescheduleEligible)
             message = $"This is within {requiredHours}h of class start — you can still reschedule instead of losing your booking.";
         else if (isStripePaid && isLateCancel)
@@ -668,7 +668,7 @@ public class CustomerAuthService : ICustomerAuthService
             inv.TotalGross = inv.Lines.Sum(l => l.UnitPrice * l.Quantity);
             inv.TotalDiscount = inv.Lines.Sum(l => l.LineDiscount);
             inv.TotalNet = inv.TotalGross - inv.TotalDiscount + inv.TotalTax + inv.OnlineFeeAmount;
-            if (inv.PaymentMethod is "PAYOS" or "STRIPE")
+            if (inv.PaymentMethod is "SEPAY" or "PAYOS" or "STRIPE")
             {
                 var paid = (await _paymentDb.GetCollection<Payment>("Payments").Find(p => p.InvoiceId == inv.Id).ToListAsync())
                     .Sum(p => p.AmountPaid);
@@ -691,7 +691,7 @@ public class CustomerAuthService : ICustomerAuthService
         return paymentMethod switch
         {
             "PACKAGE_CREDIT" => isPrivate ? s.CancelWindowHoursCreditPrivate : s.CancelWindowHoursCreditGroup,
-            "STRIPE_DEPOSIT" or "STRIPE_FULL" or "PAYOS_DEPOSIT" or "PAYOS_FULL" => isPrivate ? s.CancelWindowHoursOnlinePrivate : s.CancelWindowHoursOnlineGroup,
+            "STRIPE_DEPOSIT" or "STRIPE_FULL" or "PAYOS_DEPOSIT" or "PAYOS_FULL" or "SEPAY_DEPOSIT" or "SEPAY_FULL" => isPrivate ? s.CancelWindowHoursOnlinePrivate : s.CancelWindowHoursOnlineGroup,
             "PAY_AT_STUDIO" => isPrivate ? s.CancelWindowHoursStudioPrivate : s.CancelWindowHoursStudioGroup,
             // Fallback: use studio tier (most generous default for unknown methods).
             _ => isPrivate ? s.CancelWindowHoursStudioPrivate : s.CancelWindowHoursStudioGroup,
@@ -750,7 +750,7 @@ public class CustomerAuthService : ICustomerAuthService
         if (!settings.EnableLateReschedule)
             throw new Exception("Late reschedule is not currently enabled.");
 
-        if (!settings.LateRescheduleEligibleMethods.Contains((attendance.PaymentMethod ?? "").Replace("PAYOS_", "STRIPE_")))
+        if (!settings.LateRescheduleEligibleMethods.Contains((attendance.PaymentMethod ?? "").Replace("SEPAY_", "STRIPE_").Replace("PAYOS_", "STRIPE_")))
             throw new Exception("Your payment method is not eligible for late reschedule.");
 
         // Check eligibility

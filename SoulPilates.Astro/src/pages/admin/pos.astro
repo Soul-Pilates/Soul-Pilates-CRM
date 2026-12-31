@@ -1321,7 +1321,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
         ? `<span style="color:var(--color-success);font-size:11px;font-weight:700;">${ps==='free'?t('admin.pos.roster.free'):t('admin.pos.roster.paid')}</span>`
         : `<span style="color:var(--color-warning);font-size:11px;font-weight:700;">⚠️ ${ps==='partial'?t('admin.pos.roster.partial'):t('admin.pos.roster.unpaid')}</span>`;
       const checkBtn = `<button class="btn btn-ghost btn-sm" style="font-size:10px;padding:3px 8px;${arrived?'color:var(--color-success);border-color:var(--color-success);':''}" onclick="posCheckIn('${a.attendanceId}')">${arrived?t('admin.pos.roster.checkedIn'):t('admin.pos.roster.checkIn')}</button>`;
-      const deposit = ["STRIPE_DEPOSIT", "PAYOS_DEPOSIT"].includes(a.paymentMethod);
+      const deposit = ["STRIPE_DEPOSIT", "SEPAY_DEPOSIT", "PAYOS_DEPOSIT"].includes(a.paymentMethod);
       const controls = settled ? '' : deposit
         ? `<button type="button" class="btn btn-primary btn-sm" data-deposit-invoice="${a.linkedInvoiceId}">${local("Collect balance", "Thu phần còn lại")}</button>`
         : `
@@ -3331,7 +3331,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
           headers: { Authorization: "Bearer " + token }
         }).then(r => r.json());
         const row = detail.attendees?.find(a => a.attendanceId === attendanceId);
-        if (["STRIPE_DEPOSIT", "PAYOS_DEPOSIT"].includes(row?.paymentMethod)) {
+        if (["STRIPE_DEPOSIT", "SEPAY_DEPOSIT", "PAYOS_DEPOSIT"].includes(row?.paymentMethod)) {
           await openDeposit(row.linkedInvoiceId);
           return;
         }

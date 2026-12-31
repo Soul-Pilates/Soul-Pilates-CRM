@@ -1,14 +1,32 @@
 {
   "admin": {
     "payos": {
-      "enable": "Enable new payOS links",
-      "hint": "Online payment must also be enabled above. Leave keys blank to keep them. Turning off new links preserves reconciliation for pending payments.",
-      "save": "Save payOS settings",
-      "configured": "Keys saved",
-      "missing": "Awaiting configuration",
-      "error": "Check keys and HTTPS return URL.",
-      "return": "HTTPS return URL",
       "legacy": "Legacy Stripe webhooks only. New card payments are disabled."
+    },
+    "sepay": {
+      "enable": "Enable new SePay payments",
+      "bank": "Bank (gateway)",
+      "bin": "Bank BIN",
+      "account": "Account number",
+      "holder": "Account holder",
+      "prefix": "Payment prefix (2–6 letters)",
+      "secret": "Webhook secret (HMAC-SHA256)",
+      "copy": "Copy",
+      "hint": "Set the same prefix followed by exactly 13 digits in SePay. Online payments must also be enabled.",
+      "save": "Save SePay settings",
+      "preview": "Preview QR",
+      "warning": "Preview only · 10,000 VND · Do not transfer funds",
+      "copied": "Webhook URL copied.",
+      "manual": "Select and copy the URL manually.",
+      "busy": "Processing…",
+      "pending": "Wait for pending QR payments before changing the recipient, prefix or secret.",
+      "invalid": "Check the bank details, prefix and signing secret.",
+      "error": "Could not complete the request. Reload and check settings.",
+      "keep": "Leave blank to keep existing secret",
+      "newKey": "Required to enable SePay",
+      "configured": "Signing secret stored.",
+      "missing": "No signing secret stored.",
+      "saved": "SePay settings saved."
     }
   }
 }

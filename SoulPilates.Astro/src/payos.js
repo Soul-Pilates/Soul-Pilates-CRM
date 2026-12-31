@@ -12,19 +12,19 @@ export function validCheckoutUrl(url) {
 }
 export async function checkout(link, kind, title, { signal, cancel } = {}) {
   if (link.status === "PAID") return true;
-  const url = new URL(link.checkoutUrl);
-  if (link.status !== "PENDING" || !validCheckoutUrl(url) || !Number.isSafeInteger(link.orderCode)
+  const url = link.checkoutUrl ? new URL(link.checkoutUrl) : null;
+  if (link.status !== "PENDING" || (url ? !validCheckoutUrl(url) : !link.qr?.qrCode) || !Number.isSafeInteger(link.orderCode)
       || !Number.isSafeInteger(link.amount) || link.amount <= 0 || !(Date.parse(link.expiresAt) > Date.now()))
     throw new Error(review());
-  sessionStorage.setItem("payos:" + link.orderCode, kind);
-  if (url.origin === "http://localhost:5081") {
+  if (url) sessionStorage.setItem("payos:" + link.orderCode, kind);
+  if (url?.origin === "http://localhost:5081") {
     location.assign(url.href); // Isolated payment simulator only.
     return false;
   }
   if (!link.linkId) throw new Error(review());
   const params = new URLSearchParams({ orderCode: String(link.orderCode), linkId: link.linkId });
   const statusOf = async signal => {
-    const response = await fetch(api + "/api/payment/payos/status?" + params, {
+    const response = await fetch(api + "/api/payment/sepay/status?" + params, {
       cache: "no-store", signal: AbortSignal.any ? AbortSignal.any([signal, AbortSignal.timeout(10000)]) : signal
     });
     if (!response.ok) throw new Error();
@@ -43,7 +43,7 @@ export function afterPackage() {
 }
 
 export async function balance(token, attendanceId, method, expected, cashOrderCode) {
-  const response = await fetch(api + "/api/payment/payos/balance", {
+  const response = await fetch(api + "/api/payment/sepay/balance", {
     method: "POST",
     headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
     body: JSON.stringify({ attendanceId, method, expected, cashOrderCode })

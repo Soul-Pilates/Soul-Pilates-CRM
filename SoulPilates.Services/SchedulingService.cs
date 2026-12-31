@@ -962,7 +962,7 @@ public class SchedulingService : ISchedulingService
         var att = await _attendances.Find(a => a.Id == attendanceId).FirstOrDefaultAsync();
         if (att is null) return false;
 
-        if (att.PaymentMethod is "PAYOS_DEPOSIT" or "PAYOS_FULL" or "STRIPE_DEPOSIT" or "STRIPE_FULL" && att.AmountPaid > 0)
+        if (att.PaymentMethod is "PAYOS_DEPOSIT" or "PAYOS_FULL" or "SEPAY_DEPOSIT" or "SEPAY_FULL" or "STRIPE_DEPOSIT" or "STRIPE_FULL" && att.AmountPaid > 0)
             throw new BusinessRuleException("PAYMENT.ONLINE_BOOKING", "Cancel and reconcile paid bookings before removal.");
         // Refund any consumed package credit — ledger-driven, with the legacy
         // PackageInstanceId fallback (mirrors the session-cancel refund path).
@@ -1155,7 +1155,7 @@ public class SchedulingService : ISchedulingService
         var attendance = await _attendances.Find(a => a.Id == attendanceId).FirstOrDefaultAsync()
             ?? throw new InvalidOperationException("Booking not found.");
 
-        if (attendance.Status == "RESERVED" || attendance.PaymentMethod is "PAYOS_DEPOSIT" or "PAYOS_FULL" or "STRIPE_DEPOSIT" or "STRIPE_FULL")
+        if (attendance.Status == "RESERVED" || attendance.PaymentMethod is "PAYOS_DEPOSIT" or "PAYOS_FULL" or "SEPAY_DEPOSIT" or "SEPAY_FULL" or "STRIPE_DEPOSIT" or "STRIPE_FULL")
             throw new BusinessRuleException("PAYMENT.USE_BALANCE_CHECKOUT",
                 "Use the original invoice to settle online bookings.");
         // SPM-79 — A booking that was rescheduled away (or fully cancelled) is locked:
@@ -1916,7 +1916,7 @@ public class SchedulingService : ISchedulingService
         // (Looked up before the PRIVATE quantity clamp so a duo upgrade on a
         //  re-reservation isn't mistaken for someone else occupying the slot.)
         if (await _attendances.Find(a => a.CalendarSessionId == sessionId && a.ClientId == clientId &&
-            a.Status == "BOOKED" && a.PaymentMethod != null && a.PaymentMethod.StartsWith("PAYOS_") &&
+            a.Status == "BOOKED" && a.PaymentMethod != null && (a.PaymentMethod.StartsWith("PAYOS_") || a.PaymentMethod.StartsWith("SEPAY_")) &&
             a.BookedAt > DateTime.UtcNow.AddMinutes(-2)).AnyAsync())
             throw new BusinessRuleException("PAYMENT.CHECK_BOOKING", "Check your bookings before paying again.");
         var existingReserved = await _attendances.Find(a =>

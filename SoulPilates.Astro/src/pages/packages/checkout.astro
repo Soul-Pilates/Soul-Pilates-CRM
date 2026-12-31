@@ -236,7 +236,7 @@ import CustomerLayout from "../../layouts/CustomerLayout.astro";
         : local("Online checkout is unavailable. Please contact reception to buy this package at the studio.",
           "Hiện chưa thể thanh toán trực tuyến. Vui lòng liên hệ lễ tân để mua gói tại studio.");
       document.getElementById("continueLabel").textContent = online
-        ? local("Pay with VietQR · payOS", "Thanh toán bằng VietQR · payOS") : "";
+        ? local("Pay with VietQR · SePay", "Thanh toán bằng VietQR · SePay") : "";
     }
     translatePage();
     window.addEventListener("sp-locale-change", paymentNotice);

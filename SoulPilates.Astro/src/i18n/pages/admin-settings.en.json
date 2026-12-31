@@ -99,7 +99,7 @@
           "packageCreditNote": "Cancel within window = credit forfeited",
           "groupHoursLabel": "Group (hours)",
           "privateHoursLabel": "Private (hours)",
-          "onlineTitle": "Online Payment (payOS)",
+          "onlineTitle": "Online Payment (SePay)",
           "onlineNote": "Cancel within window = non-refundable",
           "onlineHint": "Set to 0 to make online payments always non-refundable.",
           "studioTitle": "Pay at Studio",
@@ -168,7 +168,7 @@
         "checkoutOptions": {
           "title": "Checkout Options",
           "subtitle": "Control which payment methods are available to customers at checkout and customise the deposit option label.",
-          "allowOnlineLabel": "Allow online payment (payOS)",
+          "allowOnlineLabel": "Allow online payment (SePay)",
           "allowOnlineHint": "Show full-pay and deposit options at checkout.",
           "allowPartialLabel": "Allow partial deposit payment",
           "allowPartialHint": "Customers can secure their slot by paying only a deposit upfront.",

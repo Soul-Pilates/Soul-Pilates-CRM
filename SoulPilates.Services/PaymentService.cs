@@ -16,6 +16,7 @@ namespace SoulPilates.Services;
 public partial class PaymentService : IPaymentService, IPayOsService
 {
     private readonly MongoDbContext _db;
+    private readonly ISePaySource? _sePay;
     private readonly IPayOsGateway? _gateway;
     /// <summary>Hardcoded currency — never configurable.</summary>
     private const string Currency = "VND";
@@ -51,10 +52,11 @@ public partial class PaymentService : IPaymentService, IPayOsService
         INotificationPublisher notifications,
         IInvoiceService invoiceService,
         IWalletService walletService,
-        IEmailService emailService, IPayOsGateway? gateway = null)
+        IEmailService emailService, IPayOsGateway? gateway = null, ISePaySource? sePay = null)
     {
         _db = db;
         _gateway = gateway;
+        _sePay = sePay;
         _payments = db.GetCollection<PaymentRecord>("PaymentRecords");
         _attendances = db.GetCollection<Attendance>("Attendances");
         _sessions = db.GetCollection<CalendarSession>("CalendarSessions");
@@ -188,6 +190,7 @@ public partial class PaymentService : IPaymentService, IPayOsService
                 quote.AmountDueNow = 0;
                 quote.AmountDueAtStudio = 0;
                 break;
+            case "SEPAY_DEPOSIT":
             case "PAYOS_DEPOSIT":
             case "STRIPE_DEPOSIT":
             {
@@ -198,6 +201,7 @@ public partial class PaymentService : IPaymentService, IPayOsService
                 quote.AmountDueAtStudio = billableTotal - baseDeposit; // remaining is base, no extra fee
                 break;
             }
+            case "SEPAY_FULL":
             case "PAYOS_FULL":
             case "STRIPE_FULL":
             {
@@ -355,19 +359,21 @@ public partial class PaymentService : IPaymentService, IPayOsService
         if (string.IsNullOrEmpty(clientId) && paymentMethod == "PACKAGE_CREDIT")
             throw new UnauthorizedAccessException();
         // A webhook can finish the original payment while the customer is choosing another method.
-        if (attendance.Status == "BOOKED" && attendance.PaymentMethod is "PAYOS_FULL" or "PAYOS_DEPOSIT")
+        if (attendance.Status == "BOOKED" && attendance.PaymentMethod is "PAYOS_FULL" or "PAYOS_DEPOSIT" or "SEPAY_FULL" or "SEPAY_DEPOSIT")
         {
             var settled = await Orders.Find(o => o.Scope == scope && o.ClientId == attendance.ClientId &&
-                o.Status == "PAID" && o.Provider == "PAYOS").FirstOrDefaultAsync();
-            if (settled != null && attendance.PaymentMethod == "PAYOS_" + settled.Purpose)
+                o.Status == "PAID" && (o.Provider == "PAYOS" || o.Provider == "SEPAY")).FirstOrDefaultAsync();
+            if (settled != null && attendance.PaymentMethod == settled.Provider + "_" + settled.Purpose)
                 return new() { Amount = settled.Amount, Link = Present(settled), ConfirmedPaymentMethod = attendance.PaymentMethod };
         }
         if (attendance.Status != "RESERVED" || session.Status != "SCHEDULED" || session.StartTime <= DateTime.UtcNow ||
             await _payments.Find(x => x.AttendanceId == attendanceId && x.PaymentMethod == "STRIPE").AnyAsync())
             throw new InvalidOperationException("PAYMENT.CHECK_BOOKING");
+        if (paymentMethod is "PAYOS_FULL" or "PAYOS_DEPOSIT" or "SEPAY_FULL" or "SEPAY_DEPOSIT")
+            paymentMethod = (_sePay == null ? "PAYOS_" : "SEPAY_") + paymentMethod[6..];
         if (paymentMethod switch {
-            "PAYOS_DEPOSIT" => !settings.AllowPartialPayment,
-            "PAYOS_FULL" => !settings.AllowFullPayment,
+            "PAYOS_DEPOSIT" or "SEPAY_DEPOSIT" => !settings.AllowPartialPayment,
+            "PAYOS_FULL" or "SEPAY_FULL" => !settings.AllowFullPayment,
             "PACKAGE_CREDIT" => false,
             "PAY_AT_STUDIO" => !settings.AllowPayAtStudio,
             _ => true })
@@ -378,11 +384,11 @@ public partial class PaymentService : IPaymentService, IPayOsService
         {
             // Closing the modal keeps its QR alive. A deliberate change of method must
             // settle that exact attempt under the same lock before taking another payment.
-            if (previous.Status == "PENDING" && paymentMethod != "PAYOS_" + previous.Purpose)
+            if (previous.Status == "PENDING" && paymentMethod != previous.Provider + "_" + previous.Purpose)
                 await CloseBookingQrAsync(previous, attendance);
             if (previous.Status == "PAID")
-                return new() { Amount = previous.Amount, Link = Present(previous), ConfirmedPaymentMethod = "PAYOS_" + previous.Purpose };
-            if (previous.Status == "PENDING" && paymentMethod == "PAYOS_" + previous.Purpose)
+                return new() { Amount = previous.Amount, Link = Present(previous), ConfirmedPaymentMethod = previous.Provider + "_" + previous.Purpose };
+            if (previous.Status == "PENDING" && paymentMethod == previous.Provider + "_" + previous.Purpose)
                 return new() { Amount = previous.Amount, Link = Present(previous) };
             if (previous.Status is not ("CANCELLED" or "EXPIRED"))
                 throw new InvalidOperationException("PAYMENT.REVIEW");
@@ -410,7 +416,7 @@ public partial class PaymentService : IPaymentService, IPayOsService
             clientId: attendance.ClientId,
             promoDiscount: attendance.PromoDiscountAmount ?? 0m);
 
-        if (paymentMethod is "PAYOS_DEPOSIT" or "PAYOS_FULL")
+        if (paymentMethod is "PAYOS_DEPOSIT" or "PAYOS_FULL" or "SEPAY_DEPOSIT" or "SEPAY_FULL")
         {
             await RequireOnlineAsync();
             var order = NewOrder(scope, paymentMethod[6..], attendance.ClientId, quote.AmountDueNow, expiry);

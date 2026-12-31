@@ -308,6 +308,33 @@ public class SettingsController : ControllerBase
         }
     }
 
+    [HttpGet("sepay"), ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> GetSePay([FromServices] SePaySettings settings) => Ok(await settings.StatusAsync());
+
+    [HttpPost("sepay/preview")]
+    public IActionResult PreviewSePay([FromBody] SePayInput input)
+    {
+        try { return Ok(SePaySettings.Preview(input)); }
+        catch (ArgumentException) { return BadRequest(); }
+    }
+
+    [HttpPost("sepay")]
+    public async Task<IActionResult> SaveSePay([FromServices] SePaySettings settings, [FromBody] SePayInput input,
+        [FromServices] IAuditLogger audit)
+    {
+        try
+        {
+            var result = await settings.SaveAsync(input);
+            await audit.LogAsync("SEPAY_SETTINGS", "SePaySettings", "merchant", after: new {
+                input.Enabled, input.Bin, input.Gateway, input.Prefix, secretChanged = !string.IsNullOrWhiteSpace(input.Secret)
+            });
+            return Ok(result);
+        }
+        catch (ArgumentException) { return BadRequest(); }
+        catch (InvalidOperationException ex) when (ex.Message == "SEPAY.PENDING")
+        { return Conflict(new { message = ex.Message }); }
+    }
+
     [HttpGet("payos-keys")]
     public async Task<IActionResult> PayOsKeys([FromServices] IPayOsGateway gateway) => Ok(await gateway.StatusAsync());
 

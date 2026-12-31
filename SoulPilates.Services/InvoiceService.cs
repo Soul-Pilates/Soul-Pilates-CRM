@@ -57,10 +57,10 @@ public class InvoiceService : IInvoiceService
     public async Task<Invoice> CreateInvoiceAsync(Invoice invoice)
     {
         var linked = invoice.Lines.Select(l => l.AttendanceId).OfType<string>().ToList();
-        if (linked.Count > 0 && invoice.PaymentMethod is not ("PAYOS" or "STRIPE") &&
+        if (linked.Count > 0 && invoice.PaymentMethod is not ("SEPAY" or "PAYOS" or "STRIPE") &&
             await _attendances.Find(a => linked.Contains(a.Id!) && (a.Status == "RESERVED" ||
-                a.PaymentMethod == "PAYOS_DEPOSIT" || a.PaymentMethod == "STRIPE_DEPOSIT" ||
-                a.PaymentMethod == "PAYOS_FULL" || a.PaymentMethod == "STRIPE_FULL")).AnyAsync())
+                a.PaymentMethod == "SEPAY_DEPOSIT" || a.PaymentMethod == "PAYOS_DEPOSIT" || a.PaymentMethod == "STRIPE_DEPOSIT" ||
+                a.PaymentMethod == "SEPAY_FULL" || a.PaymentMethod == "PAYOS_FULL" || a.PaymentMethod == "STRIPE_FULL")).AnyAsync())
             throw new InvalidOperationException("PAYMENT.USE_BALANCE_CHECKOUT");
         // Snapshot Product.Type onto each line BEFORE persisting. This is the
         // P5 financial-integrity fix: a later reclassification of a product
@@ -224,13 +224,14 @@ public class InvoiceService : IInvoiceService
         var linkedIds = invoice.Lines.Select(l => l.AttendanceId).OfType<string>().ToList();
         if (payment.SettlementReference == null)
         {
-            if (payment.PaymentMethod.Trim().ToUpperInvariant().StartsWith("PAYOS") ||
+            if (payment.PaymentMethod.Trim().ToUpperInvariant().StartsWith("SEPAY") ||
+                payment.PaymentMethod.Trim().ToUpperInvariant().StartsWith("PAYOS") ||
                 payment.PaymentMethod.Trim().ToUpperInvariant().StartsWith("STRIPE") ||
-                invoice.PaymentMethod is "PAYOS" or "STRIPE" ||
+                invoice.PaymentMethod is "SEPAY" or "PAYOS" or "STRIPE" ||
                 invoice.Notes?.StartsWith("Online package purchase", StringComparison.Ordinal) == true ||
                 await _attendances.Find(a => linkedIds.Contains(a.Id!) &&
-                    (a.PaymentMethod == "PAYOS_DEPOSIT" || a.PaymentMethod == "STRIPE_DEPOSIT" ||
-                     a.PaymentMethod == "PAYOS_FULL" || a.PaymentMethod == "STRIPE_FULL")).AnyAsync())
+                    (a.PaymentMethod == "SEPAY_DEPOSIT" || a.PaymentMethod == "PAYOS_DEPOSIT" || a.PaymentMethod == "STRIPE_DEPOSIT" ||
+                     a.PaymentMethod == "SEPAY_FULL" || a.PaymentMethod == "PAYOS_FULL" || a.PaymentMethod == "STRIPE_FULL")).AnyAsync())
                 throw new InvalidOperationException("PAYMENT.USE_BALANCE_CHECKOUT");
             // Local POS may re-fire after a fully paid or 100%-discounted sale.
             // No additional ledger, email, inventory or package side effects.
@@ -867,7 +868,7 @@ public class InvoiceService : IInvoiceService
         var attendanceId = inv.Lines.Count == 1 ? inv.Lines[0].AttendanceId : null;
         var isOnlineDeposit = inv.Status is "PAID" or "PARTIAL" && !string.IsNullOrEmpty(attendanceId) &&
             await _attendances.Find(a => a.Id == attendanceId && a.ClientId == inv.ClientId &&
-                (a.PaymentMethod == "PAYOS_DEPOSIT" || a.PaymentMethod == "STRIPE_DEPOSIT")).AnyAsync();
+                (a.PaymentMethod == "SEPAY_DEPOSIT" || a.PaymentMethod == "PAYOS_DEPOSIT" || a.PaymentMethod == "STRIPE_DEPOSIT")).AnyAsync();
 
         var reversed = payments.Where(p => p.ReversesPaymentId != null).Select(p => p.ReversesPaymentId).ToHashSet();
         var canUndo = isOnlineDeposit && inv.Status == "PAID" && totalPaid == inv.TotalNet &&
@@ -943,7 +944,7 @@ public class InvoiceService : IInvoiceService
         await using var gate = await PaymentLock.TakeAsync(_db, "invoice:" + invoiceId);
         var invoice = await _invoices.Find(i => i.Id == invoiceId).FirstOrDefaultAsync();
         if (invoice == null) return false;
-        if (invoice.PaymentMethod is "PAYOS" or "STRIPE")
+        if (invoice.PaymentMethod is "SEPAY" or "PAYOS" or "STRIPE")
             throw new InvalidOperationException("Record a verified refund for a paid online invoice.");
         if (invoice.Status == "VOIDED") return true; // already voided
 
@@ -1049,7 +1050,7 @@ public class InvoiceService : IInvoiceService
 
     private static readonly HashSet<string> ValidCorrectedPaymentMethods = new(StringComparer.OrdinalIgnoreCase)
     {
-        "CASH", "BANK_TRANSFER", "MOMO", "ZALO_PAY", "CREDIT_CARD", "STRIPE", "PAYOS", "WISE",
+        "CASH", "BANK_TRANSFER", "MOMO", "ZALO_PAY", "CREDIT_CARD", "STRIPE", "SEPAY", "PAYOS", "WISE",
     };
 
     public async Task<InvoiceDetailDto> UpdatePaymentMethodAsync(string invoiceId, string paymentId, string newMethod, string? reason)
