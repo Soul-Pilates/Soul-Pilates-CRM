@@ -182,9 +182,11 @@ public class PaymentController : ControllerBase
         try
         {
             return Ok(await service.BalanceAsync(request.AttendanceId,
-                customer ? User.FindFirst("clientId")?.Value : null, staffId, request.Method, request.Expected));
+                customer ? User.FindFirst("clientId")?.Value : null, staffId, request.Method, request.Expected, request.CashOrderCode));
         }
         catch (UnauthorizedAccessException) { return Forbid(); }
+        catch (InvalidOperationException ex) when (ex.Message is "PAYMENT.BUSY" or "PAYOS.DISABLED" or "PAYMENT.BALANCE_CHANGED")
+        { return Conflict(new { message = ex.Message }); }
         catch (Exception) { return Conflict(new { message = "PAYMENT.CHECK_BALANCE" }); }
     }
 
@@ -240,4 +242,4 @@ public class CreateIntentRequest
 }
 
 public sealed record CancelBookingQrRequest(string AttendanceId, long OrderCode, string? GuestToken);
-public sealed record BalanceRequest(string AttendanceId, string Method, decimal? Expected);
+public sealed record BalanceRequest(string AttendanceId, string Method, decimal? Expected, long? CashOrderCode = null);

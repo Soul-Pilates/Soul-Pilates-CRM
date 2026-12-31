@@ -212,6 +212,44 @@ public class PayOsTests : IClassFixture<MongoFixture>, IAsyncLifetime
     }
 
     [Fact]
+    public async Task Reopen_balance_restores_cash_hold_and_only_owner_can_switch_back_to_qr()
+    {
+        await Deposit();
+        var first = await Qr();
+        var hold = await Cash();
+        Task<PayOsLink> Reopen(string actor, long? code = null) =>
+            service.BalanceAsync(booking, null, actor, "QR", 350000, code);
+        Assert.Equal("CANCELLED", gateway.State[first.OrderCode].Status);
+        Assert.Equal(hold.OrderCode, (await Reopen(staff)).OrderCode);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Reopen(Id(), hold.OrderCode));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Reopen(staff, first.OrderCode));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Qr());
+        var replacement = await Reopen(staff, hold.OrderCode);
+        Assert.Equal("PENDING", replacement.Status);
+        Assert.NotEqual(first.OrderCode, replacement.OrderCode);
+        Assert.Equal(replacement.OrderCode, (await Reopen(staff)).OrderCode);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Cash("CASH"));
+        gateway.Pay(replacement.OrderCode);
+        Assert.Equal("PAID", (await Reopen(staff)).Status);
+        await CheckPaid();
+    }
+
+    [Fact]
+    public async Task Reopening_cancelled_balance_reissues_only_after_amount_verification()
+    {
+        await Deposit();
+        var old = await Qr();
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            service.BalanceAsync(booking, null, staff, "PREPARE_CASH", 1));
+        Assert.Equal("PENDING", gateway.State[old.OrderCode].Status);
+        gateway.State[old.OrderCode] = gateway.State[old.OrderCode] with { Status = "EXPIRED" };
+        var fresh = await Qr();
+        Assert.NotEqual(old.OrderCode, fresh.OrderCode);
+        Assert.Equal(350000, fresh.Amount);
+        Assert.Equal(fresh.OrderCode, (await Qr()).OrderCode);
+    }
+
+    [Fact]
     public async Task Closed_browser_and_paid_qr_beat_cash()
     {
         await Deposit();

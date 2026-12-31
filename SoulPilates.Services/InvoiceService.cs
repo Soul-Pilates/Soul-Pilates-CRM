@@ -862,8 +862,16 @@ public class InvoiceService : IInvoiceService
         var payments = await _payments.Find(p => p.InvoiceId == id).SortBy(p => p.PaymentDate).ToListAsync();
         var totalPaid = payments.Sum(p => p.AmountPaid);
 
+        // Staff can correct the recorded tender. The booking remains the source
+        // of truth for whether this invoice must use deposit balance collection.
+        var attendanceId = inv.Lines.Count == 1 ? inv.Lines[0].AttendanceId : null;
+        var isOnlineDeposit = inv.Status == "PARTIAL" && !string.IsNullOrEmpty(attendanceId) &&
+            await _attendances.Find(a => a.Id == attendanceId && a.ClientId == inv.ClientId &&
+                (a.PaymentMethod == "PAYOS_DEPOSIT" || a.PaymentMethod == "STRIPE_DEPOSIT")).AnyAsync();
+
         return new InvoiceDetailDto
         {
+            IsOnlineDeposit = isOnlineDeposit,
             Id = inv.Id!,
             InvoiceNumber = inv.InvoiceNumber,
             ClientId = inv.ClientId,
@@ -1032,11 +1040,12 @@ public class InvoiceService : IInvoiceService
 
     private static readonly HashSet<string> ValidCorrectedPaymentMethods = new(StringComparer.OrdinalIgnoreCase)
     {
-        "CASH", "BANK_TRANSFER", "MOMO", "ZALO_PAY", "CREDIT_CARD", "STRIPE", "WISE",
+        "CASH", "BANK_TRANSFER", "MOMO", "ZALO_PAY", "CREDIT_CARD", "STRIPE", "PAYOS", "WISE",
     };
 
     public async Task<InvoiceDetailDto> UpdatePaymentMethodAsync(string invoiceId, string paymentId, string newMethod, string? reason)
     {
+        newMethod = newMethod.Trim().ToUpperInvariant();
         if (!ValidCorrectedPaymentMethods.Contains(newMethod))
             throw new InvalidOperationException($"'{newMethod}' is not a valid payment method.");
 
