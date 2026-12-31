@@ -16,4 +16,17 @@ internal sealed class FinanceInvoices(IMongoDatabase db) : IFinanceInvoices
     public async Task<decimal> NetPaidRevenueAsync(DateTime start, DateTime end) =>
         (await _invoices.Find(i => i.IssueDate >= start && i.IssueDate <= end && i.Status == "PAID")
             .ToListAsync()).Sum(i => i.TotalNet - i.OnlineFeeAmount);
+
+    public async Task<string?> LatestStudioNumberAsync(string prefix) =>
+        await _invoices.Find(Builders<Invoice>.Filter.Regex(i => i.InvoiceNumber,
+            new MongoDB.Bson.BsonRegularExpression("^" + System.Text.RegularExpressions.Regex.Escape(prefix) + "[0-9]{4}$")))
+            .SortByDescending(i => i.InvoiceNumber).Project(i => i.InvoiceNumber).FirstOrDefaultAsync();
+
+    public Task<bool> NumberExistsAsync(string number) =>
+        _invoices.Find(i => i.InvoiceNumber == number).AnyAsync();
+
+    public Task<bool> InvoiceExistsAsync(string id) => _invoices.Find(i => i.Id == id).AnyAsync();
+
+    public Task<string> GetNumberAsync(string id) =>
+        _invoices.Find(i => i.Id == id).Project(i => i.InvoiceNumber).FirstAsync();
 }

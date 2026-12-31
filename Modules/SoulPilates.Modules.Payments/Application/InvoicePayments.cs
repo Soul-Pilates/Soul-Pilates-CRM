@@ -6,7 +6,7 @@ using SoulPilates.Modules.Payments.Contracts;
 
 namespace SoulPilates.Modules.Payments.Application;
 
-internal sealed class InvoicePayments(IMongoDatabase db) : IInvoicePayments
+internal sealed class InvoicePayments(IMongoDatabase db, IFinanceInvoices invoices) : IInvoicePayments
 {
     private readonly IMongoCollection<Payment> _payments = db.GetCollection<Payment>("Payments");
 
@@ -44,7 +44,7 @@ internal sealed class InvoicePayments(IMongoDatabase db) : IInvoicePayments
 
     public async Task<string> NumberAsync(Invoice invoice)
     {
-        var numbers = new InvoiceNumbers(db);
+        var numbers = new InvoiceNumbers(db, invoices);
         var reserved = invoice.PaymentMethod == "SEPAY" && invoice.Id != null
             ? await numbers.ReservedAsync(invoice.Id) : null;
         return reserved ?? await numbers.NextAsync(invoice.IssueDate);

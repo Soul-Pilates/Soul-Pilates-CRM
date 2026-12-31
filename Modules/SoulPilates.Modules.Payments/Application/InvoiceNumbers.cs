@@ -8,9 +8,8 @@ namespace SoulPilates.Modules.Payments.Application;
 
 // InvoiceCounters holds both daily high-water marks and QR reservations. Neither
 // expires: issued numbers and transfer instructions must never be recycled.
-internal sealed class InvoiceNumbers(IMongoDatabase db)
+internal sealed class InvoiceNumbers(IMongoDatabase db, IFinanceInvoices invoices)
 {
-    private readonly IMongoCollection<Invoice> invoices = db.GetCollection<Invoice>("Invoices");
     private readonly IMongoCollection<PayOsAttempt> orders = db.GetCollection<PayOsAttempt>("PayOsAttempts");
     private readonly IMongoCollection<BsonDocument> counters = db.GetCollection<BsonDocument>("InvoiceCounters");
     private static FilterDefinition<BsonDocument> Key(string id) => Builders<BsonDocument>.Filter.Eq("_id", id);
@@ -27,9 +26,7 @@ internal sealed class InvoiceNumbers(IMongoDatabase db)
         var prefix = "SP-INV-" + StudioTime.Local(utc).ToString("yyMMdd", CultureInfo.InvariantCulture) + "-";
         if (!await counters.Find(Key(prefix)).AnyAsync())
         {
-            var last = await invoices.Find(Builders<Invoice>.Filter.Regex(i => i.InvoiceNumber,
-                    new BsonRegularExpression("^" + prefix + "[0-9]{4}$")))
-                .SortByDescending(i => i.InvoiceNumber).Project(i => i.InvoiceNumber).FirstOrDefaultAsync();
+            var last = await invoices.LatestStudioNumberAsync(prefix);
             var seed = last == null ? 0 : int.Parse(last[^4..], CultureInfo.InvariantCulture);
             await counters.UpdateOneAsync(Key(prefix), Builders<BsonDocument>.Update.SetOnInsert("Sequence", seed),
                 new UpdateOptions { IsUpsert = true });
@@ -39,7 +36,7 @@ internal sealed class InvoiceNumbers(IMongoDatabase db)
             var sequence = await IncrementAsync(prefix);
             if (sequence > 9999) throw new InvalidOperationException("INVOICE.DAILY_LIMIT");
             var number = prefix + sequence.ToString("D4", CultureInfo.InvariantCulture);
-            if (!await invoices.Find(i => i.InvoiceNumber == number).AnyAsync()) return number;
+            if (!await invoices.NumberExistsAsync(number)) return number;
         }
     }
 
@@ -55,7 +52,7 @@ internal sealed class InvoiceNumbers(IMongoDatabase db)
         string? number = null;
         if (order.Purpose == "BALANCE")
         {
-            number = await invoices.Find(i => i.Id == order.InvoiceId).Project(i => i.InvoiceNumber).FirstAsync();
+            number = await invoices.GetNumberAsync(order.InvoiceId);
             // Imported invoices may not have a studio number. Keep their independent random code.
             if (number == null || !Regex.IsMatch(number, @"\ASP-INV-[1-9][0-9]{5}-[0-9]{4}\z")) return;
         }
@@ -63,7 +60,7 @@ internal sealed class InvoiceNumbers(IMongoDatabase db)
         {
             var prior = await orders.Find(o => o.Scope == order.Scope && o.Provider == "SEPAY" && o.ClientId == order.ClientId)
                 .SortByDescending(o => o.CreatedAt).ThenByDescending(o => o.OrderCode).FirstOrDefaultAsync();
-            if (prior?.Status is "CANCELLED" or "EXPIRED" && !await invoices.Find(i => i.Id == prior.InvoiceId).AnyAsync())
+            if (prior?.Status is "CANCELLED" or "EXPIRED" && !await invoices.InvoiceExistsAsync(prior.InvoiceId))
             {
                 number = await ReservedAsync(prior.InvoiceId);
                 if (number != null) order.InvoiceId = prior.InvoiceId;

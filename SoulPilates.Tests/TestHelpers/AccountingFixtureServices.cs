@@ -12,7 +12,7 @@ internal static class AccountingFixtureServices
     {
         var db = context.Database;
         var products = new ProductService(db);
-        return new InvoiceService(db, new ReceiptRenderer(renderer), email, skus, audit, new InvoicePayments(db),
+        return new InvoiceService(db, new ReceiptRenderer(renderer), email, skus, audit, new InvoicePayments(db, new FinanceInvoices(db)),
             new InvoiceBookings(db), new InvoiceReferrals(db, products, new PartnerService(db)), new PackageProvisioning(db),
             products, new ClientDirectory(db));
     }
@@ -24,9 +24,9 @@ internal static class AccountingFixtureServices
     {
         var db = context.Database;
         return new PaymentService(db, settings, logger, audit, new BookingNotifications(notifications),
-            invoices, wallet, email, new CheckoutBookings(db), new BookingInvoices(db, new InvoicePayments(db)),
+            invoices, wallet, email, new CheckoutBookings(db), new BookingInvoices(db, new InvoicePayments(db, new FinanceInvoices(db))),
             new ProductService(db), new BookingPackages(db), new StaffDirectory(db), new ClientDirectory(db),
-            new RosterAccounts(db), gateway, sePay);
+            new RosterAccounts(db), new FinanceInvoices(db), gateway, sePay);
     }
 
     public static MerchandiseSkuService Inventory(MongoDbContext db, INotificationPublisher? notifications = null) =>
@@ -45,7 +45,7 @@ internal static class AccountingFixtureServices
     {
         var db = context.Database;
         return new PayrollService(db, revisions, new FinanceStaff(db), new PayrollSchedule(db), new FinanceInvoices(db),
-            new BookingInvoices(db, new InvoicePayments(db)),
+            new BookingInvoices(db, new InvoicePayments(db, new FinanceInvoices(db))),
             new BookingPackages(db));
     }
 

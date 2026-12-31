@@ -26,6 +26,7 @@ internal sealed partial class PaymentService : IPaymentService, IPayOsService, I
     private readonly IBookingPackages _clientPackages;
     private readonly IStaffDirectory _staff;
     private readonly IClientDirectory _clients;
+    private readonly InvoiceNumbers _numbers;
     private readonly IRosterAccounts _accounts;
     private readonly ISettingsService _settingsService;
     private readonly ILogger<PaymentService> _logger;
@@ -50,7 +51,7 @@ internal sealed partial class PaymentService : IPaymentService, IPayOsService, I
         IBookingPackages clientPackages,
         IStaffDirectory staff,
         IClientDirectory clients,
-        IRosterAccounts accounts,
+        IRosterAccounts accounts, IFinanceInvoices financeInvoices,
         IPayOsGateway? gateway = null, ISePaySource? sePay = null)
     {
         _db = db;
@@ -65,6 +66,7 @@ internal sealed partial class PaymentService : IPaymentService, IPayOsService, I
         _staff = staff;
         _clients = clients;
         _accounts = accounts;
+        _numbers = new InvoiceNumbers(db, financeInvoices);
         _settingsService = settingsService;
         _logger = logger;
         _audit = audit;
