@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Serilog.Context;
-using SoulPilates.Core.Exceptions;
+using SoulPilates.SharedKernel.Exceptions;
 
 namespace SoulPilates.API.Middleware;
 
@@ -11,7 +11,7 @@ namespace SoulPilates.API.Middleware;
 ///
 /// <para>
 /// <b>P4-S10b update:</b> Recognises the typed exception family from
-/// <c>SoulPilates.Core.Exceptions</c> and maps each to its canonical HTTP
+/// <c>SoulPilates.SharedKernel.Exceptions</c> and maps each to its canonical HTTP
 /// status code, with the body rendered as RFC-7807 ProblemDetails. Anything
 /// it doesn't recognise still becomes a 500 — the original P4-S10 contract.
 /// </para>

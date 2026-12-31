@@ -1,5 +1,3 @@
-using SoulPilates.Core.Interfaces;
-using SoulPilates.Core.Notifications;
 
 namespace SoulPilates.Tests.TestHelpers;
 

@@ -1,8 +1,6 @@
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
-using SoulPilates.Core.Interfaces;
-using SoulPilates.Services;
 
 namespace SoulPilates.Tests.Services;
 

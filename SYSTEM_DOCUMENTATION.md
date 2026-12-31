@@ -45,11 +45,11 @@ own stack, database, ports, and secrets.
 
 ### Solution projects
 - **SoulPilates.API** — controllers, `Program.cs`, middleware, hosted-service host, authorization.
-- **SoulPilates.Core** — entities, DTOs, interfaces, configuration POCOs (no logic).
-- **SoulPilates.Services** — all business logic (65 services + background services).
-- **SoulPilates.Infrastructure** — `MongoDbContext` (thin Mongo access layer).
-- **SoulPilates.Migration** — one-off data migration tooling.
-- **SoulPilates.Tests** — test project (noted as rotted/non-compiling in a prior review).
+- **Modules/** — 17 business modules with contracts, controllers, services and persistence.
+- **BuildingBlocks/SoulPilates.SharedKernel** — shared types, exceptions and settings encryption.
+- **BuildingBlocks/SoulPilates.Persistence.MongoDB** — MongoDB settings and connection.
+- **Tools/SoulPilates.Migration** — CLI for data imports and maintenance.
+- **SoulPilates.Tests** — architecture, integration and unit tests.
 
 ---
 
@@ -231,7 +231,7 @@ All entities extend `BaseEntity` (`Id`, `CreatedAt`, `UpdatedAt`). Grouped by do
 
 ## 6. Services (business logic)
 
-65 services in `SoulPilates.Services`. Grouped by domain; background/hosted services are in §8.
+Services live inside their respective modules. Grouped by domain; background/hosted services are in §8.
 
 ### 6.1 Scheduling & booking
 - **SchedulingService** — the heart of scheduling. Blueprint CRUD, session materialisation, manual/freelance sessions, booking (`BookClientAsync`), reservation flow (reserve → RESERVED holds capacity → pay → BOOKED), `CleanupExpiredReservationsAsync`, `CheckInClientAsync`, `CollectStudioPaymentAsync` (POS/credit/pay-at-studio settle), admin add-student, `AdminRescheduleBookingAsync`, block/unblock/override slots, `CompleteFreelanceSessionAsync`, capacity reserve/release helpers (`ReserveSessionCapacity`/`ReleaseSessionCapacity`, atomic `$inc` guarded so it can't exceed capacity or go negative), booking-source breakdown, and roster/day queries. Owns `CurrentBookings` integrity.
@@ -293,7 +293,6 @@ All entities extend `BaseEntity` (`Id`, `CreatedAt`, `UpdatedAt`). Grouped by do
 - **AuditLogger / AuditLogService** — write-side (captures actor/IP/correlation from HttpContext, falls back to "system") and read-side (timeline + list) of the audit log.
 - **StudioTime** — the studio timezone helper (UTC→UTC+7) that every human-readable time must pass through.
 - **PhoneSplitter** — splits concatenated phone numbers into dial-code + national number.
-- **UpdateCheckerService** — **dead code**: the removed covert kill-switch. File still exists but is not registered anywhere.
 
 ---
 
@@ -444,7 +443,6 @@ Rates resolved from the effective-dated `StaffRateRevision` ledger → group/pri
 - **Settings save safety:** `SettingsService.UpdateAsync` merge-preserves omitted sections; a fragile "all-defaults" heuristic once let general saves silently reset KPI + upsell config (fixed — KPI now always preserved and edited via its own endpoint; upsell dropdowns fixed to restore before save).
 - **Capacity integrity:** `CurrentBookings` is the availability counter. Deleting attendance rows outside the app (raw DB) without decrementing it causes classes to falsely show full/empty — always use the app's remove action. A nightly reconciler would be a good hardening.
 - **Tests:** `SoulPilates.Tests` was flagged as rotted/non-compiling in a prior review — CI-level coverage is unreliable.
-- **Dead code:** `UpdateCheckerService.cs` (removed kill-switch) still exists on disk but is unregistered.
 - **Studio Nexis** is a separate, isolated fork on the same VPS — do not cross-contaminate stacks/DBs/secrets.
 
 ---

@@ -1,7 +1,7 @@
+using SoulPilates.API.Configuration;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using SoulPilates.Core.Configuration;
 
 namespace SoulPilates.API.Extensions;
 
@@ -9,7 +9,7 @@ namespace SoulPilates.API.Extensions;
 /// Registers the API's CORS policy in a way that's environment-aware:
 ///  • Development → permissive <c>AllowAll</c> so the local Astro dev server (typically :4321) can call :8080 freely.
 ///  • Production  → strict allowlist read from <c>CorsSettings:AllowedOrigins</c>. If the list is empty we fail fast,
-///    on the same theory as <see cref="StripeSettings"/>: a silently-mis-configured CORS policy would either lock
+///    a misconfigured CORS policy would either lock
 ///    the SPA out (best case) or open the API to every origin (worst case). Either way, refuse to start.
 /// </summary>
 public static class SoulPilatesCorsExtensions

@@ -1,3 +1,4 @@
+using SoulPilates.Persistence.MongoDB;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,8 +10,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using MongoDB.Bson;
 using MongoDB.Driver;
-using SoulPilates.Core.Entities;
-using SoulPilates.Infrastructure.Data;
 
 namespace SoulPilates.API.Controllers;
 

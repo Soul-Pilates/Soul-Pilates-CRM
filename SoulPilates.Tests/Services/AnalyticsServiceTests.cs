@@ -1,10 +1,7 @@
+using SoulPilates.Persistence.MongoDB;
 using FluentAssertions;
 using Microsoft.Extensions.Options;
 using MongoDB.Driver;
-using SoulPilates.Core.Configuration;
-using SoulPilates.Core.Entities;
-using SoulPilates.Infrastructure.Data;
-using SoulPilates.Services;
 using SoulPilates.Tests.Fixtures;
 
 namespace SoulPilates.Tests.Services;
@@ -53,7 +50,7 @@ public class AnalyticsServiceTests : IClassFixture<MongoFixture>, IAsyncLifetime
             DatabaseName = dbName,
         });
         _ctx = new MongoDbContext(options);
-        _analytics = new AnalyticsService(_ctx);
+        _analytics = new AnalyticsService(_ctx.Database);
 
         _invoices = _ctx.GetCollection<Invoice>("Invoices");
         _attendances = _ctx.GetCollection<Attendance>("Attendances");

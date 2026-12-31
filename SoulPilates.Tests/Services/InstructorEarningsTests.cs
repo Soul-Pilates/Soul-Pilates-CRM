@@ -1,11 +1,8 @@
+using SoulPilates.Persistence.MongoDB;
 using FluentAssertions;
 using Microsoft.Extensions.Options;
 using MongoDB.Bson;
 using MongoDB.Driver;
-using SoulPilates.Core.Configuration;
-using SoulPilates.Core.Entities;
-using SoulPilates.Infrastructure.Data;
-using SoulPilates.Services;
 using SoulPilates.Tests.Fixtures;
 
 namespace SoulPilates.Tests.Services;
@@ -42,9 +39,9 @@ public class InstructorEarningsTests : IClassFixture<MongoFixture>, IAsyncLifeti
             DatabaseName = dbName,
         });
         _ctx = new MongoDbContext(options);
-        var revisions = new StaffRateRevisionService(_ctx);
-        _payroll = new PayrollService(_ctx, revisions);
-        _service = new InstructorService(_ctx, _payroll);
+        var revisions = new StaffRateRevisionService(_ctx.Database);
+        _payroll = AccountingFixtureServices.Payroll(_ctx, revisions);
+        _service = new InstructorService(new SalaryExpenses(_ctx.Database), _payroll, new StaffDirectory(_ctx.Database), new InstructorSchedule(_ctx.Database));
         return Task.CompletedTask;
     }
 

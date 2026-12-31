@@ -1,6 +1,5 @@
 using System.Text;
 using FluentAssertions;
-using SoulPilates.Services.Email;
 
 namespace SoulPilates.Tests.Services.Email;
 

@@ -1,10 +1,7 @@
+using SoulPilates.Persistence.MongoDB;
 using FluentAssertions;
 using Microsoft.Extensions.Options;
 using MongoDB.Bson;
-using SoulPilates.Core.Configuration;
-using SoulPilates.Core.Entities;
-using SoulPilates.Infrastructure.Data;
-using SoulPilates.Services;
 using SoulPilates.Tests.Fixtures;
 
 namespace SoulPilates.Tests.Services;
@@ -36,7 +33,7 @@ public class InstructorScheduleTests : IClassFixture<MongoFixture>, IAsyncLifeti
             DatabaseName = dbName,
         });
         _ctx = new MongoDbContext(options);
-        _service = new InstructorService(_ctx, new PayrollService(_ctx, new StaffRateRevisionService(_ctx)));
+        _service = new InstructorService(new SalaryExpenses(_ctx.Database), AccountingFixtureServices.Payroll(_ctx, new StaffRateRevisionService(_ctx.Database)), new StaffDirectory(_ctx.Database), new InstructorSchedule(_ctx.Database));
         return Task.CompletedTask;
     }
 

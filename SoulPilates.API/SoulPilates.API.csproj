@@ -9,7 +9,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.5" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.5" />
-    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.7" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.2.3" />
     <PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
     <PackageReference Include="Serilog.Formatting.Compact" Version="3.0.0" />
     <PackageReference Include="Serilog.Enrichers.Environment" Version="3.0.1" />
@@ -19,9 +19,51 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\SoulPilates.Core\SoulPilates.Core.csproj" />
-    <ProjectReference Include="..\SoulPilates.Infrastructure\SoulPilates.Infrastructure.csproj" />
-    <ProjectReference Include="..\SoulPilates.Services\SoulPilates.Services.csproj" />
+    <ProjectReference Include="../BuildingBlocks/SoulPilates.Persistence.MongoDB/SoulPilates.Persistence.MongoDB.csproj" />
+    <ProjectReference Include="../BuildingBlocks/SoulPilates.SharedKernel/SoulPilates.SharedKernel.csproj" />
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Equipment/SoulPilates.Modules.Equipment.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Administration/SoulPilates.Modules.Administration.csproj" />
+    <Using Include="SoulPilates.Modules.Administration.Contracts" />
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Catalog/SoulPilates.Modules.Catalog.csproj" />
+    <Using Include="SoulPilates.Modules.Catalog.Contracts" />
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Media/SoulPilates.Modules.Media.csproj" />
+    <Using Include="SoulPilates.Modules.Media.Contracts" />
+    <ProjectReference Include="../Modules/SoulPilates.Modules.StudioRentals/SoulPilates.Modules.StudioRentals.csproj" />
+    <Using Include="SoulPilates.Modules.StudioRentals.Contracts" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Clients/SoulPilates.Modules.Clients.csproj" />
+    <Using Include="SoulPilates.Modules.Clients.Contracts" />
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Staff/SoulPilates.Modules.Staff.csproj" />
+    <Using Include="SoulPilates.Modules.Staff.Contracts" />
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Identity/SoulPilates.Modules.Identity.csproj" />
+    <Using Include="SoulPilates.Modules.Identity.Contracts" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Billing/SoulPilates.Modules.Billing.csproj" />
+    <Using Include="SoulPilates.Modules.Billing.Contracts" />
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Payments/SoulPilates.Modules.Payments.csproj" />
+    <Using Include="SoulPilates.Modules.Payments.Contracts" />
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Memberships/SoulPilates.Modules.Memberships.csproj" />
+    <Using Include="SoulPilates.Modules.Memberships.Contracts" />
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Scheduling/SoulPilates.Modules.Scheduling.csproj" />
+    <Using Include="SoulPilates.Modules.Scheduling.Contracts" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Marketing/SoulPilates.Modules.Marketing.csproj" />
+    <Using Include="SoulPilates.Modules.Marketing.Contracts" />
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Payroll/SoulPilates.Modules.Payroll.csproj" />
+    <Using Include="SoulPilates.Modules.Payroll.Contracts" />
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Accounting/SoulPilates.Modules.Accounting.csproj" />
+    <Using Include="SoulPilates.Modules.Accounting.Contracts" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Notifications/SoulPilates.Modules.Notifications.csproj" />
+    <Using Include="SoulPilates.Modules.Notifications.Contracts" />
+    <ProjectReference Include="../Modules/SoulPilates.Modules.Reporting/SoulPilates.Modules.Reporting.csproj" />
+    <Using Include="SoulPilates.Modules.Reporting.Contracts" />
+  </ItemGroup>
 </Project>

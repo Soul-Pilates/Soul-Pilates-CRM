@@ -1,3 +1,4 @@
+using SoulPilates.API.Configuration;
 using FluentAssertions;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -5,7 +6,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using SoulPilates.API.Extensions;
-using SoulPilates.Core.Configuration;
 
 namespace SoulPilates.Tests.Configuration;
 

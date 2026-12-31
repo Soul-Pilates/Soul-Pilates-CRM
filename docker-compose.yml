@@ -6,7 +6,7 @@
 #
 #  Usage:
 #    docker compose up -d
-#    .\scripts\bootstrap-buckets.ps1   (or scripts/bootstrap-buckets.sh)
+#    .\scripts\storage\bootstrap-buckets.ps1   (or scripts/storage/bootstrap-buckets.sh)
 #    dotnet run --project SoulPilates.API
 #    npm run dev --prefix SoulPilates.Astro
 # ────────────────────────────────────────────────────────────────────────────

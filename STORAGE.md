@@ -11,7 +11,7 @@ Because it's S3-compatible, we integrate via `AWSSDK.S3` with `ForcePathStyle=tr
 docker compose up -d
 
 # 2. Bootstrap the public bucket (creates if missing, sets anonymous read)
-.\scripts\bootstrap-buckets.ps1
+.\scripts\storage\bootstrap-buckets.ps1
 
 # 3. RustFS web console:  http://localhost:9101
 #    S3 API endpoint:     http://localhost:9100
@@ -37,16 +37,14 @@ Keys are deterministic — the same entity owns the same key forever; replace-on
 
 ## Image Pipeline
 
-All uploads go through `IMediaStorage.UploadImageAsync` (see [`MediaStorageService`](file:///c:/Users/darks/Documents/Source/SoulPilatesCRM/SoulPilates.Services/MediaStorageService.cs)):
+All uploads go through `IMediaStorage.UploadImageAsync` (see [MediaStorageService](Modules/SoulPilates.Modules.Media/Infrastructure/MediaStorageService.cs) and [WebpConverter](Modules/SoulPilates.Modules.Media/Infrastructure/WebpConverter.cs)):
 
 1. Validate content-type, extension, magic bytes (max 10 MB raw input).
-2. Decode via `SixLabors.ImageSharp`.
-3. Strip EXIF metadata (privacy + size).
-4. Resize with `Resize(Mode = Max)` to the configured max dimension.
-5. Re-encode to **WebP** at quality 80.
+2. Select the JPEG, PNG, GIF or WebP decoder in Magick.NET using the file signature.
+3. Strip embedded profiles, including EXIF, from each frame.
+4. Downscale oversized images to the configured maximum dimension while preserving aspect ratio.
+5. Re-encode to **WebP** at the configured quality (default 80).
 6. PUT to the configured bucket with `Cache-Control: public, max-age=31536000, immutable`.
-
-> WebP is supported by 97%+ of browsers globally and yields ~30% smaller payloads than JPEG q85 at equivalent visual quality. AVIF will be revisited when ImageSharp adds encoder support.
 
 ## Production
 

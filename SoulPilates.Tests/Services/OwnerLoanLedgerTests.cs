@@ -1,11 +1,7 @@
+using SoulPilates.Persistence.MongoDB;
 using FluentAssertions;
 using Microsoft.Extensions.Options;
 using MongoDB.Driver;
-using SoulPilates.Core.Configuration;
-using SoulPilates.Core.Entities;
-using SoulPilates.Core.Interfaces;
-using SoulPilates.Infrastructure.Data;
-using SoulPilates.Services;
 using SoulPilates.Tests.Fixtures;
 
 namespace SoulPilates.Tests.Services;
@@ -41,8 +37,8 @@ public class OwnerLoanLedgerTests : IClassFixture<MongoFixture>, IAsyncLifetime
         });
         _ctx = new MongoDbContext(options);
         _settings = AccountingFixtureServices.Settings(_ctx);
-        _owners = new OwnerService(_ctx);
-        _loans = new OwnerLoanService(_ctx, new SoulPilates.Tests.TestHelpers.NoOpAuditLogger());
+        _owners = AccountingFixtureServices.Owners(_ctx);
+        _loans = new OwnerLoanService(_ctx.Database, new SoulPilates.Tests.TestHelpers.NoOpAuditLogger());
         _accounting = AccountingFixtureServices.Accounting(_ctx, _settings, _owners, _loans);
 
         _invoices = _ctx.GetCollection<Invoice>("Invoices");

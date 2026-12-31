@@ -1,5 +1,4 @@
 using FluentAssertions;
-using SoulPilates.Services.Email;
 
 namespace SoulPilates.Tests.Services.Email;
 

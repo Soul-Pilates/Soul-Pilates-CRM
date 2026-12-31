@@ -1,15 +1,12 @@
+using SoulPilates.Persistence.MongoDB;
+using SoulPilates.Modules.Billing.Infrastructure.Documents;
 using System.Text.Json;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using MongoDB.Bson;
 using MongoDB.Driver;
-using SoulPilates.Core.Configuration;
-using SoulPilates.Core.Entities;
-using SoulPilates.Core.Exceptions;
-using SoulPilates.Core.Interfaces;
-using SoulPilates.Infrastructure.Data;
-using SoulPilates.Services;
+using SoulPilates.SharedKernel.Exceptions;
 using SoulPilates.Tests.Fixtures;
 using SoulPilates.Tests.TestHelpers;
 
@@ -44,10 +41,13 @@ public class PayOsTests : IClassFixture<MongoFixture>, IAsyncLifetime
         var audit = new NoOpAuditLogger();
         var email = new NoOpEmailService();
         var wallet = new NoOpWalletService();
-        invoices = new(db, new Renderer(), email, new MerchandiseSkuService(db, notifications), audit);
-        service = new(db, settings, NullLogger<PaymentService>.Instance, audit, notifications, invoices, wallet, email, gateway);
-        sePay = new(db, settings, NullLogger<PaymentService>.Instance, audit, notifications, invoices, wallet, email, gateway, Config);
-        schedule = new(db, wallet, null!, notifications, email, settings, invoices);
+        invoices = AccountingFixtureServices.Invoices(db, new Renderer(), email, AccountingFixtureServices.Inventory(db, notifications), audit);
+        service = AccountingFixtureServices.Payments(db, settings, NullLogger<PaymentService>.Instance, audit, notifications, invoices, wallet, email, gateway);
+        sePay = AccountingFixtureServices.Payments(db, settings, NullLogger<PaymentService>.Instance, audit, notifications, invoices, wallet, email, gateway, Config);
+        schedule = new(db.Database, new BookingInvoices(db.Database, new InvoicePayments(db.Database, new FinanceInvoices(db.Database))), new BookingPayments(db.Database),
+            new StaffDirectory(db.Database), new BookingPackages(db.Database), new ClientDirectory(db.Database),
+            new ProductService(db.Database), new RosterAccounts(db.Database), new InstructorPayout(),
+            wallet, null!, new BookingNotifications(notifications), email, settings, invoices);
     }
 
     public async Task InitializeAsync()
@@ -553,20 +553,21 @@ public class PayOsTests : IClassFixture<MongoFixture>, IAsyncLifetime
     {
         await Deposit();
         var original = await Bills.Find(_ => true).SingleAsync();
-        var auth = new CustomerAuthService(db, new ConfigurationManager { ["JwtSettings:Secret"] = "test-only" },
+        var customerBookings = new CustomerBookingService(db.Database, new BookingInvoices(db.Database, new InvoicePayments(db.Database, new FinanceInvoices(db.Database))),
+            new BookingPayments(db.Database), new RescheduleHistory(db.Database),
             new NoOpEmailService(), AccountingFixtureServices.Settings(db), new NoOpWalletService(), null!,
-            new NoOpNotificationPublisher());
+            new BookingNotifications(new NoOpNotificationPublisher()));
         await Rows<CustomerAccount>("CustomerAccounts").InsertOneAsync(new CustomerAccount { ClientId = client });
         var target = Id();
         await Sessions.InsertOneAsync(new CalendarSession { Id = target, Capacity = 2, StartTime = DateTime.UtcNow.AddDays(2) });
-        await auth.RescheduleBookingAsync(client, booking, target);
+        await customerBookings.RescheduleBookingAsync(client, booking, target);
         var invoice = await Bills.Find(_ => true).SingleAsync();
         Assert.Equal(original.Id, invoice.Id);
         Assert.Equal(target, invoice.Lines.Single().CalendarSessionId);
         var moved = invoice.Lines.Single().AttendanceId!;
         Assert.NotEqual(booking, moved);
         await Assert.ThrowsAsync<InvalidOperationException>(() => Qr());
-        await auth.CancelBookingAsync(client, moved);
+        await customerBookings.CancelBookingAsync(client, moved);
         await Assert.ThrowsAsync<InvalidOperationException>(() => service.BalanceAsync(moved, client, null, "QR", null));
         Assert.Equal(0, (await Sessions.Find(x => x.Id == target).SingleAsync()).CurrentBookings);
         Assert.Equal(1, await Payments.CountDocumentsAsync(x => true));

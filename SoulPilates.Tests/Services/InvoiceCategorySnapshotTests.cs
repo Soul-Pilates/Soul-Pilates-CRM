@@ -1,11 +1,9 @@
+using SoulPilates.Persistence.MongoDB;
+using SoulPilates.Modules.Billing.Infrastructure.Documents;
 using FluentAssertions;
 using Microsoft.Extensions.Options;
 using MongoDB.Bson;
 using MongoDB.Driver;
-using SoulPilates.Core.Configuration;
-using SoulPilates.Core.Entities;
-using SoulPilates.Infrastructure.Data;
-using SoulPilates.Services;
 using SoulPilates.Tests.Fixtures;
 
 namespace SoulPilates.Tests.Services;
@@ -43,12 +41,12 @@ public class InvoiceCategorySnapshotTests : IClassFixture<MongoFixture>, IAsyncL
         });
         _ctx = new MongoDbContext(options);
         var settings = AccountingFixtureServices.Settings(_ctx);
-        var owners = new OwnerService(_ctx);
-        var loans = new OwnerLoanService(_ctx, new SoulPilates.Tests.TestHelpers.NoOpAuditLogger());
+        var owners = AccountingFixtureServices.Owners(_ctx);
+        var loans = new OwnerLoanService(_ctx.Database, new SoulPilates.Tests.TestHelpers.NoOpAuditLogger());
         _accounting = AccountingFixtureServices.Accounting(_ctx, settings, owners, loans);
 
-        var skuSvc = new MerchandiseSkuService(_ctx, new SoulPilates.Tests.TestHelpers.NoOpNotificationPublisher());
-        _invoiceService = new InvoiceService(
+        var skuSvc = AccountingFixtureServices.Inventory(_ctx);
+        _invoiceService = AccountingFixtureServices.Invoices(
             _ctx,
             new NoopRenderer(),
             new NoopEmail(),
@@ -63,13 +61,13 @@ public class InvoiceCategorySnapshotTests : IClassFixture<MongoFixture>, IAsyncL
 
     // ── Test doubles (kept local so this fixture is independent) ────────
 
-    private sealed class NoopRenderer : SoulPilates.Core.Interfaces.IDocumentRenderer
+    private sealed class NoopRenderer : IDocumentRenderer
     {
-        public byte[] Render<TModel>(SoulPilates.Core.Interfaces.IRenderableDocument<TModel> document, TModel model)
+        public byte[] Render<TModel>(IRenderableDocument<TModel> document, TModel model)
             => Array.Empty<byte>();
     }
 
-    private sealed class NoopEmail : SoulPilates.Core.Interfaces.IEmailService
+    private sealed class NoopEmail : IEmailService
     {
         public Task SendGuestBookingConfirmationAsync(string toEmail, string clientName, string bookingReference,
             string className, string instructorName, DateTime classTime, string format,
@@ -85,7 +83,7 @@ public class InvoiceCategorySnapshotTests : IClassFixture<MongoFixture>, IAsyncL
             DateTime? endTime, string reminderWindow) => Task.CompletedTask;
         public Task SendVerificationEmailAsync(string toEmail, string fullName, string token) => Task.CompletedTask;
         public Task SendReceiptAsync(string toEmail, string clientName,
-            SoulPilates.Core.DTOs.InvoiceReceiptModel receipt, byte[] pdfBytes) => Task.CompletedTask;
+            InvoiceReceiptModel receipt, byte[] pdfBytes) => Task.CompletedTask;
         public Task SendWaitlistPromotedAsync(string toEmail, string clientName, string bookingReference,
             string className, string instructorName, DateTime classTime, string format,
             DateTime? endTime) => Task.CompletedTask;

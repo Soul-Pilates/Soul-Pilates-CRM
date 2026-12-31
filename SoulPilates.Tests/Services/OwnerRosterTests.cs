@@ -1,9 +1,6 @@
+using SoulPilates.Persistence.MongoDB;
 using FluentAssertions;
 using Microsoft.Extensions.Options;
-using SoulPilates.Core.Configuration;
-using SoulPilates.Core.Interfaces;
-using SoulPilates.Infrastructure.Data;
-using SoulPilates.Services;
 using SoulPilates.Tests.Fixtures;
 
 namespace SoulPilates.Tests.Services;
@@ -30,7 +27,7 @@ public class OwnerRosterTests : IClassFixture<MongoFixture>, IAsyncLifetime
             DatabaseName = dbName,
         });
         var ctx = new MongoDbContext(options);
-        _svc = new OwnerService(ctx);
+        _svc = AccountingFixtureServices.Owners(ctx);
         return Task.CompletedTask;
     }
 

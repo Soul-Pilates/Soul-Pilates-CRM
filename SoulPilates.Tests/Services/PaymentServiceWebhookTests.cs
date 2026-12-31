@@ -1,9 +1,6 @@
 using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 using MongoDB.Driver;
-using SoulPilates.Core.Entities;
-using SoulPilates.Core.Interfaces;
-using SoulPilates.Services;
 using SoulPilates.Tests.Fixtures;
 using System.Text;
 
@@ -38,7 +35,7 @@ public class PaymentServiceWebhookTests : IClassFixture<MongoFixture>, IAsyncLif
     public Task DisposeAsync() => Task.CompletedTask;
 
     private PaymentService BuildService(bool enabled, string secretKey = "", string webhookSecret = "") =>
-        new PaymentService(
+        AccountingFixtureServices.Payments(
             _mongo.Context,
             new StubSettingsService(enabled, secretKey, webhookSecret),
             NullLogger<PaymentService>.Instance,

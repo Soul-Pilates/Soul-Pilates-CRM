@@ -1,14 +1,9 @@
+using SoulPilates.Persistence.MongoDB;
 using FluentAssertions;
 using Microsoft.Extensions.Options;
 using MongoDB.Bson;
 using MongoDB.Driver;
-using SoulPilates.Core.Configuration;
-using SoulPilates.Core.DTOs;
-using SoulPilates.Core.Entities;
-using SoulPilates.Core.Exceptions;
-using SoulPilates.Core.Interfaces;
-using SoulPilates.Infrastructure.Data;
-using SoulPilates.Services;
+using SoulPilates.SharedKernel.Exceptions;
 using SoulPilates.Tests.Fixtures;
 
 namespace SoulPilates.Tests.Services;
@@ -24,7 +19,7 @@ namespace SoulPilates.Tests.Services;
 ///       creation, capacity-counter increment, and cascade-cancellation of the
 ///       promoted client's other ACTIVE entries (Q4-S02-3A).
 ///   4.  <see cref="WaitlistService.LeaveAsync"/> ownership guard.
-///   5.  Cancel→promote hook in <see cref="CustomerAuthService.CancelBookingAsync"/>.
+///   5.  Cancel→promote hook in <see cref="CustomerBookingService.CancelBookingAsync"/>.
 ///   6.  <see cref="WaitlistService.CancelAllForSessionAsync"/> — invoked by
 ///       admin session-cancel via <see cref="SchedulingService.CancelSessionAsync"/>.
 /// </summary>
@@ -54,7 +49,7 @@ public class WaitlistServiceTests : IClassFixture<MongoFixture>, IAsyncLifetime
         // P4-S02: provide a stub settings service with waitlist enabled so all
         // pre-existing test scenarios continue to exercise the full join/promote path.
         var stubSettings = new StubSettingsService(enableWaitlist: true);
-        _waitlist = new WaitlistService(_ctx, _email, stubSettings);
+        _waitlist = new WaitlistService(_ctx.Database, _email, stubSettings);
         _sessions = _ctx.GetCollection<CalendarSession>("CalendarSessions");
         _attendances = _ctx.GetCollection<Attendance>("Attendances");
         _entries = _ctx.GetCollection<WaitlistEntry>("Waitlist");
