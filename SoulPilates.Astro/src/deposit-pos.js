@@ -1,3 +1,4 @@
+import "./deposit-success.css";
 import { local, balance, review, checkout } from "./payos.js";
 const api = import.meta.env.PUBLIC_API_URL;
 const vnd = amount => amount.toLocaleString("vi-VN") + " ₫";
@@ -23,6 +24,41 @@ export async function loadInvoice(id, token) {
   });
   if (!response.ok) throw new Error();
   return response.json();
+}
+
+function showReceipt(dialog, inv) {
+  dialog.classList.add("is-paid");
+  dialog.setAttribute("aria-labelledby", "receipt-title");
+  dialog.setAttribute("aria-describedby", "receipt-summary");
+  dialog.innerHTML = `
+    <svg class="receipt-check" width="88" height="88" viewBox="0 0 88 88" fill="currentColor" aria-hidden="true">
+      <circle cx="44" cy="44" r="44" opacity=".07"/>
+      <circle cx="44" cy="44" r="36" opacity=".13"/>
+      <circle cx="44" cy="44" r="28"/>
+      <path d="m31 44 9 9 17-18" fill="none" stroke="white" stroke-width="4.5"
+            stroke-linecap="round" stroke-linejoin="round" pathLength="1"/>
+    </svg>
+    <h2 id="receipt-title">${local("Payment successful", "Giao dịch thành công")}</h2>
+    <p class="receipt-caption">${local("This invoice is paid in full.", "Hóa đơn đã được thanh toán đủ.")}</p>
+    <div class="receipt-summary" id="receipt-summary">
+      ${local("Balance paid", "Số tiền vừa thu")}
+      <strong class="receipt-amount"></strong>
+      <dl>
+        <dt>${local("Invoice", "Hóa đơn")}</dt><dd></dd>
+        <dt>${local("Customer", "Khách hàng")}</dt><dd></dd>
+      </dl>
+    </div>
+    <div class="receipt-actions">
+      <button type="button" class="btn btn-primary">${local("Done", "Hoàn tất")}</button>
+    </div>`;
+  dialog.querySelector(".receipt-amount").textContent = vnd(inv.balanceDue);
+  const [number, customer] = dialog.querySelectorAll("dd");
+  number.textContent = inv.invoiceNumber;
+  customer.textContent = inv.clientName;
+  const done = dialog.querySelector("button");
+  done.onclick = () => dialog.close();
+  done.focus();
+  return dialog.querySelector(".receipt-actions");
 }
 
 export async function collectDeposit(id, token, onPaid, { openQr = false, onOpen } = {}) {
@@ -84,13 +120,12 @@ export async function collectDeposit(id, token, onPaid, { openQr = false, onOpen
   async function paid() {
     if (stopped) return;
     stop();
-    title.textContent = local("Paid", "Đã thanh toán");
-    message.textContent = local("Do not collect any more money.", "Không thu thêm tiền.");
+    const actions = showReceipt(dialog, inv);
     onPaid();
     try {
       const settled = await loadInvoice(id, token);
       if (!dialog.open) return;
-      addCashUndo(dialog.querySelector("div"), settled, token, async openQr => {
+      addCashUndo(actions, settled, token, async openQr => {
         dialog.close();
         await onPaid();
         try { await collectDeposit(id, token, onPaid, { openQr, onOpen }); }
