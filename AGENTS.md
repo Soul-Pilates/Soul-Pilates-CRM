@@ -4,7 +4,7 @@
 
 Soul Pilates CRM runs a .NET 10 modular monolith with MongoDB and an Astro frontend. `SoulPilates.API/` hosts ASP.NET Core and registers modules. Keep business logic in `Modules/SoulPilates.Modules.<Name>/`. Put HTTP controllers in `Presentation/`, services in `Application/`, and public interfaces and DTOs in `Contracts/`.
 
-Each module owns its MongoDB collections. Use the owning module’s contracts for cross-module queries and updates. For example, Payroll requests attendance counts from Scheduling. See [the module guide](docs/modular-monolith.md) for ownership details.
+Each module owns its MongoDB collections. Use the owning module’s contracts for cross-module queries and updates. For example, Payroll requests attendance counts from Scheduling.
 
 `BuildingBlocks/` contains shared types and persistence infrastructure. `Tools/` contains the migration CLI. Astro routes, components, and translations live under `SoulPilates.Astro/src/`. Put static assets in `SoulPilates.Astro/public/`.
 
