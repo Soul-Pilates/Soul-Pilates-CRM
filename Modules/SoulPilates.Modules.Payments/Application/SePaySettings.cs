@@ -18,6 +18,10 @@ internal sealed class SePaySettings(IMongoDatabase db, IConfiguration config) : 
         public string Account { get; set; } = "";
         public string Name { get; set; } = "";
         public string Prefix { get; set; } = "SP";
+        public string ApiToken { get; set; } = "";
+        public string BankAccountId { get; set; } = "";
+        public bool Sandbox { get; set; } = true;
+        public bool AutoReconcile { get; set; }
         public string Secret { get; set; } = "";
     }
 
@@ -25,12 +29,20 @@ internal sealed class SePaySettings(IMongoDatabase db, IConfiguration config) : 
     private string Master => config["JwtSettings:Secret"] ?? throw new InvalidOperationException();
     private async Task<Merchant> ReadAsync() => await _rows.Find(x => x.Id == "merchant").FirstOrDefaultAsync() ?? new();
     private static object Public(Merchant m) => new { m.Enabled, m.Bin, m.Gateway, m.Account, m.Name, m.Prefix,
-        hasSecret = m.Secret.Length > 0 };
+        hasSecret = m.Secret.Length > 0, hasApiToken = m.ApiToken.Length > 0, m.BankAccountId, m.Sandbox, m.AutoReconcile };
     public async Task<object> StatusAsync() => Public(await ReadAsync());
     public async Task<SePay> LoadAsync()
     {
         var m = await ReadAsync();
         return new(m.Bin, m.Account, m.Name, m.Gateway, SettingsEncryptionHelper.Decrypt(m.Secret, Master), m.Prefix, m.Enabled);
+    }
+
+    internal sealed record Connection(string Token, string AccountId, string Account, string Bin, bool Sandbox);
+    internal async Task<Connection?> ConnectionAsync(bool scheduled)
+    {
+        var m = await ReadAsync();
+        if ((scheduled && !m.AutoReconcile) || m.ApiToken == "" || m.BankAccountId == "") return null;
+        return new(SettingsEncryptionHelper.Decrypt(m.ApiToken, Master), m.BankAccountId, m.Account, m.Bin, m.Sandbox);
     }
 
     private static Merchant Validate(SePayInput input)
@@ -39,7 +51,7 @@ internal sealed class SePaySettings(IMongoDatabase db, IConfiguration config) : 
             Account = input.Account?.Trim() ?? "", Gateway = input.Gateway?.Trim() ?? "",
             Name = input.Name?.Trim() ?? "", Prefix = input.Prefix?.Trim().ToUpperInvariant() ?? "SP" };
         if (!Regex.IsMatch(m.Bin, @"\A[0-9]{6}\z") || !Regex.IsMatch(m.Account, @"\A[A-Za-z0-9]{1,19}\z")
-            || !Regex.IsMatch(m.Prefix, @"\A[A-Z]{2,6}\z") || m.Gateway.Length is 0 or > 60 ||
+            || !Regex.IsMatch(m.Prefix, @"\A[A-Z]{2,5}\z") || m.Gateway.Length is 0 or > 60 ||
             m.Name.Length > 100 || (m.Gateway + m.Name).Any(char.IsControl)) throw new ArgumentException();
         return m;
     }
@@ -64,6 +76,15 @@ internal sealed class SePaySettings(IMongoDatabase db, IConfiguration config) : 
         if (input.Secret is { } key && (key.Length > 512 || key.Any(char.IsControl))) throw new ArgumentException();
         m.Secret = rotate ? SettingsEncryptionHelper.Encrypt(input.Secret!.Trim(), Master) : old.Secret;
         if (m.Enabled && m.Secret.Length == 0) throw new ArgumentException();
+        m.Sandbox = input.Sandbox ?? old.Sandbox;
+        m.AutoReconcile = input.AutoReconcile ?? old.AutoReconcile;
+        m.BankAccountId = input.BankAccountId?.Trim() ?? old.BankAccountId;
+        if (m.BankAccountId != "" && !Guid.TryParseExact(m.BankAccountId, "D", out _)) throw new ArgumentException();
+        var token = input.ApiToken?.Trim();
+        if (token is { Length: > 1024 } || token?.Any(c => c < 33 || c > 126) == true) throw new ArgumentException();
+        m.ApiToken = !string.IsNullOrEmpty(token) ? SettingsEncryptionHelper.Encrypt(token, Master)
+            : m.Sandbox == old.Sandbox && m.Account == old.Account && m.Bin == old.Bin ? old.ApiToken : "";
+        if (m.AutoReconcile && (m.BankAccountId == "" || m.ApiToken == "")) throw new ArgumentException();
         await _rows.ReplaceOneAsync(x => x.Id == m.Id, m, new ReplaceOptions { IsUpsert = true });
         return Public(m);
     }

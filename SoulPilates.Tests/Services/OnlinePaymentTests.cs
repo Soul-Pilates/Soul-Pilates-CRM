@@ -12,7 +12,7 @@ using SoulPilates.Tests.TestHelpers;
 
 namespace SoulPilates.Tests.Services;
 
-public class PayOsTests : IClassFixture<MongoFixture>, IAsyncLifetime
+public class OnlinePaymentTests : IClassFixture<MongoFixture>, IAsyncLifetime
 {
     private readonly MongoDbContext db;
     private readonly InvoiceService invoices;
@@ -32,7 +32,7 @@ public class PayOsTests : IClassFixture<MongoFixture>, IAsyncLifetime
     private IMongoCollection<GlobalSettings> Settings => Rows<GlobalSettings>("Settings");
     private IMongoCollection<PaymentReview> Reviews => Rows<PaymentReview>("PaymentReviews");
 
-    public PayOsTests(MongoFixture fixture)
+    public OnlinePaymentTests(MongoFixture fixture)
     {
         db = new(Options.Create(new MongoDbSettings { DatabaseName = "payos_test_" + Guid.NewGuid().ToString("N"),
             ConnectionString = fixture.ConnectionString }));

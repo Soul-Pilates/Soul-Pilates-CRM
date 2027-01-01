@@ -35,7 +35,7 @@ public sealed class PayOsSignatureTests
     }
 }
 
-public class PayOsGatewayTests(MongoFixture mongo) : IClassFixture<MongoFixture>
+public class LegacyPaymentGatewayTests(MongoFixture mongo) : IClassFixture<MongoFixture>
 {
     private sealed class Handler : HttpMessageHandler
     {

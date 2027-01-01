@@ -226,7 +226,7 @@ import CustomerLayout from "../../layouts/CustomerLayout.astro";
     }
 
     let product = null;
-    import { local, checkout, review, afterPackage } from "../../payos.js";
+    import { local, checkout, review, afterPackage } from "../../online-payment.js";
     let intent = null;
     let online = false;
     function paymentNotice() {

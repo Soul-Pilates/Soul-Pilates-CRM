@@ -1,5 +1,5 @@
 import "./deposit-success.css";
-import { local, balance, review, checkout } from "./payos.js";
+import { local, balance, review, checkout } from "./online-payment.js";
 const api = import.meta.env.PUBLIC_API_URL;
 const vnd = amount => amount.toLocaleString("vi-VN") + " ₫";
 

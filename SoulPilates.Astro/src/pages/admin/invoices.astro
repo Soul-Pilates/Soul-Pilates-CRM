@@ -9,6 +9,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       <div class="page-subtitle" data-i18n="admin.invoices.pageSubtitle">All studio transactions &amp; billing records</div>
     </div>
     <div class="page-toolbar">
+      <a href="/admin/reconciliation" class="btn btn-secondary btn-sm" data-roles="admin,accountant" data-i18n="admin.invoices.reconcile">Reconcile SePay</a>
       <a href="/admin/pos" class="btn btn-primary btn-sm" data-i18n="admin.invoices.newInPos">+ New in POS</a>
       <button class="btn btn-secondary btn-sm" id="exportCsvBtn" title="Export CSV"><span data-i18n="admin.invoices.exportCsv">📥 Export CSV</span></button>
     </div>
@@ -170,7 +171,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
 <script>
   import { collectDeposit, isDeposit, hasRefund, addCashUndo } from '../../deposit-pos.js';
-  import { local, review } from '../../payos.js';
+  import { local, review } from '../../online-payment.js';
   import { t, getLocale, translatePage } from '../../i18n/index.js';
 
   if (!localStorage.getItem('token')) window.location.href = '/admin/login';

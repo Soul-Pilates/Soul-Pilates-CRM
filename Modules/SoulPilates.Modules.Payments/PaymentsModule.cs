@@ -10,6 +10,10 @@ public static class PaymentsModule
     public static IServiceCollection AddPaymentsModule(this IServiceCollection services)
     {
         services.AddScoped<PaymentService>();
+        services.AddScoped<IReconciliation, Reconciliation>();
+        services.AddHttpClient("sepay-reconciliation", client => client.Timeout = TimeSpan.FromSeconds(15))
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+        services.AddHostedService<ReconciliationWorker>();
         services.AddScoped<SePaySettings>();
         services.AddScoped<ISePaySettings>(sp => sp.GetRequiredService<SePaySettings>());
         services.AddScoped<ISePayWebhook>(sp => sp.GetRequiredService<PaymentService>());

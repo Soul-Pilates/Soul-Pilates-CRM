@@ -25,7 +25,9 @@ export function mountSePay(api, token) {
     const sample = action === "preview";
     const values = Object.fromEntries(new FormData(form));
     values.enabled = fields.enabled.checked;
-    if (sample) delete values.secret;
+    values.sandbox = fields.sandbox.checked;
+    values.autoReconcile = fields.autoReconcile.checked;
+    if (sample) { delete values.secret; delete values.apiToken; }
     fields.controls.disabled = true;
     preview.hidden = true;
     status.textContent = label("busy");
@@ -49,6 +51,11 @@ export function mountSePay(api, token) {
         for (const key of ["bin", "gateway", "account", "name", "prefix"])
           fields.namedItem(key).value = data[key];
         fields.enabled.checked = data.enabled;
+        fields.bankAccountId.value = data.bankAccountId || "";
+        fields.sandbox.checked = data.sandbox !== false;
+        fields.autoReconcile.checked = data.autoReconcile;
+        fields.apiToken.value = "";
+        fields.apiToken.placeholder = label(data.hasApiToken ? "keep" : "optionalToken");
         fields.secret.value = "";
         fields.secret.placeholder = label(data.hasSecret ? "keep" : "newKey");
         status.textContent = label(load ? (data.hasSecret ? "configured" : "missing") : "saved");
@@ -56,7 +63,7 @@ export function mountSePay(api, token) {
     } catch { status.textContent = label("error"); }
     finally {
       fields.controls.disabled = false;
-      if (action === "save") fields.secret.value = "";
+      if (action === "save") fields.apiToken.value = fields.secret.value = "";
     }
   }
   form.onsubmit = event => {

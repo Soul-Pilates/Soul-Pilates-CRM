@@ -8,7 +8,7 @@ namespace SoulPilates.Modules.Payments.Presentation;
 [ApiController]
 [Route("api/settings")]
 [Authorize(Roles = "Admin")]
-public sealed class PayOsSettingsController : ControllerBase
+public sealed class PaymentSettingsController : ControllerBase
 {
     [HttpGet("sepay"), ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<IActionResult> GetSePay([FromServices] ISePaySettings settings) => Ok(await settings.StatusAsync());
@@ -28,7 +28,8 @@ public sealed class PayOsSettingsController : ControllerBase
         {
             var result = await settings.SaveAsync(input);
             await audit.LogAsync("SEPAY_SETTINGS", "SePaySettings", "merchant", after: new {
-                input.Enabled, input.Bin, input.Gateway, input.Prefix, secretChanged = !string.IsNullOrWhiteSpace(input.Secret)
+                input.Enabled, input.Bin, input.Gateway, input.Prefix, input.Sandbox, input.AutoReconcile,
+                tokenChanged = !string.IsNullOrWhiteSpace(input.ApiToken), secretChanged = !string.IsNullOrWhiteSpace(input.Secret)
             });
             return Ok(result);
         }

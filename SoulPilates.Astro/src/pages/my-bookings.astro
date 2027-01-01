@@ -998,7 +998,7 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
   <script>
     import { t, getLocale, translatePage } from "../i18n/index.js";
     import { toast } from "../utils/toast.js";
-    import { local, balance, checkout, review } from "../payos.js";
+    import { local, balance, checkout, review } from "../online-payment.js";
     const API = import.meta.env.PUBLIC_API_URL;
     let qrEnabled = false;
     fetch(API + "/api/payment/checkout-settings").then(r => r.json()).then(s => {

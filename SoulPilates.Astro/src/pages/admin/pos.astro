@@ -3254,7 +3254,7 @@ import ClientFormFields from "../../components/admin/ClientFormFields.astro";
   // /admin/pos?collectClass=1&clientId=X&sessionId=Y&attendanceId=Z&amount=N&clientName=NAME
   // AND from Invoices page "Open in POS" button:
   // /admin/pos?collectInvoice=1&invoiceId=X&clientId=Y&clientName=NAME&balanceDue=N&invoiceNumber=INV
-  import { review, local } from "../../payos.js";
+  import { review, local } from "../../online-payment.js";
   import { collectDeposit, loadInvoice, isDeposit, hasRefund } from "../../deposit-pos.js";
 
   // Save only the last invoice ID for this tab. Amounts and QR data always come from the API.
