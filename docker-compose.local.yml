@@ -1,0 +1,49 @@
+name: soulpilates-local
+services:
+  mongo:
+    image: mongo:7.0
+    volumes:
+      - local-db:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      dockerfile: SoulPilates.API/Dockerfile
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:5080:8080"
+    env_file: studio.local.env
+    environment:
+      ASPNETCORE_ENVIRONMENT: Local
+      MongoDbSettings__ConnectionString: mongodb://mongo:27017
+      MongoDbSettings__DatabaseName: soulpilates_local
+      CorsSettings__AllowedOrigins__0: http://localhost:4321
+      CorsSettings__AllowedOrigins__1: http://127.0.0.1:4321
+      PublicSite__BaseUrl: http://localhost:4321
+      AdminSeed__Enabled: "true"
+      AdminSeed__Email: admin@studio.test
+      AdminSeed__Name: Local Admin
+      SentrySettings__Dsn: ""
+      SmtpSettings__Enabled: "false"
+      WebPush__Enabled: "false"
+      MetaTracking__Enabled: "false"
+
+  web:
+    build:
+      context: ./SoulPilates.Astro
+      args:
+        PUBLIC_API_URL: http://localhost:5080
+    ports:
+      - "127.0.0.1:4321:80"
+    depends_on:
+      - api
+
+volumes:
+  local-db:

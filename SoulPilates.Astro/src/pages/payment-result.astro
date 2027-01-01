@@ -1,0 +1,59 @@
+---
+import CustomerLayout from "../layouts/CustomerLayout.astro";
+---
+<CustomerLayout title="payOS · Soul Pilates" activePage="booking" noindex>
+  <section class="sp-content" style="max-width:520px;margin:60px auto;text-align:center;">
+    <h1 class="sp-heading-section">VietQR · payOS</h1>
+    <p id="result" role="status" style="margin:24px 0"></p>
+    <a class="sp-btn sp-btn-primary" id="next" href="/my-bookings" hidden></a>
+  </section>
+  <style>#next[hidden] { display:none !important; }</style>
+  <script>
+    import { translatePage } from "../i18n/index.js";
+    import { local, review, afterPackage } from "../online-payment.js";
+    const params = new URLSearchParams(location.search);
+    const orderCode = params.get("orderCode");
+    const linkId = params.get("id");
+    const next = document.getElementById("next");
+    const result = document.getElementById("result");
+    const kind = sessionStorage.getItem("payos:" + orderCode);
+    const pkg = kind === "package";
+    next.href = pkg ? "/my-package" : "/my-bookings";
+    let phase = "checking", resumeBooking = false;
+    function render() {
+      translatePage();
+      next.textContent = resumeBooking ? local("Resume booking", "Tiếp tục đặt lịch") : pkg ? local("My packages", "Gói tập của tôi") : local("My bookings", "Lịch tập của tôi");
+      if (phase === "review") result.textContent = review();
+      else if (phase === "paid") result.textContent = local("Payment received. Thank you!", "Đã nhận thanh toán. Cảm ơn bạn!");
+      else if (phase === "closed") result.textContent = local("This QR has closed. If you transferred money, contact reception before trying again.",
+        "Mã QR đã hết hiệu lực. Nếu đã chuyển tiền, hãy liên hệ lễ tân trước khi thử lại.");
+      else result.textContent = local("Checking with the studio… Please do not pay again.", "Đang kiểm tra với studio… Vui lòng không thanh toán lại.");
+    }
+    render();
+    window.addEventListener("sp-locale-change", render);
+    async function check(attempt = 0) {
+      try {
+        if (!orderCode || !linkId) throw new Error();
+        const url = new URLSearchParams({ orderCode, linkId });
+        const response = await fetch(import.meta.env.PUBLIC_API_URL + "/api/payment/payos/status?" + url);
+        if (!response.ok) throw new Error();
+        const { status } = await response.json();
+        if (status === "PAID") {
+          phase = "paid";
+          if (pkg) {
+            next.href = afterPackage();
+            resumeBooking = next.pathname === "/checkout";
+          }
+        } else if (status === "EXPIRED" || status === "CANCELLED") {
+          phase = "closed";
+        } else if (status !== "REVIEW" && attempt < 24) {
+          setTimeout(() => check(attempt + 1), 3000);
+          return;
+        } else phase = "review";
+      } catch { phase = "review"; }
+      render();
+      next.hidden = false;
+    }
+    check();
+  </script>
+</CustomerLayout>

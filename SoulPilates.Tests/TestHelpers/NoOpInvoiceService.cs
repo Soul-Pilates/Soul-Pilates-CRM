@@ -1,11 +1,9 @@
-using SoulPilates.Core.DTOs;
-using SoulPilates.Core.Entities;
-using SoulPilates.Core.Interfaces;
+using SoulPilates.SharedKernel;
 
 namespace SoulPilates.Tests.TestHelpers;
 
 /// <summary>
-/// Silent stub for <see cref="IInvoiceService"/> so <see cref="SoulPilates.Services.PaymentService"/>
+/// Silent stub for <see cref="IInvoiceService"/> so <see cref="PaymentService"/>
 /// can be constructed in webhook + booking unit tests without spinning up the
 /// full invoicing dependency graph (PDF renderer, email service, stock service,
 /// referee-payout calculator). All operations are no-ops or return defaults;
@@ -20,6 +18,8 @@ public sealed class NoOpInvoiceService : IInvoiceService
     public Task<IReadOnlyList<RecentInvoiceDto>> GetRecentInvoicesAsync(int limit = 5)
         => Task.FromResult<IReadOnlyList<RecentInvoiceDto>>(Array.Empty<RecentInvoiceDto>());
     public Task<Payment> AddPaymentAsync(string invoiceId, Payment payment) => Task.FromResult(payment);
+    public Task<InvoiceDetailDto> UpdatePaymentMethodAsync(string invoiceId, string paymentId, string newMethod, string? reason)
+        => throw new NotSupportedException();
     public Task<byte[]> RenderReceiptPdfAsync(string invoiceId) => Task.FromResult(Array.Empty<byte>());
     public Task<PagedResult<InvoiceListDto>> ListInvoicesAsync(InvoiceListQuery query)
         => Task.FromResult(new PagedResult<InvoiceListDto>());

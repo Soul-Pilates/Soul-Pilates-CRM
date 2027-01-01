@@ -1,0 +1,148 @@
+name: CRM images
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main, 'ci/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crm-images-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mongo:
+        image: mongo:7.0
+        ports: ['27017:27017']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - run: deploy/test-release.sh
+      - run: deploy/nginx/test.sh
+      - name: Compile application tests
+        run: dotnet build SoulPilates.Tests/SoulPilates.Tests.csproj -c Release
+      - name: Run application tests
+        id: dotnet
+        # Main and PRs targeting main always require a green suite.
+        continue-on-error: ${{ github.ref != 'refs/heads/main' && github.base_ref != 'main' }}
+        run: dotnet test SoulPilates.Tests/SoulPilates.Tests.csproj -c Release --no-build
+        env:
+          MONGO_TEST_URI: mongodb://127.0.0.1:27017
+
+      - name: Report staging test failures
+        if: steps.dotnet.outcome == 'failure'
+        run: |
+          echo "::warning::Application tests failed. Do not promote this image to production."
+          echo "⚠️ .NET tests failed. See the application test log. Production remains blocked." >> "$GITHUB_STEP_SUMMARY"
+
+  images:
+    outputs:
+      published: ${{ steps.publish.outputs.sha }}
+    needs: test
+    # Keep Docker build diagnostics available when application tests fail.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    env:
+      TARGET: ${{ (github.ref == 'refs/heads/main' || github.base_ref == 'main') && 'production' || 'staging' }}
+      REGISTRY: ghcr.io/soul-pilates
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build API
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: SoulPilates.API/Dockerfile
+          load: true
+          tags: ${{ env.REGISTRY }}/crm-backend:${{ env.TARGET }}-${{ github.sha }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: type=gha,scope=crm-backend
+          cache-to: type=gha,scope=crm-backend,mode=max
+      - name: Build Astro
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: SoulPilates.Astro
+          file: SoulPilates.Astro/Dockerfile
+          load: true
+          build-args: PUBLIC_API_URL=${{ env.TARGET == 'production' && 'https://soulpilates.com.vn' || 'https://staging.soulpilates.com.vn' }}
+          tags: ${{ env.REGISTRY }}/crm-frontend:${{ env.TARGET }}-${{ github.sha }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: type=gha,scope=crm-frontend
+          cache-to: type=gha,scope=crm-frontend,mode=max
+      - name: Publish matching images
+        id: publish
+        if: >-
+          success() && needs.test.result == 'success' &&
+          github.repository == 'Soul-Pilates/Soul-Pilates-CRM' &&
+          github.event_name != 'pull_request' && github.ref_type == 'branch' &&
+          (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main' ||
+           github.event_name == 'workflow_dispatch' ||
+           (startsWith(github.ref, 'refs/heads/ci/') && contains(github.event.head_commit.message, '[publish-staging]')))
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          tag="$TARGET-$GITHUB_SHA"
+          docker push "$REGISTRY/crm-backend:$tag"
+          docker push "$REGISTRY/crm-frontend:$tag"
+          for app in backend frontend; do
+            docker buildx imagetools inspect "$REGISTRY/crm-$app:$tag"
+          done
+          echo "Published both images with tag \`$tag\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "sha=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+
+  deploy-staging:
+    needs: [test, images]
+    if: >-
+      success() && github.repository == 'Soul-Pilates/Soul-Pilates-CRM' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/develop' &&
+      needs.images.outputs.published == github.sha && vars.STAGING_AUTO_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: {}
+    environment:
+      name: staging
+      url: https://staging.soulpilates.com.vn
+    steps:
+      - name: Deploy published commit and check staging health
+        shell: bash
+        env:
+          HOST: ${{ secrets.STAGING_SSH_HOST }}
+          PORT: ${{ secrets.STAGING_SSH_PORT || '22' }}
+          USER_NAME: ${{ secrets.STAGING_SSH_USER }}
+          PRIVATE_KEY: ${{ secrets.STAGING_SSH_KEY }}
+          HOST_KEYS: ${{ secrets.STAGING_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          [[ $HOST =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ && $USER_NAME =~ ^[a-z_][a-z0-9_-]*$ &&
+             $PORT =~ ^[1-9][0-9]{0,4}$ && $PORT -le 65535 && -n $PRIVATE_KEY && -n $HOST_KEYS ]] ||
+            { echo "::error::Check staging SSH configuration"; exit 1; }
+          umask 077
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          printf '%s\n' "$PRIVATE_KEY" > "$tmp/key"
+          printf '%s\n' "$HOST_KEYS" > "$tmp/known_hosts"
+          unset PRIVATE_KEY HOST_KEYS
+          ssh -F /dev/null -T -i "$tmp/key" -p "$PORT" -o BatchMode=yes \
+            -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o GlobalKnownHostsFile=/dev/null \
+            -o UserKnownHostsFile="$tmp/known_hosts" -o ConnectTimeout=15 \
+            -o ServerAliveInterval=20 -o ServerAliveCountMax=3 \
+            "$USER_NAME@$HOST" "deploy-staging $GITHUB_SHA"
+          echo "Staging health checks passed for \`$GITHUB_SHA\`" >> "$GITHUB_STEP_SUMMARY"

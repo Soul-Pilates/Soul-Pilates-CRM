@@ -1,11 +1,7 @@
+using SoulPilates.Persistence.MongoDB;
 using FluentAssertions;
 using Microsoft.Extensions.Options;
 using MongoDB.Driver;
-using SoulPilates.Core.Configuration;
-using SoulPilates.Core.Entities;
-using SoulPilates.Core.Interfaces;
-using SoulPilates.Infrastructure.Data;
-using SoulPilates.Services;
 using SoulPilates.Tests.Fixtures;
 
 namespace SoulPilates.Tests.Services;
@@ -23,7 +19,6 @@ public class WashoutDistributionTests : IClassFixture<MongoFixture>, IAsyncLifet
     private OwnerService _owners = null!;
     private SettingsService _settings = null!;
     private IMongoCollection<Invoice> _invoices = null!;
-    private IMongoCollection<InvoiceLine> _invoiceLines = null!; // not used; lines are embedded
     private IMongoCollection<Payment> _payments = null!;
     private IMongoCollection<Product> _products = null!;
     private IMongoCollection<MonthlyWashout> _washouts = null!;
@@ -40,10 +35,10 @@ public class WashoutDistributionTests : IClassFixture<MongoFixture>, IAsyncLifet
             DatabaseName = dbName,
         });
         _ctx = new MongoDbContext(options);
-        _settings = new SettingsService(_ctx);
-        _owners = new OwnerService(_ctx);
-        var loans = new OwnerLoanService(_ctx, new SoulPilates.Tests.TestHelpers.NoOpAuditLogger());
-        _accounting = new AccountingService(_ctx, _settings, _owners, loans, new SoulPilates.Tests.TestHelpers.NoOpAuditLogger(), new SoulPilates.Tests.TestHelpers.NoOpNotificationPublisher());
+        _settings = AccountingFixtureServices.Settings(_ctx);
+        _owners = AccountingFixtureServices.Owners(_ctx);
+        var loans = new OwnerLoanService(_ctx.Database, new SoulPilates.Tests.TestHelpers.NoOpAuditLogger());
+        _accounting = AccountingFixtureServices.Accounting(_ctx, _settings, _owners, loans);
 
         _invoices = _ctx.GetCollection<Invoice>("Invoices");
         _payments = _ctx.GetCollection<Payment>("Payments");
@@ -142,12 +137,13 @@ public class WashoutDistributionTests : IClassFixture<MongoFixture>, IAsyncLifet
 
         var dists = await _accounting.ListOwnerDistributionsAsync(3, 2026);
         dists.Should().HaveCount(2);
+        dists.Select(d => d.EquityShareAtTime).Should().BeEquivalentTo(new[] { 49m, 51m });
         dists.Should().AllSatisfy(d =>
         {
             d.OwnersPoolAmount.Should().Be(85_000_000m);
-            d.EquityShareAtTime.Should().Be(50);
-            d.AllocationShare.Should().Be(42_500_000m);
-            d.TotalPayable.Should().Be(42_500_000m);
+            var share = 85_000_000m * d.EquityShareAtTime / 100m;
+            d.AllocationShare.Should().Be(share);
+            d.TotalPayable.Should().Be(share);
             d.PaidStatus.Should().Be("PENDING");
         });
     }
@@ -184,7 +180,8 @@ public class WashoutDistributionTests : IClassFixture<MongoFixture>, IAsyncLifet
 
         await _accounting.ComputeMonthlyWashoutAsync(3, 2026);
         var firstDists = await _accounting.ListOwnerDistributionsAsync(3, 2026);
-        var santino = firstDists.First();
+        var owner = (await _owners.ListAsync()).Single(o => o.Name == "Santino");
+        var santino = firstDists.Single(d => d.OwnerStaffId == owner.StaffId);
 
         // Admin marks Santino's distribution paid.
         santino.PaidStatus = "PAID";
@@ -199,8 +196,8 @@ public class WashoutDistributionTests : IClassFixture<MongoFixture>, IAsyncLifet
         afterDists.Should().HaveCount(2);
         var santinoAfter = afterDists.Single(d => d.OwnerStaffId == santino.OwnerStaffId);
         santinoAfter.PaidStatus.Should().Be("PAID", "PaidStatus must survive a recompute");
-        // Allocation should be updated to reflect the new pool: 120m * 85% / 2 = 51m.
-        santinoAfter.AllocationShare.Should().Be(51_000_000m);
+        // Allocation should be updated to reflect the new pool: 120m × 85% × 49%.
+        santinoAfter.AllocationShare.Should().Be(49_980_000m);
     }
 
     [Fact]
@@ -304,9 +301,9 @@ public class WashoutDistributionTests : IClassFixture<MongoFixture>, IAsyncLifet
         var washout = await _accounting.ComputeMonthlyWashoutAsync(3, 2026);
 
         washout.TotalNetBeforeAllocations.Should().Be(-4_000_000m);
-        washout.OwnersPool.Should().Be(-3_400_000m);
+        washout.OwnersPool.Should().Be(-4_000_000m);
         // The negative pool flows through: each owner's "share" is a debt.
         var dists = await _accounting.ListOwnerDistributionsAsync(3, 2026);
-        dists.Should().AllSatisfy(d => d.AllocationShare.Should().Be(-1_700_000m));
+        dists.Select(d => d.AllocationShare).Should().BeEquivalentTo(new[] { -1_960_000m, -2_040_000m });
     }
 }

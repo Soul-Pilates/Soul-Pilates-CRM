@@ -9,6 +9,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       <div class="page-subtitle" data-i18n="admin.invoices.pageSubtitle">All studio transactions &amp; billing records</div>
     </div>
     <div class="page-toolbar">
+      <a href="/admin/reconciliation" class="btn btn-secondary btn-sm" data-roles="admin,accountant" data-i18n="admin.invoices.reconcile">Reconcile SePay</a>
       <a href="/admin/pos" class="btn btn-primary btn-sm" data-i18n="admin.invoices.newInPos">+ New in POS</a>
       <button class="btn btn-secondary btn-sm" id="exportCsvBtn" title="Export CSV"><span data-i18n="admin.invoices.exportCsv">📥 Export CSV</span></button>
     </div>
@@ -18,7 +19,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   <div class="card" style="margin-bottom:var(--space-lg);">
     <div class="card-body" style="padding:var(--space-md) var(--space-lg);">
       <div class="inv-filters">
-        <input type="search" class="form-control" id="fSearch" placeholder="Search invoice #, client, notes…" data-i18n-placeholder="admin.invoices.searchPlaceholder" style="min-width:200px;flex:1;" />
+        <input type="search" class="form-control" id="fSearch" placeholder="Search invoice, SePay code, bank reference, client, notes…" data-i18n-placeholder="admin.invoices.searchPlaceholder" style="min-width:200px;flex:1;" />
         <select class="form-control" id="fStatus" style="width:auto;">
           <option value="" data-i18n="admin.invoices.statusAll">All statuses</option>
           <option value="PAID" data-i18n="admin.invoices.statusPaid">Paid</option>
@@ -169,6 +170,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 </style>
 
 <script>
+  import { collectDeposit, isDeposit, hasRefund, addCashUndo } from '../../deposit-pos.js';
+  import { local, review } from '../../online-payment.js';
   import { t, getLocale, translatePage } from '../../i18n/index.js';
 
   if (!localStorage.getItem('token')) window.location.href = '/admin/login';
@@ -360,7 +363,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     document.body.style.overflow = '';
   }
   detailOverlay.addEventListener('click', closeDetail);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetail(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) closeDetail(); });
 
   async function openDetail(id) {
     detailDrawer.classList.add('open');
@@ -391,6 +394,12 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       let paymentsHtml;
       if (inv.payments.length > 0) {
         paymentsHtml = inv.payments.map(p => {
+          const purposes = { DEPOSIT: local("Deposit", "Đặt cọc"), BALANCE: local("Balance", "Thu còn lại"),
+            FULL: local("Full payment", "Thanh toán đủ"), PACKAGE: local("Package", "Mua gói") };
+          const transfer = p.sePayCode ? `<div class="text-muted" style="overflow-wrap:anywhere">
+            ${esc(purposes[p.paymentPurpose] || "SePay")} · <code>${esc(p.sePayCode)}</code>
+            ${p.bankReference ? `<br>${local("Bank reference", "Mã ngân hàng")}: ${esc(p.bankReference)}` : ""}
+          </div>` : "";
           const isStripe = (p.paymentMethod || '').toUpperCase().includes('STRIPE');
           const feeNote = (isStripe && inv.onlineFeeAmount > 0)
             ? ` <span style="font-size:10px;color:var(--color-text-muted);">(${t('admin.invoices.inclVat', { amount: fmt(inv.onlineFeeAmount) })})</span>`
@@ -398,7 +407,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           return `
           <tr${p.amountPaid < 0 ? ' style="color:var(--color-danger);"' : ''}>
             <td class="text-sm">${new Date(p.paymentDate).toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric' })}</td>
-            <td class="text-sm">${p.paymentMethod}${canEditMethod && p.amountPaid > 0 ? ` <button class="btn btn-secondary btn-sm" style="padding:1px 8px;font-size:11px;margin-left:6px;" onclick="showMethodForm('${id}','${p.id}','${p.paymentMethod}')">${t('admin.invoices.changeMethod')}</button>` : ''}</td>
+            <td class="text-sm">${esc(p.paymentMethod)}${p.isReversed ? local(" · Reversed", " · Đã hoàn tác") : ""}${p.reversesPaymentId ? ` · ${local("Cash reversal", "Hoàn tác tiền mặt")}<div class="text-muted">${esc(p.reversalReason)}</div>` : ""}${canEditMethod && !p.isReversed && p.amountPaid > 0 ? ` <button class="btn btn-secondary btn-sm" style="padding:1px 8px;font-size:11px;margin-left:6px;" onclick="showMethodForm('${id}','${p.id}','${p.paymentMethod}')">${t('admin.invoices.changeMethod')}</button>` : ''}${transfer}</td>
             <td class="text-sm font-semibold" style="text-align:right;font-variant-numeric:tabular-nums;">${p.amountPaid < 0 ? '(' + fmt(-p.amountPaid) + ')' : fmt(p.amountPaid)}${feeNote}</td>
           </tr>`;
         }).join('');
@@ -412,9 +421,11 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         paymentsHtml = `<tr><td colspan="3" class="text-muted text-sm" style="text-align:center;padding:12px;">${t('admin.invoices.noPaymentsRecorded')}</td></tr>`;
       }
 
-      const canVoid = inv.status !== 'VOIDED' && inv.status !== 'REFUNDED';
+      const deposit = inv.status === 'PARTIAL' && isDeposit(inv);
+      const online = deposit || ["STRIPE", "SEPAY", "PAYOS"].includes(inv.paymentMethod);
+      const canVoid = !online && inv.status !== 'VOIDED' && inv.status !== 'REFUNDED';
       const canRefund = inv.totalPaid > 0 && inv.status !== 'VOIDED';
-      const canCollectRemaining = inv.balanceDue > 0 && inv.status !== 'VOIDED' && inv.status !== 'REFUNDED';
+      const canCollectRemaining = !(online && hasRefund(inv)) && inv.balanceDue > 0 && inv.status !== 'VOIDED' && inv.status !== 'REFUNDED';
 
       detailContent.innerHTML = `
         <div class="detail-header">
@@ -474,6 +485,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
         <div class="inv-actions" style="flex-wrap:wrap;">
           <button class="btn btn-secondary btn-sm" onclick="downloadReceipt('${id}', '${esc(inv.invoiceNumber)}')">🖨 ${t('admin.invoices.receipt')}</button>
+          ${canCollectRemaining && deposit ? `<button type="button" class="btn btn-primary btn-sm" id="invoiceBalanceQr">${local("Open / create balance VietQR", "Mở / tạo VietQR phần còn lại")}</button>` : ''}
           ${canCollectRemaining ? `<a href="/admin/pos?collectInvoice=1&invoiceId=${id}&clientId=${esc(inv.clientId)}&clientName=${encodeURIComponent(inv.clientName)}&balanceDue=${inv.balanceDue}&invoiceNumber=${encodeURIComponent(inv.invoiceNumber)}" class="btn btn-primary btn-sm" style="text-decoration:none;">💳 ${t('admin.invoices.collectAtPos', { amount: fmt(inv.balanceDue) })} →</a>` : ''}
           ${canRefund ? `<button class="btn btn-secondary btn-sm" onclick="showRefundForm('${id}', ${inv.totalPaid})">↩ ${t('admin.invoices.refund')}</button>` : ''}
           ${canVoid ? `<button class="btn btn-secondary btn-sm" style="color:var(--color-danger);" onclick="showVoidForm('${id}')">🚫 ${t('admin.invoices.void')}</button>` : ''}
@@ -481,6 +493,22 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
         <div id="actionForm" style="display:none;margin-top:16px;"></div>
       `;
+      addCashUndo(detailContent.querySelector(".inv-actions"), inv, token, async openQr => {
+        loadInvoices();
+        await openDetail(id);
+        if (openQr) document.getElementById("invoiceBalanceQr")?.click();
+      });
+      const qrButton = document.getElementById('invoiceBalanceQr');
+      if (qrButton) qrButton.onclick = async () => {
+        qrButton.disabled = true;
+        try {
+          await collectDeposit(id, token, async () => {
+            loadInvoices();
+            if (qrButton.isConnected && detailDrawer.classList.contains('open')) await openDetail(id);
+          }, { openQr: true });
+        } catch { alert(review()); }
+        finally { qrButton.disabled = false; }
+      };
     } catch (err) {
       detailContent.innerHTML = `<div style="padding:48px;text-align:center;color:var(--color-text-muted);">${t('admin.invoices.failedToLoadInvoice')}</div>`;
     }
@@ -508,15 +536,19 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   };
 
   // ── Change payment method (fix a mis-recorded tender after the fact) ──
-  const PAYMENT_METHODS = ['CASH', 'BANK_TRANSFER', 'MOMO', 'ZALO_PAY', 'CREDIT_CARD', 'STRIPE', 'WISE'];
+  const PAYMENT_METHODS = ['CASH', 'BANK_TRANSFER', 'MOMO', 'ZALO_PAY', 'CREDIT_CARD', 'STRIPE', 'SEPAY', 'PAYOS', 'WISE'];
   window.showMethodForm = function(invoiceId, paymentId, current) {
     const form = document.getElementById('actionForm');
     form.style.display = 'block';
     form.innerHTML = `
       <div class="card" style="border:1px solid var(--color-border);border-radius:var(--radius-sm);padding:16px;">
         <div style="font-weight:600;margin-bottom:8px;">${t('admin.invoices.changeMethodTitle')}</div>
+        <p class="text-muted text-sm" style="margin-bottom:8px;">${local(
+          "This edits the payment record only. Use the balance button to collect via VietQR.",
+          "Thao tác này chỉ sửa thông tin khoản đã thu. Để thu thêm qua VietQR, hãy dùng nút thu phần còn lại."
+        )}</p>
         <select class="form-control" id="newMethod" style="margin-bottom:8px;">
-          ${PAYMENT_METHODS.map(m => `<option value="${m}"${m === current ? ' selected' : ''}>${m}</option>`).join('')}
+          ${PAYMENT_METHODS.map(m => `<option value="${m}"${m === current ? ' selected' : ''}>${m === 'SEPAY' ? 'SePay' : m === 'PAYOS' ? 'payOS' : m}</option>`).join('')}
         </select>
         <input type="text" class="form-control" id="methodReason" placeholder="${t('admin.invoices.methodReasonPlaceholder')}" style="margin-bottom:8px;" />
         <div style="display:flex;gap:8px;">
@@ -592,6 +624,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
             </select>
           </div>
         </div>
+        <p class="text-sm">${getLocale() === "vi" ? "Chỉ ghi nhận sau khi đã hoàn tiền. CRM không tự chuyển tiền." : "Record only completed refunds. The CRM does not transfer funds."}</p>
         <input type="text" class="form-control" id="refundReason" placeholder="${t('admin.invoices.refundReasonPlaceholder')}" style="margin-bottom:8px;" />
         <div style="display:flex;gap:8px;">
           <button class="btn btn-primary btn-sm" onclick="submitRefund('${id}')">${t('admin.invoices.confirmRefund')}</button>
@@ -618,10 +651,6 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       window.showToast?.(t('admin.invoices.refundProcessed'), 'success');
     } catch (e) { alert(e.message); }
   };
-
-  // ── Collect Remaining Payment ──────────────────────────────────
-  // Manual inline collection removed — all partial invoice payments
-  // are routed through the POS workspace for unified receipt handling.
 
   // ── Init ────────────────────────────────────────────────────────
   // Check for URL params (deep links from other pages)

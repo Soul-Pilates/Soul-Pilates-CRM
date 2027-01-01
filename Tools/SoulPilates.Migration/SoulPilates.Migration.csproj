@@ -1,0 +1,68 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>SoulPilates.Migration</RootNamespace>
+    <AssemblyName>SoulPilates.Migration</AssemblyName>
+    <!-- Suppress missing-XML-comment noise; this project is a tool, not a library. -->
+    <NoWarn>$(NoWarn);1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../BuildingBlocks/SoulPilates.Persistence.MongoDB/SoulPilates.Persistence.MongoDB.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Configuration" Version="10.0.5" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.5" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.5" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="10.0.5" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.5" />
+    <PackageReference Include="CsvHelper" Version="33.1.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Administration/SoulPilates.Modules.Administration.csproj" />
+    <Using Include="SoulPilates.Modules.Administration.Contracts" />
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Catalog/SoulPilates.Modules.Catalog.csproj" />
+    <Using Include="SoulPilates.Modules.Catalog.Contracts" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Clients/SoulPilates.Modules.Clients.csproj" />
+    <Using Include="SoulPilates.Modules.Clients.Contracts" />
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Staff/SoulPilates.Modules.Staff.csproj" />
+    <Using Include="SoulPilates.Modules.Staff.Contracts" />
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Identity/SoulPilates.Modules.Identity.csproj" />
+    <Using Include="SoulPilates.Modules.Identity.Contracts" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Billing/SoulPilates.Modules.Billing.csproj" />
+    <Using Include="SoulPilates.Modules.Billing.Contracts" />
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Memberships/SoulPilates.Modules.Memberships.csproj" />
+    <Using Include="SoulPilates.Modules.Memberships.Contracts" />
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Scheduling/SoulPilates.Modules.Scheduling.csproj" />
+    <Using Include="SoulPilates.Modules.Scheduling.Contracts" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Accounting/SoulPilates.Modules.Accounting.csproj" />
+    <Using Include="SoulPilates.Modules.Accounting.Contracts" />
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Payroll/SoulPilates.Modules.Payroll.csproj" />
+    <Using Include="SoulPilates.Modules.Payroll.Contracts" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Payments/SoulPilates.Modules.Payments.csproj" />
+    <Using Include="SoulPilates.Modules.Payments.Contracts" />
+    <ProjectReference Include="../../BuildingBlocks/SoulPilates.SharedKernel/SoulPilates.SharedKernel.csproj" />
+    <InternalsVisibleTo Include="SoulPilates.Tests" />
+  </ItemGroup>
+  <Target Name="CheckImportBoundaries" BeforeTargets="CoreCompile">
+    <ItemGroup>
+      <_Command Include="Commands/**/*.cs" />
+    </ItemGroup>
+    <Error Condition="$([System.Text.RegularExpressions.Regex]::IsMatch($([System.IO.File]::ReadAllText('%(_Command.FullPath)')), 'MongoDB[.]Driver|MongoDbContext|IMongo(Collection|Database)|GetCollection\s*&lt;|SoulPilates[.]Persistence'))"
+           Text="%(_Command.Identity) must use module import contracts for persistence." />
+  </Target>
+</Project>

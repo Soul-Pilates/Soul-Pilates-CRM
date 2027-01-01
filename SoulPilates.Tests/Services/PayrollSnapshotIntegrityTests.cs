@@ -1,11 +1,8 @@
+using SoulPilates.Persistence.MongoDB;
 using FluentAssertions;
 using Microsoft.Extensions.Options;
 using MongoDB.Bson;
 using MongoDB.Driver;
-using SoulPilates.Core.Configuration;
-using SoulPilates.Core.Entities;
-using SoulPilates.Infrastructure.Data;
-using SoulPilates.Services;
 using SoulPilates.Tests.Fixtures;
 
 namespace SoulPilates.Tests.Services;
@@ -52,9 +49,9 @@ public class PayrollSnapshotIntegrityTests : IClassFixture<MongoFixture>, IAsync
             DatabaseName = dbName,
         });
         _ctx = new MongoDbContext(options);
-        _revisionService = new StaffRateRevisionService(_ctx);
-        _staffService = new StaffService(_ctx, _revisionService);
-        _payroll = new PayrollService(_ctx, _revisionService);
+        _revisionService = new StaffRateRevisionService(_ctx.Database);
+        _staffService = AccountingFixtureServices.Staff(_ctx, _revisionService);
+        _payroll = AccountingFixtureServices.Payroll(_ctx, _revisionService);
         return Task.CompletedTask;
     }
 
@@ -93,7 +90,7 @@ public class PayrollSnapshotIntegrityTests : IClassFixture<MongoFixture>, IAsync
             Format = "GROUP",
             ClassBlueprintId = ObjectId.GenerateNewId().ToString(),
         };
-        await _ctx.GetCollection<CalendarSession>("CalendarSessions").InsertOneAsync(session);
+        await _ctx.SeedHeldClassAsync(session);
     }
 
     [Fact]
@@ -143,7 +140,8 @@ public class PayrollSnapshotIntegrityTests : IClassFixture<MongoFixture>, IAsync
         var staff = await SeedStaffViaServiceAsync(groupFlat: 200_000m, ratePerHead: 50_000m);
 
         // 3 group sessions in January, 3 attendees each.
-        //   3 × (200k + 3 × 50k) + base 1m = 3 × 350k + 1m = 2_050_000
+        // The default hybrid model also pays 20% of each attendee's payment.
+        const decimal expected = 1_000_000m + 3 * (200_000m + 3 * 50_000m + 3 * 200_000m * 0.20m);
         var jan = new DateTime(2026, 1, 15, 9, 0, 0, DateTimeKind.Utc);
         await SeedCompletedGroupAsync(staff.Id!, jan, 3);
         await SeedCompletedGroupAsync(staff.Id!, jan.AddDays(1), 3);
@@ -153,16 +151,16 @@ public class PayrollSnapshotIntegrityTests : IClassFixture<MongoFixture>, IAsync
         var janEnd = new DateTime(2026, 1, 31, 23, 59, 59, DateTimeKind.Utc);
 
         var firstRun = await _payroll.CalculatePayrollAsync(janStart, janEnd);
-        firstRun.TotalPayroll.Should().Be(2_050_000m);
+        firstRun.TotalPayroll.Should().Be(expected);
 
         // Now hike the rate in April (effectively-from-now revision).
         staff.GroupFlatRatePerClass = 300_000m;
         staff.GroupRatePerHead = 80_000m;
         await _staffService.UpdateStaffAsync(staff.Id!, staff);
 
-        // Re-run January — the same calculation must reproduce 2_050_000.
+        // Re-run January — the original rate sheet must still apply.
         var rerun = await _payroll.CalculatePayrollAsync(janStart, janEnd);
-        rerun.TotalPayroll.Should().Be(2_050_000m,
+        rerun.TotalPayroll.Should().Be(expected,
             "the in-force-as-of-January rates must be reused on re-run, not the new April rates");
 
         // Snapshot is visible on the persisted row too.

@@ -1,12 +1,10 @@
+using SoulPilates.Persistence.MongoDB;
+using SoulPilates.Modules.Billing.Infrastructure.Documents;
 using FluentAssertions;
 using Microsoft.Extensions.Options;
 using MongoDB.Bson;
 using MongoDB.Driver;
-using SoulPilates.Core.Configuration;
-using SoulPilates.Core.Entities;
-using SoulPilates.Infrastructure.Data;
 using SoulPilates.Migration.Commands;
-using SoulPilates.Services;
 using SoulPilates.Tests.Fixtures;
 
 namespace SoulPilates.Tests.Services;
@@ -18,8 +16,7 @@ namespace SoulPilates.Tests.Services;
 ///   1. <see cref="ProductImportCommand"/> static helpers (no DB) — <c>MapSheetType</c> +
 ///      <c>ParseFreelanceTiers</c>: ensures the migration lift (Freelance / Freelance1 are now
 ///      mapped instead of skipped) and tier-string parser behave per spec.
-///   2. <see cref="ProductService"/> whitelist guard — V2 cleanup: FREELANCE_SINGLE and
-///      FREELANCE_PACKAGE are now rejected (removed from AllowedProductTypes).
+///   2. Both studio rental product types are supported.
 ///   3. <see cref="WalletService.DeductCreditAsync"/> — the FREELANCE format works through the same
 ///      FIFO / low-balance / completed lifecycle as GROUP / PRIVATE.
 /// </summary>
@@ -43,10 +40,11 @@ public class FreelanceProductTests : IClassFixture<MongoFixture>, IAsyncLifetime
             DatabaseName = dbName,
         });
         _ctx = new MongoDbContext(options);
-        var skuSvc = new MerchandiseSkuService(_ctx, new SoulPilates.Tests.TestHelpers.NoOpNotificationPublisher());
-        _invoiceSvc = new InvoiceService(_ctx, new NoopRenderer(), new NoopEmail(), skuSvc, new SoulPilates.Tests.TestHelpers.NoOpAuditLogger());
-        _walletSvc = new WalletService(_ctx, new SoulPilates.Tests.TestHelpers.NoOpAuditLogger());
-        _productSvc = new ProductService(_ctx);
+        var skuSvc = AccountingFixtureServices.Inventory(_ctx);
+        _invoiceSvc = AccountingFixtureServices.Invoices(_ctx, new NoopRenderer(), new NoopEmail(), skuSvc, new SoulPilates.Tests.TestHelpers.NoOpAuditLogger());
+        _walletSvc = new WalletService(_ctx.Database, new SoulPilates.Tests.TestHelpers.NoOpAuditLogger(),
+            new ProductService(_ctx.Database), new PackageSessions(_ctx.Database), new ClientDirectory(_ctx.Database));
+        _productSvc = new ProductService(_ctx.Database);
         return Task.CompletedTask;
     }
 
@@ -120,32 +118,18 @@ public class FreelanceProductTests : IClassFixture<MongoFixture>, IAsyncLifetime
 
     // ── 2. ProductService whitelist guard ─────────────────────────────
 
-    [Fact]
-    public async Task CreateProductAsync_rejects_FREELANCE_SINGLE_after_v2_cleanup()
+    [Theory]
+    [InlineData("FREELANCE_SINGLE")]
+    [InlineData("FREELANCE_PACKAGE")]
+    public async Task CreateProductAsync_persists_rental_type(string type)
     {
-        var act = () => _productSvc.CreateProductAsync(new Product
+        var product = await _productSvc.CreateProductAsync(new Product
         {
-            Name = "Freelance Hourly",
-            Type = "FREELANCE_SINGLE",
-            BasePrice = 250_000m,
+            Name = "Studio rental", Type = type, BasePrice = 250_000m
         });
 
-        (await act.Should().ThrowAsync<ArgumentException>())
-            .WithMessage("*FREELANCE_SINGLE*not in the allowed set*");
-    }
-
-    [Fact]
-    public async Task CreateProductAsync_rejects_FREELANCE_PACKAGE_after_v2_cleanup()
-    {
-        var act = () => _productSvc.CreateProductAsync(new Product
-        {
-            Name = "Freelance 30-slot",
-            Type = "FREELANCE_PACKAGE",
-            BasePrice = 7_500_000m,
-        });
-
-        (await act.Should().ThrowAsync<ArgumentException>())
-            .WithMessage("*FREELANCE_PACKAGE*not in the allowed set*");
+        var saved = await _productSvc.GetProductByIdAsync(product.Id!);
+        saved!.Type.Should().Be(type);
     }
 
     [Fact]
@@ -163,17 +147,10 @@ public class FreelanceProductTests : IClassFixture<MongoFixture>, IAsyncLifetime
     }
 
     // ── 3. Wallet lifecycle tests ─────────────────────────────────────
-    // These test the FREELANCE wallet Format on ClientPackage directly
-    // (not product creation), so they remain valid after V2 cleanup.
 
     [Fact]
-    public async Task DeductCreditAsync_flips_freelance_wallet_to_low_balance_and_stops_being_eligible()
+    public async Task DeductCreditAsync_uses_low_balance_credits_until_wallet_is_empty()
     {
-        // The WalletService filter requires Status == "ACTIVE" to consider a wallet for deduction.
-        // Once a deduction drops CreditsRemaining to <=2, the status flips to "LOW_BALANCE"
-        // and subsequent DeductCreditAsync calls return false (no eligible wallet) — even though
-        // there are credits remaining. This is the existing P1-S08 behaviour and we just need to
-        // confirm the FREELANCE format participates in it identically.
         var clientId = ObjectId.GenerateNewId().ToString();
         var wallet = new ClientPackage
         {
@@ -202,9 +179,14 @@ public class FreelanceProductTests : IClassFixture<MongoFixture>, IAsyncLifetime
         afterThree.CreditsRemaining.Should().Be(2);
         afterThree.Status.Should().Be("LOW_BALANCE");
 
-        // Fourth attempt: wallet is LOW_BALANCE so no longer matches the ACTIVE filter -> false.
-        (await _walletSvc.DeductCreditAsync(clientId, "FREELANCE", ObjectId.GenerateNewId().ToString()))
-            .Should().BeFalse("LOW_BALANCE wallets are excluded by the WalletService ACTIVE-status filter (inherited Phase-1 behaviour)");
+        for (var i = 0; i < 2; i++)
+            (await _walletSvc.DeductCreditAsync(clientId, "FREELANCE", ObjectId.GenerateNewId().ToString())).Should().BeTrue();
+
+        (await _walletSvc.DeductCreditAsync(clientId, "FREELANCE", ObjectId.GenerateNewId().ToString())).Should().BeFalse();
+        var exhausted = await _ctx.GetCollection<ClientPackage>("ClientPackages")
+            .Find(p => p.Id == wallet.Id).SingleAsync();
+        exhausted.Status.Should().Be("COMPLETED");
+        exhausted.CreditsRemaining.Should().Be(0);
     }
 
     [Fact]
@@ -244,14 +226,18 @@ public class FreelanceProductTests : IClassFixture<MongoFixture>, IAsyncLifetime
 
     // ── Test doubles ──────────────────────────────────────────────────
 
-    private sealed class NoopRenderer : SoulPilates.Core.Interfaces.IDocumentRenderer
+    private sealed class NoopRenderer : IDocumentRenderer
     {
-        public byte[] Render<TModel>(SoulPilates.Core.Interfaces.IRenderableDocument<TModel> document, TModel model)
+        public byte[] Render<TModel>(IRenderableDocument<TModel> document, TModel model)
             => Array.Empty<byte>();
     }
 
-    private sealed class NoopEmail : SoulPilates.Core.Interfaces.IEmailService
+    private sealed class NoopEmail : IEmailService
     {
+        public Task SendGuestBookingConfirmationAsync(string toEmail, string clientName, string bookingReference,
+            string className, string instructorName, DateTime classTime, string format,
+            string? guestPhone = null, DateTime? endTime = null) => Task.CompletedTask;
+
         public Task SendBookingConfirmationAsync(string toEmail, string clientName, string bookingReference,
             string className, string instructorName, DateTime classTime, string format,
             DateTime? endTime = null) => Task.CompletedTask;
@@ -262,7 +248,7 @@ public class FreelanceProductTests : IClassFixture<MongoFixture>, IAsyncLifetime
             DateTime? endTime, string reminderWindow) => Task.CompletedTask;
         public Task SendVerificationEmailAsync(string toEmail, string fullName, string token) => Task.CompletedTask;
         public Task SendReceiptAsync(string toEmail, string clientName,
-            SoulPilates.Core.DTOs.InvoiceReceiptModel receipt, byte[] pdfBytes) => Task.CompletedTask;
+            InvoiceReceiptModel receipt, byte[] pdfBytes) => Task.CompletedTask;
         public Task SendWaitlistPromotedAsync(string toEmail, string clientName, string bookingReference,
             string className, string instructorName, DateTime classTime, string format,
             DateTime? endTime) => Task.CompletedTask;

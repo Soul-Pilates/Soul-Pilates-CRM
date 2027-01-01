@@ -1,10 +1,7 @@
+using SoulPilates.Persistence.MongoDB;
 using FluentAssertions;
 using Microsoft.Extensions.Options;
 using MongoDB.Driver;
-using SoulPilates.Core.Configuration;
-using SoulPilates.Core.Entities;
-using SoulPilates.Infrastructure.Data;
-using SoulPilates.Services;
 using SoulPilates.Tests.Fixtures;
 
 namespace SoulPilates.Tests.Services;
@@ -32,7 +29,7 @@ public class SettingsAllocationTests : IClassFixture<MongoFixture>, IAsyncLifeti
             DatabaseName = dbName,
         });
         var ctx = new MongoDbContext(options);
-        _svc = new SettingsService(ctx);
+        _svc = AccountingFixtureServices.Settings(ctx);
         await Task.CompletedTask;
     }
 
@@ -157,6 +154,7 @@ public class SettingsAllocationTests : IClassFixture<MongoFixture>, IAsyncLifeti
             MarketingPercentage = 8, SavingsPercentage = 22, OwnersPercentage = 70,
         });
 
+        Assert.False(string.IsNullOrWhiteSpace(saved.Id));
         await _svc.DeleteAllocationOverrideAsync(saved.Id);
 
         var feb = await _svc.GetEffectiveAllocationAsync(2026, 2);

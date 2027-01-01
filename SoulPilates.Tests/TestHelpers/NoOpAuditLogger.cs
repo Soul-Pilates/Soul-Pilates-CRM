@@ -1,4 +1,3 @@
-using SoulPilates.Core.Interfaces;
 using System.Threading;
 using System.Threading.Tasks;
 

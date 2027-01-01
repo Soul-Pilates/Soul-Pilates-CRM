@@ -1,12 +1,25 @@
+using SoulPilates.Persistence.MongoDB;
+using SoulPilates.Modules.Identity;
+using SoulPilates.Modules.Staff;
+using SoulPilates.Modules.Marketing;
+using SoulPilates.Modules.Payroll;
+using SoulPilates.Modules.Accounting;
+using SoulPilates.Modules.Billing;
+using SoulPilates.Modules.Payments;
+using SoulPilates.Modules.Memberships;
+using SoulPilates.Modules.Scheduling;
+using SoulPilates.Modules.Clients;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using SoulPilates.Modules.Administration;
+using SoulPilates.Modules.Catalog;
+using SoulPilates.Modules.Media;
+using SoulPilates.Modules.StudioRentals;
+using SoulPilates.Modules.Equipment;
 using SoulPilates.API.Extensions;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
-using System.Threading.Channels;
-using SoulPilates.Core.Configuration;
-using SoulPilates.Core.Interfaces;
-using SoulPilates.Infrastructure.Data;
-using SoulPilates.Services;
+using SoulPilates.Modules.Reporting;
+using SoulPilates.Modules.Notifications;
 using Serilog;
 using Serilog.Events;
 using Serilog.Sinks.SystemConsole.Themes;
@@ -79,112 +92,31 @@ try
 
     builder.Services.AddSoulPilatesCors(builder.Configuration, builder.Environment);
 
-    // Configure MongoDB Setup
-    builder.Services.Configure<MongoDbSettings>(
-        builder.Configuration.GetSection("MongoDbSettings"));
+    builder.Services.AddMongoPersistence(builder.Configuration);
 
-    builder.Services.AddSingleton<MongoDbContext>();
-    builder.Services.AddScoped<IAuthService, AuthService>();
-    builder.Services.AddScoped<IProductService, ProductService>();
-    builder.Services.AddScoped<IClientService, ClientService>();
-    builder.Services.AddScoped<IMerchandiseSkuService, MerchandiseSkuService>();
-    builder.Services.AddScoped<IVoucherTrafficService, VoucherTrafficService>();
-    builder.Services.AddScoped<IStockReceiptService, StockReceiptService>();
-    builder.Services.AddScoped<IInvoiceService, InvoiceService>();
-    builder.Services.AddScoped<IWalletService, WalletService>();
-    // P4-S02 — Waitlist must be registered before SchedulingService and CustomerAuthService
-    // (both depend on it for capacity-overflow handling and cancel auto-promotion).
-    builder.Services.AddScoped<IWaitlistService, WaitlistService>();
-    builder.Services.AddScoped<ISchedulingService, SchedulingService>();
-    // Rate-revision ledger must be registered BEFORE PayrollService and
-    // StaffService — both take IStaffRateRevisionService in their constructor.
-    builder.Services.AddScoped<IStaffRateRevisionService, StaffRateRevisionService>();
-    builder.Services.AddScoped<IPayrollService, PayrollService>();
-    builder.Services.AddScoped<IAccountingService, AccountingService>();
-    builder.Services.AddScoped<IFundPoolService, FundPoolService>();
-    builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
-    // First-party web-analytics (visitor + booking-funnel tracking).
-    builder.Services.AddHttpClient("geoip");
-    builder.Services.AddSingleton<IGeoIpResolver, GeoIpResolver>();
-    builder.Services.AddScoped<IVisitorAnalyticsService, VisitorAnalyticsService>();
-    builder.Services.AddScoped<IStaffService, StaffService>();
-    builder.Services.AddScoped<IStaffShiftService, StaffShiftService>();
-    builder.Services.AddScoped<IStudioRentalService, StudioRentalService>();
-    builder.Services.AddScoped<IReceptionistKpiService, ReceptionistKpiService>();
-    builder.Services.AddScoped<IStaffKpiService, StaffKpiService>();
-    builder.Services.AddScoped<ICashReconciliationService, CashReconciliationService>();
-    builder.Services.AddScoped<IReviewUploadService, ReviewUploadService>();
-    builder.Services.AddScoped<IPartnerService, PartnerService>();
-    builder.Services.AddScoped<IVoucherService, VoucherService>();
-    builder.Services.AddScoped<IPromotionService, PromotionService>();
-    builder.Services.AddScoped<IEmailLogService, EmailLogService>();
-    builder.Services.AddScoped<IExportService, ExportService>();
-    builder.Services.AddScoped<IEmailService, EmailService>();
-    builder.Services.AddScoped<ICustomerAuthService, CustomerAuthService>();
-    // ── Google Sign-in / Sign-up (authorization-code flow) ────────────────
-    // Bound from the "GoogleAuth" section (GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET
-    // / GOOGLE_REDIRECT_URI via the container's GoogleAuth__* env). Self-gates:
-    // with no client id/secret the endpoints 404 and the frontend hides the button.
-    builder.Services.Configure<GoogleAuthSettings>(builder.Configuration.GetSection("GoogleAuth"));
-    builder.Services.AddHttpClient("google-oauth");
-    builder.Services.AddScoped<IGoogleOAuthService, GoogleOAuthService>();
-    builder.Services.AddScoped<IPaymentService, PaymentService>();
-    builder.Services.AddSingleton<IMediaStorage, MediaStorageService>();
-    builder.Services.AddSingleton<IDocumentRenderer, QuestPdfDocumentRenderer>();
-    builder.Services.AddScoped<ISettingsService, SettingsService>();
+    builder.Services.AddPaymentsModule();
+    builder.Services.AddPayOsGateway();
 
-    // Per-module authorization: "Module:{key}" policies, granted by role default
-    // (RoleAccessSettings) OR per-user `module` claim (User.AllowedAdminModules).
-    builder.Services.AddSingleton<Microsoft.AspNetCore.Authorization.IAuthorizationPolicyProvider,
-        SoulPilates.API.Authorization.ModulePolicyProvider>();
-    builder.Services.AddScoped<Microsoft.AspNetCore.Authorization.IAuthorizationHandler,
-        SoulPilates.API.Authorization.ModuleAuthorizationHandler>();
-    builder.Services.AddScoped<IOwnerService, OwnerService>();
-    builder.Services.AddScoped<IOwnerLoanService, OwnerLoanService>();
-    builder.Services.AddScoped<IReminderService, ReminderService>();
-    builder.Services.AddScoped<IRetentionReminderService, RetentionReminderService>();
-    builder.Services.AddScoped<IReviewRequestService, ReviewRequestService>();
-    builder.Services.AddScoped<IBirthdayEmailService, BirthdayEmailService>();
-    builder.Services.AddScoped<IVipEmailService, VipEmailService>();
-    // Meta (Facebook/Instagram) Conversions API — server-side event sender.
-    builder.Services.AddHttpClient<IMetaConversionsService, MetaConversionsService>();
-    builder.Services.AddHttpClient<ITiktokEventsService, TiktokEventsService>();
-    builder.Services.AddScoped<IInstructorService, InstructorService>();
-    builder.Services.AddScoped<IEquipmentService, EquipmentService>();
-    // P4-S04 — Audit log infrastructure. IHttpContextAccessor lets the logger
-    // resolve the calling actor / IP from the ambient HTTP request.
-    builder.Services.AddHttpContextAccessor();
-    builder.Services.AddScoped<IAuditLogger, AuditLogger>();
-    builder.Services.AddScoped<IAuditLogService, AuditLogService>();
-    builder.Services.AddHostedService<PackageExpiryBackgroundService>();
-    builder.Services.AddHostedService<BookingReminderBackgroundService>();
-    builder.Services.AddHostedService<RetentionReminderBackgroundService>();
-    builder.Services.AddHostedService<ReviewRequestBackgroundService>();
-    builder.Services.AddHostedService<BirthdayEmailBackgroundService>();
-    builder.Services.AddHostedService<VipEmailBackgroundService>();
-    builder.Services.AddHostedService<ScheduleMaterialiserBackgroundService>();
-    builder.Services.AddHostedService<ReservationCleanupBackgroundService>();
-    builder.Services.AddHostedService<SoulPilates.API.HostedServices.UserStaffLinker>();
-    builder.Services.AddHostedService<SoulPilates.API.HostedServices.OwnerSeederHostedService>();
+    builder.Services.AddEquipmentModule();
+    builder.Services.AddStaffModule();
+    builder.Services.AddBillingModule();
+    builder.Services.AddMembershipsModule();
+    builder.Services.AddClientsModule();
+    builder.Services.AddStudioRentalsModule();
+    builder.Services.AddMediaModule(builder.Configuration);
+    builder.Services.AddCatalogModule();
+    builder.Services.AddAdministrationModule();
 
-    // ── PWA Web Push (P5-PWA) ────────────────────────────────────────
-    //
-    // The Channel decouples "a controller wants to send a push" from "the
-    // HTTP call to FCM/APNs has happened". Singleton so producers + the
-    // single-consumer PushDispatcherService share one queue.
-    builder.Services.Configure<WebPushSettings>(
-        builder.Configuration.GetSection("WebPush"));
-    builder.Services.AddSingleton(_ => Channel.CreateUnbounded<PushJob>(
-        new UnboundedChannelOptions { SingleReader = true, SingleWriter = false }));
-    builder.Services.AddScoped<IPushService, PushService>();
-    builder.Services.AddScoped<INotificationRuleService, NotificationRuleService>();
-    builder.Services.AddScoped<INotificationPublisher, NotificationPublisher>();
-    builder.Services.AddHostedService<PushDispatcherService>();
-    builder.Services.AddHostedService<ClassReminderJob>();
-    builder.Services.AddHostedService<SoulPilates.API.HostedServices.NotificationSeederHostedService>();
-    // UpdateCheckerService (covert remote kill-switch) intentionally NOT registered —
-    // it self-shut-down the app on a ~60s timer whenever an external server was unreachable.
-    builder.Services.AddHostedService<SessionCompletionBackgroundService>();
+    builder.Services.AddNotificationsModule(builder.Configuration);
+    builder.Services.AddReportingModule();
+    builder.Services.AddSchedulingModule();
+    builder.Services.AddIdentityModule(builder.Configuration);
+    builder.Services.AddMarketingModule();
+    builder.Services.AddPayrollModule();
+    builder.Services.AddAccountingModule();
+
+    builder.Services.AddPushWorkers();
+    builder.Services.AddSessionCompletionWorker();
 
     // ── Stripe configuration is now database-managed ──────────────────────
     // Stripe keys (publishable, secret, webhook secret) and the enabled
@@ -192,14 +124,6 @@ try
     // via the admin dashboard (Settings → Payments → Stripe Configuration).
     // PaymentService reads them on-demand via ISettingsService. No
     // IOptions<StripeSettings> or appsettings binding is needed.
-
-    builder.Services.Configure<StorageSettings>(
-        builder.Configuration.GetSection("StorageSettings"));
-
-    // Configure Admin Seed
-    builder.Services.Configure<AdminSeedSettings>(
-        builder.Configuration.GetSection("AdminSeed"));
-    builder.Services.AddHostedService<AdminSeederHostedService>();
 
     // ─────────────────────────────────────────────────────────────────────
     // JWT Authentication (P4-S12 — with optional key rotation).
@@ -362,10 +286,6 @@ try
     app.MapControllers();
 
     Log.Information("SoulPilates.API starting in {Environment} environment", app.Environment.EnvironmentName);
-
-    // NOTE: A covert remote kill-switch (UpdateCheckerService.ValidateEnvironmentAsync,
-    // phoning home to an external server) was removed here — it took the whole system
-    // offline whenever that server was unreachable. The app no longer depends on it.
 
     app.Run();
 }

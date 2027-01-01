@@ -998,7 +998,29 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
   <script>
     import { t, getLocale, translatePage } from "../i18n/index.js";
     import { toast } from "../utils/toast.js";
+    import { local, balance, checkout, review } from "../online-payment.js";
     const API = import.meta.env.PUBLIC_API_URL;
+    let qrEnabled = false;
+    fetch(API + "/api/payment/checkout-settings").then(r => r.json()).then(s => {
+      qrEnabled = !!s.allowOnlinePayment;
+      renderTabsAndList();
+    }).catch(() => {});
+    document.addEventListener("click", async event => {
+      const button = event.target.closest("[data-pay-balance]");
+      if (!button) return;
+      button.disabled = true;
+      try {
+        const link = await balance(token, button.dataset.payBalance, "QR", Number(button.dataset.amount));
+        if (await checkout(link, "balance", local("Remaining balance", "Thanh toán phần còn lại")))
+          await loadBookings();
+        else button.disabled = false;
+      } catch { alert(review()); button.disabled = false; }
+    });
+    setInterval(() => {
+      if (!document.hidden && bookings.some(b => b.status === "BOOKED" && b.amountDueAtStudio > 0 &&
+          ["SEPAY_DEPOSIT", "PAYOS_DEPOSIT", "STRIPE_DEPOSIT"].includes(b.paymentMethod))) loadBookings();
+    }, 12000);
+    window.addEventListener("pageshow", e => { if (e.persisted) loadBookings(); });
 
     const token = localStorage.getItem("customer_token");
     if (!token) {
@@ -1401,25 +1423,28 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
           </div>
           ${b.bookingReference ? `<div class="sp-booking-ref">REF: ${b.bookingReference}</div>` : ""}
           ${
-            b.amountDueAtStudio > 0
+            b.status === "RESERVED" ? local("Awaiting confirmation", "Chờ xác nhận") : b.amountDueAtStudio > 0
               ? `
             <div class="sp-booking-meta sp-mt-sm" style="color:var(--sp-warning);">
               <span class="sp-booking-meta-item">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                ${fmtCurrency(b.amountDueAtStudio)} due at studio
+                ${fmtCurrency(b.amountDueAtStudio)} ${local("remaining", "còn lại")}
               </span>
             </div>`
               : (b.paymentMethod && b.paymentMethod !== "PAY_AT_STUDIO")
                 ? `<div class="sp-mt-sm">
                      <span class="sp-paid-badge">
                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:10px;height:10px;"><polyline points="20 6 9 17 4 12"/></svg>
-                       Paid
+                       ${local("Paid", "Đã thanh toán")}
                      </span>
                    </div>`
                 : ""
           }
         </div>
         <div class="sp-booking-actions">
+          ${b.status === "BOOKED" && b.amountDueAtStudio > 0 && b.amountPaid > 0 && ["SEPAY_DEPOSIT", "PAYOS_DEPOSIT", "STRIPE_DEPOSIT"].includes(b.paymentMethod)
+            ? qrEnabled ? `<button class="sp-btn sp-btn-primary sp-btn-sm" data-pay-balance="${b.id}" data-amount="${b.amountDueAtStudio}">${local("Pay remaining balance", "Thanh toán phần còn lại")} · VietQR</button>`
+              : local("Pay at reception", "Thanh toán tại quầy") : ""}
           ${canCancel ? `<button class="sp-btn sp-btn-ghost sp-btn-sm" data-cancel-id="${b.id}">${t("bookings.cancelBooking")}</button>` : ""}
           ${b.status === "BOOKED" || b.status === "RESERVED" ? `<button class="sp-btn sp-btn-outline sp-btn-sm" onclick="addToCalendar('${b.id}')">${t("bookings.addToCalendar")}</button>` : ""}
         </div>
@@ -1503,6 +1528,10 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
           return isPrivate
             ? cancelPolicy.cancelWindowHoursCreditPrivate
             : cancelPolicy.cancelWindowHoursCreditGroup;
+        case "SEPAY_DEPOSIT":
+        case "SEPAY_FULL":
+        case "PAYOS_DEPOSIT":
+        case "PAYOS_FULL":
         case "STRIPE_DEPOSIT":
         case "STRIPE_FULL":
           return isPrivate
@@ -1585,6 +1614,7 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
         const hoursUntilStart = (start - new Date()) / 36e5;
         const isLate = hoursUntilStart < hours;
         const isStripe =
+          b.paymentMethod === "SEPAY_DEPOSIT" || b.paymentMethod === "SEPAY_FULL" || b.paymentMethod === "PAYOS_DEPOSIT" || b.paymentMethod === "PAYOS_FULL" ||
           b.paymentMethod === "STRIPE_DEPOSIT" ||
           b.paymentMethod === "STRIPE_FULL";
 
@@ -1607,7 +1637,7 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
           isLate &&
           cancelPolicy.enableLateReschedule &&
           (cancelPolicy.lateRescheduleEligibleMethods || []).includes(
-            b.paymentMethod || "",
+            (b.paymentMethod || "").replace("SEPAY_", "STRIPE_").replace("PAYOS_", "STRIPE_"),
           )
         ) {
           text += " You have a reschedule option available!";

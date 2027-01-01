@@ -1,14 +1,9 @@
+using SoulPilates.Persistence.MongoDB;
 using FluentAssertions;
 using Microsoft.Extensions.Options;
 using MongoDB.Bson;
 using MongoDB.Driver;
-using SoulPilates.Core.Configuration;
-using SoulPilates.Core.DTOs;
-using SoulPilates.Core.Entities;
-using SoulPilates.Core.Exceptions;
-using SoulPilates.Core.Interfaces;
-using SoulPilates.Infrastructure.Data;
-using SoulPilates.Services;
+using SoulPilates.SharedKernel.Exceptions;
 using SoulPilates.Tests.Fixtures;
 
 namespace SoulPilates.Tests.Services;
@@ -24,7 +19,7 @@ namespace SoulPilates.Tests.Services;
 ///       creation, capacity-counter increment, and cascade-cancellation of the
 ///       promoted client's other ACTIVE entries (Q4-S02-3A).
 ///   4.  <see cref="WaitlistService.LeaveAsync"/> ownership guard.
-///   5.  Cancel→promote hook in <see cref="CustomerAuthService.CancelBookingAsync"/>.
+///   5.  Cancel→promote hook in <see cref="CustomerBookingService.CancelBookingAsync"/>.
 ///   6.  <see cref="WaitlistService.CancelAllForSessionAsync"/> — invoked by
 ///       admin session-cancel via <see cref="SchedulingService.CancelSessionAsync"/>.
 /// </summary>
@@ -54,7 +49,7 @@ public class WaitlistServiceTests : IClassFixture<MongoFixture>, IAsyncLifetime
         // P4-S02: provide a stub settings service with waitlist enabled so all
         // pre-existing test scenarios continue to exercise the full join/promote path.
         var stubSettings = new StubSettingsService(enableWaitlist: true);
-        _waitlist = new WaitlistService(_ctx, _email, stubSettings);
+        _waitlist = new WaitlistService(_ctx.Database, _email, stubSettings);
         _sessions = _ctx.GetCollection<CalendarSession>("CalendarSessions");
         _attendances = _ctx.GetCollection<Attendance>("Attendances");
         _entries = _ctx.GetCollection<WaitlistEntry>("Waitlist");
@@ -363,6 +358,10 @@ public class WaitlistServiceTests : IClassFixture<MongoFixture>, IAsyncLifetime
         }
 
         // No-op for everything else.
+        public Task SendGuestBookingConfirmationAsync(string toEmail, string clientName, string bookingReference,
+            string className, string instructorName, DateTime classTime, string format,
+            string? guestPhone = null, DateTime? endTime = null) => Task.CompletedTask;
+
         public Task SendBookingConfirmationAsync(string toEmail, string clientName, string bookingReference,
             string className, string instructorName, DateTime classTime, string format,
             DateTime? endTime = null) => Task.CompletedTask;
@@ -403,6 +402,9 @@ public class WaitlistServiceTests : IClassFixture<MongoFixture>, IAsyncLifetime
         public Task<GlobalSettings> GetAsync(CancellationToken ct = default) => Task.FromResult(_settings);
 
         public Task<GlobalSettings> UpdateAsync(GlobalSettings update, CancellationToken ct = default) => throw new NotImplementedException();
+        public Task<GlobalSettings> UpdateVipAsync(VipSettingsPatch patch, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<GlobalSettings> UpdateOffersAsync(bool enabled, List<PromoOffer> offers, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<GlobalSettings> UpdateVoucherConfigAsync(List<VoucherLocation> locations, List<VoucherPromotion> promotions, CancellationToken ct = default) => throw new NotSupportedException();
         public Task<GlobalSettings> UpdateRetentionAsync(RetentionSettingsPatch patch, CancellationToken ct = default) => throw new NotImplementedException();
         public Task<(decimal MarketingPct, decimal SavingsPct, decimal OwnersPct)> GetEffectiveAllocationAsync(int year, int month, CancellationToken ct = default) => throw new NotImplementedException();
         public Task<List<MonthlyAllocationOverride>> ListAllocationOverridesAsync(CancellationToken ct = default) => throw new NotImplementedException();

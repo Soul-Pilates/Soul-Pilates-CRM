@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="MongoDB.Driver" Version="$(MongoDBDriverVersion)" />
+    <ProjectReference Include="../../BuildingBlocks/SoulPilates.SharedKernel/SoulPilates.SharedKernel.csproj" />
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Billing/SoulPilates.Modules.Billing.csproj" />
+    <Using Include="SoulPilates.Modules.Billing.Contracts" />
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Memberships/SoulPilates.Modules.Memberships.csproj" />
+    <Using Include="SoulPilates.Modules.Memberships.Contracts" />
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Scheduling/SoulPilates.Modules.Scheduling.csproj" />
+    <Using Include="SoulPilates.Modules.Scheduling.Contracts" />
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Clients/SoulPilates.Modules.Clients.csproj" />
+    <Using Include="SoulPilates.Modules.Clients.Contracts" />
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Staff/SoulPilates.Modules.Staff.csproj" />
+    <Using Include="SoulPilates.Modules.Staff.Contracts" />
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Catalog/SoulPilates.Modules.Catalog.csproj" />
+    <Using Include="SoulPilates.Modules.Catalog.Contracts" />
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Identity/SoulPilates.Modules.Identity.csproj" />
+    <Using Include="SoulPilates.Modules.Identity.Contracts" />
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Administration/SoulPilates.Modules.Administration.csproj" />
+    <Using Include="SoulPilates.Modules.Administration.Contracts" />
+    <PackageReference Include="Stripe.net" Version="49.0.0" />
+    <InternalsVisibleTo Include="SoulPilates.Tests" />
+  </ItemGroup>
+</Project>

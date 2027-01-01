@@ -1,13 +1,11 @@
+using SoulPilates.Persistence.MongoDB;
+using SoulPilates.Modules.Billing.Infrastructure.Documents;
 using FluentAssertions;
 using Microsoft.Extensions.Options;
 using MongoDB.Bson;
 using MongoDB.Driver;
-using SoulPilates.Core.Configuration;
-using SoulPilates.Core.Entities;
-using SoulPilates.Core.Exceptions;
-using SoulPilates.Infrastructure.Data;
+using SoulPilates.SharedKernel.Exceptions;
 using SoulPilates.Migration.Commands;
-using SoulPilates.Services;
 using SoulPilates.Tests.Fixtures;
 
 namespace SoulPilates.Tests.Services;
@@ -45,9 +43,9 @@ public class MerchandiseStockTests : IClassFixture<MongoFixture>, IAsyncLifetime
             DatabaseName = dbName,
         });
         _ctx = new MongoDbContext(options);
-        _skuSvc = new MerchandiseSkuService(_ctx, new SoulPilates.Tests.TestHelpers.NoOpNotificationPublisher());
-        _receiptSvc = new StockReceiptService(_ctx, _skuSvc);
-        _invoiceSvc = new InvoiceService(_ctx, new NoopRenderer(), new NoopEmail(), _skuSvc, new SoulPilates.Tests.TestHelpers.NoOpAuditLogger());
+        _skuSvc = AccountingFixtureServices.Inventory(_ctx);
+        _receiptSvc = new StockReceiptService(_ctx.Database, _skuSvc);
+        _invoiceSvc = AccountingFixtureServices.Invoices(_ctx, new NoopRenderer(), new NoopEmail(), _skuSvc, new SoulPilates.Tests.TestHelpers.NoOpAuditLogger());
         return Task.CompletedTask;
     }
 
@@ -381,14 +379,18 @@ public class MerchandiseStockTests : IClassFixture<MongoFixture>, IAsyncLifetime
 
     // ── Test doubles ──────────────────────────────────────────────────
 
-    private sealed class NoopRenderer : SoulPilates.Core.Interfaces.IDocumentRenderer
+    private sealed class NoopRenderer : IDocumentRenderer
     {
-        public byte[] Render<TModel>(SoulPilates.Core.Interfaces.IRenderableDocument<TModel> document, TModel model)
+        public byte[] Render<TModel>(IRenderableDocument<TModel> document, TModel model)
             => Array.Empty<byte>();
     }
 
-    private sealed class NoopEmail : SoulPilates.Core.Interfaces.IEmailService
+    private sealed class NoopEmail : IEmailService
     {
+        public Task SendGuestBookingConfirmationAsync(string toEmail, string clientName, string bookingReference,
+            string className, string instructorName, DateTime classTime, string format,
+            string? guestPhone = null, DateTime? endTime = null) => Task.CompletedTask;
+
         public Task SendBookingConfirmationAsync(string toEmail, string clientName, string bookingReference,
             string className, string instructorName, DateTime classTime, string format,
             DateTime? endTime = null) => Task.CompletedTask;
@@ -399,7 +401,7 @@ public class MerchandiseStockTests : IClassFixture<MongoFixture>, IAsyncLifetime
             DateTime? endTime, string reminderWindow) => Task.CompletedTask;
         public Task SendVerificationEmailAsync(string toEmail, string fullName, string token) => Task.CompletedTask;
         public Task SendReceiptAsync(string toEmail, string clientName,
-            SoulPilates.Core.DTOs.InvoiceReceiptModel receipt, byte[] pdfBytes) => Task.CompletedTask;
+            InvoiceReceiptModel receipt, byte[] pdfBytes) => Task.CompletedTask;
         public Task SendWaitlistPromotedAsync(string toEmail, string clientName, string bookingReference,
             string className, string instructorName, DateTime classTime, string format,
             DateTime? endTime) => Task.CompletedTask;

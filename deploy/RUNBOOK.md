@@ -2,62 +2,28 @@
 
 > *Bismillah ar-Rahman ar-Raheem.*
 
-End-to-end procedure for standing up Soul Pilates on a fresh VPS managed by **VestaCP**.
-Domain: **`soulpilates.com.vn`** (single-host, path-split deployment).
-
----
-
 ## 1. Architecture at a glance
 
-```
-                ┌────────────────────────────────────────────────┐
-                │  VestaCP nginx (manages TLS for *.soulpilates… │
-                │  ┌───────────────┐  ┌───────────┐  ┌─────────┐ │
-internet ──▶    │  │ /             │  │ /api/*    │  │ /sou…/* │ │
-                │  └──────┬────────┘  └─────┬─────┘  └────┬────┘ │
-                └─────────┼─────────────────┼──────────────┼─────┘
-                          ▼                 ▼              ▼
-                     host :80           host :8080     host :9000
-                  (Astro static)    (.NET backend)    (RustFS S3)
-
-   docker-compose.prod.yml services (all bind 127.0.0.1 by default):
-     • frontend  (nginx + Astro static)        :80
-     • backend   (.NET 10 API)                 :8080
-     • rustfs    (S3-compatible object store)  :9000
-     • mongo     (internal-only, no host port)
-     • redis     (internal-only, no host port)
-```
-
-All public traffic enters via VestaCP, which terminates TLS and routes by path to the appropriate Docker host port. **Mongo and Redis are never exposed to the host** — they live on the internal Docker network only.
-
----
+Host Nginx terminates HTTPS for `soulpilates.com.vn`. Docker publishes the application and data services on loopback. The public website and CRM share a backend. Use [a separate staging checkout](../STAGING-SETUP.md) for testing.
 
 ## 2. Prerequisites
 
-On the VPS:
-
-- **VestaCP** installed and reachable via `https://<server-ip>:8083`.
-- **Docker** ≥ 24 + **Docker Compose v2** (`docker compose` not `docker-compose`).
-- **DNS A-record** for `soulpilates.com.vn` pointing to the VPS public IP.
-- A **non-root user** with passwordless `sudo` and Docker group membership.
-- Outbound HTTPS to GitHub (for `git pull`) and Docker Hub (for image pulls).
-
----
+- Linux, Bash, Git with `switch`, curl, Docker Engine and Compose v2.
+- Host Nginx with HTTP/2 and support for `http2 on`, Certbot and DNS for the apex and www domains.
+- Access to the Git origin and container registries. Run Docker as the deployment user.
 
 ## 3. Port map
 
-| Service  | Container port | Host port | Public path via VestaCP            |
-|----------|----------------|-----------|------------------------------------|
-| frontend | 80             | 80        | `/` (default)                      |
-| backend  | 8080           | 8080      | `/api/*`, `/swagger` (dev only)    |
-| rustfs   | 9000           | 9000      | `/soulpilates-public/*` (read-only)|
-| mongo    | 27017          | —         | (internal only)                    |
-| redis    | 6379           | —         | (internal only)                    |
+| Service | Container | Host (127.0.0.1) | Nginx path |
+|---|---:|---:|---|
+| frontend | 80 | 3719 | `/` |
+| backend | 8080 | 8391 | `/api/`, `/hubs/` |
+| RustFS S3 | 9000 | 6324 | `/soulpilates-public/` |
+| RustFS console | 9001 | 6325 | none |
+| MongoDB | 27017 | 27117 | none |
+| Redis | 6379 | 6479 | none |
 
-> [!CAUTION]
-> Bind host ports to **`127.0.0.1`** in firewall rules so the public can't bypass VestaCP. The compose file already keeps Mongo/Redis off the host; for the three exposed services, configure UFW or VestaCP's firewall to deny external access to `:80`, `:8080`, `:9000` and let only VestaCP's nginx talk to them locally.
-
----
+MongoDB and Redis ports are defaults. Check overrides in `prod.env`.
 
 ## 4. First-time deploy
 
@@ -65,7 +31,7 @@ On the VPS:
 # 4.1 Clone the repo to a stable path (e.g. /opt/soulpilates)
 sudo mkdir -p /opt/soulpilates && sudo chown $USER:$USER /opt/soulpilates
 cd /opt/soulpilates
-git clone <repo-url> .
+git clone --branch main <repo-url> .
 
 # 4.2 Prepare env file (NEVER commit this)
 cp prod.env.sample prod.env
@@ -78,11 +44,14 @@ Required substitutions:
 - `JWT_SECRET` — `openssl rand -base64 64` is your friend.
 - `RUSTFS_ACCESS_KEY`, `RUSTFS_SECRET_KEY` — strong random strings.
 - `ADMIN_SEED_PASSWORD` — strong; you'll log in with this exactly once and immediately change it.
-- Keep `STRIPE_ENABLED=false` for first deploy; turn it on after Stripe wiring (§7).
+- Check payment settings in the CRM before accepting online orders (§7).
 
 ```bash
-# 4.3 Build / pull and start
-docker compose -f docker-compose.prod.yml --env-file prod.env up -d
+# 4.3 Start dependencies once. The release script only recreates app containers.
+docker compose -f docker-compose.prod.yml --env-file prod.env config -q
+docker compose -f docker-compose.prod.yml --env-file prod.env up -d mongo redis rustfs-bucket-init
+# Install the HTTPS vhost per §5 before the first release smoke test.
+scripts/deploy-prod.sh
 
 # 4.4 Tail logs to confirm clean boot
 docker compose -f docker-compose.prod.yml --env-file prod.env logs -f backend
@@ -92,118 +61,27 @@ Expected log line: `Now listening on: http://[::]:8080`. Followed by an `AdminSe
 
 ---
 
-## 5. VestaCP reverse-proxy configuration
+## 5. Host Nginx
 
-Create a Web Domain in VestaCP for `soulpilates.com.vn`. Then go to **Web Domain → Advanced Options → Proxy Template** and paste a **custom proxy template** that routes by path. Below is a reference nginx snippet for VestaCP's `nginx.conf_proxy` template:
-
-```nginx
-# /api/* → backend container
-location /api/ {
-    proxy_pass http://127.0.0.1:8080;
-    proxy_http_version 1.1;
-    proxy_set_header Host              $host;
-    proxy_set_header X-Real-IP         $remote_addr;
-    proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
-    proxy_read_timeout 300s;
-    # Stripe webhook callbacks: do not buffer so signature verification gets the raw body
-    proxy_request_buffering off;
-}
-
-# /soulpilates-public/* → RustFS (read-only public bucket)
-location /soulpilates-public/ {
-    proxy_pass http://127.0.0.1:9000;
-    proxy_http_version 1.1;
-    proxy_set_header Host             $host;
-    proxy_set_header X-Real-IP        $remote_addr;
-    proxy_set_header X-Forwarded-For  $proxy_add_x_forwarded_for;
-    # Aggressive caching for immutable image assets:
-    expires 30d;
-    add_header Cache-Control "public";
-}
-
-# Everything else → Astro static SPA
-location / {
-    proxy_pass http://127.0.0.1:80;
-    proxy_http_version 1.1;
-    proxy_set_header Host             $host;
-    proxy_set_header X-Real-IP        $remote_addr;
-    proxy_set_header X-Forwarded-For  $proxy_add_x_forwarded_for;
-}
-```
-
-Then issue a Let's Encrypt cert via VestaCP UI (**Web Domain → SSL Support → Let's Encrypt**).
-
-> [!TIP]
-> If you change Astro routes that look like `/api/anything` (you shouldn't, but just in case), update the path-routing order accordingly — nginx matches the most-specific prefix first.
-
----
+Follow [the Nginx installation and rollback guide](nginx/README.md). The app scripts leave host configuration and certificates untouched.
 
 ## 6. RustFS bucket bootstrap
 
-Once the stack is up, create the public bucket exactly once:
+Compose runs `rustfs-bucket-init` after RustFS becomes healthy. It creates `soulpilates-public` and grants anonymous object downloads. Verify the job exited successfully and compare a known object through both paths.
 
 ```bash
-# Install AWS CLI on the VPS (or use any S3 client):
-sudo apt-get install -y awscli
-
-# Configure with your RustFS keys:
-aws configure --profile rustfs
-# AWS Access Key:    <RUSTFS_ACCESS_KEY value>
-# AWS Secret Key:    <RUSTFS_SECRET_KEY value>
-# Default region:    us-east-1
-# Output:            json
-
-# Create bucket + public-read policy:
-aws --endpoint-url http://127.0.0.1:9000 --profile rustfs s3 mb s3://soulpilates-public
-
-cat > /tmp/public-read.json <<'EOF'
-{
-  "Version": "2012-10-17",
-  "Statement": [{
-    "Effect": "Allow",
-    "Principal": "*",
-    "Action": "s3:GetObject",
-    "Resource": "arn:aws:s3:::soulpilates-public/*"
-  }]
-}
-EOF
-
-aws --endpoint-url http://127.0.0.1:9000 --profile rustfs \
-    s3api put-bucket-policy --bucket soulpilates-public --policy file:///tmp/public-read.json
+docker compose -f docker-compose.prod.yml --env-file prod.env logs rustfs-bucket-init
+curl -I http://127.0.0.1:6324/soulpilates-public/example.jpg
+curl -I https://soulpilates.com.vn/soulpilates-public/example.jpg
 ```
 
-Sanity check from your laptop:
+## 7. Payment configuration and legacy containers
 
-```bash
-curl -I https://soulpilates.com.vn/soulpilates-public/ANYTHING
-# expect 404 NoSuchKey (proves routing works; bucket is empty so far)
-```
+Follow the [SePay deployment guide](SEPAY.md) for new VietQR orders. Preserve encrypted payOS credentials and the old webhook until all historical orders have been reconciled. For outstanding Stripe sessions, keep the signing secret available in CRM settings and retain the existing `/api/payment/webhook` endpoint. The current backend reads the signing secret even when new Stripe payments are disabled.
 
----
+Older containers may still list `StripeSettings__*` and `SmtpSettings__EmailRegisterVerificationEnabled`. This version ignores them. Registration verification uses `GlobalSettings.EnableSignUpEmailVerification` in the CRM. Keep the old deployment configuration available for rollback until you have verified the running image and reconciled pending transactions.
 
-## 7. Stripe wiring
-
-Once the studio's owner signs up for Stripe:
-
-1. **Create webhook endpoint** in Stripe Dashboard → Developers → Webhooks:
-   - URL: `https://soulpilates.com.vn/api/payment/webhook`
-   - Events: `payment_intent.succeeded`, `payment_intent.payment_failed`, `charge.refunded`.
-2. Copy the **Signing secret** (`whsec_…`) into `prod.env` as `STRIPE_WEBHOOK_SECRET`.
-3. Copy the **Publishable** + **Secret** keys into `prod.env`.
-4. Flip `STRIPE_ENABLED=true`.
-5. Redeploy: `docker compose -f docker-compose.prod.yml --env-file prod.env up -d`.
-
-> [!IMPORTANT]
-> The backend will **refuse to start** if `STRIPE_ENABLED=true` and any of `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` is empty. This is the S14 fail-fast guard; treat any "InvalidOperationException: StripeSettings.Enabled is true but … is empty" startup error as a missing env var.
-
-Send a test event from the Stripe Dashboard's webhook page and tail backend logs:
-
-```bash
-docker compose -f docker-compose.prod.yml --env-file prod.env logs -f backend | grep -i webhook
-```
-
-Expected: `Stripe event {EventId} ({EventType}) processed successfully.`
+When comparing a running container with Compose, compare the backend service's environment keys after interpolation. The static frontend receives `PUBLIC_API_URL` at build time. Redis receives its password through the command line. An external mail server has its own settings. Only the SMTP client settings belong in the CRM backend.
 
 ---
 
@@ -224,15 +102,12 @@ curl -i -X OPTIONS https://soulpilates.com.vn/api/auth/me \
 curl -I https://soulpilates.com.vn/soulpilates-public/anything
 # expect 404 NoSuchKey from RustFS (proves the proxy works)
 
-# 8.4 Mongo/Redis NOT exposed
-nc -zv <public-ip> 27017       # expect connection refused
-nc -zv <public-ip> 6379        # expect connection refused
+# 8.4 Verify loopback bindings for MongoDB and Redis
+docker port soulpilates-prod-mongo
+docker port soulpilates-prod-redis
 ```
 
-> [!WARNING]
-> If `curl -I https://soulpilates.com.vn/api/anything` returns the **Astro 404 page** instead of the API's 401, your VestaCP proxy ordering is wrong — the `location /api/` block must precede the catch-all `location /`.
-
----
+If `GET /api/settings` returns Astro HTML instead of HTTP 401 without credentials, inspect the HTTPS server and its `/api/` location using `sudo nginx -T`.
 
 ## 9. First admin login & password change
 
@@ -245,17 +120,18 @@ nc -zv <public-ip> 6379        # expect connection refused
 
 ## 10. Update procedure
 
+Before merging deployment changes, run `deploy/test-release.sh` (Compose validation and simulated releases) and `deploy/nginx/test.sh` (isolated syntax check). Use the unquoted PUBLIC_API_URL from each sample file. Frontend builds reject an origin from the wrong environment.
+
 ```bash
 cd /opt/soulpilates
-git pull
-docker compose -f docker-compose.prod.yml --env-file prod.env pull        # if using registry images
-docker compose -f docker-compose.prod.yml --env-file prod.env up -d --build  # if building locally
-docker compose -f docker-compose.prod.yml --env-file prod.env logs -f backend
+scripts/deploy-prod.sh
 ```
 
-Zero-downtime deploys aren't supported by the single-instance compose. Expect a 5–10s window where new HTTP requests get a 502 from VestaCP. Schedule for low-traffic hours.
+For the optional registry rollout, follow [GHCR deployment and rollback](GITHUB-ACTIONS.md). After cutover, use `scripts/deploy-prod.sh --ghcr` for both apps and avoid base-only Compose updates.
 
----
+Release the payment migration as a pair (§7). The local default updates both apps. Use `scripts/deploy-prod.sh backend` or `scripts/deploy-prod.sh frontend` only for compatible independent changes. The old direct working-tree deploy command has been retired.
+
+The checkout must be clean and able to fast-forward to origin/main. The script rebuilds the selected images, recreates those containers without dependencies, then checks HTTPS (anonymous API 401, website 200). Schedule downtime for replacement. A failed check exits nonzero without rolling back. Inspect `docker compose -f docker-compose.prod.yml --env-file prod.env logs --tail=100 backend frontend` and the Nginx error log. For a code rollback, release a reviewed revert on main after checking data compatibility.
 
 ## 11. Backups (Mongo + RustFS)
 
@@ -490,7 +366,7 @@ sudo docker compose -f docker-compose.prod.yml --env-file prod.env \
 # 7. Paste the DSN into prod.env and restart the backend so the SDK picks it up:
 sudo nano /opt/soulpilates/prod.env
 #   SENTRY_DSN=http://...@glitchtip:8000/1
-sudo docker compose -f docker-compose.prod.yml --env-file prod.env restart backend
+sudo docker compose -f docker-compose.prod.yml --env-file prod.env up -d --no-deps --force-recreate backend
 
 # 8. Force a test error to verify end-to-end. Easiest is hitting a non-existent
 #    endpoint that triggers an authenticated path, OR temporarily POST an empty
@@ -561,10 +437,10 @@ GlitchTip's UI groups exceptions by stack-trace fingerprint, so the same `Invali
 
 | Secret | Effect of rotation |
 |---|---|
-| `JWT_SECRET` | **Graceful rotation supported (P4-S12).** Move the current value to `JWT_PREVIOUS_SECRET`, generate a fresh `JWT_SECRET`, `docker compose restart backend`. Existing JWTs (signed with the old key) continue to validate via the previous-key slot until they expire naturally (2h). After 2h, clear `JWT_PREVIOUS_SECRET`. See §15.2 for the step-by-step. |
+| `JWT_SECRET` | **Graceful rotation supported (P4-S12).** Move the current value to `JWT_PREVIOUS_SECRET`, generate a fresh `JWT_SECRET` and recreate the backend after preparing the credential migration in §15.2. Existing JWTs (signed with the old key) continue to validate via the previous-key slot until they expire naturally (2h). After 2h, clear `JWT_PREVIOUS_SECRET`. See §15.2 for the step-by-step. |
 | `MONGO_PASSWORD` / `REDIS_PASSWORD` | Requires updating the `mongod`/Redis side too. Easiest path: stop stack, change values in env + Mongo's user, start. |
 | `RUSTFS_*` | Stop stack, change env, start. The bucket data is unaffected. |
-| `STRIPE_WEBHOOK_SECRET` | Update in Stripe Dashboard, then in env, then redeploy. |
+| Legacy Stripe signing secret | Update the CRM payment settings and verify delivery (§7). |
 | `ADMIN_SEED_PASSWORD` | Only matters if no admin exists in the DB. Otherwise inert. |
 
 ---
@@ -575,10 +451,10 @@ GlitchTip's UI groups exceptions by stack-trace fingerprint, so the same `Invali
 |---|---|---|
 | `502 Bad Gateway` on `/api/*` | Backend container not healthy | `docker compose ... logs backend` — fix the InvalidOperationException it almost certainly threw |
 | API responds but SPA gets `CORS error` | `PUBLIC_APP_URL` doesn't match the browser's Origin | Make sure `PUBLIC_APP_URL` is `https://soulpilates.com.vn` (no trailing slash) and redeploy |
-| Stripe webhook returns `503` | `STRIPE_ENABLED=false` | See §7 |
-| Stripe webhook returns `400` | Signature mismatch (wrong webhook secret) | Re-copy `whsec_…` from Dashboard, update env, redeploy |
+| Stripe webhook returns `503` | Signing secret missing or unreadable | See §7 |
+| Stripe webhook returns `400` | Signature mismatch (wrong webhook secret) | Check the signing secret in the CRM and the unmodified request body |
 | Login appears to work but every API call returns `401` | JWT secret mismatch between issuer (the running container) and validator (a stale container) | `docker compose restart backend` |
-| Astro `/api/*` calls hit the 404 page instead of the backend | VestaCP proxy template missing the `/api/` location block | See §5 |
+| Astro `/api/*` calls hit the 404 page instead of the backend | Nginx vhost missing the `/api/` location block | See §5 |
 
 ---
 
@@ -599,9 +475,11 @@ When exceeded the API returns **HTTP 429 Too Many Requests** with a ProblemDetai
 tail -F /var/log/soulpilates-api/api-$(date +%Y-%m-%d).json.log | jq -c 'select(.MessageTemplate | test("Rate-limit hit"))'
 ```
 
-**Tuning**: the per-IP partition uses `Connection.RemoteIpAddress`, which the `ForwardedHeaders` middleware (configured upstream) populates with the real upstream IP from VestaCP. If you change reverse-proxy software, verify that `X-Forwarded-For` is still being honoured (a hit from `127.0.0.1` for every request is the symptom of it not being).
+**Tuning**: the per-IP partition uses `Connection.RemoteIpAddress`, which the `ForwardedHeaders` middleware (configured upstream) populates with the real upstream IP from Nginx. If you change reverse-proxy software, verify that `X-Forwarded-For` is still being honoured (a hit from `127.0.0.1` for every request is the symptom of it not being).
 
 ### 15.2 JWT key rotation
+
+**Before rotating**, back up MongoDB and secure the current key. Arrange to re-encrypt or re-enter stored payOS and Stripe credentials and verify webhook delivery. `JWT_PREVIOUS_SECRET` validates older tokens only. It cannot decrypt stored credentials.
 
 The API validates incoming JWTs against EITHER `JwtSettings:Secret` OR (when set) `JwtSettings:PreviousSecret`. New tokens are always signed with `Secret`. This enables a graceful overlap window so an operator-driven rotation does **not** log existing users out.
 
@@ -616,13 +494,13 @@ sed -i "s|^JWT_PREVIOUS_SECRET=.*|JWT_PREVIOUS_SECRET=${CURRENT}|" prod.env
 NEW=$(openssl rand -base64 64 | tr -d '/+=' | head -c 64)
 sed -i "s|^JWT_SECRET=.*|JWT_SECRET=${NEW}|" prod.env
 
-# 3. Restart the backend container.
-docker compose -f docker-compose.prod.yml --env-file prod.env restart backend
+# 3. Recreate the backend to apply env changes. Restore and verify payment credentials.
+docker compose -f docker-compose.prod.yml --env-file prod.env up -d --no-deps --force-recreate backend
 
 # 4. (After 2 hours — the JWT lifetime — OR after manually verifying that no
 #    existing sessions need the old key) clear the previous-key slot.
 sed -i 's|^JWT_PREVIOUS_SECRET=.*|JWT_PREVIOUS_SECRET=|' prod.env
-docker compose -f docker-compose.prod.yml --env-file prod.env restart backend
+docker compose -f docker-compose.prod.yml --env-file prod.env up -d --no-deps --force-recreate backend
 ```
 
 **Verification**: between step 3 and step 4, both the existing admin's browser session AND a newly-issued JWT should work against `GET /api/clients`. After step 4, only the newly-issued JWT.
@@ -662,9 +540,23 @@ The baseline disposition table lives in `.agent/vulnerability-scan-2026-05-11.md
 ## 16. Out-of-scope (for now)
 
 - **Reservation-expiry background job** — when a Stripe payment fails, we currently leave the attendance `RESERVED` indefinitely. Filed as a Phase-2 first slice.
-- **CI/CD pipeline** — manual `git pull` + `docker compose up -d` for now.
+- **Automatic production deployment** — Production remains manual. Staging supports [opt-in deployment from develop](STAGING-CD.md).
 - **HA / replication** — single Mongo, single Redis; acceptable for a single-studio deployment.
 
 ---
 
 *Alhamdulillah — Phase 4 closeout (operational-hardening trio complete).*
+
+## Local development
+
+Run from the repository root. If upgrading an existing local database, rename its existing local API env file to `studio.local.env` first. Keep its JWT secret and admin password. Only generate fresh credentials for a new local installation.
+
+```sh
+if [ ! -e studio.local.env ]; then
+  (umask 077; printf 'JwtSettings__Secret=%s\nAdminSeed__Password=%s\n' "$(openssl rand -hex 48)" "$(openssl rand -hex 14)" > studio.local.env)
+fi
+docker compose -f docker-compose.local.yml up -d --build
+docker compose -f docker-compose.local.yml ps
+```
+
+Open [Admin](http://localhost:4321/admin/login/) with `admin@studio.test` and the local seed password. The API listens on port 5080. This stack uses a separate MongoDB volume. For payment testing, follow [SePay Test mode on staging](SEPAY.md).

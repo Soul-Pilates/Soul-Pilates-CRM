@@ -1,9 +1,6 @@
 using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 using MongoDB.Driver;
-using SoulPilates.Core.Entities;
-using SoulPilates.Core.Interfaces;
-using SoulPilates.Services;
 using SoulPilates.Tests.Fixtures;
 using System.Text;
 
@@ -38,7 +35,7 @@ public class PaymentServiceWebhookTests : IClassFixture<MongoFixture>, IAsyncLif
     public Task DisposeAsync() => Task.CompletedTask;
 
     private PaymentService BuildService(bool enabled, string secretKey = "", string webhookSecret = "") =>
-        new PaymentService(
+        AccountingFixtureServices.Payments(
             _mongo.Context,
             new StubSettingsService(enabled, secretKey, webhookSecret),
             NullLogger<PaymentService>.Instance,
@@ -73,6 +70,9 @@ public class PaymentServiceWebhookTests : IClassFixture<MongoFixture>, IAsyncLif
             => Task.FromResult(new GlobalSettings());
         public Task<GlobalSettings> UpdateAsync(GlobalSettings update, CancellationToken ct = default)
             => Task.FromResult(update);
+        public Task<GlobalSettings> UpdateVipAsync(VipSettingsPatch patch, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<GlobalSettings> UpdateOffersAsync(bool enabled, List<PromoOffer> offers, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<GlobalSettings> UpdateVoucherConfigAsync(List<VoucherLocation> locations, List<VoucherPromotion> promotions, CancellationToken ct = default) => throw new NotSupportedException();
         public Task<GlobalSettings> UpdateRetentionAsync(RetentionSettingsPatch patch, CancellationToken ct = default)
             => Task.FromResult(new GlobalSettings());
         public Task<(decimal MarketingPct, decimal SavingsPct, decimal OwnersPct)> GetEffectiveAllocationAsync(int year, int month, CancellationToken ct = default)
@@ -121,6 +121,7 @@ public class PaymentServiceWebhookTests : IClassFixture<MongoFixture>, IAsyncLif
               "object": "payment_intent",
               "amount": 100000,
               "currency": "vnd",
+              "amount_received": 100000,
               "status": "succeeded"
             }
             """,
@@ -201,15 +202,24 @@ public class PaymentServiceWebhookTests : IClassFixture<MongoFixture>, IAsyncLif
     [Fact]
     public async Task First_delivery_of_payment_intent_succeeded_returns_Processed_and_writes_dedup_row()
     {
-        var svc = BuildServiceEnabled();
+        var svc = BuildService(false, "sk_test_dummy", TestWebhookSecret);
 
-        // Seed a PaymentRecord so MarkSucceededAsync has something to update.
+        // A signed receipt may promote only the original live reservation.
+        var client = NewOid();
+        var attendance = new Attendance { ClientId = client, CalendarSessionId = NewOid(), Status = "RESERVED",
+            PaymentMethod = "STRIPE_DEPOSIT", AmountDueAtStudio = 200000, ReservedAt = DateTime.UtcNow };
+        await _mongo.Context.GetCollection<Attendance>("Attendances").InsertOneAsync(attendance);
+        await _mongo.Context.GetCollection<CalendarSession>("CalendarSessions").InsertOneAsync(new()
+        {
+            Id = attendance.CalendarSessionId, StartTime = DateTime.UtcNow.AddDays(1),
+            Capacity = 1, CurrentBookings = 1, DropInPrice = 300000
+        });
         await _payments.InsertOneAsync(new PaymentRecord
         {
             StripePaymentIntentId = "pi_test_123",
             Status = "PENDING",
-            AttendanceId = NewOid(),
-            ClientId = NewOid(),
+            AttendanceId = attendance.Id!,
+            ClientId = client,
             PaymentType = "DEPOSIT",
             PaymentMethod = "STRIPE",
             Amount = 100000m,
@@ -255,7 +265,9 @@ public class PaymentServiceWebhookTests : IClassFixture<MongoFixture>, IAsyncLif
         first.Should().Be(WebhookOutcome.Processed);
 
         var firstPaidAt = (await _payments.Find(p => p.StripePaymentIntentId == "pi_test_dedup").FirstAsync()).PaidAt;
-        firstPaidAt.Should().NotBeNull();
+        firstPaidAt.Should().BeNull("unmatched payments must remain unfulfilled");
+        (await _mongo.Context.GetCollection<PaymentReview>("PaymentReviews")
+            .Find(x => x.Reference == "pi_test_dedup").CountDocumentsAsync()).Should().Be(1);
 
         // Replay — same payload + same signature, slight pause to ensure timestamp difference would be detected if we didn't dedup.
         await Task.Delay(50);

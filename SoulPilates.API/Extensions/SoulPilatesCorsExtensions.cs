@@ -1,16 +1,12 @@
+using SoulPilates.API.Configuration;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using SoulPilates.Core.Configuration;
 
 namespace SoulPilates.API.Extensions;
 
 /// <summary>
-/// Registers the API's CORS policy in a way that's environment-aware:
-///  • Development → permissive <c>AllowAll</c> so the local Astro dev server (typically :4321) can call :8080 freely.
-///  • Production  → strict allowlist read from <c>CorsSettings:AllowedOrigins</c>. If the list is empty we fail fast,
-///    on the same theory as <see cref="StripeSettings"/>: a silently-mis-configured CORS policy would either lock
-///    the SPA out (best case) or open the API to every origin (worst case). Either way, refuse to start.
+/// Default to the local Astro server only in Development. Other environments require explicit origins.
 /// </summary>
 public static class SoulPilatesCorsExtensions
 {
@@ -23,10 +19,14 @@ public static class SoulPilatesCorsExtensions
     {
         var corsSettings = configuration.GetSection("CorsSettings").Get<CorsSettings>() ?? new CorsSettings();
 
-        if (corsSettings.AllowedOrigins is null || corsSettings.AllowedOrigins.Length == 0)
+        var origins = corsSettings.AllowedOrigins.Where(origin => !string.IsNullOrWhiteSpace(origin)).ToArray();
+        if (origins.Length == 0 && environment.IsDevelopment())
+            origins = ["http://localhost:4321", "http://127.0.0.1:4321"];
+
+        if (origins.Length == 0)
         {
             throw new InvalidOperationException(
-                "CorsSettings:AllowedOrigins must contain at least one origin in Production. " +
+                $"CorsSettings:AllowedOrigins must contain at least one origin in {environment.EnvironmentName}. " +
                 "Set CorsSettings__AllowedOrigins__0=<your https origin> via env or appsettings.");
         }
 
@@ -34,7 +34,7 @@ public static class SoulPilatesCorsExtensions
         {
             options.AddPolicy(PolicyName, policy =>
             {
-                policy.WithOrigins(corsSettings.AllowedOrigins)
+                policy.WithOrigins(origins)
                           .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
                           .AllowAnyHeader()
                           .AllowCredentials();

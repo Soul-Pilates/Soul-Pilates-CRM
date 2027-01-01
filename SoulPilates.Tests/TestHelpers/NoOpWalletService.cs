@@ -1,17 +1,22 @@
-using SoulPilates.Core.Entities;
-using SoulPilates.Core.Interfaces;
 
 namespace SoulPilates.Tests.TestHelpers;
 
 /// <summary>
 /// Silent stub for <see cref="IWalletService"/> so the webhook-focused
-/// <see cref="SoulPilates.Services.PaymentService"/> tests don't need to
+/// <see cref="PaymentService"/> tests don't need to
 /// stand up the full wallet-collection schema. Webhook handlers only call
 /// the wallet when a PACKAGE_CREDIT booking succeeds, which is exercised
 /// through dedicated integration tests, not these dedup tests.
 /// </summary>
 public sealed class NoOpWalletService : IWalletService
 {
+    public Task<(string format, int quantity)> ResolveBookingCreditBucketAsync(string clientId, string format, int quantity)
+        => Task.FromResult((format, quantity));
+    public Task<ClientPackage?> GetPackageByIdAsync(string packageId) => Task.FromResult<ClientPackage?>(null);
+    public Task<object?> GetPackageSessionHistoryAsync(string packageId) => Task.FromResult<object?>(null);
+    public Task<(string? error, TransferResult? result)> TransferUnusedCreditsAsync(string sourcePackageId, string targetClientId, string reason)
+        => throw new NotSupportedException();
+
     public Task<IEnumerable<ClientPackage>> GetActivePackagesForClientAsync(string clientId, string format)
         => Task.FromResult(Enumerable.Empty<ClientPackage>());
 

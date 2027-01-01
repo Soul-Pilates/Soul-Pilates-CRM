@@ -1,0 +1,85 @@
+dialog.sp-deposit.is-paid {
+  text-align: center;
+  box-shadow: 0 24px 80px rgb(0 0 0 / 22%);
+  background-image: radial-gradient(ellipse 75% 180px at 50% 0, rgb(16 185 129 / 12%), transparent);
+}
+dialog.sp-deposit.is-paid::backdrop {
+  background: rgb(20 24 22 / 46%);
+  backdrop-filter: blur(4px);
+}
+.sp-deposit .receipt-check {
+  display: block;
+  margin: 0 auto 14px;
+  color: #098663;
+}
+.sp-deposit #receipt-title {
+  font-size: clamp(20px, 5vw, 24px);
+  font-weight: 700;
+  letter-spacing: -.025em;
+  line-height: 1.3;
+  margin: 0;
+}
+.sp-deposit .receipt-caption {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  margin: 6px 0 22px;
+}
+.sp-deposit .receipt-summary {
+  background: var(--color-bg);
+  padding: 16px;
+  border-radius: 14px;
+  margin: 0 0 20px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+.sp-deposit .receipt-amount {
+  display: block;
+  margin: 2px 0 14px;
+  font-size: clamp(23px, 6vw, 30px);
+  font-weight: 700;
+  letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+.sp-deposit .receipt-summary dl {
+  border-top: 1px dashed var(--color-border);
+  padding-top: 14px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  text-align: left;
+  gap: 10px;
+  margin: 0;
+}
+.sp-deposit .receipt-summary dd {
+  text-align: right;
+  margin: 0;
+  font-weight: 600;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+.sp-deposit .receipt-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sp-deposit .receipt-actions .btn {
+  width: 100%;
+  min-height: 44px;
+  white-space: normal;
+}
+.sp-deposit .receipt-actions .btn-secondary {
+  order: 1;
+  background: transparent;
+  border-color: transparent;
+  color: var(--color-text-secondary);
+  min-height: 34px;
+}
+.sp-deposit .receipt-actions .btn-secondary:hover { background: var(--color-bg); }
+@media (prefers-reduced-motion: no-preference) {
+  .sp-deposit .receipt-check path {
+    stroke-dasharray: 1;
+    animation: receipt-tick .38s ease-out both;
+  }
+}
+@keyframes receipt-tick { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }

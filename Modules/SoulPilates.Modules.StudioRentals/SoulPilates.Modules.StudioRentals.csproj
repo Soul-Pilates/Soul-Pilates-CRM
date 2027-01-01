@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Administration/SoulPilates.Modules.Administration.csproj" />
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Catalog/SoulPilates.Modules.Catalog.csproj" />
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Staff/SoulPilates.Modules.Staff.csproj" />
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Scheduling/SoulPilates.Modules.Scheduling.csproj" />
+    <Using Include="SoulPilates.Modules.Scheduling.Contracts" />
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Memberships/SoulPilates.Modules.Memberships.csproj" />
+    <Using Include="SoulPilates.Modules.Memberships.Contracts" />
+    <ProjectReference Include="../../Modules/SoulPilates.Modules.Billing/SoulPilates.Modules.Billing.csproj" />
+    <Using Include="SoulPilates.Modules.Billing.Contracts" />
+  </ItemGroup>
+</Project>

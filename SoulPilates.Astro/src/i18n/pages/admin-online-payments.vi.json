@@ -1,0 +1,40 @@
+{
+  "admin": {
+    "payos": {
+      "legacy": "Chỉ nhận webhook Stripe cho phiên cũ. Đã dừng thanh toán thẻ mới."
+    },
+    "sepay": {
+      "enable": "Bật tạo mã thanh toán SePay mới",
+      "bank": "Ngân hàng (gateway)",
+      "bin": "Mã BIN ngân hàng",
+      "account": "Số tài khoản",
+      "holder": "Chủ tài khoản",
+      "prefix": "Tiền tố thanh toán (2–5 chữ cái)",
+      "secret": "Khóa ký webhook (HMAC-SHA256)",
+      "copy": "Sao chép",
+      "hint": "Cấu hình cùng tiền tố và đúng 13 chữ số trên SePay. Cần bật cả tùy chọn thanh toán trực tuyến.",
+      "save": "Lưu cấu hình SePay",
+      "preview": "Xem trước QR",
+      "warning": "Mã xem trước · 10.000 ₫ · Không chuyển tiền",
+      "copied": "Đã sao chép URL webhook.",
+      "manual": "Hãy chọn và sao chép URL thủ công.",
+      "busy": "Đang xử lý…",
+      "pending": "Còn giao dịch QR đang chờ. Chưa thể đổi tài khoản, tiền tố hoặc khóa ký.",
+      "invalid": "Kiểm tra thông tin ngân hàng, tiền tố và khóa ký.",
+      "error": "Không thực hiện được yêu cầu. Hãy tải lại trang và kiểm tra cấu hình.",
+      "keep": "Để trống để giữ khóa hiện tại",
+      "newKey": "Bắt buộc khi bật SePay",
+      "configured": "Đã lưu khóa ký.",
+      "missing": "Chưa có khóa ký.",
+      "saved": "Đã lưu cấu hình SePay.",
+      "sync": "Đối soát giao dịch",
+      "accountId": "ID tài khoản SePay (UUID, không phải số tài khoản)",
+      "auto": "Tự kiểm tra mỗi 15 phút",
+      "syncHint": "Chọn Sandbox khi thử nghiệm. Nhập lại token khi đổi môi trường hoặc tài khoản.",
+      "optionalToken": "Chỉ cần khi đối soát qua API"
+    },
+    "invoices": {
+      "reconcile": "Đối soát SePay"
+    }
+  }
+}

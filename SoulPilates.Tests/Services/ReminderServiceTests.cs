@@ -1,14 +1,9 @@
+using SoulPilates.Persistence.MongoDB;
 using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using MongoDB.Bson;
 using MongoDB.Driver;
-using SoulPilates.Core.Configuration;
-using SoulPilates.Core.DTOs;
-using SoulPilates.Core.Entities;
-using SoulPilates.Core.Interfaces;
-using SoulPilates.Infrastructure.Data;
-using SoulPilates.Services;
 using SoulPilates.Tests.Fixtures;
 
 namespace SoulPilates.Tests.Services;
@@ -44,7 +39,7 @@ public class ReminderServiceTests : IClassFixture<MongoFixture>, IAsyncLifetime
         });
         _ctx = new MongoDbContext(options);
         _email = new CountingEmailService();
-        _reminderService = new ReminderService(_ctx, _email, NullLogger<ReminderService>.Instance);
+        _reminderService = new ReminderService(_email, NullLogger<ReminderService>.Instance, new ReminderSchedule(_ctx.Database));
         return Task.CompletedTask;
     }
 
@@ -229,6 +224,10 @@ internal sealed class CountingEmailService : IEmailService
 {
     public record ReminderInvocation(string Email, string Window, string BookingReference);
     public List<ReminderInvocation> ReminderInvocations { get; } = new();
+
+    public Task SendGuestBookingConfirmationAsync(string toEmail, string clientName, string bookingReference,
+        string className, string instructorName, DateTime classTime, string format,
+        string? guestPhone = null, DateTime? endTime = null) => Task.CompletedTask;
 
     public Task SendBookingConfirmationAsync(string toEmail, string clientName, string bookingReference,
         string className, string instructorName, DateTime classTime, string format,
