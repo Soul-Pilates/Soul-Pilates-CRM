@@ -23,13 +23,15 @@ public static class SettingsEncryptionHelper
     private const int Iterations   = 100_000;
     private static readonly byte[] Salt = Encoding.UTF8.GetBytes("SoulPilates.Settings.Encryption.v1");
 
+    private static byte[] DeriveKey(string masterKey) =>
+        Rfc2898DeriveBytes.Pbkdf2(masterKey, Salt, Iterations, HashAlgorithmName.SHA256, KeySizeBytes);
+
     /// <summary>Encrypt a plaintext string and return the Base64 wire format.</summary>
     public static string Encrypt(string plaintext, string masterKey)
     {
         if (string.IsNullOrEmpty(plaintext)) return "";
 
-        using var deriveBytes = new Rfc2898DeriveBytes(masterKey, Salt, Iterations, HashAlgorithmName.SHA256);
-        var key = deriveBytes.GetBytes(KeySizeBytes);
+        var key = DeriveKey(masterKey);
 
         using var aes = Aes.Create();
         aes.Key     = key;
@@ -54,8 +56,7 @@ public static class SettingsEncryptionHelper
     {
         if (string.IsNullOrEmpty(cipherBase64)) return "";
 
-        using var deriveBytes = new Rfc2898DeriveBytes(masterKey, Salt, Iterations, HashAlgorithmName.SHA256);
-        var key = deriveBytes.GetBytes(KeySizeBytes);
+        var key = DeriveKey(masterKey);
 
         var raw = Convert.FromBase64String(cipherBase64);
         if (raw.Length < IvSizeBytes + 1)
