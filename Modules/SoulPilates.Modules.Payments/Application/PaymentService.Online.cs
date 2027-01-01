@@ -16,8 +16,17 @@ internal sealed partial class PaymentService
     private IMongoCollection<PaymentReview> Reviews => _db.GetCollection<PaymentReview>("PaymentReviews");
     private static string NewId() => ObjectId.GenerateNewId().ToString();
 
-    private async Task RequireOnlineAsync()
+    private async Task RequireOnlineAsync(string? channel = null)
     {
+        if (channel != null)
+        {
+            if (_sePay == null || _checkoutGateway == null || !(await _settingsService.GetAsync()).AllowOnlinePayment)
+                throw new InvalidOperationException("PAYMENT.METHOD_DISABLED");
+            var enabled = await _checkoutGateway.ChannelsAsync();
+            if (!(channel == CheckoutChannel.Card && enabled.Card || channel == CheckoutChannel.Napas && enabled.Napas))
+                throw new InvalidOperationException("PAYMENT.METHOD_DISABLED");
+            return;
+        }
         if (!(await _settingsService.GetAsync()).AllowOnlinePayment || !(_sePay != null ? (await _sePay.LoadAsync()).Enabled : (await Gateway.StatusAsync()).Enabled))
             throw new InvalidOperationException(_sePay == null ? "PAYOS.DISABLED" : "SEPAY.DISABLED");
     }
@@ -49,10 +58,11 @@ internal sealed partial class PaymentService
             order.LinkId = Guid.NewGuid().ToString("N");
             await using var merchant = await PaymentLock.TakeAsync(_db, SePaySettings.Lock);
             await _numbers.AssignAsync(order);
-            order.Qr = (await _sePay.LoadAsync()).CreateQr(order);
+            if (order.GatewayMethod == null) order.Qr = (await _sePay.LoadAsync()).CreateQr(order);
             order.Status = "PENDING";
+            var link = await PresentCheckoutAsync(order);
             await Orders.InsertOneAsync(order);
-            return Present(order);
+            return link;
         }
         await Orders.InsertOneAsync(order);
         // A timeout is ambiguous. Keep CREATING for GET reconciliation, never issue a second request blindly.
@@ -151,15 +161,19 @@ internal sealed partial class PaymentService
             await _bookings.ClearReservedMethodAsync(attendance);
     }
 
-    public async Task<PayOsLink> PackageAsync(Product product, string clientId)
+    public async Task<PayOsLink> PackageAsync(Product product, string clientId, string? channel = null)
     {
         if (product.Type != "PACKAGE" || !product.IsActive || product.HiddenFromOnline || product.BasePrice <= 0)
             throw new InvalidOperationException("PAYMENT.INVALID_PACKAGE");
         var scope = $"package:{clientId}:{product.Id}";
         await using var gate = await PaymentLock.TakeAsync(_db, scope);
-        await RequireOnlineAsync();
+        await RequireOnlineAsync(channel);
         var active = await ActiveAsync(scope);
-        if (active != null) return Present(active);
+        if (active != null)
+        {
+            if (active.GatewayMethod != channel) throw new InvalidOperationException("PAYMENT.PENDING");
+            return await PresentCheckoutAsync(active);
+        }
         var recent = await Orders.Find(x => x.Scope == scope && x.Status == "PAID" &&
             x.PaidAt > DateTime.UtcNow.AddMinutes(-2)).FirstOrDefaultAsync();
         if (recent != null) return Present(recent);
@@ -167,6 +181,7 @@ internal sealed partial class PaymentService
         if (await _invoices.HasPendingPackageAsync(clientId, product.Id))
             throw new InvalidOperationException("PAYMENT.REVIEW");
         var order = NewOrder(scope, "PACKAGE", clientId, product.BasePrice, DateTime.UtcNow.AddMinutes(15));
+        order.GatewayMethod = channel;
         order.ProductId = product.Id;
         order.PackageSnapshot = product;
         return await StartAsync(order);
@@ -192,7 +207,13 @@ internal sealed partial class PaymentService
     public async Task<PayOsLink> BalanceAsync(string attendanceId, string? clientId, string? staffId, string method, decimal? expected, long? cashOrderCode = null)
     {
         var cash = method is "PREPARE_CASH" or "CASH";
-        if ((!cash && method != "QR") || (cash && !ObjectId.TryParse(staffId, out _)) ||
+        var channel = staffId == null ? method switch
+        {
+            "CARD" => CheckoutChannel.Card,
+            "NAPAS" => CheckoutChannel.Napas,
+            _ => null
+        } : null;
+        if ((!cash && channel == null && method != "QR") || (cash && !ObjectId.TryParse(staffId, out _)) ||
             (staffId == null && string.IsNullOrEmpty(clientId))) throw new UnauthorizedAccessException();
         var scope = "booking:" + attendanceId;
         await using var gate = await PaymentLock.TakeAsync(_db, scope);
@@ -221,12 +242,18 @@ internal sealed partial class PaymentService
         // may already have been paid or cancelled at the bank while the UI was closed.
         if (active?.Status == "PENDING")
         {
+            if (active.GatewayMethod != channel) throw new InvalidOperationException("PAYMENT.BUSY");
+            if (channel != null)
+            {
+                await RequireOnlineAsync(channel);
+                return await PresentCheckoutAsync(active);
+            }
             await RefreshAsync(active, cancel: cash);
             if (active.Status == "PAID" || (!cash && active.Status == "PENDING")) return Present(active);
             if (active.Status is not ("CANCELLED" or "EXPIRED")) throw new InvalidOperationException("PAYMENT.REVIEW");
             active = null;
         }
-        if (!cash && active == null) await RequireOnlineAsync();
+        if (!cash && active == null) await RequireOnlineAsync(channel);
         if (active?.Status == "CASH_READY" && !cash)
         {
             // Reopening alone must never release a cashier's hold. Only the same
@@ -249,6 +276,7 @@ internal sealed partial class PaymentService
         }
         if (active != null) return Present(active);
         var order = NewOrder(scope, "BALANCE", a.ClientId, due, DateTime.UtcNow.AddMinutes(cash ? 3 : 15));
+        order.GatewayMethod = channel;
         order.AttendanceId = a.Id;
         order.StaffId = staffId;
         order.InvoiceId = invoice.Id!;

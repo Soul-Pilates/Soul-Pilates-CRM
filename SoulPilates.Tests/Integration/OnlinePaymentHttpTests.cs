@@ -187,6 +187,133 @@ public sealed class OnlinePaymentHttpTests(OnlinePaymentHttpFixture fixture) : I
         Assert.Equal(1, await fixture.Db.GetCollection<ClientPackage>("ClientPackages").CountDocumentsAsync(x => x.ClientId == customer));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Gateway_package_requires_authenticated_matching_capture_and_grants_once(bool napas)
+    {
+        var method = napas ? "NAPAS_BANK_TRANSFER" : "CARD";
+        await using var app = fixture.WithSePay().WithWebHostBuilder(b => b.UseSetting("PublicSite:BaseUrl", "https://studio.test"));
+        using var admin = app.CreateClient();
+        using var auth = fixture.Client("Admin");
+        admin.DefaultRequestHeaders.Authorization = auth.DefaultRequestHeaders.Authorization;
+        var customer = ObjectId.GenerateNewId().ToString();
+        using var buyer = app.CreateClient();
+        using var identity = fixture.Client("Customer", customer);
+        buyer.DefaultRequestHeaders.Authorization = identity.DefaultRequestHeaders.Authorization;
+        const string settings = "/api/settings/sepay/card";
+        const string ipn = "/api/payment/sepay/card/ipn";
+        var input = new { merchant = "TEST", sandbox = true, enabled = !napas, napasEnabled = napas,
+            secret = "test-merchant-signing-secret", ipnSecret = "test-ipn-shared-secret" };
+        Assert.Equal(HttpStatusCode.Forbidden, (await buyer.PostAsJsonAsync(settings, input)).StatusCode);
+        var saved = await admin.PostAsJsonAsync(settings, input);
+        var view = await saved.EnsureSuccessStatusCode().Content.ReadAsStringAsync();
+        Assert.DoesNotContain(input.secret, view);
+        Assert.DoesNotContain(input.ipnSecret, view);
+        var product = new Product { Id = ObjectId.GenerateNewId().ToString(), Type = "PACKAGE", Name = "Card",
+            BasePrice = 4000000, Credits = 10, ValidityDays = 90, IsActive = true, FormatRestriction = "GROUP" };
+        await fixture.Db.GetCollection<Product>("Products").InsertOneAsync(product);
+        var disabled = await buyer.PostAsJsonAsync("/api/package-purchase/checkout",
+            new { productId = product.Id, card = napas, napas = !napas });
+        Assert.Equal(HttpStatusCode.Conflict, disabled.StatusCode);
+        var response = await buyer.PostAsJsonAsync("/api/package-purchase/checkout", new { productId = product.Id, card = !napas, napas });
+        var link = await response.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<JsonElement>();
+        var form = link.GetProperty(napas ? "napas" : "card");
+        Assert.Equal("https://pay-sandbox.sepay.vn/v1/checkout/init", form.GetProperty("action").GetString());
+        var fields = form.GetProperty("fields");
+        var number = fields.GetProperty("order_invoice_number").GetString();
+        var url = "https://studio.test/payment-result?orderCode=" + link.GetProperty("orderCode").GetInt64();
+        var canonical = $"order_amount=4000000,merchant=TEST,currency=VND,operation=PURCHASE,order_description=Soul Pilates {number![3..]},order_invoice_number={number},payment_method={method},success_url={url},error_url={url}&result=error,cancel_url={url}&result=cancel";
+        Assert.Equal(Convert.ToBase64String(HMACSHA256.HashData(Encoding.UTF8.GetBytes(input.secret), Encoding.UTF8.GetBytes(canonical))),
+            fields.GetProperty("signature").GetString());
+        using var gateway = app.CreateClient();
+        var data = new { notification_type = "ORDER_PAID",
+            order = new { order_invoice_number = number, order_status = "CAPTURED", order_amount = "4000000.00", order_currency = "VND" },
+            transaction = new { transaction_id = "test" + method, payment_method = method, transaction_type = "PAYMENT",
+                transaction_status = "APPROVED", transaction_amount = "4000000", transaction_currency = "VND" } };
+        Assert.Equal(HttpStatusCode.Unauthorized, (await gateway.PostAsJsonAsync(ipn, data)).StatusCode);
+        gateway.DefaultRequestHeaders.Add("X-Secret-Key", "wrong-key");
+        Assert.Equal(HttpStatusCode.Unauthorized, (await gateway.PostAsJsonAsync(ipn, data)).StatusCode);
+        gateway.DefaultRequestHeaders.Remove("X-Secret-Key");
+        gateway.DefaultRequestHeaders.Add("X-Secret-Key", input.ipnSecret);
+        var packages = fixture.Db.GetCollection<ClientPackage>("ClientPackages");
+        (await gateway.PostAsJsonAsync(ipn, data with { transaction = data.transaction with {
+            transaction_id = "wrong" + method, transaction_amount = "10" } })).EnsureSuccessStatusCode();
+        (await gateway.PostAsJsonAsync(ipn, data with { transaction = data.transaction with {
+            transaction_id = "cross" + method, payment_method = napas ? "CARD" : "NAPAS_BANK_TRANSFER" } })).EnsureSuccessStatusCode();
+        Assert.Equal(0, await packages.CountDocumentsAsync(x => x.ClientId == customer));
+        var second = data with { transaction = data.transaction with { transaction_id = "other" + method } };
+        foreach (var result in await Task.WhenAll(gateway.PostAsJsonAsync(ipn, data), gateway.PostAsJsonAsync(ipn, second)))
+            result.EnsureSuccessStatusCode();
+        (await gateway.PostAsJsonAsync(ipn, data)).EnsureSuccessStatusCode();
+        var reviews = fixture.Db.GetCollection<PaymentReview>("PaymentReviews");
+        Assert.Equal(1, await reviews.CountDocumentsAsync(x => x.Code == number && x.Reason == "GATEWAY_METHOD_MISMATCH"));
+        Assert.Equal(1, await reviews.CountDocumentsAsync(x => x.Code == number && x.Reason == "LATE_OR_DUPLICATE"));
+        (await gateway.PostAsJsonAsync(ipn, data with { notification_type = "TRANSACTION_VOID" })).EnsureSuccessStatusCode();
+        Assert.Equal(1, await reviews.CountDocumentsAsync(x => x.Code == number && x.Reason == (napas ? "NAPAS_VOID" : "CARD_VOID")));
+        Assert.Equal(1, await packages.CountDocumentsAsync(x => x.ClientId == customer));
+    }
+
+    [Theory]
+    [InlineData("CARD_FULL")]
+    [InlineData("CARD_DEPOSIT")]
+    [InlineData("NAPAS_FULL")]
+    [InlineData("NAPAS_DEPOSIT")]
+    public async Task Gateway_booking_settles_on_one_invoice(string paymentMethod)
+    {
+        var napas = paymentMethod.StartsWith("NAPAS", StringComparison.Ordinal);
+        var method = napas ? "NAPAS_BANK_TRANSFER" : "CARD";
+        await using var app = fixture.WithSePay().WithWebHostBuilder(b => b.UseSetting("PublicSite:BaseUrl", "https://studio.test"));
+        using var admin = app.CreateClient();
+        using var auth = fixture.Client("Admin");
+        admin.DefaultRequestHeaders.Authorization = auth.DefaultRequestHeaders.Authorization;
+        var customer = ObjectId.GenerateNewId().ToString();
+        using var buyer = app.CreateClient();
+        using var identity = fixture.Client("Customer", customer);
+        buyer.DefaultRequestHeaders.Authorization = identity.DefaultRequestHeaders.Authorization;
+        const string settings = "/api/settings/sepay/card";
+        const string ipn = "/api/payment/sepay/card/ipn";
+        var input = new { merchant = "TEST", sandbox = true, enabled = !napas, napasEnabled = napas,
+            secret = "test-merchant-signing-secret", ipnSecret = "test-ipn-shared-secret" };
+
+        (await admin.PostAsJsonAsync(settings, input)).EnsureSuccessStatusCode();
+        var session = new CalendarSession { Id = ObjectId.GenerateNewId().ToString(), ClassName = "Test Group",
+            IsPublic = true, Format = "GROUP", Capacity = 4, CurrentBookings = 0, DropInPrice = 1000000, StartTime = DateTime.UtcNow.AddDays(2),
+            EndTime = DateTime.UtcNow.AddDays(2).AddHours(1) };
+        await fixture.Db.GetCollection<CalendarSession>("CalendarSessions").InsertOneAsync(session);
+        var reservation = new { sessionId = session.Id, name = "Studio Test", phone = "0901111111", quantity = 1 };
+        var hold = await buyer.PostAsJsonAsync("/api/booking/reserve", reservation);
+        var attendanceId = (await hold.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<JsonElement>())
+            .GetProperty("attendanceId").GetString();
+        var start = await buyer.PostAsJsonAsync("/api/payment/create-intent", new { attendanceId, paymentMethod });
+        var link = (await start.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<JsonElement>()).GetProperty("link");
+        using var provider = app.CreateClient();
+        provider.DefaultRequestHeaders.Add("X-Secret-Key", input.ipnSecret);
+        async Task Pay(JsonElement checkout)
+        {
+            var fields = checkout.GetProperty(napas ? "napas" : "card").GetProperty("fields");
+            var amount = fields.GetProperty("order_amount").GetString();
+            var number = fields.GetProperty("order_invoice_number").GetString();
+            var body = new { notification_type = "ORDER_PAID",
+                order = new { order_invoice_number = number, order_status = "CAPTURED", order_amount = amount, order_currency = "VND" },
+                transaction = new { transaction_id = Guid.NewGuid().ToString("N"), payment_method = method, transaction_type = "PAYMENT",
+                    transaction_status = "APPROVED", transaction_amount = amount, transaction_currency = "VND" } };
+            foreach (var r in await Task.WhenAll(provider.PostAsJsonAsync(ipn, body), provider.PostAsJsonAsync(ipn, body)))
+                r.EnsureSuccessStatusCode();
+        }
+        await Pay(link);
+        if (paymentMethod.EndsWith("_DEPOSIT", StringComparison.Ordinal))
+        {
+            var balance = await buyer.PostAsJsonAsync(Balance, new { attendanceId, method = napas ? "NAPAS" : "CARD",
+                expected = 1000000 - link.GetProperty("amount").GetDecimal() });
+            await Pay(await balance.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<JsonElement>());
+        }
+        var invoice = await fixture.Db.GetCollection<Invoice>("Invoices").Find(x => x.ClientId == customer).SingleAsync();
+        var payments = await fixture.Db.GetCollection<Payment>("Payments").Find(x => x.InvoiceId == invoice.Id).ToListAsync();
+        Assert.Equal(1000000m, payments.Sum(x => x.AmountPaid));
+        Assert.Equal(paymentMethod.EndsWith("_FULL", StringComparison.Ordinal) ? 1 : 2, payments.Count);
+    }
+
     private async Task EnableMerchantAsync()
     {
         using var admin = fixture.Client("Admin");

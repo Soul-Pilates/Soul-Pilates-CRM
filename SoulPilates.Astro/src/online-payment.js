@@ -10,6 +10,24 @@ export function validCheckoutUrl(url) {
 }
 export async function checkout(link, kind, title, { signal, cancel } = {}) {
   if (link.status === "PAID") return true;
+  if (link.card || link.napas) {
+    const { action, fields } = link.napas || link.card;
+    if (link.status !== "PENDING" || !link.linkId || !(Date.parse(link.expiresAt) > Date.now()) ||
+        !["https://pay-sandbox.sepay.vn/v1/checkout/init", "https://pay.sepay.vn/v1/checkout/init"].includes(action) ||
+        fields.payment_method !== (link.napas ? "NAPAS_BANK_TRANSFER" : "CARD") || Number(fields.order_amount) !== link.amount) throw new Error(review());
+    const form = document.createElement("form");
+    form.method = "POST";
+    form.action = action;
+    for (const [name, value] of Object.entries(fields)) {
+      const input = document.createElement("input");
+      Object.assign(input, { type: "hidden", name, value });
+      form.append(input);
+    }
+    sessionStorage.setItem("gateway:" + link.orderCode, JSON.stringify({ kind, id: link.linkId }));
+    document.body.append(form);
+    form.submit();
+    return false;
+  }
   const url = link.checkoutUrl ? new URL(link.checkoutUrl) : null;
   if (link.status !== "PENDING" || (url ? !validCheckoutUrl(url) : !link.qr?.qrCode) || !Number.isSafeInteger(link.orderCode)
       || !Number.isSafeInteger(link.amount) || link.amount <= 0 || !(Date.parse(link.expiresAt) > Date.now()))

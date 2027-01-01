@@ -14,7 +14,7 @@ public class CollectionOwnershipTests
         "ReimbursementSettleBatches", "StaffKpiConfigs", "StaffPayables")]
     [InlineData(typeof(PaymentsModule), "InvoiceCounters", "PaymentLocks", "PaymentRecords",
         "PaymentReferences", "PaymentReviews", "Payments", "PayOsAttempts", "PayOsSettings",
-        "SePayEvents", "SePaySettings", "StripeProcessedEvents")]
+        "SePayCardEvents", "SePayCardSettings", "SePayEvents", "SePaySettings", "StripeProcessedEvents")]
     [InlineData(typeof(PayrollModule), "Bonuses", "PayrollRuns", "ReceptionistDailyCustomTasks",
         "ReceptionistDailyTaskLogs", "ReceptionistKpiMonthOverrides", "RefereePayouts")]
     public void Mongo_collection_access_stays_within_module(Type registration, params string[] owned)

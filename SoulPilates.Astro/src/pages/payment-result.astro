@@ -1,9 +1,9 @@
 ---
 import CustomerLayout from "../layouts/CustomerLayout.astro";
 ---
-<CustomerLayout title="payOS · Soul Pilates" activePage="booking" noindex>
+<CustomerLayout title="Payment · Soul Pilates" activePage="booking" noindex>
   <section class="sp-content" style="max-width:520px;margin:60px auto;text-align:center;">
-    <h1 class="sp-heading-section">VietQR · payOS</h1>
+    <h1 class="sp-heading-section">Soul Pilates · SePay</h1>
     <p id="result" role="status" style="margin:24px 0"></p>
     <a class="sp-btn sp-btn-primary" id="next" href="/my-bookings" hidden></a>
   </section>
@@ -13,10 +13,11 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
     import { local, review, afterPackage } from "../online-payment.js";
     const params = new URLSearchParams(location.search);
     const orderCode = params.get("orderCode");
-    const linkId = params.get("id");
+    const gateway = JSON.parse(sessionStorage.getItem("gateway:" + orderCode) || "null");
+    const linkId = gateway?.id || params.get("id");
     const next = document.getElementById("next");
     const result = document.getElementById("result");
-    const kind = sessionStorage.getItem("payos:" + orderCode);
+    const kind = gateway?.kind || sessionStorage.getItem("payos:" + orderCode);
     const pkg = kind === "package";
     next.href = pkg ? "/my-package" : "/my-bookings";
     let phase = "checking", resumeBooking = false;
@@ -25,8 +26,8 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
       next.textContent = resumeBooking ? local("Resume booking", "Tiếp tục đặt lịch") : pkg ? local("My packages", "Gói tập của tôi") : local("My bookings", "Lịch tập của tôi");
       if (phase === "review") result.textContent = review();
       else if (phase === "paid") result.textContent = local("Payment received. Thank you!", "Đã nhận thanh toán. Cảm ơn bạn!");
-      else if (phase === "closed") result.textContent = local("This QR has closed. If you transferred money, contact reception before trying again.",
-        "Mã QR đã hết hiệu lực. Nếu đã chuyển tiền, hãy liên hệ lễ tân trước khi thử lại.");
+      else if (phase === "closed") result.textContent = local("This payment session has closed. If you transferred money, contact reception before trying again.",
+        "Phiên thanh toán đã kết thúc. Nếu đã chuyển tiền, hãy liên hệ lễ tân trước khi thử lại.");
       else result.textContent = local("Checking with the studio… Please do not pay again.", "Đang kiểm tra với studio… Vui lòng không thanh toán lại.");
     }
     render();
@@ -35,7 +36,7 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
       try {
         if (!orderCode || !linkId) throw new Error();
         const url = new URLSearchParams({ orderCode, linkId });
-        const response = await fetch(import.meta.env.PUBLIC_API_URL + "/api/payment/payos/status?" + url);
+        const response = await fetch(import.meta.env.PUBLIC_API_URL + "/api/payment/sepay/status?" + url);
         if (!response.ok) throw new Error();
         const { status } = await response.json();
         if (status === "PAID") {
@@ -46,6 +47,11 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
           }
         } else if (status === "EXPIRED" || status === "CANCELLED") {
           phase = "closed";
+        } else if (gateway && status === "PENDING" && params.has("result") && attempt >= 2) {
+          result.textContent = local("Payment is not confirmed. Check your bank before trying again.",
+            "Chưa xác nhận thanh toán. Kiểm tra tài khoản trước khi thử lại.");
+          next.hidden = false;
+          return;
         } else if (status !== "REVIEW" && attempt < 24) {
           setTimeout(() => check(attempt + 1), 3000);
           return;

@@ -94,7 +94,9 @@ public class PackagePurchaseController : ControllerBase
         if (product.BasePrice <= 0)
             return BadRequest(new { message = "Package has no purchasable price." });
 
-        try { return Ok(await _payOs.PackageAsync(product, clientId)); }
+        if (request.Card && request.Napas) return BadRequest();
+        var channel = request.Napas ? CheckoutChannel.Napas : request.Card ? CheckoutChannel.Card : null;
+        try { return Ok(await _payOs.PackageAsync(product, clientId, channel)); }
         catch (Exception) { return Conflict(new { message = "PAYMENT.CHECK_PACKAGE" }); }
     }
 }

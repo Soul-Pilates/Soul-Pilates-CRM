@@ -1,9 +1,17 @@
 {
   "admin": {
     "payos": {
-      "legacy": "Legacy Stripe webhooks only. New card payments are disabled."
+      "legacy": "Legacy Stripe webhooks only. Use SePay for new card payments."
     },
     "sepay": {
+      "cards": "SePay Gateway · Cards & NAPAS",
+      "enableNapas": "Accept NAPAS VietQRPay",
+      "enableCard": "Accept card payments",
+      "cardHelp": "Use two distinct keys. Leave both blank to keep saved keys. Enter both again when changing merchant or environment.",
+      "cardSave": "Save gateway settings",
+      "cardSaved": "Gateway settings saved",
+      "cardError": "Check your merchant ID, both keys and any pending gateway payments.",
+      "keyStored": "Key saved",
       "enable": "Enable new SePay payments",
       "bank": "Bank (gateway)",
       "bin": "Bank BIN",

@@ -74,6 +74,12 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     busy: local("Checking…","Đang kiểm tra…")
   };
   const reasons = {
+    GATEWAY_METHOD_MISMATCH: local("Gateway method mismatch","Sai phương thức thanh toán qua cổng"),
+    NAPAS_VOID: local("NAPAS transaction voided","Giao dịch NAPAS đã bị hủy"),
+    NAPAS_NOT_CAPTURED: local("NAPAS payment not confirmed","Chưa xác nhận thu tiền NAPAS"),
+    CARD_VOID: local("Card transaction voided","Giao dịch thẻ đã bị hủy"),
+    CARD_NOT_CAPTURED: local("Card charge not confirmed","Chưa xác nhận thu tiền thẻ"),
+    REFERENCE_REUSED: local("Transaction ID reused","Mã giao dịch được dùng lại"),
     UNMATCHED: local("No matching order","Không khớp đơn"),
     WRONG_RECIPIENT_OR_DIRECTION: local("Wrong account or direction","Sai tài khoản hoặc chiều giao dịch"),
     AMOUNT_MISMATCH: local("Amount mismatch","Lệch số tiền"),

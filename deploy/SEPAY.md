@@ -63,3 +63,28 @@ Trước khi triển khai, [sao lưu, khôi phục thử và kiểm tra số hó
 2. Admin hoặc Accountant vào **Invoices → Đối soát SePay** (`/admin/reconciliation`). Chạy thủ công để kiểm tra tiền vào trong 24 giờ gần nhất. Nếu bật tự động, hệ thống chạy mỗi 15 phút, bỏ qua 2 phút mới nhất để chờ webhook. Mỗi lần đọc tối đa 100 trang, mỗi trang 100 giao dịch. Nếu đồng bộ lỗi, kiểm tra lại trước khi kết luận đã đối soát đủ.
 3. Đối chiếu mã, số tiền và tham chiếu ngân hàng với hóa đơn và phiếu thu. UUID trong [API giao dịch](https://developer.sepay.vn/vi/sepay-api/v2/giao-dich/danh-sach) khác ID webhook. Nếu thiếu webhook, kiểm tra sao kê và lịch sử nhận trước khi yêu cầu gửi lại. Giao dịch đã bị từ chối cần kiểm tra thủ công.
 4. Ghi lý do khi đóng hoặc mở lại hồ sơ. Thao tác này chỉ cập nhật hồ sơ đối soát. Việc đồng bộ không tự ghi tiền, hoàn tiền hay sửa hóa đơn. Kiểm tra riêng các phiếu thu CRM thiếu trên sao kê và các giao dịch ngoài cửa sổ 24 giờ.
+
+## SePay Gateway · Thẻ và NAPAS VietQRPay
+
+Thẻ và NAPAS được tắt mặc định. Cả hai dùng chung [form POST do backend ký](https://developer.sepay.vn/vi/cong-thanh-toan/API/don-hang/form-thanh-toan) và [IPN](https://developer.sepay.vn/vi/cong-thanh-toan/IPN) riêng. Không dùng khóa webhook VietQR, API Token đối soát hoặc khóa Stripe cho cổng thẻ. Không cần thư viện mới hoặc biến môi trường riêng. Kiểm tra `PUBLIC_APP_URL` trong tệp env của môi trường đang dùng trỏ tới đúng website HTTPS. Bảo quản khóa mã hóa JWT riêng với bản sao lưu MongoDB.
+
+### Phân biệt hai loại QR
+
+- **VietQR chuyển khoản** hiển thị QR trực tiếp trên website và nhận webhook ngân hàng như trước.
+- **NAPAS VietQRPay** chuyển khách đến SePay bằng form ký với `payment_method=NAPAS_BANK_TRANSFER`. Khách quét QR do cổng cung cấp. Không cần bật thẻ hoặc VietQR chuyển khoản. Dùng chung Merchant ID, hai khóa và đường dẫn IPN `/api/payment/sepay/card/ipn` với thẻ. Nếu đã thiết lập IPN thẻ, không tạo IPN thứ hai. Khi IPN sai phương thức, CRM chỉ tạo hồ sơ đối soát.
+- Trước khi bật Live, kiểm thử NAPAS trong Sandbox cho từng luồng và kiểm tra IPN thực tế có đúng phương thức, trạng thái và tiền tệ. Nếu khác, giữ kênh tắt và kiểm tra hồ sơ đối soát.
+
+### Thử nghiệm staging
+
+1. Đăng ký phương thức cần dùng tại SePay. Kiểm tra trạng thái CARD và NAPAS_BANK_TRANSFER trên merchant đúng môi trường bằng giao diện SePay hoặc `sepay pg merchant get`. Trong [Sandbox](https://developer.sepay.vn/vi/cong-thanh-toan/sandbox), lấy Merchant ID và Merchant Secret Key ở phần thông tin đơn vị.
+2. Vào **Admin → Settings → Payments → SePay Gateway · Thẻ và NAPAS**. Giữ Sandbox được chọn. Sao chép URL IPN. Ở staging, thêm khối `location = /api/payment/sepay/card/ipn` từ [staging.conf](nginx/staging.conf) vào server HTTPS của staging. Giữ giới hạn IP cho các trang khác. Chạy `sudo nginx -t && sudo systemctl reload nginx`. Vẫn giữ endpoint webhook của VietQR.
+3. Trong **Cổng thanh toán → Cấu hình → IPN**, chọn `SECRET_KEY`. Đặt một khóa IPN ngẫu nhiên riêng, ví dụ tạo bằng `openssl rand -hex 32`. Dùng cùng khóa này ở ô IPN Secret Key trong CRM. Nhập Merchant ID và Merchant Secret Key. Bật thẻ hoặc NAPAS VietQRPay hoặc cả hai, lưu và bật tùy chọn thanh toán trực tuyến chung. Hai khóa được mã hóa trong SePayCardSettings. Để trống cả hai khi giữ cấu hình. Đợi đơn thẻ đang xử lý kết thúc trước khi đổi khóa hoặc môi trường.
+4. Dùng tài khoản thử đặt cọc, trả đủ, thu số dư qua **Lịch tập của tôi** và mua gói. Xác nhận chuyển đến pay-sandbox.sepay.vn, dùng phương thức thử của SePay cho kênh đã chọn. Nếu dùng CLI để chuyển IPN Sandbox về máy phát triển, xem `sepay pg ipn listen --help` và trỏ `--forward` đến `localhost:5080/api/payment/sepay/card/ipn`. Đảm bảo địa chỉ trả về của website cũng dùng HTTPS.
+5. Kiểm tra mỗi giao dịch hợp lệ chỉ có một phiếu thu. Thử riêng NAPAS khi đã tắt thẻ và VietQR chuyển khoản. Thử đóng tab trước khi IPN đến, lỗi thẻ, hủy, IPN lặp, sai số tiền, hai giao dịch cùng đơn và IPN đến sau khi hết hạn. Trang trả về phải đợi trạng thái từ backend. Lệnh kiểm thử tự động với MongoDB thử nghiệm là `dotnet test SoulPilates.Tests --filter FullyQualifiedName~OnlinePaymentHttpTests`.
+
+### Vận hành
+
+- Mã đơn thẻ bắt đầu bằng SPC, NAPAS bằng SPN, theo sau là 13 chữ số. Trường GatewayMethod lưu CARD hoặc NAPAS_BANK_TRANSFER. CRM ghi kênh SEPAY với tham chiếu `SEPAY:CARD:<id>` hoặc `SEPAY:NAPAS:<id>` và lưu kết quả IPN trong SePayCardEvents. Không nhập hoặc lưu số thẻ, CVV hay tên chủ thẻ tại CRM.
+- Kiểm tra **Đối soát SePay** cho giao dịch sai số tiền, trùng, quá hạn hoặc bị hủy. IPN TRANSACTION_VOID mở hồ sơ kiểm tra, không tự động hoàn tiền hoặc đảo hóa đơn. Đối soát tài khoản VietQR không truy vấn giao dịch thẻ. Khi thiếu IPN, so sánh lịch sử trên SePay Gateway và yêu cầu gửi lại IPN trước khi thu thêm.
+- Quay về từ SePay không tự hủy đơn. Với gói và số dư đang chờ, dùng lại kênh đã chọn hoặc đợi hết hạn trước khi đổi kênh. Không thanh toán lại nếu ngân hàng đã trừ tiền.
+- Trước khi bật Live, xác nhận merchant được nhận thẻ phát hành ở các nước cần hỗ trợ. Cấu hình IPN production riêng và bỏ chọn Sandbox trên production với bộ khóa Live. Kiểm tra một giao dịch thật có kiểm soát trước khi mở rộng. Để ngừng tạo đơn mới, tắt kênh tương ứng và giữ IPN hoạt động cho đơn cũ.

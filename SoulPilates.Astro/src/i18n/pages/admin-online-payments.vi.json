@@ -1,9 +1,17 @@
 {
   "admin": {
     "payos": {
-      "legacy": "Chỉ nhận webhook Stripe cho phiên cũ. Đã dừng thanh toán thẻ mới."
+      "legacy": "Chỉ nhận webhook Stripe cho phiên cũ. Dùng SePay cho thanh toán thẻ mới."
     },
     "sepay": {
+      "cards": "SePay Gateway · Thẻ và NAPAS",
+      "enableNapas": "Nhận thanh toán NAPAS VietQRPay",
+      "enableCard": "Nhận thanh toán bằng thẻ",
+      "cardHelp": "Dùng hai khóa riêng biệt. Để trống cả hai để giữ khóa đã lưu. Nhập lại cả hai khi đổi Merchant ID hoặc môi trường.",
+      "cardSave": "Lưu cấu hình cổng thanh toán",
+      "cardSaved": "Đã lưu cấu hình cổng thanh toán",
+      "cardError": "Kiểm tra Merchant ID, hai khóa và các giao dịch đang chờ.",
+      "keyStored": "Đã lưu khóa",
       "enable": "Bật tạo mã thanh toán SePay mới",
       "bank": "Ngân hàng (gateway)",
       "bin": "Mã BIN ngân hàng",
