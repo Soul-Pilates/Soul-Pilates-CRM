@@ -6,6 +6,7 @@ namespace SoulPilates.Modules.Payments.Contracts;
 public sealed class PayOsAttempt
 {
     [BsonId] public long OrderCode { get; set; }
+    public string? GatewayMethod { get; set; }
     public string Provider { get; set; } = "PAYOS";
     public string Scope { get; set; } = "";
     public string Purpose { get; set; } = ""; // DEPOSIT, FULL, PACKAGE, BALANCE

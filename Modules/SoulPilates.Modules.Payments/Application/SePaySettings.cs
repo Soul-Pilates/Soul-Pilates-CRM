@@ -70,7 +70,7 @@ internal sealed class SePaySettings(IMongoDatabase db, IConfiguration config) : 
         var old = await ReadAsync();
         var rotate = !string.IsNullOrWhiteSpace(input.Secret);
         if ((rotate || old.Account != m.Account || old.Bin != m.Bin || old.Gateway != m.Gateway || old.Prefix != m.Prefix)
-            && await db.GetCollection<PayOsAttempt>("PayOsAttempts").Find(o => o.Provider == "SEPAY" &&
+            && await db.GetCollection<PayOsAttempt>("PayOsAttempts").Find(o => o.Provider == "SEPAY" && o.GatewayMethod == null &&
                 (o.Status == "APPLYING" || o.Status == "CREATING" || (o.Status == "PENDING" && o.ExpiresAt > DateTime.UtcNow))).AnyAsync())
             throw new InvalidOperationException("SEPAY.PENDING");
         if (input.Secret is { } key && (key.Length > 512 || key.Any(char.IsControl))) throw new ArgumentException();

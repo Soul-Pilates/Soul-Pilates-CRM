@@ -52,11 +52,12 @@ internal sealed partial class PaymentService : IPaymentService, IPayOsService, I
         IStaffDirectory staff,
         IClientDirectory clients,
         IRosterAccounts accounts, IFinanceInvoices financeInvoices,
-        IPayOsGateway? gateway = null, ISePaySource? sePay = null)
+        IPayOsGateway? gateway = null, ISePaySource? sePay = null, ISePayGateway? checkoutGateway = null)
     {
         _db = db;
         _gateway = gateway;
         _sePay = sePay;
+        _checkoutGateway = checkoutGateway;
         _payments = db.GetCollection<PaymentRecord>("PaymentRecords");
         _processedEvents = db.GetCollection<StripeProcessedEvent>("StripeProcessedEvents");
         _bookings = bookings;
@@ -341,6 +342,17 @@ internal sealed partial class PaymentService : IPaymentService, IPayOsService, I
         if (attendance.Status != "RESERVED" || session.Status != "SCHEDULED" || session.StartTime <= DateTime.UtcNow ||
             await _payments.Find(x => x.AttendanceId == attendanceId && x.PaymentMethod == "STRIPE").AnyAsync())
             throw new InvalidOperationException("PAYMENT.CHECK_BOOKING");
+        var channel = paymentMethod switch
+        {
+            "CARD_FULL" or "CARD_DEPOSIT" => CheckoutChannel.Card,
+            "NAPAS_FULL" or "NAPAS_DEPOSIT" => CheckoutChannel.Napas,
+            _ => null
+        };
+        if (channel != null)
+        {
+            await RequireOnlineAsync(channel);
+            paymentMethod = "SEPAY" + paymentMethod[paymentMethod.IndexOf('_')..];
+        }
         if (paymentMethod is "PAYOS_FULL" or "PAYOS_DEPOSIT" or "SEPAY_FULL" or "SEPAY_DEPOSIT")
             paymentMethod = (_sePay == null ? "PAYOS_" : "SEPAY_") + paymentMethod[6..];
         if (paymentMethod switch {
@@ -356,12 +368,12 @@ internal sealed partial class PaymentService : IPaymentService, IPayOsService, I
         {
             // Closing the modal keeps its QR alive. A deliberate change of method must
             // settle that exact attempt under the same lock before taking another payment.
-            if (previous.Status == "PENDING" && paymentMethod != previous.Provider + "_" + previous.Purpose)
+            if (previous.Status == "PENDING" && (previous.GatewayMethod != channel || paymentMethod != previous.Provider + "_" + previous.Purpose))
                 await CloseBookingQrAsync(previous, attendance);
             if (previous.Status == "PAID")
                 return new() { Amount = previous.Amount, Link = Present(previous), ConfirmedPaymentMethod = previous.Provider + "_" + previous.Purpose };
             if (previous.Status == "PENDING" && paymentMethod == previous.Provider + "_" + previous.Purpose)
-                return new() { Amount = previous.Amount, Link = Present(previous) };
+                return new() { Amount = previous.Amount, Link = await PresentCheckoutAsync(previous) };
             if (previous.Status is not ("CANCELLED" or "EXPIRED"))
                 throw new InvalidOperationException("PAYMENT.REVIEW");
         }
@@ -390,8 +402,9 @@ internal sealed partial class PaymentService : IPaymentService, IPayOsService, I
 
         if (paymentMethod is "PAYOS_DEPOSIT" or "PAYOS_FULL" or "SEPAY_DEPOSIT" or "SEPAY_FULL")
         {
-            await RequireOnlineAsync();
+            if (channel == null) await RequireOnlineAsync();
             var order = NewOrder(scope, paymentMethod[6..], attendance.ClientId, quote.AmountDueNow, expiry);
+            order.GatewayMethod = channel;
             order.Gross = quote.AmountDueNow + quote.AmountDueAtStudio + quote.PromoDiscount;
             order.Discount = quote.PromoDiscount;
             order.Quantity = attendance.Quantity;

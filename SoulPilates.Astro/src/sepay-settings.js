@@ -1,6 +1,7 @@
 import { t } from "./i18n/index.js";
 
 export function mountSePay(api, token) {
+  mountCards(api, token);
   const form = document.querySelector("#sePaySettings");
   const fields = form.elements;
   const status = form.querySelector("[role=status]");
@@ -71,4 +72,47 @@ export function mountSePay(api, token) {
     request(event.submitter?.value === "preview" ? "preview" : "save");
   };
   request("load");
+}
+
+function mountCards(api, token) {
+  const form = document.getElementById("sePayCards");
+  const fields = form.elements;
+  const status = form.querySelector("[role=status]");
+  const controls = form.querySelector("fieldset");
+  const label = key => t("admin.sepay." + key);
+  form.querySelector("code").textContent = new URL(api + "/api/payment/sepay/card/ipn", location.origin).href;
+
+  async function request(save) {
+    const data = Object.fromEntries(new FormData(form));
+    data.enabled = fields.enabled.checked;
+    data.napasEnabled = fields.napasEnabled.checked;
+    data.sandbox = fields.sandbox.checked;
+    controls.disabled = true;
+    status.textContent = label("busy");
+    try {
+      const response = await fetch(api + "/api/settings/sepay/card", {
+        method: save ? "POST" : "GET", cache: "no-store",
+        headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+        body: save ? JSON.stringify(data) : undefined
+      });
+      if (!response.ok) throw new Error();
+      const config = await response.json();
+      fields.enabled.checked = config.enabled;
+      fields.napasEnabled.checked = !!config.napasEnabled;
+      fields.sandbox.checked = config.sandbox;
+      fields.merchant.value = config.merchant;
+      for (const key of [fields.secret, fields.ipnSecret]) {
+        key.value = "";
+        key.required = !config.configured;
+        key.placeholder = config.configured ? label("keyStored") : "";
+      }
+      status.textContent = save ? label("cardSaved") : "";
+      controls.disabled = false;
+    } catch {
+      status.textContent = label("cardError");
+      if (save) controls.disabled = false;
+    }
+  }
+  form.onsubmit = event => { event.preventDefault(); request(true); };
+  request(false);
 }

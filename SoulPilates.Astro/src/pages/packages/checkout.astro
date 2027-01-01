@@ -31,6 +31,11 @@ import CustomerLayout from "../../layouts/CustomerLayout.astro";
         <div class="sp-skeleton" style="height:160px;"></div>
       </div>
 
+      <select id="packageChannel" class="sp-mt-lg" hidden aria-label="SePay" style="width:100%;padding:14px;border-radius:12px">
+        <option value="qr">VietQR</option>
+        <option value="napas">NAPAS · VietQRPay</option>
+        <option value="card">Visa / Mastercard / JCB</option>
+      </select>
       <button
         id="continueBtn"
         hidden
@@ -229,8 +234,17 @@ import CustomerLayout from "../../layouts/CustomerLayout.astro";
     import { local, checkout, review, afterPackage } from "../../online-payment.js";
     let intent = null;
     let online = false;
+    const channel = document.getElementById("packageChannel");
+    channel.onchange = paymentNotice;
     function paymentNotice() {
       translatePage();
+      if (!channel.hidden) {
+        document.getElementById("packageNotice").textContent = local("Choose how to pay with SePay.", "Chọn phương thức thanh toán qua SePay.");
+        document.getElementById("continueLabel").textContent = channel.value === "napas"
+          ? local("Pay with NAPAS", "Thanh toán NAPAS") : channel.value === "card"
+          ? local("Pay by card", "Thanh toán bằng thẻ") : local("Pay with VietQR", "Thanh toán VietQR");
+        return;
+      }
       document.getElementById("packageNotice").textContent = online
         ? local("For card payments, please buy your package at reception.", "Nếu muốn dùng thẻ, vui lòng mua gói tại quầy lễ tân.")
         : local("Online checkout is unavailable. Please contact reception to buy this package at the studio.",
@@ -260,7 +274,11 @@ import CustomerLayout from "../../layouts/CustomerLayout.astro";
         renderReview();
         const settings = await fetch(API + "/api/payment/checkout-settings", { cache: "no-store" })
           .then(r => r.ok ? r.json() : null).catch(() => null);
-        online = settings?.allowOnlinePayment === true;
+        const enabled = { qr: settings?.allowOnlinePayment, napas: settings?.allowNapasPayment, card: settings?.allowCardPayment };
+        for (const opt of channel.options) opt.hidden = opt.disabled = !enabled[opt.value];
+        online = Object.values(enabled).some(Boolean);
+        channel.hidden = !enabled.napas && !enabled.card;
+        if (online) channel.value = Object.keys(enabled).find(key => enabled[key]);
         paymentNotice();
         const btn = document.getElementById("continueBtn");
         btn.hidden = btn.disabled = !online;
@@ -356,7 +374,7 @@ import CustomerLayout from "../../layouts/CustomerLayout.astro";
               "Content-Type": "application/json",
               Authorization: "Bearer " + token,
             },
-            body: JSON.stringify({ productId }),
+            body: JSON.stringify({ productId, card: channel.value === "card", napas: channel.value === "napas" }),
           });
           if (r.status === 401) {
             window.location.href = "/login?redirect=" +

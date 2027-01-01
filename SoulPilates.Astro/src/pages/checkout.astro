@@ -2031,7 +2031,7 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
     async function loadPaymentOptions() {
       // Only request quotes for methods that are enabled in admin settings
       const methods = ["PACKAGE_CREDIT"];
-      if (checkoutSettings.allowOnlinePayment === true) {
+      if (checkoutSettings.allowOnlinePayment || (checkoutSettings.allowCardPayment || checkoutSettings.allowNapasPayment)) {
         if (checkoutSettings.allowPartialPayment === true)
           methods.push("SEPAY_DEPOSIT");
         // Pay-in-full can be disabled (e.g. deposit-only for no-show reduction).
@@ -2251,7 +2251,7 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
         wrap.appendChild(
           renderOption({
             method: "SEPAY_DEPOSIT",
-            title: depositTitle + " · VietQR",
+            title: depositTitle + ((checkoutSettings.allowCardPayment || checkoutSettings.allowNapasPayment) ? "" : " · VietQR"),
             amount: fmt(baseDueNow, q.currency),
             meta: fmt(q.amountDueAtStudio, q.currency) + local(" remaining · pay online or at the studio", " còn lại · thanh toán trên web hoặc tại quầy"),
             features: [t("checkout.securesSpot"), t("checkout.noHassle")],
@@ -2268,7 +2268,7 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
         wrap.appendChild(
           renderOption({
             method: "SEPAY_FULL",
-            title: t("checkout.payInFull") + " · VietQR",
+            title: t("checkout.payInFull") + ((checkoutSettings.allowCardPayment || checkoutSettings.allowNapasPayment) ? "" : " · VietQR"),
             amount: fmt(baseDueNow, q.currency),
             meta: t("checkout.noBalanceAtStudio"),
             features: ["SePay"],
@@ -2294,7 +2294,30 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
       note.className = "sp-text-caption sp-mt-md";
       note.textContent = local("No online card payments. If you cannot use VietQR, use package credits or ask reception about paying at the studio.",
         "Chưa hỗ trợ thẻ trực tuyến. Nếu không dùng được VietQR, hãy dùng buổi đã mua hoặc liên hệ lễ tân để trả tại studio.");
-      wrap.append(note);
+      if ((checkoutSettings.allowCardPayment || checkoutSettings.allowNapasPayment) && (quotes.SEPAY_FULL || quotes.SEPAY_DEPOSIT)) {
+        const picker = document.createElement("fieldset");
+        picker.id = "paymentChannel";
+        picker.style.cssText = "border:1px solid #dfd9d2;border-radius:14px;padding:16px;display:grid;gap:12px;margin:16px 0";
+        const legend = document.createElement("legend");
+        legend.textContent = local("Online payment method", "Phương thức thanh toán trực tuyến");
+        picker.append(legend);
+        const options = [
+          [checkoutSettings.allowOnlinePayment, "SEPAY", local("VietQR · Bank transfer", "VietQR · Chuyển khoản")],
+          [checkoutSettings.allowNapasPayment, "NAPAS", "NAPAS · VietQRPay"],
+          [checkoutSettings.allowCardPayment, "CARD", local("Credit or debit card", "Thẻ tín dụng hoặc ghi nợ") + " · Visa / Mastercard / JCB"]
+        ];
+        for (const [enabled, value, title] of options) {
+          if (!enabled) continue;
+          const label = document.createElement("label");
+          const input = document.createElement("input");
+          Object.assign(input, { type: "radio", name: "channel", value, checked: !picker.querySelector("input") });
+          label.append(input, " " + title);
+          picker.append(label);
+        }
+        wrap.append(picker);
+        note.textContent = local("NAPAS and card payments open on SePay.", "Thanh toán NAPAS và thẻ được thực hiện trên trang SePay.");
+        picker.append(note);
+      } else if (!(checkoutSettings.allowCardPayment || checkoutSettings.allowNapasPayment)) wrap.append(note);
       window._spQuotes = quotes;
     }
 
@@ -2357,6 +2380,8 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
       if (submitting) return;
       document.getElementById("qrChangeNotice").hidden = true;
       selectedMethod = method;
+      const picker = document.getElementById("paymentChannel");
+      if (picker) picker.style.display = method.startsWith("SEPAY_") ? "grid" : "none";
       document
         .querySelectorAll(".sp-payment-option")
         .forEach((o) =>
@@ -2541,9 +2566,10 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
             guestToken: attendance.guestToken,
             attendanceId: attendance.id || sessionStorage.getItem("sp_attendance_id"),
           };
+          const channel = document.querySelector("#paymentChannel input:checked")?.value || "SEPAY";
           const ir = await fetch(`${API}/api/payment/create-intent`, {
             method: "POST", headers,
-            body: JSON.stringify({ ...booking, paymentMethod: selectedMethod }),
+            body: JSON.stringify({ ...booking, paymentMethod: selectedMethod.replace(/^SEPAY_/, channel + "_") }),
           });
           const intentRes = await ir.json();
           if (!ir.ok) throw new Error(review());

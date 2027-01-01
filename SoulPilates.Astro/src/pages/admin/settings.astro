@@ -793,6 +793,25 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <div role="status" style="margin-top:10px"></div>
         </form>
       </section>
+      <section class="card">
+        <header class="card-header"><h3 class="card-title" data-i18n="admin.sepay.cards">SePay Gateway · Cards & NAPAS</h3></header>
+        <form class="card-body" id="sePayCards" autocomplete="off">
+          <fieldset disabled style="border:0;padding:0;margin:0;display:grid;gap:14px;min-width:0">
+            <label><input type="checkbox" name="enabled" /> <strong data-i18n="admin.sepay.enableCard">Accept card payments</strong></label>
+            <label><input type="checkbox" name="napasEnabled" /> <strong data-i18n="admin.sepay.enableNapas">Accept NAPAS VietQRPay</strong></label>
+            <label><input type="checkbox" name="sandbox" checked /> Sandbox</label>
+            <label>Merchant ID<input name="merchant" required maxlength="100" class="form-control" /></label>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:12px">
+              <label>Merchant Secret Key<input type="password" autocomplete="new-password" name="secret" minlength="16" maxlength="512" class="form-control" /></label>
+              <label>IPN Secret Key<input type="password" autocomplete="new-password" name="ipnSecret" minlength="16" maxlength="512" class="form-control" /></label>
+            </div>
+            <small data-i18n="admin.sepay.cardHelp"></small>
+            <div>IPN URL · SECRET_KEY<br/><code style="overflow-wrap:anywhere"></code></div>
+            <button class="btn btn-primary" type="submit" data-i18n="admin.sepay.cardSave">Save gateway settings</button>
+          </fieldset>
+          <div role="status" style="margin-top:10px"></div>
+        </form>
+      </section>
       <!-- Stripe Routing -->
       <div class="card">
         <div class="card-header">

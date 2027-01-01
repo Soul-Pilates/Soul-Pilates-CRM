@@ -119,8 +119,11 @@ public class PaymentController : ControllerBase
     public async Task<IActionResult> GetCheckoutSettings([FromServices] IPayOsGateway gateway, CancellationToken ct)
     {
         var s = await _settingsService.GetAsync(ct);
+        var channels = await HttpContext.RequestServices.GetRequiredService<ISePayGateway>().ChannelsAsync();
         return Ok(new
         {
+            allowCardPayment = s.AllowOnlinePayment && channels.Card,
+            allowNapasPayment = s.AllowOnlinePayment && channels.Napas,
             allowOnlinePayment = s.AllowOnlinePayment && (HttpContext.RequestServices.GetService<ISePaySource>() is { } source
                 ? (await source.LoadAsync()).Enabled : (await gateway.StatusAsync()).Enabled),
             allowPartialPayment = s.AllowPartialPayment,
