@@ -192,7 +192,6 @@ internal sealed class SbBookingMergeCommand(
                 // New attendance from SimplyBook
                 var attendance = new Attendance
                 {
-                    ClientId = clientId,
                     ClientName = sbClientName,
                     ClientEmail = sbClientEmail,
                     ClientPhone = CleanPhone(row.client_phone),
@@ -204,6 +203,7 @@ internal sealed class SbBookingMergeCommand(
                     IsFreeClass = service.Contains("Free", StringComparison.OrdinalIgnoreCase),
                     CountsTowardsCommission = !isCancelled,
                 };
+                if (!string.IsNullOrWhiteSpace(clientId)) attendance.ClientId = clientId;
 
                 if (!commit)
                 {

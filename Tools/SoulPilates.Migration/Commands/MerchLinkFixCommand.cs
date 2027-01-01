@@ -80,11 +80,11 @@ internal sealed class MerchLinkFixCommand(
 
                 // Match by unit price — each merch product has a distinct base price
                 var match = merchProducts.FirstOrDefault(p =>
-                    p.BasePrice == line.UnitPrice);
+                    p.BasePrice == line.UnitPrice && !string.IsNullOrWhiteSpace(p.Id));
 
-                if (match != null)
+                if (match?.Id is string productId)
                 {
-                    line.ProductId = match.Id;
+                    line.ProductId = productId;
                     needsUpdate = true;
                 }
                 else
