@@ -574,12 +574,13 @@ public class SchedulingController : ControllerBase
             InstructorId = request.InstructorId,
             InstructorName = request.InstructorName,
             ClassName = request.ClassName,
-            FocusArea = request.FocusArea,
-            DifficultyLevel = request.DifficultyLevel,
+            FocusArea = request.FocusArea ?? current.FocusArea,
+            DifficultyLevel = request.DifficultyLevel ?? current.DifficultyLevel,
             Capacity = request.Capacity,
             StartTime = request.StartTime,
             EndTime = request.EndTime,
-            Status = request.Status,
+            // Blank means no status update, even for an already cancelled class.
+            Status = request.Status ?? string.Empty,
             IsPublic = request.IsPublic ?? current.IsPublic,
         };
         var success = await _schedulingService.OverrideSessionAsync(id, updated, request.Note);
