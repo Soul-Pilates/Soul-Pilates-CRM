@@ -88,3 +88,9 @@ Thẻ và NAPAS được tắt mặc định. Cả hai dùng chung [form POST do
 - Kiểm tra **Đối soát SePay** cho giao dịch sai số tiền, trùng, quá hạn hoặc bị hủy. IPN TRANSACTION_VOID mở hồ sơ kiểm tra, không tự động hoàn tiền hoặc đảo hóa đơn. Đối soát tài khoản VietQR không truy vấn giao dịch thẻ. Khi thiếu IPN, so sánh lịch sử trên SePay Gateway và yêu cầu gửi lại IPN trước khi thu thêm.
 - Quay về từ SePay không tự hủy đơn. Với gói và số dư đang chờ, dùng lại kênh đã chọn hoặc đợi hết hạn trước khi đổi kênh. Không thanh toán lại nếu ngân hàng đã trừ tiền.
 - Trước khi bật Live, xác nhận merchant được nhận thẻ phát hành ở các nước cần hỗ trợ. Cấu hình IPN production riêng và bỏ chọn Sandbox trên production với bộ khóa Live. Kiểm tra một giao dịch thật có kiểm soát trước khi mở rộng. Để ngừng tạo đơn mới, tắt kênh tương ứng và giữ IPN hoạt động cho đơn cũ.
+
+### Minh họa mua gói trên điện thoại
+
+| Thẻ quốc tế | NAPAS VietQRPay |
+| --- | --- |
+| ![Thanh toán bằng thẻ](images/sepay-card.png) | ![Thanh toán NAPAS](images/sepay-napas.png) |
