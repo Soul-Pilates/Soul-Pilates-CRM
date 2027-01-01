@@ -152,7 +152,6 @@ internal sealed class MerchSaleImportCommand(
                 if (qty <= 0) return;
                 lines.Add(new InvoiceLine
                 {
-                    ProductId = product?.Id,
                     ProductTypeSnapshot = "MERCHANDISE",
                     Quantity = qty,
                     UnitPrice = unitPrice,
@@ -171,13 +170,18 @@ internal sealed class MerchSaleImportCommand(
                 var totalQty = ParseIntLoose(row.total_quantity, 1);
                 lines.Add(new InvoiceLine
                 {
-                    ProductId = product?.Id,
                     ProductTypeSnapshot = "MERCHANDISE",
                     Quantity = totalQty,
                     UnitPrice = unitPrice,
                     LineDiscount = Math.Abs(discount),
                     LineTotal = totalAmount,
                 });
+            }
+
+            // Unmatched lines stay unlinked for the later merch-link-fix pass.
+            if (!string.IsNullOrWhiteSpace(product?.Id))
+            {
+                foreach (var line in lines) line.ProductId = product.Id;
             }
 
             seq++;
@@ -189,7 +193,6 @@ internal sealed class MerchSaleImportCommand(
             var invoice = new Invoice
             {
                 InvoiceNumber = invoiceNumber,
-                ClientId = clientId,
                 IssueDate = issueDate,
                 Lines = lines,
                 TotalGross = totalGross,
@@ -198,6 +201,7 @@ internal sealed class MerchSaleImportCommand(
                 TotalNet = totalAmount,
                 Status = "PAID",
             };
+            if (!string.IsNullOrWhiteSpace(clientId)) invoice.ClientId = clientId;
 
             if (!commit)
             {

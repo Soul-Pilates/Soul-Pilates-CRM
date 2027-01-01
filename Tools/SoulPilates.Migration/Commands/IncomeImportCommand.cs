@@ -210,13 +210,13 @@ internal sealed class IncomeImportCommand(
 
                 var line = new InvoiceLine
                 {
-                    ProductId = productId,
                     ProductTypeSnapshot = productType,
                     Quantity = qty,
                     UnitPrice = unitPrice,
                     LineDiscount = discount,
                     LineTotal = lineTotal,
                 };
+                if (!string.IsNullOrWhiteSpace(productId)) line.ProductId = productId;
                 lines.Add(line);
 
                 totalGross += unitPrice * qty;
@@ -234,7 +234,6 @@ internal sealed class IncomeImportCommand(
             var invoice = new Invoice
             {
                 InvoiceNumber = invoiceNumber,
-                ClientId = clientId,
                 IssueDate = issueDate,
                 Lines = lines,
                 TotalGross = totalGross,
@@ -244,6 +243,7 @@ internal sealed class IncomeImportCommand(
                 Status = "PAID",
                 Notes = string.IsNullOrWhiteSpace(firstRow.Row.notes) ? null : firstRow.Row.notes!.Trim(),
             };
+            if (!string.IsNullOrWhiteSpace(clientId)) invoice.ClientId = clientId;
 
             if (!commit)
             {
