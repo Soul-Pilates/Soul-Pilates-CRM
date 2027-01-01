@@ -9,7 +9,7 @@
       "bin": "Bank BIN",
       "account": "Account number",
       "holder": "Account holder",
-      "prefix": "Payment prefix (2–6 letters)",
+      "prefix": "Payment prefix (2–5 letters)",
       "secret": "Webhook secret (HMAC-SHA256)",
       "copy": "Copy",
       "hint": "Set the same prefix followed by exactly 13 digits in SePay. Online payments must also be enabled.",
@@ -26,7 +26,15 @@
       "newKey": "Required to enable SePay",
       "configured": "Signing secret stored.",
       "missing": "No signing secret stored.",
-      "saved": "SePay settings saved."
+      "saved": "SePay settings saved.",
+      "sync": "Transaction reconciliation",
+      "accountId": "SePay bank account UUID (not the account number)",
+      "auto": "Check every 15 minutes",
+      "syncHint": "Use Sandbox for testing. Re-enter the token when changing account or environment.",
+      "optionalToken": "Only needed for API reconciliation"
+    },
+    "invoices": {
+      "reconcile": "Reconcile SePay"
     }
   }
 }

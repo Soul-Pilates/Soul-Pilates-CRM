@@ -76,6 +76,7 @@ internal sealed partial class PaymentService
     {
         await Reviews.UpdateOneAsync(r => r.Id == review.Id,
             Builders<PaymentReview>.Update.SetOnInsert(r => r.CreatedAt, review.CreatedAt)
+                .SetOnInsert(r => r.Code, review.Code).SetOnInsert(r => r.BankReference, review.BankReference)
                 .SetOnInsert(r => r.Reason, review.Reason).SetOnInsert(r => r.Amount, review.Amount)
                 .SetOnInsert(r => r.Expected, review.Expected).SetOnInsert(r => r.Provider, review.Provider)
                 .SetOnInsert(r => r.InvoiceId, review.InvoiceId).SetOnInsert(r => r.Reference, review.Reference)
@@ -86,7 +87,7 @@ internal sealed partial class PaymentService
     private async Task FlagAsync(PayOsAttempt order, string reason, decimal amount, string? reference)
     {
         await ReviewAsync(new PaymentReview {
-            Id = $"{order.Provider.ToLowerInvariant()}:{order.OrderCode}:{reference}:{reason}", Provider = order.Provider,
+            Code = order.Qr?.Description, Id = $"{order.Provider.ToLowerInvariant()}:{order.OrderCode}:{reference}:{reason}", Provider = order.Provider,
             Reference = reference, InvoiceId = order.InvoiceId, AttendanceId = order.AttendanceId,
             Amount = amount, Expected = order.Amount, Reason = reason
         });

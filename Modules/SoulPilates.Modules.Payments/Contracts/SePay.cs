@@ -11,7 +11,8 @@ public interface ISePaySource
 }
 
 public sealed record SePayInput(bool Enabled, string? Bin, string? Gateway, string? Account,
-    string? Name, string? Prefix, string? Secret);
+    string? Name, string? Prefix, string? Secret, string? ApiToken = null,
+    string? BankAccountId = null, bool? Sandbox = null, bool? AutoReconcile = null);
 
 public interface ISePaySettings
 {
@@ -28,7 +29,7 @@ public sealed class SePay(string? bin, string? account, string? name, string? ga
     string prefix = "SP", bool acceptNew = true) : ISePaySource
 {
     public Task<SePay> LoadAsync() => Task.FromResult(this);
-    public bool Enabled => acceptNew && Configured;
+    public bool Enabled => acceptNew && Configured && Regex.IsMatch(prefix, @"\A[A-Z]{2,5}\z");
     private bool Configured => Regex.IsMatch(bin ?? "", @"\A[0-9]{6}\z") &&
         Regex.IsMatch(account ?? "", @"\A[A-Za-z0-9]{1,19}\z") &&
         !string.IsNullOrWhiteSpace(gateway) && !string.IsNullOrWhiteSpace(secret);

@@ -1701,7 +1701,7 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
 
   <script>
     import { t, getLocale, translatePage } from "../i18n/index.js";
-    import { checkout, local, review } from "../payos.js";
+    import { checkout, local, review } from "../online-payment.js";
     const API = import.meta.env.PUBLIC_API_URL;
 
     const params = new URLSearchParams(window.location.search);

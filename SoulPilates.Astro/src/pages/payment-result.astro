@@ -10,7 +10,7 @@ import CustomerLayout from "../layouts/CustomerLayout.astro";
   <style>#next[hidden] { display:none !important; }</style>
   <script>
     import { translatePage } from "../i18n/index.js";
-    import { local, review, afterPackage } from "../payos.js";
+    import { local, review, afterPackage } from "../online-payment.js";
     const params = new URLSearchParams(location.search);
     const orderCode = params.get("orderCode");
     const linkId = params.get("id");

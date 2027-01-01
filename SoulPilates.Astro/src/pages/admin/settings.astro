@@ -761,11 +761,23 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
                 <input name="account" class="form-control" required pattern="[A-Za-z0-9]{1,19}" /></label>
               <label><span data-i18n="admin.sepay.holder">Account holder</span>
                 <input name="name" class="form-control" maxlength="100" /></label>
-              <label><span data-i18n="admin.sepay.prefix">Payment prefix (2–6 letters)</span>
-                <input name="prefix" class="form-control" required pattern="[A-Za-z]{2,6}" value="SP" style="text-transform:uppercase" /></label>
+              <label><span data-i18n="admin.sepay.prefix">Payment prefix (2–5 letters)</span>
+                <input name="prefix" maxlength="5" class="form-control" required pattern="[A-Za-z]{2,5}" value="SP" style="text-transform:uppercase" /></label>
               <label><span data-i18n="admin.sepay.secret">Webhook secret (HMAC-SHA256)</span>
                 <input name="secret" type="password" class="form-control" maxlength="512" autocomplete="new-password" /></label>
             </div>
+            <details style="padding:14px;border:1px solid var(--color-border);border-radius:12px">
+              <summary style="cursor:pointer;font-weight:600" data-i18n="admin.sepay.sync">Transaction reconciliation</summary>
+              <div style="display:grid;gap:12px;margin-top:14px">
+                <label><span data-i18n="admin.sepay.accountId">SePay bank account UUID</span>
+                  <input name="bankAccountId" maxlength="36" class="form-control" /></label>
+                <label>SePay API Token
+                  <input name="apiToken" type="password" maxlength="1024" class="form-control" autocomplete="new-password" /></label>
+                <label><input type="checkbox" name="sandbox" checked /> Sandbox (Test mode)</label>
+                <label><input type="checkbox" name="autoReconcile" /> <span data-i18n="admin.sepay.auto">Check every 15 minutes</span></label>
+                <small data-i18n="admin.sepay.syncHint">Use a separate API token for each environment.</small>
+              </div>
+            </details>
             <div>Webhook <code style="overflow-wrap:anywhere"></code>
               <button type="button" class="btn btn-secondary" data-copy data-i18n="admin.sepay.copy">Copy</button></div>
             <small data-i18n="admin.sepay.hint">Set the same prefix followed by exactly 13 digits in SePay.</small>

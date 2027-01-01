@@ -45,7 +45,7 @@ internal sealed partial class PaymentService
         }
         if (!paid && reason != null)
             await ReviewAsync(new() { Id = "sepay:" + id, Provider = "SEPAY", Reference = id,
-                Reason = reason, Amount = amount, Expected = found?.Amount ?? 0,
+                Code = code, BankReference = transfer.ReferenceCode, Reason = reason, Amount = amount, Expected = found?.Amount ?? 0,
                 InvoiceId = found?.InvoiceId, AttendanceId = found?.AttendanceId });
         await events.UpdateOneAsync(filter, Builders<BsonDocument>.Update.Set("Success", paid));
         return paid;

@@ -9,7 +9,7 @@
       "bin": "Mã BIN ngân hàng",
       "account": "Số tài khoản",
       "holder": "Chủ tài khoản",
-      "prefix": "Tiền tố thanh toán (2–6 chữ cái)",
+      "prefix": "Tiền tố thanh toán (2–5 chữ cái)",
       "secret": "Khóa ký webhook (HMAC-SHA256)",
       "copy": "Sao chép",
       "hint": "Cấu hình cùng tiền tố và đúng 13 chữ số trên SePay. Cần bật cả tùy chọn thanh toán trực tuyến.",
@@ -26,7 +26,15 @@
       "newKey": "Bắt buộc khi bật SePay",
       "configured": "Đã lưu khóa ký.",
       "missing": "Chưa có khóa ký.",
-      "saved": "Đã lưu cấu hình SePay."
+      "saved": "Đã lưu cấu hình SePay.",
+      "sync": "Đối soát giao dịch",
+      "accountId": "ID tài khoản SePay (UUID, không phải số tài khoản)",
+      "auto": "Tự kiểm tra mỗi 15 phút",
+      "syncHint": "Chọn Sandbox khi thử nghiệm. Nhập lại token khi đổi môi trường hoặc tài khoản.",
+      "optionalToken": "Chỉ cần khi đối soát qua API"
+    },
+    "invoices": {
+      "reconcile": "Đối soát SePay"
     }
   }
 }

@@ -1,0 +1,181 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+<AdminLayout title="SePay" activePage="invoices">
+  <section id="reconciliation">
+    <a href="/admin/invoices" data-copy="back"></a>
+    <header class="page-header">
+      <div><h1 class="page-title" data-copy="title"></h1><p class="page-subtitle" data-copy="subtitle"></p></div>
+      <button id="check" class="btn btn-primary" data-copy="check"></button>
+    </header>
+    <p id="summary" role="status"></p>
+    <div class="card">
+      <form id="filters" class="card-body">
+        <select class="form-control" id="state" aria-label="Status">
+          <option value="false" data-copy="open"></option>
+          <option value="true" data-copy="closed"></option>
+        </select>
+        <input type="search" id="query" class="form-control" maxlength="100" aria-label="Search"/>
+        <button class="btn btn-secondary" data-copy="search"></button>
+      </form>
+      <p id="message" role="status"></p>
+      <div id="cases"></div>
+      <footer><button id="prev" class="btn btn-secondary btn-sm" data-copy="prev"></button>
+        <span id="count"></span><button id="next" class="btn btn-secondary btn-sm" data-copy="next"></button></footer>
+    </div>
+    <dialog aria-labelledby="actionTitle">
+      <form id="decision">
+        <h2 id="actionTitle"></h2><strong id="subject"></strong>
+        <p data-copy="notice"></p>
+        <label><span data-copy="note"></span><textarea class="form-control" required rows="3" maxlength="500"></textarea></label>
+        <p id="error" role="alert"></p>
+        <footer><button type="button" id="cancel" class="btn btn-secondary" data-copy="cancel"></button>
+        <button class="btn btn-primary" data-copy="save"></button></footer>
+      </form>
+    </dialog>
+  </section>
+</AdminLayout>
+<style>
+  #reconciliation { max-width:1150px; margin:auto; }
+  header { margin:16px 0; }
+  #filters, footer { display:flex; align-items:center; gap:12px; padding:18px; flex-wrap:wrap; }
+  footer { justify-content:space-between; }
+  #filters select { width:auto; }
+  #filters input { flex:1; min-width:190px; }
+  #message:not(:empty), #summary:not(:empty) { padding:14px 18px; margin:0 0 12px; background:var(--color-bg); border-radius:12px; }
+  #cases :global(article) { border-top:1px solid var(--color-border); display:grid; grid-template-columns:1fr 1fr .75fr auto;
+    align-items:center; gap:14px; padding:18px; font-size:14px; overflow-wrap:anywhere; }
+  #cases :global(small) { display:block; margin-top:5px; color:var(--color-text-secondary); }
+  #cases :global(p) { grid-column:1/-1; margin:0; font-size:13px; }
+  dialog { position:fixed; inset:0; margin:auto; width:min(430px,92vw); max-height:90dvh; padding:24px;
+    border:none; border-radius:18px; background:var(--color-surface); color:var(--color-text); }
+  dialog::backdrop { background:#17141173; }
+  dialog p { margin:14px 0; font-size:14px; }
+  dialog footer { padding:0; }
+  #subject { overflow-wrap:anywhere; }
+  @media(max-width:800px) { #cases :global(article) { grid-template-columns:1fr 1fr; } }
+</style>
+<script>
+  import { local } from "../../online-payment.js";
+  const root = document.getElementById("reconciliation");
+  const get = selector => root.querySelector(selector);
+  const copy = {
+    back: local("← Invoices","← Hóa đơn"), title: local("SePay reconciliation","Đối soát SePay"),
+    subtitle: local("Compare incoming transfers with CRM payments. Only exceptions appear here.",
+      "So sánh tiền vào với khoản thu trong CRM. Danh sách chỉ hiển thị giao dịch cần kiểm tra."),
+    check: local("Check last 24 hours","Đối soát 24 giờ qua"), open: local("Needs review","Chờ xử lý"),
+    closed: local("Reviewed","Đã xử lý"), search: local("Search","Tìm kiếm"),
+    prev: local("Previous","Trước"), next: local("Next","Sau"), cancel: local("Cancel","Hủy"),
+    notice: local("This only updates the review. No payment, refund or invoice change will be made.",
+      "Chỉ cập nhật trạng thái đối soát. Hóa đơn và số tiền đã ghi nhận không thay đổi. Thao tác này không hoàn tiền."),
+    note: local("Review note (required)","Ghi chú xử lý (bắt buộc)"), save: local("Confirm","Xác nhận"),
+    resolve: local("Mark reviewed","Đánh dấu đã xử lý"), reopen: local("Reopen","Mở lại"),
+    failed: local("Unable to load reviews. Check access and retry.","Không tải được danh sách. Kiểm tra quyền và thử lại."),
+    busy: local("Checking…","Đang kiểm tra…")
+  };
+  const reasons = {
+    UNMATCHED: local("No matching order","Không khớp đơn"),
+    WRONG_RECIPIENT_OR_DIRECTION: local("Wrong account or direction","Sai tài khoản hoặc chiều giao dịch"),
+    AMOUNT_MISMATCH: local("Amount mismatch","Lệch số tiền"),
+    INVALID_TRANSACTION_TIME: local("Invalid transaction time","Sai thời gian giao dịch"),
+    LATE_OR_DUPLICATE: local("Late or duplicate","Quá hạn hoặc trùng"),
+    PAYMENT_NOT_CONFIRMED: local("Unconfirmed payment","Chưa xác nhận thanh toán"),
+    LEDGER_MISMATCH: local("Check reference and ledger","Kiểm tra mã và sổ thu"),
+    MISSING_REFERENCE: local("Missing bank reference","Thiếu mã tham chiếu"),
+    SETTLEMENT_INCOMPLETE: local("Incomplete settlement","Ghi nhận chưa hoàn tất")
+  };
+  root.querySelectorAll("[data-copy]").forEach(el => el.textContent = copy[el.dataset.copy]);
+  get("#query").placeholder = local("Payment code or reference","Mã thanh toán hoặc tham chiếu");
+  const api = import.meta.env.PUBLIC_API_URL + "/api/payment/reconciliation";
+  async function request(path, body) {
+    const response = await fetch(api + path, { method: body ? "POST" : "GET", cache:"no-store",
+      headers:{ Authorization:"Bearer " + localStorage.getItem("token"), "Content-Type":"application/json" },
+      body:body ? JSON.stringify(body) : undefined });
+    if (!response.ok) throw response.status;
+    return response.status === 204 ? null : response.json();
+  }
+  const money = value => value == null ? "—" : value.toLocaleString("vi-VN") + " ₫";
+  const date = value => new Date(value).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"});
+  let page = 1, version = 0, selected;
+  function add(parent, tag, text) {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    parent.append(node);
+    return node;
+  }
+  function render(item) {
+    const row = add(get("#cases"),"article","");
+    const code = item.code || item.reference || item.id;
+    const info = add(row,"div","");
+    if (item.invoiceId && item.code) {
+      add(info,"a",code).href = "/admin/invoices?search=" + encodeURIComponent(code);
+    } else add(info,"strong",code);
+    add(info,"small",item.bankReference || item.reference || "—");
+    const reason = add(row,"div",reasons[item.reason] || item.reason);
+    add(reason,"small",date(item.createdAt) + (item.id.startsWith("api:") ? " · API" : " · CRM"));
+    const amount = add(row,"div",money(item.amount));
+    add(amount,"small",local("Expected ","Dự kiến ") + money(item.expected));
+    const action = add(row,"button",item.resolvedAt ? copy.reopen : copy.resolve);
+    action.className = "btn btn-secondary btn-sm";
+    if (item.resolution) add(row,"p",[item.resolvedAt && date(item.resolvedAt),item.resolvedBy,item.resolution].filter(Boolean).join(" · "));
+    action.onclick = () => {
+      selected = item;
+      get("#actionTitle").textContent = action.textContent;
+      get("#subject").textContent = code + " · " + money(item.amount);
+      get("textarea").value = get("#error").textContent = "";
+      get("dialog").showModal();
+    };
+  }
+  async function load() {
+    const seq = ++version;
+    get("#message").textContent = copy.busy;
+    get("#cases").replaceChildren();
+    get("#prev").disabled = get("#next").disabled = true;
+    get("#count").textContent = "";
+    try {
+      const data = await request("?" + new URLSearchParams({page:String(page),resolved:get("#state").value,search:get("#query").value.trim()}));
+      if (seq !== version) return;
+      if (!data.items.length && page > 1) { page--; return load(); }
+      get("#message").textContent = data.total ? "" : local("No matching reviews.","Không có giao dịch phù hợp.");
+      data.items.forEach(render);
+      get("#count").textContent = page + " / " + Math.max(1, Math.ceil(data.total/25)) + " · " + data.total + local(" records"," giao dịch");
+      get("#prev").disabled = page <= 1;
+      get("#next").disabled = page * 25 >= data.total;
+    } catch { if (seq === version) get("#message").textContent = copy.failed; }
+  }
+  get("#filters").onsubmit = e => { e.preventDefault(); page = 1; load(); };
+  get("#state").onchange = () => { page = 1; load(); };
+  get("#prev").onclick = () => { page--; load(); };
+  get("#next").onclick = () => { page++; load(); };
+  get("#cancel").onclick = () => get("dialog").close();
+  get("#decision").onsubmit = async e => {
+    e.preventDefault();
+    const note = get("textarea").value.trim();
+    if (!note) { get("#error").textContent = copy.note; return; }
+    const submit = get("#decision .btn-primary");
+    submit.disabled = true;
+    try {
+      await request("/decision",{id:selected.id,resolve:!selected.resolvedAt,note});
+      get("dialog").close();
+      await load();
+    } catch { get("#error").textContent = local("Update failed. Reload the list.","Cập nhật thất bại. Hãy tải lại danh sách."); }
+    finally { submit.disabled = false; }
+  };
+  get("#check").onclick = async () => {
+    get("#check").disabled = true;
+    const summary = get("#summary");
+    summary.textContent = copy.busy;
+    try {
+      const result = await request("/sync",{});
+      summary.textContent = local("Checked ","Đã kiểm tra ") + result.scanned + local(" · Matched "," · Khớp ") + result.matched +
+        local(" · Flagged "," · Cần kiểm tra ") + result.flagged;
+      page = 1;
+      await load();
+    } catch (status) {
+      summary.textContent = status === 409 ? local("Ask an admin to set the API token and account UUID in Payments.",
+        "Admin cần cấu hình API Token và UUID tài khoản trong phần Thanh toán.") :
+        local("Check failed. Verify access and SePay configuration before retrying.","Đối soát thất bại. Kiểm tra quyền và cấu hình SePay trước khi thử lại.");
+    } finally { get("#check").disabled = false; }
+  };
+  load();
+</script>

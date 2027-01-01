@@ -37,6 +37,11 @@ public sealed record PayOsQr(string QrCode, string? Bin, string? AccountNumber,
 
 public sealed class PaymentReview
 {
+    public string? Code { get; set; }
+    public string? BankReference { get; set; }
+    public DateTime? ResolvedAt { get; set; }
+    public string? ResolvedBy { get; set; }
+    public string? Resolution { get; set; }
     public string Id { get; set; } = "";
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public string Provider { get; set; } = "";

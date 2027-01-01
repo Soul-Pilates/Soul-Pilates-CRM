@@ -15,7 +15,7 @@ namespace SoulPilates.Tests.Integration;
 
 // Exercise the real application routes, JWT middleware, Mongo serialization and DI.
 // No credentials, background tasks or outbound provider calls are required.
-public sealed class PayOsHttpFixture : ApiHttpFixture
+public sealed class OnlinePaymentHttpFixture : ApiHttpFixture
 {
     private readonly System.Collections.Concurrent.ConcurrentDictionary<long, (int Amount, string Status)> _bank = new();
     public void Transfer(long orderCode) => _bank[orderCode] = (_bank[orderCode].Amount, "PAID");
@@ -36,12 +36,28 @@ public sealed class PayOsHttpFixture : ApiHttpFixture
             Encoding.UTF8.GetBytes("test-signing-value"), Encoding.UTF8.GetBytes(fields)))
     };
 
-    private sealed class OfflineHandler(PayOsHttpFixture fixture) : HttpMessageHandler
+    public bool NextTransfer { get; set; }
+    public string? BankCode { get; set; }
+    public const string AccountId = "739ab090-0fea-4622-9d28-f24d63fa4301";
+    private sealed class OfflineHandler(OnlinePaymentHttpFixture fixture) : HttpMessageHandler
     {
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
         {
             const string root = "https://api-merchant.payos.vn/v2/payment-requests";
             var url = request.RequestUri!.AbsoluteUri;
+            if (url.StartsWith("https://userapi-sandbox.sepay.vn/v2/transactions?"))
+            {
+                Assert.Equal("Bearer test-api-token", request.Headers.Authorization?.ToString());
+                Assert.Contains("bank_account_id=" + AccountId, url);
+                var page1 = url.EndsWith("&page=1");
+                return new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(new {
+                    status = "success", meta = new { pagination = new { has_more = page1 } },
+                    data = new[] { new { bank_account_id = AccountId, account_number = "00123",
+                        id = page1 ? "18aab090-0fea-4622-9d28-f24d63fa4301" : fixture.NextTransfer ? "38aab090-0fea-4622-9d28-f24d63fa4301" : "28aab090-0fea-4622-9d28-f24d63fa4301",
+                        amount_in = page1 ? 4000000 : 1234, reference_number = page1 ? "FT789" : fixture.NextTransfer ? "FT998" : "FT999",
+                        code = fixture.BankCode } }
+                }) };
+            }
             object result;
             if (request.Method == HttpMethod.Post && url == root)
             {
@@ -83,7 +99,7 @@ public sealed class PayOsHttpFixture : ApiHttpFixture
 }
 
 [Collection("API host")]
-public sealed class PayOsHttpTests(PayOsHttpFixture fixture) : IClassFixture<PayOsHttpFixture>
+public sealed class OnlinePaymentHttpTests(OnlinePaymentHttpFixture fixture) : IClassFixture<OnlinePaymentHttpFixture>
 {
     private const string Config = "/api/settings/payos-keys";
     private const string Balance = "/api/payment/payos/balance";
@@ -99,14 +115,19 @@ public sealed class PayOsHttpTests(PayOsHttpFixture fixture) : IClassFixture<Pay
         admin.DefaultRequestHeaders.Authorization = auth.DefaultRequestHeaders.Authorization;
         const string settings = "/api/settings/sepay";
         var input = new { enabled = true, bin = "970422", gateway = "MBBank", account = "00123",
-            name = "TEST", prefix = "ST", secret = "test-secret" };
+            name = "TEST", prefix = "ST", secret = "test-secret", apiToken = "test-api-token",
+            bankAccountId = OnlinePaymentHttpFixture.AccountId, sandbox = true };
         Assert.Equal(HttpStatusCode.Unauthorized, (await bank.GetAsync(settings)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsJsonAsync(settings, input with { prefix = "ABCDEF" })).StatusCode);
+        (await admin.PostAsJsonAsync(settings + "/preview", input with { prefix = "ABCDE" })).EnsureSuccessStatusCode();
         var saved = await admin.PostAsJsonAsync(settings, input);
         Assert.DoesNotContain(input.secret, await saved.EnsureSuccessStatusCode().Content.ReadAsStringAsync());
         var stored = await fixture.Db.GetCollection<BsonDocument>("SePaySettings").Find(_ => true).SingleAsync();
         Assert.NotEqual(input.secret, stored["Secret"].AsString);
         Assert.DoesNotContain(stored["Secret"].AsString, await admin.GetStringAsync(settings));
-        var keep = input with { secret = "" };
+        Assert.NotEqual(input.apiToken, stored["ApiToken"].AsString);
+        Assert.DoesNotContain(stored["ApiToken"].AsString, await admin.GetStringAsync(settings));
+        var keep = input with { secret = "", apiToken = "" };
         (await admin.PostAsJsonAsync(settings + "/preview", keep)).EnsureSuccessStatusCode();
         var customer = ObjectId.GenerateNewId().ToString();
         using var identity = fixture.Client("Customer", customer);
@@ -124,7 +145,7 @@ public sealed class PayOsHttpTests(PayOsHttpFixture fixture) : IClassFixture<Pay
         Assert.StartsWith("000201010212", qr.GetProperty("qrCode").GetString());
         var body = JsonSerializer.Serialize(new { id = 789, gateway = "MBBank", accountNumber = "00123",
             transactionDate = DateTime.UtcNow.AddHours(7).ToString("yyyy-MM-dd HH:mm:ss"),
-            code = qr.GetProperty("description").GetString(), transferType = "in", transferAmount = 4000000 });
+            referenceCode = "FT789", code = qr.GetProperty("description").GetString(), transferType = "in", transferAmount = 4000000 });
         Task<HttpResponseMessage> Send() => bank.PostAsync("/api/payment/sepay/webhook",
             new StringContent(body, Encoding.UTF8, "application/json"));
         Assert.Equal(HttpStatusCode.Unauthorized, (await Send()).StatusCode);
@@ -137,6 +158,32 @@ public sealed class PayOsHttpTests(PayOsHttpFixture fixture) : IClassFixture<Pay
             var verdict = await (await Send()).EnsureSuccessStatusCode().Content.ReadFromJsonAsync<JsonElement>();
             Assert.True(verdict.GetProperty("success").GetBoolean());
         }
+        fixture.BankCode = qr.GetProperty("description").GetString();
+        const string path = "/api/payment/reconciliation";
+        Assert.Equal(HttpStatusCode.Forbidden, (await buyer.GetAsync(path)).StatusCode);
+        using var accountant = fixture.Client("Accountant");
+        for (int i = 0; i < 2; i++)
+        {
+            var synced = await accountant.PostAsync(path + "/sync", null);
+            var summary = await synced.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<SyncResult>();
+            Assert.Equal(1, summary!.Matched);
+            Assert.Equal(1, summary.Flagged);
+        }
+        var list = await accountant.GetFromJsonAsync<ReviewPage>(path + "?search=FT999");
+        var row = Assert.Single(list!.Items);
+        Assert.Equal("AMOUNT_MISMATCH", row.Reason);
+        var decision = new ReviewDecision(row.Id, true, "Verified bank statement");
+        (await accountant.PostAsJsonAsync(path + "/decision", decision)).EnsureSuccessStatusCode();
+        Assert.Equal(HttpStatusCode.Conflict, (await admin.PostAsJsonAsync(path + "/decision", decision)).StatusCode);
+        Assert.Empty((await admin.GetFromJsonAsync<ReviewPage>(path + "?search=FT999"))!.Items);
+        (await admin.PostAsJsonAsync(path + "/decision", decision with { Resolve = false })).EnsureSuccessStatusCode();
+        fixture.NextTransfer = true;
+        await fixture.Db.GetCollection<PaymentReview>("PaymentReviews").InsertOneAsync(new PaymentReview {
+            Id = "sepay:1001", InvoiceId = row.InvoiceId, Provider = "SEPAY", Code = fixture.BankCode,
+            BankReference = "FT998", Amount = 1234, Reason = "AMOUNT_MISMATCH"
+        });
+        (await admin.PostAsync(path + "/sync", null)).EnsureSuccessStatusCode();
+        Assert.Equal("sepay:1001", Assert.Single((await admin.GetFromJsonAsync<ReviewPage>(path + "?search=FT998"))!.Items).Id);
         Assert.Equal(1, await fixture.Db.GetCollection<ClientPackage>("ClientPackages").CountDocumentsAsync(x => x.ClientId == customer));
     }
 
@@ -180,13 +227,13 @@ public sealed class PayOsHttpTests(PayOsHttpFixture fixture) : IClassFixture<Pay
         var data = new { code = "00", amount = 4000000, currency = "VND", orderCode = id,
             paymentLinkId = $"link{id}", reference = $"receipt{id}" };
         const string webhook = "/api/payment/payos/webhook";
-        var invalid = await provider.PostAsJsonAsync(webhook, PayOsHttpFixture.Signed(data, "invalid"));
+        var invalid = await provider.PostAsJsonAsync(webhook, OnlinePaymentHttpFixture.Signed(data, "invalid"));
         Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
         Assert.False(await packages.Find(x => x.ClientId == customer).AnyAsync());
         (await admin.PostAsJsonAsync(Config, new { enabled = false })).EnsureSuccessStatusCode();
         Assert.Equal(HttpStatusCode.Conflict, (await buyer.PostAsJsonAsync(checkout, request)).StatusCode);
         fixture.Transfer(id);
-        var receipt = PayOsHttpFixture.Signed(data,
+        var receipt = OnlinePaymentHttpFixture.Signed(data,
             $"amount=4000000&code=00&currency=VND&orderCode={id}&paymentLinkId=link{id}&reference=receipt{id}");
         var confirmations = await Task.WhenAll(provider.PostAsJsonAsync(webhook, receipt), provider.PostAsJsonAsync(webhook, receipt));
         Assert.All(confirmations, response => response.EnsureSuccessStatusCode());
@@ -297,7 +344,7 @@ public sealed class PayOsHttpTests(PayOsHttpFixture fixture) : IClassFixture<Pay
         Assert.Equal(300000, link.GetProperty("amount").GetDecimal());
         var id = link.GetProperty("orderCode").GetInt64();
         fixture.Transfer(id);
-        var receipt = PayOsHttpFixture.Signed(new { code = "00", amount = 300000, currency = "VND", orderCode = id,
+        var receipt = OnlinePaymentHttpFixture.Signed(new { code = "00", amount = 300000, currency = "VND", orderCode = id,
                 paymentLinkId = $"link{id}", reference = $"receipt{id}" },
             $"amount=300000&code=00&currency=VND&orderCode={id}&paymentLinkId=link{id}&reference=receipt{id}");
         for (var i = 0; i < 2; i++)
@@ -360,7 +407,7 @@ public sealed class PayOsHttpTests(PayOsHttpFixture fixture) : IClassFixture<Pay
             Assert.NotEqual(balanceId, newId);
             balanceId = newId;
         }
-        var balanceReceipt = PayOsHttpFixture.Signed(new { code = "00", amount = 700000, currency = "VND", orderCode = balanceId,
+        var balanceReceipt = OnlinePaymentHttpFixture.Signed(new { code = "00", amount = 700000, currency = "VND", orderCode = balanceId,
                 paymentLinkId = $"link{balanceId}", reference = $"receipt{balanceId}" },
             $"amount=700000&code=00&currency=VND&orderCode={balanceId}&paymentLinkId=link{balanceId}&reference=receipt{balanceId}");
         // Includes the case of a late bank transfer following a cash collection.
