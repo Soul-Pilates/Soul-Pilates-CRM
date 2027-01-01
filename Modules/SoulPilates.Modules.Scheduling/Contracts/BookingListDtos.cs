@@ -122,7 +122,7 @@ public class ClassListDto
     public string Format { get; set; } = "GROUP";
     public string DifficultyLevel { get; set; } = "ALL_LEVELS";
     public string FocusArea { get; set; } = "FULL_BODY";
-    public string InstructorId { get; set; } = "";
+    public string? InstructorId { get; set; }
     public string InstructorName { get; set; } = "";
     public DateTime StartTime { get; set; }
     public DateTime EndTime { get; set; }
@@ -146,7 +146,7 @@ public class ClassDetailDto
     public string DifficultyLevel { get; set; } = "ALL_LEVELS";
     public string FocusArea { get; set; } = "FULL_BODY";
     public string? EquipmentType { get; set; }
-    public string InstructorId { get; set; } = "";
+    public string? InstructorId { get; set; }
     public string InstructorName { get; set; } = "";
     public string? InstructorPhotoUrl { get; set; }
     public DateTime StartTime { get; set; }

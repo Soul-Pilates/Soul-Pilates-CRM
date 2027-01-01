@@ -19,7 +19,7 @@ namespace SoulPilates.Modules.Notifications.Application;
 ///
 /// <para>
 /// All public methods follow the same disabled-mode-no-op contract:
-/// when SMTP is disabled (or the recipient is blank) the call silently
+/// when SMTP is disabled the call silently
 /// returns. Callers can <c>_ = SendXAsync(...)</c> fire-and-forget
 /// safely without worrying about exceptions in the production-disabled
 /// path.
@@ -114,7 +114,7 @@ internal class EmailService : IEmailService
         string className, string instructorName, DateTime classTime, string format,
         DateTime? endTime = null)
     {
-        if (!_enabled || string.IsNullOrWhiteSpace(toEmail)) return;
+        if (!await CanSendAsync(toEmail)) return;
         if (!await IsTemplateEnabledAsync(EmailTemplateIds.BookingConfirmation)) return;
 
         // Default fallback if the caller didn't supply an end-time.
@@ -205,7 +205,7 @@ internal class EmailService : IEmailService
         string className, string instructorName, DateTime classTime, string format,
         string? guestPhone = null, DateTime? endTime = null)
     {
-        if (!_enabled || string.IsNullOrWhiteSpace(toEmail)) return;
+        if (!await CanSendAsync(toEmail)) return;
         if (!await IsTemplateEnabledAsync(EmailTemplateIds.BookingConfirmation)) return;
 
         var startUtc = DateTime.SpecifyKind(classTime, DateTimeKind.Utc);
@@ -297,7 +297,7 @@ internal class EmailService : IEmailService
 
     public async Task SendClassCancelledAsync(string toEmail, string clientName, string className, DateTime classTime)
     {
-        if (!_enabled || string.IsNullOrWhiteSpace(toEmail)) return;
+        if (!await CanSendAsync(toEmail)) return;
         if (!await IsTemplateEnabledAsync(EmailTemplateIds.ClassCancelled)) return;
 
         var dateStr = StudioLocal(classTime).ToString("dddd, dd MMM yyyy");
@@ -357,7 +357,7 @@ internal class EmailService : IEmailService
         string className, string instructorName, DateTime classTime, string format,
         DateTime? endTime, string reminderWindow)
     {
-        if (!_enabled || string.IsNullOrWhiteSpace(toEmail)) return;
+        if (!await CanSendAsync(toEmail)) return;
         if (!await IsTemplateEnabledAsync(EmailTemplateIds.ClassReminder)) return;
 
         // Window-specific subject + heading copy. The two windows
@@ -439,7 +439,7 @@ internal class EmailService : IEmailService
 
     public async Task SendVerificationEmailAsync(string toEmail, string fullName, string token)
     {
-        if (!_enabled || string.IsNullOrWhiteSpace(toEmail)) return;
+        if (!await CanSendAsync(toEmail)) return;
 
         var verifyUrl = $"{_publicBaseUrl}/verify-email?token={token}";
 
@@ -480,7 +480,7 @@ internal class EmailService : IEmailService
     /// </summary>
     public async Task SendPasswordResetEmailAsync(string toEmail, string fullName, string token)
     {
-        if (!_enabled || string.IsNullOrWhiteSpace(toEmail)) return;
+        if (!await CanSendAsync(toEmail)) return;
 
         var resetUrl = $"{_publicBaseUrl}/reset-password?token={token}";
 
@@ -514,7 +514,7 @@ internal class EmailService : IEmailService
     // (with ?activate=1 so the page shows activation copy). 30-day link.
     public async Task SendActivationEmailAsync(string toEmail, string fullName, string token)
     {
-        if (!_enabled || string.IsNullOrWhiteSpace(toEmail)) return;
+        if (!await CanSendAsync(toEmail)) return;
 
         var activateUrl = $"{_publicBaseUrl}/reset-password?token={token}&activate=1";
         var safeName = EmailTemplateHelper.EncodeText(fullName);
@@ -539,7 +539,7 @@ internal class EmailService : IEmailService
 
     public async Task SendReviewRequestAsync(string toEmail, string clientName)
     {
-        if (!_enabled || string.IsNullOrWhiteSpace(toEmail)) return;
+        if (!await CanSendAsync(toEmail)) return;
         if (!await IsTemplateEnabledAsync(EmailTemplateIds.ReviewRequest)) return;
 
         var safeName = EmailTemplateHelper.EncodeText(clientName);
@@ -567,7 +567,7 @@ internal class EmailService : IEmailService
 
     public async Task SendBirthdayEmailAsync(string toEmail, string clientName)
     {
-        if (!_enabled || string.IsNullOrWhiteSpace(toEmail)) return;
+        if (!await CanSendAsync(toEmail)) return;
         if (!await IsTemplateEnabledAsync(EmailTemplateIds.Birthday)) return;
 
         var safeName = EmailTemplateHelper.EncodeText(string.IsNullOrWhiteSpace(clientName) ? "there" : clientName);
@@ -595,7 +595,7 @@ internal class EmailService : IEmailService
 
     public async Task SendVipEmailAsync(string toEmail, string clientName)
     {
-        if (!_enabled || string.IsNullOrWhiteSpace(toEmail)) return;
+        if (!await CanSendAsync(toEmail)) return;
         if (!await IsTemplateEnabledAsync(EmailTemplateIds.VipAchieved)) return;
 
         var safeName = EmailTemplateHelper.EncodeText(string.IsNullOrWhiteSpace(clientName) ? "there" : clientName);
@@ -622,7 +622,7 @@ internal class EmailService : IEmailService
 
     public async Task SendSuperVipEmailAsync(string toEmail, string clientName)
     {
-        if (!_enabled || string.IsNullOrWhiteSpace(toEmail)) return;
+        if (!await CanSendAsync(toEmail)) return;
         if (!await IsTemplateEnabledAsync(EmailTemplateIds.SuperVipAchieved)) return;
 
         var safeName = EmailTemplateHelper.EncodeText(string.IsNullOrWhiteSpace(clientName) ? "there" : clientName);
@@ -649,7 +649,7 @@ internal class EmailService : IEmailService
 
     public async Task SendReceiptAsync(string toEmail, string clientName, InvoiceReceiptModel receipt, byte[] pdfBytes)
     {
-        if (!_enabled || string.IsNullOrWhiteSpace(toEmail) || pdfBytes is null || pdfBytes.Length == 0) return;
+        if (pdfBytes is null || pdfBytes.Length == 0 || !await CanSendAsync(toEmail)) return;
         if (!await IsTemplateEnabledAsync(EmailTemplateIds.Receipt)) return;
 
         var vn = CultureInfo.GetCultureInfo("vi-VN");
@@ -704,7 +704,7 @@ internal class EmailService : IEmailService
         string className, string instructorName, DateTime classTime, string format,
         DateTime? endTime)
     {
-        if (!_enabled || string.IsNullOrWhiteSpace(toEmail)) return;
+        if (!await CanSendAsync(toEmail)) return;
         if (!await IsTemplateEnabledAsync(EmailTemplateIds.WaitlistPromoted)) return;
 
         var startUtc = DateTime.SpecifyKind(classTime, DateTimeKind.Utc);
@@ -770,7 +770,7 @@ internal class EmailService : IEmailService
     public async Task SendGenericAsync(string toEmail, string subject, string heading, string bodyText,
         string? ctaUrl = null, string? ctaLabel = null)
     {
-        if (!_enabled || string.IsNullOrWhiteSpace(toEmail)) return;
+        if (!await CanSendAsync(toEmail)) return;
 
         // Build the CTA button only when a URL is supplied. The default
         // label matches the in-app branding ("Open in Soul Pilates") so
@@ -880,6 +880,16 @@ internal class EmailService : IEmailService
             EmailTemplateHelper.Render(rawBody, bodyValues));
     }
 
+    private async Task<bool> CanSendAsync(string? recipient, [System.Runtime.CompilerServices.CallerMemberName] string operation = "")
+    {
+        if (!_enabled) return false;
+        if (!string.IsNullOrWhiteSpace(recipient)) return true;
+
+        // Audit before rendering templates so no token, message body or attachment is retained.
+        await LogEmailAsync(string.Empty, operation, "FAILED", "Missing recipient address.", null, null);
+        return false;
+    }
+
     private async Task SendEmailAsync(string to, string subject, string htmlBody)
         => await SendEmailAsync(to, subject, htmlBody, attachment: null);
 
@@ -892,10 +902,11 @@ internal class EmailService : IEmailService
         // subject, or dropped entirely if no redirect target is configured.
         // Preserve the true intended recipient for the audit log even when test-mode
         // rewrites `to`/`subject` below.
-        var intendedTo = to ?? string.Empty;
+        using var ownedAttachment = attachment;
+        var intendedTo = to;
         string? redirectedTo = null;
 
-        if (_testMode && !_testAllowlist.Contains((to ?? string.Empty).Trim().ToLowerInvariant()))
+        if (_testMode && !_testAllowlist.Contains(to.Trim().ToLowerInvariant()))
         {
             if (string.IsNullOrWhiteSpace(_testRedirectTo))
             {
@@ -947,10 +958,6 @@ internal class EmailService : IEmailService
             // surface in Serilog/GlitchTip. Swallow semantics unchanged: no rethrow.
             _logger.LogError(ex, "[EmailService] Failed to send to {To} (subject: {Subject})", to, subject);
             await LogEmailAsync(intendedTo, subject, "FAILED", ex.Message, redirectedTo, htmlBody);
-        }
-        finally
-        {
-            attachment?.Dispose();
         }
     }
 

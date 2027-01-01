@@ -11,6 +11,33 @@ public sealed class BookingCreditHttpTests(PeopleHttpFixture fixture) : IClassFi
     private static string Id() => ObjectId.GenerateNewId().ToString();
 
     [Fact]
+    public async Task Override_preserves_omitted_class_details_and_status_for_unassigned_session()
+    {
+        var sessions = fixture.Db.GetCollection<CalendarSession>("CalendarSessions");
+        var start = DateTime.UtcNow.AddDays(-1);
+        var id = Id();
+        await sessions.InsertOneAsync(new CalendarSession
+        {
+            Id = id, ClassBlueprintId = Id(), ClassName = "Mat", Capacity = 6,
+            StartTime = start, EndTime = start.AddHours(1), Status = "COMPLETED",
+            FocusArea = "CORE", DifficultyLevel = "ADVANCED", IsPublic = false
+        });
+
+        using var admin = fixture.Client("Admin");
+        var response = await admin.PatchAsJsonAsync($"/api/scheduling/session/{id}/override",
+            new { className = "Mat flow", capacity = 6, startTime = start, endTime = start.AddHours(1) });
+        Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
+
+        var saved = await sessions.Find(s => s.Id == id).SingleAsync();
+        Assert.Equal("Mat flow", saved.ClassName);
+        Assert.Equal("CORE", saved.FocusArea);
+        Assert.Equal("ADVANCED", saved.DifficultyLevel);
+        Assert.Equal("COMPLETED", saved.Status);
+        Assert.False(saved.IsPublic);
+        Assert.Null(saved.InstructorId);
+    }
+
+    [Fact]
     public async Task Walk_in_referral_discount_reconciles_invoice_line_and_payment()
     {
         var sessionId = Id();

@@ -990,7 +990,7 @@ internal sealed class SchedulingService : ISchedulingService
                     var att = await _attendances.Find(a => a.Id == attendanceId).FirstOrDefaultAsync();
                     if (att is null || string.IsNullOrWhiteSpace(att.CalendarSessionId)) return;
                     var session = await _sessions.Find(s => s.Id == att.CalendarSessionId).FirstOrDefaultAsync();
-                    if (session is null) return;
+                    if (session is null || string.IsNullOrWhiteSpace(session.InstructorId)) return;
                     var instructor = await _staff.GetAsync(session.InstructorId);
                     if (instructor is null || string.IsNullOrWhiteSpace(instructor.UserId)) return;
 

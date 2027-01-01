@@ -741,7 +741,7 @@ internal class AnalyticsService : IAnalyticsService
         // pass-through fee — the fee is not studio revenue (mirrors
         // SumCollectedAsync).
         var rangeInvoices = paidByInvoiceId.Count == 0
-            ? new List<(string? ClientId, decimal Revenue)>()
+            ? []
             : (await _invoices
                 .Find(Builders<Invoice>.Filter.In(i => i.Id, paidByInvoiceId.Keys))
                 .Project(i => new { i.Id, i.ClientId, i.OnlineFeeAmount, i.TotalNet })

@@ -207,10 +207,11 @@ public class CohortRetentionTests : IClassFixture<MongoFixture>, IAsyncLifetime
     {
         // Distinct-active-clients invariant: even with 5 attendances in one
         // month, the cell shows 1 client, not 5.
-        var client = await SeedClientAsync("Maryam");
+        var monthStart = MonthsAgo(0);
+        var client = await SeedClientAsync("Maryam", monthStart);
         for (var i = 0; i < 5; i++)
         {
-            await SeedAttendanceAsync(client.Id!, DateTime.UtcNow.AddDays(-i));
+            await SeedAttendanceAsync(client.Id!, monthStart.AddDays(i));
         }
 
         var rows = await _analytics.GetCohortRetentionAsync(12);
