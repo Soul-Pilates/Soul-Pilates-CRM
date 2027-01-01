@@ -19,7 +19,6 @@ public class WashoutDistributionTests : IClassFixture<MongoFixture>, IAsyncLifet
     private OwnerService _owners = null!;
     private SettingsService _settings = null!;
     private IMongoCollection<Invoice> _invoices = null!;
-    private IMongoCollection<InvoiceLine> _invoiceLines = null!; // not used; lines are embedded
     private IMongoCollection<Payment> _payments = null!;
     private IMongoCollection<Product> _products = null!;
     private IMongoCollection<MonthlyWashout> _washouts = null!;

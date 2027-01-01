@@ -154,6 +154,7 @@ public class SettingsAllocationTests : IClassFixture<MongoFixture>, IAsyncLifeti
             MarketingPercentage = 8, SavingsPercentage = 22, OwnersPercentage = 70,
         });
 
+        Assert.False(string.IsNullOrWhiteSpace(saved.Id));
         await _svc.DeleteAllocationOverrideAsync(saved.Id);
 
         var feb = await _svc.GetEffectiveAllocationAsync(2026, 2);

@@ -177,7 +177,7 @@ public class PayOsTests : IClassFixture<MongoFixture>, IAsyncLifetime
         var balance = await sePay.BalanceAsync(booking, client, null, "QR", null);
         Assert.Equal(balance.OrderCode, (await sePay.BalanceAsync(booking, client, null, "QR", null)).OrderCode);
         var results = await Task.WhenAll(sePay.ReceiveSePayAsync(Transfer(balance, 5)), sePay.ReceiveSePayAsync(Transfer(balance, 6)));
-        Assert.Single(results.Where(x => x));
+        Assert.Single(results, accepted => accepted);
         Assert.Equal(2, await Payments.CountDocumentsAsync(x => x.PaymentMethod == "SEPAY"));
     }
 
