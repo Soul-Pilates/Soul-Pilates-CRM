@@ -812,112 +812,6 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           <div role="status" style="margin-top:10px"></div>
         </form>
       </section>
-      <!-- Stripe Routing -->
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title" data-i18n="admin.settings.payments.stripeRouting.title">Stripe Routing</div>
-            <div class="card-subtitle">
-              <span data-i18n="admin.settings.payments.stripeRouting.subtitlePre">How Stripe processing fees are absorbed at washout time.</span> <strong
-                data-i18n="admin.settings.payments.stripeRouting.companyStrong">Company account</strong
-              > <span data-i18n="admin.settings.payments.stripeRouting.subtitleMid">(default) keeps fees inside Fixed Expenses;</span> <strong
-                data-i18n="admin.settings.payments.stripeRouting.ownerStrong">owner-routed</strong
-              > <span data-i18n="admin.settings.payments.stripeRouting.subtitlePost">deducts the month's fees from one chosen owner's distribution.</span>
-            </div>
-          </div>
-        </div>
-        <div class="card-body">
-          <div
-            style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"
-          >
-            <label
-              style="display:flex;gap:8px;align-items:flex-start;cursor:pointer;"
-            >
-              <input
-                type="radio"
-                name="stripeMode"
-                value="COMPANY_ACCOUNT"
-                id="stripeModeCompany"
-              />
-              <span>
-                <strong data-i18n="admin.settings.payments.stripeRouting.companyStrong">Company account</strong>
-                <div style="font-size:12px;color:var(--color-text-muted);" data-i18n="admin.settings.payments.stripeRouting.companyHint">
-                  Stripe fees stay in Fixed Expenses; no per-owner deduction.
-                </div>
-              </span>
-            </label>
-            <label
-              style="display:flex;gap:8px;align-items:flex-start;cursor:pointer;"
-            >
-              <input
-                type="radio"
-                name="stripeMode"
-                value="OWNER_ROUTED"
-                id="stripeModeOwner"
-              />
-              <span>
-                <strong data-i18n="admin.settings.payments.stripeRouting.ownerRoutedStrong">Owner-routed</strong>
-                <div style="font-size:12px;color:var(--color-text-muted);" data-i18n="admin.settings.payments.stripeRouting.ownerRoutedHint">
-                  Fees are un-deducted from Fixed Expenses (pool grows), then
-                  routed to the chosen owner's distribution.
-                </div>
-              </span>
-            </label>
-          </div>
-          <div
-            id="stripeOwnerPickerWrap"
-            style="display:none;border-top:1px solid var(--color-border-subtle);padding-top:12px;"
-          >
-            <label class="form-label" data-i18n="admin.settings.payments.stripeRouting.pickerLabel">Stripe-payout owner</label>
-            <select class="form-control" id="stripeOwnerPicker">
-              <option value="" data-i18n="admin.settings.payments.stripeRouting.pickerPlaceholder"> Select an owner </option>
-            </select>
-            <div
-              style="font-size:11px;color:var(--color-text-muted);margin-top:6px;"
-              data-i18n="admin.settings.payments.stripeRouting.pickerHint"
-            >
-              Exactly one active owner must be selected. Server validates on
-              save.
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Online Payment Fee -->
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title" data-i18n="admin.settings.payments.onlineFee.title">Online Payment Fee</div>
-            <div class="card-subtitle">
-              <span data-i18n="admin.settings.payments.onlineFee.subtitlePre">A surcharge added to all Stripe online payments (deposit &amp; full)
-              to recover processing costs. Set to</span> <strong>0</strong> <span data-i18n="admin.settings.payments.onlineFee.subtitlePost">to absorb
-              fees internally.</span>
-            </div>
-          </div>
-        </div>
-        <div class="card-body">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <div class="form-group" style="margin:0;width:120px;">
-              <label class="form-label" data-i18n="admin.settings.payments.onlineFee.feeLabel">Fee (%)</label>
-              <input
-                type="number"
-                step="0.1"
-                min="0"
-                max="20"
-                class="form-control"
-                id="onlinePaymentFee"
-                placeholder="0"
-              />
-            </div>
-            <div style="font-size:12px;color:var(--color-text-muted);padding-top:20px;">
-              <span data-i18n="admin.settings.payments.onlineFee.examplePre">e.g.</span> <strong>3</strong> <span data-i18n="admin.settings.payments.onlineFee.examplePost">= customer charged 3% on top of session
-              price for online payments only. Package credits and pay-at-studio
-              are never surcharged.</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
       <!-- Checkout Options -->
       <div class="card">
         <div class="card-header">
@@ -1140,6 +1034,67 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         </div>
       </div>
 
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title" data-i18n="admin.settings.payments.studioRentals.title">Studio Rentals</div>
+            <div class="card-subtitle" data-i18n="admin.settings.payments.studioRentals.subtitle">
+              Default pricing for freelance instructor rentals. These values
+              are used as the operating defaults for rental class sales and
+              rental package setup.
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px;">
+            <div class="form-group" style="margin:0;">
+              <label class="form-label" data-i18n="admin.settings.payments.studioRentals.groupFeeLabel">Group fixed fee per attendee (VND)</label>
+              <input type="number" class="form-control" id="studioRentalGroupPerHeadFee" min="0" step="1000" placeholder="0" />
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label class="form-label" data-i18n="admin.settings.payments.studioRentals.privateFeeLabel">Private fixed fee per attendee (VND)</label>
+              <input type="number" class="form-control" id="studioRentalPrivatePerHeadFee" min="0" step="1000" placeholder="0" />
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:16px;">
+            <div style="padding:14px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);background:var(--color-surface-raised);">
+              <div style="font-size:12px;font-weight:600;margin-bottom:12px;" data-i18n="admin.settings.payments.studioRentals.groupDefaultTitle">Group rental package default</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <div class="form-group" style="margin:0;">
+                  <label class="form-label" data-i18n="admin.settings.payments.studioRentals.priceLabel">Price (VND)</label>
+                  <input type="number" class="form-control" id="studioRentalGroupPackagePrice" min="0" step="1000" placeholder="0" />
+                </div>
+                <div class="form-group" style="margin:0;">
+                  <label class="form-label" data-i18n="admin.settings.payments.studioRentals.creditsLabel">Credits</label>
+                  <input type="number" class="form-control" id="studioRentalGroupPackageCredits" min="0" step="1" placeholder="0" />
+                </div>
+              </div>
+            </div>
+            <div style="padding:14px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);background:var(--color-surface-raised);">
+              <div style="font-size:12px;font-weight:600;margin-bottom:12px;" data-i18n="admin.settings.payments.studioRentals.privateDefaultTitle">Private rental package default</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <div class="form-group" style="margin:0;">
+                  <label class="form-label" data-i18n="admin.settings.payments.studioRentals.priceLabel">Price (VND)</label>
+                  <input type="number" class="form-control" id="studioRentalPrivatePackagePrice" min="0" step="1000" placeholder="0" />
+                </div>
+                <div class="form-group" style="margin:0;">
+                  <label class="form-label" data-i18n="admin.settings.payments.studioRentals.creditsLabel">Credits</label>
+                  <input type="number" class="form-control" id="studioRentalPrivatePackageCredits" min="0" step="1" placeholder="0" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <details class="card stripe-backup" id="stripeBackup">
+        <summary>
+          <span class="card-title">Stripe</span>
+          <span class="stripe-badge" data-i18n="admin.stripeBackup.badge">Backup</span>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          <span class="card-subtitle" data-i18n="admin.stripeBackup.hint">API keys, fee routing and online payment surcharge</span>
+        </summary>
+        <div class="stripe-sections">
       <!-- ═══════════════════════════════════════════════════════════════════
            Stripe Gateway Configuration
            Keys are AES-256 encrypted at rest. The GET endpoint returns only
@@ -1206,58 +1161,114 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         </div>
       </div>
 
+      <!-- Stripe Routing -->
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title" data-i18n="admin.settings.payments.studioRentals.title">Studio Rentals</div>
-            <div class="card-subtitle" data-i18n="admin.settings.payments.studioRentals.subtitle">
-              Default pricing for freelance instructor rentals. These values
-              are used as the operating defaults for rental class sales and
-              rental package setup.
+            <div class="card-title" data-i18n="admin.settings.payments.stripeRouting.title">Stripe Routing</div>
+            <div class="card-subtitle">
+              <span data-i18n="admin.settings.payments.stripeRouting.subtitlePre">How Stripe processing fees are absorbed at washout time.</span> <strong
+                data-i18n="admin.settings.payments.stripeRouting.companyStrong">Company account</strong
+              > <span data-i18n="admin.settings.payments.stripeRouting.subtitleMid">(default) keeps fees inside Fixed Expenses;</span> <strong
+                data-i18n="admin.settings.payments.stripeRouting.ownerStrong">owner-routed</strong
+              > <span data-i18n="admin.settings.payments.stripeRouting.subtitlePost">deducts the month's fees from one chosen owner's distribution.</span>
             </div>
           </div>
         </div>
         <div class="card-body">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px;">
-            <div class="form-group" style="margin:0;">
-              <label class="form-label" data-i18n="admin.settings.payments.studioRentals.groupFeeLabel">Group fixed fee per attendee (VND)</label>
-              <input type="number" class="form-control" id="studioRentalGroupPerHeadFee" min="0" step="1000" placeholder="0" />
-            </div>
-            <div class="form-group" style="margin:0;">
-              <label class="form-label" data-i18n="admin.settings.payments.studioRentals.privateFeeLabel">Private fixed fee per attendee (VND)</label>
-              <input type="number" class="form-control" id="studioRentalPrivatePerHeadFee" min="0" step="1000" placeholder="0" />
-            </div>
+          <div
+            style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"
+          >
+            <label
+              style="display:flex;gap:8px;align-items:flex-start;cursor:pointer;"
+            >
+              <input
+                type="radio"
+                name="stripeMode"
+                value="COMPANY_ACCOUNT"
+                id="stripeModeCompany"
+              />
+              <span>
+                <strong data-i18n="admin.settings.payments.stripeRouting.companyStrong">Company account</strong>
+                <div style="font-size:12px;color:var(--color-text-muted);" data-i18n="admin.settings.payments.stripeRouting.companyHint">
+                  Stripe fees stay in Fixed Expenses; no per-owner deduction.
+                </div>
+              </span>
+            </label>
+            <label
+              style="display:flex;gap:8px;align-items:flex-start;cursor:pointer;"
+            >
+              <input
+                type="radio"
+                name="stripeMode"
+                value="OWNER_ROUTED"
+                id="stripeModeOwner"
+              />
+              <span>
+                <strong data-i18n="admin.settings.payments.stripeRouting.ownerRoutedStrong">Owner-routed</strong>
+                <div style="font-size:12px;color:var(--color-text-muted);" data-i18n="admin.settings.payments.stripeRouting.ownerRoutedHint">
+                  Fees are un-deducted from Fixed Expenses (pool grows), then
+                  routed to the chosen owner's distribution.
+                </div>
+              </span>
+            </label>
           </div>
-          <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:16px;">
-            <div style="padding:14px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);background:var(--color-surface-raised);">
-              <div style="font-size:12px;font-weight:600;margin-bottom:12px;" data-i18n="admin.settings.payments.studioRentals.groupDefaultTitle">Group rental package default</div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-                <div class="form-group" style="margin:0;">
-                  <label class="form-label" data-i18n="admin.settings.payments.studioRentals.priceLabel">Price (VND)</label>
-                  <input type="number" class="form-control" id="studioRentalGroupPackagePrice" min="0" step="1000" placeholder="0" />
-                </div>
-                <div class="form-group" style="margin:0;">
-                  <label class="form-label" data-i18n="admin.settings.payments.studioRentals.creditsLabel">Credits</label>
-                  <input type="number" class="form-control" id="studioRentalGroupPackageCredits" min="0" step="1" placeholder="0" />
-                </div>
-              </div>
-            </div>
-            <div style="padding:14px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);background:var(--color-surface-raised);">
-              <div style="font-size:12px;font-weight:600;margin-bottom:12px;" data-i18n="admin.settings.payments.studioRentals.privateDefaultTitle">Private rental package default</div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-                <div class="form-group" style="margin:0;">
-                  <label class="form-label" data-i18n="admin.settings.payments.studioRentals.priceLabel">Price (VND)</label>
-                  <input type="number" class="form-control" id="studioRentalPrivatePackagePrice" min="0" step="1000" placeholder="0" />
-                </div>
-                <div class="form-group" style="margin:0;">
-                  <label class="form-label" data-i18n="admin.settings.payments.studioRentals.creditsLabel">Credits</label>
-                  <input type="number" class="form-control" id="studioRentalPrivatePackageCredits" min="0" step="1" placeholder="0" />
-                </div>
-              </div>
+          <div
+            id="stripeOwnerPickerWrap"
+            style="display:none;border-top:1px solid var(--color-border-subtle);padding-top:12px;"
+          >
+            <label class="form-label" data-i18n="admin.settings.payments.stripeRouting.pickerLabel">Stripe-payout owner</label>
+            <select class="form-control" id="stripeOwnerPicker">
+              <option value="" data-i18n="admin.settings.payments.stripeRouting.pickerPlaceholder"> Select an owner </option>
+            </select>
+            <div
+              style="font-size:11px;color:var(--color-text-muted);margin-top:6px;"
+              data-i18n="admin.settings.payments.stripeRouting.pickerHint"
+            >
+              Exactly one active owner must be selected. Server validates on
+              save.
             </div>
           </div>
         </div>
       </div>
+
+      <!-- Online Payment Fee -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title" data-i18n="admin.settings.payments.onlineFee.title">Online Payment Fee</div>
+            <div class="card-subtitle">
+              <span data-i18n="admin.settings.payments.onlineFee.subtitlePre">A surcharge added to all Stripe online payments (deposit &amp; full)
+              to recover processing costs. Set to</span> <strong>0</strong> <span data-i18n="admin.settings.payments.onlineFee.subtitlePost">to absorb
+              fees internally.</span>
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="form-group" style="margin:0;width:120px;">
+              <label class="form-label" data-i18n="admin.settings.payments.onlineFee.feeLabel">Fee (%)</label>
+              <input
+                type="number"
+                step="0.1"
+                min="0"
+                max="20"
+                class="form-control"
+                id="onlinePaymentFee"
+                placeholder="0"
+              />
+            </div>
+            <div style="font-size:12px;color:var(--color-text-muted);padding-top:20px;">
+              <span data-i18n="admin.settings.payments.onlineFee.examplePre">e.g.</span> <strong>3</strong> <span data-i18n="admin.settings.payments.onlineFee.examplePost">= customer charged 3% on top of session
+              price for online payments only. Package credits and pay-at-studio
+              are never surcharged.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+        </div>
+      </details>
 
       <!-- Save (Payments tab) -->
       <div style="display:flex;align-items:center;gap:12px;">
@@ -2044,6 +2055,28 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
   <!-- Tab styles (scoped)  -->
   <style is:global>
+    #stripeBackup > summary {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 4px 10px;
+      padding: 16px 20px;
+      cursor: pointer;
+      list-style: none;
+    }
+    #stripeBackup > summary::-webkit-details-marker { display: none; }
+    #stripeBackup > summary:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -3px; }
+    #stripeBackup .stripe-badge {
+      justify-self: start;
+      background: var(--color-bg-secondary, rgba(128,128,128,.12));
+      padding: 3px 9px;
+      font-size: 12px;
+      border-radius: 20px;
+    }
+    #stripeBackup > summary .card-subtitle { grid-column: 1 / -1; }
+    #stripeBackup[open] > summary svg { transform: rotate(180deg); }
+    #stripeBackup .stripe-sections { display: grid; gap: 12px; padding: 0 12px 12px; }
+
     /* Collapsible card body */
     ._collapsed {
       display: none !important;
@@ -3278,6 +3311,8 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
       if (stripeMode === "OWNER_ROUTED") {
         if (!stripeOwnerStaffId) {
+          document.getElementById("stripeBackup").open = true;
+          document.getElementById("stripeOwnerPicker").focus();
           errMsg.textContent = getLocale() === "vi"
             ? "Vui lòng chọn chủ sở hữu nhận thanh toán Stripe trước khi lưu."
             : "Select the Stripe-payout owner before saving.";
