@@ -1,5 +1,9 @@
 {
   "admin": {
+    "stripeBackup": {
+      "badge": "Dự phòng",
+      "hint": "Khóa API, phân bổ phí Stripe và phụ phí thanh toán trực tuyến"
+    },
     "payos": {
       "legacy": "Chỉ nhận webhook Stripe cho phiên cũ. Dùng SePay cho thanh toán thẻ mới."
     },

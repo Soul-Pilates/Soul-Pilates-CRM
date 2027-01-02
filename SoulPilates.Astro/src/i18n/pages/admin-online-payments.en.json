@@ -1,5 +1,9 @@
 {
   "admin": {
+    "stripeBackup": {
+      "badge": "Backup",
+      "hint": "API keys, fee routing and online payment surcharge"
+    },
     "payos": {
       "legacy": "Legacy Stripe webhooks only. Use SePay for new card payments."
     },
